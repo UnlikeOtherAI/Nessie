@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15829
+        - id: row_15832
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15827
+            - id: button_15830
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: icon_15828
+            - id: icon_15831
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15826
+            - id: heading_15829
               component: heading
               props:
                 text: Match statement entries
                 level: 1
               size:
                 width: 180
-            - id: button_15825
+            - id: button_15828
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15834
+        - id: divider_15837
           component: divider
           props: {}
         - id: row_2645
@@ -159,13 +159,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15835
+        - id: text_15838
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15836
+        - id: button_15839
           component: button
           props:
             label: Switch team
@@ -176,7 +176,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15837
+        - id: button_15840
           component: button
           props:
             label: Finance menu
@@ -195,16 +195,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15830
+        - id: heading_15833
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15831
+        - id: paragraph_15834
           component: paragraph
           props:
             text: Match statement entries
-        - id: button_15824
+        - id: button_15827
           component: button
           props:
             label: Ask agent
@@ -217,7 +217,7 @@ page:
               value: Match statement entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15832
+        - id: button_15835
           component: button
           props:
             label: Close panel

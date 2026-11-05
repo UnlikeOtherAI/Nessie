@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8409
+        - id: row_8412
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8407
+            - id: button_8410
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_8408
+            - id: icon_8411
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8406
+            - id: heading_8409
               component: heading
               props:
                 text: The agent cannot access this
                 level: 1
-        - id: divider_8412
+        - id: divider_8415
           component: divider
           props: {}
         - id: alert_1734
@@ -81,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8413
+        - id: text_8416
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8414
+        - id: button_8417
           component: button
           props:
             label: Switch team
@@ -98,7 +98,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8415
+        - id: nav_8418
           component: nav
           props:
             items:
@@ -124,7 +124,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8416
+        - id: nav_8419
           component: nav
           props:
             items:

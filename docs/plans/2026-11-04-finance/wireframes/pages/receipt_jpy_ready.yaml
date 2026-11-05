@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9300
+        - id: row_9303
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9298
+            - id: button_9301
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_jpy
-            - id: icon_9299
+            - id: icon_9302
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9297
+            - id: heading_9300
               component: heading
               props:
                 text: Tokyo Stationery · ready
                 level: 1
-            - id: button_9296
+            - id: button_9299
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_jpy_ready
-        - id: divider_9314
+        - id: divider_9317
           component: divider
           props: {}
-        - id: split_9313
+        - id: split_9316
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9312
+            - id: stack_9315
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-            - id: section_9311
+            - id: section_9314
               component: section
               props: {}
               surface: false
@@ -107,44 +107,44 @@ page:
                   sizeKey: help_size_receipt_jpy_ready
                   collapsedKey: help_receipt_jpy_ready
               children:
-                - id: heading_9301
+                - id: heading_9304
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9302
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9303
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
-                - id: paragraph_9304
-                  component: paragraph
-                  props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
                 - id: paragraph_9305
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_9306
                   component: paragraph
                   props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_9307
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_9308
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_9309
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9307
+                - id: divider_9310
                   component: divider
                   props: {}
-                - id: heading_9308
+                - id: heading_9311
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9309
+                - id: paragraph_9312
                   component: paragraph
                   props:
                     text: Tokyo Stationery · ready
-                - id: button_9295
+                - id: button_9298
                   component: button
                   props:
                     label: Ask agent
@@ -169,7 +169,7 @@ page:
                       value: Tokyo Stationery · ready · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9310
+                - id: button_9313
                   component: button
                   props:
                     label: Close panel
@@ -183,13 +183,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9315
+        - id: text_9318
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9316
+        - id: button_9319
           component: button
           props:
             label: Switch team
@@ -200,7 +200,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9317
+        - id: nav_9320
           component: nav
           props:
             items:
@@ -226,7 +226,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9318
+        - id: nav_9321
           component: nav
           props:
             items:

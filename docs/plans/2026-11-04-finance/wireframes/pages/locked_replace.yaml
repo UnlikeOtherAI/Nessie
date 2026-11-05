@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11021
+        - id: row_11024
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11019
+            - id: button_11022
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload_partial
-            - id: icon_11020
+            - id: icon_11023
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11018
+            - id: heading_11021
               component: heading
               props:
                 text: Replace locked invoice
                 level: 1
-            - id: button_11017
+            - id: button_11020
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_replace
-        - id: divider_11028
+        - id: divider_11031
           component: divider
           props: {}
-        - id: split_11027
+        - id: split_11030
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11026
+            - id: stack_11029
               component: stack
               props:
                 gap: 20
@@ -106,7 +106,7 @@ page:
                       value: Processing
                     - type: navigation
                       targetRoute: locked_processing
-            - id: section_11025
+            - id: section_11028
               component: section
               props: {}
               surface: false
@@ -127,16 +127,16 @@ page:
                   sizeKey: help_size_locked_replace
                   collapsedKey: help_locked_replace
               children:
-                - id: heading_11022
+                - id: heading_11025
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11023
+                - id: paragraph_11026
                   component: paragraph
                   props:
                     text: Replace locked invoice
-                - id: button_11016
+                - id: button_11019
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                       value: Replace locked invoice · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11024
+                - id: button_11027
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11029
+        - id: text_11032
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11030
+        - id: button_11033
           component: button
           props:
             label: Switch team
@@ -192,7 +192,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11031
+        - id: nav_11034
           component: nav
           props:
             items:
@@ -218,7 +218,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11032
+        - id: nav_11035
           component: nav
           props:
             items:

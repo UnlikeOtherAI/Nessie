@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20577
+        - id: row_20580
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20575
+            - id: button_20578
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_20576
+            - id: icon_20579
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20574
+            - id: heading_20577
               component: heading
               props:
                 text: CFO · organise tags
                 level: 1
               size:
                 width: 180
-        - id: divider_20580
+        - id: divider_20583
           component: divider
           props: {}
         - id: paragraph_3565
@@ -62,7 +62,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20584
+            - id: section_20587
               component: section
               props:
                 title: ""
@@ -71,40 +71,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20581
+                - id: paragraph_20584
                   component: paragraph
                   props:
                     text: "Record: Train ticket · 5 Oct"
-                - id: paragraph_20582
-                  component: paragraph
-                  props:
-                    text: "Account: Main account"
-                - id: paragraph_20583
-                  component: paragraph
-                  props:
-                    text: "Amount: £28.00"
-            - id: section_20588
-              component: section
-              props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
                 - id: paragraph_20585
                   component: paragraph
                   props:
-                    text: "Record: Local transport · 18 Oct"
+                    text: "Account: Main account"
                 - id: paragraph_20586
                   component: paragraph
                   props:
-                    text: "Account: Main account"
-                - id: paragraph_20587
-                  component: paragraph
-                  props:
-                    text: "Amount: £15.00"
-            - id: section_20592
+                    text: "Amount: £28.00"
+            - id: section_20591
               component: section
               props:
                 title: ""
@@ -113,15 +92,36 @@ page:
                 type: stack
                 gap: 12
               children:
+                - id: paragraph_20588
+                  component: paragraph
+                  props:
+                    text: "Record: Local transport · 18 Oct"
                 - id: paragraph_20589
                   component: paragraph
                   props:
-                    text: "Record: Taxi · 22 Oct"
+                    text: "Account: Main account"
                 - id: paragraph_20590
                   component: paragraph
                   props:
+                    text: "Amount: £15.00"
+            - id: section_20595
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20592
+                  component: paragraph
+                  props:
+                    text: "Record: Taxi · 22 Oct"
+                - id: paragraph_20593
+                  component: paragraph
+                  props:
                     text: "Account: Company card"
-                - id: paragraph_20591
+                - id: paragraph_20594
                   component: paragraph
                   props:
                     text: "Amount: £14.00"
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20593
+        - id: text_20596
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20594
+        - id: button_20597
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20595
+        - id: button_20598
           component: button
           props:
             label: Finance menu

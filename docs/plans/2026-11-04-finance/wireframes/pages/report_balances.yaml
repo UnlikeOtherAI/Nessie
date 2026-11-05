@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7691
+        - id: row_7694
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7689
+            - id: button_7692
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_7690
+            - id: icon_7693
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7688
+            - id: heading_7691
               component: heading
               props:
                 text: Account balances
                 level: 1
-            - id: button_7687
+            - id: button_7690
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_balances
-        - id: divider_7698
+        - id: divider_7701
           component: divider
           props: {}
-        - id: split_7697
+        - id: split_7700
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7696
+            - id: stack_7699
               component: stack
               props:
                 gap: 20
@@ -112,7 +112,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: exchange_rates
-            - id: section_7695
+            - id: section_7698
               component: section
               props: {}
               surface: false
@@ -133,16 +133,16 @@ page:
                   sizeKey: help_size_report_balances
                   collapsedKey: help_report_balances
               children:
-                - id: heading_7692
+                - id: heading_7695
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7693
+                - id: paragraph_7696
                   component: paragraph
                   props:
                     text: Account balances
-                - id: button_7686
+                - id: button_7689
                   component: button
                   props:
                     label: Ask agent
@@ -167,7 +167,7 @@ page:
                       value: Account balances · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7694
+                - id: button_7697
                   component: button
                   props:
                     label: Close panel
@@ -181,13 +181,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7699
+        - id: text_7702
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7700
+        - id: button_7703
           component: button
           props:
             label: Switch team
@@ -198,7 +198,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7701
+        - id: nav_7704
           component: nav
           props:
             items:
@@ -224,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7702
+        - id: nav_7705
           component: nav
           props:
             items:

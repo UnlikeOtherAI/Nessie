@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14555
+        - id: row_14558
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_14554
+            - id: icon_14557
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14553
+            - id: heading_14556
               component: heading
               props:
                 text: Needs review
                 level: 1
               size:
                 width: 240
-            - id: button_14552
+            - id: button_14555
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14567
+        - id: divider_14570
           component: divider
           props: {}
         - id: tab_bar_142
@@ -425,22 +425,33 @@ page:
               scope: app
               key: office_ready
               equals: false
-        - id: button_4171
-          component: button
+        - id: stack_4250
+          component: stack
           props:
-            label: Review Eurotrain
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_receipt_fx
+            gap: 0
+          children:
+            - id: button_4171
+              component: button
+              props:
+                label: Review Eurotrain
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_fx
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: euro_ready
+                  equals: false
           visibility:
             condition:
               type: state_equals
               scope: app
               key: euro_ready
               equals: false
-        - id: section_4425
+        - id: section_4428
           component: section
           props: {}
           surface: false
@@ -453,30 +464,30 @@ page:
             - type: navigation
               targetRoute: m_damaged_review
           children:
-            - id: stack_4422
+            - id: stack_4425
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_4420
+                - id: text_4423
                   component: text
                   props:
                     text: Damaged_scan.pdf
-                - id: text_4421
+                - id: text_4424
                   component: text
                   props:
                     text: Paper Depot · retained original · Needs review
                     variant: meta
-            - id: text_4423
+            - id: text_4426
               component: text
               props:
                 text: Needs review
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_4424
+            - id: icon_4427
               component: icon
               props:
                 name: chevron-right
@@ -489,12 +500,12 @@ page:
               scope: app
               key: damaged_stage
               equals: Needs review
-        - id: stack_4484
+        - id: stack_4487
           component: stack
           props:
             gap: 16
           children:
-            - id: section_4477
+            - id: section_4480
               component: section
               props: {}
               surface: false
@@ -507,30 +518,30 @@ page:
                 - type: navigation
                   targetRoute: m_locked_review
               children:
-                - id: stack_4474
+                - id: stack_4477
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4472
+                    - id: text_4475
                       component: text
                       props:
                         text: Locked_invoice · RR-023
-                    - id: text_4473
+                    - id: text_4476
                       component: text
                       props:
                         text: Riverside Repairs · £180.00 GBP · unlocked replacement
                         variant: meta
-                - id: text_4475
+                - id: text_4478
                   component: text
                   props:
                     text: Needs review
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_4476
+                - id: icon_4479
                   component: icon
                   props:
                     name: chevron-right
@@ -543,7 +554,7 @@ page:
                   scope: app
                   key: locked_path
                   equals: unlocked
-            - id: section_4483
+            - id: section_4486
               component: section
               props: {}
               surface: false
@@ -556,30 +567,30 @@ page:
                 - type: navigation
                   targetRoute: m_locked_manual_review
               children:
-                - id: stack_4480
+                - id: stack_4483
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4478
+                    - id: text_4481
                       component: text
                       props:
                         text: Locked_invoice · RR-023
-                    - id: text_4479
+                    - id: text_4482
                       component: text
                       props:
                         text: Riverside Repairs · £180.00 GBP · paper reviewed, encrypted original retained
                         variant: meta
-                - id: text_4481
+                - id: text_4484
                   component: text
                   props:
                     text: Needs review
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_4482
+                - id: icon_4485
                   component: icon
                   props:
                     name: chevron-right
@@ -601,13 +612,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14568
+        - id: text_14571
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14569
+        - id: button_14572
           component: button
           props:
             label: Switch team
@@ -618,7 +629,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14570
+        - id: button_14573
           component: button
           props:
             label: Finance menu
@@ -637,44 +648,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14556
+        - id: heading_14559
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14557
-          component: paragraph
-          props:
-            text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14558
-          component: paragraph
-          props:
-            text: "Needs review: check flagged fields."
-        - id: paragraph_14559
-          component: paragraph
-          props:
-            text: "Ready: reviewed; not necessarily paid or reconciled."
         - id: paragraph_14560
           component: paragraph
           props:
-            text: "Duplicate: retained alternate, not another purchase."
+            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_14561
           component: paragraph
           props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_14562
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_14563
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_14564
+          component: paragraph
+          props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14562
+        - id: divider_14565
           component: divider
           props: {}
-        - id: heading_14563
+        - id: heading_14566
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14564
+        - id: paragraph_14567
           component: paragraph
           props:
             text: Needs review
-        - id: button_14551
+        - id: button_14554
           component: button
           props:
             label: Ask agent
@@ -687,7 +698,7 @@ page:
               value: Needs review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14565
+        - id: button_14568
           component: button
           props:
             label: Close panel

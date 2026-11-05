@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22968
+        - id: row_22971
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22966
+            - id: button_22969
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22967
+            - id: icon_22970
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22965
+            - id: heading_22968
               component: heading
               props:
                 text: Bookkeeping · review 7
                 level: 1
               size:
                 width: 180
-        - id: divider_22971
+        - id: divider_22974
           component: divider
           props: {}
-        - id: button_4710
+        - id: button_4713
           component: button
           props:
             label: Link refund
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_calendar_refund
-        - id: button_4711
+        - id: button_4714
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_calendar_power_payment
-        - id: button_4712
+        - id: button_4715
           component: button
           props:
             label: OfficeLab · £120.00
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tag_studio_transaction
-        - id: button_4713
+        - id: button_4716
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tag_studio_power_payment
-        - id: button_4714
+        - id: button_4717
           component: button
           props:
             label: OfficeLab · £120.00
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tag_november_transaction
-        - id: button_4715
+        - id: button_4718
           component: button
           props:
             label: Harbour Cafe · £24.60
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tag_november_harbour_transaction
-        - id: button_4716
+        - id: button_4719
           component: button
           props:
             label: OfficeLab · £120.00
@@ -114,33 +114,6 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_filtered_transaction
-        - id: button_4717
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_evidence_view_edit_download
-        - id: button_4718
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_evidence_view_edit_2_download
-        - id: button_4719
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_evidence_view_new_download
         - id: button_4720
           component: button
           props:
@@ -149,8 +122,35 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_evidence_view_new_2_download
+              targetRoute: m_evidence_view_edit_download
         - id: button_4721
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_evidence_view_edit_2_download
+        - id: button_4722
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_evidence_view_new_download
+        - id: button_4723
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_evidence_view_new_2_download
+        - id: button_4724
           component: button
           props:
             label: Restore Main account?

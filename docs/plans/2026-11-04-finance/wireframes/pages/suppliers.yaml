@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7122
+        - id: row_7125
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7120
+            - id: icon_7123
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7119
+            - id: heading_7122
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_7121
+            - id: button_7124
               component: button
               props:
                 label: New supplier
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_new
-            - id: button_7118
+            - id: button_7121
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers
-        - id: divider_7129
+        - id: divider_7132
           component: divider
           props: {}
-        - id: split_7128
+        - id: split_7131
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7127
+            - id: stack_7130
               component: stack
               props:
                 gap: 20
@@ -247,7 +247,7 @@ page:
                   component: paragraph
                   props:
                     text: Totals show reviewed documents, not money paid.
-            - id: section_7126
+            - id: section_7129
               component: section
               props: {}
               surface: false
@@ -268,16 +268,16 @@ page:
                   sizeKey: help_size_suppliers
                   collapsedKey: help_suppliers
               children:
-                - id: heading_7123
+                - id: heading_7126
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7124
+                - id: paragraph_7127
                   component: paragraph
                   props:
                     text: Suppliers
-                - id: button_7117
+                - id: button_7120
                   component: button
                   props:
                     label: Ask agent
@@ -302,7 +302,7 @@ page:
                       value: Suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7125
+                - id: button_7128
                   component: button
                   props:
                     label: Close panel
@@ -313,10 +313,10 @@ page:
                       scope: app
                       stateKey: help_suppliers
                       value: true
-        - id: divider_7130
+        - id: divider_7133
           component: divider
           props: {}
-        - id: section_7133
+        - id: section_7136
           component: section
           props:
             title: "Prototype only: show another state"
@@ -325,7 +325,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_7131
+            - id: button_7134
               component: button
               props:
                 label: No search matches
@@ -334,7 +334,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers_no_matches
-            - id: button_7132
+            - id: button_7135
               component: button
               props:
                 label: Another list page
@@ -346,13 +346,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7134
+        - id: text_7137
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7135
+        - id: button_7138
           component: button
           props:
             label: Switch team
@@ -363,7 +363,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7136
+        - id: nav_7139
           component: nav
           props:
             items:
@@ -389,7 +389,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7137
+        - id: nav_7140
           component: nav
           props:
             items:

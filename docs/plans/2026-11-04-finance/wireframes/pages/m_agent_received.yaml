@@ -20,7 +20,7 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18013
+        - id: row_18016
           component: row
           props:
             gap: 12
@@ -57,19 +57,19 @@ page:
                   scope: app
                   key: finance_actor
                   equals: Personal assistant
-            - id: icon_18012
+            - id: icon_18015
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18011
+            - id: heading_18014
               component: heading
               props:
                 text: Finance conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_18016
+        - id: divider_18019
           component: divider
           props: {}
         - id: paragraph_3477
@@ -77,11 +77,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_18022
+            - id: paragraph_18025
               component: paragraph
               props:
                 text: "Agent: "
-            - id: paragraph_18023
+            - id: paragraph_18026
               component: paragraph
               props:
                 text: "{{appState.finance_actor}}"
@@ -102,11 +102,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_18024
+            - id: paragraph_18027
               component: paragraph
               props:
                 text: "Requested action: "
-            - id: paragraph_18025
+            - id: paragraph_18028
               component: paragraph
               props:
                 text: "{{appState.finance_task}}"
@@ -142,10 +142,10 @@ page:
               scope: app
               key: finance_actor
               equals: Personal assistant
-        - id: divider_18017
+        - id: divider_18020
           component: divider
           props: {}
-        - id: section_18021
+        - id: section_18024
           component: section
           props:
             title: "Prototype only: show another state"
@@ -154,7 +154,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_18018
+            - id: button_18021
               component: button
               props:
                 label: Receipt-category proposal for three selected receipts
@@ -163,7 +163,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_review
-            - id: button_18019
+            - id: button_18022
               component: button
               props:
                 label: File request for ready receipts
@@ -172,7 +172,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export
-            - id: button_18020
+            - id: button_18023
               component: button
               props:
                 label: Custom chart request
@@ -184,13 +184,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18026
+        - id: text_18029
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18027
+        - id: button_18030
           component: button
           props:
             label: Switch team
@@ -201,7 +201,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18028
+        - id: button_18031
           component: button
           props:
             label: Finance menu

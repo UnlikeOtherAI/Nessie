@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11825
+        - id: row_11828
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_11824
+            - id: icon_11827
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11823
+            - id: heading_11826
               component: heading
               props:
                 text: Finance · shared access
                 level: 1
-        - id: divider_11828
+        - id: divider_11831
           component: divider
           props: {}
         - id: paragraph_3192
@@ -57,13 +57,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11829
+        - id: text_11832
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11830
+        - id: button_11833
           component: button
           props:
             label: Switch team
@@ -74,7 +74,7 @@ page:
               targetRoute: readonly_teams
     - injectableId: global_navigation
       content:
-        - id: nav_11831
+        - id: nav_11834
           component: nav
           props:
             items:
@@ -100,7 +100,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11832
+        - id: nav_11835
           component: nav
           props:
             items:

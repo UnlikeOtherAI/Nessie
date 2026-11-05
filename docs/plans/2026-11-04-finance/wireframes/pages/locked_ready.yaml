@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11072
+        - id: row_11075
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11070
+            - id: button_11073
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_review
-            - id: icon_11071
+            - id: icon_11074
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11069
+            - id: heading_11072
               component: heading
               props:
                 text: Riverside Repairs · RR-023
                 level: 1
-            - id: button_11068
+            - id: button_11071
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_ready
-        - id: divider_11079
+        - id: divider_11082
           component: divider
           props: {}
-        - id: split_11078
+        - id: split_11081
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11077
+            - id: stack_11080
               component: stack
               props:
                 gap: 20
@@ -97,7 +97,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: locked_ready_source
-            - id: section_11076
+            - id: section_11079
               component: section
               props: {}
               surface: false
@@ -118,16 +118,16 @@ page:
                   sizeKey: help_size_locked_ready
                   collapsedKey: help_locked_ready
               children:
-                - id: heading_11073
+                - id: heading_11076
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11074
+                - id: paragraph_11077
                   component: paragraph
                   props:
                     text: Riverside Repairs · RR-023
-                - id: button_11067
+                - id: button_11070
                   component: button
                   props:
                     label: Ask agent
@@ -152,7 +152,7 @@ page:
                       value: Riverside Repairs · RR-023 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11075
+                - id: button_11078
                   component: button
                   props:
                     label: Close panel
@@ -166,13 +166,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11080
+        - id: text_11083
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11081
+        - id: button_11084
           component: button
           props:
             label: Switch team
@@ -183,7 +183,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11082
+        - id: nav_11085
           component: nav
           props:
             items:
@@ -209,7 +209,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11083
+        - id: nav_11086
           component: nav
           props:
             items:

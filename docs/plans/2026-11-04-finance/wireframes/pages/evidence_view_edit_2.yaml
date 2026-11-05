@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13597
+        - id: row_13600
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13595
+            - id: button_13598
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_evidence
-            - id: icon_13596
+            - id: icon_13599
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13594
+            - id: heading_13597
               component: heading
               props:
                 text: OfficeLab · attached original
                 level: 1
-            - id: button_13592
+            - id: button_13595
               component: button
               props:
                 label: Ask agent
@@ -70,7 +70,7 @@ page:
                   value: OfficeLab · attached original · Studio team
                 - type: navigation
                   targetRoute: agent_request
-        - id: divider_13609
+        - id: divider_13612
           component: divider
           props: {}
         - id: image_451
@@ -115,13 +115,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13610
+        - id: text_13613
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13611
+        - id: button_13614
           component: button
           props:
             label: Switch team
@@ -132,7 +132,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13612
+        - id: nav_13615
           component: nav
           props:
             items:
@@ -158,7 +158,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13613
+        - id: nav_13616
           component: nav
           props:
             items:

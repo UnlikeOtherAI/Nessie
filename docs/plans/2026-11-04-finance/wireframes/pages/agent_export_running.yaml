@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8281
+        - id: row_8284
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8279
+            - id: button_8282
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_8280
+            - id: icon_8283
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8278
+            - id: heading_8281
               component: heading
               props:
                 text: Creating your file
                 level: 1
-        - id: divider_8284
+        - id: divider_8287
           component: divider
           props: {}
         - id: progress_1678
@@ -74,10 +74,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-        - id: divider_8285
+        - id: divider_8288
           component: divider
           props: {}
-        - id: section_8287
+        - id: section_8290
           component: section
           props:
             title: "Prototype only: show another state"
@@ -86,7 +86,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_8286
+            - id: button_8289
               component: button
               props:
                 label: File ready
@@ -98,13 +98,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8288
+        - id: text_8291
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8289
+        - id: button_8292
           component: button
           props:
             label: Switch team
@@ -115,7 +115,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8290
+        - id: nav_8293
           component: nav
           props:
             items:
@@ -141,7 +141,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8291
+        - id: nav_8294
           component: nav
           props:
             items:

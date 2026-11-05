@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18551
+        - id: row_18554
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18549
+            - id: button_18552
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_18550
+            - id: icon_18553
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18548
+            - id: heading_18551
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
               size:
                 width: 180
-            - id: button_18547
+            - id: button_18550
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18556
+        - id: divider_18559
           component: divider
           props: {}
         - id: stack_3939
@@ -147,13 +147,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18557
+        - id: text_18560
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18558
+        - id: button_18561
           component: button
           props:
             label: Switch team
@@ -164,7 +164,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18559
+        - id: button_18562
           component: button
           props:
             label: Finance menu
@@ -183,16 +183,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18552
+        - id: heading_18555
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18553
+        - id: paragraph_18556
           component: paragraph
           props:
             text: Studio Power · payment
-        - id: button_18546
+        - id: button_18549
           component: button
           props:
             label: Ask agent
@@ -205,7 +205,7 @@ page:
               value: Studio Power · payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18554
+        - id: button_18557
           component: button
           props:
             label: Close panel

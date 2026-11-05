@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9273
+        - id: row_9276
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9271
+            - id: button_9274
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_9272
+            - id: icon_9275
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9270
+            - id: heading_9273
               component: heading
               props:
                 text: Tokyo Stationery · amount review
                 level: 1
-            - id: button_9269
+            - id: button_9272
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_jpy
-        - id: divider_9287
+        - id: divider_9290
           component: divider
           props: {}
-        - id: split_9286
+        - id: split_9289
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9285
+            - id: stack_9288
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_jpy_ready
-            - id: section_9284
+            - id: section_9287
               component: section
               props: {}
               surface: false
@@ -128,44 +128,44 @@ page:
                   sizeKey: help_size_receipt_jpy
                   collapsedKey: help_receipt_jpy
               children:
-                - id: heading_9274
+                - id: heading_9277
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9275
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9276
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
-                - id: paragraph_9277
-                  component: paragraph
-                  props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
                 - id: paragraph_9278
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_9279
                   component: paragraph
                   props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_9280
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_9281
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_9282
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9280
+                - id: divider_9283
                   component: divider
                   props: {}
-                - id: heading_9281
+                - id: heading_9284
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9282
+                - id: paragraph_9285
                   component: paragraph
                   props:
                     text: Tokyo Stationery · amount review
-                - id: button_9268
+                - id: button_9271
                   component: button
                   props:
                     label: Ask agent
@@ -190,7 +190,7 @@ page:
                       value: Tokyo Stationery · amount review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9283
+                - id: button_9286
                   component: button
                   props:
                     label: Close panel
@@ -201,10 +201,10 @@ page:
                       scope: app
                       stateKey: help_receipt_jpy
                       value: true
-        - id: divider_9288
+        - id: divider_9291
           component: divider
           props: {}
-        - id: section_9290
+        - id: section_9293
           component: section
           props:
             title: "Prototype only: show another state"
@@ -213,7 +213,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9289
+            - id: button_9292
               component: button
               props:
                 label: Invalid precision
@@ -225,13 +225,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9291
+        - id: text_9294
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9292
+        - id: button_9295
           component: button
           props:
             label: Switch team
@@ -242,7 +242,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9293
+        - id: nav_9296
           component: nav
           props:
             items:
@@ -268,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9294
+        - id: nav_9297
           component: nav
           props:
             items:

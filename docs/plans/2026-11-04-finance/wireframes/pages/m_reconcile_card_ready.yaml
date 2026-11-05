@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17863
+        - id: row_17866
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17861
+            - id: button_17864
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_card
-            - id: icon_17862
+            - id: icon_17865
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17860
+            - id: heading_17863
               component: heading
               props:
                 text: Company card · ready to reconcile
                 level: 1
               size:
                 width: 180
-            - id: button_17859
+            - id: button_17862
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17868
+        - id: divider_17871
           component: divider
           props: {}
         - id: paragraph_1857
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17869
+        - id: text_17872
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17870
+        - id: button_17873
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17871
+        - id: button_17874
           component: button
           props:
             label: Finance menu
@@ -112,16 +112,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17864
+        - id: heading_17867
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17865
+        - id: paragraph_17868
           component: paragraph
           props:
             text: Company card · ready to reconcile
-        - id: button_17858
+        - id: button_17861
           component: button
           props:
             label: Ask agent
@@ -134,7 +134,7 @@ page:
               value: Company card · ready to reconcile · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17866
+        - id: button_17869
           component: button
           props:
             label: Close panel

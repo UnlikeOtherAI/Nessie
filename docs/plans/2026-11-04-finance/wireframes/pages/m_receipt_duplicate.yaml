@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15210
+        - id: row_15213
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15208
+            - id: button_15211
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_15209
+            - id: icon_15212
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15207
+            - id: heading_15210
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
               size:
                 width: 180
-            - id: button_15206
+            - id: button_15209
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15222
+        - id: divider_15225
           component: divider
           props: {}
         - id: badge_489
@@ -69,7 +69,7 @@ page:
           component: paragraph
           props:
             text: You chose First upload as the document to keep. This copy is excluded from spending totals.
-        - id: button_4274
+        - id: button_4275
           component: button
           props:
             label: Open kept receipt
@@ -84,12 +84,12 @@ page:
               scope: app
               key: office_ready
               equals: false
-        - id: stack_4277
+        - id: stack_4278
           component: stack
           props:
             gap: 16
           children:
-            - id: button_4275
+            - id: button_4276
               component: button
               props:
                 label: Open kept receipt
@@ -104,7 +104,7 @@ page:
                   scope: app
                   key: evidence_linked
                   equals: true
-            - id: button_4276
+            - id: button_4277
               component: button
               props:
                 label: Open kept receipt
@@ -153,13 +153,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15223
+        - id: text_15226
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15224
+        - id: button_15227
           component: button
           props:
             label: Switch team
@@ -170,7 +170,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15225
+        - id: button_15228
           component: button
           props:
             label: Finance menu
@@ -189,44 +189,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_15211
+        - id: heading_15214
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15212
-          component: paragraph
-          props:
-            text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_15213
-          component: paragraph
-          props:
-            text: "Needs review: check flagged fields."
-        - id: paragraph_15214
-          component: paragraph
-          props:
-            text: "Ready: reviewed; not necessarily paid or reconciled."
         - id: paragraph_15215
           component: paragraph
           props:
-            text: "Duplicate: retained alternate, not another purchase."
+            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_15216
           component: paragraph
           props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_15217
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_15218
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_15219
+          component: paragraph
+          props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_15217
+        - id: divider_15220
           component: divider
           props: {}
-        - id: heading_15218
+        - id: heading_15221
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15219
+        - id: paragraph_15222
           component: paragraph
           props:
             text: OfficeLab · email copy
-        - id: button_15205
+        - id: button_15208
           component: button
           props:
             label: Ask agent
@@ -239,7 +239,7 @@ page:
               value: OfficeLab · email copy · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15220
+        - id: button_15223
           component: button
           props:
             label: Close panel

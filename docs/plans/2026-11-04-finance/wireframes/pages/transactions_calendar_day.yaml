@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13272
+        - id: row_13275
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13270
+            - id: button_13273
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_calendar
-            - id: icon_13271
+            - id: icon_13274
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13269
+            - id: heading_13272
               component: heading
               props:
                 text: Transactions by day
                 level: 1
-            - id: button_13268
+            - id: button_13271
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_calendar_day
-        - id: divider_13279
+        - id: divider_13282
           component: divider
           props: {}
-        - id: split_13278
+        - id: split_13281
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13277
+            - id: stack_13280
               component: stack
               props:
                 gap: 20
@@ -73,17 +73,17 @@ page:
                   props:
                     gap: 4
                   children:
-                    - id: paragraph_13280
+                    - id: paragraph_13283
                       component: paragraph
                       props:
                         text: "Main account · GBP · transaction dates · selected day "
-                    - id: paragraph_13281
+                    - id: paragraph_13284
                       component: paragraph
                       props:
                         text: "{{appState.finance_day}}"
                       stateBindings:
                         text: "{{appState.finance_day}}"
-                    - id: paragraph_13282
+                    - id: paragraph_13285
                       component: paragraph
                       props:
                         text: " November 2026"
@@ -364,7 +364,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_calendar
-            - id: section_13276
+            - id: section_13279
               component: section
               props: {}
               surface: false
@@ -385,16 +385,16 @@ page:
                   sizeKey: help_size_transactions_calendar_day
                   collapsedKey: help_transactions_calendar_day
               children:
-                - id: heading_13273
+                - id: heading_13276
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13274
+                - id: paragraph_13277
                   component: paragraph
                   props:
                     text: Transactions by day
-                - id: button_13267
+                - id: button_13270
                   component: button
                   props:
                     label: Ask agent
@@ -419,7 +419,7 @@ page:
                       value: Transactions by day · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13275
+                - id: button_13278
                   component: button
                   props:
                     label: Close panel
@@ -433,13 +433,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13283
+        - id: text_13286
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13284
+        - id: button_13287
           component: button
           props:
             label: Switch team
@@ -450,7 +450,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13285
+        - id: nav_13288
           component: nav
           props:
             items:
@@ -476,7 +476,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13286
+        - id: nav_13289
           component: nav
           props:
             items:

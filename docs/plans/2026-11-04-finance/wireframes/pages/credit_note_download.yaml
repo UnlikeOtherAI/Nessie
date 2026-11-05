@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10903
+        - id: row_10906
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10901
+            - id: button_10904
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: credit_note_source
-            - id: icon_10902
+            - id: icon_10905
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10900
+            - id: heading_10903
               component: heading
               props:
                 text: CN-1082.pdf
                 level: 1
-        - id: divider_10906
+        - id: divider_10909
           component: divider
           props: {}
         - id: paragraph_2969
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10907
+        - id: text_10910
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10908
+        - id: button_10911
           component: button
           props:
             label: Switch team
@@ -83,7 +83,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10909
+        - id: nav_10912
           component: nav
           props:
             items:
@@ -109,7 +109,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10910
+        - id: nav_10913
           component: nav
           props:
             items:

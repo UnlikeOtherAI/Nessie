@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7725
+        - id: row_7728
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7723
+            - id: button_7726
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_7724
+            - id: icon_7727
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7722
+            - id: heading_7725
               component: heading
               props:
                 text: Build an analysis
                 level: 1
-            - id: button_7721
+            - id: button_7724
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_analysis_new
-        - id: divider_7732
+        - id: divider_7735
           component: divider
           props: {}
-        - id: split_7731
+        - id: split_7734
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7730
+            - id: stack_7733
               component: stack
               props:
                 gap: 20
@@ -174,7 +174,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: analysis_chart
-            - id: section_7729
+            - id: section_7732
               component: section
               props: {}
               surface: false
@@ -195,16 +195,16 @@ page:
                   sizeKey: help_size_analysis_new
                   collapsedKey: help_analysis_new
               children:
-                - id: heading_7726
+                - id: heading_7729
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7727
+                - id: paragraph_7730
                   component: paragraph
                   props:
                     text: Build an analysis
-                - id: button_7720
+                - id: button_7723
                   component: button
                   props:
                     label: Ask agent
@@ -229,7 +229,7 @@ page:
                       value: Build an analysis · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7728
+                - id: button_7731
                   component: button
                   props:
                     label: Close panel
@@ -243,13 +243,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7733
+        - id: text_7736
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7734
+        - id: button_7737
           component: button
           props:
             label: Switch team
@@ -260,7 +260,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7735
+        - id: nav_7738
           component: nav
           props:
             items:
@@ -286,7 +286,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7736
+        - id: nav_7739
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_23148
+        - id: row_23151
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_23146
+            - id: button_23149
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_23147
+            - id: icon_23150
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_23145
+            - id: heading_23148
               component: heading
               props:
                 text: Preferences · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_23151
+        - id: divider_23154
           component: divider
           props: {}
-        - id: button_4929
+        - id: button_4932
           component: button
           props:
             label: Finance preferences
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_preferences
-        - id: button_4930
+        - id: button_4933
           component: button
           props:
             label: Reporting
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reporting_preferences
-        - id: button_4931
+        - id: button_4934
           component: button
           props:
             label: Locale example · Czech
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locale_example
-        - id: button_4932
+        - id: button_4935
           component: button
           props:
             label: Exchange rates
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_exchange_rates
-        - id: button_4933
+        - id: button_4936
           component: button
           props:
             label: Dated exchange rate
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_exchange_rate_edit
-        - id: button_4934
+        - id: button_4937
           component: button
           props:
             label: Categories and tags
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_categories
-        - id: button_4935
+        - id: button_4938
           component: button
           props:
             label: Category
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_category_edit
-        - id: button_4936
+        - id: button_4939
           component: button
           props:
             label: Archive Office supplies?
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_category_archive
-        - id: button_4937
+        - id: button_4940
           component: button
           props:
             label: Tags
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tags
-        - id: button_4938
+        - id: button_4941
           component: button
           props:
             label: Tag saved
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tags_saved
-        - id: button_4939
+        - id: button_4942
           component: button
           props:
             label: Receipt review defaults
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_review_defaults
-        - id: button_4940
+        - id: button_4943
           component: button
           props:
             label: Receipt intake

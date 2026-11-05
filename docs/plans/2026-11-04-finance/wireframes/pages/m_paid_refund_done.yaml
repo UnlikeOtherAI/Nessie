@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21208
+        - id: row_21211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21206
+            - id: button_21209
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_21207
+            - id: icon_21210
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21205
+            - id: heading_21208
               component: heading
               props:
                 text: INV-014 · refund recorded
                 level: 1
               size:
                 width: 180
-            - id: button_21204
+            - id: button_21207
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21213
+        - id: divider_21216
           component: divider
           props: {}
         - id: paragraph_3307
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21214
+        - id: text_21217
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21215
+        - id: button_21218
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21216
+        - id: button_21219
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21209
+        - id: heading_21212
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21210
+        - id: paragraph_21213
           component: paragraph
           props:
             text: INV-014 · refund recorded
-        - id: button_21203
+        - id: button_21206
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: INV-014 · refund recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21211
+        - id: button_21214
           component: button
           props:
             label: Close panel

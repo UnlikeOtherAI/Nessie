@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12305
+        - id: row_12308
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12303
+            - id: button_12306
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: customer_refund
-            - id: icon_12304
+            - id: icon_12307
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12302
+            - id: heading_12305
               component: heading
               props:
                 text: Link existing Oak refund
                 level: 1
-            - id: button_12301
+            - id: button_12304
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund_existing
-        - id: divider_12312
+        - id: divider_12315
           component: divider
           props: {}
-        - id: split_12311
+        - id: split_12314
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12310
+            - id: stack_12313
               component: stack
               props:
                 gap: 20
@@ -126,7 +126,7 @@ page:
                       scope: app
                       key: invoice_014_refunded
                       equals: true
-            - id: section_12309
+            - id: section_12312
               component: section
               props: {}
               surface: false
@@ -147,16 +147,16 @@ page:
                   sizeKey: help_size_customer_refund_existing
                   collapsedKey: help_customer_refund_existing
               children:
-                - id: heading_12306
+                - id: heading_12309
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12307
+                - id: paragraph_12310
                   component: paragraph
                   props:
                     text: Link existing Oak refund
-                - id: button_12300
+                - id: button_12303
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Link existing Oak refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12308
+                - id: button_12311
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12313
+        - id: text_12316
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12314
+        - id: button_12317
           component: button
           props:
             label: Switch team
@@ -212,7 +212,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12315
+        - id: nav_12318
           component: nav
           props:
             items:
@@ -238,7 +238,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12316
+        - id: nav_12319
           component: nav
           props:
             items:

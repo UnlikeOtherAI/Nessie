@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15719
+        - id: row_15722
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15717
+            - id: button_15720
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_15718
+            - id: icon_15721
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15716
+            - id: heading_15719
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
               size:
                 width: 180
-            - id: button_15715
+            - id: button_15718
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15724
+        - id: divider_15727
           component: divider
           props: {}
         - id: chart_797
@@ -71,23 +71,6 @@ page:
           props:
             gap: 16
           children:
-            - id: section_15727
-              component: section
-              props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: paragraph_15725
-                  component: paragraph
-                  props:
-                    text: "Date: 3 Nov 2026"
-                - id: paragraph_15726
-                  component: paragraph
-                  props:
-                    text: "Closing balance: £12,345.67"
             - id: section_15730
               component: section
               props:
@@ -100,11 +83,11 @@ page:
                 - id: paragraph_15728
                   component: paragraph
                   props:
-                    text: "Date: 2 Nov 2026"
+                    text: "Date: 3 Nov 2026"
                 - id: paragraph_15729
                   component: paragraph
                   props:
-                    text: "Closing balance: £12,433.67"
+                    text: "Closing balance: £12,345.67"
             - id: section_15733
               component: section
               props:
@@ -117,11 +100,11 @@ page:
                 - id: paragraph_15731
                   component: paragraph
                   props:
-                    text: "Date: 1 Nov 2026"
+                    text: "Date: 2 Nov 2026"
                 - id: paragraph_15732
                   component: paragraph
                   props:
-                    text: "Closing balance: £12,553.67"
+                    text: "Closing balance: £12,433.67"
             - id: section_15736
               component: section
               props:
@@ -134,8 +117,25 @@ page:
                 - id: paragraph_15734
                   component: paragraph
                   props:
-                    text: "Date: 31 Oct 2026"
+                    text: "Date: 1 Nov 2026"
                 - id: paragraph_15735
+                  component: paragraph
+                  props:
+                    text: "Closing balance: £12,553.67"
+            - id: section_15739
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_15737
+                  component: paragraph
+                  props:
+                    text: "Date: 31 Oct 2026"
+                - id: paragraph_15738
                   component: paragraph
                   props:
                     text: "Closing balance: £12,879.07"
@@ -151,13 +151,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15737
+        - id: text_15740
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15738
+        - id: button_15741
           component: button
           props:
             label: Switch team
@@ -168,7 +168,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15739
+        - id: button_15742
           component: button
           props:
             label: Finance menu
@@ -187,16 +187,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15720
+        - id: heading_15723
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15721
+        - id: paragraph_15724
           component: paragraph
           props:
             text: Main account · balance history
-        - id: button_15714
+        - id: button_15717
           component: button
           props:
             label: Ask agent
@@ -209,7 +209,7 @@ page:
               value: Main account · balance history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15722
+        - id: button_15725
           component: button
           props:
             label: Close panel

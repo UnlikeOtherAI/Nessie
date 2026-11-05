@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14263
+        - id: row_14266
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14261
+            - id: button_14264
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14262
+            - id: icon_14265
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14260
+            - id: heading_14263
               component: heading
               props:
                 text: Overview · review 1
                 level: 1
-        - id: divider_14266
+        - id: divider_14269
           component: divider
           props: {}
-        - id: button_4843
+        - id: button_4846
           component: button
           props:
             label: Finance
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: overview
-        - id: button_4844
+        - id: button_4847
           component: button
           props:
             label: Finance
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: overview_empty
-        - id: button_4845
+        - id: button_4848
           component: button
           props:
             label: Choose your overview
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: overview_customise
-        - id: button_4846
+        - id: button_4849
           component: button
           props:
             label: Finance · Retail team

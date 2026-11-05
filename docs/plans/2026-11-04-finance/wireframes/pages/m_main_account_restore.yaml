@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22746
+        - id: row_22749
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22744
+            - id: button_22747
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archived_done
-            - id: icon_22745
+            - id: icon_22748
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22743
+            - id: heading_22746
               component: heading
               props:
                 text: Restore Main account?
                 level: 1
               size:
                 width: 180
-            - id: button_22742
+            - id: button_22745
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22751
+        - id: divider_22754
           component: divider
           props: {}
         - id: paragraph_4049
@@ -91,13 +91,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22752
+        - id: text_22755
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22753
+        - id: button_22756
           component: button
           props:
             label: Switch team
@@ -108,7 +108,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22754
+        - id: button_22757
           component: button
           props:
             label: Finance menu
@@ -127,16 +127,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22747
+        - id: heading_22750
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22748
+        - id: paragraph_22751
           component: paragraph
           props:
             text: Restore Main account?
-        - id: button_22741
+        - id: button_22744
           component: button
           props:
             label: Ask agent
@@ -149,7 +149,7 @@ page:
               value: Restore Main account? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22749
+        - id: button_22752
           component: button
           props:
             label: Close panel

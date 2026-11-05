@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16971
+        - id: row_16974
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16969
+            - id: button_16972
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_16970
+            - id: icon_16973
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16968
+            - id: heading_16971
               component: heading
               props:
                 text: No matching transactions
                 level: 1
               size:
                 width: 180
-            - id: button_16967
+            - id: button_16970
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16976
+        - id: divider_16979
           component: divider
           props: {}
         - id: empty_state_1392
@@ -93,13 +93,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16977
+        - id: text_16980
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16978
+        - id: button_16981
           component: button
           props:
             label: Switch team
@@ -110,7 +110,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16979
+        - id: button_16982
           component: button
           props:
             label: Finance menu
@@ -129,16 +129,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16972
+        - id: heading_16975
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16973
+        - id: paragraph_16976
           component: paragraph
           props:
             text: No matching transactions
-        - id: button_16966
+        - id: button_16969
           component: button
           props:
             label: Ask agent
@@ -151,7 +151,7 @@ page:
               value: No matching transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16974
+        - id: button_16977
           component: button
           props:
             label: Close panel

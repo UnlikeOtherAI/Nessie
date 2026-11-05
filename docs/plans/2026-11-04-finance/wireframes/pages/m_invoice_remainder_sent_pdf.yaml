@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22611
+        - id: row_22614
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22609
+            - id: button_22612
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_sent
-            - id: icon_22610
+            - id: icon_22613
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22608
+            - id: heading_22611
               component: heading
               props:
                 text: INV-015.pdf · £60.00
                 level: 1
               size:
                 width: 180
-            - id: button_22607
+            - id: button_22610
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22616
+        - id: divider_22619
           component: divider
           props: {}
         - id: badge_3902
@@ -81,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22617
+        - id: text_22620
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22618
+        - id: button_22621
           component: button
           props:
             label: Switch team
@@ -98,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22619
+        - id: button_22622
           component: button
           props:
             label: Finance menu
@@ -117,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22612
+        - id: heading_22615
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22613
+        - id: paragraph_22616
           component: paragraph
           props:
             text: INV-015.pdf · £60.00
-        - id: button_22606
+        - id: button_22609
           component: button
           props:
             label: Ask agent
@@ -139,7 +139,7 @@ page:
               value: INV-015.pdf · £60.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22614
+        - id: button_22617
           component: button
           props:
             label: Close panel

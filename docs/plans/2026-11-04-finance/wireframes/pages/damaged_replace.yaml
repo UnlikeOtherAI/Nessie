@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11004
+        - id: row_11007
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11002
+            - id: button_11005
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_failed
-            - id: icon_11003
+            - id: icon_11006
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11001
+            - id: heading_11004
               component: heading
               props:
                 text: Replace receipt original
                 level: 1
-            - id: button_11000
+            - id: button_11003
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_damaged_replace
-        - id: divider_11011
+        - id: divider_11014
           component: divider
           props: {}
-        - id: split_11010
+        - id: split_11013
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11009
+            - id: stack_11012
               component: stack
               props:
                 gap: 20
@@ -110,7 +110,7 @@ page:
                       value: Processing
                     - type: navigation
                       targetRoute: damaged_processing
-            - id: section_11008
+            - id: section_11011
               component: section
               props: {}
               surface: false
@@ -131,16 +131,16 @@ page:
                   sizeKey: help_size_damaged_replace
                   collapsedKey: help_damaged_replace
               children:
-                - id: heading_11005
+                - id: heading_11008
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11006
+                - id: paragraph_11009
                   component: paragraph
                   props:
                     text: Studio · document Damaged_scan.pdf · same retained document
-                - id: button_10999
+                - id: button_11002
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: Studio · document Damaged_scan.pdf · same retained document · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11007
+                - id: button_11010
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11012
+        - id: text_11015
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11013
+        - id: button_11016
           component: button
           props:
             label: Switch team
@@ -196,7 +196,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11014
+        - id: nav_11017
           component: nav
           props:
             items:
@@ -222,7 +222,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11015
+        - id: nav_11018
           component: nav
           props:
             items:

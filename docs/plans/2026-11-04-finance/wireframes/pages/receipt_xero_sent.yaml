@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10461
+        - id: row_10464
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10459
+            - id: button_10462
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-            - id: icon_10460
+            - id: icon_10463
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10458
+            - id: heading_10461
               component: heading
               props:
                 text: OfficeLab · Xero draft created
                 level: 1
-            - id: button_10457
+            - id: button_10460
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_xero_sent
-        - id: divider_10471
+        - id: divider_10474
           component: divider
           props: {}
-        - id: split_10470
+        - id: split_10473
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10469
+            - id: stack_10472
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_xero
-            - id: section_10468
+            - id: section_10471
               component: section
               props: {}
               surface: false
@@ -129,30 +129,30 @@ page:
                   sizeKey: help_size_receipt_xero_sent
                   collapsedKey: help_receipt_xero_sent
               children:
-                - id: heading_10462
+                - id: heading_10465
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_10463
+                - id: paragraph_10466
                   component: paragraph
                   props:
                     text: >-
                       Compare the supplier, date and amounts with the original. Ready means reviewed, not paid
                       or reconciled.
-                - id: divider_10464
+                - id: divider_10467
                   component: divider
                   props: {}
-                - id: heading_10465
+                - id: heading_10468
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10466
+                - id: paragraph_10469
                   component: paragraph
                   props:
                     text: OfficeLab · Xero draft created
-                - id: button_10456
+                - id: button_10459
                   component: button
                   props:
                     label: Ask agent
@@ -177,7 +177,7 @@ page:
                       value: OfficeLab · Xero draft created · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10467
+                - id: button_10470
                   component: button
                   props:
                     label: Close panel
@@ -191,13 +191,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10472
+        - id: text_10475
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10473
+        - id: button_10476
           component: button
           props:
             label: Switch team
@@ -208,7 +208,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10474
+        - id: nav_10477
           component: nav
           props:
             items:
@@ -234,7 +234,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10475
+        - id: nav_10478
           component: nav
           props:
             items:

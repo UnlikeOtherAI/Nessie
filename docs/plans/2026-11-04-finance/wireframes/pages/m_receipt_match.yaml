@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15294
+        - id: row_15297
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15292
+            - id: button_15295
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready_unlinked
-            - id: icon_15293
+            - id: icon_15296
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15291
+            - id: heading_15294
               component: heading
               props:
                 text: Match receipt to transaction
                 level: 1
               size:
                 width: 180
-            - id: button_15290
+            - id: button_15293
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15306
+        - id: divider_15309
           component: divider
           props: {}
         - id: paragraph_526
@@ -144,13 +144,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15307
+        - id: text_15310
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15308
+        - id: button_15311
           component: button
           props:
             label: Switch team
@@ -161,7 +161,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15309
+        - id: button_15312
           component: button
           props:
             label: Finance menu
@@ -180,44 +180,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_15295
+        - id: heading_15298
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15296
-          component: paragraph
-          props:
-            text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_15297
-          component: paragraph
-          props:
-            text: "Needs review: check flagged fields."
-        - id: paragraph_15298
-          component: paragraph
-          props:
-            text: "Ready: reviewed; not necessarily paid or reconciled."
         - id: paragraph_15299
           component: paragraph
           props:
-            text: "Duplicate: retained alternate, not another purchase."
+            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_15300
           component: paragraph
           props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_15301
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_15302
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_15303
+          component: paragraph
+          props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_15301
+        - id: divider_15304
           component: divider
           props: {}
-        - id: heading_15302
+        - id: heading_15305
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15303
+        - id: paragraph_15306
           component: paragraph
           props:
             text: Match receipt to transaction
-        - id: button_15289
+        - id: button_15292
           component: button
           props:
             label: Ask agent
@@ -230,7 +230,7 @@ page:
               value: Match receipt to transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15304
+        - id: button_15307
           component: button
           props:
             label: Close panel
