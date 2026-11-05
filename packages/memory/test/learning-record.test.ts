@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { renderProcedureMarkdown } from '@remember-ninja/learning'
+import { renderProcedureMarkdown, validateProcedureMarkdown } from '@remember-ninja/learning'
 
+import { canonicalLearningMarkdown } from '../src/learning-markdown.js'
 import { extractConsolidationCandidates } from '../src/consolidation-candidates.js'
 import { validateLearningCandidate, learningManifest, type LearningCaptureEvidence } from '../src/learning-record.js'
 
@@ -43,4 +44,54 @@ test('one extraction cannot file two procedures or widen the 320-character factu
   await assert.rejects(extractConsolidationCandidates({ evidence,
     extract: async () => ({ candidates: [{ ...candidate, kind: 'knowledge', content: 'x'.repeat(321) }] }),
     messages: [{ id: MESSAGE, role: 'user', content: 'Export this document.' }] }))
+})
+
+test('complete model sections receive canonical anchors without another inference or broader source', async () => {
+  const plain = body.replace(/^<a id="[^"]+"><\/a>\n/gmu, '')
+  const privateBody = plain.replace('Observed once;', 'Observed folder Dossiers/2026;')
+  let calls = 0
+  const [learned] = await extractConsolidationCandidates({ evidence, classify: true,
+    extract: async () => {
+      calls += 1
+      return { candidates: [{ ...candidate, content: privateBody, generalised: plain,
+        namesPrivate: true, usableInFrontOfOthers: true }] }
+    }, messages: [{ id: MESSAGE, role: 'user', content: 'Export this document.' }] })
+  assert.equal(calls, 1)
+  assert.ok(learned)
+  assert.deepEqual(validateProcedureMarkdown(learned.content, 'procedure'), [])
+  assert.match(learned.content, /Dossiers\/2026/u)
+  assert.equal(learned.classification?.generalised, body)
+  assert.doesNotMatch(learned.classification!.generalised!, /Dossiers\/2026/u)
+  assert.deepEqual(learned.sourceMessageIds, [MESSAGE])
+  assert.deepEqual(learned.learning?.evidence, { runIds: ['run'], toolCallIds: ['call'] })
+  assert.equal(canonicalLearningMarkdown(learned.content, 'procedure'), learned.content)
+  const partial = '<a id="applicability"></a>\n' + plain
+  assert.equal(canonicalLearningMarkdown(partial, 'procedure'), body)
+  const template = renderProcedureMarkdown({ applicability: 'For an approved export.',
+    steps: 'Use the approved export tool.', 'evidence-and-limitations': 'Observed once.' })
+  assert.equal(canonicalLearningMarkdown(template.replace(/^<a id="[^"]+"><\/a>\n/gmu, ''), 'template'), template)
+})
+
+test('missing, duplicated, conflicting and fenced sections are never repaired into a procedure', () => {
+  const plain = body.replace(/^<a id="[^"]+"><\/a>\n/gmu, '')
+  const invalid = [
+    plain.replace('## Recovery\nStop if access is refused.\n\n', ''),
+    plain + '\n## Inputs\nA second ambiguous input section.',
+    plain.replace('## Inputs', '<a id="steps"></a>\n## Inputs'),
+    '~~~markdown\n' + plain + '\n~~~',
+    '<!--\n' + plain + '\n-->',
+  ]
+  for (const content of invalid) {
+    assert.equal(canonicalLearningMarkdown(content, 'procedure'), content)
+    assert.equal(validateLearningCandidate({ ...candidate, content }, evidence), null)
+  }
+})
+
+test('adding structural anchors cannot bypass the final content-size limit', async () => {
+  const plain = body.replace(/^<a id="[^"]+"><\/a>\n/gmu, '')
+  const content = plain + 'x'.repeat(1590 - plain.length)
+  const result = await extractConsolidationCandidates({ evidence,
+    extract: async () => ({ candidates: [{ ...candidate, content }] }),
+    messages: [{ id: MESSAGE, role: 'user', content: 'Export this document.' }] })
+  assert.deepEqual(result, [])
 })

@@ -53,6 +53,7 @@ export const runMemoryReadTool = async (
   return JSON.stringify({ id: memory.id, state: linked?.state ?? learning?.state ?? null,
     content: content.slice(offset, end), nextOffset: end < content.length ? end : null,
     evidence: memoryRecordKind(memory.metadata) === 'episode'
-      ? 'This records requests and unverified agent replies, not task success. Verify claims against source evidence.'
+      ? 'An episode contains unverified requests and agent replies. A successful memory_read or retained evidence '
+        + 'proves this memory was retrieved, not that any earlier search, document read or task succeeded.'
       : 'Reading is not proof that this procedure applies or succeeds.' })
 }

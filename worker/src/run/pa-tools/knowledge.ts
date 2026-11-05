@@ -46,6 +46,11 @@ const MAX_KB_SEARCH_LIMIT = 8
 const DEFAULT_KB_SEARCH_LIMIT = 5
 const MAX_LIST_SPACES = 50
 
+// A published-only projection deliberately hides mutable draft titles. An empty
+// published body still has a readable page, but no caption to use as its link.
+const knowledgePageCaption = (page: Pick<KnowledgePageRecord, 'title' | 'publishedReadOnly'>): string =>
+  page.publishedReadOnly && !page.title.trim() ? 'Untitled published page' : page.title
+
 export const resolveKnowledgeDisclosureViewer = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<DisclosureViewer> => (await resolveKnowledgeAccessViewers(context)).disclosureViewer
@@ -186,7 +191,7 @@ export const runKbSearchTool = async (
   const lines = readableHits.map((hit, index) =>
     [
       `${index + 1}. ${formatNessieResourceLink({
-        kind: 'document', id: hit.page.id, name: hit.page.title, spaceId: hit.page.spaceId,
+        kind: 'document', id: hit.page.id, name: knowledgePageCaption(hit.page), spaceId: hit.page.spaceId,
       })}`,
       `   pageId=${hit.page.id} spaceId=${hit.page.spaceId} kind=${hit.page.kind} status=${hit.page.status}`,
       `   publishedVersionId=${hit.page.publishedVersionId ?? 'none'}`,
@@ -265,7 +270,7 @@ export const runKbPageReadTool = async (
   const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)
 
   const lines = [
-    `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })}`,
+    `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: knowledgePageCaption(page), spaceId: page.spaceId })}`,
     `pageId=${page.id} spaceId=${page.spaceId} `
       + `${holdsMetadata ? `status=${page.status} ` : version.id === page.publishedVersionId ? 'status=published ' : ''}`
       + `kind=${page.kind}`,
@@ -294,7 +299,7 @@ const renderPageTree = (nodes: KnowledgePageTreeNode[], spaceId: string): string
   const lines: string[] = []
   const walk = (node: KnowledgePageTreeNode, depth: number): void => {
     lines.push(`${'  '.repeat(depth)}- `
-      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: node.title, spaceId })} `
+      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: knowledgePageCaption(node), spaceId })} `
       + `(pageId=${node.id}, kind=${node.kind}, status=${node.status}, `
       + `publishedVersionId=${node.publishedVersionId ?? 'none'})`)
     for (const childId of node.childPageIds) {
@@ -367,7 +372,7 @@ const runKbListByTaskTool = async (
 
   const lines = visible.map(
     (page, index) => `${index + 1}. `
-      + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })} `
+      + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: knowledgePageCaption(page), spaceId: page.spaceId })} `
       + `(pageId=${page.id}, kind=${page.kind}, status=${page.status}, `
       + `publishedVersionId=${page.publishedVersionId ?? 'none'})`,
   )
