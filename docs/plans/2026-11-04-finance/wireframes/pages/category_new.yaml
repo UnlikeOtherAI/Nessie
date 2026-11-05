@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11143
+        - id: row_11144
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11141
+            - id: button_11142
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: categories
-            - id: icon_11142
+            - id: icon_11143
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11140
+            - id: heading_11141
               component: heading
               props:
                 text: New category
                 level: 1
-            - id: button_11139
+            - id: button_11140
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_new
-        - id: divider_11150
+        - id: divider_11151
           component: divider
           props: {}
-        - id: split_11149
+        - id: split_11150
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11148
+            - id: stack_11149
               component: stack
               props:
                 gap: 20
               children:
-                - id: input_3499
+                - id: input_3500
                   component: input
                   props:
                     label: Name
                     value: Training
                     inputType: text
-                - id: select_3500
+                - id: select_3501
                   component: select
                   props:
                     label: Type
@@ -83,7 +83,7 @@ page:
                       - Income
                       - Transfer fee
                     placeholder: Expense
-                - id: select_3501
+                - id: select_3502
                   component: select
                   props:
                     label: Parent
@@ -92,7 +92,7 @@ page:
                       - Income
                       - None
                     placeholder: Expenses
-                - id: button_3502
+                - id: button_3503
                   component: button
                   props:
                     label: Save category
@@ -101,7 +101,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: categories
-            - id: section_11147
+            - id: section_11148
               component: section
               props: {}
               surface: false
@@ -122,16 +122,16 @@ page:
                   sizeKey: help_size_category_new
                   collapsedKey: help_category_new
               children:
-                - id: heading_11144
+                - id: heading_11145
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11145
+                - id: paragraph_11146
                   component: paragraph
                   props:
                     text: New category
-                - id: button_11138
+                - id: button_11139
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +156,7 @@ page:
                       value: New category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11146
+                - id: button_11147
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +170,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11151
+        - id: text_11152
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11152
+        - id: button_11153
           component: button
           props:
             label: Switch team
@@ -187,7 +187,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11153
+        - id: nav_11154
           component: nav
           props:
             items:
@@ -213,7 +213,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11154
+        - id: nav_11155
           component: nav
           props:
             items:

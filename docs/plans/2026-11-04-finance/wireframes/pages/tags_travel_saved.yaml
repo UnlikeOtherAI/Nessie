@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12282
+        - id: row_12283
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12280
+            - id: button_12281
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_tags
-            - id: icon_12281
+            - id: icon_12282
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12279
+            - id: heading_12280
               component: heading
               props:
                 text: Work travel · tag saved
                 level: 1
-            - id: button_12278
+            - id: button_12279
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_tags_travel_saved
-        - id: divider_12289
+        - id: divider_12290
           component: divider
           props: {}
-        - id: split_12288
+        - id: split_12289
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12287
+            - id: stack_12288
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3568
+                - id: paragraph_3569
                   component: paragraph
                   props:
                     text: >-
                       Business travel was renamed Work travel on the three reviewed October movements.
                       November and Studio tags are unchanged.
-                - id: button_3569
+                - id: button_3570
                   component: button
                   props:
                     label: Inspect affected transactions
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions_tag_travel
-                - id: button_3570
+                - id: button_3571
                   component: button
                   props:
                     label: Back to tags
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: tags
-            - id: section_12286
+            - id: section_12287
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_tags_travel_saved
                   collapsedKey: help_tags_travel_saved
               children:
-                - id: heading_12283
+                - id: heading_12284
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12284
+                - id: paragraph_12285
                   component: paragraph
                   props:
                     text: Work travel · tag saved
-                - id: button_12277
+                - id: button_12278
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Work travel · tag saved · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12285
+                - id: button_12286
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12290
+        - id: text_12291
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12291
+        - id: button_12292
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12292
+        - id: nav_12293
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12293
+        - id: nav_12294
           component: nav
           props:
             items:

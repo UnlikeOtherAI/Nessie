@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14455
+        - id: row_14456
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14453
+            - id: button_14454
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transfer_new
-            - id: icon_14454
+            - id: icon_14455
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14452
+            - id: heading_14453
               component: heading
               props:
                 text: Record this transfer?
                 level: 1
               size:
                 width: 180
-            - id: button_14451
+            - id: button_14452
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14460
+        - id: divider_14461
           component: divider
           props: {}
         - id: table_688
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_14463
+            - id: section_14464
               component: section
               props:
                 title: ""
@@ -74,15 +74,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14461
-                  component: paragraph
-                  props:
-                    text: "Movement: Main account"
                 - id: paragraph_14462
                   component: paragraph
                   props:
+                    text: "Movement: Main account"
+                - id: paragraph_14463
+                  component: paragraph
+                  props:
                     text: "Amount: −£100.00 GBP"
-            - id: section_14466
+            - id: section_14467
               component: section
               props:
                 title: ""
@@ -91,15 +91,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14464
-                  component: paragraph
-                  props:
-                    text: "Movement: Euro account"
                 - id: paragraph_14465
                   component: paragraph
                   props:
+                    text: "Movement: Euro account"
+                - id: paragraph_14466
+                  component: paragraph
+                  props:
                     text: "Amount: +€115.00 EUR"
-            - id: section_14469
+            - id: section_14470
               component: section
               props:
                 title: ""
@@ -108,11 +108,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14467
+                - id: paragraph_14468
                   component: paragraph
                   props:
                     text: "Movement: Transfer fee"
-                - id: paragraph_14468
+                - id: paragraph_14469
                   component: paragraph
                   props:
                     text: "Amount: −£2.50 GBP"
@@ -148,13 +148,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14470
+        - id: text_14471
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14471
+        - id: button_14472
           component: button
           props:
             label: Switch team
@@ -165,7 +165,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14472
+        - id: button_14473
           component: button
           props:
             label: Finance menu
@@ -184,16 +184,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14456
+        - id: heading_14457
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14457
+        - id: paragraph_14458
           component: paragraph
           props:
             text: Record this transfer?
-        - id: button_14450
+        - id: button_14451
           component: button
           props:
             label: Ask agent
@@ -206,7 +206,7 @@ page:
               value: Record this transfer? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14458
+        - id: button_14459
           component: button
           props:
             label: Close panel

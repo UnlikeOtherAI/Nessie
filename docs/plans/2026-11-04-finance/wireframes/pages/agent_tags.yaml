@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10878
+        - id: row_10879
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10876
+            - id: button_10877
               component: button
               props:
                 label: Back
@@ -35,26 +35,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: tags
-            - id: icon_10877
+            - id: icon_10878
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10875
+            - id: heading_10876
               component: heading
               props:
                 text: CFO · organise tags
                 level: 1
-        - id: divider_10881
+        - id: divider_10882
           component: divider
           props: {}
-        - id: paragraph_3564
+        - id: paragraph_3565
           component: paragraph
           props:
             text: >-
               Rename Business travel → Work travel on these three actual October transactions. Amounts and
               categories do not change.
-        - id: table_3565
+        - id: table_3566
           component: table
           props:
             columns:
@@ -74,7 +74,7 @@ page:
               - c0: Taxi · 22 Oct
                 c1: Company card
                 c2: £14.00
-        - id: button_3566
+        - id: button_3567
           component: button
           props:
             label: Keep current tags
@@ -83,7 +83,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tags
-        - id: button_3567
+        - id: button_3568
           component: button
           props:
             label: Apply reviewed tag rename
@@ -99,13 +99,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10882
+        - id: text_10883
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10883
+        - id: button_10884
           component: button
           props:
             label: Switch team
@@ -116,7 +116,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10884
+        - id: nav_10885
           component: nav
           props:
             items:
@@ -142,7 +142,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10885
+        - id: nav_10886
           component: nav
           props:
             items:

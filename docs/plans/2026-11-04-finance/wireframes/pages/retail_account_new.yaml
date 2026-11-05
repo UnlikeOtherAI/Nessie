@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12406
+        - id: row_12407
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12404
+            - id: button_12405
               component: button
               props:
                 label: Back
@@ -35,39 +35,39 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_configured
-            - id: icon_12405
+            - id: icon_12406
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12403
+            - id: heading_12404
               component: heading
               props:
                 text: New Retail account
                 level: 1
-        - id: divider_12409
+        - id: divider_12410
           component: divider
           props: {}
-        - id: input_3613
+        - id: input_3614
           component: input
           props:
             label: Account name
             value: Retail till
             inputType: text
-        - id: select_3614
+        - id: select_3615
           component: select
           props:
             label: Currency
             options:
               - GBP
             placeholder: GBP
-        - id: input_3615
+        - id: input_3616
           component: input
           props:
             label: Opening balance
             value: "0.00"
             inputType: text
-        - id: button_3616
+        - id: button_3617
           component: button
           props:
             label: Create Retail account
@@ -79,13 +79,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12410
+        - id: text_12411
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_12411
+        - id: button_12412
           component: button
           props:
             label: Switch team
@@ -96,7 +96,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12412
+        - id: nav_12413
           component: nav
           props:
             items:
@@ -122,7 +122,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12413
+        - id: nav_12414
           component: nav
           props:
             items:

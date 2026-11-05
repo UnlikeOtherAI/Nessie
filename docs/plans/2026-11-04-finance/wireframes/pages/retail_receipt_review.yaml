@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12445
+        - id: row_12446
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12443
+            - id: button_12444
               component: button
               props:
                 label: Back
@@ -35,29 +35,29 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_capture
-            - id: icon_12444
+            - id: icon_12445
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12442
+            - id: heading_12443
               component: heading
               props:
                 text: Retail parking · review
                 level: 1
-        - id: divider_12448
+        - id: divider_12449
           component: divider
           props: {}
-        - id: badge_3622
+        - id: badge_3623
           component: badge
           props:
             text: Needs review
             variant: outline
-        - id: paragraph_3623
+        - id: paragraph_3624
           component: paragraph
           props:
             text: Retail-parking.jpg · £5.00 GBP · 5 November · Travel. Compare the original before confirming.
-        - id: button_3624
+        - id: button_3625
           component: button
           props:
             label: Mark Retail receipt ready
@@ -73,13 +73,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12449
+        - id: text_12450
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_12450
+        - id: button_12451
           component: button
           props:
             label: Switch team
@@ -90,7 +90,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12451
+        - id: nav_12452
           component: nav
           props:
             items:
@@ -116,7 +116,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12452
+        - id: nav_12453
           component: nav
           props:
             items:

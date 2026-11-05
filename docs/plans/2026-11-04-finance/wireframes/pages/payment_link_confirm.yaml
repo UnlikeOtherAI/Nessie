@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8029
+        - id: row_8030
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8027
+            - id: button_8028
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_pick
-            - id: icon_8028
+            - id: icon_8029
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8026
+            - id: heading_8027
               component: heading
               props:
                 text: Allocate £750.00 to INV-014?
                 level: 1
-            - id: button_8025
+            - id: button_8026
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_link_confirm
-        - id: divider_8039
+        - id: divider_8040
           component: divider
           props: {}
-        - id: split_8038
+        - id: split_8039
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8037
+            - id: stack_8038
               component: stack
               props:
                 gap: 20
@@ -120,7 +120,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: payment_pick
-            - id: section_8036
+            - id: section_8037
               component: section
               props: {}
               surface: false
@@ -141,31 +141,31 @@ page:
                   sizeKey: help_size_payment_link_confirm
                   collapsedKey: help_payment_link_confirm
               children:
-                - id: heading_8030
+                - id: heading_8031
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_8031
+                - id: paragraph_8032
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_8032
+                - id: divider_8033
                   component: divider
                   props: {}
-                - id: heading_8033
+                - id: heading_8034
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8034
+                - id: paragraph_8035
                   component: paragraph
                   props:
                     text: Allocate £750.00 to INV-014?
-                - id: button_8024
+                - id: button_8025
                   component: button
                   props:
                     label: Ask agent
@@ -190,7 +190,7 @@ page:
                       value: Allocate £750.00 to INV-014? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8035
+                - id: button_8036
                   component: button
                   props:
                     label: Close panel
@@ -204,13 +204,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8040
+        - id: text_8041
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8041
+        - id: button_8042
           component: button
           props:
             label: Switch team
@@ -221,7 +221,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8042
+        - id: nav_8043
           component: nav
           props:
             items:
@@ -247,7 +247,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8043
+        - id: nav_8044
           component: nav
           props:
             items:

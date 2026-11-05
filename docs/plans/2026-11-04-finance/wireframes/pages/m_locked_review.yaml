@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18870
+        - id: row_18871
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18868
+            - id: button_18869
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_processing
-            - id: icon_18869
+            - id: icon_18870
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18867
+            - id: heading_18868
               component: heading
               props:
                 text: Locked_invoice · review
                 level: 1
               size:
                 width: 180
-            - id: button_18866
+            - id: button_18867
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18875
+        - id: divider_18876
           component: divider
           props: {}
         - id: button_3061
@@ -128,13 +128,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18876
+        - id: text_18877
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18877
+        - id: button_18878
           component: button
           props:
             label: Switch team
@@ -145,7 +145,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18878
+        - id: button_18879
           component: button
           props:
             label: Finance menu
@@ -164,16 +164,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18871
+        - id: heading_18872
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18872
+        - id: paragraph_18873
           component: paragraph
           props:
             text: Locked_invoice · review
-        - id: button_18865
+        - id: button_18866
           component: button
           props:
             label: Ask agent
@@ -186,7 +186,7 @@ page:
               value: Locked_invoice · review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18873
+        - id: button_18874
           component: button
           props:
             label: Close panel

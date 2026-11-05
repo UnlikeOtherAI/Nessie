@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16425
+        - id: row_16426
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16423
+            - id: button_16424
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_16424
+            - id: icon_16425
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16422
+            - id: heading_16423
               component: heading
               props:
                 text: CFO · tool access
                 level: 1
               size:
                 width: 180
-            - id: button_16421
+            - id: button_16422
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16430
+        - id: divider_16431
           component: divider
           props: {}
         - id: paragraph_2441
@@ -137,13 +137,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16431
+        - id: text_16432
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16432
+        - id: button_16433
           component: button
           props:
             label: Switch team
@@ -154,7 +154,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16433
+        - id: button_16434
           component: button
           props:
             label: Finance menu
@@ -173,16 +173,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16426
+        - id: heading_16427
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16427
+        - id: paragraph_16428
           component: paragraph
           props:
             text: CFO · tool access
-        - id: button_16420
+        - id: button_16421
           component: button
           props:
             label: Ask agent
@@ -195,7 +195,7 @@ page:
               value: CFO · tool access · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16428
+        - id: button_16429
           component: button
           props:
             label: Close panel

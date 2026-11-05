@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18165
+        - id: row_18166
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18163
+            - id: button_18164
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_18164
+            - id: icon_18165
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18162
+            - id: heading_18163
               component: heading
               props:
                 text: Studio internet · SI-028
                 level: 1
               size:
                 width: 180
-            - id: button_18161
+            - id: button_18162
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18173
+        - id: divider_18174
           component: divider
           props: {}
         - id: badge_2373
@@ -120,13 +120,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18174
+        - id: text_18175
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18175
+        - id: button_18176
           component: button
           props:
             label: Switch team
@@ -137,7 +137,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18176
+        - id: button_18177
           component: button
           props:
             label: Finance menu
@@ -156,30 +156,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_18166
+        - id: heading_18167
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_18167
+        - id: paragraph_18168
           component: paragraph
           props:
             text: >-
               Compare the supplier, date and amounts with the original. Ready means reviewed, not paid or
               reconciled.
-        - id: divider_18168
+        - id: divider_18169
           component: divider
           props: {}
-        - id: heading_18169
+        - id: heading_18170
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18170
+        - id: paragraph_18171
           component: paragraph
           props:
             text: Studio internet · SI-028
-        - id: button_18160
+        - id: button_18161
           component: button
           props:
             label: Ask agent
@@ -192,7 +192,7 @@ page:
               value: Studio internet · SI-028 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18171
+        - id: button_18172
           component: button
           props:
             label: Close panel

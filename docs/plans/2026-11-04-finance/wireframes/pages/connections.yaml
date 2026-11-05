@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7312
+        - id: row_7313
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7310
+            - id: button_7311
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_7311
+            - id: icon_7312
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7309
+            - id: heading_7310
               component: heading
               props:
                 text: Apps and connections
                 level: 1
-            - id: button_7308
+            - id: button_7309
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connections
-        - id: divider_7319
+        - id: divider_7320
           component: divider
           props: {}
-        - id: split_7318
+        - id: split_7319
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7317
+            - id: stack_7318
               component: stack
               props:
                 gap: 20
@@ -159,7 +159,7 @@ page:
                   component: paragraph
                   props:
                     text: A connected account does not imply payment, bank-feed or payroll access.
-            - id: section_7316
+            - id: section_7317
               component: section
               props: {}
               surface: false
@@ -180,16 +180,16 @@ page:
                   sizeKey: help_size_connections
                   collapsedKey: help_connections
               children:
-                - id: heading_7313
+                - id: heading_7314
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7314
+                - id: paragraph_7315
                   component: paragraph
                   props:
                     text: Apps and connections
-                - id: button_7307
+                - id: button_7308
                   component: button
                   props:
                     label: Ask agent
@@ -214,7 +214,7 @@ page:
                       value: Apps and connections · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7315
+                - id: button_7316
                   component: button
                   props:
                     label: Close panel
@@ -228,13 +228,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7320
+        - id: text_7321
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7321
+        - id: button_7322
           component: button
           props:
             label: Switch team
@@ -245,7 +245,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7322
+        - id: nav_7323
           component: nav
           props:
             items:
@@ -271,7 +271,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7323
+        - id: nav_7324
           component: nav
           props:
             items:

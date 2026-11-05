@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16865
+        - id: row_16866
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3486
+            - id: button_3487
               component: button
               props:
                 label: Back
@@ -42,7 +42,7 @@ page:
                   scope: app
                   key: finance_actor
                   equals: CFO
-            - id: button_3487
+            - id: button_3488
               component: button
               props:
                 label: Back
@@ -57,19 +57,19 @@ page:
                   scope: app
                   key: finance_actor
                   equals: Personal assistant
-            - id: icon_16864
+            - id: icon_16865
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16863
+            - id: heading_16864
               component: heading
               props:
                 text: Finance conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_16868
+        - id: divider_16869
           component: divider
           props: {}
         - id: paragraph_3477
@@ -124,10 +124,10 @@ page:
               scope: app
               key: finance_actor
               equals: Personal assistant
-        - id: divider_16869
+        - id: divider_16870
           component: divider
           props: {}
-        - id: section_16873
+        - id: section_16874
           component: section
           props:
             title: "Prototype only: show another state"
@@ -136,7 +136,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_16870
+            - id: button_16871
               component: button
               props:
                 label: Receipt-category proposal for three selected receipts
@@ -145,7 +145,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_review
-            - id: button_16871
+            - id: button_16872
               component: button
               props:
                 label: File request for ready receipts
@@ -154,7 +154,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export
-            - id: button_16872
+            - id: button_16873
               component: button
               props:
                 label: Custom chart request
@@ -166,13 +166,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16874
+        - id: text_16875
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16875
+        - id: button_16876
           component: button
           props:
             label: Switch team
@@ -183,7 +183,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16876
+        - id: button_16877
           component: button
           props:
             label: Finance menu

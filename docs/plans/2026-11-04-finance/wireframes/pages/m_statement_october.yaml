@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18400
+        - id: row_18401
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18398
+            - id: button_18399
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_18399
+            - id: icon_18400
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18397
+            - id: heading_18398
               component: heading
               props:
                 text: October statement
                 level: 1
               size:
                 width: 180
-            - id: button_18396
+            - id: button_18397
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18405
+        - id: divider_18406
           component: divider
           props: {}
         - id: badge_2719
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18406
+        - id: text_18407
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18407
+        - id: button_18408
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18408
+        - id: button_18409
           component: button
           props:
             label: Finance menu
@@ -198,16 +198,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18401
+        - id: heading_18402
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18402
+        - id: paragraph_18403
           component: paragraph
           props:
             text: October statement
-        - id: button_18395
+        - id: button_18396
           component: button
           props:
             label: Ask agent
@@ -220,7 +220,7 @@ page:
               value: October statement · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18403
+        - id: button_18404
           component: button
           props:
             label: Close panel

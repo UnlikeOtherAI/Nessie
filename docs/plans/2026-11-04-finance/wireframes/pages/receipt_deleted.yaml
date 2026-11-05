@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4865
+        - id: row_4866
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4863
+            - id: button_4864
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_4864
+            - id: icon_4865
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4862
+            - id: heading_4863
               component: heading
               props:
                 text: Receipt deleted
                 level: 1
-            - id: button_4861
+            - id: button_4862
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_deleted
-        - id: divider_4879
+        - id: divider_4880
           component: divider
           props: {}
-        - id: split_4878
+        - id: split_4879
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4877
+            - id: stack_4878
               component: stack
               props:
                 gap: 20
@@ -82,7 +82,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-            - id: section_4876
+            - id: section_4877
               component: section
               props: {}
               surface: false
@@ -103,44 +103,44 @@ page:
                   sizeKey: help_size_receipt_deleted
                   collapsedKey: help_receipt_deleted
               children:
-                - id: heading_4866
+                - id: heading_4867
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4867
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_4868
                   component: paragraph
                   props:
-                    text: "Needs review: check flagged fields."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_4869
                   component: paragraph
                   props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                    text: "Needs review: check flagged fields."
                 - id: paragraph_4870
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
                 - id: paragraph_4871
                   component: paragraph
                   props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_4872
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4872
+                - id: divider_4873
                   component: divider
                   props: {}
-                - id: heading_4873
+                - id: heading_4874
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4874
+                - id: paragraph_4875
                   component: paragraph
                   props:
                     text: Receipt deleted
-                - id: button_4860
+                - id: button_4861
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: Receipt deleted · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4875
+                - id: button_4876
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4880
+        - id: text_4881
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4881
+        - id: button_4882
           component: button
           props:
             label: Switch team
@@ -196,7 +196,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4882
+        - id: nav_4883
           component: nav
           props:
             items:
@@ -222,7 +222,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4883
+        - id: nav_4884
           component: nav
           props:
             items:

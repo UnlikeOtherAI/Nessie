@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5271
+        - id: row_5272
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5269
+            - id: button_5270
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_unlinked
-            - id: icon_5270
+            - id: icon_5271
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5268
+            - id: heading_5269
               component: heading
               props:
                 text: Match receipt to transaction
                 level: 1
-            - id: button_5267
+            - id: button_5268
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_match
-        - id: divider_5285
+        - id: divider_5286
           component: divider
           props: {}
-        - id: split_5284
+        - id: split_5285
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5283
+            - id: stack_5284
               component: stack
               props:
                 gap: 20
@@ -143,7 +143,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_new
-            - id: section_5282
+            - id: section_5283
               component: section
               props: {}
               surface: false
@@ -164,44 +164,44 @@ page:
                   sizeKey: help_size_receipt_match
                   collapsedKey: help_receipt_match
               children:
-                - id: heading_5272
+                - id: heading_5273
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5273
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_5274
                   component: paragraph
                   props:
-                    text: "Needs review: check flagged fields."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_5275
                   component: paragraph
                   props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                    text: "Needs review: check flagged fields."
                 - id: paragraph_5276
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
                 - id: paragraph_5277
                   component: paragraph
                   props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_5278
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_5278
+                - id: divider_5279
                   component: divider
                   props: {}
-                - id: heading_5279
+                - id: heading_5280
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5280
+                - id: paragraph_5281
                   component: paragraph
                   props:
                     text: Match receipt to transaction
-                - id: button_5266
+                - id: button_5267
                   component: button
                   props:
                     label: Ask agent
@@ -226,7 +226,7 @@ page:
                       value: Match receipt to transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5281
+                - id: button_5282
                   component: button
                   props:
                     label: Close panel
@@ -240,13 +240,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5286
+        - id: text_5287
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5287
+        - id: button_5288
           component: button
           props:
             label: Switch team
@@ -257,7 +257,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5288
+        - id: nav_5289
           component: nav
           props:
             items:
@@ -283,7 +283,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5289
+        - id: nav_5290
           component: nav
           props:
             items:

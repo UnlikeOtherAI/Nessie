@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11959
+        - id: row_11960
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11957
+            - id: button_11958
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_line_removed
-            - id: icon_11958
+            - id: icon_11959
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11956
+            - id: heading_11957
               component: heading
               props:
                 text: INV-015 · Design services draft
                 level: 1
-            - id: button_11955
+            - id: button_11956
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_draft
-        - id: divider_11966
+        - id: divider_11967
           component: divider
           props: {}
-        - id: split_11965
+        - id: split_11966
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11964
+            - id: stack_11965
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_pdf
-            - id: section_11963
+            - id: section_11964
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_invoice_design_draft
                   collapsedKey: help_invoice_design_draft
               children:
-                - id: heading_11960
+                - id: heading_11961
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11961
+                - id: paragraph_11962
                   component: paragraph
                   props:
                     text: INV-015 · Design services draft
-                - id: button_11954
+                - id: button_11955
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: INV-015 · Design services draft · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11962
+                - id: button_11963
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11967
+        - id: text_11968
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11968
+        - id: button_11969
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11969
+        - id: nav_11970
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11970
+        - id: nav_11971
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16055
+        - id: row_16056
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16053
+            - id: button_16054
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_16054
+            - id: icon_16055
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16052
+            - id: heading_16053
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
               size:
                 width: 180
-            - id: button_16051
+            - id: button_16052
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16060
+        - id: divider_16061
           component: divider
           props: {}
         - id: checkbox_1527
@@ -102,13 +102,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16061
+        - id: text_16062
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16062
+        - id: button_16063
           component: button
           props:
             label: Switch team
@@ -119,7 +119,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16063
+        - id: button_16064
           component: button
           props:
             label: Finance menu
@@ -138,16 +138,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16056
+        - id: heading_16057
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16057
+        - id: paragraph_16058
           component: paragraph
           props:
             text: Receipt review defaults
-        - id: button_16050
+        - id: button_16051
           component: button
           props:
             label: Ask agent
@@ -160,7 +160,7 @@ page:
               value: Receipt review defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16058
+        - id: button_16059
           component: button
           props:
             label: Close panel

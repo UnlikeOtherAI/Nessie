@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10748
+        - id: row_10749
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10746
+            - id: button_10747
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_empty
-            - id: icon_10747
+            - id: icon_10748
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10745
+            - id: heading_10746
               component: heading
               props:
                 text: Transactions · Retail
                 level: 1
-        - id: divider_10751
+        - id: divider_10752
           component: divider
           props: {}
         - id: paragraph_3118
@@ -73,7 +73,7 @@ page:
               scope: app
               key: retail_setup_done
               equals: false
-        - id: paragraph_3603
+        - id: paragraph_3604
           component: paragraph
           props:
             text: Retail Finance is configured. Only Retail data is shown.
@@ -86,13 +86,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10752
+        - id: text_10753
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_10753
+        - id: button_10754
           component: button
           props:
             label: Switch team
@@ -103,7 +103,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10754
+        - id: nav_10755
           component: nav
           props:
             items:
@@ -129,7 +129,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10755
+        - id: nav_10756
           component: nav
           props:
             items:

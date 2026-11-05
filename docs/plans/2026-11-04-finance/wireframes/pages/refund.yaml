@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5622
+        - id: row_5623
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5620
+            - id: button_5621
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: credit_note
-            - id: icon_5621
+            - id: icon_5622
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5619
+            - id: heading_5620
               component: heading
               props:
                 text: Link refund
                 level: 1
-            - id: button_5618
+            - id: button_5619
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_refund
-        - id: divider_5629
+        - id: divider_5630
           component: divider
           props: {}
-        - id: split_5628
+        - id: split_5629
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5627
+            - id: stack_5628
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: credit_note
-            - id: section_5626
+            - id: section_5627
               component: section
               props: {}
               surface: false
@@ -120,16 +120,16 @@ page:
                   sizeKey: help_size_refund
                   collapsedKey: help_refund
               children:
-                - id: heading_5623
+                - id: heading_5624
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5624
+                - id: paragraph_5625
                   component: paragraph
                   props:
                     text: Link refund
-                - id: button_5617
+                - id: button_5618
                   component: button
                   props:
                     label: Ask agent
@@ -154,7 +154,7 @@ page:
                       value: Link refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5625
+                - id: button_5626
                   component: button
                   props:
                     label: Close panel
@@ -168,13 +168,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5630
+        - id: text_5631
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5631
+        - id: button_5632
           component: button
           props:
             label: Switch team
@@ -185,7 +185,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5632
+        - id: nav_5633
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5633
+        - id: nav_5634
           component: nav
           props:
             items:

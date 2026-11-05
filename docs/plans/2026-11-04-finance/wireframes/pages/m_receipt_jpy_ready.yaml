@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17288
+        - id: row_17289
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17286
+            - id: button_17287
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_jpy
-            - id: icon_17287
+            - id: icon_17288
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17285
+            - id: heading_17286
               component: heading
               props:
                 text: Tokyo Stationery · ready
                 level: 1
               size:
                 width: 180
-            - id: button_17284
+            - id: button_17285
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17300
+        - id: divider_17301
           component: divider
           props: {}
         - id: badge_2019
@@ -81,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17301
+        - id: text_17302
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17302
+        - id: button_17303
           component: button
           props:
             label: Switch team
@@ -98,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17303
+        - id: button_17304
           component: button
           props:
             label: Finance menu
@@ -117,44 +117,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_17289
+        - id: heading_17290
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17290
-          component: paragraph
-          props:
-            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_17291
           component: paragraph
           props:
-            text: "Needs review: check flagged fields."
+            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_17292
           component: paragraph
           props:
-            text: "Ready: reviewed; not necessarily paid or reconciled."
+            text: "Needs review: check flagged fields."
         - id: paragraph_17293
           component: paragraph
           props:
-            text: "Duplicate: retained alternate, not another purchase."
+            text: "Ready: reviewed; not necessarily paid or reconciled."
         - id: paragraph_17294
           component: paragraph
           props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_17295
+          component: paragraph
+          props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_17295
+        - id: divider_17296
           component: divider
           props: {}
-        - id: heading_17296
+        - id: heading_17297
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17297
+        - id: paragraph_17298
           component: paragraph
           props:
             text: Tokyo Stationery · ready
-        - id: button_17283
+        - id: button_17284
           component: button
           props:
             label: Ask agent
@@ -167,7 +167,7 @@ page:
               value: Tokyo Stationery · ready · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17298
+        - id: button_17299
           component: button
           props:
             label: Close panel

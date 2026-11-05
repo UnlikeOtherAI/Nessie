@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12432
+        - id: row_12433
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12430
+            - id: button_12431
               component: button
               props:
                 label: Back
@@ -35,28 +35,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_configured
-            - id: icon_12431
+            - id: icon_12432
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12429
+            - id: heading_12430
               component: heading
               props:
                 text: Add Retail receipt
                 level: 1
-        - id: divider_12435
+        - id: divider_12436
           component: divider
           props: {}
-        - id: paragraph_3619
+        - id: paragraph_3620
           component: paragraph
           props:
             text: "Selected team: Retail. Sample file: Retail-parking.jpg. This upload belongs only to Retail."
-        - id: upload_3620
+        - id: upload_3621
           component: upload
           props:
             label: Choose Retail original
-        - id: button_3621
+        - id: button_3622
           component: button
           props:
             label: Upload Retail sample
@@ -68,13 +68,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12436
+        - id: text_12437
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_12437
+        - id: button_12438
           component: button
           props:
             label: Switch team
@@ -85,7 +85,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12438
+        - id: nav_12439
           component: nav
           props:
             items:
@@ -111,7 +111,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12439
+        - id: nav_12440
           component: nav
           props:
             items:

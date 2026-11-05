@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12146
+        - id: row_12147
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12144
+            - id: button_12145
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_errors
-            - id: icon_12145
+            - id: icon_12146
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12143
+            - id: heading_12144
               component: heading
               props:
                 text: Import 5 selected transactions?
                 level: 1
-            - id: button_12142
+            - id: button_12143
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_excluded_confirm
-        - id: divider_12153
+        - id: divider_12154
           component: divider
           props: {}
-        - id: split_12152
+        - id: split_12153
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12151
+            - id: stack_12152
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3481
+                - id: paragraph_3482
                   component: paragraph
                   props:
                     text: >-
                       5 ready · 2 duplicate references excluded · row 8 explicitly excluded. The £18.00 row
                       will not be imported.
-                - id: table_3482
+                - id: table_3483
                   component: table
                   props:
                     columns:
@@ -100,7 +100,7 @@ page:
                       - c0: Studio Insurance
                         c1: 1 Nov
                         c2: −£90.00
-                - id: button_3483
+                - id: button_3484
                   component: button
                   props:
                     label: Import 5 transactions
@@ -109,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_excluded_done
-            - id: section_12150
+            - id: section_12151
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_import_excluded_confirm
                   collapsedKey: help_import_excluded_confirm
               children:
-                - id: heading_12147
+                - id: heading_12148
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12148
+                - id: paragraph_12149
                   component: paragraph
                   props:
                     text: Import 5 selected transactions?
-                - id: button_12141
+                - id: button_12142
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: Import 5 selected transactions? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12149
+                - id: button_12150
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12154
+        - id: text_12155
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12155
+        - id: button_12156
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12156
+        - id: nav_12157
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12157
+        - id: nav_12158
           component: nav
           props:
             items:

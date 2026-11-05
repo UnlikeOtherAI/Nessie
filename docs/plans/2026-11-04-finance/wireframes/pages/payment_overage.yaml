@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11364
+        - id: row_11365
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11362
+            - id: button_11363
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_invalid
-            - id: icon_11363
+            - id: icon_11364
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11361
+            - id: heading_11362
               component: heading
               props:
                 text: Allocate an £800.00 receipt
                 level: 1
-            - id: button_11360
+            - id: button_11361
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_overage
-        - id: divider_11371
+        - id: divider_11372
           component: divider
           props: {}
-        - id: split_11370
+        - id: split_11371
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11369
+            - id: stack_11370
               component: stack
               props:
                 gap: 20
@@ -95,7 +95,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: payment_overage_review
-            - id: section_11368
+            - id: section_11369
               component: section
               props: {}
               surface: false
@@ -116,16 +116,16 @@ page:
                   sizeKey: help_size_payment_overage
                   collapsedKey: help_payment_overage
               children:
-                - id: heading_11365
+                - id: heading_11366
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11366
+                - id: paragraph_11367
                   component: paragraph
                   props:
                     text: Allocate an £800.00 receipt
-                - id: button_11359
+                - id: button_11360
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: Allocate an £800.00 receipt · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11367
+                - id: button_11368
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11372
+        - id: text_11373
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11373
+        - id: button_11374
           component: button
           props:
             label: Switch team
@@ -181,7 +181,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11374
+        - id: nav_11375
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11375
+        - id: nav_11376
           component: nav
           props:
             items:

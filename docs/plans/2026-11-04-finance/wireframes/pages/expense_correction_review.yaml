@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11194
+        - id: row_11195
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11192
+            - id: button_11193
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: expense_correction
-            - id: icon_11193
+            - id: icon_11194
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11191
+            - id: heading_11192
               component: heading
               props:
                 text: Review OfficeLab correction
                 level: 1
-            - id: button_11190
+            - id: button_11191
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_expense_correction_review
-        - id: divider_11201
+        - id: divider_11202
           component: divider
           props: {}
-        - id: split_11200
+        - id: split_11201
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11199
+            - id: stack_11200
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: expense_correction_done
-            - id: section_11198
+            - id: section_11199
               component: section
               props: {}
               surface: false
@@ -121,16 +121,16 @@ page:
                   sizeKey: help_size_expense_correction_review
                   collapsedKey: help_expense_correction_review
               children:
-                - id: heading_11195
+                - id: heading_11196
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11196
+                - id: paragraph_11197
                   component: paragraph
                   props:
                     text: Review OfficeLab correction
-                - id: button_11189
+                - id: button_11190
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +155,7 @@ page:
                       value: Review OfficeLab correction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11197
+                - id: button_11198
                   component: button
                   props:
                     label: Close panel
@@ -169,13 +169,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11202
+        - id: text_11203
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11203
+        - id: button_11204
           component: button
           props:
             label: Switch team
@@ -186,7 +186,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11204
+        - id: nav_11205
           component: nav
           props:
             items:
@@ -212,7 +212,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11205
+        - id: nav_11206
           component: nav
           props:
             items:
