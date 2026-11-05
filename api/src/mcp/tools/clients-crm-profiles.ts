@@ -25,7 +25,7 @@ export const clientsCrmProfileTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_crm_profile_install', title: 'Install a reviewed CRM profile', effect: 'write',
     inputSchema: { installation: CrmProfileInstallSchema },
-    description: 'Deliberately install the exact advanced profile proposalHash and authority/schema revisions reviewed. '
+    description: 'Install the exact advanced profile proposalHash and authority/schema revisions reviewed. '
       + 'Requires explicit confirmed:true and canonical CRM administrator authority. Never install a whole profile '
       + 'merely to save one photo. A native approval/confirmation remains pending.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>

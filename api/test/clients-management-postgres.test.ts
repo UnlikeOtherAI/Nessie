@@ -58,6 +58,14 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
   assert.equal(saved.name, 'Falkirk — pátek')
   assert.equal(saved.archivedAt, null)
   assert.equal(saved.variants[0]?.body, 'Čau {{first_name}}, v pátek otvíráme.')
+  await prisma.agent.update({ where: { id: home.agentId },
+    data: { toolPolicy: { clients_template_manage: false } } })
+  assert.equal((await prepareClientsManagementActor(deps, request({ action: 'template_list' }),
+    'clients_template_manage')).actor.actorId, seed.manager.id, 'PA holds every eligible builtin by canonical policy')
+  await prisma.message.update({ where: { id: trigger.id },
+    data: { metadata: { delegatedByAgentId: home.agentId, delegatedFromRunId: run.id } } })
+  await assert.rejects(execute(request({ action: 'template_list' })), /CLIENTS_MANAGEMENT_FORBIDDEN/)
+  await prisma.message.update({ where: { id: trigger.id }, data: { metadata: {} } })
   const forbiddenWrite = await client.callTool({ name: 'nessie_clients_task_create', arguments: {
     requestId: randomUUID(), task: { title: 'Read-only must not create', dueDate: '2026-12-01T10:00:00Z',
       assigneeUserId: seed.manager.id, clientReference: { provider: 'deepcrm', teamId: seed.teamA,
