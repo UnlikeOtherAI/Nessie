@@ -17,7 +17,7 @@ const management = {
 export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     ...management, id: CLIENTS_CRM_READ_TOOL_ID, label: 'Read Client Records And Fields',
-    summary: 'Read the live CRM model, typed field schema and permitted records as Clients does.',
+    summary: 'Read the live CRM model, typed fields and permitted records.',
     description: 'Catalogue/schema/list/get native CRM records through the canonical Clients product service. '
       + 'Read the object schema before writing and retain the returned authority/schema/record revisions. '
       + 'Use kind objects and its live objectId for custom objects. Typed opening hours and field presentation '
@@ -26,7 +26,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_CRM_RECORD_WRITE_TOOL_ID, label: 'Save Typed Client Records',
-    summary: 'Create or update native CRM values through the same typed record service as Clients.',
+    summary: 'Create or update typed CRM records through Clients.',
     description: 'Save only named fields using the exact live authority/schema/record revisions last read. '
       + 'Read back before reporting success. Hours use the typed schema rather than a note. '
       + 'Native redaction, conflict, data policy and source-disclosure checks remain. '
@@ -35,7 +35,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     ...management, id: CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID, label: 'Change Typed Client Fields',
-    summary: 'Request a reviewed native field/object definition through the canonical Fields service.',
+    summary: 'Request a reviewed native CRM field or object definition.',
     description: 'Per-call human approval covers exact field_define/update/archive or object_define arguments. '
       + 'Uses the live catalogue and authority/schema revisions. Defining typed hours also saves the product’s '
       + 'hours presentation, so UI and MCP edit the same structured values. Native admin/protected-field '
