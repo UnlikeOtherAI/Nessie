@@ -25,6 +25,12 @@ use Vite's dev server rather than building the admin bundle. The evidence
 directory must be new and outside the checkout. A failed suite is retained
 and later suites still run. These are rendered UI flows with synthetic HTTP
 boundaries, not hosted signup, real UOA membership or payment verification.
+The organisation-creation suite also dismisses setup and creates a second
+organisation, using the phone's Channels doorway to reach its team switcher.
+Both organisations must receive their own card prompt and authorised Checkout.
+If startup reports missing schema exports, rebuild the current dependency with
+`pnpm exec turbo run build --filter=@nessie/schemas --concurrency=1`; a running
+Vite server alone does not establish that its workspace dependencies are current.
 This manual command must never run in CI.
 
 Run portable checks on Maxis. Use a dedicated PostgreSQL cluster and database,
@@ -148,7 +154,7 @@ signing secret inside the test process.
 
 ```text
 pnpm exec tsx tests/manual/stripe-seat-catalog.ts acct_EXPECTED --create-test-data [EXISTING_REVIEW_SCHEMA]
-pnpm exec tsx tests/manual/stripe-seat-checkout.ts acct_EXPECTED --create-test-data
+pnpm exec tsx tests/manual/stripe-seat-checkout.ts acct_EXPECTED --create-test-data [--declined-renewal]
 pnpm exec tsx tests/manual/stripe-seat-receipts.ts acct_EXPECTED in_FIRST in_SECOND
 pnpm exec tsx tests/manual/stripe-credit-checkout.ts acct_EXPECTED --create-test-data USD EUR GBP
 pnpm exec tsx tests/manual/stripe-credit-checkout.ts acct_EXPECTED --resume-test-checkout TEST_SCHEMA PURCHASE_ID
@@ -161,7 +167,13 @@ and pays the founder's first invoice through Stripe Checkout. It advances a
 test clock, issues an invitation into a test mail sink, accepts it twice, and
 reads the invitee's product access before payment, after payment and after
 removal. It compares UOA's two cash records with Stripe and checks the
-remaining renewal quantity. The seat receipt replay takes invoice IDs from one
+remaining renewal quantity. With `--declined-renewal`, it replaces the test
+payment method with Stripe's declined-card token and advances the subscription
+through renewal. It then simulates a provider outage before the removal write,
+advances the scheduler clock by 24 hours and retries the original database row.
+The subscription must remain past due with one seat, the original unpaid
+invoice, no removal credit and only its two earlier paid cash records.
+The seat receipt replay takes invoice IDs from one
 sandbox subscription at a time. Credit Checkout provisions the sandbox's
 shared credit product and prices, reads the payment event, compares its
 PaymentIntent with the original Checkout, and checks the wallet and invoice
