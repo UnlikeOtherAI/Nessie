@@ -1,0 +1,37 @@
+{
+  "baseRevision": "a7a752b53210534275fd052b6c9852f9fd37090a",
+  "rendererRevision": "2605f8083e",
+  "browser": "Headless Chromium through Playwright",
+  "host": "Windows 11 Minis, permitted Maxis overload fallback",
+  "theme": "nessie",
+  "locale": "en-GB",
+  "boundary": "Actual router/components; intercepted HTTP provider responses; no production data",
+  "pairs": [
+    {
+      "state": "read-only opening hours",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-hours-1280.png",
+        "sha256": "18090e5af809b06885d6765ba7c3d3841fcb6fb75ee35cf60f7b1c47c348e904"
+      },
+      "after": {
+        "file": "after/after-hours-1280.png",
+        "sha256": "d329c2efb7ab5b0dff33fef0951f27178571f85de137afcc885b310b5887b530"
+      }
+    },
+    {
+      "state": "read-only opening hours",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-hours-390.png",
+        "sha256": "33c8ac753cf0dc8d8fbf4f99c2c3af91719155255edee3aaa7fe32307a63d863"
+      },
+      "after": {
+        "file": "after/after-hours-390.png",
+        "sha256": "cd15692a087a8b7b9dfe1c0570c203f66db6238b0910a41955d67e354fe72523"
+      }
+    }
+  ]
+}

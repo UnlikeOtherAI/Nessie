@@ -45,7 +45,8 @@ the existing field renderer. It shows the time zone, translated weekdays and
 states, local clock intervals, next-day closings and dated exceptions. It uses
 existing translations and adds no route, save action, open-now claim or
 semantic inference over arbitrary JSON. Redacted values remain Restricted.
-Empty or malformed values retain the existing generic display.
+Empty read-only fields remain omitted; malformed values retain the existing
+generic display.
 
 **Important source contract:**
 `api/src/services/comms/crm-records/deepcrm.ts:103–109` exposes native JSON as
@@ -121,7 +122,31 @@ disk busy time of 1001.6%, and only 15,697 MB available RAM. The coordinator
 confirmed the permitted Minis fallback. Only this reviewer's installer process
 tree was stopped; no shared service or another worktree was changed.
 
-Local fixture checks and screenshot inspection are pending. No native build,
+On the permitted Windows 11 Minis fallback, the focused headless Chromium
+journey passed at 1280 × 900 and 390 × 900 through the ordinary Locations list
+and record route. Both widths exercised readable weekly, split, overnight and
+midnight hours, unknown/closed/24-hour states, time zone and dated exceptions.
+Empty read-only fields remained absent; malformed values used the original
+generic display. Editable hours retained their controls. Redacted hours showed
+Restricted without leaking the time zone. The similarly shaped Native
+metadata JSON stayed uninterpreted. The fixture recorded no writes, no page
+errors and no horizontal overflow. Both After screenshots were visually
+inspected.
+
+The real Vite server ran in the review worktree on ports 5514/5515, with HTTP
+provider fixtures and the existing `NESSIE_CRM_PERSON_E2E_FIXTURE=1` source
+aliases. Its index returned HTTP 200 with `@vite/client`. The exact base
+`a7a752b532` ran separately in the reviewer's detached
+`photo-crm-ui-base-20261105` worktree on 5516/5517; only the new evaluation
+script was copied there, with no base application-source edits. Dependencies
+were read through junctions to this reviewer's prepared dependencies. The
+baseline journey also passed both widths. Paired captures use the same data,
+theme, locale, viewport and opening-hours field aligned to the top of its
+scrolling page.
+
+Focused ESLint passed for the two changed components. Translation lint passed
+for en-GB, en-US, cs, de, fr, it and es; the fix adds no new strings.
+`git diff --check` and the evaluation script's syntax check passed. No native build,
 package, install or release is part of this UI change. The live Full Send
 photo → native DeepCRM → MCP/UI readback criterion is independently owned by
 the coordinator and remains unclaimed here.
