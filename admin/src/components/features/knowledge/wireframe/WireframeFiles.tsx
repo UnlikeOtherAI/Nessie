@@ -9,7 +9,8 @@ export const WireframeFiles = ({ packageId, spaceId, compact, open, onClose }: {
 }) => {
   const { t } = useTranslation('knowledgeContent')
   const menu = <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
-    {compact ? <ScreenHeader role="panel" title={t('wireframe.files')} onBack={onClose} /> : null}
+    {compact ? <ScreenHeader role="panel" flowOwnsBack title={t('wireframe.files')}
+      onBack={onClose} backLabel={t('wireframe.back')} /> : null}
     <div className="min-h-0 flex-1">
       <WireframeFileBranch params={{ packageId, spaceId, onSelect: compact ? onClose : undefined }}>
         {items => <SidebarMenu expansion={nothingFolds} model={{ id: 'documents', frame: 'pane',

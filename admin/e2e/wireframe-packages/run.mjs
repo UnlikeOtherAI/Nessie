@@ -188,7 +188,8 @@ try {
       await openFiles()
       await page.locator('[data-wireframe-folder="content/components"]:visible').waitFor()
       await page.locator('[data-wireframe-folder="content/Components"]:visible').waitFor()
-      if (width < 1024) await page.getByRole('dialog', { name: 'Files', exact: true }).getByRole('button', { name: 'Back', exact: true }).click()
+      if (width < 1024) await page.getByRole('dialog', { name: 'Files', exact: true })
+        .getByRole('button', { name: 'Back to wireframe', exact: true }).click()
       await selectFile('content/Components/extra.yaml')
       await expectText(page, 'Extra component')
       // A remote deletion of the selected file returns to the default page.
