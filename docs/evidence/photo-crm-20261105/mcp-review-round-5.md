@@ -70,3 +70,23 @@ canonical native continuation family and sealed product-record confirmations.
 Generic publication, Send and `tool.invoke` approvals remain outside that
 surface. These remaining changes and their evidence will be added before the
 final independent round 6 review; no broad parity completion is claimed here.
+
+## Bounded public native decisions
+
+The existing generic approval API has no MCP adapter. Its policy explicitly
+rejects device-grant approval for Clients Send, while native CRM decisions use
+their own exact-person/different-approver/current-role predicate. The new public
+adapters therefore expose only native CRM list/get/answer, not generic approval
+resolution. They reuse canonical visibility, display and effect services and
+accept only the request id/resolution/note. A separate product-record confirm
+accepts only its sealed continuation plus explicit confirmed:true. Public
+profile advance now permits the canonical exact reviewed pending confirmation;
+the internal PA path remains unable to self-confirm.
+
+The public surface now has 17 base CRM operations plus watches, profiles and
+three native decision operations (28 CRM-prefixed tools in total). SDK/DB
+regressions cover original-person confirmation, different owner-only approver,
+foreign team/person, absent Clients write scope, missing request, native-only
+listing and refusal to answer a protected generic publication request. These
+tests remain controlled transport; real human/native decisions are coordinator
+acceptance. The focused gate also runs the existing full native approval suite.

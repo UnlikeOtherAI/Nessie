@@ -14,6 +14,7 @@ import { clientsContactTools } from './tools/clients-contacts.js'
 import { clientsCrmTools } from './tools/clients-crm.js'
 import { clientsFollowupTools } from './tools/clients-followups.js'
 import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
+import { clientsCrmDecisionTools } from './tools/clients-crm-decisions.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
@@ -56,6 +57,7 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...clientsCrmTools(),
   ...clientsFollowupTools(),
   ...clientsCrmProfileTools(),
+  ...clientsCrmDecisionTools(),
   ...clientsNewsletterTools(),
   ...clientsOutreachTools(),
   ...clientsTemplateTools(),

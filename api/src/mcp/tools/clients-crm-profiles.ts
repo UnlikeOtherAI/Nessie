@@ -1,6 +1,5 @@
 import { CrmProfileAdvanceSchema, CrmProfileInstallSchema, CrmProfileMappingWriteSchema,
   CrmProfileReviewSchema } from '@nessie/schemas'
-import { z } from 'zod'
 import type { McpToolDefinition } from '../tool-context.js'
 import { withCrm } from './clients-crm-access.js'
 
@@ -26,8 +25,8 @@ export const clientsCrmProfileTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_profile_install', title: 'Install a reviewed CRM profile', effect: 'write',
     inputSchema: { installation: CrmProfileInstallSchema },
     description: 'Install the exact advanced profile proposalHash and authority/schema revisions reviewed. '
-      + 'Requires explicit confirmed:true and canonical CRM administrator authority. Never install a whole profile '
-      + 'merely to save one photo. A native approval/confirmation remains pending.',
+      + 'Requires explicit confirmed:true and canonical CRM administrator authority. Install only a whole reviewed '
+      + 'model the person requested; a single typed custom field needs no whole-profile installation.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.profiles.install(context.actorContext, scope, CrmProfileInstallSchema.parse(input.installation))),
   },
@@ -40,13 +39,12 @@ export const clientsCrmProfileTools = (): McpToolDefinition[] => [
       crm.profiles.mapping(context.actorContext, scope, CrmProfileMappingWriteSchema.parse(input.mapping))),
   },
   {
-    name: 'nessie_clients_crm_profile_advance', title: 'Continue safe CRM profile installation steps', effect: 'write',
-    inputSchema: { advance: CrmProfileAdvanceSchema.extend({ acceptContinuation: z.literal(false).optional() }) },
+    name: 'nessie_clients_crm_profile_advance', title: 'Continue reviewed CRM profile setup', effect: 'write',
+    inputSchema: { advance: CrmProfileAdvanceSchema },
     description: 'Advance already reviewed setup through canonical safe steps, preserving its setupId and history. '
-      + 'Native confirmations and approvals cannot be accepted by this tool; report the pending state to the person.',
+      + 'acceptContinuation:true explicitly answers only its existing pending native confirmation as this human. '
+      + 'Canonical current admin, setup ownership, reviewed proposal/schema and native checks remain.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
-      crm.profiles.advance(context.actorContext, scope, CrmProfileAdvanceSchema.extend({
-        acceptContinuation: z.literal(false).optional(),
-      }).parse(input.advance))),
+      crm.profiles.advance(context.actorContext, scope, CrmProfileAdvanceSchema.parse(input.advance))),
   },
 ]

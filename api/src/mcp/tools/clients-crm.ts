@@ -1,7 +1,7 @@
 import {
   ClientProfileRoleSchema, CrmFieldArchiveSchema, CrmFieldWriteSchema, CrmJournalQuerySchema,
   CrmJournalWriteSchema, CrmObjectDefineWriteSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
-  CrmRelationWriteSchema,
+  CrmRelationWriteSchema, CrmContinuationSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -66,6 +66,16 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...Create.parse(input.record), operation: 'create' })),
+  },
+  {
+    name: 'nessie_clients_crm_record_confirm', title: 'Confirm an exact CRM change', effect: 'write',
+    inputSchema: { ...Scope.shape, confirmation: CrmContinuationSchema },
+    description: 'Explicitly confirm only the sealed pending product-record change as its granting human. '
+      + 'The canonical service rechecks actor/subject, selected scope, native target/schema and current rights. '
+      + 'It cannot change frozen arguments, answer another person’s decision or accept an arbitrary native tool.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) => crm.records.confirm(
+      context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind, objectId: input.objectId }) },
+      CrmContinuationSchema.parse(input.confirmation).continuation)),
   },
   {
     name: 'nessie_clients_crm_record_update', title: 'Update a CRM record', effect: 'write',
