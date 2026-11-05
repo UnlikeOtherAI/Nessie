@@ -331,3 +331,14 @@ bindings in a broader copy. Keep the same writer/output limits and add no
 repair-model call. Validate new capture through the real local CLI and a
 normal browser creation flow before claiming the correction works. The old
 54 cases remain failed/inconclusive where recorded; confirmation is unread.
+
+
+## 5 November owner amendment: adaptive discovery
+
+The owner declined the proposed hard six-call stop and authorised a critical
+continuation review with a higher separate safety ceiling. The historical
+six-call trials and their failures above remain unchanged. Prospective
+runtime design and browser criteria are in [discovery-proposal.md](discovery-proposal.md),
+with requests registered in [adaptive-browser-plan.json](adaptive-browser-plan.json).
+This amendment does not change the learning study's arms, margins, graders,
+selection rule or confirmation seeds.
