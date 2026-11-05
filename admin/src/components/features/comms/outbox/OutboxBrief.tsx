@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { Icon } from '../../../primitives/icons'
+import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { OutboxEvidenceList } from './OutboxEvidenceList'
 import type { OutboxItem } from './outbox-model'
@@ -19,6 +20,7 @@ export const OutboxBrief = ({ item, onToggle, open }: {
   open: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
+  const token = useOptionalAuthSession()?.token ?? null
   const evidenceTitle = new Map(item.evidence.map((entry) => [entry.id, entry.title]))
   const who = [item.recipient.name, item.recipient.role].filter(Boolean).join(', ')
   return (
@@ -49,7 +51,7 @@ export const OutboxBrief = ({ item, onToggle, open }: {
             </dd>
           </dl>
           <div className="flex gap-3">
-            <span className="mt-0.5 shrink-0"><AgentAvatar agent={item.agent} size={24} /></span>
+            <span className="mt-0.5 shrink-0"><AgentAvatar agent={item.agent} size={24} token={token} /></span>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold text-[color:var(--tx2)]">{t('brief.reasonBy', { agent: item.agent.name })}</div>
               <p className="mt-0.5 whitespace-pre-line text-sm leading-6 text-[color:var(--tx)]">{item.reason}</p>

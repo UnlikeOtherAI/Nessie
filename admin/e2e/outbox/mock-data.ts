@@ -5,7 +5,8 @@ import type { OutboxItem, OutboxRequest } from '../../src/components/features/co
  * prepare an introduction to each — every one written for that pub — plus a
  * smaller request for bottle shops. Every name, address and link is invented.
  */
-export const NOW = Date.parse('2026-11-05T15:00:00Z')
+// The page's relative times read the real clock, so the invented ones count back from it.
+export const NOW = Date.now()
 const ago = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
 
 const AGENT = { id: '00000000-0000-4000-8000-0000000000a1', name: 'Rush Sales' }
