@@ -149,28 +149,23 @@ test('root test commands, server dependencies and metadata do not select native 
     JSON.stringify({ scripts: { postinstall: 'node prepare.mjs' } })), true);
 });
 
-test('workspace and Turbo changes select only build-affecting configuration', () => {
+test('workspace installation settings retain native verification', () => {
   assert.equal(nativeConfigurationChanged('pnpm-workspace.yaml',
     'packages:\n  - desktop\n  - api\nnodeLinker: hoisted\n',
     'packages:\n  - desktop\n  - api\n  - admin\nnodeLinker: hoisted\n'), false);
   assert.equal(nativeConfigurationChanged('pnpm-workspace.yaml', 'nodeLinker: hoisted', 'nodeLinker: isolated'), true);
-  const before = JSON.stringify({ tasks: { build: { dependsOn: ['^build'] }, test: {} } });
-  assert.equal(nativeConfigurationChanged('turbo.json', before,
-    JSON.stringify({ tasks: { build: { dependsOn: ['^build'] }, 'test:new': {} } })), false);
-  assert.equal(nativeConfigurationChanged('turbo.json', before,
-    JSON.stringify({ tasks: { build: { dependsOn: [] } } })), true);
 });
 
-test('the real commented Turbo config ignores new tests while retaining build changes', () => {
-  const before = readFileSync(new URL('../turbo.json', import.meta.url), 'utf8');
-  const after = before.replace('"tasks": {', '"tasks": {\n    "test:new-browser-case": {},');
-  assert.equal(nativeConfigurationChanged('turbo.json', before, after), false);
-  const commented = '{"$schema":"https://turbo.build/schema.json", /* build */ "tasks": {"build": {},},}';
-  assert.equal(nativeConfigurationChanged('turbo.json', commented,
-    commented.replace('"build": {}', '"build": {}, "test:browser": {} // no native input\n')), false);
-  assert.equal(nativeConfigurationChanged('turbo.json', commented,
-    commented.replace('"build": {}', '"build": {"dependsOn":["^build"]}')), true);
-  assert.equal(nativeConfigurationChanged('turbo.json', before, '{ invalid'), true);
+test('all Turbo configuration changes are excluded from native inputs', () => {
+  for (const file of ['turbo.json', 'turbo.jsonc', 'executor/turbo.json', 'packages/runtime/turbo.jsonc']) {
+    for (const [before, after] of [
+      ['{}', '{"tasks":{"build":{"dependsOn":["^build"]}},"globalEnv":["NEW"]}'],
+      [null, '{}'], ['{}', null], ['{}', '{ malformed'],
+    ]) {
+      assert.equal(nativeConfigurationChanged(file, before, after), false, file);
+      assert.deepEqual(filterNativeInputs([file], () => before, () => after), [], file);
+    }
+  }
 });
 
 test('adding a focused package test does not rebuild its native consumers', () => {
