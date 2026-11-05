@@ -94,7 +94,7 @@ export const UoaBillingPlanSummary = ({ onboardingCurrency }: { onboardingCurren
       <Dialog open={showSetup} onClose={() => setDismissed(true)} title={t('seatSetup.title')}>
         <div className="grid gap-4">
           <p>{t('seatSetup.terms', { price: terms.display })}</p>
-          <p>{t('seatSetup.credits')}</p>
+          {data.plan.usage_payment_mode === 'prepaid' && <p>{t('seatSetup.credits')}</p>}
           {upgrade?.enabled ? (
             <button type="button" className="admin-button admin-button-primary justify-self-start"
               onClick={runUpgrade} disabled={hostedAction.isPending}>{t('seatSetup.register')}</button>
