@@ -4,6 +4,10 @@ Status: verification and implementation in progress. This document is not a
 payment-readiness sign-off. Live Stripe configuration must wait for the owner's
 review of the completed sandbox setup and prices.
 
+The [six-round adversarial review](../reviews/2026-11-05-billing-adversarial-review.md)
+records four reproduced defects, their fixes and the 5 November regression
+results. Hosted readiness at 08:53 UTC still returned `api_key_expired`.
+
 ## Required customer behaviour
 
 The owner confirmed these terms on 4 November 2026:
