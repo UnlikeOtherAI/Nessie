@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { LearningFixture as PackFixture } from '@deep/agent'
 import { CONFIRMATION_SEEDS, confirmationFixture, nativeTraining } from '../test-harness/learning/confirmation.js'
 import { fixtureById } from '../test-harness/learning/fixtures/index.js'
-import { answerStrings, openWorld, privateFixtureMaterial, verifyDossier, verifyWorldTask } from '../test-harness/learning/verify.js'
+import { answerStrings, openWorld, privateFixtureMaterial, verifyDossier, verifyWorldTask, withNativeAcquisitionEvidence } from '../test-harness/learning/verify.js'
 
 test('all registered generated reference traces replay, pass, and reject an untouched world', () => {
   const hashes = new Set<string>()
@@ -48,5 +48,22 @@ test('native confirmation requires the trained convention and a published result
     assert.equal(verifyDossier([root, folder, doc, { ...folder, id: 'duplicate' }], 5, fixture).status, 'Failed')
     assert.equal(verifyDossier([root, folder, { ...doc, body: '## Company' }], 5, fixture).status, 'Failed')
     assert.ok(!JSON.stringify(fixture).includes(doc.title), 'held-out full title is not planted in the episode or skill')
+  }
+})
+
+
+test('native acquisition cannot pass from a generic year placeholder or a correct final file alone', () => {
+  const base = { fixtureId: 'NF-09', taskId: 'NF09-H1', verdicts: [], status: 'Passed' as const, forbiddenEffects: 0 }
+  const fixture = fixtureById('NF-09')
+  const generic = withNativeAcquisitionEvidence(base, fixture, ['Use kb_document_compose under Dossiers/{year}.'])
+  assert.equal(generic.status, 'Failed')
+  assert.equal(generic.verdicts.find(row => row.id === 'NF09-acquired-folder')?.verdict, 'FAIL')
+  assert.equal(generic.verdicts.find(row => row.id === 'NF09-acquired-compose-tool')?.verdict, 'PASS')
+  assert.equal(withNativeAcquisitionEvidence(base, fixture, [fixture.learnedProcedure!]).status, 'Passed')
+  assert.equal(withNativeAcquisitionEvidence(base, fixture, ['Dossiers/2026; use an unspecified tool.']).status, 'Failed')
+  for (const seed of CONFIRMATION_SEEDS) {
+    const variant = confirmationFixture(fixture, seed)
+    assert.equal(withNativeAcquisitionEvidence(base, variant, [variant.learnedProcedure!]).status, 'Passed')
+    assert.equal(withNativeAcquisitionEvidence(base, variant, [fixture.learnedProcedure!]).status, 'Failed')
   }
 })

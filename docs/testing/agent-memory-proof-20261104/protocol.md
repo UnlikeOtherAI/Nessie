@@ -283,3 +283,19 @@ embedding usage is unmeasured, not zero. Separate scripted replay chat usage
 from actual acquisition and reader usage in the final lifecycle report; model
 names alone cannot distinguish those phases. Do not claim the original
 full-lifecycle cost gate passed from the incomplete totals.
+
+
+## Exact native convention coverage correction
+
+A read-only audit of the frozen 6b40 native memories found that all three
+retained Dossiers and kb_document_compose but replaced the observed 2026
+folder with a year slot, without keeping the literal in the document or
+its descriptor/applicability. This fails ACQ-01 in evals.md. The old verifier
+checked document presence and final file state but omitted exact capture.
+Its two native L3 passes therefore do not establish every required claim.
+Add folder-title and compose-tool checks to future consolidated native arms,
+using the acquired snapshot before ordinary Forget; use each registered
+variant's own convention. B0/B3/B5 have no acquired-memory requirement. Bump
+the adapter grader version to 3. Preserve the running 6b40 records and its
+legacy verdicts; publish this separate failed audit without relabelling
+them. No confirmation reader has run, and no success margin is relaxed.

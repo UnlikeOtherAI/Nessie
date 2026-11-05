@@ -23,7 +23,7 @@ import type { MockModel } from './mock-model.js'
 import { buildRecord, packCosts } from './records.js'
 import { hashOf, type HarnessRecord } from './report.js'
 import { removeGoldSkill, seedArmOrganization, type AgentModel, type ArmOrganization } from './seed.js'
-import { verifyWorldTask, withAcquisitionEvidence, withTaskBudgets } from './verify.js'
+import { verifyWorldTask, withAcquisitionEvidence, withNativeAcquisitionEvidence, withTaskBudgets } from './verify.js'
 import { nativeVerdict } from './native-evidence.js'
 import type { ExtractionCache } from './frozen-extraction.js'
 import { createWorldDispatch, createWorldRegistry, withholdWorldTools } from './world-connector.js'
@@ -144,7 +144,7 @@ export const startLearningHarness = async (input: {
     const acquiredDocuments = arm.consolidate ? (await context.prisma.thought.findMany({ where: {
       organizationId: org.scope.organizationId, deletedAt: null,
       metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' },
-    }, select: { id: true, metadata: true } })).filter(thought => learningMetadataOf(thought.metadata) !== null) : []
+    }, select: { id: true, content: true, metadata: true } })).filter(thought => learningMetadataOf(thought.metadata) !== null) : []
     if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length) {
       acquisitionFailure ??= 'No learned document was acquired from the common history.'
     }
@@ -207,9 +207,16 @@ export const startLearningHarness = async (input: {
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
         : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence, fixture)
-      const verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
+      let verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
         memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
         outputCap: task.maxModelOutputTokens }), acquisitionFailure)
+      if (arm.consolidate && fixture.id === 'NF-09') {
+        // Snapshot acquired above, before the causal arm's ordinary Forget.
+        verdict = withNativeAcquisitionEvidence(verdict, fixture, acquiredDocuments.map(thought => {
+          const learning = learningMetadataOf(thought.metadata)
+          return [thought.content, learning?.descriptor ?? '', learning?.applicability ?? ''].join('\n')
+        }))
+      }
       // Only after scoring, so an outcome can never change the run it grades.
       if (verdict && verdict.status !== 'Inconclusive') {
         await recordVerifierOutcomes(options.api ?? localApi.grader,
