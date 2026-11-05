@@ -1,0 +1,21 @@
+Revision a7a752b53210534275fd052b6c9852f9fd37090a; side before; actual router, headless HTTP fixtures
+hours-readback exit 0
+PASS CRM hours at 1280 location: read-only schedule, opaque JSON, empty/malformed, editable and redacted
+PASS CRM hours at 390 location: read-only schedule, opaque JSON, empty/malformed, editable and redacted
+setup-review exit 0
+PASS CRM setup 1280: saved connector scope and native template field selection/validation/recovery
+PASS CRM setup 390: saved connector scope and native template field selection/validation/recovery
+mapping-errors exit 0
+PASS CRM_MODEL_UNCONFIGURED 1280: truthful failure and healthy empty recovery
+PASS CRM_MAPPING_INVALID 1280: truthful failure and healthy empty recovery
+PASS CRM_MODEL_CONFLICT 1280: truthful failure and healthy empty recovery
+PASS CRM_MODEL_UNCONFIGURED 390: truthful failure and healthy empty recovery
+PASS CRM_MAPPING_INVALID 390: truthful failure and healthy empty recovery
+PASS CRM_MODEL_CONFLICT 390: truthful failure and healthy empty recovery
+create-recovery exit 0
+PASS create 1280 lost response and cache revision preserve original attempt
+PASS create 390 lost response and cache revision preserve original attempt
+
+Round 5 contact-recovery-before; renderer 4ab934b734; exit 0
+PASS contact recovery 1280: typed name, visible Retry, original request and same person
+PASS contact recovery 390: typed name, visible Retry, original request and same person

@@ -1,4 +1,11 @@
 import { z } from 'zod'
+import type { CrmField } from './comms-crm-records.js'
+
+/** Native values that can be inserted as wording without serializing a structured record. */
+export const isOutreachCrmField = (field: Pick<CrmField, 'type'>): boolean => [
+  'text', 'textarea', 'number', 'decimal', 'boolean', 'date', 'datetime', 'email', 'phone', 'url',
+  'select', 'personal_name',
+].includes(field.type)
 
 /**
  * Merge fields in an outreach message (docs/standards/outreach.md → "Merge

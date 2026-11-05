@@ -149,7 +149,10 @@
     "add": "Add field",
     "addNamed": "Add {{key}}",
     "remove": "Remove",
-    "failed": "The fields were not saved."
+    "failed": "The fields were not saved.",
+    "keyTaken": "This field name is already in use. Choose another name.",
+    "keyInvalid": "Use a name with at least one letter from A to Z.",
+    "noCrmFields": "No CRM fields can be used in a message."
   },
   "composer": {
     "insert": "Insert template",

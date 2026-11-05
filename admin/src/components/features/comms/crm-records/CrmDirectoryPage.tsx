@@ -200,7 +200,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                 <EmptyState>{t('fields.loadFailed')}</EmptyState>
               ) : !authorityScope && authorities.isSuccess ? (
                 empty
-              ) : (
+              ) : failures.length > 0 && list.items.length === 0 ? null : (
                 <DataTable<DirectoryRecord>
                   columns={columns}
                   emptyRow={empty}

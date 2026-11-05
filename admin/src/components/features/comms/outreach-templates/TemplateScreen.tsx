@@ -44,7 +44,7 @@ const TemplateBody = ({ canWrite, onBack, template }: {
   const cellFor = (action: Open) => (action && action.kind !== 'new' ? action.cell : null)
 
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader onBack={onBack}
         rename={canWrite ? { label: t('page.rename'), maxLength: OUTREACH_LIMITS.nameCharacters, onRename: title.rename }
           : undefined}
@@ -90,7 +90,7 @@ const TemplateBody = ({ canWrite, onBack, template }: {
       {open?.kind === 'submit' ? (
         <SubmitForApprovalDialog onClose={() => setOpen(null)} template={template} variant={open.cell.current} />
       ) : null}
-    </>
+    </div>
   )
 }
 
@@ -105,7 +105,7 @@ export const TemplateScreen = ({ canWrite, onBack, templateId }: {
   if (!template.data) {
     const gone = template.error instanceof ApiClientError && template.error.status === 404
     return (
-      <>
+      <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader onBack={onBack} title={t('page.fallbackTitle')} />
         <PageBody>
           {gone ? <EmptyState>{t('page.notFound')}</EmptyState> : (
@@ -114,7 +114,7 @@ export const TemplateScreen = ({ canWrite, onBack, templateId }: {
             </QueryState>
           )}
         </PageBody>
-      </>
+      </div>
     )
   }
   // A template opened after another has its own dialogs to hold: nothing typed into one may land in the next.

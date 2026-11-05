@@ -324,7 +324,9 @@
       "contacts": "Jemand, mit dem Sie sprechen. Wer an einen Kanal schreibt, wird automatisch angelegt; hier fügen Sie jemanden von Hand hinzu.",
       "businesses": "Ein Unternehmen, an das Sie verkaufen: Interessent oder Kunde. Seine Personen und Standorte hängen daran.",
       "location": "Ein Ort eines Unternehmens: ein Laden, ein Büro, eine Niederlassung."
-    }
+    },
+    "recovery": "Für diesen Erstellungsauftrag steht das Ergebnis noch aus. Wiederholen prüft denselben Auftrag. Die Angaben bleiben gesperrt, bis das Ergebnis feststeht.",
+    "keepOpen": "Die Angaben konnten nicht gespeichert werden. Lass dieses Fenster geöffnet und versuche es erneut."
   },
   "businesses": {
     "title": "Unternehmen",
@@ -427,9 +429,9 @@
       "CRM_PARENT_REPLACEMENT_REQUIRED": "Die aktuelle übergeordnete Zuordnung wurde geändert. Laden Sie neu und prüfen Sie den Ersatz.",
       "CRM_RELATION_CHECK_INCOMPLETE": "Das CRM konnte die gesamte Beziehung nicht prüfen. Aktualisieren Sie vor einem weiteren Versuch.",
       "CRM_RELATION_OPERATION_PENDING": "Ein Ersatz ist noch ausstehend. Öffnen Sie den ursprünglichen Datensatz, um ihn fortzusetzen.",
-      "CRM_MAPPING_INVALID": "Die Profilzuordnung ist unvollständig oder inkompatibel. Prüfen Sie das aktuelle CRM-Schema in der Profileinrichtung.",
-      "CRM_MODEL_CONFLICT": "Die Profilzuordnung ist unvollständig oder inkompatibel. Prüfen Sie das aktuelle CRM-Schema in der Profileinrichtung.",
-      "CRM_MODEL_UNCONFIGURED": "Die Profilzuordnung ist unvollständig oder inkompatibel. Prüfen Sie das aktuelle CRM-Schema in der Profileinrichtung.",
+      "CRM_MAPPING_INVALID": "Die in der CRM-Einrichtung dieses Teams gespeicherten Datensatztypen oder Felder stimmen nicht mit dem aktuellen Schema überein. Bitten Sie den Assistenten, die Einrichtung zu prüfen.",
+      "CRM_MODEL_CONFLICT": "Die CRM-Einrichtung dieses Teams steht im Konflikt mit vorhandenen Datensatztypen oder Feldern. Bitten Sie den Assistenten, die Einrichtung zu prüfen.",
+      "CRM_MODEL_UNCONFIGURED": "Das CRM dieses Teams ist für diesen Datensatztyp noch nicht eingerichtet. Bitten Sie den Assistenten, die Einrichtung zu prüfen.",
       "CRM_SETUP_ALREADY_RUNNING": "Prüfen Sie die aktuelle Einrichtung und setzen Sie sie fort oder fordern Sie einen neuen Vorschlag an.",
       "CRM_SETUP_INVALID": "Prüfen Sie die aktuelle Einrichtung und setzen Sie sie fort oder fordern Sie einen neuen Vorschlag an.",
       "CRM_SETUP_EXPIRED": "Prüfen Sie die aktuelle Einrichtung und setzen Sie sie fort oder fordern Sie einen neuen Vorschlag an.",

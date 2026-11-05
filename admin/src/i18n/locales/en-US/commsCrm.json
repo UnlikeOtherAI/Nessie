@@ -324,7 +324,9 @@
       "contacts": "Someone you talk to. People who write to a channel are added for you; this adds one by hand.",
       "businesses": "A company you sell to: a prospect or a client. Its people and places link to it.",
       "location": "A place a business has: a shop, an office, a site."
-    }
+    },
+    "recovery": "This create request is awaiting a result. Retry checks the same request. Its details stay locked until the outcome is known.",
+    "keepOpen": "Your details could not be saved. Keep this window open and try again."
   },
   "businesses": {
     "title": "Businesses",
@@ -426,9 +428,9 @@
       "CRM_PARENT_REPLACEMENT_REQUIRED": "The current parent changed. Reload and review the replacement.",
       "CRM_RELATION_CHECK_INCOMPLETE": "The CRM could not verify the whole relationship. Refresh before trying again.",
       "CRM_RELATION_OPERATION_PENDING": "A replacement is still pending. Open its original record to resume it.",
-      "CRM_MAPPING_INVALID": "The profile mapping is incomplete or incompatible. Review the live CRM schema in profile setup.",
-      "CRM_MODEL_CONFLICT": "The profile mapping is incomplete or incompatible. Review the live CRM schema in profile setup.",
-      "CRM_MODEL_UNCONFIGURED": "The profile mapping is incomplete or incompatible. Review the live CRM schema in profile setup.",
+      "CRM_MAPPING_INVALID": "The record types or fields saved in this team's CRM setup do not match its live schema. Ask the assistant to review the setup.",
+      "CRM_MODEL_CONFLICT": "This team's CRM setup conflicts with its existing record types or fields. Ask the assistant to review the setup.",
+      "CRM_MODEL_UNCONFIGURED": "This team's CRM is not set up for this type of record yet. Ask the assistant to review the setup.",
       "CRM_SETUP_ALREADY_RUNNING": "Review the current setup and resume it, or request a fresh proposal.",
       "CRM_SETUP_INVALID": "Review the current setup and resume it, or request a fresh proposal.",
       "CRM_SETUP_EXPIRED": "Review the current setup and resume it, or request a fresh proposal.",
