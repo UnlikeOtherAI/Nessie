@@ -457,3 +457,8 @@ and a later remount offer Retry of the original create body/key before another
 Confirm. A recovered done result opens the original record; a still-pending
 human decision retains the original continuation. A transport error alone
 cannot authorize a second native confirmation.
+
+The Add contacts → By hand host uses the same recovery state for its existing
+footer button: it says Retry while the submitted create remains uncertain.
+List-choice validation does not block reconciliation of an already submitted
+native record; list membership remains a separate post-create step.

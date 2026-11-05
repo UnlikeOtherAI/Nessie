@@ -7,6 +7,7 @@ import { createProfileFixture } from './profile-fixture.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 const fixed = process.env.CRM_CREATE_EXPECT_FIXED !== '0'
+const onlyFailure = process.env.CRM_CREATE_PENDING_ONLY === '1' || process.env.CRM_CREATE_INITIAL_ONLY === '1'
 const shots = process.env.CRM_CREATE_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'crm-create-recovery')
 const walk = async (browser, width, blocked = false) => {
   const fixture = createProfileFixture('deepcrm')
@@ -45,6 +46,8 @@ const walk = async (browser, width, blocked = false) => {
     let dialog = page.getByRole('dialog', { name: 'Add business', exact: true })
     const input = () => dialog.getByRole('textbox', { name: /^Name/ })
     await input().fill('Retry cafe (Falkirk)')
+    const schemaRefresh = blocked ? null : page.waitForResponse(response => response.url().includes('/schema')
+      && response.request().method() === 'GET')
     await dialog.getByRole('button', { name: 'Create business', exact: true }).click()
     if (blocked) {
       await dialog.getByRole('alert').waitFor()
@@ -52,7 +55,7 @@ const walk = async (browser, width, blocked = false) => {
       assert(await input().isEnabled())
       assert.equal(await input().inputValue(), 'Retry cafe (Falkirk)')
     } else {
-      await page.waitForResponse(response => response.url().includes('/schema') && response.request().method() === 'GET')
+      await schemaRefresh
       if (fixed) {
         await dialog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
         assert(await input().isDisabled())
@@ -137,6 +140,8 @@ const confirmation = async (browser, lost = false) => {
       }
       if (lost === 'pending' && continued === 1) return route.fulfill({ contentType: 'application/json',
         body: JSON.stringify({ data: { state: 'approval_required' } }) })
+      if (lost === 'initial' && !original) { original = request; return route.abort('failed') }
+      if (lost === 'initial') assert.deepEqual(request.postDataJSON(), original.postDataJSON())
       original = request
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data:
         { state: 'confirmation', continuation: 'reviewed-create', message: 'Create this business?' } }) })
@@ -145,7 +150,7 @@ const confirmation = async (browser, lost = false) => {
       continued++
       assert.deepEqual(request.postDataJSON(), { continuation: 'reviewed-create', confirmed: true })
       if (lost === 'pending' && continued === 1) return route.abort('failed')
-      if (lost === 'pending') return fixture.respond(route, original)
+      if (lost === 'pending' || lost === 'initial') return fixture.respond(route, original)
       if (lost) return fixture.respond({ fulfill: async answer => {
         createdId = JSON.parse(answer.body).data.recordId
         await route.abort('failed')
@@ -165,6 +170,10 @@ const confirmation = async (browser, lost = false) => {
     let dialog = page.getByRole('dialog', { name: 'Add business', exact: true })
     await dialog.getByRole('textbox', { name: /^Name/ }).fill('Confirmed cafe')
     await dialog.getByRole('button', { name: 'Create business', exact: true }).click()
+    if (lost === 'initial') {
+      await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+      assert.equal(continued, 0)
+    }
     await dialog.getByRole('button', { name: 'Confirm', exact: true }).waitFor()
     assert.equal(continued, 0)
     await dialog.getByRole('status').getByRole('button', { name: 'Cancel', exact: true }).click()
@@ -176,7 +185,7 @@ const confirmation = async (browser, lost = false) => {
     assert.equal(continued, 0)
     assert(await dialog.getByRole('textbox', { name: /^Name/ }).isDisabled())
     await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
-    if (lost) {
+    if (lost === true || lost === 'pending') {
       await dialog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
       assert.equal(await dialog.getByRole('button', { name: 'Confirm', exact: true }).count(), 0)
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -194,8 +203,13 @@ const confirmation = async (browser, lost = false) => {
     }
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(continued, lost === 'pending' ? 2 : 1)
-    console.log(lost === 'pending' ? 'PASS unresolved confirmation reconciles pending state before explicit Confirm' : lost ? 'PASS accepted confirmation response loss reconciles original create; no second Confirm'
-      : 'PASS create confirmation retained after dismiss/reload; only explicit Confirm continues')
+    const outcome = lost === 'initial'
+      ? 'PASS lost initial confirmation returns same retained challenge before explicit Confirm'
+      : lost === 'pending'
+        ? 'PASS unresolved confirmation reconciles pending state before explicit Confirm'
+        : lost ? 'PASS accepted confirmation response loss reconciles original create; no second Confirm'
+          : 'PASS create confirmation retained after dismiss/reload; only explicit Confirm continues'
+    console.log(outcome)
   } finally { await context.close() }
 }
 await mkdir(shots, { recursive: true })
@@ -203,14 +217,15 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms/businesses')
-  for (const width of process.env.CRM_CREATE_PENDING_ONLY === '1' ? [] : [1280, 390]) {
+  for (const width of onlyFailure ? [] : [1280, 390]) {
     await walk(browser, width)
     if (fixed) await walk(browser, width, true)
   }
   if (fixed) {
-    if (process.env.CRM_CREATE_PENDING_ONLY !== '1') {
+    if (process.env.CRM_CREATE_PENDING_ONLY !== '1' && process.env.CRM_CREATE_INITIAL_ONLY !== '1') {
       await refused(browser); await confirmation(browser); await confirmation(browser, true)
     }
-    await confirmation(browser, 'pending')
+    if (process.env.CRM_CREATE_INITIAL_ONLY !== '1') await confirmation(browser, 'pending')
+    await confirmation(browser, 'initial')
   }
 } finally { await browser.close(); await admin.stop() }
