@@ -16,6 +16,7 @@ const sitemap = yaml.load(fs.readFileSync(path.join(__dirname, 'wireframes/sitem
 const quick = process.argv.includes('--quick');
 const screenshotsOnly = process.argv.includes('--screenshots-only');
 const selectedPages = process.env.WF_REVIEW_ROUTE_IDS?.split(',').map(id => id.trim());
+const captureIds=process.env.WF_CAPTURE_MANIFEST?new Set(JSON.parse(fs.readFileSync(process.env.WF_CAPTURE_MANIFEST,'utf8')).captureIds):null;
 const errors = [];
 const results = [];
 const screenshots = [];
@@ -91,8 +92,10 @@ async function survey(browser, mobile) {
       await open(page, id, true);
       const shape = await inspect(page, id);
       const screenshot = `${id}.jpg`;
-      await page.screenshot({ path: path.join(out, screenshot), type: 'jpeg', quality: 82, fullPage: true });
-      screenshots.push({ id, title: shape.heading, file: screenshot, mobile });
+      if(!captureIds||captureIds.has(id)){
+        await page.screenshot({ path: path.join(out, screenshot), type: 'jpeg', quality: 82, fullPage: true });
+        screenshots.push({ id, title: shape.heading, file: screenshot, mobile });
+      }
       if (!screenshotsOnly) {
         const candidates = await edges(page);
         for (const edge of candidates) {
