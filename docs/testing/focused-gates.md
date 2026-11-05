@@ -415,6 +415,8 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
+- Thread SSE identity and delivery changes use `test:thread-stream` on
+  `@nessie/api` with `DATABASE_URL` exported; see the [wireframe guide](wireframe-packages.md).
 - [Wireframe package verification](wireframe-packages.md) covers the focused Turbo
   gate, folder-sync boundary, desktop/phone browser journey and real FullSend edits.
 
