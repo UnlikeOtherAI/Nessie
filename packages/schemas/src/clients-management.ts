@@ -74,7 +74,8 @@ export const ClientsManagementOperationSchema = z.object({ operation: z.literal(
 }).strict()
 export type ClientsManagementOperation = z.infer<typeof ClientsManagementOperationSchema>
 
+const READ_ACTIONS: readonly string[] = [
+  'batch_list', 'batch_get', 'recipients_list', 'settings_get', 'template_list', 'template_get',
+]
 export const clientsOutreachActionWrites = (action: z.infer<typeof ClientsOutreachManageInputSchema>['action']
-  | z.infer<typeof ClientsTemplateManageInputSchema>['action']) =>
-  !(['batch_list', 'batch_get', 'recipients_list', 'settings_get', 'template_list', 'template_get']
-    as readonly string[]).includes(action)
+  | z.infer<typeof ClientsTemplateManageInputSchema>['action']) => !READ_ACTIONS.includes(action)
