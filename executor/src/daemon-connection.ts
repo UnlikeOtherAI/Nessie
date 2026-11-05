@@ -1,4 +1,4 @@
-import type { ExecutorLocalMcpReport } from '@nessie/schemas'
+import type { ExecutorLocalMcpReport, ExecutorMachineStats } from '@nessie/schemas'
 import { executorApi, ExecutorApiError, type ExecutorApiClient } from './api-client.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
 import { signedDescriptorForState } from './pair.js'
@@ -56,6 +56,7 @@ export const heartbeatExecutor = async (
   state: ExecutorLocalState,
   localMcp?: ExecutorLocalMcpReport,
   onExistingSessionAccess?: (allowed: boolean) => void,
+  machineStats?: ExecutorMachineStats,
 ): Promise<unknown> => {
   if (!state.connectionEpoch) {
     throw new Error('Executor has not claimed a live daemon connection.')
@@ -68,6 +69,7 @@ export const heartbeatExecutor = async (
     connectionEpoch: state.connectionEpoch,
     executorId: state.executorId,
     ...(localMcp === undefined ? {} : { localMcp }),
+    ...(machineStats === undefined ? {} : { machineStats }),
     observedAt,
   }
   const signature = signExecutorDaemonPayload(state.machinePrivateKey, 'heartbeat', signed)
@@ -75,6 +77,7 @@ export const heartbeatExecutor = async (
     connectionEpoch: state.connectionEpoch,
     executorId: state.executorId,
     ...(localMcp === undefined ? {} : { localMcp }),
+    ...(machineStats === undefined ? {} : { machineStats }),
     observedAt,
     signature,
   })

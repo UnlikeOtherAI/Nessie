@@ -1,4 +1,6 @@
 import { z } from 'zod'
+
+import { ExecutorMachineStatsSchema, ExecutorMachineStatsViewSchema } from './executor-machine-stats.js'
 import { ExecutorCommandCancellationSchema, ExecutorCommandCancellationTargetSchema } from './executor-cancellation.js'
 
 import {
@@ -723,6 +725,14 @@ export const ExecutorDaemonHeartbeatRequestSchema = z.object({
    * exactly when it is present, so an older daemon's signature still verifies.
    */
   localMcp: ExecutorLocalMcpReportSchema.optional(),
+  /**
+   * How hard the machine itself is working — processor, memory, graphics.
+   * It rides here for the same reason `localMcp` does: it changes constantly
+   * and without a policy change. Optional on the same terms, and absent from
+   * the signed payload when absent, so an older daemon's signature still
+   * verifies.
+   */
+  machineStats: ExecutorMachineStatsSchema.optional(),
   observedAt: TimestampSchema,
   signature: ExecutorDaemonSignatureSchema,
 }).strict()
@@ -1137,6 +1147,12 @@ export const ExecutorRecordResponseSchema = z.object({
   // the host states these facts under its own signature and no API caller can
   // write them.
   platformFacts: ExecutorPlatformFactsSchema.optional(),
+  // How hard the machine was working when it last said, with the clock that
+  // says how old the reading is. Anyone who may see the computer is answered
+  // it: it is what tells them whether to send work there, and it names
+  // nothing running on it. Absent means the machine has never reported its
+  // own load, which is never read as idle.
+  machineStats: ExecutorMachineStatsViewSchema.optional(),
   machineKeyFingerprint: z.string().optional(),
   status: ExecutorStatusSchema,
   authorizationRevision: z.number().int().positive(),

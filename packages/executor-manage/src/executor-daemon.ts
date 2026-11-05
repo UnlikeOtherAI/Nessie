@@ -5,6 +5,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
   type ExecutorLocalMcpReport,
+  type ExecutorMachineStats,
   type ExecutorSignedDescriptor,
 } from '@nessie/schemas'
 
@@ -241,6 +242,7 @@ export const reportExecutorHeartbeat = async (
     connectionEpoch: string
     executorId: string
     localMcp?: ExecutorLocalMcpReport
+    machineStats?: ExecutorMachineStats
     observedAt: string
     signature: string
   },
@@ -274,6 +276,7 @@ export const reportExecutorHeartbeat = async (
         // Canonical JSON distinguishes an absent key from a present one, so a
         // daemon too old to report still verifies the payload it always sent.
         ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
+        ...(input.machineStats === undefined ? {} : { machineStats: input.machineStats }),
         observedAt: input.observedAt,
       },
       input.signature,
@@ -301,6 +304,13 @@ export const reportExecutorHeartbeat = async (
               localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
               localMcpObservedAt: observedAt,
             }),
+        // Same rule as the report above: absent leaves the last reading
+        // alone. A daemon that stops sampling has not said the machine went
+        // idle, and the clock beside it is what tells a reader how old the
+        // figures are.
+        ...(input.machineStats === undefined
+          ? {}
+          : { machineStats: input.machineStats, machineStatsObservedAt: observedAt }),
         status: executor.status === 'offline' ? 'online' : executor.status,
         statusDetail: executor.status === 'offline'
           ? 'Authenticated executor daemon connected.'

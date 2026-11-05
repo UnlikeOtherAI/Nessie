@@ -1,0 +1,72 @@
+{
+  "title": "Dev",
+  "stage": {
+    "attention": "Wartet auf Sie",
+    "running": "Läuft",
+    "idle": "Ruht",
+    "finished": "Abgeschlossen",
+    "count_one": "{{count}} {{stage}}",
+    "count_other": "{{count}} {{stage}}"
+  },
+  "row": {
+    "label": "{{title}} — {{program}} auf {{computer}}",
+    "title": "{{program}} im Ordner {{folder}}"
+  },
+  "filter": {
+    "label": "Liste eingrenzen",
+    "allPrograms": "Alle Programme",
+    "allComputers": "Alle Computer"
+  },
+  "empty": {
+    "nothing": "Auf den Computern, die Sie erreichen, läuft nichts.",
+    "nothingLive": "Gerade läuft nichts. Ältere Arbeit steht in den Abschnitten darunter.",
+    "older": "Es wird die neueste Arbeit gezeigt. Den Rest hat die Seite des jeweiligen Computers."
+  },
+  "list": {
+    "loading": "Ihre Computer werden gelesen…",
+    "error": "Ihre Computer konnten nicht gelesen werden."
+  },
+  "home": {
+    "loading": "Ihre Computer werden gelesen…",
+    "pick_one": "{{count}} Arbeit läuft",
+    "pick_other": "{{count}} Arbeiten laufen",
+    "pickBody": "Wählen Sie eine in der Liste, um ihr live zuzusehen.",
+    "nothing": "Gerade läuft nichts",
+    "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten.",
+    "readOnly": "Hier wird zugesehen. Nur der Agent tippt."
+  },
+  "watch": {
+    "back": "Zurück zu Dev",
+    "facts": "{{program}} im Ordner {{folder}}",
+    "existing": "außerhalb von Nessie gestartet",
+    "turns_one": "{{count}} Zug",
+    "turns_other": "{{count}} Züge",
+    "cost": "Bisher {{amount}} USD",
+    "close": "Beenden",
+    "closing": "Wird beendet…",
+    "closeFailed": "Das hat den Computer nicht erreicht. Er ist vielleicht offline — versuchen Sie es gleich noch einmal."
+  },
+  "sections": {
+    "computers": "Computer",
+    "sessions": "Sitzungen"
+  },
+  "load": {
+    "cpu": "CPU {{value}}",
+    "memory": "RAM {{value}}",
+    "gpu": "GPU {{value}}",
+    "unknown": "Noch keine Werte"
+  },
+  "presence": {
+    "offline": "Antwortet nicht",
+    "paused": "Ausgeschaltet",
+    "error": "Fehler",
+    "pending_pairing": "Nicht abgeschlossen",
+    "revoked": "Getrennt"
+  },
+  "computer": {
+    "label": "{{name}} — {{readings}}",
+    "running_one": "{{count}} läuft hier",
+    "running_other": "{{count}} laufen hier",
+    "none": "Es ist noch kein Computer verbunden."
+  }
+}

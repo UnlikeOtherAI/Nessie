@@ -27,6 +27,7 @@ import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
+import { createDevSurfaces } from './dev-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
   toChannels,
@@ -43,6 +44,7 @@ export const normalizeNavigationPathname = (pathname: string): string => {
 
 export const CHANNELS_ROOT = '/channels'
 const PROJECTS_ROOT = '/projects'
+const DEV_ROOT = '/dev'
 const KNOWLEDGE_ROOT = '/knowledge-base'
 const ADMIN_ROOT = '/admin'
 const COMMS_ROOT = '/comms'
@@ -409,6 +411,9 @@ export const SURFACES: Surface[] = [
     splitInline: true,
     type: 'nested',
   },
+
+  // ── Dev ──────────────────────────────────────────────────────────────────
+  ...createDevSurfaces(DEV_ROOT),
 
   ...createKnowledgeSurfaces(KNOWLEDGE_ROOT, KNOWLEDGE_INTENT, KNOWLEDGE_VIEW_INTENT),
 
