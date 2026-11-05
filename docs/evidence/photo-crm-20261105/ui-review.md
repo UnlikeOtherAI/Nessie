@@ -60,7 +60,7 @@ Verification and paired screenshots are recorded below after execution.
 
 ## Round 2 — actionable setup controls
 
-**[P2, pending] Inspecting a saved connector service clears its account and
+**[P2, implemented; verification running] Inspecting a saved connector service clears its account and
 tools.** `ServiceCapabilityEditor.tsx:28–45`, `ConnectorPicker`, starts its app
 choice at an empty string even when `draft.instanceId` is saved. The only label
 is Current connection; the account picker and tool checkboxes are hidden.
@@ -77,7 +77,7 @@ explicit current-connection option when it is unavailable. Do not broaden the
 saved tool grant or create another connection-management screen. This finding
 is source-confirmed; the existing screenshot does not show its edit state.
 
-**[P2, pending] Template fields require internal CRM keys and hide invalid
+**[P2, implemented; verification running] Template fields require internal CRM keys and hide invalid
 names behind a disabled button.** `outreach-templates/FieldsSection.tsx:35–36`
 accepts CRM keys by a spelling regex; lines 91–100 show a free-text CRM field
 input and disable Add without an inline reason. Reproduction: Outreach →
@@ -91,6 +91,24 @@ live permitted contact fields and existing query/error states. Explain
 reserved, duplicate or unusable generated names beside Field name; keep the
 native key as the stored source. Do not copy CRM field definitions into a
 second durable store. This finding is source-confirmed, not production-tested.
+
+Further inspection found an actual capability gap behind that input:
+`api/src/services/comms/outreach/audience.ts` resolved only seven summary aliases,
+so arbitrary native keys were accepted but never supplied. Round 2 replaces that
+limit with the canonical native record provider under the reviewing person.
+Only selected-language required fields are read into merge values and retained
+in the recipient snapshot. Native redaction/denial, outage recovery and typed
+formatting have focused PostgreSQL/provider checks. The UI offers the same
+compatible native types by label and explains duplicate/reserved names.
+
+**[P2, coordinator-owned] Locations suggests a setup page that cannot be
+reached.** The coordinator's live Full Send observation was: “Full Send: The
+profile mapping is incomplete or incompatible. Review live CRM schema in
+profile setup.” `CommsProfileModelPage` now redirects to Contacts because
+standard native objects require no manual setup. I did not reproduce this live
+state in my browser; the coordinator owns its backend mapping diagnosis. The
+remedy is to repair the automatic mapping and give this existing failure state
+an accurate available recovery action, not restore a speculative setup page.
 
 ## Elements retained deliberately
 

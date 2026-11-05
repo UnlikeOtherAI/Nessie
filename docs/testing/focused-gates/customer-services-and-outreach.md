@@ -45,3 +45,17 @@ resolved approvals, batch-specific field values and recipient settlement refresh
 the services journey checks inserted fields and draft reload.
 Both journeys start a fresh Vite process with the existing source-fixture
 aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.
+
+`api/test/outreach-native-fields.test.ts` is included in the API `test:outreach`
+gate. It covers native custom values, current human/team reads, per-record
+redaction and denial, language-specific field reads and retained values, and
+retry of the same batch after a provider outage. Its formatter checks exact
+decimals, zero/false, typed names, multiple choice labels and refusal to stringify
+arbitrary JSON.
+
+The local-only `node admin/e2e/crm-records/setup-review.mjs` journey opens the
+real channel service editor and Outreach template routes at 1280 and 390 pixels.
+It checks inspecting saved connector scope without a PUT, native CRM field
+choices, reserved/duplicate-name errors and failed metadata recovery.
+`CRM_SETUP_SHOTS_DIR` chooses its screenshot directory;
+`CRM_SETUP_EXPECT_FIXED=0` captures the base controls for comparison.

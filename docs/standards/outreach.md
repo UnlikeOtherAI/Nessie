@@ -88,6 +88,26 @@ A recipient missing a value is skipped (`missing_field`), never sent
 The audience pass checks only the wording selected for that recipient's
 language, using the same variant selection as rendering. Fields in another
 language or an unapproved WhatsApp revision cannot exclude that recipient.
+Native CRM field choices come from the selected team's live contact schema.
+The audience reads selected native values through the same record provider as
+Details, under the reviewing human and exact authority. It retains only the
+merge keys required by that recipient's selected wording. Reads are bounded by
+the existing audience slice; the native provider and schema live only for that
+request, with no second CRM cache or durable record store.
+
+Text, numbers, exact decimals, booleans, dates, contact addresses, choices and
+personal names can fill wording, including their native multiple values.
+Choices use their visible labels. Structured JSON, hours, money and record
+references are not serialized into a message. Missing, redacted, malformed or
+over-500-character values remain missing; native record refusals exclude the
+recipient, and provider outages stop the pass for retry on the same batch.
+Previously stored summary aliases (`company`, `display_name`, `email`,
+`lifecycle`, `name`, `owner`, `phone`) remain readable; permitted native values
+take precedence and native redaction never falls back to a summary value.
+
+Template Fields uses the shared Select and field-error controls. It offers live
+compatible native fields by label, reports unavailable metadata with Retry,
+and explains reserved, duplicate or unusable generated names on submission.
 
 Translation happens per language before approval. `prepareOutreachRenderings`
 asks the team's translation, through the injected `OutreachTranslatePort`
