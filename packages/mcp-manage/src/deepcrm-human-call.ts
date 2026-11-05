@@ -1,9 +1,15 @@
-import { applyMcpRequestIdentity, callInstanceTool } from '@nessie/mcp-manage'
+import { applyMcpRequestIdentity } from './mcp-request-identity.js'
+import { callInstanceTool } from './mcp-instance-call.js'
 import { classifyUoaExchangeFailure, deepCrmToolArguments, UoaDelegatedIdentityError } from '@nessie/runtime'
 import type { McpToolCallContinuation, McpToolResult } from '@nessie/mcp-client'
 
 import { CustomerProviderError } from '@nessie/team-admin'
-import type { CustomerViewer, DeepCrmConnection } from './customer-provider-resolution.js'
+import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+
+export type DeepCrmHumanViewer = { userId: string; requestId: string; uoaIdentity: UoaSessionIdentity | undefined }
+export type DeepCrmHumanConnection = { mcpUrl: string; identity: DeepCrmMcpIdentityService | null }
+export type DeepCrmHumanToolCaller = typeof callInstanceTool
 
 const deepCrmCallFailure = (error: unknown): CustomerProviderError => {
   if (error instanceof CustomerProviderError) return error
@@ -26,9 +32,11 @@ export type DeepCrmHumanCall = (tool: string, args: Record<string, unknown>,
 
 /** Human-authorized MCP transport shared by Clients reads, editing and CRM sync. */
 export const createDeepCrmHumanCall = (input: {
-  viewer: CustomerViewer
+  viewer: DeepCrmHumanViewer
   team: { externalOrgId: string | null; externalTeamId: string | null }
-  connection: DeepCrmConnection
+  connection: DeepCrmHumanConnection
+  /** The MCP network boundary; API and worker use the same default transport. */
+  callTool?: DeepCrmHumanToolCaller
 }): DeepCrmHumanCall => {
   const { externalOrgId, externalTeamId } = input.team
   if (!externalOrgId || !externalTeamId) {
@@ -68,7 +76,7 @@ export const createDeepCrmHumanCall = (input: {
           requestId: input.viewer.requestId,
         }),
       )
-      const result = await callInstanceTool({ transport, toolName, args, timeoutMs: 10000,
+      const result = await (input.callTool ?? callInstanceTool)({ transport, toolName, args, timeoutMs: 10000,
         ...(continuation ? { continuation } : {}) })
       if (Buffer.byteLength(JSON.stringify(result.structuredContent ?? null)) > 1_048_576) {
         throw new CustomerProviderError(

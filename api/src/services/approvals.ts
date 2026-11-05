@@ -13,8 +13,12 @@ import {
   type PaginationDirection,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { assertTicketPublicationApprovable, mapApprovalRequest } from '@nessie/team-admin'
+import { assertTicketPublicationApprovable, mapApprovalRequest, settleCommsServiceApprovalDeclined }
+  from '@nessie/team-admin'
 import { deliverApprovalEffect } from './approval-effect-delivery.js'
+import type { ApprovalEffectServices } from './approval-effects.js'
+import { rejectOutreachBatchForApproval } from './comms/outreach/effect.js'
+import { prepareOutreachApprovalReview } from './comms/outreach/approval-review.js'
 import {
   drainTerminalizedRun,
   PARKED_RUN_APPROVAL_ACTIONS,
@@ -136,6 +140,8 @@ export const resolveApprovalRequest = async (
   resolution: 'approved' | 'rejected',
   note?: string,
   humanAuthority?: HumanAuthorityAdmission,
+  services: ApprovalEffectServices = {},
+  outreachReview?: { expectedRevision: number },
 ) => {
   const approval = await prisma.approvalRequest.findFirst({
     where: {
@@ -149,7 +155,9 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
-  if (resolution === 'approved' && approval.toolName === 'clients_reply'
+  // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
+  if (resolution === 'approved'
+    && (approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend)
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -216,6 +224,9 @@ export const resolveApprovalRequest = async (
     if (expired.count === 1 && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       await terminalizeExpiredToolApproval(prisma, approval.id)
     }
+    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
+      await prisma.$transaction((tx) => expireClientsServiceApproval(tx, approval))
+    }
     return {
       error: 'EXPIRED' as const,
       approval: mapApprovalRequest({ ...approval, status: 'expired' }),
@@ -237,6 +248,13 @@ export const resolveApprovalRequest = async (
     } catch { return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) } }
   }
 
+  let reviewedContext: Prisma.InputJsonObject | undefined
+  if (resolution === 'approved' && approval.action === APPROVAL_ACTIONS.clientsBatchSend) {
+    const reviewed = await prepareOutreachApprovalReview(prisma, approval.context, actorContext, outreachReview)
+    if ('error' in reviewed) return { error: reviewed.error, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+    reviewedContext = reviewed.context
+  }
+
   // Atomic claim: only the first resolver of a still-`pending` request wins.
   // A tool gate cannot be resolved until its worker has committed the durable
   // checkpoint and entered `waiting_approval`; otherwise a fast approver could
@@ -255,6 +273,7 @@ export const resolveApprovalRequest = async (
     where: resolutionWhere,
     data: {
       status: resolution,
+      ...(reviewedContext ? { context: reviewedContext } : {}),
       effectActorContext: actorContext as Prisma.InputJsonValue,
       effectRetryAt: new Date(),
       resolution,
@@ -283,7 +302,7 @@ export const resolveApprovalRequest = async (
 
   // The decision row itself is the durable effect intent. Inline delivery
   // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.
-  await deliverApprovalEffect(prisma, approvalId, humanAuthority)
+  await deliverApprovalEffect(prisma, approvalId, humanAuthority, services)
   updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'
@@ -328,6 +347,13 @@ export const getPendingApprovalCount = async (
  *   `waiting_approval → failed` update inside the terminalisation is what
  *   admits exactly one replica.
  */
+/** An `ask` customer service's approval lapsed: its request ends `expired` and is handed over. */
+const expireClientsServiceApproval = (
+  tx: Prisma.TransactionClient,
+  approval: { id: string; agentId: string | null; requesterId: string },
+) => settleCommsServiceApprovalDeclined(tx, { approvalRequestId: approval.id, reason: 'expired',
+  actor: { actorType: 'agent', actorId: approval.agentId ?? approval.requesterId } })
+
 export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
   const expired = await prisma.approvalRequest.findMany({
     where: {
@@ -340,6 +366,7 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
   })
 
   const drains: TerminalizedApprovalRun[] = []
+  const expiredBatches: typeof expired = []
   for (const approval of expired) {
     const terminalized = await prisma.$transaction(async (tx) => {
       if (approval.status === 'pending') {
@@ -348,11 +375,14 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
           data: { status: 'expired' },
         })
         if (expiredClaim.count !== 1) return null
+        if (approval.action === APPROVAL_ACTIONS.clientsBatchSend) expiredBatches.push(approval)
       }
 
       if (PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
         return terminalizeWaitingApprovalRunInTransaction(tx, approval.id, 'expired')
       }
+      // A customer service request nobody approved in time is handed to a person.
+      if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) await expireClientsServiceApproval(tx, approval)
       // Existing deferred-effect approvals have no suspended run to close.
       // A request from a paired credential has no agent parked on it either —
       // the caller is a program over HTTP, not a run waiting in a channel.
@@ -371,6 +401,10 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
   // drain job pointing at a run it never closed.
   for (const drain of drains) {
     await drainTerminalizedRun(prisma, drain)
+  }
+  // A batch whose card this sweep expired unanswered is over; nothing in it goes out.
+  for (const approval of expiredBatches) {
+    await rejectOutreachBatchForApproval(prisma, approval)
   }
 
   return expired.length

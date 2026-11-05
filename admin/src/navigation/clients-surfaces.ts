@@ -58,6 +58,19 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    // One message template: its wording per channel and language; its dialogs open over it.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `outreach-template:${match[1]}`,
+    keyScope: () => 'outreach-template',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Templates', pathname: '/comms/outreach?tab=templates' }),
+    pattern: /^\/comms\/outreach\/templates\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     // Contact forms: every form the team put on a site, under Contacts.
     fillsViewport: true,
     depth: 1,
@@ -91,6 +104,33 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     intent: { consume: ['new', 'newForm', 'list'], state: ['tab', 'status', 'q', 'range'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/newsletter$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // One outreach batch: its setup until it is sent, its delivery after. The
+    // recipients' filter and search live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `outreach-batch:${match[1]}`,
+    intent: { state: ['show', 'q'] },
+    keyScope: () => 'outreach-batch',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Outreach', pathname: '/comms/outreach' }),
+    pattern: /^\/comms\/outreach\/batches\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Outreach: the batches over one tab param; a list's "Message this list…"
+    // arrives with `new=1&list=<id>`, consumed once.
+    fillsViewport: true,
+    depth: 1,
+    intent: { consume: ['new', 'list'], state: ['tab'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/outreach$/,
     root: commsRoot,
     section: 'comms',
     type: 'detail',

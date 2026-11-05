@@ -13,7 +13,8 @@ import { RecipientBar } from '../../../shared/RecipientBar'
 
 type WatchSource = ReturnType<typeof useCrmRecordWatch>
 const defaults: CrmWatchConfig = { enabled: true, level: 'any', criteria: '', target: 'me', agentId: null }
-const WatchForm = ({ watch, update, targets, canEnable, recordLoading, onClose, onReload }: { watch: CrmRecordWatch | null;
+const WatchForm = ({ watch, update, targets, canEnable, recordLoading, onClose, onReload }: {
+  watch: CrmRecordWatch | null;
   canEnable: boolean; recordLoading: boolean;
   targets: WatchSource['targets']; update: WatchSource['update']; onClose: () => void; onReload: () => void }) => {
   const { t } = useTranslation('commsCrm')

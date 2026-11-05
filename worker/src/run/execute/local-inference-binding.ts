@@ -20,6 +20,7 @@ export type RunLocalInferenceBinding = {
   manifestDigest: string
   modelName: string
   maxOutputTokens?: number
+  supportsVision?: boolean
   numCtx: number
   revision: number
 }
@@ -186,12 +187,21 @@ const resolveLocalInferenceBinding = async (
       manifestDigest: binding.manifestDigest,
       modelName: binding.modelName,
       numCtx: binding.numCtx,
+      supportsVision: localBindingSupportsVision(binding.capabilitySnapshot),
       ...(localOutputCap(binding.capabilitySnapshot) === undefined ? {}
         : { maxOutputTokens: localOutputCap(binding.capabilitySnapshot) }),
       revision: binding.revision,
     },
     kind: 'local',
   }
+}
+
+/** Only an explicitly consented owner-configured endpoint can receive image bytes. */
+export const localBindingSupportsVision = (snapshot: unknown): boolean => {
+  if (!snapshot || typeof snapshot !== 'object') return false
+  const model = snapshot as { identitySource?: unknown; capabilities?: unknown }
+  return model.identitySource === 'owner_configuration' && Array.isArray(model.capabilities)
+    && model.capabilities.includes('vision')
 }
 
 export const resolveRunLocalInferenceBinding = (

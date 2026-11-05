@@ -76,7 +76,9 @@
       "backAiModels": "Back to AI models",
       "skills": "Skills",
       "toolFeedback": "System tool feedback",
-      "backContactForms": "Back to Contact forms"
+      "backContactForms": "Back to Contact forms",
+      "backTemplates": "Back to Templates",
+      "backOutreach": "Back to Outreach"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"

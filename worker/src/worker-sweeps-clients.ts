@@ -6,6 +6,8 @@ import { COMMS_META_VERIFY_SWEEP_TOPIC } from '@nessie/schemas'
 
 import { recoverClientsQuestionAnswers } from './control/clients-question-recovery.js'
 import { startNewsletterSweep } from './control/newsletter/register.js'
+import { startOutreachSweep } from './control/outreach/register.js'
+import type { SweepLockPool } from '@nessie/db'
 import { enqueueQueueJob } from './queue.js'
 
 export const COMMS_META_VERIFY_SWEEP_INTERVAL_MS = 15 * 60 * 1000
@@ -54,12 +56,13 @@ const startQuestionAnswerRecovery = (deps: {
   return { stop: () => clearInterval(timer) }
 }
 
-/** Clients' own timers: the Meta verify sweep where Meta is configured, and the newsletter sweep always. */
+/** Clients' own timers: the Meta verify sweep where Meta is configured, and the newsletter and outreach sweeps. */
 export const startClientsSweeps = (deps: {
   humanAuthorityAdmission?: HumanAuthorityAdmission
   personDisplays?: LivePersonDisplayResolver
 
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  pool: SweepLockPool
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   abortSignal: AbortSignal
@@ -69,6 +72,7 @@ export const startClientsSweeps = (deps: {
   const sweeps = [
     ...(deps.metaConfigured ? [startMetaVerifySweep(deps)] : []),
     startNewsletterSweep(deps),
+    startOutreachSweep(deps),
     startQuestionAnswerRecovery(deps),
   ]
   return { stop: () => { for (const sweep of sweeps) sweep.stop() } }

@@ -45,6 +45,7 @@ import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-ag
 import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
+import { registerOutreachSendSubscription } from './control/outreach/register.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
 import { startCrmRecordWatchSweep } from './control/crm-record-watch.js'
@@ -315,6 +316,12 @@ export const startWorker = async (
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
   })
+  // Clients › Outreach: one message per recipient through the channel's own sender, as the person who sent it.
+  registerOutreachSendSubscription({
+    abortSignal: abortController.signal, config, deepCrm, encryptionKeyRing, fileService,
+    humanAuthorityAdmission, prisma, secretResolver: mcpSecrets.resolver,
+    subscribe, uoaAssuranceResolver,
+  })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
   registerWebsiteChatCrmCaptureSubscription({
     humanAuthorityAdmission,
@@ -331,7 +338,7 @@ export const startWorker = async (
     abortSignal: abortController.signal,
     encryptionSecret: encryptionKeyRing,
     metaConfigured: clients.metaConfigured,
-    prisma, realtimeTransport,
+    pool, prisma, realtimeTransport,
   })
   const sweeps = startWorkerSweeps({
     abortSignal: abortController.signal,

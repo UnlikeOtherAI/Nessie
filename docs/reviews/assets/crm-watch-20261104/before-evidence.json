@@ -1,26 +1,54 @@
 {
-  "revision": "99e9f92352cd5f613de25383a04d55f14444806f",
+  "revision": "69e954df04f5334037ce600f94b09487d21522a8",
   "before": true,
   "evidence": [
     {
       "width": 1280,
+      "height": 900,
       "name": "person",
       "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
     },
     {
       "width": 1280,
+      "height": 900,
       "name": "business",
-      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "person-unavailable",
+      "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-unavailable",
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
+      "height": 900,
       "name": "person",
       "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
     },
     {
       "width": 390,
+      "height": 900,
       "name": "business",
-      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "person-unavailable",
+      "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-unavailable",
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     }
   ]
 }
