@@ -1,0 +1,276 @@
+documentType: page
+specVersion: "1.1"
+id: m_transactions_tag_travel
+page:
+  id: m_transactions_tag_travel
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20781
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20779
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_tags
+            - id: icon_20780
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_20778
+              component: heading
+              props:
+                text: "{{appState.travel_tag}} · transactions"
+                level: 1
+              size:
+                width: 180
+              stateBindings:
+                text: "{{appState.travel_tag}} · transactions"
+            - id: button_20777
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_20786
+          component: divider
+          props: {}
+        - id: paragraph_3536
+          component: paragraph
+          props:
+            text: Actual October travel transactions · GBP · no unlinked receipt is counted as a movement.
+        - id: section_3542
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_travel_train
+          children:
+            - id: stack_3539
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3537
+                  component: text
+                  props:
+                    text: Train ticket · 5 Oct
+                - id: text_3538
+                  component: text
+                  props:
+                    text: Main account
+                    variant: meta
+            - id: text_3540
+              component: text
+              props:
+                text: £28.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3541
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_3548
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_travel_bus
+          children:
+            - id: stack_3545
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3543
+                  component: text
+                  props:
+                    text: Local transport · 18 Oct
+                - id: text_3544
+                  component: text
+                  props:
+                    text: Main account
+                    variant: meta
+            - id: text_3546
+              component: text
+              props:
+                text: £15.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3547
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_3554
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_travel_taxi
+          children:
+            - id: stack_3551
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3549
+                  component: text
+                  props:
+                    text: Taxi · 22 Oct
+                - id: text_3550
+                  component: text
+                  props:
+                    text: Company card
+                    variant: meta
+            - id: text_3552
+              component: text
+              props:
+                text: £14.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3553
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: button_3555
+          component: button
+          props:
+            label: Back to tags
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_tags
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20787
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_20788
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20789
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_20782
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_20783
+          component: paragraph
+          props:
+            text: "{{appState.travel_tag}} · transactions"
+        - id: button_20776
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: "{{appState.travel_tag}} · transactions · Studio team"
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_20784
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

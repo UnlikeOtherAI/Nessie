@@ -19,33 +19,37 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11259
+        - id: row_11719
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11257
+            - id: button_11717
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: evidence_linked
+                  value: true
                 - type: navigation
                   targetRoute: transaction_evidence
-            - id: icon_11258
+            - id: icon_11718
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11256
+            - id: heading_11716
               component: heading
               props:
                 text: OfficeLab · evidence unlinked
                 level: 1
-            - id: button_11255
+            - id: button_11715
               component: button
               props:
                 label: Chat
@@ -55,26 +59,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_evidence_unlinked
-        - id: divider_11266
+        - id: divider_11726
           component: divider
           props: {}
-        - id: split_11265
+        - id: split_11725
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11264
+            - id: stack_11724
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3372
+                - id: paragraph_3405
                   component: paragraph
                   props:
                     text: >-
                       The £120.00 transaction is unchanged. OL-1082 and its original still exist; only their
                       link was removed.
-                - id: button_3373
+                - id: button_3406
                   component: button
                   props:
                     label: Choose evidence
@@ -83,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_evidence_pick
-                - id: button_3374
+                - id: button_3407
                   component: button
                   props:
                     label: Return to transaction
@@ -92,7 +96,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_edit
-            - id: section_11263
+            - id: section_11723
               component: section
               props: {}
               surface: false
@@ -113,16 +117,16 @@ page:
                   sizeKey: help_size_transaction_evidence_unlinked
                   collapsedKey: help_transaction_evidence_unlinked
               children:
-                - id: heading_11260
+                - id: heading_11720
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11261
+                - id: paragraph_11721
                   component: paragraph
                   props:
                     text: OfficeLab · evidence unlinked
-                - id: button_11254
+                - id: button_11714
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +151,7 @@ page:
                       value: OfficeLab · evidence unlinked · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11262
+                - id: button_11722
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11267
+        - id: text_11727
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11268
+        - id: button_11728
           component: button
           props:
             label: Switch team
@@ -178,7 +182,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11269
+        - id: nav_11729
           component: nav
           props:
             items:
@@ -204,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11270
+        - id: nav_11730
           component: nav
           props:
             items:

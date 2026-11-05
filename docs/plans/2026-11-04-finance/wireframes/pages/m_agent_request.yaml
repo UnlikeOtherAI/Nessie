@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14941
+        - id: row_16225
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14939
+            - id: button_16223
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_14940
+            - id: icon_16224
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14938
+            - id: heading_16222
               component: heading
               props:
                 text: CFO · conversation
                 level: 1
               size:
                 width: 180
-            - id: button_14937
+            - id: button_16221
               component: button
               props:
                 label: Help
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14946
+        - id: divider_16230
           component: divider
           props: {}
         - id: button_2505
@@ -145,13 +145,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14947
+        - id: text_16231
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14948
+        - id: button_16232
           component: button
           props:
             label: Switch team
@@ -162,7 +162,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14949
+        - id: button_16233
           component: button
           props:
             label: Finance menu
@@ -181,18 +181,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_14942
+        - id: heading_16226
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14943
+        - id: paragraph_16227
           component: paragraph
           props:
             text: >-
               Your existing CFO conversation receives the current page or selected records. The agent uses
               your current team access and granted tools.
-        - id: button_14944
+        - id: button_16228
           component: button
           props:
             label: Close panel

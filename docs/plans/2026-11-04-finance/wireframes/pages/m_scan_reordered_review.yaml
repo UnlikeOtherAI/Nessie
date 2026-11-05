@@ -1,0 +1,173 @@
+documentType: page
+specVersion: "1.1"
+id: m_scan_reordered_review
+page:
+  id: m_scan_reordered_review
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20863
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20861
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan_reordered
+            - id: icon_20862
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_20860
+              component: heading
+              props:
+                text: OfficeLab · captured receipt
+                level: 1
+              size:
+                width: 180
+            - id: button_20859
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_20868
+          component: divider
+          props: {}
+        - id: badge_3589
+          component: badge
+          props:
+            text: "{{appState.scan_reordered_status}}"
+            variant: outline
+          stateBindings:
+            text: "{{appState.scan_reordered_status}}"
+        - id: paragraph_3590
+          component: paragraph
+          props:
+            text: >-
+              OL-1082 · £100.00 net + £20.00 VAT = £120.00 GBP · 2 captured pages · item detail first, receipt
+              front second.
+        - id: button_3591
+          component: button
+          props:
+            label: View captured original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_scan_reordered_source
+        - id: button_3592
+          component: button
+          props:
+            label: Mark ready
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: scan_reordered_status
+              value: Ready
+            - type: navigation
+              targetRoute: m_scan_reordered_review
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: scan_reordered_status
+              equals: Needs review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20869
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_20870
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20871
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_20864
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_20865
+          component: paragraph
+          props:
+            text: OfficeLab · captured receipt
+        - id: button_20858
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: OfficeLab · captured receipt · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_20866
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

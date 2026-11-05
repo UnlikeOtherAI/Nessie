@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15795
+        - id: row_17078
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15793
+            - id: button_17076
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_15794
+            - id: icon_17077
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15792
+            - id: heading_17075
               component: heading
               props:
                 text: Transaction activity
                 level: 1
               size:
                 width: 180
-            - id: button_15791
+            - id: button_17074
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15800
+        - id: divider_17083
           component: divider
           props: {}
         - id: paragraph_2864
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_15802
+            - id: section_17085
               component: section
               props:
                 title: ""
@@ -78,11 +78,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15801
+                - id: paragraph_17084
                   component: paragraph
                   props:
                     text: "Sun: 1 · 4 entries"
-            - id: section_15810
+            - id: section_17093
               component: section
               props:
                 title: ""
@@ -91,35 +91,35 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15803
+                - id: paragraph_17086
                   component: paragraph
                   props:
                     text: "Mon: 2 · 2 entries"
-                - id: paragraph_15804
+                - id: paragraph_17087
                   component: paragraph
                   props:
                     text: "Tue: 3 · 2 entries"
-                - id: paragraph_15805
+                - id: paragraph_17088
                   component: paragraph
                   props:
                     text: "Wed: 4 · 0 entries"
-                - id: paragraph_15806
+                - id: paragraph_17089
                   component: paragraph
                   props:
                     text: "Thu: 5"
-                - id: paragraph_15807
+                - id: paragraph_17090
                   component: paragraph
                   props:
                     text: "Fri: 6"
-                - id: paragraph_15808
+                - id: paragraph_17091
                   component: paragraph
                   props:
                     text: "Sat: 7"
-                - id: paragraph_15809
+                - id: paragraph_17092
                   component: paragraph
                   props:
                     text: "Sun: 8"
-            - id: section_15818
+            - id: section_17101
               component: section
               props:
                 title: ""
@@ -128,35 +128,35 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15811
+                - id: paragraph_17094
                   component: paragraph
                   props:
                     text: "Mon: 9"
-                - id: paragraph_15812
+                - id: paragraph_17095
                   component: paragraph
                   props:
                     text: "Tue: 10"
-                - id: paragraph_15813
+                - id: paragraph_17096
                   component: paragraph
                   props:
                     text: "Wed: 11"
-                - id: paragraph_15814
+                - id: paragraph_17097
                   component: paragraph
                   props:
                     text: "Thu: 12"
-                - id: paragraph_15815
+                - id: paragraph_17098
                   component: paragraph
                   props:
                     text: "Fri: 13"
-                - id: paragraph_15816
+                - id: paragraph_17099
                   component: paragraph
                   props:
                     text: "Sat: 14"
-                - id: paragraph_15817
+                - id: paragraph_17100
                   component: paragraph
                   props:
                     text: "Sun: 15"
-            - id: section_15826
+            - id: section_17109
               component: section
               props:
                 title: ""
@@ -165,35 +165,35 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15819
+                - id: paragraph_17102
                   component: paragraph
                   props:
                     text: "Mon: 16"
-                - id: paragraph_15820
+                - id: paragraph_17103
                   component: paragraph
                   props:
                     text: "Tue: 17"
-                - id: paragraph_15821
+                - id: paragraph_17104
                   component: paragraph
                   props:
                     text: "Wed: 18"
-                - id: paragraph_15822
+                - id: paragraph_17105
                   component: paragraph
                   props:
                     text: "Thu: 19"
-                - id: paragraph_15823
+                - id: paragraph_17106
                   component: paragraph
                   props:
                     text: "Fri: 20"
-                - id: paragraph_15824
+                - id: paragraph_17107
                   component: paragraph
                   props:
                     text: "Sat: 21"
-                - id: paragraph_15825
+                - id: paragraph_17108
                   component: paragraph
                   props:
                     text: "Sun: 22"
-            - id: section_15834
+            - id: section_17117
               component: section
               props:
                 title: ""
@@ -202,35 +202,35 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15827
+                - id: paragraph_17110
                   component: paragraph
                   props:
                     text: "Mon: 23"
-                - id: paragraph_15828
+                - id: paragraph_17111
                   component: paragraph
                   props:
                     text: "Tue: 24"
-                - id: paragraph_15829
+                - id: paragraph_17112
                   component: paragraph
                   props:
                     text: "Wed: 25"
-                - id: paragraph_15830
+                - id: paragraph_17113
                   component: paragraph
                   props:
                     text: "Thu: 26"
-                - id: paragraph_15831
+                - id: paragraph_17114
                   component: paragraph
                   props:
                     text: "Fri: 27"
-                - id: paragraph_15832
+                - id: paragraph_17115
                   component: paragraph
                   props:
                     text: "Sat: 28"
-                - id: paragraph_15833
+                - id: paragraph_17116
                   component: paragraph
                   props:
                     text: "Sun: 29"
-            - id: section_15836
+            - id: section_17119
               component: section
               props:
                 title: ""
@@ -239,7 +239,7 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15835
+                - id: paragraph_17118
                   component: paragraph
                   props:
                     text: "Mon: 30"
@@ -259,13 +259,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15837
+        - id: text_17120
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15838
+        - id: button_17121
           component: button
           props:
             label: Switch team
@@ -276,7 +276,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15839
+        - id: button_17122
           component: button
           props:
             label: Finance menu
@@ -295,16 +295,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15796
+        - id: heading_17079
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15797
+        - id: paragraph_17080
           component: paragraph
           props:
             text: Transaction activity
-        - id: button_15790
+        - id: button_17073
           component: button
           props:
             label: Ask agent
@@ -317,7 +317,7 @@ page:
               value: Transaction activity · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15798
+        - id: button_17081
           component: button
           props:
             label: Close panel

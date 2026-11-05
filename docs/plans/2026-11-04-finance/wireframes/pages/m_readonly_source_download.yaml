@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17343
+        - id: row_18626
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17341
+            - id: button_18624
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_readonly_source
-            - id: icon_17342
+            - id: icon_18625
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17340
+            - id: heading_18623
               component: heading
               props:
                 text: OfficeLab.pdf
                 level: 1
               size:
                 width: 180
-        - id: divider_17346
+        - id: divider_18629
           component: divider
           props: {}
         - id: paragraph_2954
@@ -69,13 +69,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17347
+        - id: text_18630
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17348
+        - id: button_18631
           component: button
           props:
             label: Switch team
@@ -83,10 +83,10 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_team_switch
+              targetRoute: m_readonly_teams
     - injectableId: mobile_menu_control
       content:
-        - id: button_17349
+        - id: button_18632
           component: button
           props:
             label: Finance menu
@@ -94,4 +94,4 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_finance_menu
+              targetRoute: m_readonly_menu

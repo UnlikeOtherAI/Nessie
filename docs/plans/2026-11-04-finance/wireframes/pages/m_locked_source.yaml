@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17775
+        - id: row_19058
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17773
+            - id: button_19056
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_review
-            - id: icon_17774
+            - id: icon_19057
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17772
+            - id: heading_19055
               component: heading
               props:
                 text: Original · RR-023
                 level: 1
               size:
                 width: 180
-            - id: button_17771
+            - id: button_19054
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17780
+        - id: divider_19063
           component: divider
           props: {}
         - id: paragraph_3055
@@ -84,13 +84,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17781
+        - id: text_19064
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17782
+        - id: button_19065
           component: button
           props:
             label: Switch team
@@ -101,7 +101,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17783
+        - id: button_19066
           component: button
           props:
             label: Finance menu
@@ -120,16 +120,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17776
+        - id: heading_19059
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17777
+        - id: paragraph_19060
           component: paragraph
           props:
             text: Original · RR-023
-        - id: button_17770
+        - id: button_19053
           component: button
           props:
             label: Ask agent
@@ -142,7 +142,7 @@ page:
               value: Original · RR-023 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17778
+        - id: button_19061
           component: button
           props:
             label: Close panel

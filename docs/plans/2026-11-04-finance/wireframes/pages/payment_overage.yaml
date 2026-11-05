@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10902
+        - id: row_11362
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10900
+            - id: button_11360
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_invalid
-            - id: icon_10901
+            - id: icon_11361
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10899
+            - id: heading_11359
               component: heading
               props:
                 text: Allocate an £800.00 receipt
                 level: 1
-            - id: button_10898
+            - id: button_11358
               component: button
               props:
                 label: Chat
@@ -55,38 +55,38 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_overage
-        - id: divider_10909
+        - id: divider_11369
           component: divider
           props: {}
-        - id: split_10908
+        - id: split_11368
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10907
+            - id: stack_11367
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3244
+                - id: paragraph_3277
                   component: paragraph
                   props:
                     text: >-
                       Bank transaction: Oak & Co · Main account · +£800.00 GBP. Invoice INV-014 has £750.00
                       remaining.
-                - id: input_3245
+                - id: input_3278
                   component: input
                   props:
                     label: Apply to INV-014 · GBP
                     value: "750.00"
                     inputType: text
-                - id: paragraph_3246
+                - id: paragraph_3279
                   component: paragraph
                   props:
                     text: >-
                       £50.00 remains unallocated on the same £800.00 transaction. The actual bank amount is
                       never changed to fit the invoice.
-                - id: button_3247
+                - id: button_3280
                   component: button
                   props:
                     label: Review allocation
@@ -95,7 +95,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: payment_overage_review
-            - id: section_10906
+            - id: section_11366
               component: section
               props: {}
               surface: false
@@ -116,16 +116,16 @@ page:
                   sizeKey: help_size_payment_overage
                   collapsedKey: help_payment_overage
               children:
-                - id: heading_10903
+                - id: heading_11363
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10904
+                - id: paragraph_11364
                   component: paragraph
                   props:
                     text: Allocate an £800.00 receipt
-                - id: button_10897
+                - id: button_11357
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: Allocate an £800.00 receipt · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10905
+                - id: button_11365
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10910
+        - id: text_11370
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10911
+        - id: button_11371
           component: button
           props:
             label: Switch team
@@ -181,7 +181,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10912
+        - id: nav_11372
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10913
+        - id: nav_11373
           component: nav
           props:
             items:

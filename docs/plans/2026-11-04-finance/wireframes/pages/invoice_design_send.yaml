@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11548
+        - id: row_12008
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11546
+            - id: button_12006
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_draft
-            - id: icon_11547
+            - id: icon_12007
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11545
+            - id: heading_12005
               component: heading
               props:
-                text: Send Printed handbook INV-015
+                text: Send Design services INV-015
                 level: 1
-            - id: button_11544
+            - id: button_12004
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_send
-        - id: divider_11555
+        - id: divider_12015
           component: divider
           props: {}
-        - id: split_11554
+        - id: split_12014
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11553
+            - id: stack_12013
               component: stack
               props:
                 gap: 20
               children:
-                - id: table_3407
+                - id: table_3440
                   component: table
                   props:
                     columns:
@@ -82,22 +82,22 @@ page:
                         label: Total
                     rows:
                       - c0: Design services
-                        c1: £540.00
-                        c2: £0.00
+                        c1: £450.00
+                        c2: £90.00
                         c3: £540.00
-                - id: paragraph_3408
+                - id: paragraph_3441
                   component: paragraph
                   props:
                     text: >-
                       Oak & Co · INV-015 · £540.00 GBP · due 18 November. Removed Printed handbook is not
                       restored.
-                - id: paragraph_3409
+                - id: paragraph_3442
                   component: paragraph
                   props:
                     text: >-
                       To accounts@oak.example · attachment INV-015.pdf · £540.00. Nothing is sent before
                       approval.
-                - id: button_3410
+                - id: button_3443
                   component: button
                   props:
                     label: Send reviewed message
@@ -106,7 +106,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_sent
-                - id: button_3411
+                - id: button_3444
                   component: button
                   props:
                     label: View remaining-line PDF
@@ -115,7 +115,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_pdf
-            - id: section_11552
+            - id: section_12012
               component: section
               props: {}
               surface: false
@@ -136,16 +136,16 @@ page:
                   sizeKey: help_size_invoice_design_send
                   collapsedKey: help_invoice_design_send
               children:
-                - id: heading_11549
+                - id: heading_12009
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11550
+                - id: paragraph_12010
                   component: paragraph
                   props:
-                    text: Send Printed handbook INV-015
-                - id: button_11543
+                    text: Send Design services INV-015
+                - id: button_12003
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +155,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Send Printed handbook INV-015 · Studio team
+                      value: Send Design services INV-015 · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -167,10 +167,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Send Printed handbook INV-015 · Studio team
+                      value: Send Design services INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11551
+                - id: button_12011
                   component: button
                   props:
                     label: Close panel
@@ -184,13 +184,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11556
+        - id: text_12016
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11557
+        - id: button_12017
           component: button
           props:
             label: Switch team
@@ -201,7 +201,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11558
+        - id: nav_12018
           component: nav
           props:
             items:
@@ -227,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11559
+        - id: nav_12019
           component: nav
           props:
             items:

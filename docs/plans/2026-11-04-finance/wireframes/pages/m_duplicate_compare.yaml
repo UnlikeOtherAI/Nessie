@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12742
+        - id: row_14016
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12740
+            - id: button_14014
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_12741
+            - id: icon_14015
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12739
+            - id: heading_14013
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
               size:
                 width: 180
-            - id: button_12738
+            - id: button_14012
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12754
+        - id: divider_14028
           component: divider
           props: {}
         - id: grid_476
@@ -140,13 +140,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12755
+        - id: text_14029
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12756
+        - id: button_14030
           component: button
           props:
             label: Switch team
@@ -157,7 +157,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12757
+        - id: button_14031
           component: button
           props:
             label: Finance menu
@@ -176,44 +176,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12743
+        - id: heading_14017
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12744
+        - id: paragraph_14018
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12745
+        - id: paragraph_14019
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12746
+        - id: paragraph_14020
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12747
+        - id: paragraph_14021
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12748
+        - id: paragraph_14022
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12749
+        - id: divider_14023
           component: divider
           props: {}
-        - id: heading_12750
+        - id: heading_14024
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12751
+        - id: paragraph_14025
           component: paragraph
           props:
             text: Compare duplicate receipts
-        - id: button_12737
+        - id: button_14011
           component: button
           props:
             label: Ask agent
@@ -226,7 +226,7 @@ page:
               value: Compare duplicate receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12752
+        - id: button_14026
           component: button
           props:
             label: Close panel

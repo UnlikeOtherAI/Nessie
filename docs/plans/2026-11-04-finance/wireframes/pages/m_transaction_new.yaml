@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13067
+        - id: row_14341
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13065
+            - id: button_14339
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_13066
+            - id: icon_14340
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13064
+            - id: heading_14338
               component: heading
               props:
                 text: New transaction
                 level: 1
               size:
                 width: 180
-            - id: button_13063
+            - id: button_14337
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13072
+        - id: divider_14346
           component: divider
           props: {}
         - id: select_617
@@ -181,6 +181,12 @@ page:
               size:
                 width: 16
                 minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: evidence_linked
+              equals: true
         - id: row_637
           component: row
           props:
@@ -215,7 +221,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_office_split
-        - id: button_3375
+        - id: button_3408
           component: button
           props:
             label: Manage receipt evidence
@@ -223,17 +229,27 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_transaction_evidence
+              targetRoute: m_new_transaction_evidence
+        - id: paragraph_3708
+          component: paragraph
+          props:
+            text: No receipt linked. The source document remains in Receipts.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: evidence_linked
+              equals: false
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13073
+        - id: text_14347
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13074
+        - id: button_14348
           component: button
           props:
             label: Switch team
@@ -244,7 +260,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13075
+        - id: button_14349
           component: button
           props:
             label: Finance menu
@@ -263,16 +279,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13068
+        - id: heading_14342
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13069
+        - id: paragraph_14343
           component: paragraph
           props:
             text: New transaction
-        - id: button_13062
+        - id: button_14336
           component: button
           props:
             label: Ask agent
@@ -285,7 +301,7 @@ page:
               value: New transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13070
+        - id: button_14344
           component: button
           props:
             label: Close panel

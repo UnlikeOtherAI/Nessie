@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19136
+        - id: row_20521
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19134
+            - id: button_20519
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_draft
-            - id: icon_19135
+            - id: icon_20520
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19133
+            - id: heading_20518
               component: heading
               props:
-                text: Send Printed handbook INV-015
+                text: Send Design services INV-015
                 level: 1
               size:
                 width: 180
-            - id: button_19132
+            - id: button_20517
               component: button
               props:
                 label: Chat
@@ -57,15 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19141
+        - id: divider_20526
           component: divider
           props: {}
-        - id: table_3407
+        - id: table_3440
           component: stack
           props:
             gap: 16
           children:
-            - id: section_19146
+            - id: section_20531
               component: section
               props:
                 title: ""
@@ -74,31 +74,31 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19142
+                - id: paragraph_20527
                   component: paragraph
                   props:
                     text: "Line: Design services"
-                - id: paragraph_19143
+                - id: paragraph_20528
                   component: paragraph
                   props:
-                    text: "Net: £540.00"
-                - id: paragraph_19144
+                    text: "Net: £450.00"
+                - id: paragraph_20529
                   component: paragraph
                   props:
-                    text: "VAT: £0.00"
-                - id: paragraph_19145
+                    text: "VAT: £90.00"
+                - id: paragraph_20530
                   component: paragraph
                   props:
                     text: "Total: £540.00"
-        - id: paragraph_3408
+        - id: paragraph_3441
           component: paragraph
           props:
             text: Oak & Co · INV-015 · £540.00 GBP · due 18 November. Removed Printed handbook is not restored.
-        - id: paragraph_3409
+        - id: paragraph_3442
           component: paragraph
           props:
             text: To accounts@oak.example · attachment INV-015.pdf · £540.00. Nothing is sent before approval.
-        - id: button_3410
+        - id: button_3443
           component: button
           props:
             label: Send reviewed message
@@ -107,7 +107,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_sent
-        - id: button_3411
+        - id: button_3444
           component: button
           props:
             label: View remaining-line PDF
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19147
+        - id: text_20532
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19148
+        - id: button_20533
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19149
+        - id: button_20534
           component: button
           props:
             label: Finance menu
@@ -155,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19137
+        - id: heading_20522
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19138
+        - id: paragraph_20523
           component: paragraph
           props:
-            text: Send Printed handbook INV-015
-        - id: button_19131
+            text: Send Design services INV-015
+        - id: button_20516
           component: button
           props:
             label: Ask agent
@@ -174,10 +174,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Send Printed handbook INV-015 · Studio team
+              value: Send Design services INV-015 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19139
+        - id: button_20524
           component: button
           props:
             label: Close panel

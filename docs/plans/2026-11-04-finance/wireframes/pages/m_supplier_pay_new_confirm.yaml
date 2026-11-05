@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18513
+        - id: row_19898
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18511
+            - id: button_19896
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_pay_new
-            - id: icon_18512
+            - id: icon_19897
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18510
+            - id: heading_19895
               component: heading
               props:
                 text: Review new supplier payment
                 level: 1
               size:
                 width: 180
-            - id: button_18509
+            - id: button_19894
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18518
+        - id: divider_19903
           component: divider
           props: {}
-        - id: paragraph_3231
+        - id: paragraph_3264
           component: paragraph
           props:
             text: >-
               Create one new Main-account expense of £140.00 GBP dated 4 November and allocate it to Studio
               Power SP-224. The existing £100.00 payment remains linked.
-        - id: button_3232
+        - id: button_3265
           component: button
           props:
             label: Create and allocate £140.00
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_supplier_bill_paid
-        - id: button_3233
+        - id: button_3266
           component: button
           props:
             label: Link an existing bank entry instead
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18519
+        - id: text_19904
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18520
+        - id: button_19905
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18521
+        - id: button_19906
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18514
+        - id: heading_19899
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18515
+        - id: paragraph_19900
           component: paragraph
           props:
             text: Review new supplier payment
-        - id: button_18508
+        - id: button_19893
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Review new supplier payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18516
+        - id: button_19901
           component: button
           props:
             label: Close panel

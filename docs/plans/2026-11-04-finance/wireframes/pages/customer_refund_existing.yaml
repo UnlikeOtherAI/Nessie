@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11055
+        - id: row_11515
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11053
+            - id: button_11513
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: customer_refund
-            - id: icon_11054
+            - id: icon_11514
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11052
+            - id: heading_11512
               component: heading
               props:
                 text: Link existing Oak refund
                 level: 1
-            - id: button_11051
+            - id: button_11511
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund_existing
-        - id: divider_11062
+        - id: divider_11522
           component: divider
           props: {}
-        - id: split_11061
+        - id: split_11521
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11060
+            - id: stack_11520
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3277
+                - id: paragraph_3310
                   component: paragraph
                   props:
                     text: >-
                       Main account · 5 November · outgoing £450.00 GBP · not allocated. Link to credited
                       INV-014; do not create a second refund.
-                - id: button_3278
+                - id: button_3311
                   component: button
                   props:
                     label: Link existing refund
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: customer_refund_done
-            - id: section_11059
+            - id: section_11519
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_customer_refund_existing
                   collapsedKey: help_customer_refund_existing
               children:
-                - id: heading_11056
+                - id: heading_11516
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11057
+                - id: paragraph_11517
                   component: paragraph
                   props:
                     text: Link existing Oak refund
-                - id: button_11050
+                - id: button_11510
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Link existing Oak refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11058
+                - id: button_11518
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11063
+        - id: text_11523
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11064
+        - id: button_11524
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11065
+        - id: nav_11525
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11066
+        - id: nav_11526
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18924
+        - id: row_20309
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18922
+            - id: button_20307
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_draft
-            - id: icon_18923
+            - id: icon_20308
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18921
+            - id: heading_20306
               component: heading
               props:
                 text: INV-015 · issued · £60.00
                 level: 1
               size:
                 width: 180
-            - id: button_18920
+            - id: button_20305
               component: button
               props:
                 label: Chat
@@ -57,15 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18929
+        - id: divider_20314
           component: divider
           props: {}
-        - id: table_3403
+        - id: table_3436
           component: stack
           props:
             gap: 16
           children:
-            - id: section_18934
+            - id: section_20319
               component: section
               props:
                 title: ""
@@ -74,27 +74,27 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18930
+                - id: paragraph_20315
                   component: paragraph
                   props:
                     text: "Line: Printed handbook"
-                - id: paragraph_18931
+                - id: paragraph_20316
                   component: paragraph
                   props:
                     text: "Net: £60.00"
-                - id: paragraph_18932
+                - id: paragraph_20317
                   component: paragraph
                   props:
                     text: "VAT: £0.00"
-                - id: paragraph_18933
+                - id: paragraph_20318
                   component: paragraph
                   props:
                     text: "Total: £60.00"
-        - id: paragraph_3404
+        - id: paragraph_3437
           component: paragraph
           props:
             text: Oak & Co · INV-015 · £60.00 GBP · due 18 November. Removed Design services is not restored.
-        - id: button_3405
+        - id: button_3438
           component: button
           props:
             label: Review customer email
@@ -103,7 +103,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_remainder_send
-        - id: button_3406
+        - id: button_3439
           component: button
           props:
             label: View remaining-line PDF
@@ -115,13 +115,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18935
+        - id: text_20320
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18936
+        - id: button_20321
           component: button
           props:
             label: Switch team
@@ -132,7 +132,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18937
+        - id: button_20322
           component: button
           props:
             label: Finance menu
@@ -151,16 +151,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18925
+        - id: heading_20310
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18926
+        - id: paragraph_20311
           component: paragraph
           props:
             text: INV-015 · issued · £60.00
-        - id: button_18919
+        - id: button_20304
           component: button
           props:
             label: Ask agent
@@ -173,7 +173,7 @@ page:
               value: INV-015 · issued · £60.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18927
+        - id: button_20312
           component: button
           props:
             label: Close panel

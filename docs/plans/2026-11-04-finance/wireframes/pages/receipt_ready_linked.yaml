@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7434
+        - id: row_7790
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7432
+            - id: button_7788
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_7433
+            - id: icon_7789
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7431
+            - id: heading_7787
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-            - id: button_7430
+            - id: button_7786
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_ready_linked
-        - id: divider_7448
+        - id: divider_7804
           component: divider
           props: {}
-        - id: split_7447
+        - id: split_7803
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7446
+            - id: stack_7802
               component: stack
               props:
                 gap: 20
@@ -131,6 +131,12 @@ page:
                       component: icon
                       props:
                         name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
                 - id: paragraph_1795
                   component: paragraph
                   props:
@@ -182,7 +188,32 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: agent_xero
-            - id: section_7445
+                - id: paragraph_3729
+                  component: paragraph
+                  props:
+                    text: No transaction linked. The document remains Ready and its original is retained.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+                - id: button_3730
+                  component: button
+                  props:
+                    label: Find matching transaction
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_match
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+            - id: section_7801
               component: section
               props: {}
               surface: false
@@ -203,44 +234,44 @@ page:
                   sizeKey: help_size_receipt_ready_linked
                   collapsedKey: help_receipt_ready_linked
               children:
-                - id: heading_7435
+                - id: heading_7791
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7436
+                - id: paragraph_7792
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_7437
+                - id: paragraph_7793
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_7438
+                - id: paragraph_7794
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_7439
+                - id: paragraph_7795
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_7440
+                - id: paragraph_7796
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_7441
+                - id: divider_7797
                   component: divider
                   props: {}
-                - id: heading_7442
+                - id: heading_7798
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7443
+                - id: paragraph_7799
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_7429
+                - id: button_7785
                   component: button
                   props:
                     label: Ask agent
@@ -265,7 +296,7 @@ page:
                       value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7444
+                - id: button_7800
                   component: button
                   props:
                     label: Close panel
@@ -279,13 +310,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7449
+        - id: text_7805
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7450
+        - id: button_7806
           component: button
           props:
             label: Switch team
@@ -296,7 +327,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7451
+        - id: nav_7807
           component: nav
           props:
             items:
@@ -322,7 +353,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7452
+        - id: nav_7808
           component: nav
           props:
             items:

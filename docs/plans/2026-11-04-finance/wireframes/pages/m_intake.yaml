@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14783
+        - id: row_16067
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14781
+            - id: button_16065
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_14782
+            - id: icon_16066
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14780
+            - id: heading_16064
               component: heading
               props:
                 text: Receipt intake
                 level: 1
               size:
                 width: 180
-            - id: button_14779
+            - id: button_16063
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14788
+        - id: divider_16072
           component: divider
           props: {}
         - id: section_1535
@@ -169,10 +169,10 @@ page:
           component: paragraph
           props:
             text: Messages from other teams and private mailboxes are not included automatically.
-        - id: divider_14789
+        - id: divider_16073
           component: divider
           props: {}
-        - id: section_14792
+        - id: section_16076
           component: section
           props:
             title: "Prototype only: show another state"
@@ -181,7 +181,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_14790
+            - id: button_16074
               component: button
               props:
                 label: Attachment accepted
@@ -190,7 +190,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake_accepted
-            - id: button_14791
+            - id: button_16075
               component: button
               props:
                 label: Attachment rejected
@@ -202,13 +202,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14793
+        - id: text_16077
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14794
+        - id: button_16078
           component: button
           props:
             label: Switch team
@@ -219,7 +219,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14795
+        - id: button_16079
           component: button
           props:
             label: Finance menu
@@ -238,16 +238,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14784
+        - id: heading_16068
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14785
+        - id: paragraph_16069
           component: paragraph
           props:
             text: Studio receipt inbox · attachment intake only · permitted Studio mailbox
-        - id: button_14778
+        - id: button_16062
           component: button
           props:
             label: Ask agent
@@ -260,7 +260,7 @@ page:
               value: Studio receipt inbox · attachment intake only · permitted Studio mailbox · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14786
+        - id: button_16070
           component: button
           props:
             label: Close panel

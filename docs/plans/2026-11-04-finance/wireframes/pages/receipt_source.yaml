@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4654
+        - id: row_5010
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4652
+            - id: button_5008
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_4653
+            - id: icon_5009
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4651
+            - id: heading_5007
               component: heading
               props:
                 text: Original receipt
                 level: 1
-            - id: button_4649
+            - id: button_5005
               component: button
               props:
                 label: Ask agent
@@ -70,7 +70,7 @@ page:
                   value: Original receipt · Studio team
                 - type: navigation
                   targetRoute: agent_request
-        - id: divider_4666
+        - id: divider_5022
           component: divider
           props: {}
         - id: paragraph_446
@@ -108,7 +108,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-        - id: button_3071
+        - id: button_3091
           component: button
           props:
             label: Download original
@@ -120,13 +120,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4667
+        - id: text_5023
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4668
+        - id: button_5024
           component: button
           props:
             label: Switch team
@@ -137,7 +137,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4669
+        - id: nav_5025
           component: nav
           props:
             items:
@@ -163,7 +163,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4670
+        - id: nav_5026
           component: nav
           props:
             items:

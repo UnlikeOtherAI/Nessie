@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12572
+        - id: row_13846
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12570
+            - id: button_13844
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_problems
-            - id: icon_12571
+            - id: icon_13845
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12569
+            - id: heading_13843
               component: heading
               props:
                 text: Damaged_scan.pdf
                 level: 1
               size:
                 width: 180
-            - id: button_12568
+            - id: button_13842
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12584
+        - id: divider_13858
           component: divider
           props: {}
         - id: badge_408
@@ -108,7 +108,7 @@ page:
           component: paragraph
           props:
             text: Retrying creates no second receipt. Existing reviewed edits are preserved for comparison.
-        - id: button_3066
+        - id: button_3086
           component: button
           props:
             label: View retained original
@@ -120,13 +120,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12585
+        - id: text_13859
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12586
+        - id: button_13860
           component: button
           props:
             label: Switch team
@@ -137,7 +137,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12587
+        - id: button_13861
           component: button
           props:
             label: Finance menu
@@ -156,44 +156,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12573
+        - id: heading_13847
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12574
+        - id: paragraph_13848
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12575
+        - id: paragraph_13849
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12576
+        - id: paragraph_13850
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12577
+        - id: paragraph_13851
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12578
+        - id: paragraph_13852
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12579
+        - id: divider_13853
           component: divider
           props: {}
-        - id: heading_12580
+        - id: heading_13854
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12581
+        - id: paragraph_13855
           component: paragraph
           props:
             text: Damaged_scan.pdf
-        - id: button_12567
+        - id: button_13841
           component: button
           props:
             label: Ask agent
@@ -206,7 +206,7 @@ page:
               value: Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12582
+        - id: button_13856
           component: button
           props:
             label: Close panel

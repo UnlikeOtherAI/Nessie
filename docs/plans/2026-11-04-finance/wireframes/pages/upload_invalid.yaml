@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10029
+        - id: row_10384
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10027
+            - id: button_10382
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: icon_10028
+            - id: icon_10383
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10026
+            - id: heading_10381
               component: heading
               props:
                 text: Some files cannot be uploaded
                 level: 1
-            - id: button_10025
+            - id: button_10380
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload_invalid
-        - id: divider_10036
+        - id: divider_10391
           component: divider
           props: {}
-        - id: split_10035
+        - id: split_10390
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10034
+            - id: stack_10389
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: upload
-            - id: section_10033
+            - id: section_10388
               component: section
               props: {}
               surface: false
@@ -114,16 +114,16 @@ page:
                   sizeKey: help_size_upload_invalid
                   collapsedKey: help_upload_invalid
               children:
-                - id: heading_10030
+                - id: heading_10385
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10031
+                - id: paragraph_10386
                   component: paragraph
                   props:
                     text: Notes
-                - id: button_10024
+                - id: button_10379
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: Notes · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10032
+                - id: button_10387
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10037
+        - id: text_10392
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10038
+        - id: button_10393
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10039
+        - id: nav_10394
           component: nav
           props:
             items:
@@ -205,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10040
+        - id: nav_10395
           component: nav
           props:
             items:

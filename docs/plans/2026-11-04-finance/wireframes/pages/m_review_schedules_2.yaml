@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19478
+        - id: row_21653
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19476
+            - id: button_21651
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_19477
+            - id: icon_21652
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19475
+            - id: heading_21650
               component: heading
               props:
                 text: Schedules · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_19481
+        - id: divider_21656
           component: divider
           props: {}
-        - id: button_3754
+        - id: button_4095
           component: button
           props:
             label: Weekly entry · active
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_weekly_saved
-        - id: button_3755
+        - id: button_4096
           component: button
           props:
             label: Yearly entry
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_yearly
-        - id: button_3756
+        - id: button_4097
           component: button
           props:
             label: Yearly entry · active
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_yearly_saved
-        - id: button_3757
+        - id: button_4098
           component: button
           props:
             label: Custom interval
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_custom
-        - id: button_3758
+        - id: button_4099
           component: button
           props:
             label: Custom interval · active
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_custom_saved
-        - id: button_3759
+        - id: button_4100
           component: button
           props:
             label: Check schedule interval
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_invalid
-        - id: button_3760
+        - id: button_4101
           component: button
           props:
             label: Income template
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_template_income
-        - id: button_3761
+        - id: button_4102
           component: button
           props:
             label: Transfer template
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_template_transfer
-        - id: button_3762
+        - id: button_4103
           component: button
           props:
             label: Software subscription · entry recorded

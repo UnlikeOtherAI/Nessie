@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15401
+        - id: row_16685
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15399
+            - id: button_16683
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_eur
-            - id: icon_15400
+            - id: icon_16684
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15398
+            - id: heading_16682
               component: heading
               props:
                 text: Euro account · Statement to 3 November
                 level: 1
               size:
                 width: 180
-            - id: button_15397
+            - id: button_16681
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15406
+        - id: divider_16690
           component: divider
           props: {}
         - id: badge_1850
@@ -81,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15407
+        - id: text_16691
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15408
+        - id: button_16692
           component: button
           props:
             label: Switch team
@@ -98,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15409
+        - id: button_16693
           component: button
           props:
             label: Finance menu
@@ -117,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15402
+        - id: heading_16686
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15403
+        - id: paragraph_16687
           component: paragraph
           props:
             text: Euro account · Statement to 3 November
-        - id: button_15396
+        - id: button_16680
           component: button
           props:
             label: Ask agent
@@ -139,7 +139,7 @@ page:
               value: Euro account · Statement to 3 November · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15404
+        - id: button_16688
           component: button
           props:
             label: Close panel

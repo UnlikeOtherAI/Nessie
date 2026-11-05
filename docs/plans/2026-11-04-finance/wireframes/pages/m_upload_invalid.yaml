@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17691
+        - id: row_18974
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17689
+            - id: button_18972
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_17690
+            - id: icon_18973
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17688
+            - id: heading_18971
               component: heading
               props:
                 text: Some files cannot be uploaded
                 level: 1
               size:
                 width: 180
-            - id: button_17687
+            - id: button_18970
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17696
+        - id: divider_18979
           component: divider
           props: {}
         - id: alert_3052
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17697
+        - id: text_18980
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17698
+        - id: button_18981
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17699
+        - id: button_18982
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17692
+        - id: heading_18975
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17693
+        - id: paragraph_18976
           component: paragraph
           props:
             text: Notes
-        - id: button_17686
+        - id: button_18969
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Notes · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17694
+        - id: button_18977
           component: button
           props:
             label: Close panel

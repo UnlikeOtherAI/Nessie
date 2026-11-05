@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14927
+        - id: row_16211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14925
+            - id: button_16209
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_clients
-            - id: icon_14926
+            - id: icon_16210
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14924
+            - id: heading_16208
               component: heading
               props:
                 text: Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_14923
+            - id: button_16207
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14932
+        - id: divider_16216
           component: divider
           props: {}
         - id: paragraph_2442
@@ -205,13 +205,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14933
+        - id: text_16217
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14934
+        - id: button_16218
           component: button
           props:
             label: Switch team
@@ -222,7 +222,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14935
+        - id: button_16219
           component: button
           props:
             label: Finance menu
@@ -241,16 +241,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14928
+        - id: heading_16212
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14929
+        - id: paragraph_16213
           component: paragraph
           props:
             text: Oak & Co
-        - id: button_14922
+        - id: button_16206
           component: button
           props:
             label: Ask agent
@@ -263,7 +263,7 @@ page:
               value: Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14930
+        - id: button_16214
           component: button
           props:
             label: Close panel

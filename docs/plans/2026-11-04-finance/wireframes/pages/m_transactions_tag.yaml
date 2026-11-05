@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18732
+        - id: row_20117
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18730
+            - id: button_20115
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_18731
+            - id: icon_20116
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18729
+            - id: heading_20114
               component: heading
               props:
-                text: Business travel · transactions
+                text: Studio · tagged transactions
                 level: 1
               size:
                 width: 180
-            - id: button_18728
+            - id: button_20113
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18737
+        - id: divider_20122
           component: divider
           props: {}
-        - id: paragraph_3305
+        - id: paragraph_3508
           component: paragraph
           props:
-            text: Only Business travel tagged entries. Filter remains attached when returning from a transaction.
-        - id: section_3311
+            text: "Tag: Studio · Main account · GBP"
+        - id: section_3514
           component: section
           props: {}
           surface: false
@@ -75,39 +75,82 @@ page:
             align: center
           interaction:
             - type: navigation
-              targetRoute: m_receipt_fx
+              targetRoute: m_tag_studio_transaction
           children:
-            - id: stack_3308
+            - id: stack_3511
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3306
+                - id: text_3509
                   component: text
                   props:
-                    text: Eurotrain ET-432
-                - id: text_3307
+                    text: OfficeLab OL-1082
+                - id: text_3510
                   component: text
                   props:
-                    text: 1 Nov · EUR · Travel
+                    text: 2 Nov · Office supplies
                     variant: meta
-            - id: text_3309
+            - id: text_3512
               component: text
               props:
-                text: €49.00
+                text: −£120.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3310
+            - id: icon_3513
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3312
+        - id: section_3520
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_tag_studio_power_payment
+          children:
+            - id: stack_3517
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3515
+                  component: text
+                  props:
+                    text: Studio Power SP224A
+                - id: text_3516
+                  component: text
+                  props:
+                    text: 3 Nov · Utilities
+                    variant: meta
+            - id: text_3518
+              component: text
+              props:
+                text: −£100.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3519
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: button_3521
           component: button
           props:
             label: Back to tags
@@ -119,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18738
+        - id: text_20123
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18739
+        - id: button_20124
           component: button
           props:
             label: Switch team
@@ -136,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18740
+        - id: button_20125
           component: button
           props:
             label: Finance menu
@@ -155,16 +198,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18733
+        - id: heading_20118
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18734
+        - id: paragraph_20119
           component: paragraph
           props:
-            text: Business travel · transactions
-        - id: button_18727
+            text: Studio · tagged transactions
+        - id: button_20112
           component: button
           props:
             label: Ask agent
@@ -174,10 +217,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Business travel · transactions · Studio team
+              value: Studio · tagged transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18735
+        - id: button_20120
           component: button
           props:
             label: Close panel

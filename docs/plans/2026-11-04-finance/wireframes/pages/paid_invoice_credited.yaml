@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10970
+        - id: row_11430
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10968
+            - id: button_11428
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: paid_invoice_credit
-            - id: icon_10969
+            - id: icon_11429
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10967
+            - id: heading_11427
               component: heading
               props:
                 text: INV-014 · credit recorded
                 level: 1
-            - id: button_10966
+            - id: button_11426
               component: button
               props:
                 label: Chat
@@ -55,24 +55,24 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_invoice_credited
-        - id: divider_10977
+        - id: divider_11437
           component: divider
           props: {}
-        - id: split_10976
+        - id: split_11436
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10975
+            - id: stack_11435
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3260
+                - id: paragraph_3293
                   component: paragraph
                   props:
                     text: Credit £1,200.00 · customer balance due £0.00 · £1,200.00 paid remains refundable.
-                - id: button_3261
+                - id: button_3294
                   component: button
                   props:
                     label: Record or link refund
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: paid_refund_pick
-            - id: section_10974
+            - id: section_11434
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_paid_invoice_credited
                   collapsedKey: help_paid_invoice_credited
               children:
-                - id: heading_10971
+                - id: heading_11431
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10972
+                - id: paragraph_11432
                   component: paragraph
                   props:
                     text: INV-014 · credit recorded
-                - id: button_10965
+                - id: button_11425
                   component: button
                   props:
                     label: Ask agent
@@ -136,7 +136,7 @@ page:
                       value: INV-014 · credit recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10973
+                - id: button_11433
                   component: button
                   props:
                     label: Close panel
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10978
+        - id: text_11438
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10979
+        - id: button_11439
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10980
+        - id: nav_11440
           component: nav
           props:
             items:
@@ -193,7 +193,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10981
+        - id: nav_11441
           component: nav
           props:
             items:

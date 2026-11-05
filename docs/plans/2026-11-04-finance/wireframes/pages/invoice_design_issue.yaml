@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11514
+        - id: row_11974
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11512
+            - id: button_11972
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_draft
-            - id: icon_11513
+            - id: icon_11973
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11511
+            - id: heading_11971
               component: heading
               props:
-                text: Issue Printed handbook INV-015?
+                text: Issue Design services INV-015?
                 level: 1
-            - id: button_11510
+            - id: button_11970
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_issue
-        - id: divider_11521
+        - id: divider_11981
           component: divider
           props: {}
-        - id: split_11520
+        - id: split_11980
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11519
+            - id: stack_11979
               component: stack
               props:
                 gap: 20
               children:
-                - id: table_3399
+                - id: table_3432
                   component: table
                   props:
                     columns:
@@ -82,16 +82,16 @@ page:
                         label: Total
                     rows:
                       - c0: Design services
-                        c1: £540.00
-                        c2: £0.00
+                        c1: £450.00
+                        c2: £90.00
                         c3: £540.00
-                - id: paragraph_3400
+                - id: paragraph_3433
                   component: paragraph
                   props:
                     text: >-
                       Oak & Co · INV-015 · £540.00 GBP · due 18 November. Removed Printed handbook is not
                       restored.
-                - id: button_3401
+                - id: button_3434
                   component: button
                   props:
                     label: Issue £540.00 invoice
@@ -112,7 +112,7 @@ page:
                       value: Issued · £540.00 outstanding
                     - type: navigation
                       targetRoute: invoice_design_issued
-                - id: button_3402
+                - id: button_3435
                   component: button
                   props:
                     label: View remaining-line PDF
@@ -121,7 +121,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_pdf
-            - id: section_11518
+            - id: section_11978
               component: section
               props: {}
               surface: false
@@ -142,16 +142,16 @@ page:
                   sizeKey: help_size_invoice_design_issue
                   collapsedKey: help_invoice_design_issue
               children:
-                - id: heading_11515
+                - id: heading_11975
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11516
+                - id: paragraph_11976
                   component: paragraph
                   props:
-                    text: Issue Printed handbook INV-015?
-                - id: button_11509
+                    text: Issue Design services INV-015?
+                - id: button_11969
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Issue Printed handbook INV-015? · Studio team
+                      value: Issue Design services INV-015? · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -173,10 +173,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Issue Printed handbook INV-015? · Studio team
+                      value: Issue Design services INV-015? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11517
+                - id: button_11977
                   component: button
                   props:
                     label: Close panel
@@ -190,13 +190,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11522
+        - id: text_11982
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11523
+        - id: button_11983
           component: button
           props:
             label: Switch team
@@ -207,7 +207,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11524
+        - id: nav_11984
           component: nav
           props:
             items:
@@ -233,7 +233,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11525
+        - id: nav_11985
           component: nav
           props:
             items:

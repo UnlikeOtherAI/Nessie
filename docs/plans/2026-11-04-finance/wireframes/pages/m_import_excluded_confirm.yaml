@@ -1,0 +1,257 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_excluded_confirm
+page:
+  id: m_import_excluded_confirm
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20663
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20661
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_errors
+            - id: icon_20662
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_20660
+              component: heading
+              props:
+                text: Import 5 selected transactions?
+                level: 1
+              size:
+                width: 180
+            - id: button_20659
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_20668
+          component: divider
+          props: {}
+        - id: paragraph_3480
+          component: paragraph
+          props:
+            text: >-
+              5 ready · 2 duplicate references excluded · row 8 explicitly excluded. The £18.00 row will not
+              be imported.
+        - id: table_3481
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_20672
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20669
+                  component: paragraph
+                  props:
+                    text: "Entry: Studio Cleaners"
+                - id: paragraph_20670
+                  component: paragraph
+                  props:
+                    text: "Date: 3 Nov"
+                - id: paragraph_20671
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£64.00"
+            - id: section_20676
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20673
+                  component: paragraph
+                  props:
+                    text: "Entry: Window Care"
+                - id: paragraph_20674
+                  component: paragraph
+                  props:
+                    text: "Date: 3 Nov"
+                - id: paragraph_20675
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£36.00"
+            - id: section_20680
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20677
+                  component: paragraph
+                  props:
+                    text: "Entry: Desk Repairs"
+                - id: paragraph_20678
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov"
+                - id: paragraph_20679
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£85.00"
+            - id: section_20684
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20681
+                  component: paragraph
+                  props:
+                    text: "Entry: Printer Supplies"
+                - id: paragraph_20682
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov"
+                - id: paragraph_20683
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£42.00"
+            - id: section_20688
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20685
+                  component: paragraph
+                  props:
+                    text: "Entry: Studio Insurance"
+                - id: paragraph_20686
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov"
+                - id: paragraph_20687
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£90.00"
+        - id: button_3482
+          component: button
+          props:
+            label: Import 5 transactions
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_excluded_done
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20689
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_20690
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20691
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_20664
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_20665
+          component: paragraph
+          props:
+            text: Import 5 selected transactions?
+        - id: button_20658
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Import 5 selected transactions? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_20666
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

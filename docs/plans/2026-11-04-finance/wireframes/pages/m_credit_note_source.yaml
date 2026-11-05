@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17442
+        - id: row_18725
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17440
+            - id: button_18723
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_credit_note
-            - id: icon_17441
+            - id: icon_18724
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17439
+            - id: heading_18722
               component: heading
               props:
                 text: Original · CN-1082
                 level: 1
               size:
                 width: 180
-            - id: button_17438
+            - id: button_18721
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17447
+        - id: divider_18730
           component: divider
           props: {}
         - id: paragraph_2964
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_17452
+            - id: section_18735
               component: section
               props:
                 title: ""
@@ -78,19 +78,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_17448
+                - id: paragraph_18731
                   component: paragraph
                   props:
                     text: "Item: Returned paper"
-                - id: paragraph_17449
+                - id: paragraph_18732
                   component: paragraph
                   props:
                     text: "Net credit: £10.00"
-                - id: paragraph_17450
+                - id: paragraph_18733
                   component: paragraph
                   props:
                     text: "Tax credit: £2.00"
-                - id: paragraph_17451
+                - id: paragraph_18734
                   component: paragraph
                   props:
                     text: "Total credit: £12.00"
@@ -124,13 +124,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17453
+        - id: text_18736
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17454
+        - id: button_18737
           component: button
           props:
             label: Switch team
@@ -141,7 +141,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17455
+        - id: button_18738
           component: button
           props:
             label: Finance menu
@@ -160,16 +160,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17443
+        - id: heading_18726
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17444
+        - id: paragraph_18727
           component: paragraph
           props:
             text: Original · CN-1082
-        - id: button_17437
+        - id: button_18720
           component: button
           props:
             label: Ask agent
@@ -182,7 +182,7 @@ page:
               value: Original · CN-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17445
+        - id: button_18728
           component: button
           props:
             label: Close panel

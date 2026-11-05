@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13380
+        - id: row_14654
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13378
+            - id: button_14652
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts_archived
-            - id: icon_13379
+            - id: icon_14653
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13377
+            - id: heading_14651
               component: heading
               props:
                 text: Restore Old cash box?
                 level: 1
               size:
                 width: 180
-            - id: button_13376
+            - id: button_14650
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13385
+        - id: divider_14659
           component: divider
           props: {}
         - id: paragraph_818
@@ -92,13 +92,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13386
+        - id: text_14660
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13387
+        - id: button_14661
           component: button
           props:
             label: Switch team
@@ -109,7 +109,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13388
+        - id: button_14662
           component: button
           props:
             label: Finance menu
@@ -128,16 +128,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13381
+        - id: heading_14655
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13382
+        - id: paragraph_14656
           component: paragraph
           props:
             text: Restore Old cash box?
-        - id: button_13375
+        - id: button_14649
           component: button
           props:
             label: Ask agent
@@ -150,7 +150,7 @@ page:
               value: Restore Old cash box? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13383
+        - id: button_14657
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10613
+        - id: row_11073
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10611
+            - id: button_11071
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: categories
-            - id: icon_10612
+            - id: icon_11072
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10610
+            - id: heading_11070
               component: heading
               props:
                 text: Edit Travel
                 level: 1
-            - id: button_10609
+            - id: button_11069
               component: button
               props:
                 label: Chat
@@ -55,40 +55,40 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_travel
-        - id: divider_10620
+        - id: divider_11080
           component: divider
           props: {}
-        - id: split_10619
+        - id: split_11079
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10618
+            - id: stack_11078
               component: stack
               props:
                 gap: 20
               children:
-                - id: input_3165
+                - id: input_3198
                   component: input
                   props:
                     label: Name
                     value: Travel
                     inputType: text
-                - id: select_3166
+                - id: select_3199
                   component: select
                   props:
                     label: Type
                     options:
                       - Expense
                     placeholder: Expense
-                - id: select_3167
+                - id: select_3200
                   component: select
                   props:
                     label: Parent
                     options:
                       - Expenses
                     placeholder: Expenses
-                - id: button_3168
+                - id: button_3201
                   component: button
                   props:
                     label: Save category
@@ -97,7 +97,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: categories
-                - id: button_3169
+                - id: button_3202
                   component: button
                   props:
                     label: Archive Travel
@@ -106,7 +106,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: category_travel_archive
-            - id: section_10617
+            - id: section_11077
               component: section
               props: {}
               surface: false
@@ -127,16 +127,16 @@ page:
                   sizeKey: help_size_category_travel
                   collapsedKey: help_category_travel
               children:
-                - id: heading_10614
+                - id: heading_11074
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10615
+                - id: paragraph_11075
                   component: paragraph
                   props:
                     text: Edit Travel
-                - id: button_10608
+                - id: button_11068
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                       value: Edit Travel · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10616
+                - id: button_11076
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10621
+        - id: text_11081
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10622
+        - id: button_11082
           component: button
           props:
             label: Switch team
@@ -192,7 +192,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10623
+        - id: nav_11083
           component: nav
           props:
             items:
@@ -218,7 +218,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10624
+        - id: nav_11084
           component: nav
           props:
             items:

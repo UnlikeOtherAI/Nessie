@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10766
+        - id: row_11226
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10764
+            - id: button_11224
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_errors
-            - id: icon_10765
+            - id: icon_11225
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10763
+            - id: heading_11223
               component: heading
               props:
                 text: Review corrected import
                 level: 1
-            - id: button_10762
+            - id: button_11222
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_corrected
-        - id: divider_10773
+        - id: divider_11233
           component: divider
           props: {}
-        - id: split_10772
+        - id: split_11232
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10771
+            - id: stack_11231
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3207
+                - id: paragraph_3240
                   component: paragraph
                   props:
                     text: >-
                       8 rows: 6 ready, 2 duplicate, 0 invalid. Row 8 corrected from 32/11/2026 to 3 November
                       2026.
-                - id: table_3208
+                - id: table_3241
                   component: table
                   props:
                     columns:
@@ -100,7 +100,7 @@ page:
                       - c0: Studio Insurance
                         c1: 1 Nov
                         c2: −£90.00
-                - id: table_3209
+                - id: table_3242
                   component: table
                   props:
                     columns:
@@ -114,7 +114,7 @@ page:
                       - c0: Unknown payee · corrected row 8
                         c1: 3 Nov
                         c2: −£18.00
-                - id: button_3210
+                - id: button_3243
                   component: button
                   props:
                     label: Review 6 ready rows
@@ -123,7 +123,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_confirm_corrected
-            - id: section_10770
+            - id: section_11230
               component: section
               props: {}
               surface: false
@@ -144,16 +144,16 @@ page:
                   sizeKey: help_size_import_corrected
                   collapsedKey: help_import_corrected
               children:
-                - id: heading_10767
+                - id: heading_11227
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10768
+                - id: paragraph_11228
                   component: paragraph
                   props:
                     text: Review corrected import
-                - id: button_10761
+                - id: button_11221
                   component: button
                   props:
                     label: Ask agent
@@ -178,7 +178,7 @@ page:
                       value: Review corrected import · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10769
+                - id: button_11229
                   component: button
                   props:
                     label: Close panel
@@ -192,13 +192,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10774
+        - id: text_11234
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10775
+        - id: button_11235
           component: button
           props:
             label: Switch team
@@ -209,7 +209,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10776
+        - id: nav_11236
           component: nav
           props:
             items:
@@ -235,7 +235,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10777
+        - id: nav_11237
           component: nav
           props:
             items:

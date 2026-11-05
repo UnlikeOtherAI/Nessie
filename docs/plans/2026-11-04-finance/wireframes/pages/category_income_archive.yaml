@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10664
+        - id: row_11124
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10662
+            - id: button_11122
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_income
-            - id: icon_10663
+            - id: icon_11123
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10661
+            - id: heading_11121
               component: heading
               props:
                 text: Archive Client income?
                 level: 1
-            - id: button_10660
+            - id: button_11120
               component: button
               props:
                 label: Chat
@@ -55,33 +55,33 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_income_archive
-        - id: divider_10671
+        - id: divider_11131
           component: divider
           props: {}
-        - id: split_10670
+        - id: split_11130
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10669
+            - id: stack_11129
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3178
+                - id: paragraph_3211
                   component: paragraph
                   props:
                     text: >-
                       Historical Client income classifications remain. Future suggestions must use a reviewed
                       replacement.
-                - id: select_3179
+                - id: select_3212
                   component: select
                   props:
                     label: Replacement
                     options:
                       - Other income
                     placeholder: Other income
-                - id: button_3180
+                - id: button_3213
                   component: button
                   props:
                     label: Archive Client income
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: categories
-            - id: section_10668
+            - id: section_11128
               component: section
               props: {}
               surface: false
@@ -111,16 +111,16 @@ page:
                   sizeKey: help_size_category_income_archive
                   collapsedKey: help_category_income_archive
               children:
-                - id: heading_10665
+                - id: heading_11125
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10666
+                - id: paragraph_11126
                   component: paragraph
                   props:
                     text: Archive Client income?
-                - id: button_10659
+                - id: button_11119
                   component: button
                   props:
                     label: Ask agent
@@ -145,7 +145,7 @@ page:
                       value: Archive Client income? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10667
+                - id: button_11127
                   component: button
                   props:
                     label: Close panel
@@ -159,13 +159,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10672
+        - id: text_11132
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10673
+        - id: button_11133
           component: button
           props:
             label: Switch team
@@ -176,7 +176,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10674
+        - id: nav_11134
           component: nav
           props:
             items:
@@ -202,7 +202,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10675
+        - id: nav_11135
           component: nav
           props:
             items:

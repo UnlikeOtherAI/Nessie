@@ -1,0 +1,257 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_row_excluded
+page:
+  id: m_import_row_excluded
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20629
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20627
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_errors
+            - id: icon_20628
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_20626
+              component: heading
+              props:
+                text: Review import · row 8 excluded
+                level: 1
+              size:
+                width: 180
+            - id: button_20625
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_20634
+          component: divider
+          props: {}
+        - id: paragraph_3477
+          component: paragraph
+          props:
+            text: >-
+              5 ready · 2 duplicate references excluded · row 8 explicitly excluded. The £18.00 row will not
+              be imported.
+        - id: table_3478
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_20638
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20635
+                  component: paragraph
+                  props:
+                    text: "Entry: Studio Cleaners"
+                - id: paragraph_20636
+                  component: paragraph
+                  props:
+                    text: "Date: 3 Nov"
+                - id: paragraph_20637
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£64.00"
+            - id: section_20642
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20639
+                  component: paragraph
+                  props:
+                    text: "Entry: Window Care"
+                - id: paragraph_20640
+                  component: paragraph
+                  props:
+                    text: "Date: 3 Nov"
+                - id: paragraph_20641
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£36.00"
+            - id: section_20646
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20643
+                  component: paragraph
+                  props:
+                    text: "Entry: Desk Repairs"
+                - id: paragraph_20644
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov"
+                - id: paragraph_20645
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£85.00"
+            - id: section_20650
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20647
+                  component: paragraph
+                  props:
+                    text: "Entry: Printer Supplies"
+                - id: paragraph_20648
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov"
+                - id: paragraph_20649
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£42.00"
+            - id: section_20654
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_20651
+                  component: paragraph
+                  props:
+                    text: "Entry: Studio Insurance"
+                - id: paragraph_20652
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov"
+                - id: paragraph_20653
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP: −£90.00"
+        - id: button_3479
+          component: button
+          props:
+            label: Review 5 ready rows
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_excluded_confirm
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20655
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_20656
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20657
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_20630
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_20631
+          component: paragraph
+          props:
+            text: Review import · row 8 excluded
+        - id: button_20624
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Review import · row 8 excluded · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_20632
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

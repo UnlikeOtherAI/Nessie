@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10885
+        - id: row_11345
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10883
+            - id: button_11343
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_pick_013
-            - id: icon_10884
+            - id: icon_11344
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10882
+            - id: heading_11342
               component: heading
               props:
                 text: Link existing £300.00?
                 level: 1
-            - id: button_10881
+            - id: button_11341
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_link_013
-        - id: divider_10892
+        - id: divider_11352
           component: divider
           props: {}
-        - id: split_10891
+        - id: split_11351
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10890
+            - id: stack_11350
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3242
+                - id: paragraph_3275
                   component: paragraph
                   props:
                     text: >-
                       Allocate the existing Oak & Co INV-013 bank entry to this invoice. No new transaction is
                       created.
-                - id: button_3243
+                - id: button_3276
                   component: button
                   props:
                     label: Link existing payment
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_013_paid
-            - id: section_10889
+            - id: section_11349
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_payment_link_013
                   collapsedKey: help_payment_link_013
               children:
-                - id: heading_10886
+                - id: heading_11346
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10887
+                - id: paragraph_11347
                   component: paragraph
                   props:
                     text: Link existing £300.00?
-                - id: button_10880
+                - id: button_11340
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Link existing £300.00? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10888
+                - id: button_11348
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10893
+        - id: text_11353
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10894
+        - id: button_11354
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10895
+        - id: nav_11355
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10896
+        - id: nav_11356
           component: nav
           props:
             items:

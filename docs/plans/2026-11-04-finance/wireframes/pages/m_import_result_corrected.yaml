@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18447
+        - id: row_19832
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18445
+            - id: button_19830
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_corrected
-            - id: icon_18446
+            - id: icon_19831
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18444
+            - id: heading_19829
               component: heading
               props:
                 text: 6 transactions imported
                 level: 1
               size:
                 width: 180
-            - id: button_18443
+            - id: button_19828
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18452
+        - id: divider_19837
           component: divider
           props: {}
-        - id: paragraph_3215
+        - id: paragraph_3248
           component: paragraph
           props:
             text: >-
               Six reviewed rows imported once. Two duplicate references remain excluded. Original import
               decisions are retained.
-        - id: button_3216
+        - id: button_3249
           component: button
           props:
             label: View transactions
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18453
+        - id: text_19838
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18454
+        - id: button_19839
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18455
+        - id: button_19840
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18448
+        - id: heading_19833
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18449
+        - id: paragraph_19834
           component: paragraph
           props:
             text: 6 transactions imported
-        - id: button_18442
+        - id: button_19827
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: 6 transactions imported · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18450
+        - id: button_19835
           component: button
           props:
             label: Close panel

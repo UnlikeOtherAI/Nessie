@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7184
+        - id: row_7540
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7182
+            - id: button_7538
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_file
-            - id: icon_7183
+            - id: icon_7539
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7181
+            - id: heading_7537
               component: heading
               props:
                 text: Sample file
                 level: 1
-        - id: divider_7187
+        - id: divider_7543
           component: divider
           props: {}
         - id: paragraph_1699
@@ -77,30 +77,18 @@ page:
                 variant: secondary
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Sample file · Studio team
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Continue conversation
-                - type: set_state
-                  scope: app
-                  stateKey: finance_actor
-                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7188
+        - id: text_7544
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7189
+        - id: button_7545
           component: button
           props:
             label: Switch team
@@ -111,7 +99,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7190
+        - id: nav_7546
           component: nav
           props:
             items:
@@ -137,7 +125,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7191
+        - id: nav_7547
           component: nav
           props:
             items:

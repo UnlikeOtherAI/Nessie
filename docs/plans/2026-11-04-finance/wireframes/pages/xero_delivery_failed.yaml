@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10561
+        - id: row_10967
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10559
+            - id: button_10965
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_xero
-            - id: icon_10560
+            - id: icon_10966
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10558
+            - id: heading_10964
               component: heading
               props:
                 text: Xero draft not created
                 level: 1
-        - id: divider_10564
+        - id: divider_10970
           component: divider
           props: {}
-        - id: button_3162
+        - id: button_3182
           component: button
           props:
             label: Reconnect the same connection
@@ -57,14 +57,14 @@ page:
           interaction:
             - type: navigation
               targetRoute: xero_draft_reconnect
-        - id: alert_3153
+        - id: alert_3173
           component: alert
           props:
             text: >-
               The connected organisation rejected the draft request before creation. Reconnect the same
               organisation; the OL-1082 source is retained.
             variant: warning
-        - id: button_3154
+        - id: button_3174
           component: button
           props:
             label: Review retained request
@@ -73,7 +73,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_xero
-        - id: button_3155
+        - id: button_3175
           component: button
           props:
             label: Return to reviewed request
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10565
+        - id: text_10971
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10566
+        - id: button_10972
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10567
+        - id: nav_10973
           component: nav
           props:
             items:
@@ -128,7 +128,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10568
+        - id: nav_10974
           component: nav
           props:
             items:

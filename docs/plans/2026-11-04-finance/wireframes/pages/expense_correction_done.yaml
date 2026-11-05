@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10749
+        - id: row_11209
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10747
+            - id: button_11207
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: expense_correction_review
-            - id: icon_10748
+            - id: icon_11208
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10746
+            - id: heading_11206
               component: heading
               props:
                 text: OfficeLab correction recorded
                 level: 1
-            - id: button_10745
+            - id: button_11205
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_expense_correction_done
-        - id: divider_10756
+        - id: divider_11216
           component: divider
           props: {}
-        - id: split_10755
+        - id: split_11215
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10754
+            - id: stack_11214
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3202
+                - id: paragraph_3235
                   component: paragraph
                   props:
                     text: >-
                       OL-1082 retains its original £120.00 entry and reconciled statement. The linked £5.00
                       correction is dated 5 November; current net expense is £115.00.
-                - id: button_3203
+                - id: button_3236
                   component: button
                   props:
                     label: View original entry
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: locked_transaction
-            - id: section_10753
+            - id: section_11213
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_expense_correction_done
                   collapsedKey: help_expense_correction_done
               children:
-                - id: heading_10750
+                - id: heading_11210
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10751
+                - id: paragraph_11211
                   component: paragraph
                   props:
                     text: OfficeLab correction recorded
-                - id: button_10744
+                - id: button_11204
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: OfficeLab correction recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10752
+                - id: button_11212
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10757
+        - id: text_11217
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10758
+        - id: button_11218
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10759
+        - id: nav_11219
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10760
+        - id: nav_11220
           component: nav
           props:
             items:

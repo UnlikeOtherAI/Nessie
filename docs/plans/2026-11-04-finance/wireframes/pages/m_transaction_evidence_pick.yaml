@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18830
+        - id: row_20215
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18828
+            - id: button_20213
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_edit
-            - id: icon_18829
+            - id: icon_20214
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18827
+            - id: heading_20212
               component: heading
               props:
                 text: Choose evidence for OfficeLab
                 level: 1
               size:
                 width: 180
-            - id: button_18826
+            - id: button_20211
               component: button
               props:
                 label: Chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18835
+        - id: divider_20220
           component: divider
           props: {}
-        - id: section_3367
+        - id: section_3400
           component: section
           props: {}
           surface: false
@@ -70,40 +70,44 @@ page:
             padding: 14
             align: center
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: evidence_linked
+              value: true
             - type: navigation
               targetRoute: m_transaction_evidence
           children:
-            - id: stack_3364
+            - id: stack_3397
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3362
+                - id: text_3395
                   component: text
                   props:
                     text: OfficeLab OL-1082
-                - id: text_3363
+                - id: text_3396
                   component: text
                   props:
                     text: 2 November · reviewed · not allocated elsewhere
                     variant: meta
-            - id: text_3365
+            - id: text_3398
               component: text
               props:
                 text: £120.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3366
+            - id: icon_3399
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3368
+        - id: button_3401
           component: button
           props:
             label: Cancel
@@ -115,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18836
+        - id: text_20221
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18837
+        - id: button_20222
           component: button
           props:
             label: Switch team
@@ -132,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18838
+        - id: button_20223
           component: button
           props:
             label: Finance menu
@@ -151,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18831
+        - id: heading_20216
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18832
+        - id: paragraph_20217
           component: paragraph
           props:
             text: Choose evidence for OfficeLab
-        - id: button_18825
+        - id: button_20210
           component: button
           props:
             label: Ask agent
@@ -173,7 +177,7 @@ page:
               value: Choose evidence for OfficeLab · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18833
+        - id: button_20218
           component: button
           props:
             label: Close panel

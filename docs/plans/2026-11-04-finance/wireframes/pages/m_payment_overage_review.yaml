@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18569
+        - id: row_19954
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18567
+            - id: button_19952
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_overage
-            - id: icon_18568
+            - id: icon_19953
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18566
+            - id: heading_19951
               component: heading
               props:
                 text: Review £800.00 allocation
                 level: 1
               size:
                 width: 180
-            - id: button_18565
+            - id: button_19950
               component: button
               props:
                 label: Chat
@@ -57,15 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18574
+        - id: divider_19959
           component: divider
           props: {}
-        - id: table_3248
+        - id: table_3281
           component: stack
           props:
             gap: 16
           children:
-            - id: section_18577
+            - id: section_19962
               component: section
               props:
                 title: ""
@@ -74,15 +74,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18575
+                - id: paragraph_19960
                   component: paragraph
                   props:
                     text: "Fact: Actual incoming transaction"
-                - id: paragraph_18576
+                - id: paragraph_19961
                   component: paragraph
                   props:
                     text: "GBP: 800.00"
-            - id: section_18580
+            - id: section_19965
               component: section
               props:
                 title: ""
@@ -91,15 +91,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18578
+                - id: paragraph_19963
                   component: paragraph
                   props:
                     text: "Fact: Applied to INV-014"
-                - id: paragraph_18579
+                - id: paragraph_19964
                   component: paragraph
                   props:
                     text: "GBP: 750.00"
-            - id: section_18583
+            - id: section_19968
               component: section
               props:
                 title: ""
@@ -108,39 +108,51 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18581
+                - id: paragraph_19966
                   component: paragraph
                   props:
                     text: "Fact: Unallocated remainder"
-                - id: paragraph_18582
+                - id: paragraph_19967
                   component: paragraph
                   props:
                     text: "GBP: 50.00"
-        - id: paragraph_3249
+        - id: paragraph_3282
           component: paragraph
           props:
             text: >-
               Reuse the one existing £800.00 transaction. INV-014 will be Paid; £50.00 remains available to
               allocate later.
-        - id: button_3250
+        - id: button_3283
           component: button
           props:
             label: Allocate £750.00
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_014_overage
+              value: true
+            - type: set_state
+              scope: app
+              stateKey: invoice_014_paid
+              value: true
+            - type: set_state
+              scope: app
+              stateKey: invoice_014_summary
+              value: Paid · £0.00 remaining · £50.00 unallocated
             - type: navigation
               targetRoute: m_payment_overage_done
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18584
+        - id: text_19969
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18585
+        - id: button_19970
           component: button
           props:
             label: Switch team
@@ -151,7 +163,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18586
+        - id: button_19971
           component: button
           props:
             label: Finance menu
@@ -170,16 +182,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18570
+        - id: heading_19955
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18571
+        - id: paragraph_19956
           component: paragraph
           props:
             text: Review £800.00 allocation
-        - id: button_18564
+        - id: button_19949
           component: button
           props:
             label: Ask agent
@@ -192,7 +204,7 @@ page:
               value: Review £800.00 allocation · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18572
+        - id: button_19957
           component: button
           props:
             label: Close panel

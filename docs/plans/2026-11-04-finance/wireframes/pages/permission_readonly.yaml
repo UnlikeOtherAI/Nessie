@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7337
+        - id: row_7693
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7335
+            - id: button_7691
               component: button
               props:
                 label: Back
@@ -34,18 +34,18 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: receipts
-            - id: icon_7336
+                  targetRoute: readonly_receipts
+            - id: icon_7692
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7334
+            - id: heading_7690
               component: heading
               props:
                 text: OfficeLab · OL-1082 · view only
                 level: 1
-            - id: button_7333
+            - id: button_7689
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_permission_readonly
-        - id: divider_7344
+        - id: divider_7700
           component: divider
           props: {}
-        - id: split_7343
+        - id: split_7699
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7342
+            - id: stack_7698
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: readonly_agent
-            - id: section_7341
+            - id: section_7697
               component: section
               props: {}
               surface: false
@@ -129,16 +129,16 @@ page:
                   sizeKey: help_size_permission_readonly
                   collapsedKey: help_permission_readonly
               children:
-                - id: heading_7338
+                - id: heading_7694
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7339
+                - id: paragraph_7695
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_7332
+                - id: button_7688
                   component: button
                   props:
                     label: Ask agent
@@ -149,21 +149,9 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · OL-1082 · Studio team
-                    - type: set_state
-                      scope: app
-                      stateKey: finance_task
-                      value: Ask agent
-                    - type: set_state
-                      scope: app
-                      stateKey: finance_actor
-                      value: CFO
-                    - type: set_state
-                      scope: app
-                      stateKey: finance_context
-                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
-                      targetRoute: agent_request
-                - id: button_7340
+                      targetRoute: readonly_agent
+                - id: button_7696
                   component: button
                   props:
                     label: Close panel
@@ -177,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7345
+        - id: text_7701
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7346
+        - id: button_7702
           component: button
           props:
             label: Switch team
@@ -191,10 +179,10 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: team_switch
+              targetRoute: readonly_teams
     - injectableId: global_navigation
       content:
-        - id: nav_7347
+        - id: nav_7703
           component: nav
           props:
             items:
@@ -203,11 +191,11 @@ page:
                 active: false
               - label: Clients
                 icon: address-book
-                route: clients
+                route: readonly_finance
                 active: false
               - label: Finance
                 icon: wallet
-                route: overview
+                route: readonly_finance
                 active: true
               - label: Projects
                 icon: folder
@@ -220,45 +208,45 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7348
+        - id: nav_7704
           component: nav
           props:
             items:
               - group: Finance
                 active: false
               - label: Overview
-                route: overview
+                route: readonly_finance
                 icon: chart-line
                 active: false
               - label: Receipts
-                route: receipts
+                route: readonly_receipts
                 icon: receipt
                 active: true
               - label: Transactions
-                route: transactions
+                route: readonly_finance
                 icon: list
                 active: false
               - label: Accounts
-                route: accounts
+                route: readonly_finance
                 icon: building-columns
                 active: false
               - label: Invoices
-                route: invoices
+                route: readonly_finance
                 icon: file-invoice
                 active: false
               - label: Suppliers
-                route: suppliers
+                route: readonly_finance
                 icon: store
                 active: false
               - label: Scheduled entries
-                route: schedules
+                route: readonly_finance
                 icon: calendar
                 active: false
               - label: Reports
-                route: reports
+                route: readonly_finance
                 icon: chart-pie
                 active: false
               - label: Preferences
-                route: preferences
+                route: readonly_finance
                 icon: sliders
                 active: false

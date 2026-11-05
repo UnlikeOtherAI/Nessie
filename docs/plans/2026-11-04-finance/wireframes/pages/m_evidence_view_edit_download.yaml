@@ -1,0 +1,97 @@
+documentType: page
+specVersion: "1.1"
+id: m_evidence_view_edit_download
+page:
+  id: m_evidence_view_edit_download
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_21281
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_21279
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_evidence_view_edit
+            - id: icon_21280
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_21278
+              component: heading
+              props:
+                text: OfficeLab.pdf
+                level: 1
+              size:
+                width: 180
+        - id: divider_21284
+          component: divider
+          props: {}
+        - id: paragraph_3731
+          component: paragraph
+          props:
+            text: >-
+              Original OfficeLab.pdf · retained source, downloaded through the shared attachment viewer in
+              production.
+        - id: button_3732
+          component: button
+          props:
+            label: Return to original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_evidence_view_edit
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_21285
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_21286
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_21287
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

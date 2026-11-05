@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10630
+        - id: row_11090
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10628
+            - id: button_11088
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_travel
-            - id: icon_10629
+            - id: icon_11089
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10627
+            - id: heading_11087
               component: heading
               props:
                 text: Archive Travel?
                 level: 1
-            - id: button_10626
+            - id: button_11086
               component: button
               props:
                 label: Chat
@@ -55,33 +55,33 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_travel_archive
-        - id: divider_10637
+        - id: divider_11097
           component: divider
           props: {}
-        - id: split_10636
+        - id: split_11096
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10635
+            - id: stack_11095
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3170
+                - id: paragraph_3203
                   component: paragraph
                   props:
                     text: >-
                       Historical Travel classifications remain. Future suggestions must use a reviewed
                       replacement.
-                - id: select_3171
+                - id: select_3204
                   component: select
                   props:
                     label: Replacement
                     options:
                       - Other expenses
                     placeholder: Other expenses
-                - id: button_3172
+                - id: button_3205
                   component: button
                   props:
                     label: Archive Travel
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: categories
-            - id: section_10634
+            - id: section_11094
               component: section
               props: {}
               surface: false
@@ -111,16 +111,16 @@ page:
                   sizeKey: help_size_category_travel_archive
                   collapsedKey: help_category_travel_archive
               children:
-                - id: heading_10631
+                - id: heading_11091
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10632
+                - id: paragraph_11092
                   component: paragraph
                   props:
                     text: Archive Travel?
-                - id: button_10625
+                - id: button_11085
                   component: button
                   props:
                     label: Ask agent
@@ -145,7 +145,7 @@ page:
                       value: Archive Travel? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10633
+                - id: button_11093
                   component: button
                   props:
                     label: Close panel
@@ -159,13 +159,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10638
+        - id: text_11098
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10639
+        - id: button_11099
           component: button
           props:
             label: Switch team
@@ -176,7 +176,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10640
+        - id: nav_11100
           component: nav
           props:
             items:
@@ -202,7 +202,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10641
+        - id: nav_11101
           component: nav
           props:
             items:

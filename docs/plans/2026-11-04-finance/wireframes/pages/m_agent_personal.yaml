@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17042
+        - id: row_18325
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17040
+            - id: button_18323
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_17041
+            - id: icon_18324
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17039
+            - id: heading_18322
               component: heading
               props:
                 text: Personal assistant · conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_17045
+        - id: divider_18328
           component: divider
           props: {}
         - id: paragraph_2506
@@ -79,10 +79,6 @@ page:
                   scope: app
                   stateKey: finance_actor
                   value: Personal assistant
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Personal assistant message about current Finance context
                 - type: navigation
                   targetRoute: m_agent_received
             - id: button_2509
@@ -97,13 +93,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17046
+        - id: text_18329
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17047
+        - id: button_18330
           component: button
           props:
             label: Switch team
@@ -114,7 +110,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17048
+        - id: button_18331
           component: button
           props:
             label: Finance menu

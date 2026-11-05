@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17887
+        - id: row_19216
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17885
+            - id: button_19214
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_linked_receipt_source
-            - id: icon_17886
+            - id: icon_19215
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17884
+            - id: heading_19213
               component: heading
               props:
                 text: OfficeLab.pdf
                 level: 1
               size:
                 width: 180
-        - id: divider_17890
+        - id: divider_19219
           component: divider
           props: {}
-        - id: paragraph_3078
+        - id: paragraph_3098
           component: paragraph
           props:
             text: >-
               OfficeLab.pdf · original retained. The production shared attachment viewer downloads these
               original bytes.
-        - id: button_3079
+        - id: button_3099
           component: button
           props:
             label: Return to original
@@ -69,13 +69,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17891
+        - id: text_19220
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17892
+        - id: button_19221
           component: button
           props:
             label: Switch team
@@ -86,7 +86,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17893
+        - id: button_19222
           component: button
           props:
             label: Finance menu

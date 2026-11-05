@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13573
+        - id: row_14847
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13571
+            - id: button_14845
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_13572
+            - id: icon_14846
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13570
+            - id: heading_14844
               component: heading
               props:
                 text: New invoice
                 level: 1
               size:
                 width: 180
-            - id: button_13569
+            - id: button_14843
               component: button
               props:
                 label: Help / chat
@@ -57,9 +57,79 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13581
+        - id: divider_14855
           component: divider
           props: {}
+        - id: section_3476
+          component: section
+          props:
+            title: Included invoice lines
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: table_3474
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: section_14860
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_14856
+                      component: paragraph
+                      props:
+                        text: "Line: Design services"
+                    - id: paragraph_14857
+                      component: paragraph
+                      props:
+                        text: "Net: £450.00"
+                    - id: paragraph_14858
+                      component: paragraph
+                      props:
+                        text: "VAT: £90.00"
+                    - id: paragraph_14859
+                      component: paragraph
+                      props:
+                        text: "Total: £540.00"
+                - id: section_14865
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_14861
+                      component: paragraph
+                      props:
+                        text: "Line: Printed handbook"
+                    - id: paragraph_14862
+                      component: paragraph
+                      props:
+                        text: "Net: £60.00"
+                    - id: paragraph_14863
+                      component: paragraph
+                      props:
+                        text: "VAT: £0.00"
+                    - id: paragraph_14864
+                      component: paragraph
+                      props:
+                        text: "Total: £60.00"
+            - id: paragraph_3475
+              component: paragraph
+              props:
+                text: >-
+                  Both lines are included before saving: net £510.00 · VAT £90.00 · total £600.00. Use Edit
+                  lines to remove or change either line.
         - id: section_2320
           component: section
           props: {}
@@ -169,7 +239,7 @@ page:
         - id: paragraph_941
           component: paragraph
           props:
-            text: Net £500.00 · VAT £100.00 · Total £600.00
+            text: Net £510.00 · VAT £90.00 · Total £600.00
         - id: row_944
           component: row
           props:
@@ -207,7 +277,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_preview
-        - id: paragraph_3385
+        - id: paragraph_3418
           component: paragraph
           props:
             text: >-
@@ -216,13 +286,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13582
+        - id: text_14866
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13583
+        - id: button_14867
           component: button
           props:
             label: Switch team
@@ -233,7 +303,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13584
+        - id: button_14868
           component: button
           props:
             label: Finance menu
@@ -252,31 +322,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_13574
+        - id: heading_14848
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13575
+        - id: paragraph_14849
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_13576
+        - id: divider_14850
           component: divider
           props: {}
-        - id: heading_13577
+        - id: heading_14851
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13578
+        - id: paragraph_14852
           component: paragraph
           props:
             text: New invoice
-        - id: button_13568
+        - id: button_14842
           component: button
           props:
             label: Ask agent
@@ -289,7 +359,7 @@ page:
               value: New invoice · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13579
+        - id: button_14853
           component: button
           props:
             label: Close panel

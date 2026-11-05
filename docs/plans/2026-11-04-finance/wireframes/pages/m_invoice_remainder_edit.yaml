@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18872
+        - id: row_20257
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18870
+            - id: button_20255
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_line_removed
-            - id: icon_18871
+            - id: icon_20256
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18869
+            - id: heading_20254
               component: heading
               props:
                 text: INV-015 · edit Printed handbook
                 level: 1
               size:
                 width: 180
-            - id: button_18868
+            - id: button_20253
               component: button
               props:
                 label: Chat
@@ -57,32 +57,32 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18877
+        - id: divider_20262
           component: divider
           props: {}
-        - id: input_3390
+        - id: input_3423
           component: input
           props:
             label: Description
             value: Printed handbook
             inputType: text
-        - id: input_3391
+        - id: input_3424
           component: input
           props:
             label: Quantity
             value: "1"
             inputType: text
-        - id: input_3392
+        - id: input_3425
           component: input
           props:
             label: Unit price · GBP
             value: "60.00"
             inputType: text
-        - id: paragraph_3393
+        - id: paragraph_3426
           component: paragraph
           props:
             text: Zero rated. Design services remains removed.
-        - id: button_3394
+        - id: button_3427
           component: button
           props:
             label: Save remaining line
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18878
+        - id: text_20263
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18879
+        - id: button_20264
           component: button
           props:
             label: Switch team
@@ -111,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18880
+        - id: button_20265
           component: button
           props:
             label: Finance menu
@@ -130,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18873
+        - id: heading_20258
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18874
+        - id: paragraph_20259
           component: paragraph
           props:
             text: INV-015 · edit Printed handbook
-        - id: button_18867
+        - id: button_20252
           component: button
           props:
             label: Ask agent
@@ -152,7 +152,7 @@ page:
               value: INV-015 · edit Printed handbook · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18875
+        - id: button_20260
           component: button
           props:
             label: Close panel

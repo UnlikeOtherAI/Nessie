@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4961
+        - id: row_5317
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4959
+            - id: button_5315
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_4960
+            - id: icon_5316
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4958
+            - id: heading_5314
               component: heading
               props:
                 text: Selected receipts
                 level: 1
-            - id: button_4957
+            - id: button_5313
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_bulk
-        - id: divider_4975
+        - id: divider_5331
           component: divider
           props: {}
-        - id: split_4974
+        - id: split_5330
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4973
+            - id: stack_5329
               component: stack
               props:
                 gap: 20
@@ -127,7 +127,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts
-            - id: section_4972
+            - id: section_5328
               component: section
               props: {}
               surface: false
@@ -148,44 +148,44 @@ page:
                   sizeKey: help_size_receipt_bulk
                   collapsedKey: help_receipt_bulk
               children:
-                - id: heading_4962
+                - id: heading_5318
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4963
+                - id: paragraph_5319
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4964
+                - id: paragraph_5320
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4965
+                - id: paragraph_5321
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4966
+                - id: paragraph_5322
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4967
+                - id: paragraph_5323
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4968
+                - id: divider_5324
                   component: divider
                   props: {}
-                - id: heading_4969
+                - id: heading_5325
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4970
+                - id: paragraph_5326
                   component: paragraph
                   props:
                     text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
-                - id: button_4956
+                - id: button_5312
                   component: button
                   props:
                     label: Ask agent
@@ -210,7 +210,7 @@ page:
                       value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4971
+                - id: button_5327
                   component: button
                   props:
                     label: Close panel
@@ -224,13 +224,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4976
+        - id: text_5332
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4977
+        - id: button_5333
           component: button
           props:
             label: Switch team
@@ -241,7 +241,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4978
+        - id: nav_5334
           component: nav
           props:
             items:
@@ -267,7 +267,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4979
+        - id: nav_5335
           component: nav
           props:
             items:

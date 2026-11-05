@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18177
+        - id: row_19514
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18175
+            - id: button_19512
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_reminder
-            - id: icon_18176
+            - id: icon_19513
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18174
+            - id: heading_19511
               component: heading
               props:
                 text: Reminder not sent
                 level: 1
               size:
                 width: 180
-        - id: divider_18180
+        - id: divider_19517
           component: divider
           props: {}
-        - id: button_3159
+        - id: button_3179
           component: button
           props:
             label: Reconnect the same connection
@@ -60,14 +60,14 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reminder_mailbox_reconnect
-        - id: alert_3150
+        - id: alert_3170
           component: alert
           props:
             text: >-
               The Studio mailbox rejected access before sending INV-013. The reviewed recipient and message
               are retained.
             variant: warning
-        - id: button_3151
+        - id: button_3171
           component: button
           props:
             label: Review retained request
@@ -76,7 +76,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_reminder
-        - id: button_3152
+        - id: button_3172
           component: button
           props:
             label: Return to reviewed request
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18181
+        - id: text_19518
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18182
+        - id: button_19519
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18183
+        - id: button_19520
           component: button
           props:
             label: Finance menu

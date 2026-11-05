@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13715
+        - id: row_14999
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13713
+            - id: button_14997
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_13714
+            - id: icon_14998
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13712
+            - id: heading_14996
               component: heading
               props:
                 text: INV-014 · Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_13711
+            - id: button_14995
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13723
+        - id: divider_15007
           component: divider
           props: {}
         - id: section_1977
@@ -210,6 +210,24 @@ page:
               component: paragraph
               props:
                 text: £1,200.00 GBP received · remaining £0.00
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: invoice_014_overage
+                  equals: false
+            - id: paragraph_3569
+              component: paragraph
+              props:
+                text: >-
+                  £1,200.00 allocated to this invoice · remaining £0.00. Actual receipts: £450.00 + £800.00 =
+                  £1,250.00; £50.00 remains unallocated.
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: invoice_014_overage
+                  equals: true
             - id: button_1980
               component: button
               props:
@@ -230,7 +248,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_13728
+            - id: section_15012
               component: section
               props:
                 title: ""
@@ -239,23 +257,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13724
+                - id: paragraph_15008
                   component: paragraph
                   props:
                     text: "Line: Design services"
-                - id: paragraph_13725
+                - id: paragraph_15009
                   component: paragraph
                   props:
                     text: "Net: £1,000.00"
-                - id: paragraph_13726
+                - id: paragraph_15010
                   component: paragraph
                   props:
                     text: "Tax: £200.00"
-                - id: paragraph_13727
+                - id: paragraph_15011
                   component: paragraph
                   props:
                     text: "Total: £1,200.00"
-        - id: button_3257
+        - id: button_3290
           component: button
           props:
             label: Review a credit or refund
@@ -264,16 +282,22 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_paid_invoice_credit
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13729
+        - id: text_15013
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13730
+        - id: button_15014
           component: button
           props:
             label: Switch team
@@ -284,7 +308,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13731
+        - id: button_15015
           component: button
           props:
             label: Finance menu
@@ -303,31 +327,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_13716
+        - id: heading_15000
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13717
+        - id: paragraph_15001
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_13718
+        - id: divider_15002
           component: divider
           props: {}
-        - id: heading_13719
+        - id: heading_15003
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13720
+        - id: paragraph_15004
           component: paragraph
           props:
             text: INV-014 · Oak & Co
-        - id: button_13710
+        - id: button_14994
           component: button
           props:
             label: Ask agent
@@ -340,7 +364,7 @@ page:
               value: INV-014 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13721
+        - id: button_15005
           component: button
           props:
             label: Close panel

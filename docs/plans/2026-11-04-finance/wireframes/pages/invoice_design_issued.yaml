@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11531
+        - id: row_11991
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11529
+            - id: button_11989
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_draft
-            - id: icon_11530
+            - id: icon_11990
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11528
+            - id: heading_11988
               component: heading
               props:
                 text: INV-015 · issued · £540.00
                 level: 1
-            - id: button_11527
+            - id: button_11987
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_issued
-        - id: divider_11538
+        - id: divider_11998
           component: divider
           props: {}
-        - id: split_11537
+        - id: split_11997
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11536
+            - id: stack_11996
               component: stack
               props:
                 gap: 20
               children:
-                - id: table_3403
+                - id: table_3436
                   component: table
                   props:
                     columns:
@@ -82,16 +82,16 @@ page:
                         label: Total
                     rows:
                       - c0: Design services
-                        c1: £540.00
-                        c2: £0.00
+                        c1: £450.00
+                        c2: £90.00
                         c3: £540.00
-                - id: paragraph_3404
+                - id: paragraph_3437
                   component: paragraph
                   props:
                     text: >-
                       Oak & Co · INV-015 · £540.00 GBP · due 18 November. Removed Printed handbook is not
                       restored.
-                - id: button_3405
+                - id: button_3438
                   component: button
                   props:
                     label: Review customer email
@@ -100,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_send
-                - id: button_3406
+                - id: button_3439
                   component: button
                   props:
                     label: View remaining-line PDF
@@ -109,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_pdf
-            - id: section_11535
+            - id: section_11995
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_invoice_design_issued
                   collapsedKey: help_invoice_design_issued
               children:
-                - id: heading_11532
+                - id: heading_11992
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11533
+                - id: paragraph_11993
                   component: paragraph
                   props:
                     text: INV-015 · issued · £540.00
-                - id: button_11526
+                - id: button_11986
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: INV-015 · issued · £540.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11534
+                - id: button_11994
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11539
+        - id: text_11999
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11540
+        - id: button_12000
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11541
+        - id: nav_12001
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11542
+        - id: nav_12002
           component: nav
           props:
             items:

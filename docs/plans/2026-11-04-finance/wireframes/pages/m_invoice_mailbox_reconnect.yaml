@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18201
+        - id: row_19538
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18199
+            - id: button_19536
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_send
-            - id: icon_18200
+            - id: icon_19537
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18198
+            - id: heading_19535
               component: heading
               props:
                 text: Reconnect Studio mailbox for INV-015
                 level: 1
               size:
                 width: 180
-        - id: divider_18204
+        - id: divider_19541
           component: divider
           props: {}
-        - id: paragraph_3157
+        - id: paragraph_3177
           component: paragraph
           props:
             text: >-
               Use the existing Apps connection and its provider sign-in. The team, recipient/source, reviewed
               content and original request reference remain attached.
-        - id: button_3158
+        - id: button_3178
           component: button
           props:
             label: Connection restored · review retained request
@@ -69,13 +69,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18205
+        - id: text_19542
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18206
+        - id: button_19543
           component: button
           props:
             label: Switch team
@@ -86,7 +86,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18207
+        - id: button_19544
           component: button
           props:
             label: Finance menu

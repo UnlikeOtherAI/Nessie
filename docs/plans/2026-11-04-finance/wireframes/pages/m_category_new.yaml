@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18293
+        - id: row_19678
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18291
+            - id: button_19676
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_categories
-            - id: icon_18292
+            - id: icon_19677
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18290
+            - id: heading_19675
               component: heading
               props:
                 text: New category
                 level: 1
               size:
                 width: 180
-            - id: button_18289
+            - id: button_19674
               component: button
               props:
                 label: Chat
@@ -57,30 +57,34 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18298
+        - id: divider_19683
           component: divider
           props: {}
-        - id: input_3181
+        - id: input_3498
           component: input
           props:
             label: Name
-            value: ""
+            value: Training
             inputType: text
-        - id: select_3182
+        - id: select_3499
           component: select
           props:
             label: Type
             options:
               - Expense
+              - Income
+              - Transfer fee
             placeholder: Expense
-        - id: select_3183
+        - id: select_3500
           component: select
           props:
             label: Parent
             options:
               - Expenses
+              - Income
+              - None
             placeholder: Expenses
-        - id: button_3184
+        - id: button_3501
           component: button
           props:
             label: Save category
@@ -92,13 +96,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18299
+        - id: text_19684
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18300
+        - id: button_19685
           component: button
           props:
             label: Switch team
@@ -109,7 +113,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18301
+        - id: button_19686
           component: button
           props:
             label: Finance menu
@@ -128,16 +132,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18294
+        - id: heading_19679
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18295
+        - id: paragraph_19680
           component: paragraph
           props:
             text: New category
-        - id: button_18288
+        - id: button_19673
           component: button
           props:
             label: Ask agent
@@ -150,7 +154,7 @@ page:
               value: New category · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18296
+        - id: button_19681
           component: button
           props:
             label: Close panel

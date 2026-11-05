@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17989
+        - id: row_19318
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17987
+            - id: button_19316
               component: button
               props:
                 label: Back
@@ -36,26 +36,32 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_17988
+            - id: icon_19317
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17986
+            - id: heading_19315
               component: heading
               props:
                 text: Invoices · Retail
                 level: 1
               size:
                 width: 180
-        - id: divider_17992
+        - id: divider_19321
           component: divider
           props: {}
-        - id: paragraph_3102
+        - id: paragraph_3122
           component: paragraph
           props:
             text: Retail has no invoices yet. Set up Finance for this team before adding records.
-        - id: button_3103
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
+        - id: button_3123
           component: button
           props:
             label: Set up Retail Finance
@@ -64,16 +70,32 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_setup
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
+        - id: paragraph_3603
+          component: paragraph
+          props:
+            text: Retail Finance is configured. Only Retail data is shown.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17993
+        - id: text_19322
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_17994
+        - id: button_19323
           component: button
           props:
             label: Switch team
@@ -84,7 +106,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17995
+        - id: button_19324
           component: button
           props:
             label: Finance menu

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10483
+        - id: row_10889
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10481
+            - id: button_10887
               component: button
               props:
                 label: Back
@@ -35,26 +35,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_10482
+            - id: icon_10888
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10480
+            - id: heading_10886
               component: heading
               props:
                 text: CFO · review four documents
                 level: 1
-        - id: divider_10486
+        - id: divider_10892
           component: divider
           props: {}
-        - id: paragraph_3133
+        - id: paragraph_3153
           component: paragraph
           props:
             text: >-
               Selected: OL-1082, ET-432, Studio internet SI-028, OfficeLab Email copy. Harbour Cafe is not
               selected.
-        - id: table_3134
+        - id: table_3154
           component: table
           props:
             columns:
@@ -77,11 +77,11 @@ page:
               - c0: Email copy
                 c1: No category change
                 c2: Resolve likely duplicate
-        - id: paragraph_3135
+        - id: paragraph_3155
           component: paragraph
           props:
             text: No document will be marked Ready by applying category suggestions.
-        - id: button_3136
+        - id: button_3156
           component: button
           props:
             label: Keep current values
@@ -90,7 +90,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: review_queue
-        - id: button_3137
+        - id: button_3157
           component: button
           props:
             label: Apply three reviewed category suggestions
@@ -102,13 +102,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10487
+        - id: text_10893
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10488
+        - id: button_10894
           component: button
           props:
             label: Switch team
@@ -119,7 +119,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10489
+        - id: nav_10895
           component: nav
           props:
             items:
@@ -145,7 +145,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10490
+        - id: nav_10896
           component: nav
           props:
             items:

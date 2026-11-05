@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17803
+        - id: row_19128
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17801
+            - id: button_19126
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: icon_17802
+            - id: icon_19127
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17800
+            - id: heading_19125
               component: heading
               props:
                 text: Damaged_scan.pdf · original
                 level: 1
               size:
                 width: 180
-            - id: button_17799
+            - id: button_19124
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17808
+        - id: divider_19133
           component: divider
           props: {}
-        - id: paragraph_3063
+        - id: paragraph_3083
           component: paragraph
           props:
             text: >-
               Original image is unreadable. The original bytes are retained; compare the paper document when
               entering details.
-        - id: button_3064
+        - id: button_3084
           component: button
           props:
             label: Return to manual details
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_damaged_manual
-        - id: button_3065
+        - id: button_3085
           component: button
           props:
             label: Return to failed document
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17809
+        - id: text_19134
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17810
+        - id: button_19135
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17811
+        - id: button_19136
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17804
+        - id: heading_19129
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17805
+        - id: paragraph_19130
           component: paragraph
           props:
             text: Damaged_scan.pdf · original
-        - id: button_17798
+        - id: button_19123
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Damaged_scan.pdf · original · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17806
+        - id: button_19131
           component: button
           props:
             label: Close panel

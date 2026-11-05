@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18129
+        - id: row_19466
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18127
+            - id: button_19464
               component: button
               props:
                 label: Back
@@ -36,29 +36,29 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_send
-            - id: icon_18128
+            - id: icon_19465
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18126
+            - id: heading_19463
               component: heading
               props:
                 text: Check invoice delivery
                 level: 1
               size:
                 width: 180
-        - id: divider_18132
+        - id: divider_19469
           component: divider
           props: {}
-        - id: alert_3138
+        - id: alert_3158
           component: alert
           props:
             text: >-
               The reviewed INV-015 email to accounts@oak.example may already have been sent. Check its
               existing message reference before retrying.
             variant: warning
-        - id: button_3139
+        - id: button_3159
           component: button
           props:
             label: Check existing outcome
@@ -67,7 +67,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_sent
-        - id: button_3140
+        - id: button_3160
           component: button
           props:
             label: Return to reviewed request
@@ -79,13 +79,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18133
+        - id: text_19470
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18134
+        - id: button_19471
           component: button
           props:
             label: Switch team
@@ -96,7 +96,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18135
+        - id: button_19472
           component: button
           props:
             label: Finance menu

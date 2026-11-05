@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12680
+        - id: row_13954
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12678
+            - id: button_13952
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_source
-            - id: icon_12679
+            - id: icon_13953
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12677
+            - id: heading_13951
               component: heading
               props:
                 text: Original receipt · page 2
                 level: 1
               size:
                 width: 180
-            - id: button_12675
+            - id: button_13949
               component: button
               props:
                 label: Ask agent
@@ -73,7 +73,7 @@ page:
                   value: Original receipt · page 2 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_12692
+        - id: divider_13966
           component: divider
           props: {}
         - id: image_451
@@ -106,7 +106,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-        - id: button_3074
+        - id: button_3094
           component: button
           props:
             label: Download original
@@ -118,13 +118,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12693
+        - id: text_13967
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12694
+        - id: button_13968
           component: button
           props:
             label: Switch team
@@ -135,7 +135,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12695
+        - id: button_13969
           component: button
           props:
             label: Finance menu

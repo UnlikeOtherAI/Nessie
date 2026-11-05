@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17941
+        - id: row_19270
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17939
+            - id: button_19268
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_17940
+            - id: icon_19269
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17938
+            - id: heading_19267
               component: heading
               props:
                 text: Finance menu · Retail
                 level: 1
               size:
                 width: 180
-        - id: divider_17944
+        - id: divider_19273
           component: divider
           props: {}
-        - id: button_3088
+        - id: button_3108
           component: button
           props:
             label: Receipts
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_receipts
-        - id: button_3089
+        - id: button_3109
           component: button
           props:
             label: Transactions
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_transactions
-        - id: button_3090
+        - id: button_3110
           component: button
           props:
             label: Accounts
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_accounts
-        - id: button_3091
+        - id: button_3111
           component: button
           props:
             label: Invoices
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_invoices
-        - id: button_3092
+        - id: button_3112
           component: button
           props:
             label: Suppliers
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_suppliers
-        - id: button_3093
+        - id: button_3113
           component: button
           props:
             label: Scheduled entries
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_schedules
-        - id: button_3094
+        - id: button_3114
           component: button
           props:
             label: Reports
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_reports
-        - id: button_3095
+        - id: button_3115
           component: button
           props:
             label: Preferences
@@ -126,13 +126,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17945
+        - id: text_19274
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_17946
+        - id: button_19275
           component: button
           props:
             label: Switch team
@@ -143,7 +143,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17947
+        - id: button_19276
           component: button
           props:
             label: Finance menu

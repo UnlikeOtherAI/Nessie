@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18049
+        - id: row_19378
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18047
+            - id: button_19376
               component: button
               props:
                 label: Back
@@ -36,32 +36,32 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_preview
-            - id: icon_18048
+            - id: icon_19377
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18046
+            - id: heading_19375
               component: heading
               props:
                 text: CFO · invoice PDF
                 level: 1
               size:
                 width: 180
-        - id: divider_18052
+        - id: divider_19381
           component: divider
           props: {}
-        - id: paragraph_3118
+        - id: paragraph_3138
           component: paragraph
           props:
             text: >-
               Create a PDF of Oak & Co invoice INV-015, preserving its current line items, tax, due date and
               payment instructions. Only this invoice is selected.
-        - id: paragraph_3119
+        - id: paragraph_3139
           component: paragraph
           props:
             text: The file is returned to this conversation; no customer email is sent.
-        - id: button_3120
+        - id: button_3140
           component: button
           props:
             label: Create invoice PDF
@@ -73,13 +73,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18053
+        - id: text_19382
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18054
+        - id: button_19383
           component: button
           props:
             label: Switch team
@@ -90,7 +90,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18055
+        - id: button_19384
           component: button
           props:
             label: Finance menu

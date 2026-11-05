@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16779
+        - id: row_18062
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16777
+            - id: button_18060
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_16778
+            - id: icon_18061
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16776
+            - id: heading_18059
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
               size:
                 width: 180
-            - id: button_16775
+            - id: button_18058
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16784
+        - id: divider_18067
           component: divider
           props: {}
         - id: paragraph_2547
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16785
+        - id: text_18068
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16786
+        - id: button_18069
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16787
+        - id: button_18070
           component: button
           props:
             label: Finance menu
@@ -155,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16780
+        - id: heading_18063
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16781
+        - id: paragraph_18064
           component: paragraph
           props:
             text: Scheduled entries · next page
-        - id: button_16774
+        - id: button_18057
           component: button
           props:
             label: Ask agent
@@ -177,7 +177,7 @@ page:
               value: Scheduled entries · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16782
+        - id: button_18065
           component: button
           props:
             label: Close panel

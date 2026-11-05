@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11242
+        - id: row_11702
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11240
+            - id: button_11700
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_edit
-            - id: icon_11241
+            - id: icon_11701
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11239
+            - id: heading_11699
               component: heading
               props:
                 text: Attach OfficeLab original
                 level: 1
-            - id: button_11238
+            - id: button_11698
               component: button
               props:
                 label: Chat
@@ -55,40 +55,44 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_evidence_attach
-        - id: divider_11249
+        - id: divider_11709
           component: divider
           props: {}
-        - id: split_11248
+        - id: split_11708
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11247
+            - id: stack_11707
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3369
+                - id: paragraph_3402
                   component: paragraph
                   props:
                     text: >-
                       Attach an additional original to OL-1082. The transaction amount and category are
                       retained; uploading evidence does not create another expense.
-                - id: upload_3370
+                - id: upload_3403
                   component: upload
                   props:
                     label: Choose original evidence
                     hint: PDF or receipt image
-                - id: button_3371
+                - id: button_3404
                   component: button
                   props:
                     label: Attach reviewed sample
                     variant: secondary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: evidence_linked
+                      value: true
                     - type: navigation
                       targetRoute: transaction_evidence
-            - id: section_11246
+            - id: section_11706
               component: section
               props: {}
               surface: false
@@ -109,16 +113,16 @@ page:
                   sizeKey: help_size_transaction_evidence_attach
                   collapsedKey: help_transaction_evidence_attach
               children:
-                - id: heading_11243
+                - id: heading_11703
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11244
+                - id: paragraph_11704
                   component: paragraph
                   props:
                     text: Attach OfficeLab original
-                - id: button_11237
+                - id: button_11697
                   component: button
                   props:
                     label: Ask agent
@@ -143,7 +147,7 @@ page:
                       value: Attach OfficeLab original · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11245
+                - id: button_11705
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11250
+        - id: text_11710
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11251
+        - id: button_11711
           component: button
           props:
             label: Switch team
@@ -174,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11252
+        - id: nav_11712
           component: nav
           props:
             items:
@@ -200,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11253
+        - id: nav_11713
           component: nav
           props:
             items:

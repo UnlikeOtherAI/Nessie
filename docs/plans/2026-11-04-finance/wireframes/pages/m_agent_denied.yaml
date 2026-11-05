@@ -20,47 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15153
+        - id: row_16437
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15151
+            - id: button_16435
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: The agent cannot access this · Studio team
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Back
-                - type: set_state
-                  scope: app
-                  stateKey: finance_actor
-                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_15152
+            - id: icon_16436
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15150
+            - id: heading_16434
               component: heading
               props:
                 text: The agent cannot access this
                 level: 1
               size:
                 width: 180
-        - id: divider_15156
+        - id: divider_16440
           component: divider
           props: {}
         - id: alert_1734
@@ -96,13 +84,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15157
+        - id: text_16441
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15158
+        - id: button_16442
           component: button
           props:
             label: Switch team
@@ -113,7 +101,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15159
+        - id: button_16443
           component: button
           props:
             label: Finance menu

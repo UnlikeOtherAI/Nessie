@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14829
+        - id: row_16113
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14827
+            - id: button_16111
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_14828
+            - id: icon_16112
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14826
+            - id: heading_16110
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
               size:
                 width: 180
-            - id: button_14825
+            - id: button_16109
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14834
+        - id: divider_16118
           component: divider
           props: {}
         - id: alert_1558
@@ -107,13 +107,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14835
+        - id: text_16119
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14836
+        - id: button_16120
           component: button
           props:
             label: Switch team
@@ -124,7 +124,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14837
+        - id: button_16121
           component: button
           props:
             label: Finance menu
@@ -143,16 +143,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14830
+        - id: heading_16114
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14831
+        - id: paragraph_16115
           component: paragraph
           props:
             text: Forwarding rule saved
-        - id: button_14824
+        - id: button_16108
           component: button
           props:
             label: Ask agent
@@ -165,7 +165,7 @@ page:
               value: Forwarding rule saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14832
+        - id: button_16116
           component: button
           props:
             label: Close panel

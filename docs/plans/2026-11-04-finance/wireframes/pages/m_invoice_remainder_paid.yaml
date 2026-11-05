@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19023
+        - id: row_20408
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19021
+            - id: button_20406
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_issued
-            - id: icon_19022
+            - id: icon_20407
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19020
+            - id: heading_20405
               component: heading
               props:
                 text: INV-015 · paid · £60.00
                 level: 1
               size:
                 width: 180
-            - id: button_19019
+            - id: button_20404
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19028
+        - id: divider_20413
           component: divider
           props: {}
-        - id: paragraph_3422
+        - id: paragraph_3455
           component: paragraph
           props:
             text: >-
               Printed handbook £60.00 invoice paid once. Net £60.00 · VAT £0.00 · £0.00 remaining. The removed
               line remains absent.
-        - id: button_3423
+        - id: button_3456
           component: button
           props:
             label: Return to invoices
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19029
+        - id: text_20414
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19030
+        - id: button_20415
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19031
+        - id: button_20416
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19024
+        - id: heading_20409
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19025
+        - id: paragraph_20410
           component: paragraph
           props:
             text: INV-015 · paid · £60.00
-        - id: button_19018
+        - id: button_20403
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: INV-015 · paid · £60.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19026
+        - id: button_20411
           component: button
           props:
             label: Close panel

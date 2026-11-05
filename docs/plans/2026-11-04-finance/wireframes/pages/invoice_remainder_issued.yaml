@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11327
+        - id: row_11787
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11325
+            - id: button_11785
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_draft
-            - id: icon_11326
+            - id: icon_11786
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11324
+            - id: heading_11784
               component: heading
               props:
                 text: INV-015 · issued · £60.00
                 level: 1
-            - id: button_11323
+            - id: button_11783
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_issued
-        - id: divider_11334
+        - id: divider_11794
           component: divider
           props: {}
-        - id: split_11333
+        - id: split_11793
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11332
+            - id: stack_11792
               component: stack
               props:
                 gap: 20
               children:
-                - id: table_3403
+                - id: table_3436
                   component: table
                   props:
                     columns:
@@ -85,13 +85,13 @@ page:
                         c1: £60.00
                         c2: £0.00
                         c3: £60.00
-                - id: paragraph_3404
+                - id: paragraph_3437
                   component: paragraph
                   props:
                     text: >-
                       Oak & Co · INV-015 · £60.00 GBP · due 18 November. Removed Design services is not
                       restored.
-                - id: button_3405
+                - id: button_3438
                   component: button
                   props:
                     label: Review customer email
@@ -100,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_send
-                - id: button_3406
+                - id: button_3439
                   component: button
                   props:
                     label: View remaining-line PDF
@@ -109,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_pdf
-            - id: section_11331
+            - id: section_11791
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_invoice_remainder_issued
                   collapsedKey: help_invoice_remainder_issued
               children:
-                - id: heading_11328
+                - id: heading_11788
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11329
+                - id: paragraph_11789
                   component: paragraph
                   props:
                     text: INV-015 · issued · £60.00
-                - id: button_11322
+                - id: button_11782
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: INV-015 · issued · £60.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11330
+                - id: button_11790
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11335
+        - id: text_11795
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11336
+        - id: button_11796
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11337
+        - id: nav_11797
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11338
+        - id: nav_11798
           component: nav
           props:
             items:

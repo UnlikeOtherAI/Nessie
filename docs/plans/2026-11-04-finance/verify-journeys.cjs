@@ -41,6 +41,7 @@ async function run(browser, mobile) {
   const visible = async locator => (await Promise.all((await locator.all()).map(item=>item.isVisible()))).some(Boolean);
   const see = async value => assert(await visible(page.getByText(value, { exact: false })), `Missing visible content: ${value}`);
   const absent = async label => assert(!(await visible(page.getByText(label, { exact: true }))), `Forbidden action remains: ${label}`);
+  const seeInput = async value => assert(await page.locator('input').evaluateAll((inputs,expected)=>inputs.some(input=>input.value===expected),value),`Missing input value: ${value}`);
   const test = async (id, fn) => {
     try { await fn(); results.push({ id: prefix + id, passed: true }); }
     catch (error) { const finding = { id: prefix + id, message: String(error.message || error) }; errors.push(finding); console.log(JSON.stringify(finding)); }
@@ -58,7 +59,7 @@ async function run(browser, mobile) {
     await click('Upload unlocked copy', 'locked_processing');
     await see('Locked_invoice');
     await click('Review extracted document', 'locked_review');
-    await see('Riverside Repairs');
+    await seeInput('Riverside Repairs');
     await click('Mark ready', 'locked_ready');
     await see('£180.00');
   });
@@ -70,7 +71,7 @@ async function run(browser, mobile) {
     await see('Damaged_scan.pdf');
     await absent('OfficeLab.pdf');
     await click('Enter details manually', 'damaged_manual');
-    await see('Paper Depot');
+    await seeInput('Paper Depot');
     await click('Save for review', 'damaged_saved');
     await see('Damaged_scan.pdf');
   });
@@ -120,11 +121,29 @@ async function run(browser, mobile) {
   await test('software_recovery_identity', async () => {
     await start('schedule_failed');
     await click('Review missed entry', 'software_missed_entry');
-    await see('Software supplier');
+    await seeInput('Software supplier');
     await absent('Split amount');
     await click('Save transaction', 'software_missed_saved');
     await see('1 November 2026');
     await see('€29.00');
+  });
+  await test('import_exclusion_is_not_correction',async()=>{
+    await start('import_errors');await click('Exclude this row','import_row_excluded');await see('5 ready');await see('will not be imported');await click('Review 5 ready rows','import_excluded_confirm');await see('Studio Insurance');await click('Import 5 transactions','import_excluded_done');await see('Only the five');
+  });
+  await test('overpayment_survives_return',async()=>{
+    await start('payment_invalid');await click('Allocate the £800.00 receipt','payment_overage');await click('Review allocation','payment_overage_review');await see('800.00');await see('50.00');await click('Allocate £750.00','payment_overage_done');await click('Return to invoice','invoice_paid');await see('£1,250.00');await see('£50.00');await click('Back to invoices','invoices');await page.getByRole('button').filter({hasText:'INV-014'}).click();await ready('invoice');await see('£1,250.00');await see('£50.00');await click('Open payment history','invoice_history');await see('actual incoming bank entry £800.00');
+  });
+  await test('child_account_first_use',async()=>{
+    await start('business_accounts');await see('No child accounts yet');await click('Add child account','child_account_new');await click('Create child account','child_account');await see('£0.00');await click('Record cash purchase','child_transaction_new');await click('Record £8.00 expense','child_transactions');await see('−£8.00');await click('View parent','business_accounts');await see('−£8.00');
+  });
+  for(const variant of ['single','reordered'])await test(`captured_${variant}_pages`,async()=>{
+    await start(variant==='single'?'scan_one_page':'scan_reordered');await click(variant==='single'?'Use this page':'Use this order',`scan_${variant}_processing`);await see(variant==='single'?'1 page':'item detail first');await click('Review captured receipt',`scan_${variant}_review`);await click('Mark ready',`scan_${variant}_review`);await see('Ready');await click('View captured original',`scan_${variant}_source`);await see(variant==='single'?'1 page':'item detail first');await click('Return to captured receipt',`scan_${variant}_review`);await see('Ready');await absent('Mark ready');
+  });
+  await test('readonly_list_and_chat',async()=>{
+    await start('permission_readonly');await click('Back','readonly_receipts');await page.getByRole('button').filter({hasText:'OfficeLab · OL-1082'}).click();await ready('permission_readonly');await absent('Mark ready');if(mobile){await page.getByRole('button',{name:/^(Chat|Help \/ chat)$/}).click();}await page.getByRole('button',{name:'Ask agent',exact:true}).click();await ready('readonly_agent');await see('view-only');await absent('Apply these 2 category changes');
+  });
+  await test('evidence_unlink_preserves_purchase',async()=>{
+    await start('transaction_edit');await click('Manage receipt evidence','transaction_evidence');await click('Unlink receipt only','transaction_evidence_unlinked');await see('£120.00');await click('Return to transaction','transaction_edit');await seeInput('120.00');await see('No receipt linked');
   });
   await context.close();
 }

@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12149
+        - id: row_13423
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_12147
+            - id: icon_13421
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12146
+            - id: heading_13420
               component: heading
               props:
                 text: Needs review
                 level: 1
               size:
                 width: 240
-            - id: button_12148
+            - id: button_13422
               component: button
               props:
                 label: Review next receipt
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: button_12145
+            - id: button_13419
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12161
+        - id: divider_13435
           component: divider
           props: {}
         - id: tab_bar_142
@@ -278,13 +278,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12162
+        - id: text_13436
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12163
+        - id: button_13437
           component: button
           props:
             label: Switch team
@@ -295,7 +295,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12164
+        - id: button_13438
           component: button
           props:
             label: Finance menu
@@ -314,44 +314,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12150
+        - id: heading_13424
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12151
+        - id: paragraph_13425
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12152
+        - id: paragraph_13426
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12153
+        - id: paragraph_13427
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12154
+        - id: paragraph_13428
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12155
+        - id: paragraph_13429
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12156
+        - id: divider_13430
           component: divider
           props: {}
-        - id: heading_12157
+        - id: heading_13431
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12158
+        - id: paragraph_13432
           component: paragraph
           props:
             text: Needs review
-        - id: button_12144
+        - id: button_13418
           component: button
           props:
             label: Ask agent
@@ -364,7 +364,7 @@ page:
               value: Needs review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12159
+        - id: button_13433
           component: button
           props:
             label: Close panel

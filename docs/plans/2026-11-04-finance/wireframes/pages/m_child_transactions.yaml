@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18802
+        - id: row_20187
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18800
+            - id: button_20185
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_child_account
-            - id: icon_18801
+            - id: icon_20186
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18799
+            - id: heading_20184
               component: heading
               props:
                 text: Studio cash · transactions
                 level: 1
               size:
                 width: 180
-            - id: button_18798
+            - id: button_20183
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18807
+        - id: divider_20192
           component: divider
           props: {}
-        - id: paragraph_3344
+        - id: paragraph_3377
           component: paragraph
           props:
             text: "Filter: Business accounts → Studio cash only · GBP"
-        - id: paragraph_3345
+        - id: paragraph_3378
           component: paragraph
           props:
             text: No entries yet.
@@ -74,7 +74,7 @@ page:
               scope: app
               key: child_recorded
               equals: false
-        - id: button_3346
+        - id: button_3379
           component: button
           props:
             label: Record first cash purchase
@@ -89,7 +89,7 @@ page:
               scope: app
               key: child_recorded
               equals: false
-        - id: paragraph_3347
+        - id: paragraph_3380
           component: paragraph
           props:
             text: Corner Shop · 5 November · −£8.00 GBP · Office supplies
@@ -99,7 +99,7 @@ page:
               scope: app
               key: child_recorded
               equals: true
-        - id: paragraph_3348
+        - id: paragraph_3381
           component: paragraph
           props:
             text: >-
@@ -109,7 +109,7 @@ page:
             text: >-
               Current child balance: {{appState.child_balance}} GBP. Main-account and other child entries are
               excluded.
-        - id: button_3349
+        - id: button_3382
           component: button
           props:
             label: View parent
@@ -121,13 +121,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18808
+        - id: text_20193
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18809
+        - id: button_20194
           component: button
           props:
             label: Switch team
@@ -138,7 +138,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18810
+        - id: button_20195
           component: button
           props:
             label: Finance menu
@@ -157,16 +157,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18803
+        - id: heading_20188
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18804
+        - id: paragraph_20189
           component: paragraph
           props:
             text: Studio cash · transactions
-        - id: button_18797
+        - id: button_20182
           component: button
           props:
             label: Ask agent
@@ -179,7 +179,7 @@ page:
               value: Studio cash · transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18805
+        - id: button_20190
           component: button
           props:
             label: Close panel

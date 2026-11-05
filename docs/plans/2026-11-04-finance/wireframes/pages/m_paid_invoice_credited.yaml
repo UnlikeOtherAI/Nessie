@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18620
+        - id: row_20005
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18618
+            - id: button_20003
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_paid_invoice_credit
-            - id: icon_18619
+            - id: icon_20004
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18617
+            - id: heading_20002
               component: heading
               props:
                 text: INV-014 · credit recorded
                 level: 1
               size:
                 width: 180
-            - id: button_18616
+            - id: button_20001
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18625
+        - id: divider_20010
           component: divider
           props: {}
-        - id: paragraph_3260
+        - id: paragraph_3293
           component: paragraph
           props:
             text: Credit £1,200.00 · customer balance due £0.00 · £1,200.00 paid remains refundable.
-        - id: button_3261
+        - id: button_3294
           component: button
           props:
             label: Record or link refund
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18626
+        - id: text_20011
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18627
+        - id: button_20012
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18628
+        - id: button_20013
           component: button
           props:
             label: Finance menu
@@ -112,16 +112,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18621
+        - id: heading_20006
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18622
+        - id: paragraph_20007
           component: paragraph
           props:
             text: INV-014 · credit recorded
-        - id: button_18615
+        - id: button_20000
           component: button
           props:
             label: Ask agent
@@ -134,7 +134,7 @@ page:
               value: INV-014 · credit recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18623
+        - id: button_20008
           component: button
           props:
             label: Close panel

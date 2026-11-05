@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18886
+        - id: row_20271
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18884
+            - id: button_20269
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_line_removed
-            - id: icon_18885
+            - id: icon_20270
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18883
+            - id: heading_20268
               component: heading
               props:
                 text: INV-015 · remaining-line draft
                 level: 1
               size:
                 width: 180
-            - id: button_18882
+            - id: button_20267
               component: button
               props:
                 label: Chat
@@ -57,15 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18891
+        - id: divider_20276
           component: divider
           props: {}
-        - id: table_3395
+        - id: table_3428
           component: stack
           props:
             gap: 16
           children:
-            - id: section_18896
+            - id: section_20281
               component: section
               props:
                 title: ""
@@ -74,27 +74,27 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18892
+                - id: paragraph_20277
                   component: paragraph
                   props:
                     text: "Line: Printed handbook"
-                - id: paragraph_18893
+                - id: paragraph_20278
                   component: paragraph
                   props:
                     text: "Net: £60.00"
-                - id: paragraph_18894
+                - id: paragraph_20279
                   component: paragraph
                   props:
                     text: "VAT: £0.00"
-                - id: paragraph_18895
+                - id: paragraph_20280
                   component: paragraph
                   props:
                     text: "Total: £60.00"
-        - id: paragraph_3396
+        - id: paragraph_3429
           component: paragraph
           props:
             text: Oak & Co · INV-015 · £60.00 GBP · due 18 November. Removed Design services is not restored.
-        - id: button_3397
+        - id: button_3430
           component: button
           props:
             label: Review issue
@@ -103,7 +103,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_remainder_issue
-        - id: button_3398
+        - id: button_3431
           component: button
           props:
             label: View remaining-line PDF
@@ -115,13 +115,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18897
+        - id: text_20282
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18898
+        - id: button_20283
           component: button
           props:
             label: Switch team
@@ -132,7 +132,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18899
+        - id: button_20284
           component: button
           props:
             label: Finance menu
@@ -151,16 +151,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18887
+        - id: heading_20272
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18888
+        - id: paragraph_20273
           component: paragraph
           props:
             text: INV-015 · remaining-line draft
-        - id: button_18881
+        - id: button_20266
           component: button
           props:
             label: Ask agent
@@ -173,7 +173,7 @@ page:
               value: INV-015 · remaining-line draft · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18889
+        - id: button_20274
           component: button
           props:
             label: Close panel

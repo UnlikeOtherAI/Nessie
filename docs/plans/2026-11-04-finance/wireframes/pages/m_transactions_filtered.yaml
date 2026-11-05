@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18704
+        - id: row_20089
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18702
+            - id: button_20087
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_filters
-            - id: icon_18703
+            - id: icon_20088
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18701
+            - id: heading_20086
               component: heading
               props:
                 text: Transactions · £120.00 GBP
                 level: 1
               size:
                 width: 180
-            - id: button_18700
+            - id: button_20085
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18709
+        - id: divider_20094
           component: divider
           props: {}
-        - id: paragraph_3282
+        - id: paragraph_3315
           component: paragraph
           props:
             text: Main account · GBP · absolute amount £120.00 to £120.00. EUR amounts are excluded.
-        - id: section_3288
+        - id: section_3321
           component: section
           props: {}
           surface: false
@@ -75,39 +75,39 @@ page:
             align: center
           interaction:
             - type: navigation
-              targetRoute: m_transaction
+              targetRoute: m_filtered_transaction
           children:
-            - id: stack_3285
+            - id: stack_3318
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3283
+                - id: text_3316
                   component: text
                   props:
                     text: OfficeLab OL-1082
-                - id: text_3284
+                - id: text_3317
                   component: text
                   props:
                     text: 2 Nov · Office supplies
                     variant: meta
-            - id: text_3286
+            - id: text_3319
               component: text
               props:
                 text: −£120.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3287
+            - id: icon_3320
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3289
+        - id: button_3322
           component: button
           props:
             label: Change filters
@@ -116,7 +116,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_filters
-        - id: button_3290
+        - id: button_3323
           component: button
           props:
             label: Clear filters
@@ -128,13 +128,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18710
+        - id: text_20095
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18711
+        - id: button_20096
           component: button
           props:
             label: Switch team
@@ -145,7 +145,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18712
+        - id: button_20097
           component: button
           props:
             label: Finance menu
@@ -164,16 +164,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18705
+        - id: heading_20090
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18706
+        - id: paragraph_20091
           component: paragraph
           props:
             text: Transactions · £120.00 GBP
-        - id: button_18699
+        - id: button_20084
           component: button
           props:
             label: Ask agent
@@ -186,7 +186,7 @@ page:
               value: Transactions · £120.00 GBP · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18707
+        - id: button_20092
           component: button
           props:
             label: Close panel

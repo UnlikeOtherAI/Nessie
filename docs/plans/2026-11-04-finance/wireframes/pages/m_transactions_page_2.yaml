@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16695
+        - id: row_17978
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16693
+            - id: button_17976
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_16694
+            - id: icon_17977
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16692
+            - id: heading_17975
               component: heading
               props:
                 text: Transactions · next page
                 level: 1
               size:
                 width: 180
-            - id: button_16691
+            - id: button_17974
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16700
+        - id: divider_17983
           component: divider
           props: {}
         - id: paragraph_2526
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16701
+        - id: text_17984
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16702
+        - id: button_17985
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16703
+        - id: button_17986
           component: button
           props:
             label: Finance menu
@@ -198,16 +198,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16696
+        - id: heading_17979
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16697
+        - id: paragraph_17980
           component: paragraph
           props:
             text: Transactions · next page
-        - id: button_16690
+        - id: button_17973
           component: button
           props:
             label: Ask agent
@@ -220,7 +220,7 @@ page:
               value: Transactions · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16698
+        - id: button_17981
           component: button
           props:
             label: Close panel

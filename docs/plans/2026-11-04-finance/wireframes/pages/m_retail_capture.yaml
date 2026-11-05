@@ -1,0 +1,99 @@
+documentType: page
+specVersion: "1.1"
+id: m_retail_capture
+page:
+  id: m_retail_capture
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20925
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20923
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_retail_configured
+            - id: icon_20924
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_20922
+              component: heading
+              props:
+                text: Add Retail receipt
+                level: 1
+              size:
+                width: 180
+        - id: divider_20928
+          component: divider
+          props: {}
+        - id: paragraph_3617
+          component: paragraph
+          props:
+            text: "Selected team: Retail. Sample file: Retail-parking.jpg. This upload belongs only to Retail."
+        - id: upload_3618
+          component: upload
+          props:
+            label: Choose Retail original
+        - id: button_3619
+          component: button
+          props:
+            label: Upload Retail sample
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_receipt_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20929
+          component: text
+          props:
+            text: Northstar · Retail
+    - injectableId: team_switch_control
+      content:
+        - id: button_20930
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20931
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_menu

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10131
+        - id: row_10486
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10129
+            - id: button_10484
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_review
-            - id: icon_10130
+            - id: icon_10485
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10128
+            - id: heading_10483
               component: heading
               props:
                 text: Original · RR-023
                 level: 1
-            - id: button_10127
+            - id: button_10482
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_source
-        - id: divider_10138
+        - id: divider_10493
           component: divider
           props: {}
-        - id: split_10137
+        - id: split_10492
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10136
+            - id: stack_10491
               component: stack
               props:
                 gap: 20
@@ -89,7 +89,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: locked_review
-            - id: section_10135
+            - id: section_10490
               component: section
               props: {}
               surface: false
@@ -110,16 +110,16 @@ page:
                   sizeKey: help_size_locked_source
                   collapsedKey: help_locked_source
               children:
-                - id: heading_10132
+                - id: heading_10487
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10133
+                - id: paragraph_10488
                   component: paragraph
                   props:
                     text: Original · RR-023
-                - id: button_10126
+                - id: button_10481
                   component: button
                   props:
                     label: Ask agent
@@ -144,7 +144,7 @@ page:
                       value: Original · RR-023 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10134
+                - id: button_10489
                   component: button
                   props:
                     label: Close panel
@@ -158,13 +158,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10139
+        - id: text_10494
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10140
+        - id: button_10495
           component: button
           props:
             label: Switch team
@@ -175,7 +175,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10141
+        - id: nav_10496
           component: nav
           props:
             items:
@@ -201,7 +201,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10142
+        - id: nav_10497
           component: nav
           props:
             items:

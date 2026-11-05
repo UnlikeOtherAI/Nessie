@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17649
+        - id: row_18932
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17647
+            - id: button_18930
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_pages
-            - id: icon_17648
+            - id: icon_18931
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17646
+            - id: heading_18929
               component: heading
               props:
                 text: Review captured page
                 level: 1
               size:
                 width: 180
-            - id: button_17645
+            - id: button_18928
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17654
+        - id: divider_18937
           component: divider
           props: {}
         - id: paragraph_3028
@@ -81,17 +81,17 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_receipt_processing
+              targetRoute: m_scan_single_processing
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17655
+        - id: text_18938
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17656
+        - id: button_18939
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17657
+        - id: button_18940
           component: button
           props:
             label: Finance menu
@@ -121,16 +121,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17650
+        - id: heading_18933
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17651
+        - id: paragraph_18934
           component: paragraph
           props:
             text: Review captured page
-        - id: button_17644
+        - id: button_18927
           component: button
           props:
             label: Ask agent
@@ -143,7 +143,7 @@ page:
               value: Review captured page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17652
+        - id: button_18935
           component: button
           props:
             label: Close panel

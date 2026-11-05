@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18237
+        - id: row_19622
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18235
+            - id: button_19620
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_categories
-            - id: icon_18236
+            - id: icon_19621
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18234
+            - id: heading_19619
               component: heading
               props:
                 text: Edit Travel
                 level: 1
               size:
                 width: 180
-            - id: button_18233
+            - id: button_19618
               component: button
               props:
                 label: Chat
@@ -57,30 +57,30 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18242
+        - id: divider_19627
           component: divider
           props: {}
-        - id: input_3165
+        - id: input_3198
           component: input
           props:
             label: Name
             value: Travel
             inputType: text
-        - id: select_3166
+        - id: select_3199
           component: select
           props:
             label: Type
             options:
               - Expense
             placeholder: Expense
-        - id: select_3167
+        - id: select_3200
           component: select
           props:
             label: Parent
             options:
               - Expenses
             placeholder: Expenses
-        - id: button_3168
+        - id: button_3201
           component: button
           props:
             label: Save category
@@ -89,7 +89,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_categories
-        - id: button_3169
+        - id: button_3202
           component: button
           props:
             label: Archive Travel
@@ -101,13 +101,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18243
+        - id: text_19628
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18244
+        - id: button_19629
           component: button
           props:
             label: Switch team
@@ -118,7 +118,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18245
+        - id: button_19630
           component: button
           props:
             label: Finance menu
@@ -137,16 +137,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18238
+        - id: heading_19623
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18239
+        - id: paragraph_19624
           component: paragraph
           props:
             text: Edit Travel
-        - id: button_18232
+        - id: button_19617
           component: button
           props:
             label: Ask agent
@@ -159,7 +159,7 @@ page:
               value: Edit Travel · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18240
+        - id: button_19625
           component: button
           props:
             label: Close panel

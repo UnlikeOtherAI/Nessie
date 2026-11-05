@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12826
+        - id: row_14100
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12824
+            - id: button_14098
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_12825
+            - id: icon_14099
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12823
+            - id: heading_14097
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
               size:
                 width: 180
-            - id: button_12822
+            - id: button_14096
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12838
+        - id: divider_14112
           component: divider
           props: {}
         - id: section_507
@@ -155,20 +155,20 @@ page:
                   size:
                     width: 16
                     minWidth: 16
-        - id: paragraph_3070
+        - id: paragraph_3090
           component: paragraph
           props:
             text: OfficeLab · original duplicate comparison
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12839
+        - id: text_14113
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12840
+        - id: button_14114
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12841
+        - id: button_14115
           component: button
           props:
             label: Finance menu
@@ -198,44 +198,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12827
+        - id: heading_14101
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12828
+        - id: paragraph_14102
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12829
+        - id: paragraph_14103
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12830
+        - id: paragraph_14104
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12831
+        - id: paragraph_14105
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12832
+        - id: paragraph_14106
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12833
+        - id: divider_14107
           component: divider
           props: {}
-        - id: heading_12834
+        - id: heading_14108
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12835
+        - id: paragraph_14109
           component: paragraph
           props:
             text: Duplicate decisions
-        - id: button_12821
+        - id: button_14095
           component: button
           props:
             label: Ask agent
@@ -248,7 +248,7 @@ page:
               value: Duplicate decisions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12836
+        - id: button_14110
           component: button
           props:
             label: Close panel

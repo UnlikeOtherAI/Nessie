@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10834
+        - id: row_11294
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10832
+            - id: button_11292
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_duplicate_included
-            - id: icon_10833
+            - id: icon_11293
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10831
+            - id: heading_11291
               component: heading
               props:
                 text: 6 reviewed rows imported
                 level: 1
-            - id: button_10830
+            - id: button_11290
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_duplicate_done
-        - id: divider_10841
+        - id: divider_11301
           component: divider
           props: {}
-        - id: split_10840
+        - id: split_11300
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10839
+            - id: stack_11299
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3223
+                - id: paragraph_3256
                   component: paragraph
                   props:
                     text: >-
                       The five original ready rows and the confirmed distinct OL-1082-B payment were recorded
                       once. The existing OL-1082 purchase was not imported again.
-                - id: button_3224
+                - id: button_3257
                   component: button
                   props:
                     label: Return to transactions
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_10838
+            - id: section_11298
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_import_duplicate_done
                   collapsedKey: help_import_duplicate_done
               children:
-                - id: heading_10835
+                - id: heading_11295
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10836
+                - id: paragraph_11296
                   component: paragraph
                   props:
                     text: 6 reviewed rows imported
-                - id: button_10829
+                - id: button_11289
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: 6 reviewed rows imported · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10837
+                - id: button_11297
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10842
+        - id: text_11302
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10843
+        - id: button_11303
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10844
+        - id: nav_11304
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10845
+        - id: nav_11305
           component: nav
           props:
             items:

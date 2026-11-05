@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18844
+        - id: row_20229
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18842
+            - id: button_20227
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_edit
-            - id: icon_18843
+            - id: icon_20228
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18841
+            - id: heading_20226
               component: heading
               props:
                 text: Attach OfficeLab original
                 level: 1
               size:
                 width: 180
-            - id: button_18840
+            - id: button_20225
               component: button
               props:
                 label: Chat
@@ -57,39 +57,43 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18849
+        - id: divider_20234
           component: divider
           props: {}
-        - id: paragraph_3369
+        - id: paragraph_3402
           component: paragraph
           props:
             text: >-
               Attach an additional original to OL-1082. The transaction amount and category are retained;
               uploading evidence does not create another expense.
-        - id: upload_3370
+        - id: upload_3403
           component: upload
           props:
             label: Choose original evidence
             hint: PDF or receipt image
-        - id: button_3371
+        - id: button_3404
           component: button
           props:
             label: Attach reviewed sample
             variant: secondary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: evidence_linked
+              value: true
             - type: navigation
               targetRoute: m_transaction_evidence
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18850
+        - id: text_20235
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18851
+        - id: button_20236
           component: button
           props:
             label: Switch team
@@ -100,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18852
+        - id: button_20237
           component: button
           props:
             label: Finance menu
@@ -119,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18845
+        - id: heading_20230
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18846
+        - id: paragraph_20231
           component: paragraph
           props:
             text: Attach OfficeLab original
-        - id: button_18839
+        - id: button_20224
           component: button
           props:
             label: Ask agent
@@ -141,7 +145,7 @@ page:
               value: Attach OfficeLab original · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18847
+        - id: button_20232
           component: button
           props:
             label: Close panel

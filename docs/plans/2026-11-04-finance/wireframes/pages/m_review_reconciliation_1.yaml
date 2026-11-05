@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19370
+        - id: row_21545
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19368
+            - id: button_21543
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_19369
+            - id: icon_21544
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19367
+            - id: heading_21542
               component: heading
               props:
                 text: Reconciliation · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_19373
+        - id: divider_21548
           component: divider
           props: {}
-        - id: button_3619
+        - id: button_3959
           component: button
           props:
             label: Reconcile Main account
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile
-        - id: button_3620
+        - id: button_3960
           component: button
           props:
             label: Match statement entries
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_match
-        - id: button_3621
+        - id: button_3961
           component: button
           props:
             label: Resolve £24.60 difference
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_difference
-        - id: button_3622
+        - id: button_3962
           component: button
           props:
             label: Reconciliation saved
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_paused
-        - id: button_3623
+        - id: button_3963
           component: button
           props:
             label: Main account · ready to reconcile
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_ready
-        - id: button_3624
+        - id: button_3964
           component: button
           props:
             label: Statement to 3 November
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_statement
-        - id: button_3625
+        - id: button_3965
           component: button
           props:
             label: Main account · statements
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_statements
-        - id: button_3626
+        - id: button_3966
           component: button
           props:
             label: Correct reconciled transaction
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_transaction
-        - id: button_3627
+        - id: button_3967
           component: button
           props:
             label: Reopen Statement to 3 November?
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_reopen
-        - id: button_3628
+        - id: button_3968
           component: button
           props:
             label: Reconcile Euro account
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_eur
-        - id: button_3629
+        - id: button_3969
           component: button
           props:
             label: Euro account · ready to reconcile
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_eur_ready
-        - id: button_3630
+        - id: button_3970
           component: button
           props:
             label: Euro account · Statement to 3 November

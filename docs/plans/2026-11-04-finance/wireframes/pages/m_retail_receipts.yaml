@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17953
+        - id: row_19282
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17951
+            - id: button_19280
               component: button
               props:
                 label: Back
@@ -36,26 +36,32 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_17952
+            - id: icon_19281
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17950
+            - id: heading_19279
               component: heading
               props:
                 text: Receipts · Retail
                 level: 1
               size:
                 width: 180
-        - id: divider_17956
+        - id: divider_19285
           component: divider
           props: {}
-        - id: paragraph_3096
+        - id: paragraph_3116
           component: paragraph
           props:
             text: Retail has no receipts yet. Set up Finance for this team before adding records.
-        - id: button_3097
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
+        - id: button_3117
           component: button
           props:
             label: Set up Retail Finance
@@ -64,16 +70,66 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_setup
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
+        - id: paragraph_3600
+          component: paragraph
+          props:
+            text: Retail Finance is configured. Only Retail data is shown.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: true
+        - id: button_3630
+          component: button
+          props:
+            label: Add Retail receipt
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_capture
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: true
+        - id: button_3631
+          component: button
+          props:
+            label: Inspect reviewed Retail receipt
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: retail_receipt_created
+              value: true
+            - type: navigation
+              targetRoute: m_retail_receipt_ready
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_receipt_created
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17957
+        - id: text_19286
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_17958
+        - id: button_19287
           component: button
           props:
             label: Switch team
@@ -84,7 +140,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17959
+        - id: button_19288
           component: button
           props:
             label: Finance menu

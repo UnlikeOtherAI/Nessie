@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11123
+        - id: row_11583
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11121
+            - id: button_11581
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_11122
+            - id: icon_11582
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11120
+            - id: heading_11580
               component: heading
               props:
                 text: Business accounts
                 level: 1
-            - id: button_11119
+            - id: button_11579
               component: button
               props:
                 label: Chat
@@ -55,24 +55,34 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_business_accounts
-        - id: divider_11130
+        - id: divider_11590
           component: divider
           props: {}
-        - id: split_11129
+        - id: split_11589
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11128
+            - id: stack_11588
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3313
+                - id: paragraph_3705
+                  component: paragraph
+                  props:
+                    text: No child accounts yet.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: child_created
+                      equals: false
+                - id: paragraph_3346
                   component: paragraph
                   props:
                     text: Parent account · child balances remain grouped by currency; no GBP/EUR sum is invented.
-                - id: section_3319
+                - id: section_3352
                   component: section
                   props: {}
                   surface: false
@@ -85,33 +95,39 @@ page:
                     - type: navigation
                       targetRoute: child_account
                   children:
-                    - id: stack_3316
+                    - id: stack_3349
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3314
+                        - id: text_3347
                           component: text
                           props:
                             text: Studio cash
-                        - id: text_3315
+                        - id: text_3348
                           component: text
                           props:
                             text: Cash · GBP · child of Business accounts
                             variant: meta
-                    - id: text_3317
+                    - id: text_3350
                       component: text
                       props:
                         text: "{{appState.child_balance}}"
                       stateBindings:
                         text: "{{appState.child_balance}}"
-                    - id: icon_3318
+                    - id: icon_3351
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_3320
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: child_created
+                      equals: true
+                - id: button_3353
                   component: button
                   props:
                     label: Add child account
@@ -120,7 +136,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: child_account_new
-            - id: section_11127
+            - id: section_11587
               component: section
               props: {}
               surface: false
@@ -141,16 +157,16 @@ page:
                   sizeKey: help_size_business_accounts
                   collapsedKey: help_business_accounts
               children:
-                - id: heading_11124
+                - id: heading_11584
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11125
+                - id: paragraph_11585
                   component: paragraph
                   props:
                     text: Business accounts
-                - id: button_11118
+                - id: button_11578
                   component: button
                   props:
                     label: Ask agent
@@ -175,7 +191,7 @@ page:
                       value: Business accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11126
+                - id: button_11586
                   component: button
                   props:
                     label: Close panel
@@ -189,13 +205,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11131
+        - id: text_11591
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11132
+        - id: button_11592
           component: button
           props:
             label: Switch team
@@ -206,7 +222,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11133
+        - id: nav_11593
           component: nav
           props:
             items:
@@ -232,7 +248,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11134
+        - id: nav_11594
           component: nav
           props:
             items:
@@ -249,11 +265,11 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: true
+                active: false
               - label: Accounts
                 route: accounts
                 icon: building-columns
-                active: false
+                active: true
               - label: Invoices
                 route: invoices
                 icon: file-invoice

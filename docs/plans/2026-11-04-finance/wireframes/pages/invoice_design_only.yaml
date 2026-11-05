@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11446
+        - id: row_11906
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11444
+            - id: button_11904
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_lines
-            - id: icon_11445
+            - id: icon_11905
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11443
+            - id: heading_11903
               component: heading
               props:
                 text: INV-015 · Design services remains
                 level: 1
-            - id: button_11442
+            - id: button_11902
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_only
-        - id: divider_11453
+        - id: divider_11913
           component: divider
           props: {}
-        - id: split_11452
+        - id: split_11912
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11451
+            - id: stack_11911
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3424
+                - id: paragraph_3457
                   component: paragraph
                   props:
                     text: >-
                       Printed handbook removed. Design services remains: net £450.00 · VAT £90.00 · total
                       £540.00.
-                - id: button_3425
+                - id: button_3458
                   component: button
                   props:
                     label: Edit retained Design services
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_edit
-                - id: button_3426
+                - id: button_3459
                   component: button
                   props:
                     label: Restore Printed handbook
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_lines
-                - id: button_3439
+                - id: button_3472
                   component: button
                   props:
                     label: Review retained-line draft
@@ -101,7 +101,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_draft
-            - id: section_11450
+            - id: section_11910
               component: section
               props: {}
               surface: false
@@ -122,16 +122,16 @@ page:
                   sizeKey: help_size_invoice_design_only
                   collapsedKey: help_invoice_design_only
               children:
-                - id: heading_11447
+                - id: heading_11907
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11448
+                - id: paragraph_11908
                   component: paragraph
                   props:
                     text: INV-015 · Design services remains
-                - id: button_11441
+                - id: button_11901
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +156,7 @@ page:
                       value: INV-015 · Design services remains · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11449
+                - id: button_11909
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +170,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11454
+        - id: text_11914
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11455
+        - id: button_11915
           component: button
           props:
             label: Switch team
@@ -187,7 +187,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11456
+        - id: nav_11916
           component: nav
           props:
             items:
@@ -213,7 +213,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11457
+        - id: nav_11917
           component: nav
           props:
             items:

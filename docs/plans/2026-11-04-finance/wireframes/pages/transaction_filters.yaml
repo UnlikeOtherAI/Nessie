@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5057
+        - id: row_5413
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5055
+            - id: button_5411
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5056
+            - id: icon_5412
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5054
+            - id: heading_5410
               component: heading
               props:
                 text: Filter transactions
                 level: 1
-            - id: button_5053
+            - id: button_5409
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_filters
-        - id: divider_5064
+        - id: divider_5420
           component: divider
           props: {}
-        - id: split_5063
+        - id: split_5419
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5062
+            - id: stack_5418
               component: stack
               props:
                 gap: 20
@@ -157,20 +157,20 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: transactions_filtered
-                - id: input_3279
+                          targetRoute: transactions
+                - id: input_3312
                   component: input
                   props:
                     label: Minimum amount
                     value: "120.00"
                     inputType: text
-                - id: input_3280
+                - id: input_3313
                   component: input
                   props:
                     label: Maximum amount
                     value: "120.00"
                     inputType: text
-                - id: select_3281
+                - id: select_3314
                   component: select
                   props:
                     label: Currency
@@ -179,7 +179,7 @@ page:
                       - EUR
                       - All original currencies
                     placeholder: GBP
-            - id: section_5061
+            - id: section_5417
               component: section
               props: {}
               surface: false
@@ -200,16 +200,16 @@ page:
                   sizeKey: help_size_transaction_filters
                   collapsedKey: help_transaction_filters
               children:
-                - id: heading_5058
+                - id: heading_5414
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5059
+                - id: paragraph_5415
                   component: paragraph
                   props:
                     text: Filter transactions
-                - id: button_5052
+                - id: button_5408
                   component: button
                   props:
                     label: Ask agent
@@ -234,7 +234,7 @@ page:
                       value: Filter transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5060
+                - id: button_5416
                   component: button
                   props:
                     label: Close panel
@@ -248,13 +248,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5065
+        - id: text_5421
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5066
+        - id: button_5422
           component: button
           props:
             label: Switch team
@@ -265,7 +265,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5067
+        - id: nav_5423
           component: nav
           props:
             items:
@@ -291,7 +291,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5068
+        - id: nav_5424
           component: nav
           props:
             items:

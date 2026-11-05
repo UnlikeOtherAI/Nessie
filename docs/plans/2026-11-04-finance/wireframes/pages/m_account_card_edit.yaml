@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17227
+        - id: row_18510
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17225
+            - id: button_18508
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_17226
+            - id: icon_18509
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17224
+            - id: heading_18507
               component: heading
               props:
                 text: Edit Company card
                 level: 1
               size:
                 width: 180
-            - id: button_17223
+            - id: button_18506
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17232
+        - id: divider_18515
           component: divider
           props: {}
         - id: input_2908
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17233
+        - id: text_18516
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17234
+        - id: button_18517
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17235
+        - id: button_18518
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17228
+        - id: heading_18511
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17229
+        - id: paragraph_18512
           component: paragraph
           props:
             text: Edit Company card
-        - id: button_17222
+        - id: button_18505
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Edit Company card · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17230
+        - id: button_18513
           component: button
           props:
             label: Close panel

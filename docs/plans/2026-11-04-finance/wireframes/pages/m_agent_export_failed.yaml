@@ -20,47 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15078
+        - id: row_16362
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15076
+            - id: button_16360
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: File creation needs attention · Studio team
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Back
-                - type: set_state
-                  scope: app
-                  stateKey: finance_actor
-                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_15077
+            - id: icon_16361
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15075
+            - id: heading_16359
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
               size:
                 width: 180
-        - id: divider_15081
+        - id: divider_16365
           component: divider
           props: {}
         - id: alert_1703
@@ -102,13 +90,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15082
+        - id: text_16366
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15083
+        - id: button_16367
           component: button
           props:
             label: Switch team
@@ -119,7 +107,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15084
+        - id: button_16368
           component: button
           props:
             label: Finance menu

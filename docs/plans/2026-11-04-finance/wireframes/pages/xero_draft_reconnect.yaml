@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10600
+        - id: row_11006
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10598
+            - id: button_11004
               component: button
               props:
                 label: Back
@@ -35,26 +35,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_xero
-            - id: icon_10599
+            - id: icon_11005
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10597
+            - id: heading_11003
               component: heading
               props:
                 text: Reconnect Northstar Studio Xero
                 level: 1
-        - id: divider_10603
+        - id: divider_11009
           component: divider
           props: {}
-        - id: paragraph_3163
+        - id: paragraph_3183
           component: paragraph
           props:
             text: >-
               Use the existing Apps connection and its provider sign-in. The team, recipient/source, reviewed
               content and original request reference remain attached.
-        - id: button_3164
+        - id: button_3184
           component: button
           props:
             label: Connection restored · review retained request
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10604
+        - id: text_11010
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10605
+        - id: button_11011
           component: button
           props:
             label: Switch team
@@ -83,7 +83,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10606
+        - id: nav_11012
           component: nav
           props:
             items:
@@ -109,7 +109,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10607
+        - id: nav_11013
           component: nav
           props:
             items:
