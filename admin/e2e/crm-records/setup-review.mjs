@@ -8,6 +8,8 @@ import { createServicesFixtures, svcIds, NOW } from '../clients-services/fixture
 import { createProfileFixture } from './profile-fixture.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
+const contextMode = process.env.CRM_SETUP_CONTEXT === '1'
+const expectedContext = process.env.CRM_SETUP_EXPECT_CONTEXT !== '0'
 const fixed = process.env.CRM_SETUP_EXPECT_FIXED !== '0'
 const shots = process.env.CRM_SETUP_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'crm-setup-review')
 const json = (route, data, status = 200) => route.fulfill({ contentType: 'application/json', status,
@@ -15,6 +17,8 @@ const json = (route, data, status = 200) => route.fulfill({ contentType: 'applic
 const fixtureFor = () => {
   const services = createServicesFixtures()
   const crm = createProfileFixture('deepcrm')
+  if (contextMode && expectedContext) Object.assign(services.services(services.emailId).find(row => row.id === svcIds.order),
+    { connectorContext: { instanceId: svcIds.instance, appKey: 'orders', appName: 'Orders', accountName: 'Team orders account' } })
   const personFields = crm.fields.get(crm.objects.person)
   personFields.push({ ...personFields[1], key: 'favorite_drink', label: 'Favourite drink', type: 'text' },
     { ...personFields[1], key: 'opaque', label: 'Native JSON', type: 'json' })
@@ -29,6 +33,7 @@ const fixtureFor = () => {
         { id: svcIds.order, slug: 'orders', displayName: 'Orders' },
         { id: svcIds.hours, slug: 'other', displayName: 'Other app' },
       ] })
+      if (path.startsWith('/api/apps/') && path.endsWith('/other')) await new Promise(resolve => setTimeout(resolve, 500))
       if (path.startsWith('/api/apps/')) return json(route, { connections: path.endsWith('/orders')
         ? [{ id: svcIds.instance, displayName: 'Team orders account' }]
         : [{ id: svcIds.hours, displayName: 'Other account' }], capabilities: { tools: [
@@ -59,17 +64,23 @@ const walk = async (browser, width) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   const capture = async (state, target) => {
+    if (contextMode && state !== 'connector-open') return
     await target.evaluate((element) => element.scrollIntoView({ block: 'start' }))
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(200)
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), state)
-    await page.screenshot({ path: join(shots, `${fixed ? 'after' : 'before'}-${state}-${width}.png`), fullPage: true })
+    await page.screenshot({ path: join(shots, `${contextMode ? (expectedContext ? 'after-context' : 'before-context') : (fixed ? 'after' : 'before')}-${state}-${width}.png`), fullPage: true })
   }
   try {
     await page.goto(`${adminUrl}/comms/accounts/${fixture.services.emailId}`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Edit Check an order', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('App', { exact: true }).waitFor()
+    if (contextMode && expectedContext) {
+      assert.equal(await dialog.getByLabel('App', { exact: true }).inputValue(), 'orders')
+      await dialog.getByRole('checkbox', { name: 'orders_get', exact: false }).waitFor()
+      assert.equal(await dialog.getByLabel('Account', { exact: true }).locator('option:checked').innerText(), 'Team orders account')
+    }
     await capture('connector-open', dialog.getByLabel('App', { exact: true }))
     const saved = fixture.services.services(fixture.services.emailId).find((row) => row.id === svcIds.order)
     await dialog.getByLabel('App', { exact: true }).selectOption('orders')
@@ -85,6 +96,7 @@ const walk = async (browser, width) => {
     await capture('connector-inspect', dialog.getByLabel('App', { exact: true }))
     if (fixed) {
       await dialog.getByLabel('App', { exact: true }).selectOption('other')
+      if (contextMode && expectedContext) assert.equal(await dialog.getByRole('checkbox', { name: 'orders_get', exact: false }).count(), 0)
       assert.equal(await dialog.getByLabel('Account', { exact: true }).inputValue(), svcIds.instance)
       await dialog.getByLabel('App', { exact: true }).selectOption('orders')
       await dialog.getByRole('checkbox', { name: 'orders_get', exact: false }).waitFor()

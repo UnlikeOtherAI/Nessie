@@ -186,6 +186,126 @@
         "file": "after/after-template-crm-unavailable-390.png",
         "sha256": "82b97407c253b95b367ce2f3b89d5e4b2cf6044242fde645fc726384f71049c3"
       }
+    },
+    {
+      "state": "context-connector-open",
+      "width": 1280,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-context-connector-open-1280.png",
+        "sha256": "027f86eb8484d269bd8bff1f1ed8d8f9c0eb2018e81337e4be843bff42cb5400"
+      },
+      "after": {
+        "file": "after/after-context-connector-open-1280.png",
+        "sha256": "cb2cad514ee72fc92ac942bc34c4339de73173bb98449c3bae69ca456e736253"
+      }
+    },
+    {
+      "state": "CRM_MODEL_UNCONFIGURED",
+      "width": 1280,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-CRM_MODEL_UNCONFIGURED-1280.png",
+        "sha256": "dc26367ace0d4215e3beb9241e458e9e306a80d058584bb4a371ff9e71ca2b8c"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_UNCONFIGURED-1280.png",
+        "sha256": "07632c4157c1591903130219169c35ab756e85ea1957f5e6bec7db4f89e3ed26"
+      }
+    },
+    {
+      "state": "CRM_MAPPING_INVALID",
+      "width": 1280,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-CRM_MAPPING_INVALID-1280.png",
+        "sha256": "dc26367ace0d4215e3beb9241e458e9e306a80d058584bb4a371ff9e71ca2b8c"
+      },
+      "after": {
+        "file": "after/after-CRM_MAPPING_INVALID-1280.png",
+        "sha256": "b7376dd87fcdb87c0d11da393daf56ecaf821ffd3fbd9b5ac6bbb6ff4259c007"
+      }
+    },
+    {
+      "state": "CRM_MODEL_CONFLICT",
+      "width": 1280,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-CRM_MODEL_CONFLICT-1280.png",
+        "sha256": "dc26367ace0d4215e3beb9241e458e9e306a80d058584bb4a371ff9e71ca2b8c"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_CONFLICT-1280.png",
+        "sha256": "caf519a7e087e15aa093e57bd77cb00bad6b711212e31b4655723b4379afe5d7"
+      }
+    },
+    {
+      "state": "context-connector-open",
+      "width": 390,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-context-connector-open-390.png",
+        "sha256": "be369fcd23ef21229263c693bfe009410103a9728510bcdb4da499f0677aac96"
+      },
+      "after": {
+        "file": "after/after-context-connector-open-390.png",
+        "sha256": "d05f18077858619a418df942ef3d19d07538a4c64c0fd91a02690af44384a33d"
+      }
+    },
+    {
+      "state": "CRM_MODEL_UNCONFIGURED",
+      "width": 390,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-CRM_MODEL_UNCONFIGURED-390.png",
+        "sha256": "f1a84696feeaf5fd8e4450c76836df53227efa9ce502e065ef7cfe5c36f81f82"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_UNCONFIGURED-390.png",
+        "sha256": "808b18cde9b843887521245a9c0b90b3c20df1dae0a3f2ee15b68f301080c67c"
+      }
+    },
+    {
+      "state": "CRM_MAPPING_INVALID",
+      "width": 390,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-CRM_MAPPING_INVALID-390.png",
+        "sha256": "f1a84696feeaf5fd8e4450c76836df53227efa9ce502e065ef7cfe5c36f81f82"
+      },
+      "after": {
+        "file": "after/after-CRM_MAPPING_INVALID-390.png",
+        "sha256": "b6a3d54e599016310c1936a46d3176c8cab531caf05589dfdda0e793a6187359"
+      }
+    },
+    {
+      "state": "CRM_MODEL_CONFLICT",
+      "width": 390,
+      "height": 900,
+      "baseRevision": "90ea13d6fd20feeb4e029ff7731d72ddc272deb0",
+      "rendererRevision": "7b452d350a",
+      "before": {
+        "file": "before/before-CRM_MODEL_CONFLICT-390.png",
+        "sha256": "f1a84696feeaf5fd8e4450c76836df53227efa9ce502e065ef7cfe5c36f81f82"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_CONFLICT-390.png",
+        "sha256": "5dde1c54c98a3e6a8fe63e9f93ed55a00bdd71f97a0946dbb3ac2297a73210e3"
+      }
     }
   ]
 }
