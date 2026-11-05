@@ -164,6 +164,8 @@ try {
       await expectText(page, 'Changed on another device')
       await selectFile('content/pages/about.yaml')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
+      await feed(page, [['collab.presence', peer]])
       state.conflictNext = true
       await page.getByRole('radio', { name: 'Cards', exact: true }).click()
       await page.getByRole('alert').getByText('The action failed. Try again.').waitFor()
