@@ -23,6 +23,8 @@ Internal/public Clients management and exact own-source CRM write admission use
 migrated `DATABASE_URL`. This includes held-tool routing, SDK discovery/readback,
 authority/scope refusals and one-use disclosure proofs; see
 [photo and MCP acceptance](../clients-mcp-photo.md#exact-own-source-crm-admission).
+These gates include public revision references through secret filtering and
+canonical writes; changed references still fail, and user content remains filtered.
 The worker gate also runs the complete live-requester tool inventory and its
 unattended/agent-arm refusals. Include runtime `test:source-provenance` when
 changing catalog summaries; it enforces the shared concise-summary contract.
