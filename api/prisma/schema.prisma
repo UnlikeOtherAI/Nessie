@@ -14346,7 +14346,7 @@ model CommsCrmAuthority {
   @@map("comms_crm_authorities")
 }
 
-/// Immutable exact-create receipt. Stores no CRM values or human profile.
+/// Exact-create metadata plus expiring encrypted operation intent, never a record/profile authority.
 /// Retained across authority changes so an old key can never become a fresh create.
 model CommsCrmCreateAttempt {
   id               String   @id @default(uuid()) @db.Uuid
