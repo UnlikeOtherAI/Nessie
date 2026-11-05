@@ -82,6 +82,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ inputs.source_ref || github.sha }}
 
       - name: Toolchain
@@ -137,6 +138,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ inputs.source_ref || github.sha }}
           # lint:migrations compares the delivery ref against main, and build
           # numbers count main's history, so the build needs the full
@@ -642,6 +644,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ inputs.source_ref || github.sha }}
 
       - name: Hyper-V is present and usable by this runner

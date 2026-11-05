@@ -32,6 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       # The bundle takes its frontend from https://app.nessie.works, not from a
@@ -112,6 +113,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       # This job always reports. A Windows-native change runs the real Windows

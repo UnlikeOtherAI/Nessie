@@ -2,8 +2,8 @@
 // sections directly so the gate needs only Node and the checked-out source.
 import { posix } from 'node:path';
 
-export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'executor/packages/local-inference-host/',
-  'packages/runtime/', 'packages/schemas/'];
+export const EXECUTOR_PACKAGE_INPUTS = ['executor/packages/protocol/', 'executor/packages/local-inference-host/',
+  'executor/packages/support/'];
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
   'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json'];
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
@@ -95,7 +95,6 @@ function dependencySnapshot(source, platform) {
     visitImporter('executor');
     visitImporter('executor/tray-windows');
     visitImporter('.', ROOT_BUILD_TOOLS);
-    visitImporter('api', ['prisma']); // Generator used by the executor build.
   }
   for (const name of ['lockfileVersion', 'settings']) {
     selected.set(name, normalized(lock.header.get(name) ?? ''));

@@ -58,6 +58,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ github.sha }}
           fetch-depth: 0
 
@@ -87,6 +88,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ github.sha }}
           fetch-depth: 0
 
