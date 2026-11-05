@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'packages/local-inference-host/',
   'packages/runtime/', 'packages/schemas/'];
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
-  'pnpm-lock.yaml', 'turbo.json', 'tsconfig.json', 'tsconfig.base.json'];
+  'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json'];
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
   'executor/packaging/linux/', 'desktop/src-tauri/tauri.macos.conf.json',
   'desktop/src-tauri/PrivacyInfo.xcprivacy'];
@@ -162,25 +162,16 @@ function workflowBuildRecipe(text, platform) {
   return normalized(`${sharedEnvironment}\n${withoutGateSteps}`);
 }
 
-// Turbo accepts JSON with comments and trailing commas. Preserve quoted strings
-// while removing that syntax, including URLs and escaped quotes inside them.
-const parseTurboConfig = (text) => JSON.parse(text
-  .replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
-    (token) => token.startsWith('"') ? token : ' ')
-  .replace(/"(?:\\.|[^"\\])*"|,\s*(?=[}\]])/g,
-    (token) => token.startsWith('"') ? token : ''));
+// Configuration controls selected tasks; it never selects CI or native release work.
+export const isTurboConfiguration = (file) => /(?:^|\/)turbo\.jsonc?$/.test(file);
 
 export function nativeConfigurationChanged(file, before, after, platform = 'windows') {
-  if (file === 'turbo.json' && !before) before = '{}';
+  if (isTurboConfiguration(file)) return false;
   if (!before || !after) return true;
   try {
     let select = (text) => normalized(text);
     if (file.endsWith('package.json')) select = (text) => packageBuildFields(text, file, platform);
     if (file === '.github/workflows/desktop-ci.yml') select = (text) => workflowBuildRecipe(text, platform);
-    if (file === 'turbo.json') select = (text) => {
-      const config = parseTurboConfig(text);
-      return { build: config.tasks?.build, globalDependencies: config.globalDependencies, globalEnv: config.globalEnv };
-    };
     if (file === 'pnpm-workspace.yaml') select = (text) => normalized(text)
       .replace(/^packages:\n(?:[ \t].*(?:\n|$))*/m, '');
     return JSON.stringify(canonical(select(before))) !== JSON.stringify(canonical(select(after)));
@@ -201,7 +192,7 @@ function nativeSchemaIndexChanged(before, after) {
 // becomes a native input only when its native build meaning actually changed.
 export function filterNativeInputs(files, readBefore, readAfter, platform = 'windows', release = false) {
   return files.filter((file) => {
-    if (isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
+    if (isTurboConfiguration(file) || isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
     if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
     if (file === 'packages/schemas/src/index.ts') return nativeSchemaIndexChanged(readBefore(file), readAfter(file));
     if (isTestInput(file) && (release || EXECUTOR_PACKAGE_INPUTS.some((prefix) => file.startsWith(prefix)))) return false;
