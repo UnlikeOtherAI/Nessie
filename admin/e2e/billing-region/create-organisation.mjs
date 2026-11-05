@@ -94,7 +94,7 @@ try {
           return route.fulfill({ status: 503, json: { error: { code: 'BILLING_UNAVAILABLE', message: 'Statement unavailable' } } })
         }
         if (path === '/api/billing/statement' && owner(request)) return data({ ...statement,
-          subscription: null, plan: { ...statement.plan, monthly_subscription: {
+          subscription: null, plan: { ...statement.plan, usage_payment_mode: refused ? 'pay_as_you_go' : 'prepaid', monthly_subscription: {
             amount: '2.99', amount_minor: '299', currency: 'EUR', display: '€2.99',
             charge_basis: 'per_seat', seat_policy: 'automatic', seat_timing: 'prorated', amount_role: 'per_seat_unit',
           } }, actions: statement.actions.map((action) => ({ ...action, enabled: true, disabled_reason: null })) })
@@ -171,6 +171,7 @@ try {
         }
         const setup = page.getByRole('dialog', { name: 'Register a card for your organisation' })
         await setup.getByText(/Each seat costs €2.99 per month, including yours/).waitFor()
+        assert.equal(await setup.getByText('You can buy AI credits separately and track their use here.').count(), refused ? 0 : 1)
         await shot('register-card')
         await setup.getByRole('button', { name: 'Register card with Stripe' }).click()
         await until(() => steps.includes('checkout as the new owner'), 'the new owner’s checkout request')
