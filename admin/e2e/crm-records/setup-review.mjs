@@ -109,7 +109,7 @@ const walk = async (browser, width) => {
     } else assert(await addReserved.isDisabled())
     await capture('template-reserved-name', name)
     await name.fill('Coffee order')
-    await page.getByLabel('Filled in from', { exact: true }).selectOption('crm')
+    await page.getByLabel('Filled in from').selectOption('crm')
     const attribute = page.getByLabel('CRM field', { exact: true })
     if (fixed) {
       await attribute.selectOption({ label: 'Favourite drink' })
@@ -129,7 +129,7 @@ const walk = async (browser, width) => {
         { exact: true }).waitFor()
       fixture.failSchema(true)
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByLabel('Filled in from', { exact: true }).selectOption('crm')
+      await page.getByLabel('Filled in from').selectOption('crm')
       await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
       await capture('template-crm-unavailable', page.getByLabel('Field name', { exact: true }))
       fixture.failSchema(false)
