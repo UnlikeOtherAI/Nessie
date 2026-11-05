@@ -17,8 +17,10 @@ const json = (route, data, status = 200) => route.fulfill({ contentType: 'applic
 const fixtureFor = () => {
   const services = createServicesFixtures()
   const crm = createProfileFixture('deepcrm')
-  if (contextMode && expectedContext) Object.assign(services.services(services.emailId).find(row => row.id === svcIds.order),
-    { connectorContext: { instanceId: svcIds.instance, appKey: 'orders', appName: 'Orders', accountName: 'Team orders account' } })
+  const savedService = services.services(services.emailId).find(row => row.id === svcIds.order)
+  if (contextMode && expectedContext) Object.assign(savedService,
+    { connectorContext: { instanceId: svcIds.instance, appKey: 'orders', appName: 'Orders',
+      accountName: 'Team orders account' } })
   const personFields = crm.fields.get(crm.objects.person)
   personFields.push({ ...personFields[1], key: 'favorite_drink', label: 'Favourite drink', type: 'text' },
     { ...personFields[1], key: 'opaque', label: 'Native JSON', type: 'json' })
