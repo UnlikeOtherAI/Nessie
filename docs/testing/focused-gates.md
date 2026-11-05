@@ -993,7 +993,6 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
 [the verification contract](hubspot-sync.md). No native app inputs change.
 
-### Person overview and journal
-
+Saved record watch database gates and the local headless journey follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
