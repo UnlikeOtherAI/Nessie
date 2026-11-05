@@ -40,12 +40,22 @@ partial answer using the observed scopes. Do not let listing the same spaces
 reset this budget. Preserve the state through a normal checkpoint and resume.
 A fresh human follow-up can supply a location or request further investigation.
 
-Use the existing inference `toolChoice: none` control for the closing answer;
-do not cancel or rewrite the run. Preserve every attempted call, refusal and
+Budget exhaustion must end unanchored document discovery, not force the whole
+turn to end. Creating a document can legitimately begin with read-only searches.
+Withhold further broad search/list operations through the model tool set and
+handler admission, and add a runtime note asking for a scoped partial answer
+when the missing document is the remaining work. Exact-ID reads and authorised
+non-discovery work, including creation, keep their ordinary gates. Do not infer
+that the human asked for read-only work merely because the observed prefix was
+read-only. This requires no separate intent classifier.
+
+Do not cancel or rewrite the run. Preserve every attempted call, refusal and
 model failure in the ledger. Oversized parallel batches need an explicit
 budget decision before dispatch: record refused attempts honestly, and keep
 those attempts in the existing six-call acceptance metric. A batch overshoot
-therefore remains a failed trial; it must not disappear from the report.
+therefore remains a failed trial; it must not disappear from the report. The
+budget bounds executed discovery; model attempts and necessary non-discovery
+work still need honest reporting and may fail the six-total-call trial.
 
 The closing answer must state what was searched and what remains unknown. It
 must not assert global nonexistence, fabricate contents, or represent a captured
@@ -76,6 +86,9 @@ new memory-type gate, or classifier is included in this proposal.
 - A positive lookup whose returned link opens the correct published document;
   a self-contained request that makes no memory call; and an explicitly longer
   investigation to document the partial-answer tradeoff.
+- An authorised create/update request that begins with unsuccessful lookup:
+  reaching the discovery budget must preserve the ability to do the remaining
+  authorised work. Include an exact-ID read and a normal human continuation.
 - Existing source/disclosure gates, memory gates and learning harness checks.
 
 The current failed trials stay failed. Comparative model studies remain on the
