@@ -42,3 +42,7 @@ captures the matching base notice. The database watch gate runs the real locked
 sweep through 429, 503 and transport failures, then delivers the pending group
 exactly once. Evidence failures, credit/access refusals and unknown paid outcomes
 remain stopped with one notice and no further model attempt.
+
+Native schema events have no record snapshot. The sweep regression verifies a current
+authorized display-name read for personal notices, retry without cursor loss when
+that read fails, Markdown escaping, and no extra read on a quiet sweep or agent target.
