@@ -316,3 +316,15 @@ write calls ran. Full details, costs and limits are in the
 [combined-source report](integration-44a.md) and [curated audit](integration-44a.json).
 This explicit memory request is not a new autonomous-recall or learning-benefit
 sample. All earlier failures and the 54-case no-harm failure remain intact.
+
+## Context checkpoint integration
+
+Source60a's same-message ordinary-browser regression completed in 190.905
+seconds with nine successful tools and no document writes. The full saved
+general procedure was delivered; the agent reported no retrieved procedure
+dedicated to whole-file reading and used the standard read path. Its actual
+link opened empty personality.md Version 1, confirmed by fresh DOM and image.
+Model concurrency and accumulated memory differ from source44a, so this is
+not a controlled timing comparison. The [source60a report](context-60a.md)
+and [audit](context-60a.json) record batching, the older identical request
+recall, token usage and the preserved navigation-transition capture.

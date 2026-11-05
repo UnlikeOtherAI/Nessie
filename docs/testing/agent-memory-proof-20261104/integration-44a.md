@@ -1,6 +1,6 @@
 # Latest-main integration verification
 
-The final runtime revision is 44a65b86e548a323c8c3cca6f01b14ee05a1994f.
+The verified runtime revision is 44a65b86e548a323c8c3cca6f01b14ee05a1994f.
 It contains both the evaluated source149 and main
 9b7428583ed3ecc5798e0f90713386b587c8aab6. The merge was automatic and conflict-free;
 Git ancestry and whitespace checks passed. Main changed the shared schema,
@@ -99,3 +99,6 @@ applied IDs are delivery observations, not proof that earlier work succeeded.
 The matched study's zero-harm criterion still failed, small-reader floors
 still failed, and shared-room browser admission remains unverified.
 Production Remember stays disabled and learning_outbox is retained.
+
+A later main context-recovery change was separately integrated and verified on
+[source60a](context-60a.md); the observations above remain attributed to source44a.
