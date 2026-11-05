@@ -13,8 +13,8 @@ export const executorSourceCommit = (revision, run = git) => {
   return /^160000 commit ([a-f0-9]{40})\texecutor$/u.exec(entry)?.[1] ?? null
 }
 
-const ensureCommit = (sha, run) => {
-  const cwd = resolve(root, 'executor')
+const ensureCommit = (sha, run, repositoryRoot = root) => {
+  const cwd = resolve(repositoryRoot, 'executor')
   if (maybe(() => run(['cat-file', '-e', `${sha}^{commit}`], cwd)) === null) {
     run(['fetch', '--no-tags', 'origin', sha], cwd)
   }
@@ -22,23 +22,23 @@ const ensureCommit = (sha, run) => {
 }
 
 /** Expand a source pin into its actual changed paths before selecting checks. */
-export const expandExecutorChanges = (files, before, after = 'HEAD', run = git) => {
+export const expandExecutorChanges = (files, before, after = 'HEAD', run = git, repositoryRoot = root) => {
   if (!files.includes('executor')) return files
   const oldCommit = executorSourceCommit(before, run)
   const newCommit = executorSourceCommit(after, run)
   if (!newCommit) throw new Error('The executor source pin is missing. Initialize the public executor submodule.')
-  const cwd = ensureCommit(newCommit, run)
+  const cwd = ensureCommit(newCommit, run, repositoryRoot)
   const changed = oldCommit
-    ? (ensureCommit(oldCommit, run), run(['diff', '--name-only', oldCommit, newCommit], cwd))
+    ? (ensureCommit(oldCommit, run, repositoryRoot), run(['diff', '--name-only', oldCommit, newCommit], cwd))
     : run(['ls-tree', '-r', '--name-only', newCommit], cwd)
   return [...new Set([...files.filter(file => file !== 'executor'),
     ...changed.split('\n').filter(Boolean).map(file => `executor/${file}`)])]
 }
 
 /** Git cannot traverse a gitlink with `show main:executor/file`. */
-export const readRepositoryFile = (revision, file, run = git) => {
+export const readRepositoryFile = (revision, file, run = git, repositoryRoot = root) => {
   const commit = file.startsWith('executor/') ? executorSourceCommit(revision, run) : null
-  const cwd = commit ? ensureCommit(commit, run) : root
+  const cwd = commit ? ensureCommit(commit, run, repositoryRoot) : repositoryRoot
   return maybe(() => run(['show', `${commit ?? revision}:${commit ? file.slice('executor/'.length) : file}`], cwd))
 }
 
