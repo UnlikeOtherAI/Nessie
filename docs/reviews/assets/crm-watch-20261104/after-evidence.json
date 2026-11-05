@@ -1,5 +1,5 @@
 {
-  "revision": "c5ffb8ca01edd746e1f1992a9e7f541de18cfefe",
+  "revision": "213dad6b219ce60deee3d866b5abe372cdd4e1e8",
   "before": false,
   "evidence": [
     {
@@ -12,91 +12,145 @@
       "width": 1280,
       "height": 900,
       "name": "business",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "first-watch",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "significant",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "custom-empty",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "no-agents",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "watching",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "choose-agent",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "custom-agent",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "save-retry",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "changed-elsewhere",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "paused-header",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "paused",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "stopped-header",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "needs-attention",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 1280,
       "height": 900,
       "name": "load-retry",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "person-unavailable",
+      "url": "http://127.0.0.1:5775/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "person-outage-watch",
+      "url": "http://127.0.0.1:5775/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-unavailable",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-outage-watch",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-outage-paused-header",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-outage-paused",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-watch-loading",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-outage-new-header",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-outage-new",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
@@ -108,109 +162,163 @@
       "width": 390,
       "height": 900,
       "name": "business",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "first-watch",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "significant",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "custom-empty",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "no-agents",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "watching",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "choose-agent",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "custom-agent",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "save-retry",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "changed-elsewhere",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "paused-header",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "paused",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "stopped-header",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "needs-attention",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 900,
       "name": "load-retry",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "person-unavailable",
+      "url": "http://127.0.0.1:5775/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "person-outage-watch",
+      "url": "http://127.0.0.1:5775/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-unavailable",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-outage-watch",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-outage-paused-header",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-outage-paused",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-watch-loading",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-outage-new-header",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-outage-new",
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 660,
       "name": "custom-agent",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 660,
       "name": "save-retry",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     },
     {
       "width": 390,
       "height": 660,
       "name": "changed-elsewhere",
-      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/record-1"
+      "url": "http://127.0.0.1:5775/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
     }
   ]
 }

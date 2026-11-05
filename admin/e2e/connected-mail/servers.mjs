@@ -111,8 +111,11 @@ const occupiedMessage = () => [
   `  NAV_E2E_ADMIN_PORT=<free port> pnpm --filter @nessie/admin test:e2e:connected-mail`,
 ].join('\n')
 
-export const startAdmin = async () => {
+export const startAdmin = async ({ workspaceSources = false } = {}) => {
   const owner = await identify()
+  if (owner === 'ours' && workspaceSources) {
+    throw new Error('Source-isolated fixtures require a fresh admin; this worktree already has one running.')
+  }
   if (owner === 'ours') return { adopted: true, stop: async () => {} }
   if (owner === 'foreign') throw new Error(occupiedMessage())
   if (adminMode() === 'preview') {
@@ -122,7 +125,8 @@ export const startAdmin = async () => {
   // entry in a process group of its own, stopped with its whole tree
   // (`taskkill /t` on Windows). A direct spawn of `node_modules/.bin/vite`
   // runs a shell shim, which Windows cannot execute (ENOENT).
-  const server = await startHarnessAdmin({ reuseExisting: false })
+  const server = await startHarnessAdmin({ reuseExisting: false,
+    env: workspaceSources ? { NESSIE_UI_CATALOG_E2E_FIXTURE: '1' } : {} })
   if (!await waitForOurs()) {
     await stopProcess(server)
     throw new Error(`The admin on ${ADMIN_PORT} is not this worktree's:\n${server.output().slice(-3_000)}`)

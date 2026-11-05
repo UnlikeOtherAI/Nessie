@@ -112,6 +112,10 @@ const describeAlert = (
         provider: translate(`alertRow.clientsProvider.${summary.provider}`),
       })
     }
+    if (summary.reason === 'service_paused') {
+      // The remedy is a manager saving the service again on the channel's page.
+      return translate('alertRow.clientsServicePaused', { channel: summary.channelLabel })
+    }
     if (summary.reason === 'agent_needs_help') {
       const agent = summary.agentName ?? translate('alertRow.clientsAnAgent')
       return summary.customerLabel

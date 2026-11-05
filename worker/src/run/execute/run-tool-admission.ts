@@ -2,11 +2,14 @@ import {
   BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID,
   MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID, TODO_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition } from '@nessie/schemas'
+import {
+  CLIENTS_SERVICE_RESULT_TOOL_ID, TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition,
+} from '@nessie/schemas'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
-import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET, WEBSITE_CHAT_WITHHELD_TOOL_IDS } from './clients-reply-setup.js'
+import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET, WEBSITE_CHAT_SERVICE_TOOL_IDS,
+  WEBSITE_CHAT_WITHHELD_TOOL_IDS } from './clients-reply-setup.js'
 import { newsletterWithheldToolIds, type NewsletterRunAccess } from '../pa-tools/newsletter-access.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
@@ -147,8 +150,16 @@ export const resolveWithheldRunToolIds = (input: {
   clientsReply?: boolean
   /** A website visitor's wake: only the six tools `clients-reply-setup.ts` names for one. */
   websiteChat?: boolean
+  /** A visitor's wake whose channel offers a service that keys on nobody: the two service tools too. */
+  websiteChatServices?: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
+  /**
+   * A customer service's run (`clients.service`): its own withholding is
+   * `clientsServiceWithheldToolIds`. Every other run withholds
+   * `clients_service_result`, the service run's one way to speak.
+   */
+  clientsService?: boolean
   /**
    * Whether the run reaches a channel's public comments — its own in a
    * comment's wake, or one its person manages (`runHasSocialReach`), which
@@ -179,7 +190,9 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
   ...(input.websiteChat ? WEBSITE_CHAT_WITHHELD_TOOL_IDS : []),
+  ...(input.websiteChat && !input.websiteChatServices ? WEBSITE_CHAT_SERVICE_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),
+  ...(input.clientsService ? [] : [CLIENTS_SERVICE_RESULT_TOOL_ID]),
   ...(input.clientsReply || input.internalEvent?.trust === 'untrusted' ? CONFINED_RUN_MEMORY_TOOL_IDS : []),
   ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
   ...(input.newsletterAccess ? newsletterWithheldToolIds(input.newsletterAccess) : []),

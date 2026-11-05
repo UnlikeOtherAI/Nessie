@@ -5,6 +5,8 @@ businesses, locations and custom records. The shared dialog chooses Any change,
 Structure and relationships, Significant changes or Custom criteria, then
 Message me or Tell an agent. It is a personal preference inside the selected
 team; organisation administrators cannot see or change another person's watch.
+Shared watch-target and record-reminder helpers use the existing team-admin
+Clients facade, alongside its conversation-start contracts.
 The same eye edits, pauses and resumes it. New or resumed settings start from
 DeepCRM's current committed cursor; changes during a pause are skipped.
 

@@ -91,7 +91,14 @@ restated there:
   that a website chat's own stop (its automatic replies paused, or the UTC
   day's spent) queues one job per widget, cause and day
   (`clients-attention:website-chat:<endpoint>:<paused|day-spent>:<date>`),
-  for the first conversation it stops, so the people told hear it once. The row is
+  for the first conversation it stops, so the people told hear it once; and a
+  customer service that pauses itself because the person who saved it no
+  longer manages the channel (`healthReason: grantor_lost_channel`,
+  [customer services](clients-services.md)) goes to the channel's managers,
+  keyed `clients-attention:service:<serviceId>:<pausedAt ms>` — the
+  conditional pause update claims the transition, a manager saving the service
+  again clears it, and the row shows while one of the channel's services is
+  still paused for its health. The row is
   shown while the recipient holds a grant on the channel, the channel is
   connected and the cause still stands, so a reconnect or a resume clears it
   without a delete. Its push is generic ("A Clients channel needs

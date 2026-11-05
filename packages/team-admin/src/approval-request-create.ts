@@ -69,6 +69,11 @@ export type ApprovalRequester =
   | { agentAccessCredentialId: string; requiredApproverUserId: string }
 
 export type CreateApprovalInput = {
+  /**
+   * The new row's id, when the door must name it inside `prepare` — a record
+   * created with the approval that the approval effect finds by this id.
+   */
+  id?: string
   actorContext: AuthorizedActionContext
   requester: ApprovalRequester
   action: ApprovalAction
@@ -143,6 +148,7 @@ const approvalRequestData = (input: CreateApprovalInput): Prisma.ApprovalRequest
     'agentAccessCredentialId' in input.requester ? input.requester : null
 
   return {
+    ...(input.id ? { id: input.id } : {}),
     organizationId: input.actorContext.tenant.organizationId,
     projectId: input.projectId !== undefined
       ? input.projectId

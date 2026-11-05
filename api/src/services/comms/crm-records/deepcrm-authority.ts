@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { ClientProfileMapping } from '@nessie/schemas'
-import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { createDeepCrmRecordProvider } from './deepcrm.js'
 import { deepCrmPayload, deepCrmMutation } from './deepcrm-transport.js'
 import { CrmRecordError, schemaFingerprint } from './provider.js'
