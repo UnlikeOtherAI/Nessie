@@ -13,8 +13,8 @@ import { RecipientBar } from '../../../shared/RecipientBar'
 
 type WatchSource = ReturnType<typeof useCrmRecordWatch>
 const defaults: CrmWatchConfig = { enabled: true, level: 'any', criteria: '', target: 'me', agentId: null }
-const WatchForm = ({ watch, update, targets, canEnable, onClose, onReload }: { watch: CrmRecordWatch | null;
-  canEnable: boolean;
+const WatchForm = ({ watch, update, targets, canEnable, recordLoading, onClose, onReload }: { watch: CrmRecordWatch | null;
+  canEnable: boolean; recordLoading: boolean;
   targets: WatchSource['targets']; update: WatchSource['update']; onClose: () => void; onReload: () => void }) => {
   const { t } = useTranslation('commsCrm')
   const { t: commonT } = useTranslation('common')
@@ -40,10 +40,10 @@ const WatchForm = ({ watch, update, targets, canEnable, onClose, onReload }: { w
     event.preventDefault(); void save({ ...draft, enabled: true })
   }}>
     {!canEnable ? <div role="status" className="grid gap-2 text-sm text-[color:var(--tx2)]">
-      <p>{t(!watch ? 'watch.recordUnavailableNew' : watch.enabled
+      <p>{t(recordLoading ? 'watch.recordLoading' : !watch ? 'watch.recordUnavailableNew' : watch.enabled
         ? 'watch.recordUnavailable' : 'watch.recordUnavailablePaused')}</p>
-      <button type="button" className="admin-button admin-button-secondary justify-self-start"
-        onClick={onReload}>{commonT('retry')}</button>
+      {!recordLoading ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
+        onClick={onReload}>{commonT('retry')}</button> : null}
     </div> : null}
     <fieldset disabled={update.isPending || !canEnable} className="grid gap-5">
       <FormField label={t('watch.changes')} help={t(`watch.levelHelp.${draft.level}`)}>
@@ -101,7 +101,8 @@ const WatchForm = ({ watch, update, targets, canEnable, onClose, onReload }: { w
   </form>
 }
 
-export const CrmRecordWatchDialog = ({ source, onClose }: { source: WatchSource; onClose: () => void }) => {
+export const CrmRecordWatchDialog = ({ source, recordLoading, onClose }: {
+  source: WatchSource; recordLoading: boolean; onClose: () => void }) => {
   const { t } = useTranslation('commsCrm')
   const [generation, setGeneration] = useState(0)
   const watch = source.query.data?.watch
@@ -111,7 +112,7 @@ export const CrmRecordWatchDialog = ({ source, onClose }: { source: WatchSource;
         {t(!watch.enabled ? 'watch.paused' : `watch.health.${watch.health}`)}</p> : null}
       <QueryState query={source.query} loadingLabel={t('loading')} errorLabel={t('watch.loadFailed')}>
         {() => <WatchForm key={generation} watch={source.query.data?.watch ?? null}
-          update={source.update} targets={source.targets} canEnable={source.canEnable}
+          update={source.update} targets={source.targets} canEnable={source.canEnable} recordLoading={recordLoading}
           onClose={onClose} onReload={() => { void source.reload().then(() => {
             source.update.reset(); setGeneration(value => value + 1)
           }) }} />}

@@ -1194,6 +1194,7 @@
     "watching": "Watching changes",
     "needsAttention": "Watch needs attention",
     "title": "Watch changes",
+    "recordLoading": "Loading the record…",
     "recordUnavailable": "This record couldn’t be loaded. You can pause this watch, but you’ll need to load the record before changing or resuming it.",
     "recordUnavailablePaused": "This record couldn’t be loaded. Retry to load it before changing or resuming this watch.",
     "recordUnavailableNew": "This record couldn’t be loaded. Retry to load it before starting a watch.",

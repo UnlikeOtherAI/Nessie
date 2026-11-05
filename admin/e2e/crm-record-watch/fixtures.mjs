@@ -9,12 +9,18 @@ export const createWatchFixture = () => {
   let failure = null
   let readFailure = false
   let recordOutage = false
+  let recordGate = null
+  let releaseRecords = () => {}
   let agentsAvailable = true
   const metadata = {}
   const writes = []
   const agentId = 'caaacaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   return { ...base, writes, agentId, current, setAgentsAvailable: value => { agentsAvailable = value },
     setRecordOutage: value => { recordOutage = value },
+    holdRecords: () => { recordGate = new Promise(resolve => { releaseRecords = () => {
+      recordGate = null; resolve()
+    } }) },
+    releaseRecords: () => { releaseRecords() },
     seedWatch: (id, objectId) => { watches.set(id, { ...current(), objectId, enabled: true, revision: 1 }) },
     removeWatch: id => { watches.delete(id) },
     driftMetadata: kind => { metadata[`${kind}Version`] = `native-${kind}-2` },
@@ -24,6 +30,9 @@ export const createWatchFixture = () => {
     setHealth: health => { watches.set(companyId, { ...current(), health }) },
     async respond(route, request) {
       const path = new URL(request.url()).pathname
+      const nativeRead = request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')
+        || path.startsWith('/api/comms/customers/') || path.endsWith('/catalog'))
+      if (nativeRead && recordGate) await recordGate
       if (path.endsWith('/watch/targets')) return json(route, { agentIds: agentsAvailable ? [agentId] : [] })
       if (path.endsWith('/watch')) {
         const recordId = path.split('/').at(-2)
@@ -56,8 +65,7 @@ export const createWatchFixture = () => {
         role: 'Watch CRM updates', status: 'idle', lastActivityAt: '2026-11-04T12:00:00Z', todosEnabled: false,
         createdAt: '2026-11-04T12:00:00Z', updatedAt: '2026-11-04T12:00:00Z', channelIds: [],
         systemManaged: false }] : [])
-      if (recordOutage && request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')
-        || path.startsWith('/api/comms/customers/') || path.endsWith('/catalog')))
+      if (recordOutage && nativeRead)
         return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({
           error: { code: 'CRM_UNAVAILABLE', message: 'Record unavailable.' } }) })
       if (request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')

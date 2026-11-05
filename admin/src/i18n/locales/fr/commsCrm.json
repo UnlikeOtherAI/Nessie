@@ -1194,6 +1194,7 @@
     "watching": "Modifications surveillées",
     "needsAttention": "La surveillance nécessite votre attention",
     "title": "Surveiller les modifications",
+    "recordLoading": "Chargement de la fiche…",
     "recordUnavailable": "Cette fiche n’a pas pu être chargée. Vous pouvez suspendre la surveillance, mais vous devrez charger la fiche avant de la modifier ou de la reprendre.",
     "recordUnavailablePaused": "Cette fiche n’a pas pu être chargée. Réessayez avant de modifier ou de reprendre la surveillance.",
     "recordUnavailableNew": "Cette fiche n’a pas pu être chargée. Réessayez avant de démarrer une surveillance.",
