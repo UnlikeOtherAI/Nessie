@@ -25,7 +25,7 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
   const authority = await prisma.commsCrmAuthority.create({ data: { organizationId: org.id, teamId: team.id,
     provider: 'deepcrm', connectionRef: 'watch-fixture', externalOrgId: 'fixture-org', externalTeamId: 'fixture-team',
     objectType: 'person', displayNameAttribute: 'name' } })
-  const objectId = randomUUID(), recordId = randomUUID()
+  const objectId = randomUUID(), recordId = randomUUID(), mergedRecordId = randomUUID()
   const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
     tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }
   let cursor = '10', readable = true, outage = false, redirected = false, schemaVersion = 1
@@ -39,7 +39,7 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
         description: '', value_source: 'stored', config: {}, archived_at: null }] })
       : ok({ schema_version: schemaVersion, relation_types: [], object_types: [{ id: objectId, slug: 'person',
         plural_name: 'People', primary_attribute: 'name' }] })
-    if (tool === 'crm_record_get') return readable ? ok({ record: { id: redirected ? randomUUID() : recordId,
+    if (tool === 'crm_record_get') return readable ? ok({ record: { id: redirected ? mergedRecordId : recordId,
       object_type: 'person', display_name: 'Casey', version: 1, data: { name: 'Casey' }, redacted_attributes: [] } })
       : { ...ok({ code: 'POLICY_DENIED' }), isError: true }
     if (tool === 'crm_changes_since') {
