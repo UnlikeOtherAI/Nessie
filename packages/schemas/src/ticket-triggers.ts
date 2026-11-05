@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ExecutorCodingSessionStatusSchema } from './executor-coding-sessions.js'
+import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
   StandingPolicyBindRefusalReasonSchema,
   TicketWorkWakeReasonSchema,

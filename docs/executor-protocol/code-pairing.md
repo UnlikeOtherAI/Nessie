@@ -85,7 +85,7 @@ concurrent claims cannot produce two executors, and a second claim of the same
 code by anyone but the same person repeating the same claim is refused.
 Polling and decisions require
 fresh domain-separated machine proofs. See the authoritative request/response
-schemas in `packages/schemas/src/executor-pairing-code.ts`.
+schemas in `executor/packages/protocol/src/executor-pairing-code.ts`.
 
 An existing local pairing is shown by its organisation and team before a
 replacement is offered. Replacement requires explicit local agreement and a

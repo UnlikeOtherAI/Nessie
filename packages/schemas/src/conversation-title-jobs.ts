@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { UoaSessionIdentitySchema } from './access-context.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-context'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // A conversation's short title (docs/standards/reply-threads.md → "Titles").
 // The first thing a person says in a conversation names it at once with its

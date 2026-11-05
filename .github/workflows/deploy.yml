@@ -85,6 +85,7 @@ jobs:
       - name: Checkout gate policy
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           persist-credentials: false
           ref: main
 
@@ -168,6 +169,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
       # Older verified ancestors predate CI image artifacts. Only those commits
@@ -260,6 +262,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
       - name: Set up SSH
@@ -328,6 +331,7 @@ jobs:
       - name: Checkout protected promotion policy
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ github.workflow_sha }}
           path: .deployment-policy
 

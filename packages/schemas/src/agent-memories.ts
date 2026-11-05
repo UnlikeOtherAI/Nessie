@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PaginationParamsSchema } from './api.js'
+import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
 
 /**
  * The Memories view and its service connection

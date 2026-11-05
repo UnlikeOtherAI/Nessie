@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { KnowledgePageKindSchema } from './knowledge.js'
+import { KnowledgePageKindSchema } from '@nessie/executor-protocol/knowledge'
 
 export const TaskDocumentLinkParamsSchema = z.object({ taskId: z.string().uuid() })
 export const AddTaskDocumentLinkSchema = z.object({ pageId: z.string().uuid() })

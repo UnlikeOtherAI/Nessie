@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
 export const AppConnectionUpdatedEventSchema = z.object({ requestId: z.string().uuid() }).strict()

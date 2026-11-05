@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import {
   KnowledgePageKindSchema,
   KnowledgePageStatusSchema,
   KnowledgeVisibilitySchema,
-} from './knowledge.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/knowledge'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The Documents Finder's wire contract, shared by the API and the admin so a

@@ -1,7 +1,8 @@
 # Nessie Agent Standards
 
-When designing any page or building any UI in the admin or in Nessie, consult
-[the UI design skill](skills/ui-design/SKILL.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md).
+
+When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
 for all copy and composition.

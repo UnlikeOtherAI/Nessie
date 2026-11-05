@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema } from './ids.js'
+import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentStatusSchema, RunStatusSchema, TaskStatusSchema } from './lifecycle.js'
-import { MessageRoleSchema } from './messaging.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { MessageRoleSchema } from '@nessie/executor-protocol/messaging'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const AgentStatusEventSchema = z.object({
   agentId: AgentIdSchema,

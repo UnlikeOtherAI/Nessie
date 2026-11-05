@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ExecutorCodingMergeCommandSchema } from './executor-coding-sessions.js'
+import { ExecutorCodingMergeCommandSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import { StandingPolicyMachineRefusalSchema } from './executor-standing-policy.js'
 import {
   ExecutorStandingPolicyEndedReasonSchema,

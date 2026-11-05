@@ -31,7 +31,7 @@ holds the shared personal-start fence through pairing sign-off and deletion and
 rechecks pairing after a waiting sign-in acquires the fence, so removal cannot
 strand a credential actor by deleting its machine authority mid-cleanup.
 
-Both standalone apps package `packages/executor-console`. Windows hosts it in
+Both standalone apps package `executor/packages/executor-console`. Windows hosts it in
 the tray's local Tauri webview; macOS hosts the identical document in WKWebView.
 Only the bundled local page gets the native configuration bridge. The Mac
 bridge checks its main-frame file URL, and the Windows capability has no

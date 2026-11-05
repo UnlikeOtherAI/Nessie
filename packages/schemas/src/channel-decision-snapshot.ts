@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 
 const IdentityShape = { agentId: z.string().uuid(), principalUserId: z.string().uuid().optional() }
 

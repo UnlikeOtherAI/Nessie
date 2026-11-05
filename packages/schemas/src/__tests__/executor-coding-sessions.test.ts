@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ExecutorCapabilityDescriptorSchema, ExecutorDaemonHeartbeatResponseSchema } from '../executor.js'
+import { ExecutorCapabilityDescriptorSchema, ExecutorDaemonHeartbeatResponseSchema } from '@nessie/executor-protocol/executor'
 import {
   executorCodingSessionOwnerKeyInput,
   ExecutorCodingSessionsFactsSchema,
   ExecutorCodingSessionSummarySchema,
   ExecutorCodingSessionRecordSchema,
-} from '../executor-coding-sessions.js'
-import { ExecutorLocalMcpReportSchema, ExecutorMcpCallPayloadSchema } from '../executor-mcp.js'
+} from '@nessie/executor-protocol/executor-coding-sessions'
+import { ExecutorLocalMcpReportSchema, ExecutorMcpCallPayloadSchema } from '@nessie/executor-protocol/executor-mcp'
 
 const digest = `sha256:${'a'.repeat(64)}`
 const ownerKey = `sha256:${'b'.repeat(64)}`

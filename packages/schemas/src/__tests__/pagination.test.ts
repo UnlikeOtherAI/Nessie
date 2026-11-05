@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, PaginationMetaSchema } from '../api.js'
+import { DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import {
   buildPage,
   buildPageLabel,

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { PaginationParamsSchema } from './api.js'
-import { ImplementedExecutorOperationKeySchema } from './executor.js'
+import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
+import { ImplementedExecutorOperationKeySchema } from '@nessie/executor-protocol/executor'
 import { AgentVisibilitySchema } from './team-records.js'
 
 export const ExecutorAgentAccessListQuerySchema = PaginationParamsSchema.extend({

@@ -34,6 +34,7 @@ jobs:
       - name: Checkout purge policy
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           persist-credentials: false
           ref: main
           sparse-checkout: scripts/purge-artifacts.mjs

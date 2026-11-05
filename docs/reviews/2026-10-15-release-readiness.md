@@ -320,7 +320,7 @@ Not blockers for opening the beta, but each would embarrass a public launch.
   each in one pass: give it a doorway or delete it. WhatsApp "Not available
   yet" in Add channel is honest copy, not an orphan.
 - **File size.** Seventy source files exceed 500 physical lines (largest
-  `packages/schemas/src/executor.ts` at 1377 and `worker/src/control/workflows.ts`
+  `executor/packages/protocol/src/executor.ts` at 1377 and `worker/src/control/workflows.ts`
   at 1224); the lint counts code lines and grandfathers fifteen, so the cap
   in `AGENTS.md` is softer than it reads. Not a release matter, but the
   allowlist should keep shrinking.

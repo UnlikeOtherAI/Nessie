@@ -703,7 +703,7 @@ export default [
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
       'executor/src/state-store.ts', // 588
-      'packages/schemas/src/executor.ts', // 939
+      'executor/packages/protocol/src/executor.ts', // 939
       'packages/schemas/src/realtime-ws.ts', // 648
       'packages/team-admin/src/agent-conversations.ts', // 627
       'web/src/pages/api.tsx', // 503

@@ -25,12 +25,15 @@ const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
-    assert.deepEqual(filterNativeInputs([...browserContracts, 'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
-    ['packages/schemas/src/executor.ts']);
+    assert.deepEqual(filterNativeInputs([...browserContracts, 'executor/packages/protocol/src/executor.ts'], () => null, () => null, platform, release),
+    ['executor/packages/protocol/src/executor.ts']);
   }
-  const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'packages/executor-console',
-    'packages/db', 'packages/runtime', 'packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
-    .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
+  const privateFiles = execFileSync('git', ['ls-files', '--', 'desktop', 'executor/packages/executor-console',
+    'packages/db', 'packages/runtime', 'executor/packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean);
+  const publicFiles = execFileSync('git', ['-C', 'executor', 'ls-files'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean).map(file => `executor/${file}`);
+  const files = [...privateFiles, ...publicFiles].filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
       && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
     browserContractUse,
@@ -175,6 +178,13 @@ test('adding a focused package test does not rebuild its native consumers', () =
   assert.equal(nativeConfigurationChanged('packages/runtime/package.json', before, after), false);
   assert.equal(nativeConfigurationChanged('packages/runtime/package.json', before,
     after.replace('tsc', 'tsc --new-flag')), true);
+});
+
+test('the public executor lint and artwork tools are outside the installed native payload', () => {
+  const before = JSON.stringify({ name: '@nessie/executor', devDependencies: { eslint: '1', sharp: '1', esbuild: '1' } });
+  const toolsOnly = before.replace('eslint":"1', 'eslint":"2').replace('sharp":"1', 'sharp":"2');
+  assert.equal(nativeConfigurationChanged('executor/package.json', before, toolsOnly), false);
+  assert.equal(nativeConfigurationChanged('executor/package.json', before, before.replace('esbuild":"1', 'esbuild":"2')), true);
 });
 
 test('desktop script changes select only the platform that runs them', () => {

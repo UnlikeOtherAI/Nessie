@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The Agent Store's checks — what a check can find in one item of a version,

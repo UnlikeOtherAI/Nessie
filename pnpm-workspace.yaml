@@ -8,6 +8,7 @@ packages:
   - "desktop"
   - "gateway"
   - "executor"
+  - "executor/packages/*"
   - "executor/tray-windows"
   - "packages/*"
 

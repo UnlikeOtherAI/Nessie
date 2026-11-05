@@ -39,6 +39,7 @@ import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
 import { packageScopeForFiles } from './ci-package-scope.mjs';
+import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
 // Root-level paths that no package directory owns. A change to any of them
 // invalidates the whole graph, so `--affected` must not be trusted.
@@ -74,7 +75,7 @@ const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
-const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
+const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
 const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
@@ -88,15 +89,15 @@ const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/
 // Dockerfiles and scripts used by image builds are inputs to their owning
 // images. CI orchestration scripts have their own regression checks.
 const IMAGE_INPUTS = {
-  app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/'],
-  admin: ['admin/', 'packages/', 'api/prisma/'],
-  web: ['web/', 'packages/'],
+  app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
+  admin: ['admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
+  web: ['web/', 'packages/', 'executor/packages/protocol/'],
 };
 const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-private-package-tokens.sh',
   'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
-const SHARED_TEST_PREFIXES = ['packages/'];
+const SHARED_TEST_PREFIXES = ['packages/', 'executor/packages/protocol/', 'executor/packages/support/'];
 const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package.
 const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
 const EXECUTOR_TEST_PREFIXES = ['executor/', 'packages/executor-manage/', 'packages/mcp-manage/'];
@@ -112,14 +113,6 @@ function git(args) {
 function tryGit(args) {
   try {
     return git(args);
-  } catch {
-    return null;
-  }
-}
-
-function tryGitFile(args) {
-  try {
-    return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   } catch {
     return null;
   }
@@ -252,7 +245,9 @@ function decide() {
     return { full: true, reason: `git diff against ${base} failed` };
   }
 
-  const files = diff.split('\n').filter(Boolean);
+  const rawFiles = diff.split('\n').filter(Boolean);
+  const executorSourceChanged = rawFiles.includes('executor');
+  const files = expandExecutorChanges(rawFiles, base);
   if (files.length === 0 && !onMain) {
     return { full: true, reason: `no files differ from ${baseRef}` };
   }
@@ -262,6 +257,7 @@ function decide() {
     return {
       full: false,
       workspaceFull: true,
+      executorSourceChanged,
       files,
       base,
       runId,
@@ -271,6 +267,7 @@ function decide() {
 
   return {
     full: false,
+    executorSourceChanged,
     files,
     base,
     runId,
@@ -281,7 +278,7 @@ function decide() {
 function run() {
   const decision = decide();
   const files = decision.files ?? [];
-  const readBefore = (file) => decision.base ? tryGitFile(['show', `${decision.base}:${file}`]) : null;
+  const readBefore = (file) => decision.base ? readRepositoryFile(decision.base, file) : null;
   const readAfter = (file) => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   const nativeFiles = {
     desktop: filterNativeInputs(files, readBefore, readAfter, 'linux'),
@@ -296,7 +293,7 @@ function run() {
       'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full || decision.workspaceFull ? ''
-      : files.some(isTurboConfiguration)
+      : decision.executorSourceChanged || files.some(isTurboConfiguration)
       ? packageScopeForFiles(files.filter(file => !isTurboConfiguration(file) && !isDocs(file)),
         file => readAfter(file) ?? readBefore(file))
       : '--affected',

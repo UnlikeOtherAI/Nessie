@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { ClientTasksAgentActionSchema } from './client-tasks.js'
 import { ClientsManagementOperationSchema } from './clients-management.js'
 
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { CommsContactAssignInputSchema } from './comms-contacts.js'
 import { ClientCalendarDateSchema } from './clients-opening-hours.js'
 import { CommsCrmSuggestionDecisionInputSchema } from './comms-crm-suggestions.js'

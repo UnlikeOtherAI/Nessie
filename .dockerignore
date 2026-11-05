@@ -6,6 +6,9 @@
 **/build
 **/*.tsbuildinfo
 .git
+**/.git
+**/.artifacts
+**/target
 .github
 .worktrees
 .turbo

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { OrganizationIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { OrganizationIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const AttachmentRecordSchema = z.object({
   id: z.string().uuid(),
