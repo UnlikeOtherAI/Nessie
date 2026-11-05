@@ -23,12 +23,17 @@ type Props = {
 const ConnectorPicker = ({ draft, onChange }: Omit<Props, 'issue'>) => {
   const { t } = useTranslation('comms')
   const apps = useApps({ installed: true })
-  const [slug, setSlug] = useState('')
+  const current = draft.connectorContext?.instanceId === draft.instanceId ? draft.connectorContext : null
+  const [slug, setSlug] = useState(current?.appKey ?? '')
   const app = useApp(slug || undefined)
-  const installed = (apps.data?.response.apps ?? []).filter((item) => item.slug)
-  const connections = app.data?.connections ?? []
-  const tools = app.data?.capabilities.tools ?? []
+  const installed = apps.data?.response.apps ?? []
+  // A previous app may remain in the query while the new selection loads.
+  const selectedApp = app.isPlaceholderData ? undefined : app.data
+  const connections = selectedApp?.connections ?? []
+  const tools = selectedApp?.capabilities.tools ?? []
   const currentInApp = connections.some((connection) => connection.id === draft.instanceId)
+  const retainedTools = draft.toolNames.filter((name) =>
+    !currentInApp || !tools.some((tool) => tool.name === name))
   const toggleTool = (name: string, on: boolean) => onChange({
     toolNames: on ? [...draft.toolNames, name] : draft.toolNames.filter((item) => item !== name),
   })
@@ -41,16 +46,19 @@ const ConnectorPicker = ({ draft, onChange }: Omit<Props, 'issue'>) => {
         <Select onChange={(event) => setSlug(event.target.value)} value={slug}>
           <option value="">{draft.instanceId && !slug ? t('services.dialog.currentConnection')
             : t('services.dialog.chooseApp')}</option>
-          {installed.map((item) => <option key={item.id} value={item.slug ?? ''}>{item.displayName}</option>)}
+          {current && !installed.some((item) => (item.slug ?? item.id) === current.appKey)
+            ? <option value={current.appKey}>{current.appName}</option> : null}
+          {installed.map((item) => <option key={item.id} value={item.slug ?? item.id}>{item.displayName}</option>)}
         </Select>
       </FormField>
       {slug || draft.instanceId ? (
         <FormField label={t('services.dialog.connection')}>
           <Select onChange={(event) => onChange({ instanceId: event.target.value,
-            ...(event.target.value !== draft.instanceId ? { toolNames: [] } : {}) })} value={draft.instanceId}>
+            ...(event.target.value !== draft.instanceId ? { toolNames: [], connectorContext: null } : {}) })}
+            value={draft.instanceId}>
             <option value="">{t('services.dialog.chooseAccount')}</option>
             {draft.instanceId && !currentInApp ? <option value={draft.instanceId}>
-              {t('services.dialog.currentConnection')}
+              {current?.accountName ?? t('services.dialog.currentConnection')}
             </option> : null}
             {connections.map((connection) => (
               <option key={connection.id} value={connection.id}>{connection.displayName}</option>
@@ -67,8 +75,8 @@ const ConnectorPicker = ({ draft, onChange }: Omit<Props, 'issue'>) => {
           ))}
         </fieldset>
       ) : null}
-      {!currentInApp && draft.toolNames.length > 0 ? (
-        <p className="text-xs text-[color:var(--tx3)]">{draft.toolNames.join(', ')}</p>
+      {retainedTools.length > 0 ? (
+        <p className="text-xs text-[color:var(--tx3)]">{retainedTools.join(', ')}</p>
       ) : null}
     </div>
   )
