@@ -348,3 +348,30 @@ installation APIs remain for deliberate machine-only schema administration, not
 as a prerequisite for reading or creating people.
 
 Personal record watches and their eye control follow [CRM record watches](crm-record-watches.md).
+
+## Agent and public MCP adapters
+
+Internal `clients_crm_read`, `clients_crm_record_write` and
+`clients_crm_schema_write` call the canonical Clients catalogue/record/field
+services through the typed internal Clients boundary. This matters for typed
+hours: the product field writer creates the native data definition and saves
+its hours presentation. Calling only native `crm_attribute_define` would leave
+that product presentation unset. No CRM values are stored in Nessie.
+
+Schema writes require the existing frozen per-call human approval and current
+CRM administration; record writes keep native policy, authority/schema/record
+versions and source-disclosure guards. Product DTO reads conservatively add
+the requesting person's private basis because they do not retain every native
+visibility marker. That basis cannot be silently treated as team-public.
+The exact CRM-write disclosure admission is a separate acceptance requirement;
+a private-source write remains refused until that admission is implemented.
+
+Advanced profile setup remains machine-only and deliberate.
+`clients_crm_profile_read` reads catalogue/status/review; the separately approved
+`clients_crm_profile_write` requests install/mapping/safe advance. Public
+`nessie_clients_crm_profile_status_get/profile_review/profile_install/`
+`profile_mapping_update/profile_advance` expose the same services beside the
+ordinary public catalogue. Installation binds the exact reviewed proposal hash
+and authority/schema revisions and keeps the canonical administrator check.
+Neither adapter can accept a native continuation. No profile setup UI is
+restored, and saving a photo does not justify installing a whole profile.

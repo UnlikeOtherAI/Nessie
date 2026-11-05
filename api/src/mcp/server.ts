@@ -12,6 +12,8 @@ import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
 import { clientsCrmTools } from './tools/clients-crm.js'
+import { clientsFollowupTools } from './tools/clients-followups.js'
+import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
@@ -52,6 +54,8 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...clientsSendTools(),
   ...clientsContactTools(),
   ...clientsCrmTools(),
+  ...clientsFollowupTools(),
+  ...clientsCrmProfileTools(),
   ...clientsNewsletterTools(),
   ...clientsOutreachTools(),
   ...clientsTemplateTools(),

@@ -104,6 +104,19 @@ results stay pending: there is no MCP confirmation/continuation tool. The
 program must report that a person needs to complete the action in Clients.
 The schema and fields screens remain their owning UI surfaces.
 
+`nessie_clients_task_search/list/get/people/create/change` mirrors Clients →
+Tasks and the record's Follow-ups doorway. These are Nessie operational Tasks,
+not duplicate CRM tasks. The canonical service validates the CRM reference and
+current assignee, preserves reminder lead time/history and refuses closed tasks.
+Create takes a stable caller-generated `requestId` for exact retry. A public
+credential's existing token origin cannot start another agent's ticket work.
+
+`nessie_clients_crm_watch_targets_get/watch_get/watch_save` mirrors the record's
+eye control. It reads and changes only the granting person's own preference,
+with expected revision, current schema/authority and existing target checks.
+It grants no agent access. Disabling during an outage uses the same canonical
+path. These follow-up/watch reads require `clients_read`, changes `clients_write`.
+
 The focused `@nessie/api test:mcp-crm` Turbo gate covers the actual MCP SDK and
 the canonical record service against PostgreSQL, with the native provider
 boundary controlled. The separate live photo journey and its UI/native MCP

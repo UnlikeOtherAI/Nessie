@@ -1,4 +1,5 @@
 import { clientTaskAgentProject } from '../client-task-agent-authority.js'
+import { createClientsManagementOperation } from '../clients-management.js'
 import { createClientTaskService } from '../client-tasks.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { parseProjectId, ClientRecordReferenceSchema,
@@ -45,6 +46,7 @@ const AffiliationConfirmation = z.object({
 
 const toolFor = (operation: CommsContactAgentRequest['action']['operation']): string => {
   switch (operation) {
+    case 'client_management': throw new Error('Clients management uses its own live-run admission.')
     case 'client_task_search':
     case 'client_task_read':
     case 'client_task_people':
@@ -167,6 +169,7 @@ const authorizedAgentConversation = async (deps: RouteDeps,
 /** One API-owned execution path for both the internal route and embedded worker. */
 export const createCommsContactAgentOperation = (deps: RouteDeps,
   services?: { crm?: ReturnType<typeof createCrmRecordService> }) => {
+  const management = createClientsManagementOperation(deps)
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,
@@ -193,6 +196,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
     }).catch(() => undefined) // A missed hint cannot undo a committed CRM decision.
   }
   return async (request: CommsContactAgentRequest): Promise<unknown> => {
+    if (request.action.operation === 'client_management') return management(request, request.action)
     const sponsor = await sponsorFor(deps, request)
     const teamId = sponsor.tenant.teamId!
     const { action } = request
