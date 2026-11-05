@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/executor-protocol'
 
 import { LocalInferenceCoordinator } from '../../src/local-inference-coordinator.js'
 import { EncryptedLocalInferenceReceiptJournal } from '../../src/local-inference-receipts.js'

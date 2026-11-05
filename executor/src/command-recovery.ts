@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import {
   ExecutorCommandEnvelopeSchema,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { ExecutorApiError } from './api-client.js'
 import { assertOwnerOnlyStatePath, secureOwnerOnlyStateFile } from './state-security.js'

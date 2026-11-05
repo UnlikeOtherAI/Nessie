@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
-import type { ExecutorBrowserActArguments } from '@nessie/schemas'
+import type { ExecutorBrowserActArguments } from '@nessie/executor-protocol'
 
 const MAX_NODES = 200
 const MAX_TEXT_BYTES = 256

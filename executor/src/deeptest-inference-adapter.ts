@@ -1,5 +1,5 @@
 import { Readable, Writable } from 'node:stream'
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson } from '@nessie/executor-protocol'
 import { createDeepTestInferenceBackends, type DeepTestInferenceBackend } from './deeptest-inference-backend.js'
 import { currentInferenceConfig, type DeepTestInferenceGrant } from './deeptest-inference-grant.js'
 import { parseDeepTestInferenceRequest, type DeepTestInferenceResponse } from './deeptest-inference-protocol.js'

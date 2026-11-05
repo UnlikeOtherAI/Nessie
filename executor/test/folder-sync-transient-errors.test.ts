@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES } from '@nessie/schemas'
+import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES } from '@nessie/executor-protocol'
 
 import { ExecutorApiError } from '../src/api-client.js'
 import { isTransientSyncError } from '../src/folder-sync/transport.js'

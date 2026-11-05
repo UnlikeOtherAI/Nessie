@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 
-import type { ConflictReport } from '@nessie/schemas'
+import type { ConflictReport } from '@nessie/executor-protocol'
 
 import { headBaseOf, remoteOf, rewritePaths } from './engine-entries.js'
 import { recordFailure, type BusyLedger } from './engine-failures.js'

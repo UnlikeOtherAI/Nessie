@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PaginationParamsSchema } from './api.js'
+import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
 import { RunCreditBudgetIntentSchema } from './jobs.js'
 
 /** Selectors only. Prompts, schemas, endpoints and credentials are server-owned. */

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson } from '@nessie/executor-protocol'
 
 const MAX_SEALED_PAYLOAD_BYTES = 192 * 1024
 export type BrowserCookieImportOffer = {

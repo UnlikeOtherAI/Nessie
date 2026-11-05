@@ -3,7 +3,7 @@ import type {
   LocalInferenceResult,
   ModelCapabilitySnapshot,
   ObservedLocalModel,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { chatgptNonacceptanceEvidence } from './chatgpt-errors.js'
 import { isStructurallyLocalOllamaModel, type ObservedOllamaModel } from './ollama-observed.js'

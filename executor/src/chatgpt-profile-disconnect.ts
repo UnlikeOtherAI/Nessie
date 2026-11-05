@@ -1,6 +1,6 @@
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { ExecutorChatgptDisconnectSchema, PersonalChatgptConnectIntentSchema } from '@nessie/schemas'
+import { ExecutorChatgptDisconnectSchema, PersonalChatgptConnectIntentSchema } from '@nessie/executor-protocol'
 import { z } from 'zod'
 import { executorApi } from './api-client.js'
 import { randomOAuthValue } from './chatgpt-oauth-provider.js'

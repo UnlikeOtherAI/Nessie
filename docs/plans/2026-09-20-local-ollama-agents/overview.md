@@ -132,7 +132,7 @@ describes a frontier agent delegating a small host-bound task through
 model selection**. Its rejection of an agent lane is superseded only for that
 new opt-in mode; its bounded delegation mode and privacy guarantees remain.
 
-Two primitives have already landed: `packages/schemas/src/local-inference.ts`
+Two primitives have already landed: `executor/packages/protocol/src/local-inference.ts`
 contains a curated, digest-pinned Gemma catalogue, and
 `executor/src/ollama-client.ts` detects Ollama and imports verified blobs.
 There is no full-agent local binding, daemon inference delivery, or agent

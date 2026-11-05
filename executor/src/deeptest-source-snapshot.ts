@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { join } from 'node:path'
 
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson } from '@nessie/executor-protocol'
 
 import {
   assertDeepTestGitLayout,

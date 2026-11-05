@@ -3,7 +3,7 @@ import {
   PersonalInferenceAuthoritySchema, ResponsesContinuationSchema, ResponsesReplayItemsSchema,
   decodeProviderToolArguments,
   type LocalInferenceAttemptRequest, type ProviderMessage, type ResponsesContinuation, type ResponsesReplayItem,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { sameChatgptSource } from './chatgpt-auth-provider.js'
 import { ChatgptError } from './chatgpt-errors.js'
 import type { ChatgptModel } from './chatgpt-models.js'

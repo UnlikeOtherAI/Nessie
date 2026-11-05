@@ -1,11 +1,11 @@
 import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorStatusChanged } from './executor-realtime.js'
-import { type FolderSyncRealtimeUpdate } from './executor-folder-sync-person.js'
-import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from './ids.js'
+import { type FolderSyncRealtimeUpdate } from '@nessie/executor-protocol/executor-folder-sync-person'
+import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from '@nessie/executor-protocol/ids'
 import { type AgentStatus, type RunStatus, type TaskStatus } from './lifecycle.js'
 import { type IntegrationProductUpdatedEvent, type IntegrationRunUpdatedEvent } from './integration-run-events.js'
-import { type MessageRole } from './messaging.js'
+import { type MessageRole } from '@nessie/executor-protocol/messaging'
 import { type MessageReactionEvent } from './realtime-sse.js'
 
 export type WsEventMap = {

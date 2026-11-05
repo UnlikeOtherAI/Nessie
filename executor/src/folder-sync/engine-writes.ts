@@ -5,7 +5,7 @@ import {
   FOLDER_SYNC_MARKDOWN_MAX_BYTES,
   type FolderSyncPageResponse,
   type SyncPage,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import type { ConflictBook } from './report.js'

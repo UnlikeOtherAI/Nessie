@@ -5,7 +5,7 @@ import headless from '@xterm/headless'
 import {
   EXECUTOR_TERMINAL_COLS, EXECUTOR_TERMINAL_ROWS,
   ExecutorSessionScreenSchema, type ExecutorSessionScreen,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { readJson, type CodingSessionPaths } from './session-files.js'
 import type { CodingSessionMeta } from './types.js'

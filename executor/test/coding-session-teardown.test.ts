@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
-import { ExecutorCodingSessionSummarySchema } from '@nessie/schemas'
+import { ExecutorCodingSessionSummarySchema } from '@nessie/executor-protocol'
 
 import {
   CODING_SESSIONS_CONFIG_DIGEST_ENV,

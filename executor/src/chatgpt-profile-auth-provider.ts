@@ -1,7 +1,7 @@
 import {
   canonicalExecutorJson, LocalInferenceAttemptRequestSchema, personalInferenceAuthorityDecision,
   type ExecutorChatgptContext, type LocalInferenceAttemptRequest,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { sameChatgptSource, type ChatgptAuthProvider } from './chatgpt-auth-provider.js'
 import { ChatgptCredentialStore } from './chatgpt-credential-store.js'
 import { ChatgptError } from './chatgpt-errors.js'

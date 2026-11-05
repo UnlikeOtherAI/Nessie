@@ -9,7 +9,7 @@ import {
   type ExecutorPlatform,
   type ExecutorSandboxBackend,
   type ExecutorSupervisor,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 /**
  * Every host fact the descriptor states, read through one injectable probe so

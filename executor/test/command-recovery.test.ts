@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import type { ExecutorCommandEnvelope } from '@nessie/schemas'
+import type { ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 
 import { ExecutorApiError } from '../src/api-client.js'
 import {

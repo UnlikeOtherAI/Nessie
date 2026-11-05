@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID, verify } from 'node:crypto'
 import test from 'node:test'
 
-import { ExecutorDaemonHeartbeatWithFolderSyncRequestSchema, canonicalExecutorPayload } from '@nessie/schemas'
+import { ExecutorDaemonHeartbeatWithFolderSyncRequestSchema, canonicalExecutorPayload } from '@nessie/executor-protocol'
 
 import { heartbeatExecutor } from '../src/daemon-connection.js'
 import type { ExecutorLocalState } from '../src/state-store.js'

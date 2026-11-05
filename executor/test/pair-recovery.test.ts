@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import type { ExecutorEnrollmentRequest } from '@nessie/schemas'
+import type { ExecutorEnrollmentRequest } from '@nessie/executor-protocol'
 
 import { pairExecutor, type PairExecutorInput } from '../src/pair.js'
 import type {

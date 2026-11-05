@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { FOLDER_SYNC_MERGE_MAX_BYTES } from '@nessie/schemas'
+import { FOLDER_SYNC_MERGE_MAX_BYTES } from '@nessie/executor-protocol'
 
 import { diffLines } from '../src/folder-sync/line-diff.js'
 import { mergeText, type MergeResult } from '../src/folder-sync/merge.js'

@@ -1,4 +1,4 @@
-import type { FolderSyncCursors } from '@nessie/schemas'
+import type { FolderSyncCursors } from '@nessie/executor-protocol'
 
 import { FolderSyncIndexStore, type InstallRecord, type IndexStorePort } from './index-store.js'
 import { isWithin } from './path-mapping.js'

@@ -7,8 +7,8 @@ import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'
 export const prepareMacExecutorRuntime = async (repository, outputDirectory, executorVersion = 'development') => {
   if (process.platform !== 'darwin') throw new Error('Prepare the macOS executor on macOS.')
   await promisify(execFile)('cargo', ['build', '--release', '--manifest-path',
-    join(repository, 'executor/native/Cargo.toml')], { maxBuffer: 16 * 1024 * 1024 })
-  return prepareExecutorRuntime({ entryPoint: join(repository, 'executor/src/index.ts'), outputDirectory,
+    join(repository, 'native/Cargo.toml')], { maxBuffer: 16 * 1024 * 1024 })
+  return prepareExecutorRuntime({ entryPoint: join(repository, 'src/index.ts'), outputDirectory,
     executorVersion, executorAppleTeamId: process.env.NESSIE_DESKTOP_SIGNING_TEAM_ID ?? '',
-    nativeHelperPath: join(repository, 'executor/native/target/release/nessie-executor-native') })
+    nativeHelperPath: join(repository, 'native/target/release/nessie-executor-native') })
 }

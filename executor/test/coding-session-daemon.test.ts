@@ -10,7 +10,7 @@ import {
   canonicalExecutorJson,
   type ExecutorCodingSessionsFacts,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { ExecutorApiError, executorApi } from '../src/api-client.js'
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV, codingSessionsConfigDigest, normalizeCodingSessionsConfig } from '../src/coding-session/config.js'

@@ -7,7 +7,7 @@ import {
   type LocalInferenceAttemptControlState,
   type LocalInferenceAttemptRequest,
   type LocalInferenceResult, type LocalInferenceResourceAdmission,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
 import {

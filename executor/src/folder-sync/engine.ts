@@ -11,7 +11,7 @@ import {
   type FolderSyncHandshakeResponse,
   type FolderSyncHeartbeatSummary,
   type FolderSyncRecordStatus,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import {

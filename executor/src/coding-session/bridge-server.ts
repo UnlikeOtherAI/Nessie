@@ -13,7 +13,7 @@ import {
   CODING_SESSION_OWNER_META,
 } from './meta-keys.js'
 import type { PathRewriter } from './path-rewrite.js'
-import { PersonalInferenceAuthoritySchema } from '@nessie/schemas'
+import { PersonalInferenceAuthoritySchema } from '@nessie/executor-protocol'
 
 /**
  * `nessie-executor serve-coding-session-mcp --config <abs path>`: the

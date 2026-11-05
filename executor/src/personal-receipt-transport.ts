@@ -1,6 +1,6 @@
 import type {
   LocalInferenceAttemptRequest, LocalInferenceResourceAdmission, LocalInferenceTermination,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import type { LocalInferenceResultReceipt } from './local-inference-api.js'
 import type { EncryptedLocalInferenceReceiptJournal } from './local-inference-receipts.js'
 import { ChatgptError } from './chatgpt-errors.js'

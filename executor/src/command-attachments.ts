@@ -8,7 +8,7 @@ import {
   type ExecutorCommandEnvelope,
   type ExecutorImageMimeType,
   type ExecutorImageReference,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { EXECUTOR_API_REQUEST_TIMEOUT_MS, ExecutorApiError } from './api-client.js'
 import type { ExecutorCommandRecoveryStore } from './command-recovery.js'

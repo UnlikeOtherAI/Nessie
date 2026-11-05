@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/schemas'
+import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 
 import { executeExecutorCommand } from '../src/daemon.js'
 import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'

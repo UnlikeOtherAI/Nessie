@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { importJWK, jwtVerify, type JWK } from 'jose'
-import { safeFetch, type PinnedFetch } from '@nessie/runtime/url-safety'
+import { safeFetch, type PinnedFetch } from '@nessie/executor-support/url-safety'
 
 export const CHATGPT_ISSUER = 'https://auth.openai.com'
 export const CHATGPT_RESOURCE = 'https://api.openai.com/v1'

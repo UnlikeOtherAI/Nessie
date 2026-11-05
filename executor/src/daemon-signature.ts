@@ -1,6 +1,6 @@
 import { createPrivateKey, sign } from 'node:crypto'
 
-import { canonicalExecutorPayload } from '@nessie/schemas'
+import { canonicalExecutorPayload } from '@nessie/executor-protocol'
 
 export type ExecutorDaemonSignatureDomain =
   | 'session_view'

@@ -2,7 +2,7 @@ import {
   ExecutorCodingLaunchArgumentsSchema,
   ExecutorCodingObserveArgumentsSchema,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { startGuestVmSession, type GuestVmSession, type GuestVmSessionInput } from './guest-vm-session.js'
 import {

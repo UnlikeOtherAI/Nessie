@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { FOLDER_SYNC_STABLE_MS } from '@nessie/schemas'
+import { FOLDER_SYNC_STABLE_MS } from '@nessie/executor-protocol'
 
 import { isSyncMarkerName } from './config.js'
 import { isIgnoredName } from './ignore.js'

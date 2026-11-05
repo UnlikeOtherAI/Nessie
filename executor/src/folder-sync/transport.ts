@@ -38,7 +38,7 @@ import {
   type FolderSyncSnapshotResponse,
   type FolderSyncUploadBeginRequest,
   type FolderSyncWriteDocumentRequest,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { executorApi, ExecutorApiError, type ExecutorApiClient } from '../api-client.js'
 import { signExecutorDaemonPayload } from '../daemon-signature.js'

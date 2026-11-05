@@ -3,7 +3,7 @@ import {
   ExecutorConnectedBrowserObserveArgumentsSchema,
   ExecutorConnectedBrowserOpenArgumentsSchema,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import {
   connectedBrowserUrlAllowed,

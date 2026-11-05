@@ -12,7 +12,7 @@ import {
   type FolderSyncRecordStatus,
   type SyncExcludedSpace,
   type SyncPage,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import { defaultFolderSyncRoot, loadFolderSyncConfig } from './config.js'

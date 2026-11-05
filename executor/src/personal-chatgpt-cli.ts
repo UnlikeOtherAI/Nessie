@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { isAbsolute, resolve } from 'node:path'
 import { PersonalChatgptConsoleOperationSchema, PersonalChatgptConsoleStatusSchema, type PersonalChatgptConnectIntent,
-  type PersonalChatgptProfileStatus } from '@nessie/schemas'
+  type PersonalChatgptProfileStatus } from '@nessie/executor-protocol'
 import { CHATGPT_ISSUER } from './chatgpt-oauth-provider.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import { ChatgptProfileRecordSchema, publicChatgptProfileStatus } from './chatgpt-profile-records.js'

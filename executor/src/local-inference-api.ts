@@ -1,4 +1,4 @@
-import { PersonalInferenceReceiptStatusSchema } from '@nessie/schemas'
+import { PersonalInferenceReceiptStatusSchema } from '@nessie/executor-protocol'
 import type {
   LocalInferenceAttemptControlState,
   LocalInferenceAttemptPoll,
@@ -11,7 +11,7 @@ import type {
   LocalInferenceResourceAdmission,
   LocalInferenceTermination,
   PersonalInferenceReceiptStatus,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 const REQUEST_TIMEOUT_MS = 25_000
 

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import type { ExecutorCommandEnvelope } from '@nessie/schemas'
+import type { ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 
 import { CODEX_EGRESS_ORIGINS, createExecutorCodingSessionManager } from '../src/coding-session-manager.js'
 import type { GuestVmSession } from '../src/guest-vm-session.js'

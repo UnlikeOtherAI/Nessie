@@ -1,14 +1,14 @@
 import { PersonalChatgptConnectIntentSchema, PersonalChatgptProfileStatusSchema,
-  PersonalChatgptConsoleOperationSchema, PersonalChatgptLocalOperationSchema } from '../personal-chatgpt-console.js'
+  PersonalChatgptConsoleOperationSchema, PersonalChatgptLocalOperationSchema } from '@nessie/executor-protocol/personal-chatgpt-console'
 import assert from 'node:assert/strict'
 import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 import { test } from 'node:test'
-import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '../local-agent-inference.js'
+import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '@nessie/executor-protocol/local-agent-inference'
 import {
   isExecutorLocalWeightsSource, personalInferenceAuthorityDecision,
   sameExecutorInferenceSource, isPersonalInferenceBuiltin,
   type PersonalInferenceAuthority, type PersonalInferencePrincipal,
-} from '../personal-inference-authority.js'
+} from '@nessie/executor-protocol/personal-inference-authority'
 
 const principal: PersonalInferencePrincipal = {
   serverOrigin: 'https://selfhost.example', identityIssuer: 'https://identity.example',

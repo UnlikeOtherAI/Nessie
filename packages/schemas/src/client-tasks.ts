@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PaginationParamsSchema } from './api.js'
+import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
 
 /** Stable CRM pointers only. Customer values stay with the selected CRM. */
 export const ClientTaskReferenceSchema = z.object({

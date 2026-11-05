@@ -9,7 +9,7 @@ import {
   EXECUTOR_RESULT_IMAGE_MAX_BYTES,
   EXECUTOR_RESULT_IMAGES_TOTAL_MAX_BYTES,
   EXECUTOR_TOOL_TIMEOUT_MARGIN_MS,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { EXECUTOR_API_REQUEST_TIMEOUT_MS } from '../src/api-client.js'
 import {

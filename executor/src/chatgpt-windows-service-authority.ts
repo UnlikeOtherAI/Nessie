@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { canonicalExecutorJson, ExecutorChatgptContextSchema, ExecutorChatgptDelegationChallengeSchema,
   samePersonalInferenceCustodian, type ExecutorChatgptContext, type PersonalChatgptConnectIntent,
-  type ExecutorChatgptDelegationChallenge } from '@nessie/schemas'
+  type ExecutorChatgptDelegationChallenge } from '@nessie/executor-protocol'
 import { packagedRuntimeDirectory } from './runtime-integrity.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { randomOAuthValue } from './chatgpt-oauth-provider.js'

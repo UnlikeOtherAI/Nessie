@@ -38,7 +38,7 @@ const EXECUTOR_INPUTS = [
   'scripts/prepare-windows-signing.ps1',
   'scripts/sign-windows-artifact.ps1',
   'executor/',
-  'packages/executor-console/',
+  'executor/packages/executor-console/',
   ...EXECUTOR_PACKAGE_INPUTS,
   ...NATIVE_CONFIG_FILES,
 ];

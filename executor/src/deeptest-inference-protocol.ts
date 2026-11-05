@@ -1,4 +1,4 @@
-import { ProviderMessageSchema, ToolSchemaDescriptorSchema, type ProviderMessage, type ToolSchemaDescriptor } from '@nessie/schemas'
+import { ProviderMessageSchema, ToolSchemaDescriptorSchema, type ProviderMessage, type ToolSchemaDescriptor } from '@nessie/executor-protocol'
 import { parseDeepTestSourceRequest, type DeepTestSourceBinding } from './deeptest-source-protocol.js'
 import type { DeepTestInferenceEngine } from './deeptest-inference-grant.js'
 

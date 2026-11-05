@@ -1,18 +1,18 @@
 import { z } from 'zod'
 
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { DeepCrmContinuationSchema } from './deepcrm.js'
-import { ExecutorCodingSessionStatusSchema } from './executor-coding-sessions.js'
+import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
   AgentIdSchema,
   ChannelIdSchema,
   RunIdSchema,
   TaskIdSchema,
   ThreadIdSchema,
-} from './ids.js'
-import { ProviderToolCallSchema } from './inference-core.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
-import { AgentMentionSchema } from './messaging.js'
+} from '@nessie/executor-protocol/ids'
+import { ProviderToolCallSchema } from '@nessie/executor-protocol/inference-core'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { AgentMentionSchema } from '@nessie/executor-protocol/messaging'
 
 /** An exact UOA credit cap selected before a native run is admitted. */
 // Agent defaults are stored as DECIMAL(20,6); rejecting a wider public value

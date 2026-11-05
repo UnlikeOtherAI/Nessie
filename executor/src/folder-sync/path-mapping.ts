@@ -1,4 +1,4 @@
-import { FOLDER_SYNC_PATH_LIMITS } from '@nessie/schemas'
+import { FOLDER_SYNC_PATH_LIMITS } from '@nessie/executor-protocol'
 
 import { isIgnoredName } from './ignore.js'
 import type { FolderSyncPageKind } from './types.js'

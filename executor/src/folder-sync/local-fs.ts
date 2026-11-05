@@ -6,7 +6,7 @@ import {
 } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path'
 
-import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
+import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/executor-protocol'
 
 import type { ExpectedLocal } from './types.js'
 

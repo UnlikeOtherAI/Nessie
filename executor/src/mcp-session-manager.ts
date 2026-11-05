@@ -14,7 +14,7 @@ import {
   EXECUTOR_MCP_CALL_TIMEOUT_MS,
   EXECUTOR_MCP_START_TIMEOUT_MS,
   type ExecutorMcpUnavailableReason,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { loadExecutorMcpCatalog, executorMcpCatalogPage, PROBE_YIELDED, type SessionCatalog } from './mcp-session-catalog.js'
 import { settleExecutorMcpImages, type ExecutorMcpImageSink } from './mcp-images.js'
@@ -25,7 +25,7 @@ import {
 } from './mcp-servers.js'
 
 // The start and call timeouts are shared with the worker, which builds each
-// mcp command's expiry from them (`@nessie/schemas` executor-timing.ts): a
+// mcp command's expiry from them (`@nessie/executor-protocol` executor-timing.ts): a
 // start that may take ten seconds and a call that may take a minute both have
 // to fit inside the command before it expires into an unknown outcome.
 const MCP_SESSION_START_TIMEOUT_MS = EXECUTOR_MCP_START_TIMEOUT_MS

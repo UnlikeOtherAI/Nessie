@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
+import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorCapabilityDescriptorSchema } from '@nessie/executor-protocol'
 
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV, loadCodingSessionsConfig } from '../src/coding-session/config.js'
 import { replaceOwnerOnlyJson } from '../src/owner-only-json.js'

@@ -10,7 +10,7 @@ import { mkdir, open, readFile, rename, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 
-import { LOCAL_INFERENCE_PROTOCOL_VERSION } from '@nessie/schemas'
+import { LOCAL_INFERENCE_PROTOCOL_VERSION } from '@nessie/executor-protocol'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 
 import { createLocalInferenceDaemonApi, LocalInferenceApiError } from './local-inference-api.js'

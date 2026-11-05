@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import type { FolderSyncConsoleCommand } from '@nessie/schemas'
+import type { FolderSyncConsoleCommand } from '@nessie/executor-protocol'
 
 import type { PassOptions, PassResult } from '../../../src/folder-sync/engine.js'
 import { folderSyncPaths } from '../../../src/folder-sync/state-files.js'

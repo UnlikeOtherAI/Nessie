@@ -1,4 +1,4 @@
-import type { FolderSyncConflictResolution, SyncPage } from '@nessie/schemas'
+import type { FolderSyncConflictResolution, SyncPage } from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import type { EngineStore } from './engine-store.js'

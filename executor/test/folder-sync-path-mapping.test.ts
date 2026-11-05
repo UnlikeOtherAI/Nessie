@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { FOLDER_SYNC_PATH_LIMITS } from '@nessie/schemas'
+import { FOLDER_SYNC_PATH_LIMITS } from '@nessie/executor-protocol'
 
 import { heldByEditor, isIgnoredName, isIgnoredPath } from '../src/folder-sync/ignore.js'
 import {

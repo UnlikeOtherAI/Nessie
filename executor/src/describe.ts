@@ -1,4 +1,4 @@
-import type { ExecutorCodingSessionsFacts, FolderSyncDescription } from '@nessie/schemas'
+import type { ExecutorCodingSessionsFacts, FolderSyncDescription } from '@nessie/executor-protocol'
 
 import { codingSessionsPolicyOf, codingSessionsServerConfigPath } from './coding-sessions-policy.js'
 import type { ExecutorLocalState } from './state-store.js'

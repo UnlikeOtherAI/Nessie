@@ -1,6 +1,6 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
-import type { SyncPage } from '@nessie/schemas'
+import type { SyncPage } from '@nessie/executor-protocol'
 
 import { FolderSyncFakeServer, sha, type FakePage, type FakeVersion } from '../folder-sync-fake-server.js'
 import { Refusal, handleFakeSyncRequest } from '../folder-sync-fake-routes.js'

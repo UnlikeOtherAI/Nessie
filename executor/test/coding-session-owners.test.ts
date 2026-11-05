@@ -5,7 +5,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import type { ExecutorCodingSessionsFacts } from '@nessie/executor-protocol'
 
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../src/coding-session/config.js'
 import { createCodingSessionsDaemon } from '../src/coding-sessions-daemon.js'

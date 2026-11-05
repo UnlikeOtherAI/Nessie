@@ -3,9 +3,9 @@ import { createReadStream } from 'node:fs'
 import { mkdir, open, rename, rm, stat, statfs, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
-import { safeFetch } from '@nessie/runtime/url-safety'
-import type { LocalModelFile } from '@nessie/schemas'
-import { localModelFileUrl } from '@nessie/schemas'
+import { safeFetch } from '@nessie/executor-support/url-safety'
+import type { LocalModelFile } from '@nessie/executor-protocol'
+import { localModelFileUrl } from '@nessie/executor-protocol'
 
 /**
  * Fetching the bytes of a local model, with the digest as the only thing that

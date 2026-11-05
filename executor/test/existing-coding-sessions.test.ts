@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { EXECUTOR_CODING_SESSION_REPORT_MAXIMUM } from '@nessie/schemas'
+import { EXECUTOR_CODING_SESSION_REPORT_MAXIMUM } from '@nessie/executor-protocol'
 
 import { openFirst } from '../src/coding-session/session-report.js'
 import { ExistingCodex } from '../src/existing-session/codex.js'

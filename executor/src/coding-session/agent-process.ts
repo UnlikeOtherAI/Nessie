@@ -8,7 +8,7 @@ import type { Projector } from './projection.js'
 import { rotateLogIfLarge, type CodingSessionPaths } from './session-files.js'
 import type { CodingEventBody, CodingProcessIdentity, CodingSessionState } from './types.js'
 import { admitPersonalHostExecution } from '../personal-host-execution.js'
-import type { PersonalInferenceAuthority } from '@nessie/schemas'
+import type { PersonalInferenceAuthority } from '@nessie/executor-protocol'
 import type { PersonalInferenceGuard } from '../personal-inference-guard.js'
 
 /**

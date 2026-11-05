@@ -39,7 +39,7 @@ test('Windows-native scope includes every shipped Windows source tree', () => {
     'executor/service-windows/src/main.rs',
     'executor/packaging/windows/nessie-executor.wxs',
     'executor/guest/kernel/PIN',
-    'packages/executor-console/main.js',
+    'executor/packages/executor-console/main.js',
     'packages/runtime/src/index.ts',
   ]) {
     assert.equal(isWindowsNative(file), true, file);

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { canonicalFolderSyncDescendantRevisions, type FolderSyncReadOnlyReason, type SyncPage } from '@nessie/schemas'
+import { canonicalFolderSyncDescendantRevisions, type FolderSyncReadOnlyReason, type SyncPage } from '@nessie/executor-protocol'
 
 import { LocalIndex, type LocalState } from './reconcile-classify.js'
 import {

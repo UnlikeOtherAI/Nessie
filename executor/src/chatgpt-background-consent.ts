@@ -1,5 +1,5 @@
 import { canonicalExecutorJson, sameExecutorInferenceSource, type PersonalChatgptConnectIntent,
-  type PersonalInferencePrincipal } from '@nessie/schemas'
+  type PersonalInferencePrincipal } from '@nessie/executor-protocol'
 import type { ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import { matchingChatgptPairing, prepareChatgptProfilePrincipal } from './chatgpt-profile-authority.js'
 import { chatgptProfileSource, type ChatgptProfileRecord } from './chatgpt-profile-records.js'

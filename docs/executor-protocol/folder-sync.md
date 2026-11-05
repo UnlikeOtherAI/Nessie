@@ -6,7 +6,7 @@ its owner's Documents. This page is the wire — routes, signing, bodies,
 headers and limits. What the operations mean (consent, the mirror's scope,
 outcomes, 409 reasons, receipts, conflict rules, retention) is
 [the folder sync standard](../standards/folder-sync.md); both sides parse
-with the shared schemas in `packages/schemas/src/executor-folder-sync-daemon.ts`,
+with the shared schemas in `executor/packages/protocol/src/executor-folder-sync-daemon.ts`,
 so a server that drifts from them fails loudly on the daemon.
 
 Server: `api/src/routes/executor-daemon-sync-routes.ts` (routing) and

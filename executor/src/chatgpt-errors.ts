@@ -1,4 +1,4 @@
-import type { LocalInferenceResult } from '@nessie/schemas'
+import type { LocalInferenceResult } from '@nessie/executor-protocol'
 
 export type ChatgptFailureCode =
   | 'chatgpt_unavailable' | 'chatgpt_needs_sign_in' | 'chatgpt_usage_limit' | 'chatgpt_policy_denied'

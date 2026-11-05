@@ -194,7 +194,7 @@ Signed capabilities prove which host responded, not that its answer is true.
 
 ## API and event contract
 
-New contracts belong to `packages/schemas/src/local-agent-inference.ts` and
+New contracts belong to `executor/packages/protocol/src/local-agent-inference.ts` and
 domain-owned API contracts; derive TypeScript DTOs from schemas. Every listed
 identifier, path, query and stored JSON field is validated. New list responses
 use the existing cursor/limit/total schema, with limit at most 100.

@@ -1,4 +1,4 @@
-import type { ExecutorMcpUnavailableReason } from '@nessie/schemas'
+import type { ExecutorMcpUnavailableReason } from '@nessie/executor-protocol'
 import type { ExecutorMcpServerError } from './mcp-servers.js'
 
 export type ExecutorMcpFailure = {

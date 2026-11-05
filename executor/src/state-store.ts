@@ -15,7 +15,7 @@ import {
   ImplementedExecutorOperationKeySchema,
   type ExecutorCodingSessionsFacts,
   type ExecutorEnrollmentRequest,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { codingSessionsStateIsConsistent } from './coding-sessions-policy.js'
 import { parseLocalCommandPolicy, type LocalCommandPolicy } from './command-policy.js'
@@ -89,7 +89,7 @@ export type ExecutorLocalState = {
     /**
      * The folder names this revision exposes. Absent means the descriptor was
      * signed before folders had names and describes exactly one folder; see the
-     * field's comment in `@nessie/schemas`, which explains why synthesizing a
+     * field's comment in `@nessie/executor-protocol`, which explains why synthesizing a
      * name for those would break every existing pairing at connect.
      */
     workspaceFolders?: string[]

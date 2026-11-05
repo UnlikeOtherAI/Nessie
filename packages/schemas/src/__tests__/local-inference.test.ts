@@ -8,7 +8,7 @@ import {
   listLocalModels,
   localModelFileUrl,
   localModelFiles,
-} from '../local-inference.js'
+} from '@nessie/executor-protocol/local-inference'
 
 test('every catalogue entry satisfies its own schema', () => {
   for (const entry of listLocalModels()) {

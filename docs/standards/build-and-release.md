@@ -162,7 +162,7 @@ before runtime preparation or compilation. Both the direct app script and DMG
 producer use this gate; the release runner installs SwiftLint alongside XcodeGen.
 
 The Windows executor tray and macOS executor app package the same
-`packages/executor-console` assets. Keep that directory in both native bundle
+`executor/packages/executor-console` assets. Keep that directory in both native bundle
 inputs and the Windows CI scope. Shared Windows runtime and lease verification
 live in `executor/windows-common`; run its tests as well as each native host.
 

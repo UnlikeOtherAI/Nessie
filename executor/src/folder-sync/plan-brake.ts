@@ -2,7 +2,7 @@ import {
   FOLDER_SYNC_DELETE_BRAKE,
   FOLDER_SYNC_REPORT_LIMITS,
   type FolderSyncHeldDeletes,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { stableId, type HeldDeleteDecision } from './reconcile-model.js'
 import type { ArchiveCandidate } from './reconcile-entries.js'

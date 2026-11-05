@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY, LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { localOpenAiBaseUrl, localOpenAiManifestDigest, parseLocalOpenAiConfig } from '../src/openai-local-config.js'
 import { createLocalOpenAiBackend, observeLocalOpenAiModels, type LocalOpenAiFetch } from '../src/openai-local-observed.js'

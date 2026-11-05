@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { ColumnCategorySchema, type ColumnCategory } from './board-lifecycle.js'
-import { AgentIdSchema, ProjectIdSchema, UserIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, ProjectIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { LinearBoardConfigSchema } from './linear-board-config.js'
 
 /**

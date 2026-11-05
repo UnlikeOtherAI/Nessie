@@ -3,7 +3,7 @@ import { createPrivateKey, createPublicKey, verify } from 'node:crypto'
 import test from 'node:test'
 
 import { canonicalExecutorPayload, EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS,
-  ExecutorScopeSchema, type ExecutorPairingClaim } from '@nessie/schemas'
+  ExecutorScopeSchema, type ExecutorPairingClaim } from '@nessie/executor-protocol'
 
 import { createPairingCodeClient } from '../src/pairing-code.js'
 import type { PendingPairingCode } from '../src/pairing-code-store.js'

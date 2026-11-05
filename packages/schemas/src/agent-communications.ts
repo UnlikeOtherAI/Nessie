@@ -1,7 +1,7 @@
 import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
-import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const AgentCommunicationParticipantSchema = z.object({
   id: AgentIdSchema,

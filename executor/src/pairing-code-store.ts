@@ -6,7 +6,7 @@ import {
   ExecutorPairingStartResponseSchema,
   type ExecutorPairingStartRequest,
   type ExecutorPairingStartResponse,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { assertOwnerOnlyStatePath, ensureOwnerOnlyStateDirectory } from './state-security.js'
 import { replaceOwnerOnlyJson } from './owner-only-json.js'

@@ -1,4 +1,4 @@
-import { AuthorizedActionContextSchema, type AuthorizedActionContext } from './access-context.js'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/executor-protocol/access-context'
 
 /** Stable authority only: no profiles, copied roles, approval secrets or process receipts. */
 export const captureActorAuthorityReference = (actor: AuthorizedActionContext): AuthorizedActionContext => {

@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "identifier": "com.unlikeotherai.nessie.executor.tray",
   "build": {
-    "frontendDist": "../../../packages/executor-console"
+    "frontendDist": "../../packages/executor-console"
   },
   "app": {
     "withGlobalTauri": true,

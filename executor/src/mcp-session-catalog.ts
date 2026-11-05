@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { canonicalExecutorJson, EXECUTOR_MCP_TOOL_MAXIMUM, type ExecutorMcpTool, type ExecutorMcpToolCatalog } from '@nessie/schemas'
+import { canonicalExecutorJson, EXECUTOR_MCP_TOOL_MAXIMUM, type ExecutorMcpTool, type ExecutorMcpToolCatalog } from '@nessie/executor-protocol'
 import type { ExecutorMcpFailure } from './mcp-session-manager.js'
 
 export const PROBE_YIELDED = Symbol('probe yielded')
@@ -25,7 +25,7 @@ export const loadExecutorMcpCatalog = async (
     // The daemon walks the server's own pagination so the digest below covers
     // the whole catalog and stays identical across the pages it then serves.
     // The walk has one deadline, not one per page: the command's expiry holds
-    // one call's worth of time for it (`@nessie/schemas` executor-timing.ts),
+    // one call's worth of time for it (`@nessie/executor-protocol` executor-timing.ts),
     // and a server that split its catalog into many slow pages used to spend
     // a call timeout on each and outlive the command.
     const deadline = Date.now() + callTimeoutMs

@@ -1,4 +1,4 @@
-import { PersonalInferenceAuthoritySchema, type PersonalInferenceAuthority } from '@nessie/schemas'
+import { PersonalInferenceAuthoritySchema, type PersonalInferenceAuthority } from '@nessie/executor-protocol'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 
 /** Bind the signed projection to this locally paired endpoint, not an origin asserted by another pairing. */

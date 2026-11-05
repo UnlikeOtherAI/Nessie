@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { EXECUTOR_TERMINAL_COLS as COLS, EXECUTOR_TERMINAL_ROWS as ROWS } from '@nessie/schemas'
+import { EXECUTOR_TERMINAL_COLS as COLS, EXECUTOR_TERMINAL_ROWS as ROWS } from '@nessie/executor-protocol'
 
 import {
   deadPaneExitCode,

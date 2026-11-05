@@ -1,4 +1,4 @@
-import { ExecutorSessionViewOffersSchema, type ExecutorSessionViewRequest } from '@nessie/schemas'
+import { ExecutorSessionViewOffersSchema, type ExecutorSessionViewRequest } from '@nessie/executor-protocol'
 
 import { executorApi } from './api-client.js'
 import type { CodingSessionsDaemon } from './coding-sessions-daemon.js'

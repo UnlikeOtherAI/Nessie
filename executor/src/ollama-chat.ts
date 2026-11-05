@@ -3,7 +3,7 @@ import type {
   ProviderMessage,
   ProviderToolCall,
   ResponsesContinuation,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import {
   assertLoopbackOrigin,

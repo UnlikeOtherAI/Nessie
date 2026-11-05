@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { canonicalExecutorJson, type ExecutorChatgptContext } from '@nessie/schemas'
+import { canonicalExecutorJson, type ExecutorChatgptContext } from '@nessie/executor-protocol'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import { createLocalInferenceDaemonApi } from './local-inference-api.js'
 import { LocalInferenceCoordinator } from './local-inference-coordinator.js'

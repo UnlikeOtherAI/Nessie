@@ -1,4 +1,4 @@
-import type { ExecutorInferenceSource, LocalInferenceAttemptRequest } from '@nessie/schemas'
+import type { ExecutorInferenceSource, LocalInferenceAttemptRequest } from '@nessie/executor-protocol'
 import type { OllamaChatEvent } from './ollama-chat.js'
 import { streamOllamaChat } from './ollama-chat.js'
 import { observeOllamaInventory } from './ollama-observed.js'

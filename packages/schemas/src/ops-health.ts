@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const WorkerHealthStatusSchema = z.enum(['up', 'stale', 'down'])
 export type WorkerHealthStatus = z.infer<typeof WorkerHealthStatusSchema>

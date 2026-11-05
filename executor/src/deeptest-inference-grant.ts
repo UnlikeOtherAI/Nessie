@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
 
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson } from '@nessie/executor-protocol'
 import { loadCodingSessionsConfig } from './coding-session/config.js'
 import { codingSessionsConfigPath } from './coding-sessions-policy.js'
 import { readLocalOpenAiConfig } from './openai-local-config.js'

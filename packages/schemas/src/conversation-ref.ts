@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from './ids.js'
+import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 
 /**
  * `Message.metadata.conversationRef` — the doorway into an agent conversation.

@@ -2,7 +2,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Readable, Writable } from 'node:stream'
 
-import type { ExecutorCommandEnvelope } from '@nessie/schemas'
+import type { ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 
 import { createExecutorBrowserSessionManager, type ExecutorBrowserSessionManager } from './browser-session-manager.js'
 import { createExecutorCommandSessionManager, type ExecutorCommandSessionManager } from './command-session-manager.js'

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { ExecutorInferenceSourceSchema } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema } from '@nessie/executor-protocol'
 import type { ObservedInferenceModel } from './local-inference-backend.js'
 import type { ChatgptAccessLease, ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import { ChatgptError, chatgptProviderFailure, isRecord } from './chatgpt-errors.js'

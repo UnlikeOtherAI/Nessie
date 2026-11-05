@@ -5,7 +5,7 @@ import test from 'node:test'
 import {
   canonicalExecutorJson,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { executeExecutorCommand } from '../src/daemon.js'
 import type { ExecutorBrowserSessionManager } from '../src/browser-session-manager.js'

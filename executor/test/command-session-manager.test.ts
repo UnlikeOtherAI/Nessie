@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import test from 'node:test'
 
-import type { ExecutorCommandEnvelope } from '@nessie/schemas'
+import type { ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 
 import { createExecutorCommandSessionManager } from '../src/command-session-manager.js'
 import { createDeepTestSourceSnapshot } from '../src/deeptest-source-snapshot.js'

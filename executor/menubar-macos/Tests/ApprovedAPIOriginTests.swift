@@ -14,10 +14,9 @@ final class ApprovedAPIOriginTests: XCTestCase {
                 .deletingLastPathComponent() // Tests
                 .deletingLastPathComponent() // menubar-macos
                 .deletingLastPathComponent() // executor
-                .deletingLastPathComponent() // repository root
             return try String(
                 contentsOf: repository
-                    .appendingPathComponent("packages/schemas/src/executor-pairing-origins.ts"),
+                    .appendingPathComponent("packages/protocol/src/executor-pairing-origins.ts"),
                 encoding: .utf8
             )
         }

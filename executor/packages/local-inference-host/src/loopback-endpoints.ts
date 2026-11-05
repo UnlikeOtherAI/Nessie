@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson } from '@nessie/executor-protocol'
 
 export const DEFAULT_OLLAMA_LOOPBACK_ORIGINS = [
   'http://127.0.0.1:11434',

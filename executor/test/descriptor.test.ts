@@ -6,7 +6,7 @@ import {
   canonicalExecutorPayload,
   ExecutorSignedDescriptorSchema,
   EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { assertHostSupportsOperations, buildSignedDescriptor } from '../src/descriptor.js'
 import type { ExecutorHost } from '../src/host-platform.js'

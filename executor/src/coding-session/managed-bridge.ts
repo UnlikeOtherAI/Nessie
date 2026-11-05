@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { ExecutorCodingSessionCloseSchema, type PersonalInferenceAuthority } from '@nessie/schemas'
+import { ExecutorCodingSessionCloseSchema, type PersonalInferenceAuthority } from '@nessie/executor-protocol'
 import { assertPersonalHostExecution } from '../personal-host-execution.js'
 
 import {

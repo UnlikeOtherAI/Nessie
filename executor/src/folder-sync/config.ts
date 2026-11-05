@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, realpath, rename } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import type { FolderSyncConsoleRefusal } from '@nessie/schemas'
+import type { FolderSyncConsoleRefusal } from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import type { ExecutorWorkspaceFolder } from '../workspace-folders.js'

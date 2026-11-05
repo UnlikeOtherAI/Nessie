@@ -1,4 +1,4 @@
-import { LOCAL_INFERENCE_MAX_FRAME_BYTES } from '@nessie/schemas'
+import { LOCAL_INFERENCE_MAX_FRAME_BYTES } from '@nessie/executor-protocol'
 
 export type LocalInferenceStreamFrameType = 'output_text.delta' | 'reasoning_text.delta'
 

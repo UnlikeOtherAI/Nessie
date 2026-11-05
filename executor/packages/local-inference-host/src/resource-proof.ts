@@ -1,5 +1,5 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
-import { ExecutorInferenceSourceSchema, type ExecutorInferenceSource } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema, type ExecutorInferenceSource } from '@nessie/executor-protocol'
 
 /** A resource key proves shared local custody; it grants no model or source access. */
 export type LocalInferenceResourceAttachment = {

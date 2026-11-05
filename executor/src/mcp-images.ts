@@ -11,7 +11,7 @@ import {
   sniffExecutorImageMimeType,
   type ExecutorImageMimeType,
   type ExecutorImageReference,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 /**
  * Images leave an MCP result on the machine, before the result is measured.

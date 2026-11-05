@@ -6,7 +6,7 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   ExecutorCodingSessionsFactsSchema,
   type ExecutorCodingSessionsFacts,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import {
   CODING_SESSIONS_CONFIG_DIGEST_ENV,

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/schemas'
+import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 import { createHash } from 'node:crypto'
 
 import { executeExecutorCommand } from '../src/daemon.js'

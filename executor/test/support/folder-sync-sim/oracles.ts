@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { folderSyncCountsAreSettled } from '@nessie/schemas'
+import { folderSyncCountsAreSettled } from '@nessie/executor-protocol'
 
 import { applyRecord, parseIndex, parseJournal, type IndexFile } from '../../../src/folder-sync/index-store.js'
 import { isIgnoredPath } from '../../../src/folder-sync/ignore.js'

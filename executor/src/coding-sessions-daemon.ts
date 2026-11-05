@@ -15,7 +15,7 @@ import {
   type ExecutorCodingSessionsFacts,
   type ExecutorCodingSessionSummary,
   type ExecutorMcpCallOwner,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { LocalCommandPolicy } from './command-policy.js'
 import { loadCodingSessionsConfig } from './coding-session/config.js'
