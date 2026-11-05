@@ -25,6 +25,9 @@ export const authorizeContextSources = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
   receipts: readonly ContextSourceReceipt[],
 ): Promise<void> => {
+  // A provider or native tool may outlive the previous admission receipt.
+  // Renew the same captured human before consuming its current entitlement proof.
+  await context.assertHumanAuthority?.()
   const principalContext = { actorContext: payload.actorContext, agentId: context.agent.id }
   const effectiveUserId = resolveEffectiveUserId(principalContext)
   const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
