@@ -56,8 +56,10 @@ try {
   await page.getByText('Rename the board column menu').first().waitFor({ timeout: 60_000 })
   // A computer says how much of this reader's work is on it, and one that is
   // not answering says that instead — never a stale reading.
+  // By its own test id: a computer's name also appears on every task row
+  // that runs there, so the name alone does not name the row.
   const nav = page.getByRole('navigation', { name: 'Dev' })
-  await nav.getByText('Maxis').waitFor({ timeout: 30_000 })
+  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').waitFor({ timeout: 30_000 })
   await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
   assert.equal(await page.getByText('Email signature merge fields').count(), 0,
     'finished work is folded away until it is asked for')
