@@ -21,6 +21,11 @@ and overlapping rendering preparation on the same revision.
 channel's tenant/team and disappear through service recovery without deleting their rows.
 The worker gate includes two OS sender processes overlapping on one batch; the
 same fixture runs before the full worker replicas start in `test:smoke:multi`.
+It also covers changed CRM consent, claimed-row release and recovery on a CRM
+outage, and the original human/team carried by the shared DeepCRM transport.
+The team-admin gate checks language-specific fields and unapproved WhatsApp
+revisions. The API `test:client-tasks` gate retains the shared human-transport
+regressions after its move to `@nessie/mcp-manage`.
 The local headless admin journey is `test:e2e:outreach`; customer services uses
 `test:e2e:clients-services`. Browser checks never run in CI.
 For the shared disclosure renderer, run `node scripts/run-tests.mjs ui

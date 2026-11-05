@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type MessageTemplateVariant, type PrismaClient } from '@prisma/client'
 import {
   ClientLanguageTagSchema,
   emptyOutreachSkipped,
@@ -22,6 +22,7 @@ import {
 } from './rows.js'
 import { readOutreachSettings } from './settings.js'
 import { outreachAddress, outreachConsentSkip, outreachHardStops } from './stops.js'
+import { outreachSourceWording, outreachTemplateVariants } from './render.js'
 
 /**
  * The database half of working out who a batch goes to, a channel-neutral
@@ -164,12 +165,12 @@ const addSkipped = (base: OutreachSkipped, more: Partial<OutreachSkipped>): Outr
   Object.fromEntries(Object.entries(base).map(([key, value]) =>
     [key, value + (more[key as keyof OutreachSkipped] ?? 0)])) as OutreachSkipped
 
-/** The fields a batch's wording names, in every variant it may send. */
-export const outreachRequiredKeys = async (db: OutreachDb, batch: OutreachBatchRow): Promise<string[]> => {
-  if (!batch.templateId) return outreachMergeKeys(`${batch.subject ?? ''}\n${batch.body}`)
-  const variants = await db.messageTemplateVariant.findMany({ where: { channel: batch.channel,
-    templateId: batch.templateId }, select: { body: true, subject: true } })
-  return outreachMergeKeys(variants.map((variant) => `${variant.subject ?? ''}\n${variant.body}`).join('\n'))
+/** The fields in the exact wording rendering will select for this recipient. */
+export const outreachRequiredKeys = (
+  batch: OutreachBatchRow, language: string, variants: Map<string, MessageTemplateVariant> | null,
+): string[] => {
+  const wording = outreachSourceWording(batch, language, variants)
+  return wording ? outreachMergeKeys(`${wording.subject ?? ''}\n${wording.body}`) : []
 }
 
 /** Each address's language as the Clients contact holds it: preferred, else the first it speaks. */
@@ -226,7 +227,7 @@ export const commitOutreachAudienceStep = async (
     else people.set(address, { ...candidate, address })
   }
   const stops = await outreachHardStops(tx, batch, [...people.keys()], now)
-  const required = await outreachRequiredKeys(tx, batch)
+  const variants = batch.templateId ? await outreachTemplateVariants(tx, batch.templateId, channel) : null
   const shared = outreachBatchFields(batch)
   const languages = await contactLanguages(tx, batch, [...people.keys()])
   const rows: Prisma.OutreachRecipientCreateManyInput[] = []
@@ -238,11 +239,12 @@ export const commitOutreachAudienceStep = async (
     const name = person.name.trim()
     const fields: Record<string, string> = { ...shared, ...person.fields,
       first_name: person.fields.first_name ?? outreachFirstName(name), name: person.fields.name ?? name }
-    if (required.some((key) => !fields[key]?.trim())) { bump('missingField'); continue }
     const contact = languages.get(person.address)
+    const language = batch.translate ? contact?.language ?? batch.sourceLanguage : batch.sourceLanguage
+    const required = outreachRequiredKeys(batch, language, variants)
+    if (required.some((key) => !fields[key]?.trim())) { bump('missingField'); continue }
     rows.push({ address: person.address, authorityId: person.authorityId, batchId: batch.id,
-      contactId: contact?.contactId ?? null, fields, language: batch.translate
-        ? contact?.language ?? batch.sourceLanguage : batch.sourceLanguage,
+      contactId: contact?.contactId ?? null, fields, language,
       name, organizationId: batch.organizationId, providerRecordId: person.providerRecordId, teamId: batch.teamId })
   }
   const { maxRecipientsPerBatch } = await readOutreachSettings(tx, scope)

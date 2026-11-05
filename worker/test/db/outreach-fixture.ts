@@ -25,6 +25,7 @@ import type {
   OutreachChannelSend,
 } from '../../src/control/outreach/channel-send.js'
 import { sendOutreachBatch } from '../../src/control/outreach/send-batch.js'
+import type { OutreachConsentReader } from '../../src/control/outreach/consent.js'
 
 /**
  * One local organisation and team with a person granted on an SMS channel,
@@ -124,12 +125,16 @@ export const outreachWorkerFixture = async (t: TestContext) => {
       : { code: answer.kind === 'unknown' ? 'DELIVERY_UNKNOWN' : answer.code, kind: 'refused' }
   }
 
+  // Consent outcomes are supplied at the CRM read boundary; its signed transport has its own coverage.
+  const consentReader = { read: (async () => new Map()) as OutreachConsentReader }
+  const readConsent: OutreachConsentReader = (input) => consentReader.read(input)
   const send = (job: OutreachSendJob, provider: Provider = ACCEPT, signal = new AbortController().signal) =>
-    sendOutreachBatch({ prepareAuthority, prisma, send: fakeSend(provider) }, job, { signal })
+    sendOutreachBatch({ prepareAuthority, prisma, readConsent, send: fakeSend(provider) }, job, { signal })
 
   /** The worker's own channel sender, down to the mailbox's SMTP hand-over, which is the one seam replaced. */
   const sendThrough = (job: OutreachSendJob, channelSend: OutreachChannelSend) =>
-    sendOutreachBatch({ prepareAuthority, prisma, send: channelSend }, job, { signal: new AbortController().signal })
+    sendOutreachBatch({ prepareAuthority, prisma, readConsent, send: channelSend },
+      job, { signal: new AbortController().signal })
 
   /** The team's mailbox as an email channel, with the person managing it and its sign-in stored. */
   const emailChannel = async (encryptionSecret: string) => {
@@ -169,6 +174,7 @@ export const outreachWorkerFixture = async (t: TestContext) => {
     return `+44770090${String(1000 + issued)}`
   })
 
-  return { batchOf, emailChannel, numbers, offered, organization, prepareAuthority, prisma, queued, resume, scope,
+  return { batchOf, consentReader, emailChannel, numbers, offered, organization,
+    prepareAuthority, prisma, queued, resume, scope,
     send, sendThrough, sendingBatch, sms, standing, states, team, user }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import {
   cancelOutreachBatch,
+  CustomerProviderError,
   claimOutreachRecipients,
   stampOutreachSendKey,
 } from '@nessie/team-admin'
@@ -12,6 +13,43 @@ import { ACCEPT, outreachWorkerFixture } from './outreach-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 const job = (batch: { id: string; epochId: string }) => ({ authorityEpochId: batch.epochId, batchId: batch.id })
+
+runDatabaseTest('marketing re-reads consent after review and never offers a withdrawn recipient', async (t) => {
+  const f = await outreachWorkerFixture(t)
+  const batch = await f.sendingBatch(f.numbers(2))
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { purpose: 'marketing' } })
+  let read = false
+  f.consentReader.read = async ({ claims, epoch }) => {
+    read = true
+    assert.equal(epoch.userId, f.user.id)
+    assert.equal(f.offered.length, 0, 'consent is read before any provider call')
+    return new Map(claims.map((claim) => [claim.id, { state: claim.address === batch.order[0]
+      ? 'declined' as const : 'confirmed' as const, at: null, source: null }]))
+  }
+  await f.send(job(batch))
+  assert.equal(read, true)
+  assert.deepEqual(f.offered, batch.order.slice(1))
+  assert.deepEqual(Object.values(await f.states(batch.id)), ['skipped:declined', 'sent'])
+})
+
+runDatabaseTest('a consent read outage releases claims and the same batch recovers after its pause', async (t) => {
+  const f = await outreachWorkerFixture(t)
+  const batch = await f.sendingBatch(f.numbers(2))
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { purpose: 'marketing' } })
+  f.consentReader.read = async () => { throw new CustomerProviderError('UNAVAILABLE', 'CRM unavailable') }
+  await f.send(job(batch))
+  assert.deepEqual(f.offered, [])
+  assert.deepEqual(Object.values(await f.states(batch.id)), ['pending', 'pending'])
+  assert.equal((await f.batchOf(batch.id)).pauseReason, 'senderUnavailable')
+  const held = await f.prisma.outreachRecipient.count({ where: { batchId: batch.id,
+    OR: [{ claimedAt: { not: null } }, { sendKey: { not: null } }] } })
+  assert.equal(held, 0)
+  f.consentReader.read = async () => new Map()
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { pausedUntil: new Date(Date.now() - 1000) } })
+  await f.send(job(batch))
+  assert.deepEqual(f.offered, batch.order)
+  assert.equal((await f.batchOf(batch.id)).status, 'sent')
+})
 
 runDatabaseTest('every recipient gets one message, linked back to their row, and a second run sends nothing', async (t) => {
   const f = await outreachWorkerFixture(t)
@@ -133,7 +171,8 @@ runDatabaseTest('a sender that cannot send now pauses the batch, and the sweep r
 
     await f.send(job(batch))
     assert.equal((await f.batchOf(batch.id)).status, 'paused', 'a job that comes early leaves the pause alone')
-    await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { pausedUntil: new Date(Date.now() - 1_000) } })
+    await f.prisma.outreachBatch.update({ where: { id: batch.id },
+      data: { pausedUntil: new Date(Date.now() - 1_000) } })
     assert.ok(await reviveDueOutreachBatches(f.prisma) >= 1)
     row = await f.batchOf(batch.id)
     assert.deepEqual([row.status, row.pauseReason, row.pausedUntil], ['sending', null, null])
