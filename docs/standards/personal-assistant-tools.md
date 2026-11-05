@@ -1,5 +1,13 @@
 # Personal-assistant tools and route mirroring
 
+Person-requested Clients catalogue/typed records/fields, outreach/templates,
+personal watches and advanced machine-only profile operations share the
+[internal management admission](outreach.md#internal-management-tools) and
+[CRM product adapters](clients-crm-records.md#agent-and-public-mcp-adapters).
+Their exact PA-home or explicitly granted bound-project source is re-read
+before the canonical API application service runs. Native tools alone do not
+configure typed field presentation.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
