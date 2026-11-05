@@ -14342,6 +14342,28 @@ model CommsCrmAuthority {
   @@map("comms_crm_authorities")
 }
 
+/// Immutable exact-create receipt. Stores no CRM values or human profile.
+/// Retained across authority changes so an old key can never become a fresh create.
+model CommsCrmCreateAttempt {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  teamId           String   @map("team_id") @db.Uuid
+  actorId          String   @map("actor_id")
+  subject          String
+  key              String
+  inputHash        String   @map("input_hash")
+  authorityId      String   @map("authority_id") @db.Uuid
+  authorityHash    String   @map("authority_hash")
+  objectId         String   @map("object_id")
+  schemaVersion    String   @map("schema_version")
+  recordId         String?  @map("record_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  finishedAt       DateTime? @map("finished_at")
+
+  @@unique([organizationId, teamId, actorId, key], map: "crm_create_attempt_scope_key")
+  @@map("comms_crm_create_attempts")
+}
+
 // Contact identities (docs/plans/2026-09-28-comms/contact-identities/).
 // Nessie owns the channel identities it ingests, the contact that groups
 // them, the link from a contact to one CRM record per authority, the

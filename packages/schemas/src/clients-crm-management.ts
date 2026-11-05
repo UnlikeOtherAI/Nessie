@@ -8,6 +8,8 @@ export const CLIENTS_CRM_RECORD_WRITE_TOOL_ID = 'clients_crm_record_write'
 export const CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID = 'clients_crm_schema_write'
 const ObjectScope = CrmScopeParamsSchema.omit({ provider: true, teamId: true })
 const RecordScope = ObjectScope.extend({ recordId: z.string().min(1).max(200) })
+// Internal create identity is the verified server dispatch receipt, never a model field.
+const InternalRecordWrite = CrmRecordWriteSchema.omit({ idempotencyKey: true })
 export const ClientsCrmReadInputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('catalog') }).strict(),
   z.object({ action: z.literal('schema'), object: ObjectScope }).strict(),
@@ -18,8 +20,8 @@ export const ClientsCrmReadInputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('get'), record: RecordScope }).strict(),
 ])
 export const ClientsCrmRecordWriteInputSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('create'), object: ObjectScope, record: CrmRecordWriteSchema }).strict(),
-  z.object({ action: z.literal('update'), object: RecordScope, record: CrmRecordWriteSchema }).strict(),
+  z.object({ action: z.literal('create'), object: ObjectScope, record: InternalRecordWrite }).strict(),
+  z.object({ action: z.literal('update'), object: RecordScope, record: InternalRecordWrite }).strict(),
 ])
 export const ClientsCrmSchemaWriteInputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('field_define'), object: ObjectScope, field: CrmFieldWriteSchema }).strict(),

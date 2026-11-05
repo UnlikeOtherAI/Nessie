@@ -40,7 +40,7 @@ export type CrmRecordProvider = {
     nextCursor: string | null
   }>
   get(id: string): Promise<CrmRecord>
-  create(values: Record<string, unknown>): Promise<CrmProviderMutation>
+  create(values: Record<string, unknown>, idempotencyKey?: string): Promise<CrmProviderMutation>
   update(id: string, values: Record<string, unknown>, version: string | null): Promise<CrmProviderMutation>
   defineField(field: CrmFieldDefinition): Promise<CrmProviderMutation>
   updateField(field: CrmFieldDefinition, optionsChanged?: boolean): Promise<CrmProviderMutation>
