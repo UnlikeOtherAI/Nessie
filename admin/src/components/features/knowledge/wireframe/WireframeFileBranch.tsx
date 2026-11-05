@@ -25,19 +25,19 @@ export const WireframeFileBranch: SidebarBranchAdapter<Params> = ({ params, chil
     retryLabel: t('wireframe.retry'), onRetry: () => { void query.refetch() } }
   else {
     const files = Object.keys(content.files).sort()
-    const folders = new Set(['content/components'])
+    const folders = new Set<string>()
     for (const file of files) {
       const parts = file.split('/')
       for (let count = 2; count < parts.length; count++) folders.add(parts.slice(0, count).join('/'))
     }
-    // Existing modules may use a capital C; show their actual folder only once.
-    if ([...folders].some(folder => folder === 'content/Components')) folders.delete('content/components')
+    const componentFolders = [...folders].filter(folder => /^content\/components$/iu.test(folder))
+    if (!componentFolders.length) folders.add('content/components')
     const rows = (parent: string): SidebarMenuItem[] => {
       const direct = (path: string) => path.slice(0, path.lastIndexOf('/')) === parent
       return [
         ...[...folders].filter(direct).sort().map((folder): SidebarMenuItem => {
           const name = folder.split('/').at(-1)!
-          const label = /^components$/iu.test(name) ? t('wireframe.components')
+          const label = /^components$/iu.test(name) && componentFolders.length < 2 ? t('wireframe.components')
             : name === 'pages' ? t('wireframe.pages') : name
           const expanded = !closed.has(folder)
           const toggle = () => setClosed(current => {

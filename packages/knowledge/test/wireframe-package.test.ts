@@ -46,7 +46,7 @@ test('invalid YAML, duplicate page ids, recursive aliases and missing template a
 test('ambiguous shared definitions and page files outside the pages folder are refused', () => {
   const duplicate = starter()
   duplicate.files['content/another-components.yaml'] = duplicate.files['content/components.yaml']!
-  assert.throws(() => validateWireframePackage(duplicate), /content\/components/)
+  assert.throws(() => validateWireframePackage(duplicate), /Duplicate wireframe document/)
   const misplaced = starter()
   misplaced.files['content/home.yaml'] = misplaced.files['content/pages/home.yaml']!
   delete misplaced.files['content/pages/home.yaml']
@@ -96,4 +96,21 @@ test('legacy root component definitions remain usable', () => {
   content.files['content/templates.yaml'] = content.files['content/templates.yaml']!.replace('shared.footer', 'footer')
   validateWireframePackage(content)
   for (const html of render(content.files).pages.values()) assert.match(html, /Shared footer/)
+})
+
+
+test('legacy singleton component filenames and unused module expansion remain safe', () => {
+  const legacy = starter()
+  const root = JSON.parse(legacy.files['content/components.yaml']!)
+  legacy.files['content/library.yml'] = JSON.stringify(root)
+  delete legacy.files['content/components.yaml']
+  validateWireframePackage(legacy)
+  for (const html of render(legacy.files).pages.values()) assert.match(html, /Shared footer/)
+  const content = starter()
+  const definitions: Record<string, unknown> = { leaf: { root: { id: 'leaf', component: 'text', props: { text: 'Leaf' } } } }
+  for (let i = 0; i < 18; i++) definitions[`level${i}`] = { root: { id: `node${i}`, component: 'section',
+    children: [0, 1].map(n => ({ id: `use${n}`, use: i ? `level${i - 1}` : 'leaf' })) } }
+  content.files['content/components/unused.yaml'] = JSON.stringify({ documentType: 'components', id: 'unused',
+    specVersion: '1.1', components: definitions })
+  assert.throws(() => validateWireframePackage(content), /too large/)
 })

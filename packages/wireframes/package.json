@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "js-yaml": "^4.1.0",
-    "wireframes": "github:UnlikeOtherAI/wireframes#49e6910316747dcba75a65779112aae30a0fcab7"
+    "wireframes": "github:UnlikeOtherAI/wireframes#128e10a47648e59a0267033ec06769f03deab61f"
   },
   "devDependencies": {
     "esbuild": "^0.27.7"
