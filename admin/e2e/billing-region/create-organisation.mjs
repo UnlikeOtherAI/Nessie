@@ -199,6 +199,10 @@ try {
         // Dismissal belongs to this organisation. A second creation must open its own payment setup.
         await setup.getByRole('button', { name: 'Close', exact: true }).click()
         await setup.waitFor({ state: 'hidden' })
+        if (viewport.width < 768) {
+          await page.getByRole('button', { name: 'Channels', exact: true }).filter({ visible: true }).click()
+          await page.waitForURL((url) => url.pathname === '/channels')
+        }
         await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
         await page.getByRole('menu', { name: 'Teams', exact: true })
           .getByRole('button', { name: 'Add team', exact: true }).click()
@@ -216,7 +220,6 @@ try {
         console.log(`PASS ${viewport.name} ${refused ? 'refused set lands on Credits and billing' : 'created and set'}`)
       } catch (error) {
         await writeFile(resolve(proofDir, `${name}-document.html`), await page.content())
-
         await writeFile(resolve(proofDir, `${name}-diagnostic.txt`),
           `${page.url()}\n${steps.join('\n')}\n${await page.locator('body').innerText()}\n${errors.join('\n')}\n`
           + `${diagnostics.join('\n')}\nPending: ${[...pending].map((request) => new URL(request.url()).pathname).join('\n')}`)
