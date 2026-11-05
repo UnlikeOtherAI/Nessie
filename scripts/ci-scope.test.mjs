@@ -8,7 +8,7 @@ import { packageScopeForFiles } from './ci-package-scope.mjs';
 
 test('Turbo configuration alone selects no CI checks, at any workspace depth', () => {
   for (const file of ['turbo.json', 'turbo.jsonc', 'admin/turbo.json',
-    'packages/runtime/turbo.json', 'executor/turbo.jsonc']) {
+    'packages/runtime/turbo.json', 'executor/turbo.jsonc', 'desktop/turbo.json']) {
     for (const [key, enabled] of Object.entries(scopesForFiles([file]))) {
       assert.equal(enabled, false, `${file}: ${key}`);
     }
