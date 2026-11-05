@@ -1,5 +1,6 @@
 import { loadConfig } from '@nessie/config'
-import { attributionFromActorContext, recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
+import { attributionFromActorContext, isRequesterIdentityRefusal, providerFailureDetails,
+  recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
 import type { AuthorizedActionContext, CrmWatchEvent, CrmWatchConfig } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -13,6 +14,22 @@ const STRUCTURE = new Set<CrmWatchEvent['kind']>(['link', 'unlink', 'merge', 'un
 const ACTIVITY_RELATIONS = new Set(['activity_about', 'note_about', 'task_about'])
 export type CrmWatchDecision = z.infer<typeof Decision>
 
+/** Evidence the model cannot safely judge needs an explicit change by the person. */
+export class CrmWatchCriteriaError extends Error {}
+
+export const crmWatchJudgementHealth = (
+  error: unknown,
+): 'unavailable' | 'needs_sign_in' | 'criteria_unavailable' => {
+  if (isRequesterIdentityRefusal(error)) return 'needs_sign_in'
+  const unknownSpend = typeof error === 'object' && error !== null
+    && 'rootInferenceUsageUnknown' in error && error.rootInferenceUsageUnknown === true
+  const failure = providerFailureDetails(error)
+  const refused = failure?.statusCode !== undefined && failure.statusCode >= 400 && failure.statusCode < 500
+    && ![408, 425, 429].includes(failure.statusCode)
+  return error instanceof CrmWatchCriteriaError || unknownSpend || failure?.creditRefusal || refused
+    ? 'criteria_unavailable' : 'unavailable'
+}
+
 /** Explicit kinds need no interpretation; custom/significant meaning is model-judged. */
 export const judgeCrmRecordWatch = async (deps: { prisma: PrismaClient; ledgerIdentity?: LedgerIdentityService | null },
   input: { config: CrmWatchConfig; events: CrmWatchEvent[]; actor: AuthorizedActionContext; requestId: string },
@@ -23,7 +40,7 @@ export const judgeCrmRecordWatch = async (deps: { prisma: PrismaClient; ledgerId
       && !((event.kind === 'link' || event.kind === 'unlink') && ACTIVITY_RELATIONS.has(event.relation_type ?? ''))),
     sufficientEvidence: true, summary: '' }
   const evidence = JSON.stringify(input.events)
-  if (Buffer.byteLength(evidence) > 8192) throw new Error('CRM_WATCH_EVIDENCE_TOO_LARGE')
+  if (Buffer.byteLength(evidence) > 8192) throw new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_TOO_LARGE')
   const actor = { ...input.actor, actionContext: { ...input.actor.actionContext, requestId: input.requestId } }
   const attribution = { ...attributionFromActorContext(actor, { agentId: null, runId: null,
     systemComponent: 'crm-record-watch' }), actorType: 'user' as const }
@@ -50,8 +67,11 @@ export const judgeCrmRecordWatch = async (deps: { prisma: PrismaClient; ledgerId
       criteria: input.config.criteria, events: input.events }) }],
   })
   await recordInferenceUsage(deps.prisma, { attribution, invocations: result.invocations })
-  if (result.status !== 'completed' || !result.finalAnswer) throw new Error('CRM_WATCH_JUDGEMENT_UNAVAILABLE')
-  const decision = Decision.parse(JSON.parse(result.finalAnswer))
-  if (!decision.sufficientEvidence) throw new Error('CRM_WATCH_EVIDENCE_INSUFFICIENT')
+  if (result.status !== 'completed' || !result.finalAnswer)
+    throw new CrmWatchCriteriaError('CRM_WATCH_JUDGEMENT_UNAVAILABLE')
+  let decision: CrmWatchDecision
+  try { decision = Decision.parse(JSON.parse(result.finalAnswer)) }
+  catch (cause) { throw new CrmWatchCriteriaError('CRM_WATCH_JUDGEMENT_INVALID', { cause }) }
+  if (!decision.sufficientEvidence) throw new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_INSUFFICIENT')
   return decision
 }

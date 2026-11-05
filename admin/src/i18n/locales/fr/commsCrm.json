@@ -1234,7 +1234,7 @@
     },
     "health": {
       "ok": "Les nouvelles modifications enregistrées sont surveillées.",
-      "unavailable": "DeepCRM est indisponible. La surveillance réessaiera automatiquement.",
+      "unavailable": "Les modifications n’ont pas pu être vérifiées. La surveillance réessaiera automatiquement.",
       "needs_sign_in": "Cette surveillance s’est arrêtée car votre accès à cette fiche doit être renouvelé. Enregistrez et reprenez pour la redémarrer.",
       "agent_unavailable": "L’agent choisi est indisponible. Choisissez un autre agent ou un message à vous-même.",
       "criteria_unavailable": "La vérification par le modèle nécessite votre attention. Vérifiez l’accès au modèle ou les critères, puis enregistrez à nouveau."
