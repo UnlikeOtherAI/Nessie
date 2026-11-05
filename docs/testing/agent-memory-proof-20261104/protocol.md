@@ -253,3 +253,18 @@ Each ordinary live CLI study currently uses its selected route for both
 extraction and reading. Such a result is not a frontier-writer/small-reader
 cross-model result; that would require a separately frozen writer snapshot
 and an explicitly recorded writer route.
+
+
+## Explicit saved-procedure projection repair
+
+The real Cobalt browser context showed a 929-character explicitly saved
+procedure cut to its opening fragment as an ordinary thought; the critical
+later steps were absent. Its stored memory type was procedural, but the
+canonical personal-recall projection dropped that field. Preserve the existing
+type without a new query or classifier, render an unverified index in the same
+five thought slots, and preload only an already-authorised memory_read.
+Checkpoint restoration must keep that current reader. Retain the 220-character
+entry cap and the exact reference; body search results remain body reads.
+Validate the complete source/body through normal browser use on the final
+build. The ongoing 6b40 study remains on its original source and is not
+relabeled as testing this later repair.

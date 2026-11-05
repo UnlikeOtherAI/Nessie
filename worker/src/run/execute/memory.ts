@@ -40,7 +40,7 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
-import { memoryIndexParts, type RecalledThought } from './memory-index.js'
+import { isSavedProcedure, memoryIndexParts, type RecalledThought } from './memory-index.js'
 
 const MAX_MEMORY_RESULTS = 5
 
@@ -108,11 +108,12 @@ export const stripLeadingSectionTag = (text: string): string =>
 export const buildMemoryContext = (input: {
   memories: readonly RecalledThought[]
   learned?: LearnedContext | null
-}): RenderedMemorySection => renderMemorySection({
-  cards: input.learned?.cards ?? [],
-  learned: input.learned?.learned ?? [],
-  ...memoryIndexParts(input.memories),
-})
+}): RenderedMemorySection & { hasProcedureIndex: boolean } => {
+  const parts = memoryIndexParts(input.memories)
+  return { ...renderMemorySection({ cards: input.learned?.cards ?? [],
+    learned: input.learned?.learned ?? [], ...parts }),
+  hasProcedureIndex: parts.procedures.length > 0 || input.memories.some(isSavedProcedure) }
+}
 
 /** Which memory tools a run holds, from its resolved toolset. */
 export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean; hasRead?: boolean }

@@ -265,15 +265,19 @@ exactly as before.
   names the run it was made for (`run_id`); a run marks injected and
   referenced only its own rows. `memory_search` marks the thoughts it returns
   as referenced (`markRecallsReferenced`).
-  - **Applied.** A memory is applied when the run reads it whole
-    (`memory_read`, which calls `markRecallApplied`) or its reply cites the
-    memory's `[memory <id>]` reference; recalled thoughts carry that reference
-    once n4 lands. `markRecallApplied` records it once per (run, thought) —
+  - **Applied.** The ledger records a deliberate body read (`memory_read`,
+    including a page, or an ordinary body result returned by `memory_search`)
+    or a reply citation of the memory's `[memory <id>]` reference. Search body
+    results are marked together in one transaction; an index descriptor alone
+    is not a body read. These are body-read/citation receipts, not proof that
+    every returned item influenced the answer. `markRecallApplied` records it
+    once per (run, thought) —
     on the run's newest recall row of it, or on a new row when the run read it
     without recalling it — bumps `thoughts.applied_count` in the same
     statement, and keeps the memory-service revision it was read as
-    (`remember_revision_id`, `remember_bundle_hash`). A memory merely shown
-    is never applied: exposure is not use.
+    (`remember_revision_id`, `remember_bundle_hash`). Automatic exposure or an
+    offered index alone is never applied. Outcomes are observations about the
+    run that opened the body, not a causal judgement of the memory itself.
   - **Outcome.** Only an applied memory gets one, `pass`, `fail` or
     `unknown`, from evidence that is not the agent's own claim, through the
     one writer `recordRecallOutcome`. Four sources write it: a **verifier**
@@ -438,9 +442,16 @@ recall/admission; they do not authorize autonomous learning.
 
 The existing recalled-memory rendering, receipts and disclosure sink carry these
 saves once, deduplicated against semantic/Remember results. The existing
-five-item total and 220 UTF-16-character per-entry projection remain unchanged;
-no stable system instruction changes. Exact representative context deltas and
-fixture/browser evidence are recorded with the focused local-memory evaluation.
+five-item total and 220 UTF-16-character per-entry projection remain unchanged.
+An explicitly saved procedural record retains its stored type through the
+personal recall projection. It is offered as an unverified index requiring
+`memory_read`, so truncation cannot silently remove its later steps or
+preconditions. This uses the existing thought slots, not the three-slot learned
+document list. An offered index preloads the reader only when that operation
+is already authorised, including after checkpoint restoration. A search that
+already returned body text needs no redundant read. Exact representative context
+deltas and fixture/browser evidence are recorded with the focused local-memory
+evaluation.
 
 Verification uses exported `DATABASE_URL` with `turbo run test:local-memory`
 for API and worker; the API task orders the worker prerequisite. The existing
@@ -469,3 +480,16 @@ document chrome without memory reads. It captures desktop and phone documents,
 instructions, and loaded, detail, shared, empty, disconnected, loading and error
 memory states. Set `AGENT_MEMORY_EVIDENCE` to an external directory;
 `AGENT_MEMORY_PHASE=before` captures those states on the base revision.
+
+
+## Original user-message indexing
+
+Original incoming messages are indexed verbatim with their embedding and source
+identifiers, without generative metadata or reasoning enrichment. Explicit
+conversation-summary captures retain that enrichment; post-run consolidation
+still extracts durable memories. A raw message is evidence of what was said or
+requested, not evidence that the work was completed. Automatic entries and
+deliberate search results identify that distinction. Ordinary recall excludes
+a raw copy whose source message is the current request, before admission and
+recall logging; the stored copy, earlier messages and authorised exact-ID reads
+are preserved. The labels count in the existing rendered memory budget.

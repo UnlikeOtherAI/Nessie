@@ -234,8 +234,14 @@ export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
 
 /** Checkpoints capture the catalog and recorded calls in one durable state write. */
 export const restoreRunCatalog = (catalog: ToolCatalog, resume: LoopResumeState): void => {
+  const readerOffered = catalog.isActive('memory_read')
   const availability = catalog.snapshot().revision.split(':')[0]
   if (resume.activeCatalogRevision?.split(':')[0] === availability) {
     catalog.restore(resume.activeToolIds ?? [])
+  }
+  // Current source-checked indexes still need their already-authorized reader
+  // when resuming a checkpoint written before the index was recognised.
+  if (readerOffered && !catalog.isActive('memory_read')) {
+    catalog.execute({ action: 'load', operationIds: ['memory_read'] })
   }
 }

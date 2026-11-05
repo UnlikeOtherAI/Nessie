@@ -7,6 +7,7 @@ import { builtinCatalogOperations, createRunToolCatalog, launchedExecutorOperati
   restoreRunCatalog } from './tool-catalog-adapter.js'
 import { estimateToolSchemaTokens } from './context-management.js'
 import { hasDocumentComposeTool } from './execute/run-inference.js'
+import { buildMemoryContext } from './execute/memory.js'
 
 test('an injected procedure index loads only an already authorized reader', () => {
   const input = { builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [],
@@ -270,4 +271,28 @@ test('namespace recovery uses the run projection after operation and capability 
     assert.deepEqual(result.selectionError?.availableChildren.map((item) => item.id), ['connected-apps'])
   }
   assert.deepEqual(catalog.snapshot(), before)
+})
+
+
+test('explicit saved procedures retain all slots and offer an authorized body reader across resume', () => {
+  const memories = Array.from({ length: 5 }, (_, i) => ({
+    id: `saved-procedure-${i}`, similarity: 1, memoryType: 'procedural',
+    metadata: { memory_origin: 'agent_memory_save' },
+    content: `Procedure for task ${i}: ${'A long workflow. '.repeat(60)}Stop after the bounded search.`,
+  }))
+  const rendered = buildMemoryContext({ memories })
+  assert.equal(rendered.hasProcedureIndex, true)
+  assert.match(rendered.text!, /Procedure index \(unverified\)\. Read with memory_read before use/)
+  for (const memory of memories) assert.ok(rendered.text!.includes(`[memory ${memory.id}]`))
+  assert.ok(!rendered.text!.includes('Stop after the bounded search.'), 'the index does not claim to be the full workflow')
+  const input = { builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [],
+    mcpToolset: { entries: [] } as never, hasProcedureIndex: rendered.hasProcedureIndex }
+  const catalog = createRunToolCatalog(input)
+  assert.equal(catalog.isActive('memory_read'), true)
+  const snapshot = catalog.snapshot()
+  restoreRunCatalog(catalog, { activeCatalogRevision: snapshot.revision,
+    activeToolIds: snapshot.activeIds.filter(id => id !== 'memory_read') } as never)
+  assert.equal(catalog.isActive('memory_read'), true)
+  assert.equal(createRunToolCatalog({ ...input,
+    selectedOperationIds: new Set(['memory_search']) }).hasOperation('memory_read'), false)
 })
