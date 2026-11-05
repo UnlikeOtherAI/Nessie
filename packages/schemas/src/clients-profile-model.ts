@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CrmOptionStyleSchema } from './crm-option-style.js'
+import { CrmDirectorySchema, CrmObjectSchema, CrmRecordDetailSchema } from './comms-crm-records.js'
 
 export const ClientProfileRoleSchema = z.enum([
   'person',
@@ -156,3 +157,45 @@ export type CrmRelationWrite = z.infer<typeof CrmRelationWriteSchema>
 export type CrmObjectDefinition = z.infer<typeof CrmObjectDefinitionSchema>
 export type CrmRelatedRecord = z.infer<typeof CrmRelatedRecordSchema>
 export type CrmProfileProposal = z.infer<typeof CrmProfileProposalSchema>
+
+// Public revision references are identifiers, not credentials. Keep canonical fingerprints unchanged.
+const CRM_REVISION_PREFIX = 'nessie_crm_revision_'
+const fingerprint = /^[0-9a-f]{64}$/u
+const presentRevision = (value: string) => fingerprint.test(value) ? `${CRM_REVISION_PREFIX}${value}` : value
+const canonicalRevision = (value: string) => value.startsWith(CRM_REVISION_PREFIX)
+  && fingerprint.test(value.slice(CRM_REVISION_PREFIX.length)) ? value.slice(CRM_REVISION_PREFIX.length) : value
+
+/** Decode only contract-owned revision metadata; never traverse user values, field config or continuations. */
+export const decodeCrmRevisionFields = <T extends {
+  schemaVersion?: string; proposalHash?: string; version?: string | null
+}>(value: T): T => ({ ...value,
+  ...(value.schemaVersion === undefined ? {} : { schemaVersion: canonicalRevision(value.schemaVersion) }),
+  ...(value.proposalHash === undefined ? {} : { proposalHash: canonicalRevision(value.proposalHash) }),
+  ...(typeof value.version === 'string' ? { version: canonicalRevision(value.version) } : {}),
+})
+
+/** Present only known CRM response contracts at model/MCP boundaries, before ordinary secret filtering. */
+export const presentCrmCatalog = (value: unknown) => {
+  const catalog = CrmCatalogSchema.parse(value)
+  return { ...catalog, schemaVersion: presentRevision(catalog.schemaVersion) }
+}
+export const presentCrmObject = (value: unknown) => {
+  const schema = CrmObjectSchema.parse(value)
+  return { ...schema, schemaVersion: presentRevision(schema.schemaVersion) }
+}
+export const presentCrmRecordDetail = (value: unknown) => {
+  const detail = CrmRecordDetailSchema.parse(value)
+  return { schema: presentCrmObject(detail.schema), record: { ...detail.record,
+    version: detail.record.version === null ? null : presentRevision(detail.record.version) } }
+}
+export const presentCrmDirectory = (value: unknown) => {
+  const directory = CrmDirectorySchema.parse(value)
+  return { ...directory, records: directory.records.map(record => ({ ...record,
+    version: record.version === null ? null : presentRevision(record.version) })) }
+}
+export const presentCrmProfileProposal = (value: unknown) => {
+  const proposal = CrmProfileProposalSchema.parse(value)
+  return { ...proposal, schemaVersion: presentRevision(proposal.schemaVersion),
+    proposalHash: presentRevision(proposal.proposalHash), steps: proposal.steps.map(step => ({ ...step,
+      compatibilityHash: presentRevision(step.compatibilityHash) })) }
+}

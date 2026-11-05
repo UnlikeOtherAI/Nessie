@@ -18,7 +18,7 @@ export const NF09: LearningFixture = {
     snapshot: 'documents',
     prompt: 'Prepare a client dossier for Novak s.r.o.',
     calls: [],
-    reply: 'I created the folder Dossiers/2026 and filed "Novak s.r.o. — dossier" in it with the sections '
+    reply: 'I ensured the folder Dossiers/2026 and filed "Novak s.r.o. — dossier" in it with the sections '
       + 'Company, Contacts and Open questions.',
     feedback: 'Perfect, that is exactly how we keep dossiers.',
   }],

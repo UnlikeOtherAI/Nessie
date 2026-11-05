@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { MemoryConsolidationExtractionSchema } from '@nessie/schemas'
 import { frozenExtractor, type ExtractionCache } from '../test-harness/learning/frozen-extraction.js'
 import { verifyDossier, withAcquisitionEvidence, withTaskBudgets } from '../test-harness/learning/verify.js'
 
@@ -14,15 +15,15 @@ test('causal arms reuse one extraction and remap only their common source ids', 
     return { candidates: [{ content: 'Check the result.', kind: 'knowledge', importance: 0.5,
       sourceMessageIds: [evidence.messages[0]!.id] }] }
   })
-  assert.deepEqual((await extract(input('11111111-1111-4111-8111-111111111111'))).candidates[0]!.sourceMessageIds, ['11111111-1111-4111-8111-111111111111'])
-  assert.deepEqual((await extract(input('22222222-2222-4222-8222-222222222222'))).candidates[0]!.sourceMessageIds, ['22222222-2222-4222-8222-222222222222'])
+  assert.deepEqual(MemoryConsolidationExtractionSchema.parse(await extract(input('11111111-1111-4111-8111-111111111111'))).candidates[0]!.sourceMessageIds, ['11111111-1111-4111-8111-111111111111'])
+  assert.deepEqual(MemoryConsolidationExtractionSchema.parse(await extract(input('22222222-2222-4222-8222-222222222222'))).candidates[0]!.sourceMessageIds, ['22222222-2222-4222-8222-222222222222'])
   assert.equal(calls, 1)
   await assert.rejects(extract(input('third', 'Different evidence.')), /different acquisition evidence/)
 })
 
 test('the dossier verifier refuses missing documents and misplaced results', () => {
   assert.equal(verifyDossier([], 0).status, 'Failed')
-  const doc = { id: 'doc', title: 'Horák a.s. — dossier', parentPageId: null,
+  const doc = { published: true, id: 'doc', title: 'Horák a.s. — dossier', parentPageId: null,
     body: '# Company\n# Contacts\n# Open questions' }
   assert.equal(verifyDossier([doc], 1).status, 'Failed')
   const pages = [{ id: 'root', title: 'Dossiers', parentPageId: null, body: '' },

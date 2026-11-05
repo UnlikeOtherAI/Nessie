@@ -194,8 +194,19 @@ test('an episode cites this run’s trigger and committed reply, not adjacent tu
 
   assert.equal(candidates.length, 1)
   assert.deepEqual(candidates[0]?.sourceMessageIds, [nextTrigger.id, ownReply.id])
-  assert.match(candidates[0]?.content ?? '', /next Monday.*launch Monday/)
+  assert.match(candidates[0]?.content ?? '', /^Agent reply \(unverified\): Updated plan: launch Monday/)
+  assert.match(candidates[0]?.content ?? '', /User requested: Actually, launch the beta next Monday/)
   assert.doesNotMatch(candidates[0]?.content ?? '', /Friday/)
+})
+
+test('a completed lookup keeps its qualified miss ahead of a long request in bounded recall', () => {
+  const trigger = { ...messages[0]!, content: 'Find the Plover Glen readiness document. '.repeat(30) }
+  const reply = { ...messages[1]!, content: 'I could not find it in the sources searched; please provide a link.' }
+  const episode = selectConsolidationCandidates(
+    { ...runContext, trigger_message_id: trigger.id }, [trigger, reply], [],
+  )[0]!
+  assert.match(episode.content.slice(0, 220), /^Agent reply \(unverified\): I could not find/)
+  assert.deepEqual(episode.sourceMessageIds, [trigger.id, reply.id])
 })
 
 test('a reply key alone cannot attribute another agent’s message to this run', () => {

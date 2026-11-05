@@ -9,6 +9,7 @@ import {
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
+import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
@@ -46,6 +47,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
 import { PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness } from './product-awareness.js'
 import { createProductAccessRefresh } from './product-access-context.js'
+import { createSubAgentToolAuthorizer } from './sub-agent-authorization.js'
 
 export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
@@ -69,12 +71,13 @@ export const runExecutionAgentLoop = async (
     additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
     capabilityIds: context.workerAssignment ? new Set(context.workerAssignment.capabilityIds) : null,
-    hasProcedureIndex: [...(context.promptSections?.values() ?? [])].some(section =>
+    hasProcedureIndex: context.hasProcedureIndex || [...(context.promptSections?.values() ?? [])].some(section =>
       (section.memory_procedures ?? 0) > 0),
   })
   catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
-    summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(workingContext.strategy === 'agent_managed') }])
+    summary: 'Inspect, edit or recover working context',
+    descriptor: contextViewDescriptor(workingContext.strategy === 'agent_managed') }])
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
@@ -220,6 +223,7 @@ export const runExecutionAgentLoop = async (
       },
       {
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
+        clientsIdentityOperation: deps.clientsIdentityOperation,
         reviewProposedAction: async (reviewInput) => {
           const reviewed = await reviewProposedToolAction(input.inference.runUtility, reviewInput)
           input.invocationSink.push(...reviewed.invocations)
@@ -228,44 +232,9 @@ export const runExecutionAgentLoop = async (
       },
     )
 
-  // The gate a sub-agent's own calls pass: the main loop's, rebuilt for the
-  // nested tool name. `mcpNames` are the MCP tools that sub-agent was shown;
-  // a history lookup is shown none.
-  const authorizeSubAgentTool = (mcpNames: ReadonlySet<string>) =>
-    (nestedToolName: string, nestedArgs: Record<string, unknown>) =>
-      authorizeToolExecution(
-        deps.prisma,
-        payload.actorContext,
-        context,
-        nestedToolName,
-        nestedArgs,
-        'sub-agent',
-        {
-          agentKind: context.agent.agentKind,
-          allowedToolIds: input.allowedToolIds,
-          // `identityToolIds` is deliberately NOT passed to a sub-agent: a
-          // delegated turn is not the person's interactive turn, and the
-          // identity tools are the person's own authority. (The one global
-          // agent that has them denies `delegate` outright, so this arm is
-          // unreachable today — it stays correct if that ever changes.)
-          // Nor are the project-operator verbs, for the same reason.
-          resolvedBuiltinToolIds: input.resolvedToolIds,
-          unregisteredToolNames: new Set([...mcpNames, ...input.executorToolset.handledNames, ...builtinMetaNames]),
-          externalContentToolNames: new Set(mcpNames),
-          executorToolNames: input.executorToolset.handledNames,
-          mcpEntries: input.mcpToolset.entries,
-          maySuspendForApproval: false,
-          parentAgentId: context.agent.parentAgentId,
-          toolPolicy: input.toolPolicy,
-        },
-        {
-          deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-          // The sub-agent's audit/ToolCall recording is out of scope for
-          // this ordering change: nested denials keep the previous
-          // silent behaviour while going through the same gate.
-          emitAudit: async () => undefined,
-        },
-      )
+  const authorizeSubAgentTool = createSubAgentToolAuthorizer(
+    deps.prisma, payload.actorContext, context, input, builtinMetaNames,
+  )
 
   const executeInlineWorker = createInlineWorkerExecutor({
     agent: context.agent,
@@ -460,6 +429,10 @@ export const runExecutionAgentLoop = async (
       conversation: input.conversation, invocationSink: input.invocationSink,
       steeringRequesterUserId: input.steeringRequesterUserId,
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
+    }),
+    reviewDiscovery: (messages, evidence) => reviewDiscovery({
+      inference: input.inference, initialMessages: input.initialMessages, messages, evidence,
+      invocationSink: input.invocationSink, ...(input.runSignal ? { signal: input.runSignal } : {}),
     }),
     executeTool: retainedEffects.executeTool,
     initialMessages: recoveredMessages ?? input.initialMessages,

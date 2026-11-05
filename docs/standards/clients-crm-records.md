@@ -208,6 +208,9 @@ overnight end-day offsets and dated full-local-day exceptions. An exception
 replaces the complete local date, including the preceding overnight tail.
 Overlaps, invalid calendar dates and malformed zones are rejected. Changing
 zone retains wall times. This surface does not infer open-now.
+Read-only typed hours show the same schedule as weekday names and clock times,
+with the time zone, next-day closings and dated exceptions. Redacted values stay
+restricted; arbitrary native JSON is never interpreted as opening hours.
 
 Financial observations retain metric, exact decimal amount/currency, period,
 observed date, source and reported/estimated basis. Zero and absent differ;
@@ -345,3 +348,185 @@ installation APIs remain for deliberate machine-only schema administration, not
 as a prerequisite for reading or creating people.
 
 Personal record watches and their eye control follow [CRM record watches](crm-record-watches.md).
+
+## Agent and public MCP adapters
+
+Internal `clients_crm_read`, `clients_crm_record_write` and
+`clients_crm_schema_write` call the canonical Clients catalogue/record/field
+services through the typed internal Clients boundary. This matters for typed
+hours: the product field writer creates the native data definition and saves
+its hours presentation. Calling only native `crm_attribute_define` would leave
+that product presentation unset. No CRM values are stored in Nessie.
+
+Schema writes require the existing frozen per-call human approval and current
+CRM administration; record writes keep native policy, authority/schema/record
+versions and source-disclosure guards. Product DTO reads conservatively add
+the requesting person's private basis because they do not retain every native
+visibility marker. That basis cannot be silently treated as team-public.
+An explicit live request may authorize a single structured record write, or a
+typed Hours field definition/update, from the person's own private sources.
+The worker judges the original human request against the exact proposed action
+after the ordinary registry, policy and human-approval gates. Unknown or other
+private authors, delegated triggers, unattended runs and unrelated private
+scopes refuse before that judgement. The exception carries scalars and typed
+opening hours; it does not export attached files or arbitrary JSON documents.
+
+Authorization is a non-serializable, one-use worker capability, expiring after
+30 seconds on a monotonic clock. It binds the original human request and
+running invocation, selected team/DeepCRM authority, actor and UOA request,
+tool call, operation, values, authority/schema/record revisions and full current
+source basis. Immediately before API dispatch it rechecks the original raw
+human author/content and non-deletion, invocation, authority and unchanged
+call/source binding. It also calls the context controller's current-receipt
+capture/admission, which revalidates retained message/document access and
+versions through `authorizeContextSources`. Canonical `clients_crm_read` resolves
+the native object schema and, for updates, the permitted record display name,
+id and current revision. Those server-read facts enter the judgement and are
+read and compared again on consumption. A model-supplied target label cannot
+substitute for that anchor; a revoked read grant closes the write path too.
+The API still rechecks live human authority and native policy/conflicts. No
+general team-write exemption, message-sharing flag or durable grant is minted.
+The same one-use exact-request/source proof covers canonical template, outreach
+preparation/settings and reviewed profile writes. It resolves each family's
+current target through that family's canonical read grant, then compares it
+again at dispatch. Templates/settings require no CRM binding. Template wording
+and HTML retain their canonical limits rather than the photo-write scalar or
+16 KiB proposal cap. Profile actions still consume their exact per-call human
+approval before this proof; internal native self-confirmation remains refused.
+Batch cancellation binds the batch identity/revision, without unrelated
+delivery counts, recipient progress or provider timestamps. Canonical service
+permissions and customer Send/Resume decisions remain separate. Missing target
+read grants, changed evidence or a failed/oversized model judgement refuse;
+this mechanism grants no future or general sharing permission.
+
+Advanced profile setup remains machine-only and deliberate.
+`clients_crm_profile_read` reads catalogue/status/review; the separately approved
+`clients_crm_profile_write` requests install/mapping/safe advance. Public
+`nessie_clients_crm_profile_status_get/profile_review/profile_install/`
+`profile_mapping_update/profile_advance` expose the same services beside the
+ordinary public catalogue. Installation binds the exact reviewed proposal hash
+and authority/schema revisions and keeps the canonical administrator check.
+The public human-device-grant `profile_advance` may explicitly accept only its
+existing reviewed native confirmation through the canonical setup owner/admin
+checks. The internal PA adapter cannot self-confirm. No profile setup UI is
+restored, and a single typed custom field needs no whole-profile installation.
+
+Directory failures distinguish an unconfigured record type, incompatible live
+schema and conflicting setup. They point to the existing assistant for review,
+not a removed setup page. A failed empty read never claims there are no
+records; the empty-state action returns only after a successful empty read.
+
+### Exact create attempts and lost responses
+
+The public `nessie_clients_crm_record_create` requires a caller-generated UUID
+`record.idempotencyKey`. The browser persists that UUID with the exact original
+body before dispatch. A retry keeps its authority/schema revisions, values and
+target; it never silently substitutes a new key or edited payload. Internal
+record creates accept no model-supplied key. The worker seals canonical create
+arguments in its committed `RunToolEffect.argumentsHash`; the API verifies that
+hash and its running run/dispatched tool, then uses the server-generated effect
+row id as a separate attempt namespace.
+
+`CommsCrmCreateAttempt` is product operation metadata, not a CRM record copy: it
+stores principal/team, immutable input hash, original authority/native object
+anchor, state and resulting native record id. These fields contain no CRM
+values or human profile. A pending confirmation additionally retains encrypted
+operation intent as described below. Receipts survive authority changes and are deleted only
+with their owning tenant/team. A known exact attempt rechecks the current human
+and native schema/visibility and may reconcile the same native idempotency key
+despite a cache-only authority revision bump. Fresh writes still require the
+current authority revision. Changed values, targets, key collisions, actual
+authority switches, revoked access and expired uncertain attempts refuse.
+
+Completed attempts read the original native record; they do not call Create
+again. Pending attempts replay only inside a conservative 23-hour bound within
+DeepCRM's documented 24-hour contract. A native network miss gets one exact-key
+reconciliation; worker/API connection loss gets at most one identical retry.
+After unresolved losses the outcome remains unknown. The ordinary effect ledger
+never blindly replays an unknown dispatch or mints a second key; generic crash
+recovery is not claimed by this bounded transport behavior.
+
+Only an explicit `error.details.createAttemptState: "not_applied"` proves the
+attempt never reached native dispatch and lets a form release its frozen body.
+Ordinary status/error codes are not that proof. Native approvals/confirmations
+remain human decisions; a retained continuation carries the create receipt id.
+After an uncertain confirmation response, retry the original create body first
+to read/reconcile its accepted result. No automatic confirmation is performed.
+
+An initial native-confirmation response can itself be lost. The receipt keeps
+the already sealed product token with its original 14-minute expiry. That
+encrypted pending-operation intent contains the original arguments, including
+values, solely to finish this exact requested operation; it is never a record
+authority, cache or value-read surface. Exact-body recovery rechecks current
+rights, authority/native anchor and schema, then returns the same token and
+message without another native mutation/challenge or renewed expiry. A known
+create confirmation tolerates only cache revision drift, with that same exact
+receipt and sealed original input hash; actual authority/schema changes refuse.
+
+Successful finish clears the pending token immediately. Its original expiry
+ends all use; the existing cluster-locked API approval maintenance pass clears
+expired ciphertext every 60 seconds while the API/database are available.
+During downtime it remains encrypted and unusable until the next successful
+pass. Only the token is removed; the attempt and unresolved outcome remain.
+An expired challenge gives a named refusal and never starts a fresh create.
+
+Typed field presentation is staged in that exact operation until native success.
+Failed or still-pending Hours definitions do not change the saved presentation
+or authority cache revision. Successful direct or confirmed definitions save
+the native definition and then its typed presentation through the same finish.
+
+Hours-schema equality uses canonical JSON object keys, since JSONB may reorder
+them. A changed contract stays ordinary JSON. If a native Hours definition
+committed but its response was lost, a fresh reviewed schema request can finish
+presentation only when the existing stored custom field exactly matches its
+key, label, description, multiplicity, required/default/unique state and Hours
+JSON contract. It never redefines, deletes or adopts a mismatched field.
+
+An uncertain recorded human Confirm is reconciled with that same sealed
+continuation, original expiry and native idempotency key, not an unconfirmed
+Create whose preflight could issue another challenge. The recorded exact human
+decision remains mandatory; no first-time automatic confirmation is introduced.
+
+### Native decisions through public MCP
+
+`nessie_clients_crm_record_confirm` passes only the explicit confirmed sealed
+product continuation to this same service. The separate
+`nessie_clients_crm_object_confirm/relation_confirm/journal_confirm` tools use
+their own canonical sealed continuation families. Each requires an explicit
+human confirmation and rechecks the original actor/subject, selected team,
+native target, current authority/schema and expiry. They accept neither raw
+native invocation nor interchangeable tokens. The separate
+`nessie_clients_crm_decision_list/get/answer` adapters read and answer only
+`deepcrm.tool.continue` requests through the canonical approval service. They
+keep selected-team visibility, current human UOA role, exact original person
+for confirmation and required different admin/owner for approval. The model
+cannot substitute frozen arguments or raw request state. Generic tool,
+publication and customer-send decisions are outside this surface; no internal
+assistant can use it to self-approve.
+
+Ordinary record creation persists a caller/team/authority/object-scoped draft
+before sending. Its attempt holds the original authority version, schema
+version, values and UUID idempotency key. Cache-only authority revision changes
+and remounts retain that exact attempt; the details stay locked and Retry
+replays the original body. A blocked local recovery write prevents dispatch.
+Only a completed record result clears it. An error releases it for correction
+only with explicit `details.createAttemptState: 'not_applied'` proof, never by
+status or error-code inference. Unknown outcomes and pending human approval
+remain frozen. Dismissing confirmation retains its continuation for reopening;
+it never confirms or creates a new attempt automatically.
+
+Before an explicit native Confirm, the same draft durably marks the attempt as
+requiring reconciliation. If that confirmation's response is lost, the form
+and a later remount offer Retry of the original create body/key before another
+Confirm. A recovered done result opens the original record; a still-pending
+human decision retains the original continuation. A transport error alone
+cannot authorize a second native confirmation.
+
+The Add contacts → By hand host uses the same recovery state for its existing
+footer button: it says Retry while the submitted create remains uncertain.
+List-choice validation does not block reconciliation of an already submitted
+native record; list membership remains a separate post-create step.
+
+A failed required local draft write keeps the entered values editable and sends
+no create. Its message tells the person to keep the window open and try again;
+it never claims those unsaved values will survive closing or shows an exception.

@@ -42,6 +42,10 @@ export const runHeldOut = async (context: HarnessContext, input: {
   const world = fixture.world ? openWorld(fixture, task.snapshot, 'heldout') : null
   if (world) context.worlds.activate(org.scope.organizationId, world)
   const seeded = await seedRun(context.prisma, org.scope, task.prompt)
+  // Existing run metadata carries the provider's observed serving capacity.
+  // This is operator-supplied configuration, never a synthetic summary or a guessed model-name window.
+  if (context.contextWindowTokens) await context.prisma.run.update({ where: { id: seeded.runId },
+    data: { modelContextWindowTokens: context.contextWindowTokens } })
   if (context.model) {
     const scripts = fixture.readers?.[task.id]
     if (!scripts) throw new Error(`${fixture.id} ${task.id} has no scripted reader; evaluate it with --mode live.`)

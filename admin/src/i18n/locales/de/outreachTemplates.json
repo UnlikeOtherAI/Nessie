@@ -149,7 +149,10 @@
     "add": "Feld hinzufügen",
     "addNamed": "{{key}} hinzufügen",
     "remove": "Entfernen",
-    "failed": "Die Felder wurden nicht gespeichert."
+    "failed": "Die Felder wurden nicht gespeichert.",
+    "keyTaken": "Dieser Feldname wird bereits verwendet. Wählen Sie einen anderen Namen.",
+    "keyInvalid": "Verwenden Sie einen Namen mit mindestens einem Buchstaben von A bis Z.",
+    "noCrmFields": "Keine CRM-Felder können in einer Nachricht verwendet werden."
   },
   "composer": {
     "insert": "Vorlage einfügen",

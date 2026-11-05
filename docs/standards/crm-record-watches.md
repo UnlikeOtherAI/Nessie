@@ -7,6 +7,12 @@ Message me or Tell an agent. It is a personal preference inside the selected
 team; organisation administrators cannot see or change another person's watch.
 Shared watch-target and record-reminder helpers use the existing team-admin
 Clients facade, alongside its conversation-start contracts.
+The internal `clients_crm_watch` tool and public
+`nessie_clients_crm_watch_targets_get/watch_get/watch_save` tools call this same
+personal preference service. The internal path requires a live person in their
+own PA home or an explicitly granted shared agent's bound project conversation;
+the public path uses its device/OAuth human and Clients scopes. Both retain the
+selected-team, existing-target, revision and source-authority checks.
 The same eye edits, pauses and resumes it. New or resumed settings start from
 DeepCRM's current committed cursor; changes during a pause are skipped.
 

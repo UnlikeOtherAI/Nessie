@@ -109,6 +109,8 @@ export type BuiltinToolDefinition = {
    * builtin tools predate the schema and continue to rely on `parameters`.
    */
   inputSchema?: ZodTypeAny
+  /** Server-only catalogue conversion uses this canonical schema instead of maintaining nested JSON twice. */
+  deriveParametersFromInputSchema?: true
   /**
    * Optional Zod output schema. When present, the handler's structured output
    * is validated against this schema before being returned to the agent.
