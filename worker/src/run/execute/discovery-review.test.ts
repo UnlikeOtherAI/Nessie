@@ -5,7 +5,9 @@ import { reviewDiscovery } from './discovery-review.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { finalAnswerInference } from '../agentic-loop.fixture.js'
 
-const messages = [coverProviderInputComponent({ role: 'user', content: 'Find the deployment decision.' }, 'direct_prompt')]
+const messages = [coverProviderInputComponent(
+  { role: 'user', content: 'Find the deployment decision.' }, 'direct_prompt',
+)]
 const evidence = { emptySearches: 2, discoveryCalls: 2, recent: [],
   proposed: [{ tool: 'kb_list', arguments: {} }] }
 
@@ -61,7 +63,9 @@ test('a Jev outage falls back to a written critique; missing request grants no r
   const result = await reviewDiscovery({ messages, initialMessages: [], evidence, invocationSink: [], inference })
   assert.equal(result?.decision, 'redirect')
   assert.equal(calls, 1)
-  const noRequest = await reviewDiscovery({ messages: [], initialMessages: [], evidence, invocationSink: [], inference })
+  const noRequest = await reviewDiscovery({
+    messages: [], initialMessages: [], evidence, invocationSink: [], inference,
+  })
   assert.equal(noRequest, null)
   assert.equal(calls, 1)
 })

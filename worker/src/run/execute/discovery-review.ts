@@ -47,7 +47,9 @@ export const reviewDiscovery = async (input: {
 }): Promise<DiscoveryVerdict | null> => {
   const request = requestFrom(input.messages) ?? requestFrom(input.initialMessages)
   if (!request) return null
-  const state = JSON.parse(redactDetectedSecrets(JSON.stringify({ request, ...input.evidence }))) as Record<string, unknown>
+  const state = JSON.parse(redactDetectedSecrets(
+    JSON.stringify({ request, ...input.evidence }),
+  )) as Record<string, unknown>
   if (input.inference.decide) {
     try {
       const answers = await input.inference.decide({
@@ -80,7 +82,8 @@ export const reviewDiscovery = async (input: {
       let value: unknown
       try { value = JSON.parse(output) } catch { /* Meter malformed answers too. */ }
       const parsed = verdictSchema.safeParse(value)
-      return { reviewKind: 'discovery_continuation', discoveryVerdict: parsed.success ? parsed.data.decision : 'invalid' }
+      return { reviewKind: 'discovery_continuation',
+        discoveryVerdict: parsed.success ? parsed.data.decision : 'invalid' }
     },
   })
   input.invocationSink.push(...result.invocations)

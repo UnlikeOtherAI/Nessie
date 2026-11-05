@@ -11,10 +11,13 @@ const call = (id: string, name = 'kb_search'): ProviderToolCall =>
 const miss = (input = 'no match'): RecordedToolResult =>
   ({ inputSummary: input, output: 'scoped search miss', success: true, toolName: 'kb_search',
     knowledgeDiscovery: { kind: 'search', matches: 0 } })
-const stop = async () => ({ decision: 'stop' as const, reason: 'No relevant new lead.', nextStep: 'Ask for the document location.' })
+const stop = async () => ({ decision: 'stop' as const, reason: 'No relevant new lead.',
+  nextStep: 'Ask for the document location.' })
 
 test('normal lookup and failed search incur no continuation call', async () => {
-  const cases: Array<Record<string, RecordedToolResult>> = [{}, { first: miss() }, { failed: { ...miss(), success: false } }]
+  const cases: Array<Record<string, RecordedToolResult>> = [
+    {}, { first: miss() }, { failed: { ...miss(), success: false } },
+  ]
   for (const records of cases) {
     const controller = createDiscoveryContinuation()
     await controller.assess([call('next')], records, async () => { assert.fail('unnecessary classifier') })
