@@ -243,7 +243,7 @@ export const validateUoaRefresh = (input: {
     ),
     identity: parsedIdentity.data,
     refreshTokenExpiresAt: new Date(Math.min(input.refreshTokenExpiresAt.getTime(),
-      input.credential.refreshTokenExpiresAt.getTime(), input.expectedAssurance?.expiresAt.getTime() ?? Infinity)),
+      input.expectedAssurance?.expiresAt.getTime() ?? Infinity)),
     refreshTokenHash: nextRefreshTokenHash,
     ...(input.team ? { team: input.team } : {}),
     ...(input.teamDirectory

@@ -30,6 +30,11 @@ both refresh credentials and assurance custody.
 
 ## Live admission
 
+Ordinary session refresh retains the new refresh token expiry returned by UOA,
+capped by the original assurance expiry. The previous transport token's expiry
+does not cap its successor: doing so would prevent UOA-authorized sliding renewal.
+This does not extend assurance, revive an expired token or change revocation checks.
+
 `validateUoaAssurance` performs a fresh authenticated
 `POST /org/assurance/validate` for the captured scope. It returns allowed, denied
 or unavailable; failures never reuse an allow. `recheckBy` remains an absolute

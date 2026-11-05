@@ -26,6 +26,23 @@ import {
 
 const createFixture = createRefreshFixture
 
+test('UOA renewal retains the successor expiry beyond the previous refresh token deadline', async () => {
+  const { fake, rawToken } = await createFixture()
+  const now = new Date()
+  const predecessor = fake.findByHash(hashRefreshToken(rawToken))!
+  const credential = fake.uoaCredentials.get(predecessor.familyId)!
+  credential.refreshTokenExpiresAt = new Date(now.getTime() + 60_000)
+  const renewedExpiry = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1_000)
+  const result = await consume(fake, rawToken, now)
+  assert.equal(result.ok, true)
+  if (!result.ok) return
+  assert.equal(fake.uoaCredentials.get(predecessor.familyId)?.refreshTokenExpiresAt.getTime(),
+    renewedExpiry.getTime())
+  assert.equal(result.expiresAt.getTime(), now.getTime() + TTL_SECONDS * 1_000)
+  const later = await consume(fake, result.rawToken, new Date(now.getTime() + 120_000))
+  assert.equal(later.ok, true)
+})
+
 test('active refresh rotates local and encrypted upstream credentials atomically', async () => {
   const { fake, rawToken } = await createFixture()
   const now = new Date()
