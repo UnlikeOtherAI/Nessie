@@ -115,7 +115,9 @@ test('a real schema fingerprint survives the read/redaction/write boundary witho
     channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM },
     run: { id: RUN, threadId: OTHER, messageId: MESSAGE, interactive: true }, toolCallId: 'call-1',
     consumedSources: f.sources, clientsIdentityOperation: f.clientsIdentityOperation }
-  const read = await runClientsManagementTool('clients_crm_read', context as never,
+  const read = await runClientsManagementTool('clients_crm_read', { ...context,
+    actorContext: { ...context.actorContext, actionContext: { ...context.actorContext.actionContext,
+      toolId: 'clients_crm_read' } } } as never,
     { action: 'schema', object: { kind: 'businesses' } })
   const schema = JSON.parse(redactDetectedSecrets(read.outputPreview))
   assert.notEqual(redactDetectedSecrets(revision), revision)
