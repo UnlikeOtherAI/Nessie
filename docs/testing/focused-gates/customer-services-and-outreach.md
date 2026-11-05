@@ -35,3 +35,7 @@ resolved approvals, batch-specific field values and recipient settlement refresh
 the services journey checks inserted fields and draft reload.
 Both journeys start a fresh Vite process with the existing source-fixture
 aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.
+
+The Clients Outbox design (prepared messages awaiting review) has the headless
+`@nessie/admin test:e2e:outbox` journey at 1280 and 390 px over invented data; it
+runs locally only, never in CI ([the Outbox plan](../../plans/2026-11-05-clients-outbox.md#seeing-it)).
