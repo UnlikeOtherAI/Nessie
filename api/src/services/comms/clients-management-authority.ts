@@ -63,7 +63,7 @@ export const prepareClientsManagementActor = async (deps: { prisma: PrismaClient
     const membership = await deps.prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId: source.tenant.organizationId, userId } },
       select: { role: true, deactivatedAt: true } })
-    if (!membership || membership.deactivatedAt) throw denied()
+    if (!membership || membership.deactivatedAt || !membership.role) throw denied()
     roles = [membership.role]
   }
   const actor = { ...prepared.actorContext, actor: { actorType: 'user' as const, actorId: userId, roles },
