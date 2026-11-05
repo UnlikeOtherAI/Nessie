@@ -55,6 +55,16 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
       assert.match(mixed, new RegExp(`(?:^|\\n)${key}=\\n`))
     }
     assert.match(mixed, /image_admin=1\n/)
+    mkdirSync(join(root, 'api', 'prisma'), { recursive: true })
+    writeFileSync(join(root, 'api', 'prisma', 'schema.prisma'), '// changed schema')
+    git('add', 'api'); git('commit', '-qm', 'shared database input')
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
+    const schema = readFileSync(outputs, 'utf8')
+    assert.match(schema, /turbo_scope=--filter=\*\n/)
+    for (const key of ['test_api', 'test_worker', 'test_other', 'test_leg']) {
+      assert.match(schema, new RegExp(`(?:^|\\n)${key}=1\\n`))
+    }
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 

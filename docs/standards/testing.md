@@ -181,6 +181,8 @@ excluded from all CI and automatic release change detection, including additions
 and deletions. A configuration-only diff selects no component checks. Mixed diffs
 use explicit changed-package-and-dependent Turbo filters so configuration files
 cannot broaden `--affected`; actual source and build inputs retain their checks.
+Prisma schema and migration changes still select all packages: every ordinary
+test task declares `api/prisma/**` as a shared input, independently of imports.
 Turbo still applies configuration and cache hashes when a selected task runs.
 CI orchestration changes run root regression tests without product compilation.
 Each production image follows its own Dockerfile and build-script inputs.

@@ -3,6 +3,10 @@
 import { posix } from 'node:path'
 
 export const packageScopeForFiles = (files, readFile) => {
+  // Every ordinary test task declares api/prisma/** as an input, including
+  // packages that do not depend on @nessie/api. Preserve that shared input
+  // when bypassing Turbo's SCM selection for a mixed configuration/source diff.
+  if (files.some(file => file.startsWith('api/prisma/'))) return '--filter=*'
   const workspace = readFile('pnpm-workspace.yaml') ?? ''
   const section = /^packages:\s*\n((?:[ \t]+[^\n]*(?:\n|$))*)/m.exec(workspace)?.[1] ?? ''
   const patterns = [...section.matchAll(/^\s*-\s*["']?([^\s"']+)["']?\s*$/gm)].map(match => match[1])
