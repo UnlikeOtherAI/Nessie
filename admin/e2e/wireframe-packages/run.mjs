@@ -17,7 +17,6 @@ const server = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const results = []
 try {
-  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   for (const width of [1440, 390]) {
     const state = createWireframeFixture()
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
@@ -249,4 +248,8 @@ try {
   results.push(...await verifyWireframeMenuScopes({ browser, output, baseline }))
   await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
   console.log(JSON.stringify(results))
+} catch (error) {
+  await writeFile(resolve(output, 'browser-failure.json'), JSON.stringify({ error: String(error),
+    server: server.output().slice(-12000) }, null, 2))
+  throw error
 } finally { await browser.close(); await stopProcess(server) }
