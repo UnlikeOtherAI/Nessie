@@ -386,8 +386,18 @@ read and compared again on consumption. A model-supplied target label cannot
 substitute for that anchor; a revoked read grant closes the write path too.
 The API still rechecks live human authority and native policy/conflicts. No
 general team-write exemption, message-sharing flag or durable grant is minted.
-Private-source template/outreach/profile writes retain their existing refusal;
-their explicit operation-specific disclosure path is a separate requirement.
+The same one-use exact-request/source proof covers canonical template, outreach
+preparation/settings and reviewed profile writes. It resolves each family's
+current target through that family's canonical read grant, then compares it
+again at dispatch. Templates/settings require no CRM binding. Template wording
+and HTML retain their canonical limits rather than the photo-write scalar or
+16 KiB proposal cap. Profile actions still consume their exact per-call human
+approval before this proof; internal native self-confirmation remains refused.
+Batch cancellation binds the batch identity/revision, without unrelated
+delivery counts, recipient progress or provider timestamps. Canonical service
+permissions and customer Send/Resume decisions remain separate. Missing target
+read grants, changed evidence or a failed/oversized model judgement refuse;
+this mechanism grants no future or general sharing permission.
 
 Advanced profile setup remains machine-only and deliberate.
 `clients_crm_profile_read` reads catalogue/status/review; the separately approved
