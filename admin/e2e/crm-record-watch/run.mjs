@@ -101,6 +101,19 @@ try {
     await take('changed-elsewhere')
     await page.getByRole('button', { name: 'Reload latest settings', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('select')?.value === 'structure')
+    for (const kind of ['schema', 'authority']) {
+      fixture.driftMetadata(kind)
+      await page.getByRole('button', { name: 'Save watch', exact: true }).click()
+      await page.getByRole('button', { name: 'Reload latest settings', exact: true }).click()
+      const save = page.getByRole('button', { name: 'Save watch', exact: true })
+      await page.waitForFunction(() => [...document.querySelectorAll('button')]
+        .some(button => button.textContent === 'Save watch' && !button.disabled))
+      await save.click()
+      await dialog.waitFor({ state: 'hidden' })
+      assert.equal(fixture.writes.at(-1)[`${kind}Version`], `native-${kind}-2`)
+      console.log(`${width}: ${kind} conflict recovered with fresh metadata`)
+      await open()
+    }
     await page.getByRole('button', { name: 'Pause watch', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(fixture.current().enabled, false)

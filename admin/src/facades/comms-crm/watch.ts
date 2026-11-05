@@ -32,5 +32,9 @@ export const useCrmRecordWatch = (schema: CrmObject | null, recordId: string) =>
     },
     onSuccess: value => { client.setQueryData(key, value) },
   })
-  return { query, update, targets }
+  const reload = async () => {
+    await client.invalidateQueries({ queryKey: commsCrmKeys.all })
+    return query.refetch()
+  }
+  return { query, update, targets, reload }
 }

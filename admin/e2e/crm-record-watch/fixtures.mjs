@@ -7,9 +7,11 @@ export const createWatchFixture = () => {
   let failure = null
   let readFailure = false
   let agentsAvailable = true
+  const metadata = {}
   const writes = []
   const agentId = 'caaacaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   return { ...base, writes, agentId, current: () => watch, setAgentsAvailable: value => { agentsAvailable = value },
+    driftMetadata: kind => { metadata[`${kind}Version`] = `native-${kind}-2` },
     setFailure: value => { failure = value }, setReadFailure: value => { readFailure = value },
     changeElsewhere: () => { watch = { ...watch, revision: watch.revision + 1, level: 'structure' } },
     setHealth: health => { watch = { ...watch, health } },
@@ -23,6 +25,12 @@ export const createWatchFixture = () => {
         if (request.method() === 'PUT') {
           const body = request.postDataJSON()
           writes.push(body)
+          for (const kind of ['authority', 'schema']) {
+            if (metadata[`${kind}Version`] && body[`${kind}Version`] !== metadata[`${kind}Version`])
+              return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({
+                error: { code: kind === 'authority' ? 'CRM_AUTHORITY_CHANGED' : 'CRM_SCHEMA_CHANGED',
+                  message: 'Record metadata changed.' } }) })
+          }
           if (body.expectedRevision !== (watch?.revision ?? null)) return route.fulfill({ status: 409,
             contentType: 'application/json', body: JSON.stringify({ error: { code: 'CRM_WATCH_CHANGED',
               message: 'Settings changed.' } }) })
@@ -37,6 +45,13 @@ export const createWatchFixture = () => {
         role: 'Watch CRM updates', status: 'idle', lastActivityAt: '2026-11-04T12:00:00Z', todosEnabled: false,
         createdAt: '2026-11-04T12:00:00Z', updatedAt: '2026-11-04T12:00:00Z', channelIds: [],
         systemManaged: false }] : [])
+      if (request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')
+        || path.endsWith('/catalog'))) return base.respond({ fulfill: options => {
+        const body = JSON.parse(options.body)
+        if (body.data?.schema) Object.assign(body.data.schema, metadata)
+        else if (body.data?.objectId || path.endsWith('/catalog')) Object.assign(body.data, metadata)
+        return route.fulfill({ ...options, body: JSON.stringify(body) })
+      } }, request)
       return base.respond(route, request)
     },
   }
