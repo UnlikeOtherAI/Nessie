@@ -946,3 +946,4 @@ recovery and current acceptance gaps follow
 [agent telephone voice](docs/plans/2026-10-20-agent-telephone-voice.md#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
+Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).

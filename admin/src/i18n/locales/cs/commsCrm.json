@@ -1202,5 +1202,62 @@
     "saveFailed": "Uložení nebylo potvrzeno. Rozepsaný obsah zůstal zachovaný. Zkuste to znovu tlačítkem {{action}}.",
     "atDueTime": "V čase termínu",
     "addRelationship": "Přidat vztah"
+  },
+  "watch": {
+    "open": "Sledovat změny",
+    "watching": "Změny se sledují",
+    "needsAttention": "Sledování vyžaduje pozornost",
+    "title": "Sledování změn",
+    "recordLoading": "Načítání záznamu…",
+    "recordUnavailable": "Záznam se nepodařilo načíst. Sledování můžete pozastavit, ale před jeho změnou nebo obnovením bude nutné záznam načíst.",
+    "recordUnavailablePaused": "Záznam se nepodařilo načíst. Před změnou nebo obnovením sledování ho zkuste znovu načíst.",
+    "recordUnavailableNew": "Záznam se nepodařilo načíst. Před spuštěním sledování ho zkuste znovu načíst.",
+    "changes": "Které změny?",
+    "criteria": "Jaké změny vás zajímají?",
+    "criteriaPlaceholder": "Například změna vlastníka nebo přechod člověka do jiné firmy.",
+    "destination": "Koho upozornit?",
+    "messageMe": "Poslat mi zprávu",
+    "tellAgent": "Upozornit agenta",
+    "messageHelp": "Zpráva vám přijde do konverzace s osobním asistentem.",
+    "agentHelp": "Agent dostane upozornění ve vaší společné konverzaci. Jeho oprávnění se nemění.",
+    "agent": "Kterého agenta?",
+    "chooseAgent": "Vyberte agenta",
+    "agentsFailed": "Agenty se nepodařilo načíst.",
+    "modelHelp": "Kontroly modelem při změnách čerpají kredity vašeho týmu.",
+    "fromNow": "Sledování zahrnuje jen nové změny po uložení. Změny během pozastavení nebo zastavení se přeskočí.",
+    "saveFailed": "Sledování se nepodařilo uložit. Vaše volby zůstaly zachovány. Zkuste je uložit znovu.",
+    "changedElsewhere": "Během úprav se nastavení změnilo. Načtěte nejnovější verzi. Vaše zdejší úpravy se tím nahradí.",
+    "reload": "Načíst nejnovější nastavení",
+    "start": "Začít sledovat",
+    "save": "Uložit sledování",
+    "resume": "Obnovit sledování",
+    "pause": "Pozastavit sledování",
+    "paused": "Sledování je pozastavené. Změny uložené během pauzy se po obnovení neodešlou.",
+    "loadFailed": "Nastavení sledování se nepodařilo načíst.",
+    "levels": {
+      "any": "Jakákoli změna",
+      "structure": "Struktura a vztahy",
+      "significant": "Významné změny",
+      "custom": "Vlastní podmínky"
+    },
+    "levelHelp": {
+      "any": "Všechny uložené změny včetně vašich úprav a změn od agentů nebo importů.",
+      "structure": "Vazby, sloučení, odstranění, obnovení a změny polí tohoto typu záznamu.",
+      "significant": "Podstatné změny identity, stavu, kontaktních údajů nebo vztahů. Kosmetické úpravy se ignorují.",
+      "custom": "Popište uložené změny, na kterých vám záleží."
+    },
+    "health": {
+      "ok": "Sledují se nové uložené změny.",
+      "unavailable": "DeepCRM je nedostupné. Sledování to zkusí znovu automaticky.",
+      "needs_sign_in": "Sledování se zastavilo, protože je třeba obnovit váš přístup k záznamu. Uložte nastavení a obnovte sledování.",
+      "agent_unavailable": "Vybraný agent je nedostupný. Vyberte jiného agenta nebo zprávu sobě.",
+      "criteria_unavailable": "Kontrola modelem vyžaduje pozornost. Zkontrolujte přístup k modelu nebo podmínky a znovu sledování uložte."
+    },
+    "restart": "Uložit a obnovit sledování",
+    "pausedLabel": "Sledování pozastaveno",
+    "stopped": "Sledování zastaveno",
+    "retrying": "Obnovování sledování",
+    "startHelp": "Sledování zahrnuje jen změny uložené po jeho spuštění.",
+    "noAgents": "Nejsou zde dostupní žádní agenti. Vyberte „Poslat mi zprávu“."
   }
 }
