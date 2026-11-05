@@ -12,6 +12,9 @@ fs.mkdirSync(out, { recursive: true });
 const results = [];
 const errors = [];
 const screenshots = new Map();
+const captureIds=process.env.WF_CAPTURE_MANIFEST?new Set(JSON.parse(fs.readFileSync(process.env.WF_CAPTURE_MANIFEST,'utf8')).captureIds):null;
+const {createHash}=require('node:crypto');
+let currentCase='';
 
 async function run(browser, mobile) {
   const prefix = mobile ? 'm_' : '';
@@ -22,9 +25,13 @@ async function run(browser, mobile) {
   const url = id => `${base}/${mobile ? 'mobile/' + route(id) + '_mobile' : 'web/' + id}.html`;
   const ready = id => page.waitForFunction(expected => window.WF_RUNTIME_CONTEXT?.routeId === expected, route(id));
   const capture = async id => {
-    const file = `${route(id)}.jpg`;
-    await page.screenshot({ path: path.join(out, file), type: 'jpeg', quality: 82, fullPage: true });
-    screenshots.set(route(id), { id: route(id), file, mobile });
+    const signature=await page.evaluate(()=>JSON.stringify({text:document.body.innerText,values:[...document.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked])}));
+    const hash=createHash('sha256').update(signature).digest('hex').slice(0,12);
+    const file = `${route(id)}__${hash}.jpg`;
+    if((!captureIds||captureIds.has(route(id)))&&!screenshots.has(route(id)+hash)){
+      await page.screenshot({ path: path.join(out, file), type: 'jpeg', quality: 82, fullPage: true });
+      screenshots.set(route(id)+hash, { id: route(id), case:currentCase, file, mobile });
+    }
     const shape=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,heading:document.querySelector('h1')?.textContent}));
     assert(shape.heading,'Visible screen heading is missing');
     assert(shape.scroll<=shape.width+2,`Horizontal overflow ${shape.scroll}px at ${shape.width}px`);
@@ -50,6 +57,7 @@ async function run(browser, mobile) {
   const absent = async label => assert(!(await visible(page.getByText(label, { exact: true }))), `Forbidden action remains: ${label}`);
   const seeInput = async value => assert(await page.locator('input').evaluateAll((inputs,expected)=>inputs.some(input=>input.value===expected),value),`Missing input value: ${value}`);
   const test = async (id, fn) => {
+    currentCase=id;
     try { await fn(); results.push({ id: prefix + id, passed: true }); }
     catch (error) { const finding = { id: prefix + id, message: String(error.message || error) }; errors.push(finding); console.log(JSON.stringify(finding)); }
   };
