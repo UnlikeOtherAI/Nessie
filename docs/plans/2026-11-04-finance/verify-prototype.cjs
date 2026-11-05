@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const {createHash}=require('node:crypto');
 const { createRequire } = require('node:module');
 const wfRequire = createRequire(path.join(process.env.WF_CLI_ROOT, 'package.json'));
 const { chromium } = wfRequire('playwright');
@@ -95,7 +96,8 @@ async function survey(browser, mobile, shard=0, shards=1) {
       const screenshot = `${id}.jpg`;
       if(!captureIds||captureIds.has(id)){
         await page.screenshot({ path: path.join(out, screenshot), type: 'jpeg', quality: 82, fullPage: true });
-        screenshots.push({ id, title: shape.heading, file: screenshot, mobile });
+        const state=await page.evaluate(()=>JSON.stringify({text:document.body.innerText,values:[...document.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked])}));
+        screenshots.push({ id, title: shape.heading, file: screenshot, mobile,signature:createHash('sha256').update(state).digest('hex').slice(0,12) });
       }
       if (!screenshotsOnly) {
         const candidates = await edges(page);
