@@ -6,6 +6,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { feed, dropLanes, people, frame } from '../collab-presence/fixture.mjs'
+import { verifyWireframeMenuScopes } from './file-menu-scopes.mjs'
 import { createWireframeFixture, installWireframeFixture, publishPackage, documentId, spaceId } from './fixture.mjs'
 
 const output = process.env.WIREFRAME_EVIDENCE_DIR
@@ -245,6 +246,7 @@ try {
       throw error
     } finally { await context.close(); await observerContext.close() }
   }
+  results.push(...await verifyWireframeMenuScopes({ browser, output, baseline }))
   await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
   console.log(JSON.stringify(results))
 } finally { await browser.close(); await stopProcess(server) }
