@@ -149,7 +149,10 @@
     "add": "Añadir campo",
     "addNamed": "Añadir {{key}}",
     "remove": "Quitar",
-    "failed": "Los campos no se guardaron."
+    "failed": "Los campos no se guardaron.",
+    "keyTaken": "Este nombre de campo ya está en uso. Elige otro nombre.",
+    "keyInvalid": "Usa un nombre con al menos una letra de la A a la Z.",
+    "noCrmFields": "Ningún campo del CRM se puede usar en un mensaje."
   },
   "composer": {
     "insert": "Insertar plantilla",

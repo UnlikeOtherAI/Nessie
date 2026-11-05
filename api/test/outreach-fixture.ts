@@ -11,6 +11,9 @@ import {
   OutreachBatchSchema,
   type OutreachBatch,
   type OutreachBatchReviewResult,
+  type CrmField,
+  type CrmRecord,
+  CrmFieldSchema,
 } from '@nessie/schemas'
 import {
   createLivePersonDisplayResolver,
@@ -23,6 +26,7 @@ import { registerCommsOutreachRoutes } from '../src/routes/comms/outreach.js'
 import { createOutreachServices, type OutreachServiceOptions } from '../src/services/comms/outreach/create-services.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'
+import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
 
 /**
  * The outreach suites' world (docs/standards/outreach.md), on the contacts
@@ -46,6 +50,26 @@ export const outreachWorld = async (t: test.TestContext) => {
   const seed = await seedContacts(prisma)
   const crm = stubCrm()
   const authority = await seed.authority(seed.teamA, 'deepcrm')
+  const nativeFields: CrmField[] = [CrmFieldSchema.parse({ key: 'name', label: 'Name', type: 'personal_name',
+    description: '', multiple: false, required: true, readOnly: false, custom: false, archivable: false,
+    hasDefault: false, options: [] })]
+  const nativeValues = new Map<string, Pick<CrmRecord, 'values' | 'redactedKeys'>>()
+  const nativeCalls: Array<{ method: string; recordId?: string; userId?: string; teamId?: string }> = []
+  const unsupportedNative = async (): Promise<never> => { throw new Error('Unexpected native mutation') }
+  const nativeProvider: CrmRecordProvider = {
+    schema: async () => ({ objectId: 'person', objectType: 'person', nameField: 'name',
+      schemaVersion: '1', fields: nativeFields }),
+    get: async (id) => {
+      nativeCalls.push({ method: 'get', recordId: id })
+      const summary = crm.records.get(id)
+      if (!summary || crm.hidden.has(id)) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+      return { id, displayName: summary.displayName, version: '1',
+        values: { name: { full: summary.displayName }, ...nativeValues.get(id)?.values },
+        redactedKeys: nativeValues.get(id)?.redactedKeys ?? [] }
+    },
+    list: unsupportedNative, create: unsupportedNative, update: unsupportedNative,
+    defineField: unsupportedNative, updateField: unsupportedNative, archiveField: unsupportedNative,
+  }
   await seed.authority(seed.teamB, 'deepcrm')
   const sms = await prisma.commsEndpoint.create({ data: {
     address: '+420777000111', externalAccountId: `sms-${randomUUID()}`, label: 'Shop number',
@@ -74,6 +98,10 @@ export const outreachWorld = async (t: test.TestContext) => {
     audienceLimits: {},
     quoteFor: () => world.quote ?? undefined,
     resolveProvider: async () => crm.provider,
+    resolveRecordProvider: async (input) => {
+      nativeCalls.push({ method: 'resolve', userId: input.viewer.userId, teamId: input.authority.teamId })
+      return nativeProvider
+    },
     translatorFor: async () => world.translator ?? undefined,
   }
 
@@ -182,6 +210,10 @@ export const outreachWorld = async (t: test.TestContext) => {
     actor: () => current,
     authority,
     crm,
+    nativeFields,
+    nativeValues,
+    nativeCalls,
+    nativeProvider,
     deps,
     get,
     options,
