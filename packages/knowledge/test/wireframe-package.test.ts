@@ -40,7 +40,8 @@ test('invalid YAML, duplicate page ids, recursive aliases and missing template a
   }
   const missing = starter(); delete missing.files['content/templates.yaml']
   assert.throws(() => validateWireframePackage(missing), /templates/)
-  assert.equal(parseProject(Object.fromEntries(Object.entries(starter().files).map(([path, body]) => [path.slice(8), body]))).pageIds.length, 2)
+  const files = Object.fromEntries(Object.entries(starter().files).map(([path, body]) => [path.slice(8), body]))
+  assert.equal(parseProject(files).pageIds.length, 2)
 })
 
 test('ambiguous shared definitions and page files outside the pages folder are refused', () => {
