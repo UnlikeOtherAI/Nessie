@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerThreadRoutes } from '../src/routes/threads.js'
@@ -44,7 +44,9 @@ const threadEvent = (sequence: number) => ({
   threadId: THREAD_ID,
 })
 
-test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/stream events on the very next one', async () => {
+for (const uoaIdentity of [undefined, { subject: 'uoa-subject', organizationId: 'uoa-org',
+  teamId: 'uoa-team', tokenVersion: 1 } satisfies UoaSessionIdentity]) {
+test(`a ${uoaIdentity ? 'UOA' : 'local'} member receives live replies until revoked`, async () => {
   const prisma = {
     thread: {
       findFirst: async () => ({
@@ -76,7 +78,8 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
   // this is what proves the route hands it a viewer it can re-check against,
   // rather than a bare thread id.
   const { deliverNotification, threadSseConnections } = createWsNotificationDelivery({
-    canAccessChannelEvent: async ({ channelId, organizationId, userId }) => {
+    canAccessChannelEvent: async ({ channelId, organizationId, userId, uoaIdentity: identity }) => {
+      assert.deepEqual(identity, uoaIdentity)
       assert.equal(channelId, CHANNEL_ID)
       assert.equal(organizationId, ORGANIZATION_ID)
       assert.equal(userId, USER_ID)
@@ -114,7 +117,8 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     prisma,
     realtimeHub: {
       addSseConnection: async (
-        input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string },
+        input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string;
+          uoaIdentity?: UoaSessionIdentity },
         response: { once: (event: 'drain', listener: () => void) => unknown; write: (chunk: string) => boolean },
       ) => {
         capturedAddSseInput = input
@@ -136,7 +140,7 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
           viewer:
             typeof input === 'string'
               ? null
-              : { organizationId: input.organizationId, userId: input.userId },
+              : { organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity },
         }
         threadSseConnections.add(connection)
         return connection
@@ -146,7 +150,8 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
         threadSseConnections.delete(connection)
       },
     },
-    requireActorContext: () => actorContext,
+    requireActorContext: () => ({ ...actorContext,
+      actionContext: { ...actorContext.actionContext, uoaIdentity } }),
   } as unknown as Parameters<typeof registerThreadRoutes>[1])
 
   const injected = app.inject({ method: 'GET', url: `/api/threads/${THREAD_ID}/stream` })
@@ -163,6 +168,7 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
       teamId: TEAM_ID,
       threadId: THREAD_ID,
       userId: USER_ID,
+      uoaIdentity,
     })
 
     await deliverNotification(threadEvent(1))
@@ -192,3 +198,5 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     await app.close()
   }
 })
+
+}
