@@ -31,7 +31,14 @@ const walk = async (browser, width) => {
   fixture.add('location', 'review-cafe', { name: 'Review cafe (Falkirk)', opening_hours: hours,
     opaque: { start: 480, end: 1020, endDayOffset: 0 } })
   const record = fixture.records.get(fixture.objects.location).get('review-cafe')
-  const { page, context } = await createCommsPage(browser, fixture, width, 900)
+  const { page, context } = await createCommsPage(browser, { ...fixture, respond: (route, request) => {
+    const path = new URL(request.url()).pathname
+    if (path.endsWith('/watch') || path.endsWith('/watch/targets')) return route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: path.endsWith('/targets')
+        ? { agentIds: [] } : { watch: null } }),
+    })
+    return fixture.respond(route, request)
+  } }, width, 900)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   try {
@@ -56,13 +63,14 @@ const walk = async (browser, width) => {
     const opaque = await group(page, 'Native metadata').innerText()
     assert(opaque.includes('480') && opaque.includes('endDayOffset'))
     assert(!opaque.includes('08:00'))
-    await schedule.scrollIntoViewIfNeeded()
+    await schedule.evaluate((element) => element.scrollIntoView({ block: 'start' }))
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.screenshot({ path: join(shots, `${readable ? 'after' : 'before'}-hours-${width}.png`), fullPage: true })
 
     record.values.opening_hours = null
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await group(page, 'Opening hours').getByText('No value', { exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'Review cafe (Falkirk)', exact: true }).waitFor()
+    assert.equal(await group(page, 'Opening hours').count(), 0, 'An empty read-only field should remain omitted')
     record.values.opening_hours = { timeZone: 'Europe/London', weekly: {} }
     await page.reload({ waitUntil: 'domcontentloaded' })
     assert((await group(page, 'Opening hours').innerText()).includes('timeZone'))
