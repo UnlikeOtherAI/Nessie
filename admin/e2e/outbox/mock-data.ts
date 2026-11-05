@@ -19,12 +19,16 @@ export const REQUESTS: OutboxRequest[] = [
 
 const DASHBOARD = {
   detail: 'Built by Rush Sales · 486 pubs, taps and guest beers', href: '/dashboards/pubs-within-ten-miles',
-  id: 'dashboard', kind: 'dashboard' as const, title: 'Pubs within ten miles',
+  id: 'dashboard', kind: 'dashboard' as const, title: 'Pub map: taps and guest beers',
 }
 
-type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'status'> & Partial<Pick<OutboxItem, 'status'>>
+type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'from' | 'status'> & Partial<Pick<OutboxItem, 'status'>>
 
-const item = (draft: Draft): OutboxItem => ({ status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message })
+const FROM = { email: 'sales@rush.example', sms: '+44 7700 900100 · Rush Brewery', whatsapp: '+44 7700 900100 · Rush Brewery' }
+
+const item = (draft: Draft): OutboxItem => ({
+  status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message, from: FROM[draft.channel],
+})
 
 export const ITEMS: OutboxItem[] = [
   item({

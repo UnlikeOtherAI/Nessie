@@ -11,6 +11,9 @@ import { OutboxMessageEditor } from './OutboxMessageEditor'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
 import type { OutboxItem, OutboxMessage } from './outbox-model'
 
+/** Send names its channel, so nobody presses it thinking a text is an email. */
+const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms', whatsapp: 'actions.sendWhatsapp' } as const
+
 export type OutboxReaderActions = {
   onChange: (message: OutboxMessage) => void
   onRestore: () => void
@@ -65,7 +68,7 @@ export const OutboxReader = ({
         {justSent || !waiting || item.sentBack ? (
           <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3">
             {justSent ? (
-              <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent })}</Notice>
+              <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
             ) : null}
             {waiting && item.sentBack ? (
               <Notice size="sm" tone="info">
@@ -89,7 +92,7 @@ export const OutboxReader = ({
               <Notice size="sm" tone="neutral">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>{t('notice.skipped', { by: item.skipped.by, time: when(item.skipped.at) })}</span>
-                  <button className="comms-compact-button -my-1" onClick={actions.onRestore} type="button">
+                  <button className="admin-button admin-button-secondary admin-button-compact" onClick={actions.onRestore} type="button">
                     {t('actions.restore')}
                   </button>
                 </span>
@@ -110,7 +113,7 @@ export const OutboxReader = ({
           </button>
           <span className="flex-1" />
           <button className="admin-button admin-button-primary" onClick={actions.onSend} type="button">
-            {t('actions.send')}
+            {t(SEND_LABEL[item.channel])}
           </button>
         </div>
       ) : null}

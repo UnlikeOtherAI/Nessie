@@ -28,39 +28,49 @@ export const OutboxMessageEditor = ({ editable, item, onChange }: {
         {edited ? (
           <>
             <span className="text-xs text-[color:var(--tx3)]">{t('message.edited')}</span>
-            <button className="comms-compact-button" onClick={() => onChange(item.agentMessage)} type="button">
+            <button
+              className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => onChange(item.agentMessage)}
+              type="button"
+            >
               {t('message.restore')}
             </button>
           </>
         ) : null}
       </div>
-      <div className="mt-2 flex flex-col gap-2">
-        {email ? (
-          <FormField label={t('message.subject')}>
-            <Input
-              onChange={(event) => onChange({ ...item.message, subject: event.target.value })}
-              readOnly={!editable}
-              value={item.message.subject ?? ''}
+      {editable ? (
+        <div className="mt-2 flex flex-col gap-2">
+          {email ? (
+            <FormField label={t('message.subject')}>
+              <Input
+                onChange={(event) => onChange({ ...item.message, subject: event.target.value })}
+                value={item.message.subject ?? ''}
+              />
+            </FormField>
+          ) : null}
+          <FormField label={t('message.body')}>
+            <Textarea
+              className="leading-6"
+              onChange={(event) => onChange({ ...item.message, body: event.target.value })}
+              rows={email ? 12 : 5}
+              value={item.message.body}
             />
           </FormField>
-        ) : null}
-        <FormField label={t('message.body')}>
-          <Textarea
-            className="leading-6"
-            onChange={(event) => onChange({ ...item.message, body: event.target.value })}
-            readOnly={!editable}
-            rows={email ? 12 : 5}
-            value={item.message.body}
-          />
-        </FormField>
-        {!email ? (
-          <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
-            {item.channel === 'sms'
-              ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })
-              : t('message.length', { count: characters })}
-          </span>
-        ) : null}
-      </div>
+          {!email ? (
+            <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
+              {item.channel === 'sms'
+                ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })
+                : t('message.length', { count: characters })}
+            </span>
+          ) : null}
+        </div>
+      ) : (
+        // An answered message is a record of what went, or would have: text, not a field that looks changeable.
+        <div className="mt-2 flex flex-col gap-2 text-sm leading-6 text-[color:var(--tx)]">
+          {email && item.message.subject ? <div className="font-semibold">{item.message.subject}</div> : null}
+          <p className="whitespace-pre-wrap">{item.message.body}</p>
+        </div>
+      )}
     </section>
   )
 }

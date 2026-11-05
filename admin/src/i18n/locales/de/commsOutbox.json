@@ -35,6 +35,7 @@
     "via": "{{channel}} · vorbereitet von {{agent}} {{time}}"
   },
   "brief": {
+    "from": "Von",
     "title": "Warum diese Nachricht",
     "hide": "Ausblenden",
     "show": "Anzeigen",
@@ -62,8 +63,8 @@
     "title": "Nachricht",
     "subject": "Betreff",
     "body": "Text",
-    "edited": "Sie haben dies geändert.",
-    "restore": "Version des Agenten verwenden",
+    "edited": "Sie haben diese Nachricht bearbeitet.",
+    "restore": "Meine Änderungen verwerfen",
     "length_one": "{{count}} Zeichen",
     "length_other": "{{count}} Zeichen",
     "smsLength_one": "{{count}} Zeichen · {{parts}} × SMS",
@@ -72,11 +73,13 @@
   "actions": {
     "skip": "Überspringen",
     "sendBack": "An Agenten zurückschicken…",
-    "send": "Senden",
-    "restore": "Zurück zu „Zu prüfen“"
+    "restore": "Erneut prüfen",
+    "sendEmail": "E-Mail senden",
+    "sendWhatsapp": "WhatsApp senden",
+    "sendSms": "SMS senden"
   },
   "notice": {
-    "justSent": "An {{name}} gesendet. Hier ist die nächste.",
+    "justSent": "An {{name}} gesendet. Jetzt angezeigt: {{next}}.",
     "rewritten": "{{agent}} hat dies nach Ihrer Notiz neu geschrieben:",
     "withAgent": "{{by}} hat dies {{time}} mit der Notiz unten an {{agent}} zurückgeschickt. Nach dem Umschreiben kommt sie zurück zu „Zu prüfen“; gesendet wurde nichts.",
     "sent": "Gesendet von {{by}} {{time}}.",
@@ -88,10 +91,10 @@
     "lead": "Sagen Sie, was sich ändern soll. {{agent}} schreibt die Nachricht neu, und sie kommt mit Ihrer Notiz zurück zu „Zu prüfen“.",
     "note": "Was soll sich ändern?",
     "noteHelp": "Zum Beispiel: „Nenne keinen Preis – lade sie lieber zu einer Verkostung ein.“",
-    "every_one": "Diese Notiz auch mit der {{count}} weiteren wartenden Nachricht aus diesem Auftrag senden",
-    "every_other": "Diese Notiz auch mit den {{count}} weiteren wartenden Nachrichten aus diesem Auftrag senden",
-    "everyHelp": "Jede wird mit derselben Notiz neu geschrieben und kommt zur Prüfung zurück.",
+    "everyHelp": "Jede wird neu geschrieben und kommt hierher zur Prüfung zurück.",
     "cancel": "Abbrechen",
-    "submit": "Zurückschicken"
+    "submit": "Zurückschicken",
+    "every_one": "Diese Notiz auch für die {{count}} weitere wartende Nachricht aus diesem Auftrag verwenden",
+    "every_other": "Diese Notiz auch für die {{count}} weiteren wartenden Nachrichten aus diesem Auftrag verwenden"
   }
 }

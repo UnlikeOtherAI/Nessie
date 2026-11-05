@@ -44,6 +44,8 @@ export const OutboxBrief = ({ item, onToggle, open }: {
       {open ? (
         <div className="mt-2 flex flex-col gap-4">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-[color:var(--tx3)]">{t('brief.from')}</dt>
+            <dd className="min-w-0 truncate text-[color:var(--tx)]">{item.from}</dd>
             <dt className="text-[color:var(--tx3)]">{t('brief.to')}</dt>
             <dd className="min-w-0 text-[color:var(--tx)]">
               {who}{item.recipient.business ? ` · ${item.recipient.business}` : ''}
