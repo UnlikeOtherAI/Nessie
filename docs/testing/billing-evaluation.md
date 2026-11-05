@@ -130,9 +130,11 @@ headless Chromium. Build the billing statement protocol and generate Prisma
 first. These opt-in commands create or read test-mode provider objects.
 
 ```text
+pnpm exec tsx tests/manual/stripe-seat-catalog.ts acct_EXPECTED --create-test-data [EXISTING_REVIEW_SCHEMA]
 pnpm exec tsx tests/manual/stripe-seat-checkout.ts acct_EXPECTED --create-test-data
 pnpm exec tsx tests/manual/stripe-seat-receipts.ts acct_EXPECTED in_FIRST in_SECOND
 pnpm exec tsx tests/manual/stripe-credit-checkout.ts acct_EXPECTED --create-test-data USD EUR GBP
+pnpm exec tsx tests/manual/stripe-credit-checkout.ts acct_EXPECTED --resume-test-checkout TEST_SCHEMA PURCHASE_ID
 pnpm exec tsx tests/manual/stripe-credit-receipt.ts acct_EXPECTED evt_PAID_USD_FIXTURE
 ```
 
