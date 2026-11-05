@@ -299,6 +299,19 @@ test('memory guidance names only the memory tools the run holds', () => {
   assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: true, hasSearch: false }) ?? '', /memory_search/)
 })
 
+test('recall guidance covers missing index matches and lets self-contained requests proceed without a search', () => {
+  const guidance = buildMemoryToolsBlock({ hasSave: false, hasSearch: true, hasRead: true })!
+  assert.match(guidance, /established procedure/u)
+  assert.match(guidance, /shortlist, not a complete inventory/u)
+  assert.match(guidance, /Do not wait for the person to mention memory/u)
+  assert.match(guidance, /memory_search calls together in one turn/u)
+  assert.match(guidance, /limit 3 each/u)
+  assert.match(guidance, /Skip recall when the request is self-contained/u)
+  assert.match(guidance, /unverified/u)
+  assert.match(guidance, /memory_read before applying/u)
+  assert.doesNotMatch(guidance, /memory_save/u)
+})
+
 test('the memory budget is one of three tiers by model window', () => {
   assert.equal(memorySectionBudgetTokens(8_192), 240)
   assert.equal(memorySectionBudgetTokens(32_768), 240)
@@ -342,4 +355,24 @@ test('the packer fills cards, then procedures, then thoughts and learned entries
   assert.deepEqual([...tight.selected.thoughts, ...tight.selected.learned].map((entry) => entry.id),
     ['t-1', 'learned-1'], 'one of each before a second of either')
   assert.ok(tight.tokens <= 60)
+})
+
+
+test('automatic recall labels a captured request before truncating its body', () => {
+  const id = '33333333-3333-4333-8333-333333333333'
+  const rendered = buildMemoryContext({ memories: [{ id, similarity: 0.9,
+    content: `Prepare a dossier. ${'Unverified request. '.repeat(100)}`,
+    metadata: { memory_origin: 'user_authored_team_message' } }] })
+  assert.match(rendered.text!, /User message \(statement\/request, not verified completion\)/)
+  assert.ok(rendered.text!.includes(`[memory ${id}]`), 'retain the exact reference within the entry cap')
+  assert.ok(rendered.text!.includes('Prepare a dossier.'))
+  assert.ok(!rendered.text!.includes('Unverified request. '.repeat(20)))
+})
+
+test('bounded automatic recall marks a legacy completed run as an unverified report', () => {
+  const rendered = buildMemoryContext({ memories: [{ id: 'legacy-episode', similarity: 0.9,
+    content: 'Run completed for Find a readiness document. User asked: find its blockers.',
+    metadata: { memory_origin: 'post_run_consolidation', kind: 'experience' } }] })
+  assert.match(rendered.text!, /Run episode \(unverified agent report, not proof of task success\)/)
+  assert.ok(rendered.text!.includes('[memory legacy-episode]'))
 })

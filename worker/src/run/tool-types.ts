@@ -33,6 +33,7 @@ export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
   | { kelpieJobId: string }
 
 export type ToolExecutionResult = {
+  knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
   connectorUsage?: ToolExecutionUsage
   /**
    * The tool put the agent's turn into the conversation itself — a card, not a
@@ -53,6 +54,7 @@ export type ToolExecutionResult = {
 export type WorkerEvidenceReceipt = { runId: string; contextKey: string; refs: string[]; count: number }
 
 export type AgenticToolResult = {
+  knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
   workerEvidence?: WorkerEvidenceReceipt
   /** Transient pre-presentation text, committed only through the current work's source-gated evidence writer. */
   originalOutputs?: string[]

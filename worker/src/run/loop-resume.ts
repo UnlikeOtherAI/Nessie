@@ -45,6 +45,7 @@ export class RunDrainedError extends Error {
 
 /** One tool call that already ran, so a resumed batch does not run it again. */
 export type RecordedToolResult = {
+  knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
   evidenceRef?: string
   /** Kept so a replayed result is accounted by the breaker as it was the first time. */
   correctable?: true
@@ -73,6 +74,7 @@ export type RecordedToolResult = {
  * ask the provider again.
  */
 export type LoopResumeState = {
+  discoveryContinuation?: import('./discovery-continuation.js').DiscoveryContinuationState
   /** Catalog selections only; fresh setup rechecks availability on restore. */
   activeToolIds?: string[]
   activeCatalogRevision?: string
@@ -214,6 +216,7 @@ export const createToolExecutionRecorder = (input: {
     // would make the resumed run skip the approval it is waiting for.
     if (result.pendingApproval || result.pendingInput) return result
     results.set(toolCallId, {
+      ...(result.knowledgeDiscovery ? { knowledgeDiscovery: result.knowledgeDiscovery } : {}),
       ...(result.correctable ? { correctable: true as const } : {}),
       ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
       ...(result.evidenceRef ? { evidenceRef: result.evidenceRef } : {}),

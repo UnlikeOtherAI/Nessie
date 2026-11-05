@@ -52,7 +52,7 @@ export const recallExplicitPersonalPreferences = async (deps: RecallDeps, contex
   const scopes = await resolveAccessibleScopes({ ...home, entitlements, mode: 'personal_assistant' }, deps.searchConfig.pool)
   const scope = { ...home, readableScopeKeys: new Set(scopes.audienceTypes.map((type, i) => `${type}:${scopes.audienceIds[i]}`)) }
   const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope)
-  const memories: SearchResult[] = []
+  const memories: Array<SearchResult & { memoryType: string }> = []
   const lineages: ThoughtDisclosureLineage[] = []
   const basis: Array<{ scopeType: string; scopeId: string }> = []
   for (const row of rows) {
@@ -60,7 +60,8 @@ export const recallExplicitPersonalPreferences = async (deps: RecallDeps, contex
     const authority = await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)
     if (!authority) continue
     memories.push({ id: row.id, content: row.content, ownerType: row.ownerType, visibility: row.visibility,
-      importance: row.importance, metadata: row.metadata, similarity: 1, createdAt: row.createdAt.toISOString(),
+      importance: row.importance, metadata: row.metadata, memoryType: row.memoryType,
+      similarity: 1, createdAt: row.createdAt.toISOString(),
       rankPosition: memories.length + 1, retrievalMode: 'lexical' })
     lineages.push({ audienceId: home.userId, audienceType: 'user', thoughtId: row.id, sources: authority.privateSources })
     basis.push(...authority.basis)

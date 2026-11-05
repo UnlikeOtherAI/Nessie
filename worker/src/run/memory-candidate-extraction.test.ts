@@ -110,6 +110,7 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   assert.equal(signed, true)
   assert.equal(inferenceInput?.maxOutputTokensOverride, MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS)
   assert.equal(inferenceInput?.reasoningEffort, 'low')
+  assert.deepEqual(inferenceInput?.responseFormat, { type: 'json_object' })
   assert.equal(inferenceInput?.tools, undefined)
   assert.equal(inferenceInput?.agent.model, 'utility-model')
   const prompt = JSON.parse(String(inferenceInput?.baseMessages[0]?.content)) as Record<string, unknown>

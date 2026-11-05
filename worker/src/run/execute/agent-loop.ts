@@ -9,6 +9,7 @@ import {
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
+import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
@@ -70,7 +71,7 @@ export const runExecutionAgentLoop = async (
     additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
     capabilityIds: context.workerAssignment ? new Set(context.workerAssignment.capabilityIds) : null,
-    hasProcedureIndex: [...(context.promptSections?.values() ?? [])].some(section =>
+    hasProcedureIndex: context.hasProcedureIndex || [...(context.promptSections?.values() ?? [])].some(section =>
       (section.memory_procedures ?? 0) > 0),
   })
   catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
@@ -428,6 +429,10 @@ export const runExecutionAgentLoop = async (
       conversation: input.conversation, invocationSink: input.invocationSink,
       steeringRequesterUserId: input.steeringRequesterUserId,
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
+    }),
+    reviewDiscovery: (messages, evidence) => reviewDiscovery({
+      inference: input.inference, initialMessages: input.initialMessages, messages, evidence,
+      invocationSink: input.invocationSink, ...(input.runSignal ? { signal: input.runSignal } : {}),
     }),
     executeTool: retainedEffects.executeTool,
     initialMessages: recoveredMessages ?? input.initialMessages,

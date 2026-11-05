@@ -14,7 +14,11 @@ export const KB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'KB Search',
   description:
     'Search the knowledge base (hybrid semantic + keyword). Returns compact ' +
-    'hits; use kb_page_read for full content.',
+    'hits; use kb_page_read for full content. Without scope filters this searches accessible spaces; ' +
+    'listing those spaces does not broaden the search. For a missing named document, use a focused ' +
+    'query and at most one useful alternate. If neither finds it, report that you could not find it in ' +
+    'the searched sources and ask for a link or location. Continue searching only with a concrete new ' +
+    'lead from the results or the person. A search miss does not prove that the document does not exist.',
   parameters: {
     type: 'object',
     properties: {

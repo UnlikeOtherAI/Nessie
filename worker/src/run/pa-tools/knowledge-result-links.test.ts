@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { dispatchKbTool } from '../kb-tool-dispatch.js'
 import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from './knowledge.js'
 
@@ -50,4 +51,56 @@ test('search returns an escaped exact-page link alongside its identifiers and sn
   assert.match(result.outputPreview, /publishedVersionId=version-1/)
   assert.match(result.outputPreview, /Plan evidence excerpt/)
   assert.doesNotMatch(result.outputPreview, /link=/)
+})
+
+test('published-only empty pages retain neutral links without exposing mutable draft titles', async () => {
+  for (const kind of ['file', 'document'] as const) {
+    const blank = buildPageRow({ kind, title: 'Hidden latest title', body: '',
+      taskId: 'task-1', publishedVersionId: 'version-1' })
+    // Match Prisma's included published relation, distinct from mutable page metadata.
+    Object.assign(blank, { publishedVersion: blank.versions[0] })
+    const context = makeContext(buildFakePrisma({ page: blank, space }))
+    const results = [
+      await runKbListTool(context, { spaceId: space.id, publishedOnly: true }),
+      await runKbListTool(context, { taskId: 'task-1', publishedOnly: true }),
+      await runKbPageReadTool(context, { pageId: blank.id, publishedOnly: true }),
+    ]
+    // Lists have no title-derived caption. Exact reads also permit the existing
+    // stable page-id fallback; both must preserve a usable link and hide drafts.
+    for (const result of results.slice(0, 2)) assert.match(result.outputPreview, /Untitled published page/)
+    for (const result of results) {
+      assert.match(result.outputPreview, /\[(?:Untitled published page|page-1)\]\(/)
+      assert.match(result.outputPreview, /\/knowledge-base\/spaces\/space-1\?pageId=page-1/)
+      assert.doesNotMatch(result.outputPreview, /Hidden latest title/)
+    }
+  }
+})
+
+test('dispatch honors explicit string booleans for published-only pages without widening to draft metadata', async () => {
+  const blank = buildPageRow({ title: 'Hidden latest title', body: '', publishedVersionId: 'version-1' })
+  Object.assign(blank, { publishedVersion: blank.versions[0] })
+  const context = makeContext(buildFakePrisma({ page: blank, space }))
+  for (const publishedOnly of [true, 'True', ' TRUE ', 'true']) {
+    const result = await dispatchKbTool('kb_list', { spaceId: space.id, publishedOnly }, context, '')
+    assert.equal(result?.success, true)
+    assert.match(result!.output, /Untitled published page/u)
+    assert.doesNotMatch(result!.output, /Hidden latest title/u)
+  }
+  for (const publishedOnly of [false, 'False', ' FALSE ', undefined]) {
+    const result = await dispatchKbTool('kb_list', { spaceId: space.id, publishedOnly }, context, '')
+    assert.equal(result?.success, true)
+    assert.match(result!.output, /Hidden latest title/u)
+  }
+})
+
+test('ambiguous published-only arguments are refused before any read or publication handler', async () => {
+  for (const name of ['kb_list', 'kb_search', 'kb_page_read', 'kb_publish_request']) {
+    for (const publishedOnly of ['yes', 'null', '', 1, null, {}, []]) {
+      // No context is usable: a handler call would fail differently or attempt IO.
+      const result = await dispatchKbTool(name, { publishedOnly }, {} as never, '')
+      assert.equal(result?.success, false)
+      assert.equal(result?.failureKind, 'invalid_arguments')
+      assert.match(result!.output, /publishedOnly/u)
+    }
+  }
 })
