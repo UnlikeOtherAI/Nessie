@@ -98,6 +98,13 @@ has separate resource permissions stored only on the computer; Nessie controls
 access within the team. [Installation](running-the-apps/executor-cli.md) and
 [release operations](releasing-executor-packages.md) own the details.
 
+Executor source and standalone releases belong to the public
+[`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor)
+repository under the existing FSL-1.1-ALv2 licence. Nessie consumes a pinned
+source revision and remains private. The [repository and update plan](plans/2026-11-05-executor-public-repository.md)
+defines default-on automatic updates, a persistent local opt-out and new-version
+prompts. Automatic installation and its local controls are not released yet.
+
 ## Current SSO identity invariant
 
 For every deployment that uses UnlikeOtherAI (UOA) SSO, UOA is the sole

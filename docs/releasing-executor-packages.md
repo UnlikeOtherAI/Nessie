@@ -132,8 +132,10 @@ Keep a recoverable offline backup of the signing key. Never commit it or copy
 it into a package artifact. Only production candidates may use it; verification
 runs generate and delete their own one-day key.
 
-The Apple jobs share `.github/actions/setup-apple-signing` and the existing
-`direct-download-release` configuration:
+The Apple jobs use `.github/actions/setup-apple-signing` and a
+`direct-download-release` environment in their owning repository. The public
+repository needs its own main-only environment before receiving signing
+material; Nessie's environment configuration is not inherited:
 
 - Variables: `MACOS_DEVELOPER_ID_SIGNING_IDENTITY`,
   `MACOS_DEVELOPER_ID_TEAM_ID`, `APP_STORE_CONNECT_API_KEY_ID`,
@@ -159,9 +161,14 @@ Allow the protected Apple environment to build the selected trusted main
 revision for manually dispatched CLI candidates as well as the existing
 release tags. Do not broaden it to arbitrary branches.
 
-Windows reuses PR #737's Azure Artifact Signing OIDC path and publisher pin.
-No additional signing account, private key or browser login is needed.
-`desktop-windows.yml` signs the executor, verifies every executable and the
+Windows retains the existing UnlikeOtherAI Azure Artifact Signing account,
+certificate profile and publisher pin. Minis can sign a verified candidate
+using its existing Azure CLI identity; there is no exportable certificate key.
+Nessie's `desktop-windows.yml` continues to build the pinned public source as
+its companion release during the transition. Its existing OIDC boundary stays
+in Nessie; do not copy that federated credential to the public repository.
+Unattended public signing requires separately scoped repository federation.
+The companion workflow signs the executor, verifies every executable and the
 MSI, reads the MSI's real ProductVersion/ProductCode, generates the WinGet
 manifests and runs `winget validate` for stable release tags. Edge publication
 keeps its existing behavior and never submits a stable WinGet package.
@@ -194,17 +201,21 @@ updates as separate actions.
    tap through a PR; run `brew audit --strict`, install it and run `brew test`.
    Merge after verification.
 
-For apps, the existing `v*` release workflow builds signed/notarized Mac
+For companion apps, Nessie's existing `v*` release workflow builds signed/notarized Mac
 installers and signed Windows installers. It attaches
 `package-manager-manifests.tar.gz` with `Casks/` and `winget/`.
 The generators run on the native OS and reject incorrect publishers,
 missing notarization, unsigned installers and moving release tags.
-They also work locally:
+They also work locally from the public executor checkout. Executor artifacts
+default to immutable releases in the public repository; Desktop artifacts
+remain in Nessie. Transitional companion workflows explicitly set
+`NESSIE_EXECUTOR_RELEASE_REPOSITORY=UnlikeOtherAI/Nessie` when the executor
+artifact is still published with Nessie:
 
 ```sh
-node executor/packaging/cli/generate-app-manifests.mjs desktop v1.0.0 /path/to/Nessie-macOS-Apple-Silicon.dmg
-node executor/packaging/cli/generate-app-manifests.mjs executor v1.0.0 /path/to/Nessie-Executor-macOS-Apple-Silicon.dmg
-node executor/packaging/cli/generate-app-manifests.mjs winget v1.0.0 /path/to/Nessie-Executor-Windows.msi
+node packaging/cli/generate-app-manifests.mjs desktop v1.0.0 /path/to/Nessie-macOS-Apple-Silicon.dmg
+node packaging/cli/generate-app-manifests.mjs executor executor-v1.0.0 /path/to/Nessie-Executor-macOS-Apple-Silicon.dmg
+node packaging/cli/generate-app-manifests.mjs winget executor-v1.0.0 /path/to/Nessie-Executor-Windows.msi
 ```
 
 For the local Windows command, set `WINDOWS_SIGNER_EKU` and
