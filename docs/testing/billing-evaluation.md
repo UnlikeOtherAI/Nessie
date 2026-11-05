@@ -121,6 +121,33 @@ the cancellation segment only and links to the original run; it never rewrites
 a failure as a pass. The script checks customer/subscription tags and their clock
 before canceling or advancing anything.
 
+## Real Checkout and database reconciliation
+
+From UOA's `API` directory, point `DATABASE_URL` at an isolated loopback
+PostgreSQL database named `billing_audit` or `billing_eval` (the name may
+contain a prefix or suffix). Use the authenticated sandbox CLI and a local
+headless Chromium. Build the billing statement protocol and generate Prisma
+first. These opt-in commands create or read test-mode provider objects.
+
+```text
+pnpm exec tsx tests/manual/stripe-seat-checkout.ts acct_EXPECTED --create-test-data
+pnpm exec tsx tests/manual/stripe-seat-receipts.ts acct_EXPECTED in_FIRST in_SECOND
+pnpm exec tsx tests/manual/stripe-credit-checkout.ts acct_EXPECTED --create-test-data USD EUR GBP
+pnpm exec tsx tests/manual/stripe-credit-receipt.ts acct_EXPECTED evt_PAID_USD_FIXTURE
+```
+
+The seat journey pays the creator's initial invoice through Stripe Checkout,
+advances a test clock, joins and removes a member, and compares UOA's cash
+records with Stripe. The seat receipt replay takes invoice IDs from one
+sandbox subscription at a time. Credit Checkout provisions the sandbox's
+shared credit product and prices, reads the payment event, compares its
+PaymentIntent with the original Checkout, and checks the wallet and invoice
+before and after duplicate delivery. It retains a failed database schema for
+inspection. The USD receipt replay reconstructs an isolated pending purchase
+from its tagged test customer and original price and makes only provider
+reads. These commands use a fixture actor. Hosted SSO, public webhook delivery
+and the deployed secret are separate checks.
+
 ## Required scenarios and evidence
 
 For an aggregate hosted check, run `scripts/billing-evals/uoa-staging-readiness.cjs`

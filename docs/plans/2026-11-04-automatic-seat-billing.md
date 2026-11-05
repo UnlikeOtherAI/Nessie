@@ -409,11 +409,10 @@ explicitly **blocked**.
 | Free/custom seats | UOA operator assignment at organisation/team scope; usage remains paid unless separately waived |
 | Taxes | Sandbox tax setup is pending and Price tax behavior is unspecified; the tests exclude tax |
 
-Successful provider charges do not establish that these terms are configured in
-UOA. The production code still implements the baseline rules above. In
-particular, moving the billing anchor and adding a Price without changing
-subscription projection, membership delivery and legacy collection would not
-implement this contract safely.
+The hosted service still runs the baseline rules. The candidate branches add monthly
+licensed seats, a saved card at Checkout, an ordered membership-payment queue,
+independent seat and usage terms, and the new manual top-up catalog. Publication
+in the hosted account requires a working test key and a deployed UOA revision.
 
 Do not change just Checkout's anchor: the usage exporter, seat evidence,
 invoice-close logic and historical quotes currently require UTC calendar
@@ -445,13 +444,38 @@ and delayed webhook delivery.
 5. Exercise the complete sandbox journeys below, review exact commercial terms
    with the owner, then prepare the separately approved live setup.
 
-UOA invoice-boundary, wallet, budget, expiry and scheduler corrections are
-implemented and verified on the pushed task branches. They are not deployed. The
-requested anniversary-seat contract, onboarding/invitation recovery flow and
-new top-up denominations are still outstanding; provider passes above do not
-establish that those application capabilities work.
+## Candidate results on 5 November
 
-## Acceptance evidence still required
+- In the named Stripe sandbox, UOA `c30cf34f` created a real EUR Checkout.
+  The owner entered a test card, paid EUR 2.99 and saved the card. Accepting
+  a mid-cycle membership charged EUR 1.64. Removing the member left one
+  licensed seat for renewal and issued no credit. The two paid invoices were
+  both persisted twice through the UOA projector and produced two cash records.
+  This journey supplied a fixture actor and wrote UOA membership through Prisma.
+- UOA reconciled 27 real invoice observations across EUR, GBP and USD against
+  PostgreSQL. The small-charge cases deferred EUR/GBP 0.09 and USD 0.13. The
+  later renewals collected EUR/GBP 3.08 and USD 4.12 respectively. Replay
+  preserved one record per cash invoice.
+- On Maxis, UOA `cb9b6896` passed all 794 billing unit cases. Its focused
+  PostgreSQL journey applied the membership triggers, an overlapping scheduler
+  claim, a decline, recovery, removal and rejoin. The production tenant role
+  could inspect its own unpaid scope through the restricted function and could
+  not read the underlying collection table. All 12 focused cases passed.
+- Nessie `448ae0dfd1` passed 120 API SSO contract cases through Turbo on Maxis.
+  On desktop and phone, new owners reached card registration from organisation
+  creation, recovered a refused region update and retried an unavailable
+  statement. The invitation journey at `0f56409ae5` preserved the entered
+  invite and showed a recovery action for both capacity and payment refusals.
+  These browser journeys used controlled API responses.
+- Rechecking hosted UOA `5c52adcf` at 00:15 UTC in Cloud Run execution
+  `uoa-nessie-readiness-20261104-2231-4xqkd` found the same expired
+  original-account key, zero Nessie subscriptions and no published regional
+  licensed prices or complete manual offer sets. Existing customers in that
+  account preclude substituting the named sandbox.
+- The original invitation incident has no identified cause. Staging had no
+  active Nessie seat subscription that could have run out of purchased seats.
+
+## Acceptance evidence still required on the hosted service
 
 - Read the complete sandbox catalog and record selected account, mode, actual
   Price identifiers, currency, unit price, recurrence and tax configuration.
