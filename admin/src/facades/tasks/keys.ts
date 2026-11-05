@@ -4,6 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const taskKeys = {
+  documentLinks: (taskId?: string) => ['tasks', 'document-links', taskId ?? 'none'] as const,
   all: ['tasks'] as const,
   // Deliberately NOT nested (see the header). The optimistic task-status patch
   // sweeps task arrays under `['tasks']`; the assignee list is `AssignableUser[]`, so

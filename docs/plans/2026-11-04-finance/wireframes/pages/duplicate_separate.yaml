@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4121
+        - id: row_5931
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4119
+            - id: button_5929
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicate_compare
-            - id: icon_4120
+            - id: icon_5930
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4118
+            - id: heading_5928
               component: heading
               props:
                 text: Keep both receipts
                 level: 1
-            - id: button_4117
+            - id: button_5927
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_separate
-        - id: divider_4135
+        - id: divider_5945
           component: divider
           props: {}
-        - id: split_4134
+        - id: split_5944
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4133
+            - id: stack_5943
               component: stack
               props:
                 gap: 20
@@ -92,6 +92,10 @@ page:
                         variant: primary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: office_duplicate_decision
+                          value: separate
                         - type: navigation
                           targetRoute: duplicate_history
                     - id: button_487
@@ -103,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_compare
-            - id: section_4132
+            - id: section_5942
               component: section
               props: {}
               surface: false
@@ -124,44 +128,44 @@ page:
                   sizeKey: help_size_duplicate_separate
                   collapsedKey: help_duplicate_separate
               children:
-                - id: heading_4122
+                - id: heading_5932
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4123
+                - id: paragraph_5933
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4124
+                - id: paragraph_5934
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4125
+                - id: paragraph_5935
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4126
+                - id: paragraph_5936
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4127
+                - id: paragraph_5937
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4128
+                - id: divider_5938
                   component: divider
                   props: {}
-                - id: heading_4129
+                - id: heading_5939
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4130
+                - id: paragraph_5940
                   component: paragraph
                   props:
                     text: Keep both receipts
-                - id: button_4116
+                - id: button_5926
                   component: button
                   props:
                     label: Ask agent
@@ -172,9 +176,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Keep both receipts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Keep both receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4131
+                - id: button_5941
                   component: button
                   props:
                     label: Close panel
@@ -188,13 +204,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4136
+        - id: text_5946
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5947
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4137
+        - id: nav_5948
           component: nav
           props:
             items:
@@ -220,7 +247,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4138
+        - id: nav_5949
           component: nav
           props:
             items:

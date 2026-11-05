@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3919
+        - id: row_5723
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3918
+            - id: icon_5722
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3917
+            - id: heading_5721
               component: heading
               props:
                 text: Receipt problems
                 level: 1
-            - id: button_3916
+            - id: button_5720
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_problems
-        - id: divider_3933
+        - id: divider_5737
           component: divider
           props: {}
-        - id: split_3932
+        - id: split_5736
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3931
+            - id: stack_5735
               component: stack
               props:
                 gap: 20
@@ -89,7 +89,7 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_421
+                    - id: section_4422
                       component: section
                       props: {}
                       surface: false
@@ -102,30 +102,36 @@ page:
                         - type: navigation
                           targetRoute: receipt_failed
                       children:
-                        - id: stack_418
+                        - id: stack_4419
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_416
+                            - id: text_4417
                               component: text
                               props:
                                 text: Damaged_scan.pdf
-                            - id: text_417
+                            - id: text_4418
                               component: text
                               props:
-                                text: Text could not be read · original retained
+                                text: Paper Depot · retained original · Failed
                                 variant: meta
-                        - id: text_419
+                        - id: text_4420
                           component: text
                           props:
-                            text: Retry available
-                        - id: icon_420
+                            text: Failed
+                        - id: icon_4421
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: damaged_stage
+                          equals: Failed
                     - id: section_427
                       component: section
                       props: {}
@@ -200,7 +206,17 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_3930
+                - id: paragraph_4435
+                  component: paragraph
+                  props:
+                    text: Damaged_scan.pdf has been reviewed and is available in Ready receipts.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: damaged_stage
+                      equals: Ready
+            - id: section_5734
               component: section
               props: {}
               surface: false
@@ -221,44 +237,44 @@ page:
                   sizeKey: help_size_problems
                   collapsedKey: help_problems
               children:
-                - id: heading_3920
+                - id: heading_5724
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3921
+                - id: paragraph_5725
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3922
+                - id: paragraph_5726
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3923
+                - id: paragraph_5727
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3924
+                - id: paragraph_5728
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3925
+                - id: paragraph_5729
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3926
+                - id: divider_5730
                   component: divider
                   props: {}
-                - id: heading_3927
+                - id: heading_5731
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3928
+                - id: paragraph_5732
                   component: paragraph
                   props:
                     text: Receipt problems
-                - id: button_3915
+                - id: button_5719
                   component: button
                   props:
                     label: Ask agent
@@ -269,9 +285,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Receipt problems · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt problems · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3929
+                - id: button_5733
                   component: button
                   props:
                     label: Close panel
@@ -285,13 +313,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3934
+        - id: text_5738
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5739
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3935
+        - id: nav_5740
           component: nav
           props:
             items:
@@ -317,7 +356,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3936
+        - id: nav_5741
           component: nav
           props:
             items:

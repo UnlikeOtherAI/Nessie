@@ -1,8 +1,11 @@
+import { useTaskDocumentLinks } from '../../../../facades/knowledge/task-document-links'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   faFileLines,
+  faFolder,
+  faLink,
   faPlus,
   faSpinner,
   faTable,
@@ -21,6 +24,8 @@ import {
   useUploadTaskFile,
 } from '../../../../facades/knowledge/task-docs-hooks'
 import { useCreateSpreadsheet } from '../../../../facades/knowledge/spreadsheet-hooks'
+import { TaskDocumentLinkPicker } from './TaskDocumentLinkPicker'
+import { TaskDocumentLinks } from './TaskDocumentLinks'
 
 // Compact "Documents" section shown inside the ticket dialog: the pages bound
 // to this task (notes + uploaded files), an inline "New note" affordance, and
@@ -40,6 +45,7 @@ export const TaskDocuments = ({
   const { t } = useTranslation('projects')
   const navigate = useOpenRoute()
   const pagesQuery = useTaskPages(taskId)
+  const linksQuery = useTaskDocumentLinks(taskId)
   const createPage = useCreateTaskPage(taskId)
   const uploadFile = useUploadTaskFile(taskId)
 
@@ -50,6 +56,7 @@ export const TaskDocuments = ({
   const createSpreadsheet = useCreateSpreadsheet(spaceId)
 
   const [addingNote, setAddingNote] = useState(false)
+  const [linking, setLinking] = useState(false)
   const [addingKind, setAddingKind] = useState<'note' | 'spreadsheet'>('note')
   const [noteTitle, setNoteTitle] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -93,6 +100,10 @@ export const TaskDocuments = ({
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <SectionLabel as="span" size="sm">{t('taskDocuments.title')}</SectionLabel>
         {canEdit ? <div className="flex min-w-0 max-w-full flex-wrap gap-2">
+          <button className="admin-button admin-button-secondary admin-button-compact gap-1.5"
+            disabled={linking} onClick={() => setLinking(true)} type="button">
+            <FontAwesomeIcon icon={faLink} />{t('taskDocuments.linkExisting')}
+          </button>
           <button
             className="admin-button admin-button-secondary admin-button-compact gap-1.5"
             disabled={uploadFile.isPending}
@@ -140,6 +151,9 @@ export const TaskDocuments = ({
         />
       </div>
 
+      {linking ? <TaskDocumentLinkPicker onClose={() => setLinking(false)} taskId={taskId} /> : null}
+      <TaskDocumentLinks canEdit={canEdit} taskId={taskId} />
+
       {addingNote ? (
         <div className="flex gap-2">
           <Input
@@ -180,7 +194,8 @@ export const TaskDocuments = ({
           </button>
         </div>
       ) : pages.length === 0 ? (
-        <div className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDocuments.empty')}</div>
+        linksQuery.isSuccess && !linksQuery.data.length
+          ? <div className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDocuments.empty')}</div> : null
       ) : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
           {pages.map((page) => (
@@ -196,7 +211,7 @@ export const TaskDocuments = ({
                 icon={
                   page.kind === 'file'
                     ? iconForFilename(page.title)
-                    : page.kind === 'spreadsheet'
+                    : page.kind === 'folder' ? faFolder : page.kind === 'spreadsheet'
                       ? faTable
                       : faFileLines
                 }

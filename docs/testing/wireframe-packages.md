@@ -39,3 +39,17 @@ For changes limited to thread stream delivery, export `DATABASE_URL` and run
 `pnpm exec turbo run test:thread-stream --filter=@nessie/api --concurrency=1`.
 This covers route registration, PostgreSQL replay/live delivery and access
 revocation without running the other document or executor suites.
+
+For file-menu, import and skill-discovery changes, use the existing wireframe
+gate above; do not run executor or native suites. Also run the knowledge,
+worker and API `test:platform-skills` gates when the catalogue policy changes.
+The browser journey now selects real page files, checks reload and browser Back,
+opens component previews and configuration source, and verifies a shared footer
+module edit from a different page. Match Before/After screenshots on the package
+reading pane at desktop and phone widths. The component preview and Files sheet
+are new states with no prior equivalent.
+
+The [5 November file-menu evidence](../evidence/wireframe-file-menu-20261105/)
+records Maxis browser results, actual base/final captures, and the separate
+unmocked local API walkthrough. It also identifies the signed-in publication
+and real-provider checks that remain outside the local proof.

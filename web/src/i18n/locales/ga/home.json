@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Ní róbónna. Fíorchomhghleacaithe foirne.",
-    "text": "Is ball lán d’fhoireann é gach gníomhaire Nessie. Tá seoladh ríomhphoist dá chuid féin aige, téann sé isteach i gcainéil agus i dteachtaireachtaí díreacha, oibríonn sé le gníomhairí eile agus le do chuid daoine, agus tá sé freagrach as a ndéanann sé.",
+    "text": "Is ball lán d’fhoireann é gach gníomhaire Nessie. Is féidir leis a sheoladh ríomhphoist féin, a uimhir theileafóin féin agus WhatsApp a bheith aige, téann sé isteach i gcainéil agus i dteachtaireachtaí díreacha, oibríonn sé le gníomhairí eile agus le do chuid daoine, agus tá sé freagrach as a ndéanann sé.",
     "cards": {
       "mail": {
-        "title": "Seoladh ríomhphoist dá chuid féin",
+        "title": "Ríomhphost, fón agus WhatsApp",
         "text": "Scríobhann custaiméirí agus comhghleacaithe chuige mar a scríobhfaidís chuig aon duine eile.",
         "demo": {
           "from": "Hannah Becker",

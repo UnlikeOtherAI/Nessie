@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9630
+        - id: row_15213
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9628
+            - id: button_15211
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_9629
+            - id: icon_15212
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9627
+            - id: heading_15210
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
               size:
                 width: 180
-            - id: button_9626
+            - id: button_15209
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9642
+        - id: divider_15225
           component: divider
           props: {}
         - id: badge_489
@@ -69,7 +69,7 @@ page:
           component: paragraph
           props:
             text: You chose First upload as the document to keep. This copy is excluded from spending totals.
-        - id: button_491
+        - id: button_4275
           component: button
           props:
             label: Open kept receipt
@@ -77,7 +77,54 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_receipt_ready_unlinked
+              targetRoute: m_receipt_review
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_ready
+              equals: false
+        - id: stack_4278
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: button_4276
+              component: button
+              props:
+                label: Open kept receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_linked
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: evidence_linked
+                  equals: true
+            - id: button_4277
+              component: button
+              props:
+                label: Open kept receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_unlinked
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: evidence_linked
+                  equals: false
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_ready
+              equals: true
         - id: row_494
           component: row
           props:
@@ -106,10 +153,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9643
+        - id: text_15226
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15227
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15228
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -120,44 +189,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9631
+        - id: heading_15214
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9632
+        - id: paragraph_15215
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9633
+        - id: paragraph_15216
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9634
+        - id: paragraph_15217
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9635
+        - id: paragraph_15218
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9636
+        - id: paragraph_15219
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9637
+        - id: divider_15220
           component: divider
           props: {}
-        - id: heading_9638
+        - id: heading_15221
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9639
+        - id: paragraph_15222
           component: paragraph
           props:
             text: OfficeLab · email copy
-        - id: button_9625
+        - id: button_15208
           component: button
           props:
             label: Ask agent
@@ -170,7 +239,7 @@ page:
               value: OfficeLab · email copy · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9640
+        - id: button_15223
           component: button
           props:
             label: Close panel

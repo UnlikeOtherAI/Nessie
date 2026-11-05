@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11345
+        - id: row_17264
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11343
+            - id: button_17262
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_11344
+            - id: icon_17263
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11342
+            - id: heading_17261
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
               size:
                 width: 180
-            - id: button_11341
+            - id: button_17260
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11350
+        - id: divider_17269
           component: divider
           props: {}
         - id: alert_1558
@@ -90,15 +90,49 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Forwarding rule saved · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask agent to review older mail
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11351
+        - id: text_17270
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17271
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17272
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -109,16 +143,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11346
+        - id: heading_17265
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11347
+        - id: paragraph_17266
           component: paragraph
           props:
             text: Forwarding rule saved
-        - id: button_11340
+        - id: button_17259
           component: button
           props:
             label: Ask agent
@@ -131,7 +165,7 @@ page:
               value: Forwarding rule saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11348
+        - id: button_17267
           component: button
           props:
             label: Close panel

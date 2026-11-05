@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4009
+        - id: row_5815
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4007
+            - id: button_4236
               component: button
               props:
                 label: Back
@@ -34,18 +34,65 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: receipt_source
-            - id: icon_4008
+                  targetRoute: receipt_review
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: false
+            - id: stack_4239
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: button_4237
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_linked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: button_4238
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
+            - id: icon_5814
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4006
+            - id: heading_5813
               component: heading
               props:
                 text: Original receipt · page 2
                 level: 1
-            - id: button_4004
+            - id: button_5811
               component: button
               props:
                 label: Ask agent
@@ -56,9 +103,21 @@ page:
                   scope: app
                   stateKey: finance_context
                   value: Original receipt · page 2 · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask agent
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Original receipt · page 2 · Studio team
                 - type: navigation
                   targetRoute: agent_request
-        - id: divider_4021
+        - id: divider_5827
           component: divider
           props: {}
         - id: image_451
@@ -82,25 +141,97 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_source
-            - id: button_453
-              component: button
+            - id: stack_4240
+              component: stack
               props:
-                label: Return to details
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
+                gap: 16
+              children:
+                - id: button_453
+                  component: button
+                  props:
+                    label: Return to details
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_review
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: false
+            - id: stack_4243
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: button_4241
+                  component: button
+                  props:
+                    label: Return to reviewed receipt
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_linked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: button_4242
+                  component: button
+                  props:
+                    label: Return to reviewed receipt
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
+        - id: button_3094
+          component: button
+          props:
+            label: Download original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_source_2_download
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4022
+        - id: text_5828
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5829
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4023
+        - id: nav_5830
           component: nav
           props:
             items:
@@ -126,7 +257,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4024
+        - id: nav_5831
           component: nav
           props:
             items:

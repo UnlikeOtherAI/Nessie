@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5319
+        - id: row_7197
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5317
+            - id: button_7195
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_5318
+            - id: icon_7196
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5316
+            - id: heading_7194
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
-            - id: button_5315
+            - id: button_7193
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_defaults
-        - id: divider_5326
+        - id: divider_7204
           component: divider
           props: {}
-        - id: split_5325
+        - id: split_7203
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5324
+            - id: stack_7202
               component: stack
               props:
                 gap: 20
@@ -137,7 +137,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: intake
-            - id: section_5323
+            - id: section_7201
               component: section
               props: {}
               surface: false
@@ -158,16 +158,16 @@ page:
                   sizeKey: help_size_supplier_defaults
                   collapsedKey: help_supplier_defaults
               children:
-                - id: heading_5320
+                - id: heading_7198
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5321
+                - id: paragraph_7199
                   component: paragraph
                   props:
                     text: OfficeLab · defaults
-                - id: button_5314
+                - id: button_7192
                   component: button
                   props:
                     label: Ask agent
@@ -178,9 +178,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · defaults · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · defaults · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5322
+                - id: button_7200
                   component: button
                   props:
                     label: Close panel
@@ -194,13 +206,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5327
+        - id: text_7205
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7206
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5328
+        - id: nav_7207
           component: nav
           props:
             items:
@@ -226,7 +249,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5329
+        - id: nav_7208
           component: nav
           props:
             items:

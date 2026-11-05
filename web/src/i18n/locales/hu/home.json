@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Nem botok. Valódi csapattársak.",
-    "text": "Minden Nessie-ügynök a csapatod teljes jogú tagja. Saját e-mail-címe van, csatlakozik a csatornákhoz és a közvetlen üzenetekhez, együtt dolgozik más ügynökökkel és az embereiddel, és felel azért, amit csinál.",
+    "text": "Minden Nessie-ügynök a csapatod teljes jogú tagja. Lehet saját e-mail-címe, telefonszáma és WhatsAppja, csatlakozik a csatornákhoz és a közvetlen üzenetekhez, együtt dolgozik más ügynökökkel és az embereiddel, és felel azért, amit csinál.",
     "cards": {
       "mail": {
-        "title": "Saját e-mail-cím",
+        "title": "E-mail, telefon és WhatsApp",
         "text": "Az ügyfelek és a kollégák úgy írnak neki, mint bárki másnak.",
         "demo": {
           "from": "Hannah Becker",

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9868
+        - id: row_15475
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9866
+            - id: button_15473
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9867
+            - id: icon_15474
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9865
+            - id: heading_15472
               component: heading
               props:
                 text: New transaction
                 level: 1
               size:
                 width: 180
-            - id: button_9864
+            - id: button_15471
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9873
+        - id: divider_15480
           component: divider
           props: {}
         - id: select_617
@@ -181,6 +181,12 @@ page:
               size:
                 width: 16
                 minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: evidence_linked
+              equals: true
         - id: row_637
           component: row
           props:
@@ -214,14 +220,55 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_transaction_split
+                  targetRoute: m_office_split
+        - id: button_3408
+          component: button
+          props:
+            label: Manage receipt evidence
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_new_transaction_evidence
+        - id: paragraph_3711
+          component: paragraph
+          props:
+            text: No receipt linked. The source document remains in Receipts.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: evidence_linked
+              equals: false
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9874
+        - id: text_15481
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15482
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15483
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -232,16 +279,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9869
+        - id: heading_15476
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9870
+        - id: paragraph_15477
           component: paragraph
           props:
             text: New transaction
-        - id: button_9863
+        - id: button_15470
           component: button
           props:
             label: Ask agent
@@ -254,7 +301,7 @@ page:
               value: New transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9871
+        - id: button_15478
           component: button
           props:
             label: Close panel

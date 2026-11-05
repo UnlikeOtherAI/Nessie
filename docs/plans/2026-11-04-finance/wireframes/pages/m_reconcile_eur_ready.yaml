@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11827
+        - id: row_17824
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11825
+            - id: button_17822
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_eur
-            - id: icon_11826
+            - id: icon_17823
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11824
+            - id: heading_17821
               component: heading
               props:
                 text: Euro account · ready to reconcile
                 level: 1
               size:
                 width: 180
-            - id: button_11823
+            - id: button_17820
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11832
+        - id: divider_17829
           component: divider
           props: {}
         - id: paragraph_1848
@@ -76,10 +76,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11833
+        - id: text_17830
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17831
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17832
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -90,16 +112,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11828
+        - id: heading_17825
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11829
+        - id: paragraph_17826
           component: paragraph
           props:
             text: Euro account · ready to reconcile
-        - id: button_11822
+        - id: button_17819
           component: button
           props:
             label: Ask agent
@@ -112,7 +134,7 @@ page:
               value: Euro account · ready to reconcile · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11830
+        - id: button_17827
           component: button
           props:
             label: Close panel

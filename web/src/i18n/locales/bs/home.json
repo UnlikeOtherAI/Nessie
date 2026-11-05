@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Nisu botovi. Pravi saradnici.",
-    "text": "Svaki Nessie agent je ravnopravan član vašeg tima. Ima vlastitu e-mail adresu, ulazi u kanale i direktne poruke, radi s drugim agentima i s vašim ljudima te odgovara za ono što radi.",
+    "text": "Svaki Nessie agent je ravnopravan član vašeg tima. Može imati vlastitu e-mail adresu, broj telefona i WhatsApp, ulazi u kanale i direktne poruke, radi s drugim agentima i s vašim ljudima te odgovara za ono što radi.",
     "cards": {
       "mail": {
-        "title": "Vlastita e-mail adresa",
+        "title": "E-mail, telefon i WhatsApp",
         "text": "Kupci i kolege pišu mu kao i svakome drugom.",
         "demo": {
           "from": "Hannah Becker",

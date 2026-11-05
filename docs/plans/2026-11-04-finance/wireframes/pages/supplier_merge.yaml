@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5335
+        - id: row_7214
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5333
+            - id: button_7212
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_5334
+            - id: icon_7213
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5332
+            - id: heading_7211
               component: heading
               props:
                 text: Merge supplier records
                 level: 1
-            - id: button_5331
+            - id: button_7210
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_merge
-        - id: divider_5342
+        - id: divider_7221
           component: divider
           props: {}
-        - id: split_5341
+        - id: split_7220
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5340
+            - id: stack_7219
               component: stack
               props:
                 gap: 20
@@ -72,6 +72,27 @@ page:
                   component: paragraph
                   props:
                     text: Keep OfficeLab and move matching financial documents from Office Lab Ltd.
+                - id: table_3262
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Source supplier
+                      - key: c1
+                        label: Document
+                      - key: c2
+                        label: Amount
+                      - key: c3
+                        label: Destination
+                    rows:
+                      - c0: Office Lab Ltd.
+                        c1: OL-1082
+                        c2: £120.00 GBP
+                        c3: OfficeLab
+                      - c0: Office Lab Ltd.
+                        c1: CN-1082
+                        c2: £12.00 GBP credit
+                        c3: OfficeLab
                 - id: select_1130
                   component: select
                   props:
@@ -110,7 +131,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier
-            - id: section_5339
+            - id: section_7218
               component: section
               props: {}
               surface: false
@@ -131,16 +152,16 @@ page:
                   sizeKey: help_size_supplier_merge
                   collapsedKey: help_supplier_merge
               children:
-                - id: heading_5336
+                - id: heading_7215
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5337
+                - id: paragraph_7216
                   component: paragraph
                   props:
                     text: Merge supplier records
-                - id: button_5330
+                - id: button_7209
                   component: button
                   props:
                     label: Ask agent
@@ -151,9 +172,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Merge supplier records · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Merge supplier records · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5338
+                - id: button_7217
                   component: button
                   props:
                     label: Close panel
@@ -167,13 +200,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5343
+        - id: text_7222
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7223
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5344
+        - id: nav_7224
           component: nav
           props:
             items:
@@ -199,7 +243,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5345
+        - id: nav_7225
           component: nav
           props:
             items:

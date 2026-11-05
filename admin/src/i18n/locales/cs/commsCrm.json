@@ -1250,7 +1250,7 @@
     },
     "health": {
       "ok": "Sledují se nové uložené změny.",
-      "unavailable": "DeepCRM je nedostupné. Sledování to zkusí znovu automaticky.",
+      "unavailable": "Kontrolu změn teď nelze provést. Sledování to automaticky zkusí znovu.",
       "needs_sign_in": "Sledování se zastavilo, protože je třeba obnovit váš přístup k záznamu. Uložte nastavení a obnovte sledování.",
       "agent_unavailable": "Vybraný agent je nedostupný. Vyberte jiného agenta nebo zprávu sobě.",
       "criteria_unavailable": "Kontrola modelem vyžaduje pozornost. Zkontrolujte přístup k modelu nebo podmínky a znovu sledování uložte."

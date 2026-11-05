@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11463
+        - id: row_17404
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11461
+            - id: button_17402
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_11462
+            - id: icon_17403
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11460
+            - id: heading_17401
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
               size:
                 width: 180
-        - id: divider_11466
+        - id: divider_17407
           component: divider
           props: {}
         - id: paragraph_1654
@@ -75,7 +75,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_11470
+                - id: section_17411
                   component: section
                   props:
                     title: ""
@@ -84,19 +84,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_11467
+                    - id: paragraph_17408
                       component: paragraph
                       props:
                         text: "Receipt: OfficeLab"
-                    - id: paragraph_11468
+                    - id: paragraph_17409
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_11469
+                    - id: paragraph_17410
                       component: paragraph
                       props:
                         text: "Proposed: Office supplies"
-                - id: section_11474
+                - id: section_17415
                   component: section
                   props:
                     title: ""
@@ -105,15 +105,15 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_11471
+                    - id: paragraph_17412
                       component: paragraph
                       props:
                         text: "Receipt: Eurotrain"
-                    - id: paragraph_11472
+                    - id: paragraph_17413
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_11473
+                    - id: paragraph_17414
                       component: paragraph
                       props:
                         text: "Proposed: Travel"
@@ -135,6 +135,10 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: office_category_saved
+                  value: true
                 - type: navigation
                   targetRoute: m_agent_result
             - id: button_1660
@@ -158,7 +162,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11475
+        - id: text_17416
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17417
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17418
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6276
+        - id: row_8213
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6274
+            - id: button_8211
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_6275
+            - id: icon_8212
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6273
+            - id: heading_8210
               component: heading
               props:
                 text: CFO · conversation
                 level: 1
-            - id: button_6272
+            - id: button_8209
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_request
-        - id: divider_6283
+        - id: divider_8220
           component: divider
           props: {}
-        - id: split_6282
+        - id: split_8219
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6281
+            - id: stack_8218
               component: stack
               props:
                 gap: 20
@@ -78,11 +78,20 @@ page:
                     - type: navigation
                       targetRoute: agent_picker
                 - id: text_1612
-                  component: text
+                  component: stack
                   props:
-                    text: "Context: {{appState.finance_context}}"
-                  stateBindings:
-                    text: "{{appState.finance_context}}"
+                    gap: 4
+                  children:
+                    - id: paragraph_8221
+                      component: paragraph
+                      props:
+                        text: "Context: "
+                    - id: paragraph_8222
+                      component: paragraph
+                      props:
+                        text: "{{appState.finance_context}}"
+                      stateBindings:
+                        text: "{{appState.finance_context}}"
                 - id: badge_1613
                   component: badge
                   props:
@@ -150,7 +159,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_capabilities
-            - id: section_6280
+            - id: section_8217
               component: section
               props: {}
               surface: false
@@ -171,18 +180,18 @@ page:
                   sizeKey: help_size_agent_request
                   collapsedKey: help_agent_request
               children:
-                - id: heading_6277
+                - id: heading_8214
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6278
+                - id: paragraph_8215
                   component: paragraph
                   props:
                     text: >-
                       Your existing CFO conversation receives the current page or selected records. The agent
                       uses your current team access and granted tools.
-                - id: button_6279
+                - id: button_8216
                   component: button
                   props:
                     label: Close panel
@@ -196,13 +205,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6284
+        - id: text_8223
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8224
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6285
+        - id: nav_8225
           component: nav
           props:
             items:
@@ -228,7 +248,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6286
+        - id: nav_8226
           component: nav
           props:
             items:

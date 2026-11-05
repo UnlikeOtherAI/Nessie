@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10801
+        - id: row_16604
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10799
+            - id: button_16602
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_10800
+            - id: icon_16603
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10798
+            - id: heading_16601
               component: heading
               props:
                 text: Import transactions
                 level: 1
               size:
                 width: 180
-            - id: button_10797
+            - id: button_16600
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10809
+        - id: divider_16612
           component: divider
           props: {}
         - id: stepper_1203
@@ -103,10 +103,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_mapping
-        - id: divider_10810
+        - id: divider_16613
           component: divider
           props: {}
-        - id: section_10812
+        - id: section_16615
           component: section
           props:
             title: "Prototype only: show another state"
@@ -115,7 +115,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_10811
+            - id: button_16614
               component: button
               props:
                 label: Excel worksheet choice
@@ -127,10 +127,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10813
+        - id: text_16616
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16617
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16618
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -141,31 +163,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10802
+        - id: heading_16605
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10803
+        - id: paragraph_16606
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_10804
+        - id: divider_16607
           component: divider
           props: {}
-        - id: heading_10805
+        - id: heading_16608
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10806
+        - id: paragraph_16609
           component: paragraph
           props:
             text: Import transactions
-        - id: button_10796
+        - id: button_16599
           component: button
           props:
             label: Ask agent
@@ -178,7 +200,7 @@ page:
               value: Import transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10807
+        - id: button_16610
           component: button
           props:
             label: Close panel

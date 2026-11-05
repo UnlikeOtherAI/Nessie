@@ -341,7 +341,7 @@ export const UOA_IDENTITY = {
   tokenVersion: 7,
 } as const satisfies UoaSessionIdentity
 
-export const createRefreshFixture = async () => {
+export const createRefreshFixture = async (ttlSeconds = TTL_SECONDS) => {
   const fake = new FakeRefreshTokenPrisma()
   const initial = await issueRefreshToken(fake.asClient(), {
     userId: USER_ID,
@@ -349,7 +349,7 @@ export const createRefreshFixture = async () => {
     sessionId: SESSION_ID,
     providerId: 'uoa',
     providerType: 'uoa',
-    ttlSeconds: TTL_SECONDS,
+    ttlSeconds,
     encryption: AUTH_SECRET,
     uoaSession: {
       configUrl: UOA_CONFIG_URL,

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8902
+        - id: row_14383
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8900
+            - id: button_14381
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8901
+            - id: icon_14382
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8899
+            - id: heading_14380
               component: heading
               props:
                 text: Agents · review 2
                 level: 1
-        - id: divider_8905
+        - id: divider_14386
           component: divider
           props: {}
-        - id: button_3250
+        - id: button_4988
           component: button
           props:
             label: Invoice message sent
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_sent
-        - id: button_3251
+        - id: button_4989
           component: button
           props:
             label: The agent cannot access this
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_denied
-        - id: button_3252
+        - id: button_4990
           component: button
           props:
             label: Prepare credit note · INV-014
@@ -75,16 +75,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_credit
-        - id: button_3253
+        - id: button_4991
           component: button
           props:
-            label: CFO · request received
+            label: Finance conversation
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: agent_received
-        - id: button_3254
+        - id: button_4992
           component: button
           props:
             label: Review reminder · INV-013
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_reminder
-        - id: button_3255
+        - id: button_4993
           component: button
           props:
             label: INV-013 · reminder sent
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reminder_sent
-        - id: button_3256
+        - id: button_4994
           component: button
           props:
             label: Personal assistant · conversation
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_personal
-        - id: button_3257
+        - id: button_4995
           component: button
           props:
             label: Prepare OfficeLab draft bill
@@ -120,3 +120,39 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_xero
+        - id: button_4996
+          component: button
+          props:
+            label: CFO · explain OL-1082
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: readonly_agent
+        - id: button_4997
+          component: button
+          props:
+            label: CFO · invoice PDF
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_pdf_request
+        - id: button_4998
+          component: button
+          props:
+            label: INV-015.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_pdf_ready
+        - id: button_4999
+          component: button
+          props:
+            label: CFO · income and spending
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_report_request

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8435
+        - id: row_10518
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8433
+            - id: button_10516
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: statements
-            - id: icon_8434
+            - id: icon_10517
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8432
+            - id: heading_10515
               component: heading
               props:
                 text: October statement
                 level: 1
-            - id: button_8431
+            - id: button_10514
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_october
-        - id: divider_8442
+        - id: divider_10525
           component: divider
           props: {}
-        - id: split_8441
+        - id: split_10524
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8440
+            - id: stack_10523
               component: stack
               props:
                 gap: 20
@@ -157,7 +157,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_8439
+            - id: section_10522
               component: section
               props: {}
               surface: false
@@ -178,16 +178,16 @@ page:
                   sizeKey: help_size_statement_october
                   collapsedKey: help_statement_october
               children:
-                - id: heading_8436
+                - id: heading_10519
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8437
+                - id: paragraph_10520
                   component: paragraph
                   props:
                     text: October statement
-                - id: button_8430
+                - id: button_10513
                   component: button
                   props:
                     label: Ask agent
@@ -198,9 +198,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: October statement · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: October statement · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8438
+                - id: button_10521
                   component: button
                   props:
                     label: Close panel
@@ -214,13 +226,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8443
+        - id: text_10526
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10527
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8444
+        - id: nav_10528
           component: nav
           props:
             items:
@@ -246,7 +269,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8445
+        - id: nav_10529
           component: nav
           props:
             items:
