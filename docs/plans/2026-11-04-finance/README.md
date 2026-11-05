@@ -84,6 +84,9 @@ For a focused correction, set `WF_REVIEW_ROUTE_IDS` to comma-separated route IDs
 without the `m_` prefix. Both desktop and phone variants run, followed by the
 invoice and access-loss journeys. Record the preceding full run and the focused
 revision separately; a focused result is not a new full-suite pass.
+For the full sweep, optional `WF_REVIEW_SHARDS=4` uses four isolated browser
+contexts per viewport on Maxis. Every independent edge starts from its source
+fixture; the continuous journey suite owns stateful multi-step checks.
 
 Run `node docs/plans/2026-11-04-finance/verify-journeys.cjs` with the same
 environment for continuous record-specific journeys, including leave/reopen,
