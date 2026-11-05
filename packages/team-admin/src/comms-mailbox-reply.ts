@@ -42,6 +42,8 @@ export type CommsMailboxReplyInput = {
   /** Server-only human Send or exact Share-answer proof, repeated under final transport locks. */
   authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   files?: readonly CommsReplyFile[]
+  /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
+  listUnsubscribe?: { url: string }
 }
 
 const unavailable = () => new CommsMailboxReplyError(409, 'REPLY_UNAVAILABLE', 'This channel cannot send this reply now')
@@ -158,6 +160,7 @@ const sendCommsMailboxMessage = async (
           || standing !== undefined && await standing(prisma)) },
       attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime,
         content: Buffer.from(file.bytes) })),
+      ...(input.listUnsubscribe ? { listUnsubscribe: input.listUnsubscribe } : {}),
     }, deps)
   } catch (error) {
     const action = await prisma.mailboxSendAction.findUnique({ where: { connectionId_clientRequestId: {

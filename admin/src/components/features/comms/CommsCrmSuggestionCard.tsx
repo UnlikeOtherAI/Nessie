@@ -219,7 +219,7 @@ const CommsCrmSuggestionRow = ({ contact, conversationId, suggestion }: {
   const reason = blocked(t, suggestion.actionReason)
   return row({ ...sentence, wide: <>
     {suggestion.actionReason === 'crm_not_configured' ? (
-      <Link className="text-xs text-[color:var(--lnk)] underline" to="/comms/crm-settings">{reason}</Link>
+      <Link className="text-xs text-[color:var(--lnk)] underline" to="/admin/apps/deep-crm">{reason}</Link>
     ) : <span className="text-xs text-[color:var(--tx3)]">{reason}</span>}
     {RECHECK.has(suggestion.actionReason) ? (
       <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}

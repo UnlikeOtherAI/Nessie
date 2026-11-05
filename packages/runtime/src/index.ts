@@ -17,6 +17,7 @@ export * from './builtin-email-tools.js'
 export * from './builtin-integration-tools.js'
 export * from './builtin-tools.js'
 export * from './builtin-internal-event-tools.js'
+export * from './builtin-clients-service-tools.js'
 export * from './tool-catalog.js'
 export {
   CAPABILITY_GRANT_DEFINITIONS,

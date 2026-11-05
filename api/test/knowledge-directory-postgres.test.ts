@@ -34,7 +34,7 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   await prisma.organizationMember.createMany({ data: users.map(user => ({
     organizationId: org.id, userId: user.id, role: 'member',
   })) })
-  const project = await prisma.project.create({ data: { name: 'Delivery', organizationId: org.id } })
+  const project = await prisma.project.create({ data: { name: 'Delivery', organizationId: org.id, avatarEmoji: '🧠' } })
   const team = await prisma.team.create({ data: { name: 'A', projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: org.id } })
@@ -132,6 +132,14 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal(notices.at(-1)?.message.data.kind,'knowledge-space')
   assert.equal((await read('viewer')).statusCode,200)
   assert.equal((await read('viewer',`spaces/${space.id}`)).statusCode,200)
+  const projectSpace = await provider.createSpace({ organizationId: org.id, projectId: project.id,
+    teamId: team.id, name: 'Project Documents', visibility: 'project', createdBy: users[0].id,
+    metadata: { projectDocuments: true } })
+  const projectRoot = (await read('owner', `spaces/${projectSpace.id}`)).json().data.root
+  assert.equal(projectRoot.projectAvatarEmoji, '🧠')
+  assert.equal(projectRoot.projectAvatarAttachmentId, null)
+  await prisma.project.update({ where: { id: project.id }, data: { avatarEmoji: '✈️' } })
+  assert.equal((await read('owner', `spaces/${projectSpace.id}`)).json().data.root.projectAvatarEmoji, '✈️')
   const document = await provider.createPage({ organizationId: org.id, projectId: project.id,
     spaceId: space.id, title: 'Versioned document', kind: 'document', body: '<p>Before</p>',
     createdBy: users[0].id, authorId: users[0].id, authorType: 'user' })

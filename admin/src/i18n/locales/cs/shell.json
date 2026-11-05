@@ -76,7 +76,9 @@
       "backAiModels": "Zpět na AI modely",
       "skills": "Dovednosti",
       "toolFeedback": "Zpětná vazba k systémovým nástrojům",
-      "backContactForms": "Zpět na kontaktní formuláře"
+      "backContactForms": "Zpět na kontaktní formuláře",
+      "backTemplates": "Zpět na šablony",
+      "backOutreach": "Zpět na Oslovení"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba"
@@ -239,7 +241,7 @@
         "peopleTitle": "Lidé a organizace",
         "peopleDescription": "Spravujte lidi a strukturu organizace.",
         "clientsTitle": "Klienti",
-        "clientsDescription": "Spravujte připojené kanály, uložené odpovědi a záznamy klientů.",
+        "clientsDescription": "Spravujte připojené kanály, uložené odpovědi a překlady.",
         "advancedTitle": "Pokročilé nástroje",
         "advancedDescription": "Otevřete správu nastavení a provozu systému."
       },

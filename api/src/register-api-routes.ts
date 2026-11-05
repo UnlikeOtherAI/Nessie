@@ -69,6 +69,7 @@ import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
+import { registerCommsOutreachRoutes } from './routes/comms/outreach.js'
 import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
 import { registerWebsiteChatPublicRoutes } from './routes/website-chat-public.js'
@@ -80,6 +81,8 @@ import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { registerOutreachWhatsAppTemplateRoutes } from './routes/comms/outreach-templates-whatsapp.js'
+import { resolveWhatsAppTemplateRuntime } from './services/comms/whatsapp-templates/aws-client.js'
 import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
@@ -96,11 +99,13 @@ import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-sende
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
+import { registerCustomerCommsEndpointServiceRoutes } from './routes/customer-comms-endpoint-services.js'
 import { registerCustomerCommsWebsiteChatRoutes } from './routes/customer-comms-website-chat.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerCommsCrmMessageSuggestionRoutes } from './routes/comms/crm-message-suggestions.js'
+import { registerCommsConversationServiceRequestRoutes } from './routes/comms/conversation-service-requests.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
@@ -297,6 +302,8 @@ export const registerApiRoutes = (
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
+  // Outreach prices a batch's texts through the SMS runtime above.
+  registerCommsOutreachRoutes(app, deps, commsSms)
   const resolveTelephoneModel = overrides.resolveTelephoneModel
     ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))
   registerPhoneCallRoutes(app, deps, commsSms, resolveTelephoneModel)
@@ -312,15 +319,22 @@ export const registerApiRoutes = (
   registerCustomerCommsConversationRoutes(app, deps, commsMeta, { stages: commsStages })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
+  registerCustomerCommsEndpointServiceRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
+  const whatsappTemplates = resolveWhatsAppTemplateRuntime(process.env,
+    { warn: (message) => app.log.warn(message) })
   // After the Clients runtimes, which its Clients tools share with the routes above.
   registerMcpEndpointRoutes(app, deps, spreadsheetContext,
-    createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages }))
+    createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
+      logger: app.log, whatsapp: whatsappTemplates }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
+  // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
+  registerOutreachWhatsAppTemplateRoutes(app, deps, whatsappTemplates)
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
   registerCommsCrmMessageSuggestionRoutes(app, deps)
+  registerCommsConversationServiceRequestRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerAgentModelFundingRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)

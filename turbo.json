@@ -8,6 +8,8 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:thread-stream": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:wireframe-packages": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-link-share": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:tool-results": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:spreadsheet-publication": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -567,8 +569,16 @@
       "dependsOn": ["^lint"],
       "outputs": []
     },
+    "@nessie/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
+      "outputs": []
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "@nessie/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
       "outputs": []
     },
     "test": {
@@ -859,6 +869,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:crm-journal": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:crm-profiles": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -877,8 +893,20 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:outreach": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/api#test:newsletter": {
       "dependsOn": ["^build", "@nessie/worker#test:newsletter"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:clients-services": {
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]

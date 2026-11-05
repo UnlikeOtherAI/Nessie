@@ -104,6 +104,10 @@ export const ActionContextSchema = z.object({
   /// Set only by `fireInternalEvent`; read by run setup for the confinement and
   /// `event_result_submit`, and by the fold that finds a pending kickoff.
   internalEventDeliveryId: z.string().uuid().optional(),
+  /// The customer request a `clients.service` run carries out
+  /// (docs/standards/clients-services.md). Set only by the service start job;
+  /// read by run setup and every tool call for the run's confinement.
+  clientsServiceRequestId: z.string().uuid().optional(),
 })
 export type ActionContext = z.infer<typeof ActionContextSchema>
 

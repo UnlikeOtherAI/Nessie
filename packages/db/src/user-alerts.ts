@@ -354,6 +354,16 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
           commsConversationId: null,
           commsEndpoint: { is: { organizationId: input.organizationId, syncHealthCode: 'provider_needs_reauthorization' } },
         },
+        {
+          // A customer service that paused itself: shown while one of the
+          // channel's services is still paused for its health, so a manager
+          // re-saving it clears the row without a delete.
+          commsConversationId: null,
+          metadata: { path: ['reason'], equals: 'service_paused' },
+          commsEndpoint: { is: { organizationId: input.organizationId, services: { some: {
+            organizationId: input.organizationId, pausedAt: { not: null }, healthReason: { not: null },
+          } } } },
+        },
         clientsConversationStillPaused('agent_needs_help', input.organizationId),
         clientsConversationStillPaused('auto_replies_paused', input.organizationId),
       ],

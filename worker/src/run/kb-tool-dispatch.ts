@@ -1,3 +1,4 @@
+import { runWireframePackageTool } from './pa-tools/wireframe-package.js'
 import {
   runKbCommentAddTool,
   runKbCommentReplyTool,
@@ -33,6 +34,9 @@ export const dispatchKbTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case 'wireframe_package_read':
+    case 'wireframe_package_edit':
+      return wrapTool(inputSummary, () => runWireframePackageTool(toolName, context, args))
     case 'kb_workbook_read':
       return wrapTool(inputSummary, () => runKbWorkbookReadTool(context, args))
     case 'kb_comments_list':

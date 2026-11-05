@@ -99,6 +99,7 @@ export const installPresenceFixture = async (context, { theme = 'nessie' } = {})
     return route.fallback()
   })
   await context.addInitScript((chosen) => {
+    if (window.top !== window) return
     localStorage.setItem('nessie.theme.choice', chosen)
     localStorage.setItem('nessie.theme.applied', chosen)
     localStorage.setItem('nessie.language', 'en-GB')

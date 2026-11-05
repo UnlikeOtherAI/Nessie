@@ -2,12 +2,9 @@ import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import {
-  createUoaSmsRuntime, smsDestinationCountry, SmsDomainError, startCommsSmsConversation, smsReplyDependencies,
-} from '@nessie/team-admin'
+import { SmsDomainError, startCommsSmsConversation, smsReplyDependencies } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput, SmsPrepaidAuthority } from '@nessie/team-admin'
-import { createUoaBillingClient, UoaBillingError } from '../uoa-billing-client.js'
-import { createUoaSmsBilling } from '../uoa-sms-billing.js'
+import { personSmsPrepaidAuthority } from '@nessie/team-admin/uoa-billing'
 import { maySendFromCommsEndpoint } from './channel-sender.js'
 
 /** Why a person's SMS send is refused, as the route answers it. */
@@ -25,20 +22,10 @@ export const humanSmsPrepaid = async (
   prisma: PrismaClient, sms: CommsSmsRuntime, actor: AuthorizedActionContext, teamId: string,
     assuranceResolver?: UoaAssuranceResolver,
 ): Promise<SmsPrepaidAuthority> => {
-  const machine = createUoaSmsRuntime()
-  if (!machine) throw new CommsSmsSendFailure(503, 'PREPAID_UNAVAILABLE', 'SMS payment authority unavailable')
-  const billing = createUoaSmsBilling(await createUoaBillingClient(prisma, actor, { assuranceResolver }),
-    actor.tenant.organizationId)
-  return { ...machine, reserve: async (binding) => {
-    if (binding.teamId !== teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
-    const country = await smsDestinationCountry(sms.provider, binding.to)
-    try { await billing.reserve(binding, country) } catch (error) {
-      if (error instanceof UoaBillingError && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS') {
-        throw new SmsDomainError(error.code, 402)
-      }
-      throw error
-    }
-  } }
+  const prepaid = await personSmsPrepaidAuthority(prisma, { actor, assuranceResolver, provider: sms.provider,
+    teamId })
+  if (!prepaid) throw new CommsSmsSendFailure(503, 'PREPAID_UNAVAILABLE', 'SMS payment authority unavailable')
+  return prepaid
 }
 
 /**

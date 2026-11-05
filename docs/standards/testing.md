@@ -27,6 +27,10 @@ applies to package tests and their workspace dependencies.
 The Site Agent route catalog and chat contract in
 `packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
 `packages/schemas/src/landing-teams.ts` belongs to the API and public website.
+`packages/schemas/src/{clients-profile-model,crm-journal}.ts` belong to the API
+and admin. Changes limited to exports of these audited browser contracts in
+the schema barrel also skip native packaging. Other barrel changes remain
+native inputs.
 These browser-only contracts skip native packaging and edge publication. The native-input
 regression gate checks their actual exported identifiers and import paths in
 native sources and runtime dependencies. A consumer of those contracts requires
@@ -172,7 +176,14 @@ relevant inputs, so the required `Test` check remains present. Shared workspace
 build inputs widen the Turbo test graph. Unrelated root scripts, workflow files
 and infrastructure paths do not widen every component's gates. Native bundles
 and Windows installers follow their own source and build inputs, independently
-of the Turbo graph; adding a focused test task to `turbo.json` leaves both off.
+of the Turbo graph. Root and package `turbo.json` / `turbo.jsonc` files are
+excluded from all CI and automatic release change detection, including additions
+and deletions. A configuration-only diff selects no component checks. Mixed diffs
+use explicit changed-package-and-dependent Turbo filters so configuration files
+cannot broaden `--affected`; actual source and build inputs retain their checks.
+Prisma schema and migration changes still select all packages: every ordinary
+test task declares `api/prisma/**` as a shared input, independently of imports.
+Turbo still applies configuration and cache hashes when a selected task runs.
 CI orchestration changes run root regression tests without product compilation.
 Each production image follows its own Dockerfile and build-script inputs.
 Main compares against a trusted,

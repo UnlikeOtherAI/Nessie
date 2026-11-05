@@ -1,0 +1,61 @@
+# Photo to café opening hours, and Clients MCP parity
+
+The acceptance example is a regular person attaching a shop-door photograph
+and asking an agent to record that café's opening hours. A completion sentence
+does not prove success: the saved business/location must be reachable and its
+typed hours must read back through both the UI and DeepCRM MCP.
+
+## Photo journey
+
+1. Use an actual photograph with readable hours, recording its source and
+   expected visible values independently. For a public example, use a clearly
+   labelled test café; do not assign another shop's hours to a real business.
+2. In the ordinary agent conversation, attach the image and ask to save its
+   opening times for the named café and place. Do not put the extracted hours
+   in the prompt. Use the agent's existing authorized model and tools.
+3. Check the model saw the attachment, searched the authoritative CRM, resolved
+   the correct business/location and read its schema before writing. Meaning,
+   weekdays and time interpretation are the model's responsibility, never
+   keyword or regex intent detection.
+4. Save structured local weekday intervals and the IANA zone through DeepCRM's
+   native MCP write. Preserve other fields and existing exceptions. Unknown or
+   unreadable times remain unknown; the model asks when the business is
+   ambiguous instead of picking an arbitrary record. Explicit closed days
+   remain closed, distinct from missing information.
+5. Read the exact saved record through MCP, then open it through Clients →
+   Businesses/Locations and inspect its structured hours. Compare every day
+   and interval with the photograph. A note, an unsaved draft or a claim in
+   chat is not a pass.
+6. Leave the original failed attempt visible if recovery is needed. Use the
+   normal model/connection recovery and retry the task; never rewrite a stuck
+   work item or fabricate a success from test doubles.
+
+## Outreach and services parity
+
+Pair a test program through the normal device or OAuth flow. Keep credentials
+in memory and out of logs. Call the real `/mcp` endpoint with the SDK, discover
+tools with `tools/list`, and perform the same work the UI exercises:
+
+- Discover channels/lists; create and read a template; change or translate a
+  variant; create a batch, enter custom field values and Review it. Verify the
+  same draft through the UI. Sending requires `clients_send`; without it,
+  verify the named refusal and zero sends. A changed revision must also refuse.
+- Inspect recipient delivery state through MCP and the batch report, including
+  failed and unknown outcomes. Unknown delivery is never resent by a retry.
+- Discover service-manageable channels; create, read, edit, pause/resume and
+  remove a test service. Inspect each change through the channel's Services
+  section. An absent resource, lost manager grant or another selected team
+  must refuse; open requests must prevent deletion.
+- Read WhatsApp approval status from the template. Submission is a provider
+  operation, separate from actual customer delivery; name a controlled
+  provider boundary when live credentials are unavailable.
+
+`test:outreach` on `@nessie/api` includes the SDK/PostgreSQL parity gate
+`outreach-mcp-postgres.test.ts`; `test:mcp-oauth` covers scope declarations,
+pairing, selected-team admission and revocation. Export a migrated
+`DATABASE_URL`. Browser checks remain local and headless.
+
+Record the source and deployed revisions, model route, prompt, attachment,
+tool names, record ids and independent readback. Separate real-provider
+acceptance from controlled transport tests. A provider or sign-in failure
+leaves the corresponding criterion open.

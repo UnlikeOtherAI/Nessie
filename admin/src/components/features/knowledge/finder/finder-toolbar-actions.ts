@@ -70,6 +70,7 @@ export type FinderToolbarInput = {
   onCreateDocument: () => void
   onCreateFolder?: () => void
   /** Absent where the spreadsheet dialogs are not mounted; the rows are then absent. */
+  onCreateWireframe?: () => void
   onCreateSpreadsheet?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
@@ -166,6 +167,7 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
             ...(writable
               ? newFileTypeItems({
                   openCreate: () => input.onCreateDocument(),
+                  openWireframeCreate: input.onCreateWireframe,
                   openSpreadsheetCreate: input.onCreateSpreadsheet
                     ? () => input.onCreateSpreadsheet?.()
                     : undefined,

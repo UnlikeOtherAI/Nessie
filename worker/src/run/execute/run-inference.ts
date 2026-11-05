@@ -157,10 +157,10 @@ export const createRunInference = (
           localTextReceived = true
           await publishSafeLocalText(content)
         },
-        // A local host's request carries no images (`LocalInferenceMessageSchema`),
-        // so its model is one that cannot see them.
+        // Image preparation follows the exact model capability saved at selection.
         providerInput: finalizeProvenancedProviderInput(
-          prepareMessages ? await prepareMessages(messages, { supportsVision: false }) : messages,
+          prepareMessages ? await prepareMessages(messages,
+            { supportsVision: options.local.binding.supportsVision === true }) : messages,
         ),
         runFence: options.local.runFence, signal,
         thinking: !silent && reasoningEffort !== 'none',

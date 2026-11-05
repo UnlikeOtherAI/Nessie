@@ -58,6 +58,19 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    // One message template: its wording per channel and language; its dialogs open over it.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `outreach-template:${match[1]}`,
+    keyScope: () => 'outreach-template',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Templates', pathname: '/comms/outreach?tab=templates' }),
+    pattern: /^\/comms\/outreach\/templates\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     // Contact forms: every form the team put on a site, under Contacts.
     fillsViewport: true,
     depth: 1,
@@ -96,6 +109,33 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    // One outreach batch: its setup until it is sent, its delivery after. The
+    // recipients' filter and search live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `outreach-batch:${match[1]}`,
+    intent: { state: ['show', 'q'] },
+    keyScope: () => 'outreach-batch',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Outreach', pathname: '/comms/outreach' }),
+    pattern: /^\/comms\/outreach\/batches\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Outreach: the batches over one tab param; a list's "Message this list…"
+    // arrives with `new=1&list=<id>`, consumed once.
+    fillsViewport: true,
+    depth: 1,
+    intent: { consume: ['new', 'list'], state: ['tab'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/outreach$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     fillsViewport: true, depth: 4,
     pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)\/replies\/([^/]+)$/,
     identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
@@ -125,7 +165,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
     keyScope: () => 'crm-record', root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
     parentOf: (match) => ({ label: 'Back to Records', pathname: `/comms/objects/${match[1]}/${match[2]}/${match[3]}` }),
-    intent: { state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
+    intent: { consume: ['entry'], state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
       'related_limit', 'related_scope', 'reference_cursor', 'reference_trail', 'reference_page', 'reference_direction',
       'reference_limit', 'reference_scope', 'assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
   },
@@ -182,7 +222,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
-    intent: { state: ['section', 'review', 'assign', 'link', 'assignee', 'state',
+    intent: { consume: ['entry'], state: ['section', 'review', 'assign', 'link', 'assignee', 'state',
       'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
@@ -234,12 +274,10 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Set-up pages live in Admin but are opened from the Clients home and its
-    // empty states too, so Back pops to whichever screen opened them.
+    // Retain the old Admin address for bookmarked storage settings only.
     fillsViewport: true,
     depth: 1,
-    // The Clients home's "Connect HubSpot" opens Customer records with that
-    // choice made (`?provider=hubspot`), once.
+    // Retired storage-selection bookmarks redirect to the DeepCRM app.
     intent: { consume: ['provider'] },
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),

@@ -67,3 +67,33 @@ test('the watch answers only while the loop runs, and a narrow client never thro
   assert.equal(watch.current(), undefined, 'a disposed watch governs nothing the outcome does')
   assert.equal(runInterruptionOf(undefined), null)
 })
+
+test('the fixed deadline aborts in-flight work without waiting for another tool or database read', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.now() })
+  const run = fakeRun()
+  const reason = new Error('Service time budget spent')
+  const watch = watchRunControl(run.prisma, 'service-run', { at: new Date(Date.now() + 600_000), reason })
+  t.after(watch.dispose)
+  const stalledCall = new Promise<unknown>((resolve) => {
+    watch.signal.addEventListener('abort', () => resolve(watch.signal.reason), { once: true })
+  })
+  t.mock.timers.tick(599_999)
+  assert.equal(watch.signal.aborted, false)
+  t.mock.timers.tick(1)
+  assert.equal(await stalledCall, reason)
+  assert.equal(runInterruptionOf(watch.signal), null, 'a budget failure is not a person pressing Stop')
+  await settle()
+  const readsAtDeadline = run.reads.length
+  t.mock.timers.tick(5_000)
+  await settle()
+  assert.equal(run.reads.length, readsAtDeadline)
+})
+
+test('disposing the run watch cancels its deadline before outcome work starts', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.now() })
+  const watch = watchRunControl(fakeRun().prisma, 'service-run',
+    { at: new Date(Date.now() + 1), reason: new Error('expired') })
+  watch.dispose()
+  t.mock.timers.tick(1_000)
+  assert.equal(watch.signal.aborted, false)
+})

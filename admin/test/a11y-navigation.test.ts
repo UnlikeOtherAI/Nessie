@@ -159,7 +159,7 @@ test('the channel list and the Finder columns carry a stable scroll-memory key',
     '../src/components/features/knowledge/finder/FinderRootBrowserColumn.tsx',
   )
   assert.match(finderRoot, /scrollKey="finder:root"/)
-  const finder = source('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const finder = source('../src/components/features/knowledge/finder/FinderFolderBrowserColumns.tsx')
   assert.match(finder, /scrollKey=\{`finder:\$\{level\.key\}`\}/)
 })
 

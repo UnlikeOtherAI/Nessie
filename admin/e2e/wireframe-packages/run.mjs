@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { applyPackageDelta } from '@nessie/schemas'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { feed, dropLanes, people, frame } from '../collab-presence/fixture.mjs'
+import { createWireframeFixture, installWireframeFixture, publishPackage, documentId, spaceId } from './fixture.mjs'
+
+const output = process.env.WIREFRAME_EVIDENCE_DIR
+if (!output) throw new Error('Set WIREFRAME_EVIDENCE_DIR outside the checkout')
+const baseline = process.env.WIREFRAME_BASELINE === '1'
+await mkdir(output, { recursive: true })
+const server = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+const results = []
+try {
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
+  for (const width of [1440, 390]) {
+    const state = createWireframeFixture()
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
+    const observerContext = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await installWireframeFixture(context, state, { baseline })
+    await installWireframeFixture(observerContext, state)
+    const page = await context.newPage()
+    const observer = await observerContext.newPage()
+    const errors = []
+    const securityErrors = []
+    const consoleErrors = []
+    for (const tab of [page, observer]) {
+      tab.setDefaultTimeout(30_000); tab.setDefaultNavigationTimeout(120_000)
+      tab.on('pageerror', error => errors.push(String(error)))
+      tab.on('console', message => {
+        if (message.type() === 'error') consoleErrors.push(message.text())
+        if (message.text().includes('Content Security Policy')) securityErrors.push(message.text())
+      })
+    }
+    const capture = async name => {
+      await page.screenshot({ path: resolve(output, `${baseline ? 'before' : 'after'}-${width}-${name}.png`),
+        fullPage: true, animations: 'disabled' })
+    }
+    const preview = tab => tab.frameLocator('[data-testid="wireframe-preview"]')
+    const expectText = (tab, text) => preview(tab).getByText(text, { exact: true }).first().waitFor()
+    const openChat = async () => {
+      if (width < 1024) {
+        await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+        await page.getByRole('menuitem', { name: 'Edit with agent', exact: true }).click()
+      } else await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+    }
+    try {
+      await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
+      await page.getByRole('button', { name: /New document/ }).first().waitFor()
+      await capture('empty-folder')
+      if (baseline) { results.push({ width, baseline, errors }); continue }
+      // Vite's startup preamble is inline; enforce the hosted script policy
+      // after startup, before creating the iframe and loading its runtime.
+      await page.evaluate(() => {
+        const policy = document.createElement('meta')
+        policy.httpEquiv = 'Content-Security-Policy'; policy.content = "script-src 'self'"
+        document.head.append(policy)
+      })
+      await page.getByRole('button', { name: 'New wireframe', exact: true }).first().click()
+      const dialog = page.getByTestId('wireframe-create-dialog')
+      await dialog.getByRole('textbox').fill('Website')
+      await capture('create')
+      await dialog.getByRole('button', { name: 'Create', exact: true }).click()
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      assert.equal(await page.getByTestId('wireframe-page-select').inputValue(), 'home')
+      assert.equal(state.content.settings.mode, 'card')
+      await capture('cards')
+      await preview(page).getByRole('button', { name: 'About', exact: true }).click()
+      await page.waitForFunction(() => document.querySelector('[data-testid="wireframe-page-select"]')?.value === 'about')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      await observer.goto(page.url())
+      await preview(observer).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      state.pages.push(page, observer)
+      await page.getByRole('radio', { name: 'Lines', exact: true }).click()
+      await observer.getByRole('radio', { name: 'Lines', exact: true }).waitFor()
+      await observer.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
+        ?.textContent?.includes('Lines'))
+      state.content = applyPackageDelta(state.content, { revision: state.page.revision, operations: [{
+        type: 'edit_file', path: 'content/components.yaml', find: 'Shared footer', replace: 'Changed on another device',
+      }] })
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await publishPackage(state)
+      await Promise.all([expectText(page, 'Changed on another device'), expectText(observer, 'Changed on another device')])
+      const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId, mode: 'editing' })
+      peer.location.surface = 'wireframe'; peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
+      await feed(page, [['collab.presence', peer]])
+      const presenceTile = page.locator('[data-testid="collab-presence-tile"]:visible')
+      await presenceTile.waitFor()
+      assert.match(await presenceTile.getAttribute('aria-label'),
+        /Dana Rivera.*content\/pages\/home.yaml/)
+      await capture('lines-presence')
+      state.conflictNext = true
+      await page.getByRole('radio', { name: 'Cards', exact: true }).click()
+      await page.getByRole('alert').getByText('The action failed. Try again.').waitFor()
+      await page.getByRole('radio', { name: 'Cards', exact: true }).click()
+      await page.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
+        ?.textContent?.includes('Cards'))
+      await dropLanes(page, { down: true })
+      state.content.files['content/components.yaml'] = state.content.files['content/components.yaml']
+        .replace('Changed on another device', 'Recovered after reconnect')
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await page.evaluate(() => { window.__collab.down = false })
+      await expectText(page, 'Recovered after reconnect')
+      await openChat()
+      const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
+      await drawer.getByText('Your chat is private.', { exact: false }).waitFor()
+      await drawer.getByRole('button', { name: 'Send message', exact: true }).waitFor()
+      await capture('private-chat')
+      assert.equal(await drawer.getByRole('button', { name: 'Attach files', exact: true }).count(), 0)
+      assert.equal(await drawer.getByRole('tab').count(), 0)
+      await drawer.getByRole('textbox').fill('Change the shared footer')
+      const sent = page.waitForResponse(response => response.url().endsWith('/messages')
+        && response.request().method() === 'POST')
+      await drawer.getByRole('button', { name: 'Send message', exact: true }).click()
+      await sent
+      assert.deepEqual(state.posts[0].wireframeContext,
+        { pageId: documentId, path: 'content/pages/about.yaml', shareEdits: true })
+      await page.reload()
+      await expectText(page, 'Recovered after reconnect')
+      await openChat()
+      await page.locator('[data-testid="workspace-drawer"]:visible').getByText('Change the shared footer',
+        { exact: true }).waitFor()
+
+      assert.deepEqual(errors, [])
+      assert.deepEqual(securityErrors, [])
+      results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
+        conflictRecovery: true, reconnect: true, privateChat: true, errors })
+    } catch (error) {
+      await capture('failure').catch(() => {})
+      await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
+        error: String(error), errors, securityErrors, consoleErrors, url: page.url(),
+        body: await page.locator('body').innerText().catch(() => ''),
+        observer: { url: observer.url(), body: await observer.locator('body').innerText().catch(() => '') },
+        frames: await Promise.all(page.frames().filter(frame => frame !== page.mainFrame())
+          .map(async frame => ({ url: frame.url(), html: (await frame.content().catch(() => '')).slice(-20000) }))),
+        server: server.output().slice(-8000),
+      }, null, 2))
+      throw error
+    } finally { await context.close(); await observerContext.close() }
+  }
+  await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
+  console.log(JSON.stringify(results))
+} finally { await browser.close(); await stopProcess(server) }

@@ -13,6 +13,7 @@ import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js
 import { SmsE164 } from './sms-provider-request.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 import { storePersonalSmsInboxReceipt } from './personal-sms-inbox.js'
+import { queueSmsStopConsent } from './sms-stop-consent.js'
 
 export const processSmsReceipt = async (prisma: PrismaClient, input: {
   receiptId: string
@@ -45,6 +46,11 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           create: { numberId: allocation.numberId, address: event.From, optedOut: event.OptOutType === 'STOP' },
           update: { optedOut: event.OptOutType === 'STOP' },
         })
+        // A team number's STOP also declines marketing in the CRM, so it covers email (docs/standards/outreach.md).
+        if (event.OptOutType === 'STOP' && !allocation.personalOwnerSub) {
+          await queueSmsStopConsent(tx, { at: occurredAt, number: event.From,
+            organizationId: allocation.endpoint.organizationId, teamId: allocation.endpoint.teamId })
+        }
       }
       const recovered = input.recoverInbox || (receipt.fields as Record<string, unknown>).nessieRecovered === 'true'
       const phoneSender = SmsE164.safeParse(event.From).success

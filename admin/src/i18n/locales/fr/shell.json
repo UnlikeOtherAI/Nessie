@@ -76,7 +76,9 @@
       "backAiModels": "Retour aux modèles d’IA",
       "skills": "Compétences",
       "toolFeedback": "Retours sur les outils système",
-      "backContactForms": "Retour aux formulaires de contact"
+      "backContactForms": "Retour aux formulaires de contact",
+      "backTemplates": "Retour aux modèles",
+      "backOutreach": "Retour à Outreach"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires"
@@ -239,7 +241,7 @@
         "peopleTitle": "Personnes et organisation",
         "peopleDescription": "Gérez les personnes et la structure de l’organisation.",
         "clientsTitle": "Clients",
-        "clientsDescription": "Gérez les canaux connectés, les réponses enregistrées et les fiches client.",
+        "clientsDescription": "Gérez les canaux connectés, les réponses enregistrées et les traductions.",
         "advancedTitle": "Outils avancés",
         "advancedDescription": "Ouvrez la configuration administrative et les opérations système."
       },

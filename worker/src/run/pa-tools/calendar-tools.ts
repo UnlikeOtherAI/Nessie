@@ -21,6 +21,7 @@ import {
 } from './google-access.js'
 import { resolveRunTeamId } from './access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
+import { clientsServiceCalendarFor } from '../execute/clients-service-setup.js'
 
 import { calendarFetch } from '../../google-calendar-transport.js'
 export { calendarFetch } from '../../google-calendar-transport.js'
@@ -32,16 +33,21 @@ const credentialFor = async (
   capabilityId: GoogleCapabilityId,
   userId: string,
 ) => {
+  const serviceCalendar = await clientsServiceCalendarFor(context)
   try {
-    return await loadUserGoogleCommsCredential(context.prisma, {
+    const credential = await loadUserGoogleCommsCredential(context.prisma, {
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId(context),
       userId,
       requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,
+      ...(serviceCalendar ? { connectionId: serviceCalendar.accountId } : {}),
       encryptionSecret: encryptionSecret(),
     })
+    return { ...credential, serviceCalendar }
   } catch (error) {
+    // A confined service cannot ask to connect another account or grant itself more scopes.
+    if (serviceCalendar) throw error
     return explainGoogleFailure(context, capabilityId, userId, error)
   }
 }
@@ -151,7 +157,8 @@ export const runCalendarFreeBusyTool = async (
     {
       timeMin: args.timeMin,
       timeMax: args.timeMax,
-      emails: [credential.externalUserId, ...(args.attendees ?? [])],
+      emails: [credential.serviceCalendar && credential.serviceCalendar.calendarId !== 'primary'
+        ? credential.serviceCalendar.calendarId : credential.externalUserId, ...(args.attendees ?? [])],
     },
   )
   return {

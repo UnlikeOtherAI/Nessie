@@ -379,7 +379,12 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
         items: (root.projects ?? []).map(({ space: projectSpace }) => space(
           { id: projectSpace.spaceId, kind: 'space', role: 'project', space: projectSpace },
           projectSpace.projectName ?? projectSpace.name,
-          <ProjectAvatar size={picture} token={token} />,
+          <ProjectAvatar
+            avatarAttachmentId={projectSpace.projectAvatarAttachmentId}
+            avatarEmoji={projectSpace.projectAvatarEmoji}
+            size={picture}
+            token={token}
+          />,
         )),
         status: 'ready',
       },

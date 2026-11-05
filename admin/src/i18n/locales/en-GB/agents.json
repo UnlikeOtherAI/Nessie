@@ -852,7 +852,8 @@
         "description": "Searching the team directory and changing preferences."
       }
     },
-    "checklistIncluded": "Included with ticket access."
+    "checklistIncluded": "Included with ticket access.",
+    "channelServiceGranted": "Granted by the channel: its managers choose the services on the channel’s page."
   },
   "deepCrm": {
     "sectionDescription": "Customer records in DeepCRM, as the person this agent acts for. Switch a group or a single tool; each tool is DeepCRM's own.",
