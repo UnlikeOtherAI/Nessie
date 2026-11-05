@@ -5,13 +5,14 @@ import type { PrismaClient } from '@prisma/client'
 import type { Pool } from 'pg'
 import { captureUserMessageMemory } from '@nessie/memory'
 import { roomShareOf } from '../../src/run/execute/agent-message.js'
+import { buildMemoryContext } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { resolveDisclosureViewer } from '../../src/run/execute/disclosure-viewer.js'
 import { runMemorySaveTool, runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
 import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
-import { askerPayload, devRoom, embedQuestion, paHome, recallIn, roomRun, withSeed,
+import { askerPayload, devRoom, embedQuestion, paHome, recallDetailsIn, recallIn, roomRun, withSeed,
   type Room, type Seed } from './memory-gating-fixture.js'
 
 runDatabaseTest('rule 3: the developers room never recalls finance, even for the CEO who may open it', async (t) => {
@@ -311,7 +312,11 @@ runDatabaseTest('memory_save files knowledge under the current room, and the roo
     assert.equal(row?.channel_id, s.devRoomId)
     assert.equal(row?.team_id, s.teamId)
     assert.equal(row?.memory_type, 'procedural')
-    assert.ok((await recallIn(prisma, pool, s, devRoom(s), s.devId)).includes(id))
+    const recalled = await recallDetailsIn(prisma, pool, s, devRoom(s), s.devId)
+    assert.equal(recalled.find(memory => memory.id === id)?.memoryType, 'procedural')
+    const rendered = buildMemoryContext({ memories: recalled })
+    assert.equal(rendered.hasProcedureIndex, true, 'a non-DM room preserves the same stored procedure type')
+    assert.match(rendered.text!, /Procedure index \(unverified\)\. Read with memory_read before use/)
     // The model already wrote the memory: one embedding, no extraction call.
     assert.deepEqual(generativeCalls, [])
   })
