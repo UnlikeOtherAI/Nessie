@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CrmField, CrmRecord } from '@nessie/schemas'
 import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
 import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
+import { sweepExpiredCrmCreateChallenges } from '../src/services/comms/crm-records/create-attempt-cleanup.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const world = async (t: TestContext) => {
@@ -63,7 +64,7 @@ const world = async (t: TestContext) => {
     teamId: team.id, objectId: 'company-object' }
   const body = { operation: 'create' as const, authorityVersion: authority.updatedAt.toISOString(),
     schemaVersion: 'schema-1', values: { name: 'Falkirk accepted photo record' }, idempotencyKey: randomUUID() }
-  return { prisma, actor, authority, service, scope, body, state }
+  return { prisma, actor, authority, service, scope, body, state, provider }
 }
 
 dbTest('lost native and canonical finish responses reconcile the original accepted record', async t => {
@@ -122,4 +123,88 @@ dbTest('only a proved pre-dispatch refusal releases an attempt; pending native w
   await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, idempotencyKey: randomUUID() }),
     error => error instanceof Error && !('createAttemptState' in error))
   assert.equal(f.state.creates, 1)
+})
+
+dbTest('a lost initial challenge returns the same bounded token across cache revision drift', async t => {
+  const f = await world(t)
+  const create = f.provider.create
+  let challenges = 0; let confirmations = 0
+  f.provider.create = async (values, key) => {
+    challenges += 1
+    return { state: 'confirmation', message: 'Confirm this exact café', tool: 'crm_record_create',
+      args: { object_type: 'company', data: values, idempotency_key: key }, requestState: 'native-opaque' }
+  }
+  f.provider.continue = async (_tool, args, continuation) => {
+    confirmations += 1
+    assert.equal(continuation.inputResponses?.confirm?.action, 'accept')
+    return create(args.data as Record<string, unknown>, String(args.idempotency_key))
+  }
+  const first = await f.service.write(f.actor, f.scope, f.body)
+  assert.equal(first.state, 'confirmation')
+  const pending = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  assert.ok(pending.pendingToken && !pending.pendingToken.includes(f.body.values.name))
+  const recovered = await f.service.write(f.actor, f.scope, f.body)
+  assert.deepEqual(recovered, first, 'response loss does not create another challenge or renew expiry')
+  assert.equal(challenges, 1); assert.equal(confirmations, 0); assert.equal(f.state.creates, 0)
+  await f.prisma.commsCrmAuthority.update({ where: { id: f.authority.id },
+    data: { updatedAt: new Date(f.authority.updatedAt.getTime() + 50) } })
+  if (recovered.state !== 'confirmation') return
+  await assert.rejects(f.service.confirm({ ...f.actor, actor: { ...f.actor.actor, actorId: randomUUID() } },
+    f.scope, recovered.continuation), { code: 'CRM_CONFIRMATION_INVALID' })
+  const done = await f.service.confirm(f.actor, f.scope, recovered.continuation)
+  assert.deepEqual(done, { state: 'done', recordId: 'record-1' })
+  assert.equal(confirmations, 1); assert.equal(f.state.creates, 1)
+  assert.deepEqual(await f.service.write(f.actor, f.scope, f.body), done)
+  const settled = await f.prisma.commsCrmCreateAttempt.findUniqueOrThrow({ where: { id: pending.id } })
+  assert.equal(settled.pendingToken, null)
+  assert.equal(settled.pendingTokenExpiresAt, null)
+})
+
+dbTest('expired pending intent is cleared without deleting its receipt or replaying a mutation', async t => {
+  const f = await world(t)
+  f.provider.create = async (values, key) => ({ state: 'confirmation', message: 'Confirm', tool: 'crm_record_create',
+    args: { object_type: 'company', data: values, idempotency_key: key }, requestState: 'opaque' })
+  await f.service.write(f.actor, f.scope, f.body)
+  const pending = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  await f.prisma.commsCrmCreateAttempt.update({ where: { id: pending.id },
+    data: { pendingTokenExpiresAt: new Date(Date.now() - 1000) } })
+  await sweepExpiredCrmCreateChallenges(f.prisma, { organizationId: f.actor.tenant.organizationId })
+  const expired = await f.prisma.commsCrmCreateAttempt.findUniqueOrThrow({ where: { id: pending.id } })
+  assert.equal(expired.pendingToken, null)
+  assert.equal(expired.state, 'awaiting_human')
+  await assert.rejects(f.service.write(f.actor, f.scope, f.body), { code: 'CRM_CONFIRMATION_EXPIRED' })
+  assert.equal(f.state.creates, 0)
+})
+
+dbTest('Hours presentation is staged through a native failure and confirmation, then applied on success', async t => {
+  const f = await world(t)
+  f.actor.actor.roles = ['admin']
+  const field = { operation: 'define' as const, authorityVersion: f.body.authorityVersion, schemaVersion: 'schema-1',
+    field: { key: 'opening_hours', label: 'Opening hours', description: '', type: 'hours' as const,
+      multiple: false, options: [] } }
+  f.provider.defineField = async () => { throw new Error('native definition unavailable') }
+  await assert.rejects(f.service.write(f.actor, f.scope, field), /native definition unavailable/)
+  let authority = await f.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: f.authority.id } })
+  assert.equal(authority.profileModel, null)
+  assert.equal(authority.updatedAt.toISOString(), f.body.authorityVersion)
+  f.provider.defineField = async () => ({ state: 'confirmation', message: 'Confirm field', tool: 'crm_attribute_define',
+    args: { object_type: 'company', slug: 'opening_hours' }, requestState: 'opaque-field' })
+  const pending = await f.service.write(f.actor, f.scope, field)
+  authority = await f.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: f.authority.id } })
+  assert.equal(authority.profileModel, null)
+  assert.equal(authority.updatedAt.toISOString(), f.body.authorityVersion)
+  assert.equal(pending.state, 'confirmation')
+  if (pending.state !== 'confirmation') return
+  f.provider.continue = async () => ({ state: 'done' })
+  await f.service.confirm(f.actor, f.scope, pending.continuation)
+  authority = await f.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: f.authority.id } })
+  assert.deepEqual((authority.profileModel as { presentations: unknown[] }).presentations,
+    [{ objectId: 'company-object', fieldKey: 'opening_hours', type: 'hours', multiple: false, model: 'opening_hours' }])
+})
+
+dbTest('a retired HubSpot entry proves no native dispatch without restoring provider writes', async t => {
+  const f = await world(t)
+  await assert.rejects(f.service.write(f.actor, { ...f.scope, provider: 'hubspot' }, f.body),
+    { code: 'CRM_PROVIDER_UNSUPPORTED', createAttemptState: 'not_applied' })
+  assert.equal(f.state.creates, 0)
 })
