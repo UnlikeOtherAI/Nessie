@@ -1,13 +1,13 @@
 # Public executor repository and automatic updates
 
-Status: implementation in progress. This document records the approved scope;
-it does not claim that a release or installed update has been verified.
+Status: automatic updates are not released. This document records the approved
+scope, verified source gates and remaining installed journeys.
 
-The public snapshot is on `codex/public-executor-20261105` in
-[`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
+The public snapshot is reviewed in
+[`UnlikeOtherAI/nessie-executor` #1](https://github.com/UnlikeOtherAI/nessie-executor/pull/1).
 Its standalone CI, including native Windows/macOS/Linux checks, passed at
-`fd65dedc72129219d2d243b6dc32ed142f4e85be`. Nessie's integration branch is
-`codex/executor-public-20261105`; neither migration PR has merged. Schema and
+`fd65dedc72129219d2d243b6dc32ed142f4e85be`. Nessie's pinned-source integration is
+reviewed in [#1575](https://github.com/UnlikeOtherAI/Nessie/pull/1575). Schema and
 runtime typechecks and 44 source/build integration tests passed on Maxis.
 The public CLI's actual `--version` entry point also ran there. Installed
 pairing, package upgrade and recovery journeys remain unverified. The new
@@ -21,7 +21,7 @@ sign-in was required, and no credential was copied.
 Signed catalogue verification and durable local update-policy primitives are
 implemented and unit-tested. Automatic installation, its native helper, settings, popup,
 reminders and the first transition release are **not delivered**. The public
-[update implementation guide](https://github.com/UnlikeOtherAI/nessie-executor/blob/codex/public-executor-20261105/docs/automatic-updates.md)
+[update implementation guide](https://github.com/UnlikeOtherAI/nessie-executor/blob/main/docs/automatic-updates.md)
 records their ownership and release gates. Do not advertise automatic updating
 or publish an update channel from this source checkpoint.
 
