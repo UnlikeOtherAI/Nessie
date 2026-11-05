@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11909
+        - id: row_12095
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11907
+            - id: button_12093
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_lines
-            - id: icon_11908
+            - id: icon_12094
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11906
+            - id: heading_12092
               component: heading
               props:
                 text: INV-015 · Design services remains
                 level: 1
-            - id: button_11905
+            - id: button_12091
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_only
-        - id: divider_11916
+        - id: divider_12102
           component: divider
           props: {}
-        - id: split_11915
+        - id: split_12101
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11914
+            - id: stack_12100
               component: stack
               props:
                 gap: 20
@@ -99,9 +99,25 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_view
+                      value: design_draft
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_variant
+                      value: design
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_status
+                      value: draft
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_summary
+                      value: Draft · £540.00
                     - type: navigation
                       targetRoute: invoice_design_draft
-            - id: section_11913
+            - id: section_12099
               component: section
               props: {}
               surface: false
@@ -122,16 +138,16 @@ page:
                   sizeKey: help_size_invoice_design_only
                   collapsedKey: help_invoice_design_only
               children:
-                - id: heading_11910
+                - id: heading_12096
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11911
+                - id: paragraph_12097
                   component: paragraph
                   props:
                     text: INV-015 · Design services remains
-                - id: button_11904
+                - id: button_12090
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +172,7 @@ page:
                       value: INV-015 · Design services remains · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11912
+                - id: button_12098
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +186,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11917
+        - id: text_12103
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11918
+        - id: button_12104
           component: button
           props:
             label: Switch team
@@ -187,7 +203,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11919
+        - id: nav_12105
           component: nav
           props:
             items:
@@ -213,7 +229,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11920
+        - id: nav_12106
           component: nav
           props:
             items:

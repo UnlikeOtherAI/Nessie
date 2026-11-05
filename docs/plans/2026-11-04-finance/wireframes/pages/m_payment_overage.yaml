@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19943
+        - id: row_20376
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19941
+            - id: button_20374
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_invalid
-            - id: icon_19942
+            - id: icon_20375
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19940
+            - id: heading_20373
               component: heading
               props:
                 text: Allocate an £800.00 receipt
                 level: 1
               size:
                 width: 180
-            - id: button_19939
+            - id: button_20372
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19948
+        - id: divider_20381
           component: divider
           props: {}
         - id: paragraph_3277
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19949
+        - id: text_20382
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19950
+        - id: button_20383
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19951
+        - id: button_20384
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19944
+        - id: heading_20377
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19945
+        - id: paragraph_20378
           component: paragraph
           props:
             text: Allocate an £800.00 receipt
-        - id: button_19938
+        - id: button_20371
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Allocate an £800.00 receipt · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19946
+        - id: button_20379
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18686
+        - id: row_19116
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18684
+            - id: button_19114
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready_linked
-            - id: icon_18685
+            - id: icon_19115
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18683
+            - id: heading_19113
               component: heading
               props:
                 text: OfficeLab · original · page 2
                 level: 1
               size:
                 width: 180
-            - id: button_18681
+            - id: button_19111
               component: button
               props:
                 label: Ask agent
@@ -73,7 +73,7 @@ page:
                   value: OfficeLab · original · page 2 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_18698
+        - id: divider_19128
           component: divider
           props: {}
         - id: image_451
@@ -118,13 +118,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18699
+        - id: text_19129
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18700
+        - id: button_19130
           component: button
           props:
             label: Switch team
@@ -135,7 +135,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18701
+        - id: button_19131
           component: button
           props:
             label: Finance menu

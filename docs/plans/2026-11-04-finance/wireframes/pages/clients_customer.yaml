@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7415
+        - id: row_7587
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7413
+            - id: button_7585
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: clients
-            - id: icon_7414
+            - id: icon_7586
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7412
+            - id: heading_7584
               component: heading
               props:
                 text: Oak & Co
                 level: 1
-            - id: button_7411
+            - id: button_7583
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_clients_customer
-        - id: divider_7422
+        - id: divider_7594
           component: divider
           props: {}
-        - id: split_7421
+        - id: split_7593
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7420
+            - id: stack_7592
               component: stack
               props:
                 gap: 20
@@ -156,6 +156,10 @@ page:
                     padding: 14
                     align: center
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_view
+                      value: standard_draft
                     - type: navigation
                       targetRoute: invoice_draft
                   children:
@@ -192,7 +196,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_new
-            - id: section_7419
+            - id: section_7591
               component: section
               props: {}
               surface: false
@@ -213,16 +217,16 @@ page:
                   sizeKey: help_size_clients_customer
                   collapsedKey: help_clients_customer
               children:
-                - id: heading_7416
+                - id: heading_7588
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7417
+                - id: paragraph_7589
                   component: paragraph
                   props:
                     text: Oak & Co
-                - id: button_7410
+                - id: button_7582
                   component: button
                   props:
                     label: Ask agent
@@ -247,7 +251,7 @@ page:
                       value: Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7418
+                - id: button_7590
                   component: button
                   props:
                     label: Close panel
@@ -261,13 +265,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7423
+        - id: text_7595
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7424
+        - id: button_7596
           component: button
           props:
             label: Switch team
@@ -278,7 +282,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7425
+        - id: nav_7597
           component: nav
           props:
             items:
@@ -304,7 +308,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7426
+        - id: nav_7598
           component: nav
           props:
             items:

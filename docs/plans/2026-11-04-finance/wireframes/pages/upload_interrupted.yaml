@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10404
+        - id: row_10585
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10402
+            - id: button_10583
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: icon_10403
+            - id: icon_10584
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10401
+            - id: heading_10582
               component: heading
               props:
                 text: Checking upload result
                 level: 1
-            - id: button_10400
+            - id: button_10581
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload_interrupted
-        - id: divider_10411
+        - id: divider_10592
           component: divider
           props: {}
-        - id: split_10410
+        - id: split_10591
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10409
+            - id: stack_10590
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: upload
-            - id: section_10408
+            - id: section_10589
               component: section
               props: {}
               surface: false
@@ -114,16 +114,16 @@ page:
                   sizeKey: help_size_upload_interrupted
                   collapsedKey: help_upload_interrupted
               children:
-                - id: heading_10405
+                - id: heading_10586
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10406
+                - id: paragraph_10587
                   component: paragraph
                   props:
                     text: The connection ended before the result arrived
-                - id: button_10399
+                - id: button_10580
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: The connection ended before the result arrived · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10407
+                - id: button_10588
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10412
+        - id: text_10593
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10413
+        - id: button_10594
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10414
+        - id: nav_10595
           component: nav
           props:
             items:
@@ -205,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10415
+        - id: nav_10596
           component: nav
           props:
             items:

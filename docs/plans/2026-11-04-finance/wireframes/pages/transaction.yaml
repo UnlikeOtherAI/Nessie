@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5433
+        - id: row_5603
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5431
+            - id: button_5601
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5432
+            - id: icon_5602
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5430
+            - id: heading_5600
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-            - id: button_5429
+            - id: button_5599
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction
-        - id: divider_5443
+        - id: divider_5613
           component: divider
           props: {}
-        - id: split_5442
+        - id: split_5612
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5441
+            - id: stack_5611
               component: stack
               props:
                 gap: 20
@@ -198,7 +198,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_5440
+            - id: section_5610
               component: section
               props: {}
               surface: false
@@ -219,30 +219,30 @@ page:
                   sizeKey: help_size_transaction
                   collapsedKey: help_transaction
               children:
-                - id: heading_5434
+                - id: heading_5604
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5435
+                - id: paragraph_5605
                   component: paragraph
                   props:
                     text: >-
                       A linked receipt supplies evidence. Editing the transaction never silently changes its
                       source document.
-                - id: divider_5436
+                - id: divider_5606
                   component: divider
                   props: {}
-                - id: heading_5437
+                - id: heading_5607
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5438
+                - id: paragraph_5608
                   component: paragraph
                   props:
                     text: OfficeLab · £120.00
-                - id: button_5428
+                - id: button_5598
                   component: button
                   props:
                     label: Ask agent
@@ -267,7 +267,7 @@ page:
                       value: OfficeLab · £120.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5439
+                - id: button_5609
                   component: button
                   props:
                     label: Close panel
@@ -281,13 +281,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5444
+        - id: text_5614
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5445
+        - id: button_5615
           component: button
           props:
             label: Switch team
@@ -298,7 +298,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5446
+        - id: nav_5616
           component: nav
           props:
             items:
@@ -324,7 +324,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5447
+        - id: nav_5617
           component: nav
           props:
             items:

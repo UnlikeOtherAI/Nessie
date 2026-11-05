@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9918
+        - id: row_10096
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9916
+            - id: button_10094
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_9917
+            - id: icon_10095
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9915
+            - id: heading_10093
               component: heading
               props:
                 text: Company card payment recorded
                 level: 1
-            - id: button_9914
+            - id: button_10092
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_card_payment_recorded
-        - id: divider_9925
+        - id: divider_10103
           component: divider
           props: {}
-        - id: split_9924
+        - id: split_10102
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9923
+            - id: stack_10101
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_card
-            - id: section_9922
+            - id: section_10100
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_card_payment_recorded
                   collapsedKey: help_card_payment_recorded
               children:
-                - id: heading_9919
+                - id: heading_10097
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9920
+                - id: paragraph_10098
                   component: paragraph
                   props:
                     text: Company card payment recorded
-                - id: button_9913
+                - id: button_10091
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Company card payment recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9921
+                - id: button_10099
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9926
+        - id: text_10104
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9927
+        - id: button_10105
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9928
+        - id: nav_10106
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9929
+        - id: nav_10107
           component: nav
           props:
             items:

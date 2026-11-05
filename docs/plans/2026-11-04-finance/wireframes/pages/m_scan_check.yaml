@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13537
+        - id: row_13959
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13535
+            - id: button_13957
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan
-            - id: icon_13536
+            - id: icon_13958
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13534
+            - id: heading_13956
               component: heading
               props:
                 text: Check your scan
                 level: 1
               size:
                 width: 180
-            - id: button_13533
+            - id: button_13955
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13549
+        - id: divider_13971
           component: divider
           props: {}
         - id: image_252
@@ -112,13 +112,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13550
+        - id: text_13972
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13551
+        - id: button_13973
           component: button
           props:
             label: Switch team
@@ -129,7 +129,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13552
+        - id: button_13974
           component: button
           props:
             label: Finance menu
@@ -148,44 +148,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_13538
+        - id: heading_13960
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13539
+        - id: paragraph_13961
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_13540
+        - id: paragraph_13962
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_13541
+        - id: paragraph_13963
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_13542
+        - id: paragraph_13964
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_13543
+        - id: paragraph_13965
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_13544
+        - id: divider_13966
           component: divider
           props: {}
-        - id: heading_13545
+        - id: heading_13967
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13546
+        - id: paragraph_13968
           component: paragraph
           props:
             text: Check your scan
-        - id: button_13532
+        - id: button_13954
           component: button
           props:
             label: Ask agent
@@ -198,7 +198,7 @@ page:
               value: Check your scan · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13547
+        - id: button_13969
           component: button
           props:
             label: Close panel

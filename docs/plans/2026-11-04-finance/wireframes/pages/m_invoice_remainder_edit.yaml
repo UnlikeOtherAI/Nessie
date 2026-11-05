@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20260
+        - id: row_20698
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20258
+            - id: button_20696
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_line_removed
-            - id: icon_20259
+            - id: icon_20697
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20257
+            - id: heading_20695
               component: heading
               props:
                 text: INV-015 · edit Printed handbook
                 level: 1
               size:
                 width: 180
-            - id: button_20256
+            - id: button_20694
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20265
+        - id: divider_20703
           component: divider
           props: {}
         - id: input_3423
@@ -89,18 +89,34 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: remaining_draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: remaining
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Draft · £60.00
             - type: navigation
               targetRoute: m_invoice_remainder_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20266
+        - id: text_20704
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20267
+        - id: button_20705
           component: button
           props:
             label: Switch team
@@ -111,7 +127,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20268
+        - id: button_20706
           component: button
           props:
             label: Finance menu
@@ -130,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20261
+        - id: heading_20699
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20262
+        - id: paragraph_20700
           component: paragraph
           props:
             text: INV-015 · edit Printed handbook
-        - id: button_20255
+        - id: button_20693
           component: button
           props:
             label: Ask agent
@@ -152,7 +168,7 @@ page:
               value: INV-015 · edit Printed handbook · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20263
+        - id: button_20701
           component: button
           props:
             label: Close panel

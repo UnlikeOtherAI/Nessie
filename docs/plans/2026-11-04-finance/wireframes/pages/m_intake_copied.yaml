@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16088
+        - id: row_16512
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16086
+            - id: button_16510
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_16087
+            - id: icon_16511
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16085
+            - id: heading_16509
               component: heading
               props:
                 text: Team receipt address
                 level: 1
               size:
                 width: 180
-            - id: button_16084
+            - id: button_16508
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16093
+        - id: divider_16517
           component: divider
           props: {}
         - id: alert_1547
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16094
+        - id: text_16518
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16095
+        - id: button_16519
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16096
+        - id: button_16520
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16089
+        - id: heading_16513
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16090
+        - id: paragraph_16514
           component: paragraph
           props:
             text: Team receipt address
-        - id: button_16083
+        - id: button_16507
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: Team receipt address · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16091
+        - id: button_16515
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15898
+        - id: row_16322
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15896
+            - id: button_16320
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reporting_preferences
-            - id: icon_15897
+            - id: icon_16321
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15895
+            - id: heading_16319
               component: heading
               props:
                 text: Your settings · language
                 level: 1
               size:
                 width: 180
-            - id: button_15894
+            - id: button_16318
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15903
+        - id: divider_16327
           component: divider
           props: {}
         - id: select_1449
@@ -93,10 +93,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reporting_preferences
-        - id: divider_15904
+        - id: divider_16328
           component: divider
           props: {}
-        - id: section_15906
+        - id: section_16330
           component: section
           props:
             title: "Prototype only: show another state"
@@ -105,7 +105,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_15905
+            - id: button_16329
               component: button
               props:
                 label: Czech formatting
@@ -117,13 +117,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15907
+        - id: text_16331
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15908
+        - id: button_16332
           component: button
           props:
             label: Switch team
@@ -134,7 +134,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15909
+        - id: button_16333
           component: button
           props:
             label: Finance menu
@@ -153,16 +153,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15899
+        - id: heading_16323
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15900
+        - id: paragraph_16324
           component: paragraph
           props:
             text: Your settings · language
-        - id: button_15893
+        - id: button_16317
           component: button
           props:
             label: Ask agent
@@ -175,7 +175,7 @@ page:
               value: Your settings · language · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15901
+        - id: button_16325
           component: button
           props:
             label: Close panel

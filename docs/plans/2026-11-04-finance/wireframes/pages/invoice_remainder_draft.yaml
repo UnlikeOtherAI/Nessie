@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11756
+        - id: row_11942
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11754
+            - id: button_11940
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_line_removed
-            - id: icon_11755
+            - id: icon_11941
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11753
+            - id: heading_11939
               component: heading
               props:
                 text: INV-015 · remaining-line draft
                 level: 1
-            - id: button_11752
+            - id: button_11938
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_draft
-        - id: divider_11763
+        - id: divider_11949
           component: divider
           props: {}
-        - id: split_11762
+        - id: split_11948
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11761
+            - id: stack_11947
               component: stack
               props:
                 gap: 20
@@ -108,8 +108,8 @@ page:
                     size: lg
                   interaction:
                     - type: navigation
-                      targetRoute: invoice_remainder_pdf
-            - id: section_11760
+                      targetRoute: invoice_remainder_draft_pdf
+            - id: section_11946
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_invoice_remainder_draft
                   collapsedKey: help_invoice_remainder_draft
               children:
-                - id: heading_11757
+                - id: heading_11943
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11758
+                - id: paragraph_11944
                   component: paragraph
                   props:
                     text: INV-015 · remaining-line draft
-                - id: button_11751
+                - id: button_11937
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: INV-015 · remaining-line draft · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11759
+                - id: button_11945
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11764
+        - id: text_11950
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11765
+        - id: button_11951
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11766
+        - id: nav_11952
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11767
+        - id: nav_11953
           component: nav
           props:
             items:

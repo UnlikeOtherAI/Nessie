@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16389
+        - id: row_16815
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16387
+            - id: button_16813
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_16388
+            - id: icon_16814
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16386
+            - id: heading_16812
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
               size:
                 width: 180
-        - id: divider_16392
+        - id: divider_16818
           component: divider
           props: {}
         - id: paragraph_1713
@@ -60,7 +60,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_16399
+            - id: section_16825
               component: section
               props:
                 title: ""
@@ -69,15 +69,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16397
+                - id: paragraph_16823
                   component: paragraph
                   props:
                     text: "Field: To"
-                - id: paragraph_16398
+                - id: paragraph_16824
                   component: paragraph
                   props:
                     text: "Value: accounts@oak.example"
-            - id: section_16402
+            - id: section_16828
               component: section
               props:
                 title: ""
@@ -86,15 +86,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16400
+                - id: paragraph_16826
                   component: paragraph
                   props:
                     text: "Field: Subject"
-                - id: paragraph_16401
+                - id: paragraph_16827
                   component: paragraph
                   props:
                     text: "Value: Invoice INV-015 from Northstar Studio"
-            - id: section_16405
+            - id: section_16831
               component: section
               props:
                 title: ""
@@ -103,11 +103,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16403
+                - id: paragraph_16829
                   component: paragraph
                   props:
                     text: "Field: Attachment"
-                - id: paragraph_16404
+                - id: paragraph_16830
                   component: paragraph
                   props:
                     text: "Value: INV-015.pdf · £600.00 GBP"
@@ -150,10 +150,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-        - id: divider_16393
+        - id: divider_16819
           component: divider
           props: {}
-        - id: section_16396
+        - id: section_16822
           component: section
           props:
             title: "Prototype only: show another state"
@@ -162,7 +162,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_16394
+            - id: button_16820
               component: button
               props:
                 label: Delivery response lost
@@ -171,7 +171,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_delivery_uncertain
-            - id: button_16395
+            - id: button_16821
               component: button
               props:
                 label: Mailbox access rejected
@@ -183,13 +183,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16406
+        - id: text_16832
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16407
+        - id: button_16833
           component: button
           props:
             label: Switch team
@@ -200,7 +200,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16408
+        - id: button_16834
           component: button
           props:
             label: Finance menu

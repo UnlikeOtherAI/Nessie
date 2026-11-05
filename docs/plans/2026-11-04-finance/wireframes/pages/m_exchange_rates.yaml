@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15938
+        - id: row_16362
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15936
+            - id: button_16360
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_15937
+            - id: icon_16361
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15935
+            - id: heading_16359
               component: heading
               props:
                 text: Exchange rates
                 level: 1
               size:
                 width: 180
-            - id: button_15934
+            - id: button_16358
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15943
+        - id: divider_16367
           component: divider
           props: {}
         - id: paragraph_1458
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_15948
+            - id: section_16372
               component: section
               props:
                 title: ""
@@ -78,23 +78,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15944
+                - id: paragraph_16368
                   component: paragraph
                   props:
                     text: "Pair: EUR → GBP"
-                - id: paragraph_15945
+                - id: paragraph_16369
                   component: paragraph
                   props:
                     text: "Date: 2 Nov 2026"
-                - id: paragraph_15946
+                - id: paragraph_16370
                   component: paragraph
                   props:
                     text: "Rate: Unavailable"
-                - id: paragraph_15947
+                - id: paragraph_16371
                   component: paragraph
                   props:
                     text: "Source: No rate yet"
-            - id: section_15953
+            - id: section_16377
               component: section
               props:
                 title: ""
@@ -103,23 +103,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15949
+                - id: paragraph_16373
                   component: paragraph
                   props:
                     text: "Pair: EUR → GBP"
-                - id: paragraph_15950
+                - id: paragraph_16374
                   component: paragraph
                   props:
                     text: "Date: 1 Nov 2026"
-                - id: paragraph_15951
+                - id: paragraph_16375
                   component: paragraph
                   props:
                     text: "Rate: Unavailable"
-                - id: paragraph_15952
+                - id: paragraph_16376
                   component: paragraph
                   props:
                     text: "Source: No rate yet"
-            - id: section_15958
+            - id: section_16382
               component: section
               props:
                 title: ""
@@ -128,23 +128,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15954
+                - id: paragraph_16378
                   component: paragraph
                   props:
                     text: "Pair: EUR → GBP"
-                - id: paragraph_15955
+                - id: paragraph_16379
                   component: paragraph
                   props:
                     text: "Date: 31 Oct 2026"
-                - id: paragraph_15956
+                - id: paragraph_16380
                   component: paragraph
                   props:
                     text: "Rate: 0.869565"
-                - id: paragraph_15957
+                - id: paragraph_16381
                   component: paragraph
                   props:
                     text: "Source: Imported bank statement"
-            - id: section_15963
+            - id: section_16387
               component: section
               props:
                 title: ""
@@ -153,19 +153,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15959
+                - id: paragraph_16383
                   component: paragraph
                   props:
                     text: "Pair: KWD → GBP"
-                - id: paragraph_15960
+                - id: paragraph_16384
                   component: paragraph
                   props:
                     text: "Date: 1 Nov 2026"
-                - id: paragraph_15961
+                - id: paragraph_16385
                   component: paragraph
                   props:
                     text: "Rate: Unavailable"
-                - id: paragraph_15962
+                - id: paragraph_16386
                   component: paragraph
                   props:
                     text: "Source: No rate selected"
@@ -213,13 +213,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15964
+        - id: text_16388
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15965
+        - id: button_16389
           component: button
           props:
             label: Switch team
@@ -230,7 +230,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15966
+        - id: button_16390
           component: button
           props:
             label: Finance menu
@@ -249,16 +249,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15939
+        - id: heading_16363
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15940
+        - id: paragraph_16364
           component: paragraph
           props:
             text: Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained
-        - id: button_15933
+        - id: button_16357
           component: button
           props:
             label: Ask agent
@@ -271,7 +271,7 @@ page:
               value: Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15941
+        - id: button_16365
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13849
+        - id: row_14271
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13847
+            - id: button_14269
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_problems
-            - id: icon_13848
+            - id: icon_14270
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13846
+            - id: heading_14268
               component: heading
               props:
                 text: Damaged_scan.pdf
                 level: 1
               size:
                 width: 180
-            - id: button_13845
+            - id: button_14267
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13861
+        - id: divider_14283
           component: divider
           props: {}
         - id: badge_408
@@ -120,13 +120,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13862
+        - id: text_14284
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13863
+        - id: button_14285
           component: button
           props:
             label: Switch team
@@ -137,7 +137,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13864
+        - id: button_14286
           component: button
           props:
             label: Finance menu
@@ -156,44 +156,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_13850
+        - id: heading_14272
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13851
+        - id: paragraph_14273
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_13852
+        - id: paragraph_14274
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_13853
+        - id: paragraph_14275
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_13854
+        - id: paragraph_14276
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_13855
+        - id: paragraph_14277
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_13856
+        - id: divider_14278
           component: divider
           props: {}
-        - id: heading_13857
+        - id: heading_14279
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13858
+        - id: paragraph_14280
           component: paragraph
           props:
             text: Damaged_scan.pdf
-        - id: button_13844
+        - id: button_14266
           component: button
           props:
             label: Ask agent
@@ -206,7 +206,7 @@ page:
               value: Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13859
+        - id: button_14281
           component: button
           props:
             label: Close panel

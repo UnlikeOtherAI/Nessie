@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6896
+        - id: row_7068
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6894
+            - id: button_7066
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_6895
+            - id: icon_7067
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6893
+            - id: heading_7065
               component: heading
               props:
                 text: Spending by category
                 level: 1
-            - id: button_6892
+            - id: button_7064
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_categories
-        - id: divider_6903
+        - id: divider_7075
           component: divider
           props: {}
-        - id: split_6902
+        - id: split_7074
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6901
+            - id: stack_7073
               component: stack
               props:
                 gap: 20
@@ -272,7 +272,7 @@ page:
                           value: CFO
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_6900
+            - id: section_7072
               component: section
               props: {}
               surface: false
@@ -293,16 +293,16 @@ page:
                   sizeKey: help_size_report_categories
                   collapsedKey: help_report_categories
               children:
-                - id: heading_6897
+                - id: heading_7069
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6898
+                - id: paragraph_7070
                   component: paragraph
                   props:
                     text: Spending by category
-                - id: button_6891
+                - id: button_7063
                   component: button
                   props:
                     label: Ask agent
@@ -327,7 +327,7 @@ page:
                       value: Spending by category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6899
+                - id: button_7071
                   component: button
                   props:
                     label: Close panel
@@ -341,13 +341,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6904
+        - id: text_7076
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6905
+        - id: button_7077
           component: button
           props:
             label: Switch team
@@ -358,7 +358,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6906
+        - id: nav_7078
           component: nav
           props:
             items:
@@ -384,7 +384,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6907
+        - id: nav_7079
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14344
+        - id: row_14766
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14342
+            - id: button_14764
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_14343
+            - id: icon_14765
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14341
+            - id: heading_14763
               component: heading
               props:
                 text: New transaction
                 level: 1
               size:
                 width: 180
-            - id: button_14340
+            - id: button_14762
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14349
+        - id: divider_14771
           component: divider
           props: {}
         - id: select_617
@@ -243,13 +243,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14350
+        - id: text_14772
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14351
+        - id: button_14773
           component: button
           props:
             label: Switch team
@@ -260,7 +260,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14352
+        - id: button_14774
           component: button
           props:
             label: Finance menu
@@ -279,16 +279,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14345
+        - id: heading_14767
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14346
+        - id: paragraph_14768
           component: paragraph
           props:
             text: New transaction
-        - id: button_14339
+        - id: button_14761
           component: button
           props:
             label: Ask agent
@@ -301,7 +301,7 @@ page:
               value: New transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14347
+        - id: button_14769
           component: button
           props:
             label: Close panel

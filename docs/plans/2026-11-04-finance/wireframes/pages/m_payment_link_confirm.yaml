@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16795
+        - id: row_17221
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16793
+            - id: button_17219
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_pick
-            - id: icon_16794
+            - id: icon_17220
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16792
+            - id: heading_17218
               component: heading
               props:
                 text: Allocate £750.00 to INV-014?
                 level: 1
               size:
                 width: 180
-            - id: button_16791
+            - id: button_17217
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16803
+        - id: divider_17229
           component: divider
           props: {}
         - id: table_1884
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_16806
+            - id: section_17232
               component: section
               props:
                 title: ""
@@ -74,15 +74,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16804
+                - id: paragraph_17230
                   component: paragraph
                   props:
                     text: "Item: Bank transaction"
-                - id: paragraph_16805
+                - id: paragraph_17231
                   component: paragraph
                   props:
                     text: "Value: OAK014 · 4 Nov · Main account"
-            - id: section_16809
+            - id: section_17235
               component: section
               props:
                 title: ""
@@ -91,15 +91,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16807
+                - id: paragraph_17233
                   component: paragraph
                   props:
                     text: "Item: Unallocated amount"
-                - id: paragraph_16808
+                - id: paragraph_17234
                   component: paragraph
                   props:
                     text: "Value: £750.00 GBP"
-            - id: section_16812
+            - id: section_17238
               component: section
               props:
                 title: ""
@@ -108,11 +108,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16810
+                - id: paragraph_17236
                   component: paragraph
                   props:
                     text: "Item: Invoice balance"
-                - id: paragraph_16811
+                - id: paragraph_17237
                   component: paragraph
                   props:
                     text: "Value: £750.00 GBP"
@@ -136,6 +136,10 @@ page:
               interaction:
                 - type: set_state
                   scope: app
+                  stateKey: invoice_014_standard_paid
+                  value: true
+                - type: set_state
+                  scope: app
                   stateKey: invoice_014_paid
                   value: true
                 - type: set_state
@@ -156,13 +160,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16813
+        - id: text_17239
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16814
+        - id: button_17240
           component: button
           props:
             label: Switch team
@@ -173,7 +177,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16815
+        - id: button_17241
           component: button
           props:
             label: Finance menu
@@ -192,31 +196,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16796
+        - id: heading_17222
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16797
+        - id: paragraph_17223
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_16798
+        - id: divider_17224
           component: divider
           props: {}
-        - id: heading_16799
+        - id: heading_17225
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16800
+        - id: paragraph_17226
           component: paragraph
           props:
             text: Allocate £750.00 to INV-014?
-        - id: button_16790
+        - id: button_17216
           component: button
           props:
             label: Ask agent
@@ -229,7 +233,7 @@ page:
               value: Allocate £750.00 to INV-014? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16801
+        - id: button_17227
           component: button
           props:
             label: Close panel

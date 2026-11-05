@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18949
+        - id: row_19382
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18947
+            - id: button_19380
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_pages
-            - id: icon_18948
+            - id: icon_19381
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18946
+            - id: heading_19379
               component: heading
               props:
                 text: Review page order
                 level: 1
               size:
                 width: 180
-            - id: button_18945
+            - id: button_19378
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18954
+        - id: divider_19387
           component: divider
           props: {}
         - id: paragraph_3031
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18955
+        - id: text_19388
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18956
+        - id: button_19389
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18957
+        - id: button_19390
           component: button
           props:
             label: Finance menu
@@ -121,16 +121,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18950
+        - id: heading_19383
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18951
+        - id: paragraph_19384
           component: paragraph
           props:
             text: Review page order
-        - id: button_18944
+        - id: button_19377
           component: button
           props:
             label: Ask agent
@@ -143,7 +143,7 @@ page:
               value: Review page order · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18952
+        - id: button_19385
           component: button
           props:
             label: Close panel

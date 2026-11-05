@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20274
+        - id: row_20712
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20272
+            - id: button_20710
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_line_removed
-            - id: icon_20273
+            - id: icon_20711
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20271
+            - id: heading_20709
               component: heading
               props:
                 text: INV-015 · remaining-line draft
                 level: 1
               size:
                 width: 180
-            - id: button_20270
+            - id: button_20708
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20279
+        - id: divider_20717
           component: divider
           props: {}
         - id: table_3428
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20284
+            - id: section_20722
               component: section
               props:
                 title: ""
@@ -74,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20280
+                - id: paragraph_20718
                   component: paragraph
                   props:
                     text: "Line: Printed handbook"
-                - id: paragraph_20281
+                - id: paragraph_20719
                   component: paragraph
                   props:
                     text: "Net: £60.00"
-                - id: paragraph_20282
+                - id: paragraph_20720
                   component: paragraph
                   props:
                     text: "VAT: £0.00"
-                - id: paragraph_20283
+                - id: paragraph_20721
                   component: paragraph
                   props:
                     text: "Total: £60.00"
@@ -111,17 +111,17 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_invoice_remainder_pdf
+              targetRoute: m_invoice_remainder_draft_pdf
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20285
+        - id: text_20723
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20286
+        - id: button_20724
           component: button
           props:
             label: Switch team
@@ -132,7 +132,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20287
+        - id: button_20725
           component: button
           props:
             label: Finance menu
@@ -151,16 +151,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20275
+        - id: heading_20713
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20276
+        - id: paragraph_20714
           component: paragraph
           props:
             text: INV-015 · remaining-line draft
-        - id: button_20269
+        - id: button_20707
           component: button
           props:
             label: Ask agent
@@ -173,7 +173,7 @@ page:
               value: INV-015 · remaining-line draft · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20277
+        - id: button_20715
           component: button
           props:
             label: Close panel

@@ -481,6 +481,19 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | OfficeLab.pdf | evidence_view_new_download |
 | Receipts | OfficeLab · attached original | evidence_view_new_2 |
 | Bookkeeping | OfficeLab.pdf | evidence_view_new_2_download |
+| Invoices | INV-015.pdf · £60.00 | invoice_remainder_draft_pdf |
+| Invoices | INV-015.pdf · £60.00 | invoice_remainder_issue_pdf |
+| Invoices | INV-015.pdf · £60.00 | invoice_remainder_issued_pdf |
+| Invoices | INV-015.pdf · £60.00 | invoice_remainder_send_pdf |
+| Invoices | INV-015.pdf · £60.00 | invoice_remainder_sent_pdf |
+| Invoices | INV-015.pdf · £540.00 | invoice_design_draft_pdf |
+| Invoices | INV-015.pdf · £540.00 | invoice_design_issue_pdf |
+| Invoices | INV-015.pdf · £540.00 | invoice_design_issued_pdf |
+| Invoices | INV-015.pdf · £540.00 | invoice_design_send_pdf |
+| Invoices | INV-015.pdf · £540.00 | invoice_design_sent_pdf |
+| Invoices | Issued invoice preview | invoice_issued_preview |
+| Agents | CFO · issued invoice PDF | invoice_issued_pdf_request |
+| Agents | Issued INV-015.pdf | invoice_issued_pdf_ready |
 | Review | Receipts · review 1 | review_receipts_1 |
 | Review | Receipts · review 2 | review_receipts_2 |
 | Review | Receipts · review 3 | review_receipts_3 |
@@ -507,6 +520,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Invoices · review 5 | review_invoices_5 |
 | Review | Invoices · review 6 | review_invoices_6 |
 | Review | Invoices · review 7 | review_invoices_7 |
+| Review | Invoices · review 8 | review_invoices_8 |
 | Review | Overview · review 1 | review_overview_1 |
 | Review | Suppliers · review 1 | review_suppliers_1 |
 | Review | Schedules · review 1 | review_schedules_1 |

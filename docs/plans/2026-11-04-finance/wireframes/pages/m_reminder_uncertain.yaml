@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19481
+        - id: row_19914
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19479
+            - id: button_19912
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_reminder
-            - id: icon_19480
+            - id: icon_19913
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19478
+            - id: heading_19911
               component: heading
               props:
                 text: Check reminder delivery
                 level: 1
               size:
                 width: 180
-        - id: divider_19484
+        - id: divider_19917
           component: divider
           props: {}
         - id: alert_3161
@@ -79,13 +79,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19485
+        - id: text_19918
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19486
+        - id: button_19919
           component: button
           props:
             label: Switch team
@@ -96,7 +96,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19487
+        - id: button_19920
           component: button
           props:
             label: Finance menu

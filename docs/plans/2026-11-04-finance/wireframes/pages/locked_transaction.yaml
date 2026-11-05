@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5950
+        - id: row_6122
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5948
+            - id: button_6120
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: statement
-            - id: icon_5949
+            - id: icon_6121
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5947
+            - id: heading_6119
               component: heading
               props:
                 text: Correct reconciled transaction
                 level: 1
-            - id: button_5946
+            - id: button_6118
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_transaction
-        - id: divider_5957
+        - id: divider_6129
           component: divider
           props: {}
-        - id: split_5956
+        - id: split_6128
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5955
+            - id: stack_6127
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: statement
-            - id: section_5954
+            - id: section_6126
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_locked_transaction
                   collapsedKey: help_locked_transaction
               children:
-                - id: heading_5951
+                - id: heading_6123
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5952
+                - id: paragraph_6124
                   component: paragraph
                   props:
                     text: Correct reconciled transaction
-                - id: button_5945
+                - id: button_6117
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: Correct reconciled transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5953
+                - id: button_6125
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5958
+        - id: text_6130
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5959
+        - id: button_6131
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5960
+        - id: nav_6132
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5961
+        - id: nav_6133
           component: nav
           props:
             items:

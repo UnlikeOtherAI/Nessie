@@ -19,41 +19,41 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13321
+        - id: row_13743
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_13320
+            - id: icon_13742
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13319
+            - id: heading_13741
               component: heading
               props:
                 text: Finance · review map
                 level: 1
-        - id: divider_13324
+        - id: divider_13746
           component: divider
           props: {}
-        - id: alert_4282
+        - id: alert_4452
           component: alert
           props:
             text: >-
               Clickable wireframes · fictional data · no live financial actions. Review the design before
               production implementation.
             variant: info
-        - id: row_4285
+        - id: row_4455
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4283
+            - id: button_4453
               component: button
               props:
                 label: Start with the overview
@@ -62,7 +62,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: button_4284
+            - id: button_4454
               component: button
               props:
                 label: Start as a new team
@@ -71,7 +71,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-        - id: section_3870
+        - id: section_4026
           component: section
           props:
             title: Receipts
@@ -80,7 +80,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_3754
+            - id: button_3910
               component: button
               props:
                 label: Receipts · 1–12
@@ -89,7 +89,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_1
-            - id: button_3767
+            - id: button_3923
               component: button
               props:
                 label: Receipts · 13–24
@@ -98,7 +98,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_2
-            - id: button_3780
+            - id: button_3936
               component: button
               props:
                 label: Receipts · 25–36
@@ -107,7 +107,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_3
-            - id: button_3793
+            - id: button_3949
               component: button
               props:
                 label: Receipts · 37–48
@@ -116,7 +116,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_4
-            - id: button_3806
+            - id: button_3962
               component: button
               props:
                 label: Receipts · 49–60
@@ -125,7 +125,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_5
-            - id: button_3819
+            - id: button_3975
               component: button
               props:
                 label: Receipts · 61–72
@@ -134,7 +134,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_6
-            - id: button_3832
+            - id: button_3988
               component: button
               props:
                 label: Receipts · 73–84
@@ -143,7 +143,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_7
-            - id: button_3845
+            - id: button_4001
               component: button
               props:
                 label: Receipts · 85–96
@@ -152,7 +152,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_8
-            - id: button_3858
+            - id: button_4014
               component: button
               props:
                 label: Receipts · 97–108
@@ -161,7 +161,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_9
-            - id: button_3869
+            - id: button_4025
               component: button
               props:
                 label: Receipts · 109–118
@@ -170,7 +170,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_receipts_10
-        - id: section_3961
+        - id: section_4117
           component: section
           props:
             title: Bookkeeping
@@ -179,7 +179,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_3883
+            - id: button_4039
               component: button
               props:
                 label: Bookkeeping · 1–12
@@ -188,7 +188,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_1
-            - id: button_3896
+            - id: button_4052
               component: button
               props:
                 label: Bookkeeping · 13–24
@@ -197,7 +197,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_2
-            - id: button_3909
+            - id: button_4065
               component: button
               props:
                 label: Bookkeeping · 25–36
@@ -206,7 +206,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_3
-            - id: button_3922
+            - id: button_4078
               component: button
               props:
                 label: Bookkeeping · 37–48
@@ -215,7 +215,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_4
-            - id: button_3935
+            - id: button_4091
               component: button
               props:
                 label: Bookkeeping · 49–60
@@ -224,7 +224,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_5
-            - id: button_3948
+            - id: button_4104
               component: button
               props:
                 label: Bookkeeping · 61–72
@@ -233,7 +233,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_6
-            - id: button_3960
+            - id: button_4116
               component: button
               props:
                 label: Bookkeeping · 73–83
@@ -242,7 +242,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_bookkeeping_7
-        - id: section_3983
+        - id: section_4139
           component: section
           props:
             title: Reconciliation
@@ -251,7 +251,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_3974
+            - id: button_4130
               component: button
               props:
                 label: Reconciliation · 1–12
@@ -260,7 +260,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_reconciliation_1
-            - id: button_3982
+            - id: button_4138
               component: button
               props:
                 label: Reconciliation · 13–19
@@ -269,7 +269,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_reconciliation_2
-        - id: section_4066
+        - id: section_4234
           component: section
           props:
             title: Invoices
@@ -278,7 +278,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_3996
+            - id: button_4152
               component: button
               props:
                 label: Invoices · 1–12
@@ -287,7 +287,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_1
-            - id: button_4009
+            - id: button_4165
               component: button
               props:
                 label: Invoices · 13–24
@@ -296,7 +296,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_2
-            - id: button_4022
+            - id: button_4178
               component: button
               props:
                 label: Invoices · 25–36
@@ -305,7 +305,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_3
-            - id: button_4035
+            - id: button_4191
               component: button
               props:
                 label: Invoices · 37–48
@@ -314,7 +314,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_4
-            - id: button_4048
+            - id: button_4204
               component: button
               props:
                 label: Invoices · 49–60
@@ -323,7 +323,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_5
-            - id: button_4061
+            - id: button_4217
               component: button
               props:
                 label: Invoices · 61–72
@@ -332,16 +332,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_6
-            - id: button_4065
+            - id: button_4230
               component: button
               props:
-                label: Invoices · 73–75
+                label: Invoices · 73–84
                 variant: link
                 size: lg
               interaction:
                 - type: navigation
                   targetRoute: review_invoices_7
-        - id: section_4072
+            - id: button_4233
+              component: button
+              props:
+                label: Invoices · 85–86
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_invoices_8
+        - id: section_4240
           component: section
           props:
             title: Overview
@@ -350,7 +359,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4071
+            - id: button_4239
               component: button
               props:
                 label: Overview · 1–4
@@ -359,7 +368,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_overview_1
-        - id: section_4084
+        - id: section_4252
           component: section
           props:
             title: Suppliers
@@ -368,7 +377,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4083
+            - id: button_4251
               component: button
               props:
                 label: Suppliers · 1–10
@@ -377,7 +386,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_suppliers_1
-        - id: section_4108
+        - id: section_4276
           component: section
           props:
             title: Schedules
@@ -386,7 +395,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4097
+            - id: button_4265
               component: button
               props:
                 label: Schedules · 1–12
@@ -395,7 +404,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_schedules_1
-            - id: button_4107
+            - id: button_4275
               component: button
               props:
                 label: Schedules · 13–21
@@ -404,7 +413,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_schedules_2
-        - id: section_4138
+        - id: section_4306
           component: section
           props:
             title: Imports
@@ -413,7 +422,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4121
+            - id: button_4289
               component: button
               props:
                 label: Imports · 1–12
@@ -422,7 +431,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_imports_1
-            - id: button_4134
+            - id: button_4302
               component: button
               props:
                 label: Imports · 13–24
@@ -431,7 +440,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_imports_2
-            - id: button_4137
+            - id: button_4305
               component: button
               props:
                 label: Imports · 25–26
@@ -440,7 +449,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_imports_3
-        - id: section_4152
+        - id: section_4320
           component: section
           props:
             title: Reports
@@ -449,7 +458,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4151
+            - id: button_4319
               component: button
               props:
                 label: Reports · 1–12
@@ -458,7 +467,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_reports_1
-        - id: section_4177
+        - id: section_4345
           component: section
           props:
             title: Preferences
@@ -467,7 +476,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4165
+            - id: button_4333
               component: button
               props:
                 label: Preferences · 1–12
@@ -476,7 +485,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_preferences_1
-            - id: button_4176
+            - id: button_4344
               component: button
               props:
                 label: Preferences · 13–22
@@ -485,7 +494,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_preferences_2
-        - id: section_4195
+        - id: section_4363
           component: section
           props:
             title: Existing Nessie
@@ -494,7 +503,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4190
+            - id: button_4358
               component: button
               props:
                 label: Existing Nessie · 1–12
@@ -503,7 +512,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_existing_nessie_1
-            - id: button_4194
+            - id: button_4362
               component: button
               props:
                 label: Existing Nessie · 13–15
@@ -512,7 +521,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_existing_nessie_2
-        - id: section_4231
+        - id: section_4401
           component: section
           props:
             title: Agents
@@ -521,7 +530,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4208
+            - id: button_4376
               component: button
               props:
                 label: Agents · 1–12
@@ -530,7 +539,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_agents_1
-            - id: button_4221
+            - id: button_4389
               component: button
               props:
                 label: Agents · 13–24
@@ -539,16 +548,16 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_agents_2
-            - id: button_4230
+            - id: button_4400
               component: button
               props:
-                label: Agents · 25–32
+                label: Agents · 25–34
                 variant: link
                 size: lg
               interaction:
                 - type: navigation
                   targetRoute: review_agents_3
-        - id: section_4262
+        - id: section_4432
           component: section
           props:
             title: Access
@@ -557,7 +566,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4244
+            - id: button_4414
               component: button
               props:
                 label: Access · 1–12
@@ -566,7 +575,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_access_1
-            - id: button_4257
+            - id: button_4427
               component: button
               props:
                 label: Access · 13–24
@@ -575,7 +584,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_access_2
-            - id: button_4261
+            - id: button_4431
               component: button
               props:
                 label: Access · 25–27
@@ -584,7 +593,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_access_3
-        - id: section_4268
+        - id: section_4438
           component: section
           props:
             title: First use
@@ -593,7 +602,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4267
+            - id: button_4437
               component: button
               props:
                 label: First use · 1–4
@@ -602,7 +611,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_first_use_1
-        - id: section_4278
+        - id: section_4448
           component: section
           props:
             title: List states
@@ -611,7 +620,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4277
+            - id: button_4447
               component: button
               props:
                 label: List states · 1–8
@@ -620,7 +629,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_list_states_1
-        - id: section_4281
+        - id: section_4451
           component: section
           props:
             title: Rollout review
@@ -629,7 +638,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4280
+            - id: button_4450
               component: button
               props:
                 label: Rollout review · 1–1

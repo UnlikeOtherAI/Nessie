@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5779
+        - id: row_5951
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5777
+            - id: button_5949
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_5778
+            - id: icon_5950
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5776
+            - id: heading_5948
               component: heading
               props:
                 text: Archived accounts
                 level: 1
-            - id: button_5775
+            - id: button_5947
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_accounts_archived
-        - id: divider_5786
+        - id: divider_5958
           component: divider
           props: {}
-        - id: split_5785
+        - id: split_5957
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5784
+            - id: stack_5956
               component: stack
               props:
                 gap: 20
@@ -142,7 +142,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_5783
+            - id: section_5955
               component: section
               props: {}
               surface: false
@@ -163,16 +163,16 @@ page:
                   sizeKey: help_size_accounts_archived
                   collapsedKey: help_accounts_archived
               children:
-                - id: heading_5780
+                - id: heading_5952
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5781
+                - id: paragraph_5953
                   component: paragraph
                   props:
                     text: Archived accounts
-                - id: button_5774
+                - id: button_5946
                   component: button
                   props:
                     label: Ask agent
@@ -197,7 +197,7 @@ page:
                       value: Archived accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5782
+                - id: button_5954
                   component: button
                   props:
                     label: Close panel
@@ -211,13 +211,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5787
+        - id: text_5959
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5788
+        - id: button_5960
           component: button
           props:
             label: Switch team
@@ -228,7 +228,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5789
+        - id: nav_5961
           component: nav
           props:
             items:
@@ -254,7 +254,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5790
+        - id: nav_5962
           component: nav
           props:
             items:

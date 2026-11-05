@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12594
+        - id: row_12791
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12592
+            - id: button_12789
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_calendar_day
-            - id: icon_12593
+            - id: icon_12790
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12591
+            - id: heading_12788
               component: heading
               props:
                 text: Invoice payment · £450.00
                 level: 1
-            - id: button_12590
+            - id: button_12787
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_calendar_invoice_payment
-        - id: divider_12604
+        - id: divider_12801
           component: divider
           props: {}
-        - id: split_12603
+        - id: split_12800
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12602
+            - id: stack_12799
               component: stack
               props:
                 gap: 20
@@ -122,7 +122,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account
-            - id: section_12601
+            - id: section_12798
               component: section
               props: {}
               surface: false
@@ -143,31 +143,31 @@ page:
                   sizeKey: help_size_calendar_invoice_payment
                   collapsedKey: help_calendar_invoice_payment
               children:
-                - id: heading_12595
+                - id: heading_12792
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_12596
+                - id: paragraph_12793
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_12597
+                - id: divider_12794
                   component: divider
                   props: {}
-                - id: heading_12598
+                - id: heading_12795
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12599
+                - id: paragraph_12796
                   component: paragraph
                   props:
                     text: Invoice payment · £450.00
-                - id: button_12589
+                - id: button_12786
                   component: button
                   props:
                     label: Ask agent
@@ -192,7 +192,7 @@ page:
                       value: Invoice payment · £450.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12600
+                - id: button_12797
                   component: button
                   props:
                     label: Close panel
@@ -206,13 +206,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12605
+        - id: text_12802
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12606
+        - id: button_12803
           component: button
           props:
             label: Switch team
@@ -223,7 +223,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12607
+        - id: nav_12804
           component: nav
           props:
             items:
@@ -249,7 +249,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12608
+        - id: nav_12805
           component: nav
           props:
             items:

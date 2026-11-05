@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9363
+        - id: row_9541
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9361
+            - id: button_9539
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_9362
+            - id: icon_9540
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9360
+            - id: heading_9538
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
-            - id: button_9359
+            - id: button_9537
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules_page_2
-        - id: divider_9370
+        - id: divider_9548
           component: divider
           props: {}
-        - id: split_9369
+        - id: split_9547
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9368
+            - id: stack_9546
               component: stack
               props:
                 gap: 20
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedules
-            - id: section_9367
+            - id: section_9545
               component: section
               props: {}
               surface: false
@@ -139,16 +139,16 @@ page:
                   sizeKey: help_size_schedules_page_2
                   collapsedKey: help_schedules_page_2
               children:
-                - id: heading_9364
+                - id: heading_9542
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9365
+                - id: paragraph_9543
                   component: paragraph
                   props:
                     text: Scheduled entries · next page
-                - id: button_9358
+                - id: button_9536
                   component: button
                   props:
                     label: Ask agent
@@ -173,7 +173,7 @@ page:
                       value: Scheduled entries · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9366
+                - id: button_9544
                   component: button
                   props:
                     label: Close panel
@@ -187,13 +187,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9371
+        - id: text_9549
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9372
+        - id: button_9550
           component: button
           props:
             label: Switch team
@@ -204,7 +204,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9373
+        - id: nav_9551
           component: nav
           props:
             items:
@@ -230,7 +230,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9374
+        - id: nav_9552
           component: nav
           props:
             items:

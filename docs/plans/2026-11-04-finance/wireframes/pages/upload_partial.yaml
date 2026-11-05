@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4626
+        - id: row_4796
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4624
+            - id: button_4794
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_4625
+            - id: icon_4795
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4623
+            - id: heading_4793
               component: heading
               props:
                 text: One file needs attention
                 level: 1
-            - id: button_4622
+            - id: button_4792
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload_partial
-        - id: divider_4640
+        - id: divider_4810
           component: divider
           props: {}
-        - id: split_4639
+        - id: split_4809
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4638
+            - id: stack_4808
               component: stack
               props:
                 gap: 20
@@ -113,7 +113,7 @@ page:
                   component: paragraph
                   props:
                     text: Retry only the failed file. The successful upload is already retained.
-            - id: section_4637
+            - id: section_4807
               component: section
               props: {}
               surface: false
@@ -134,44 +134,44 @@ page:
                   sizeKey: help_size_upload_partial
                   collapsedKey: help_upload_partial
               children:
-                - id: heading_4627
+                - id: heading_4797
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4628
+                - id: paragraph_4798
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4629
+                - id: paragraph_4799
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4630
+                - id: paragraph_4800
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4631
+                - id: paragraph_4801
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4632
+                - id: paragraph_4802
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4633
+                - id: divider_4803
                   component: divider
                   props: {}
-                - id: heading_4634
+                - id: heading_4804
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4635
+                - id: paragraph_4805
                   component: paragraph
                   props:
                     text: One file needs attention
-                - id: button_4621
+                - id: button_4791
                   component: button
                   props:
                     label: Ask agent
@@ -196,7 +196,7 @@ page:
                       value: One file needs attention · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4636
+                - id: button_4806
                   component: button
                   props:
                     label: Close panel
@@ -210,13 +210,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4641
+        - id: text_4811
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4642
+        - id: button_4812
           component: button
           props:
             label: Switch team
@@ -227,7 +227,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4643
+        - id: nav_4813
           component: nav
           props:
             items:
@@ -253,7 +253,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4644
+        - id: nav_4814
           component: nav
           props:
             items:

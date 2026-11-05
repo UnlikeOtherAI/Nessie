@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20397
+        - id: row_20835
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20395
+            - id: button_20833
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_payment
-            - id: icon_20396
+            - id: icon_20834
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20394
+            - id: heading_20832
               component: heading
               props:
                 text: Review £60.00 incoming entry
                 level: 1
               size:
                 width: 180
-            - id: button_20393
+            - id: button_20831
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20402
+        - id: divider_20840
           component: divider
           props: {}
         - id: paragraph_3453
@@ -75,6 +75,10 @@ page:
           interaction:
             - type: set_state
               scope: app
+              stateKey: invoice_015_view
+              value: remaining_paid
+            - type: set_state
+              scope: app
               stateKey: invoice_015_variant
               value: remaining
             - type: set_state
@@ -90,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20403
+        - id: text_20841
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20404
+        - id: button_20842
           component: button
           props:
             label: Switch team
@@ -107,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20405
+        - id: button_20843
           component: button
           props:
             label: Finance menu
@@ -126,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20398
+        - id: heading_20836
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20399
+        - id: paragraph_20837
           component: paragraph
           props:
             text: Review £60.00 incoming entry
-        - id: button_20392
+        - id: button_20830
           component: button
           props:
             label: Ask agent
@@ -148,7 +152,7 @@ page:
               value: Review £60.00 incoming entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20400
+        - id: button_20838
           component: button
           props:
             label: Close panel

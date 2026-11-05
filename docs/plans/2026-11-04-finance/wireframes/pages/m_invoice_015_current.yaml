@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17131
+        - id: row_17561
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17129
+            - id: button_17559
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_17130
+            - id: icon_17560
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17128
+            - id: heading_17558
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_17127
+            - id: button_17557
               component: button
               props:
                 label: Help / chat
@@ -57,126 +57,251 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17139
+        - id: divider_17569
           component: divider
           props: {}
-        - id: paragraph_3465
+        - id: paragraph_3742
           component: paragraph
           props:
             text: "{{appState.invoice_015_summary}}"
           stateBindings:
             text: "{{appState.invoice_015_summary}}"
-        - id: stack_3466
-          component: stack
+        - id: button_3743
+          component: button
           props:
-            gap: 16
-          children:
-            - id: button_1973
-              component: button
-              props:
-                label: Open draft
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoice_draft
-              visibility:
-                condition:
-                  type: state_equals
-                  scope: app
-                  key: invoice_015_status
-                  equals: draft
-            - id: button_1974
-              component: button
-              props:
-                label: Open issued invoice
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoice_issued
-              visibility:
-                condition:
-                  type: state_equals
-                  scope: app
-                  key: invoice_015_status
-                  equals: issued
-            - id: button_1975
-              component: button
-              props:
-                label: Open paid invoice
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoice_015_paid
-              visibility:
-                condition:
-                  type: state_equals
-                  scope: app
-                  key: invoice_015_status
-                  equals: paid
-            - id: button_1976
-              component: button
-              props:
-                label: Open cancelled invoice
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoice_015_cancelled
-              visibility:
-                condition:
-                  type: state_equals
-                  scope: app
-                  key: invoice_015_status
-                  equals: cancelled
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: standard_draft
+            - type: navigation
+              targetRoute: m_invoice_draft
           visibility:
             condition:
               type: state_equals
               scope: app
-              key: invoice_015_variant
-              equals: standard
-        - id: button_3467
+              key: invoice_015_view
+              equals: standard_draft
+        - id: button_3744
           component: button
           props:
-            label: Open remaining-line invoice
+            label: Open invoice
             variant: primary
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_invoice_remainder_current
+              targetRoute: m_invoice_issued
           visibility:
             condition:
               type: state_equals
               scope: app
-              key: invoice_015_variant
-              equals: remaining
-        - id: button_3473
+              key: invoice_015_view
+              equals: standard_issued
+        - id: button_3745
           component: button
           props:
-            label: Open Design-services-only invoice
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: standard_paid
+            - type: navigation
+              targetRoute: m_invoice_015_paid
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: standard_paid
+        - id: button_3746
+          component: button
+          props:
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: standard_cancelled
+            - type: navigation
+              targetRoute: m_invoice_015_cancelled
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: standard_cancelled
+        - id: button_3747
+          component: button
+          props:
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: remaining_draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: remaining
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Draft · £60.00
+            - type: navigation
+              targetRoute: m_invoice_remainder_draft
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: remaining_draft
+        - id: button_3748
+          component: button
+          props:
+            label: Open invoice
             variant: primary
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_invoice_design_current
+              targetRoute: m_invoice_remainder_issued
           visibility:
             condition:
               type: state_equals
               scope: app
-              key: invoice_015_variant
-              equals: design
+              key: invoice_015_view
+              equals: remaining_issued
+        - id: button_3749
+          component: button
+          props:
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: remaining_paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: remaining
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Paid · £0.00 outstanding · £60.00 invoice
+            - type: navigation
+              targetRoute: m_invoice_remainder_paid
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: remaining_paid
+        - id: button_3750
+          component: button
+          props:
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: design_draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: design
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Draft · £540.00
+            - type: navigation
+              targetRoute: m_invoice_design_draft
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: design_draft
+        - id: button_3751
+          component: button
+          props:
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_design_issued
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: design_issued
+        - id: button_3752
+          component: button
+          props:
+            label: Open invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: design_paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: design
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Paid · £0.00 outstanding · £540.00 invoice
+            - type: navigation
+              targetRoute: m_invoice_design_paid
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_view
+              equals: design_paid
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17140
+        - id: text_17570
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17141
+        - id: button_17571
           component: button
           props:
             label: Switch team
@@ -187,7 +312,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17142
+        - id: button_17572
           component: button
           props:
             label: Finance menu
@@ -206,31 +331,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_17132
+        - id: heading_17562
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17133
+        - id: paragraph_17563
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_17134
+        - id: divider_17564
           component: divider
           props: {}
-        - id: heading_17135
+        - id: heading_17565
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17136
+        - id: paragraph_17566
           component: paragraph
           props:
             text: INV-015 · Oak & Co
-        - id: button_17126
+        - id: button_17556
           component: button
           props:
             label: Ask agent
@@ -243,7 +368,7 @@ page:
               value: INV-015 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17137
+        - id: button_17567
           component: button
           props:
             label: Close panel

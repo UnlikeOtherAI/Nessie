@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15109
+        - id: row_15533
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15107
+            - id: button_15531
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_15108
+            - id: icon_15532
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15106
+            - id: heading_15530
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
               size:
                 width: 180
-            - id: button_15105
+            - id: button_15529
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15117
+        - id: divider_15541
           component: divider
           props: {}
         - id: paragraph_3574
@@ -70,7 +70,7 @@ page:
             condition:
               type: state_equals
               scope: app
-              key: invoice_014_overage
+              key: invoice_014_standard_paid
               equals: true
         - id: paragraph_3575
           component: paragraph
@@ -105,7 +105,7 @@ page:
                 condition:
                   type: state_equals
                   scope: app
-                  key: invoice_014_paid
+                  key: invoice_014_standard_paid
                   equals: true
           visibility:
             condition:
@@ -127,13 +127,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15118
+        - id: text_15542
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15119
+        - id: button_15543
           component: button
           props:
             label: Switch team
@@ -144,7 +144,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15120
+        - id: button_15544
           component: button
           props:
             label: Finance menu
@@ -163,31 +163,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15110
+        - id: heading_15534
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15111
+        - id: paragraph_15535
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_15112
+        - id: divider_15536
           component: divider
           props: {}
-        - id: heading_15113
+        - id: heading_15537
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15114
+        - id: paragraph_15538
           component: paragraph
           props:
             text: INV-014 · history
-        - id: button_15104
+        - id: button_15528
           component: button
           props:
             label: Ask agent
@@ -200,7 +200,7 @@ page:
               value: INV-014 · history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15115
+        - id: button_15539
           component: button
           props:
             label: Close panel

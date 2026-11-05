@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12472
+        - id: row_12666
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12470
+            - id: button_12664
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_calendar
-            - id: icon_12471
+            - id: icon_12665
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12469
+            - id: heading_12663
               component: heading
               props:
                 text: Transactions by day
                 level: 1
-            - id: button_12468
+            - id: button_12662
               component: button
               props:
                 label: Chat
@@ -55,29 +55,40 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_calendar_day
-        - id: divider_12479
+        - id: divider_12673
           component: divider
           props: {}
-        - id: split_12478
+        - id: split_12672
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12477
+            - id: stack_12671
               component: stack
               props:
                 gap: 20
               children:
                 - id: paragraph_3667
-                  component: paragraph
+                  component: row
                   props:
-                    text: >-
-                      Main account · GBP · transaction dates · selected day {{appState.finance_day}} November
-                      2026
-                  stateBindings:
-                    text: >-
-                      Main account · GBP · transaction dates · selected day {{appState.finance_day}} November
-                      2026
+                    gap: 4
+                    wrap: true
+                    align: center
+                  children:
+                    - id: text_12674
+                      component: text
+                      props:
+                        text: "Main account · GBP · transaction dates · selected day "
+                    - id: text_12675
+                      component: text
+                      props:
+                        text: "{{appState.finance_day}}"
+                      stateBindings:
+                        text: "{{appState.finance_day}}"
+                    - id: text_12676
+                      component: text
+                      props:
+                        text: " November 2026"
                 - id: section_3686
                   component: section
                   props: {}
@@ -355,7 +366,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_calendar
-            - id: section_12476
+            - id: section_12670
               component: section
               props: {}
               surface: false
@@ -376,16 +387,16 @@ page:
                   sizeKey: help_size_transactions_calendar_day
                   collapsedKey: help_transactions_calendar_day
               children:
-                - id: heading_12473
+                - id: heading_12667
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12474
+                - id: paragraph_12668
                   component: paragraph
                   props:
                     text: Transactions by day
-                - id: button_12467
+                - id: button_12661
                   component: button
                   props:
                     label: Ask agent
@@ -410,7 +421,7 @@ page:
                       value: Transactions by day · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12475
+                - id: button_12669
                   component: button
                   props:
                     label: Close panel
@@ -424,13 +435,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12480
+        - id: text_12677
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12481
+        - id: button_12678
           component: button
           props:
             label: Switch team
@@ -441,7 +452,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12482
+        - id: nav_12679
           component: nav
           props:
             items:
@@ -467,7 +478,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12483
+        - id: nav_12680
           component: nav
           props:
             items:

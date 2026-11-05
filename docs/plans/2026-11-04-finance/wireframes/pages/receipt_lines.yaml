@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4698
+        - id: row_4868
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4696
+            - id: button_4866
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_4697
+            - id: icon_4867
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4695
+            - id: heading_4865
               component: heading
               props:
                 text: OfficeLab · line items
                 level: 1
-            - id: button_4694
+            - id: button_4864
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_lines
-        - id: divider_4712
+        - id: divider_4882
           component: divider
           props: {}
-        - id: split_4711
+        - id: split_4881
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4710
+            - id: stack_4880
               component: stack
               props:
                 gap: 20
@@ -164,7 +164,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_source
-            - id: section_4709
+            - id: section_4879
               component: section
               props: {}
               surface: false
@@ -185,44 +185,44 @@ page:
                   sizeKey: help_size_receipt_lines
                   collapsedKey: help_receipt_lines
               children:
-                - id: heading_4699
+                - id: heading_4869
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4700
+                - id: paragraph_4870
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4701
+                - id: paragraph_4871
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4702
+                - id: paragraph_4872
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4703
+                - id: paragraph_4873
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4704
+                - id: paragraph_4874
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4705
+                - id: divider_4875
                   component: divider
                   props: {}
-                - id: heading_4706
+                - id: heading_4876
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4707
+                - id: paragraph_4877
                   component: paragraph
                   props:
                     text: OfficeLab · line items
-                - id: button_4693
+                - id: button_4863
                   component: button
                   props:
                     label: Ask agent
@@ -247,7 +247,7 @@ page:
                       value: OfficeLab · line items · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4708
+                - id: button_4878
                   component: button
                   props:
                     label: Close panel
@@ -261,13 +261,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4713
+        - id: text_4883
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4714
+        - id: button_4884
           component: button
           props:
             label: Switch team
@@ -278,7 +278,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4715
+        - id: nav_4885
           component: nav
           props:
             items:
@@ -304,7 +304,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4716
+        - id: nav_4886
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20904
+        - id: row_21350
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20902
+            - id: button_21348
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_configured
-            - id: icon_20903
+            - id: icon_21349
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20901
+            - id: heading_21347
               component: heading
               props:
                 text: New Retail account
                 level: 1
               size:
                 width: 180
-        - id: divider_20907
+        - id: divider_21353
           component: divider
           props: {}
         - id: input_3614
@@ -77,18 +77,22 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: retail_account_created
+              value: true
             - type: navigation
               targetRoute: m_retail_account
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20908
+        - id: text_21354
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_20909
+        - id: button_21355
           component: button
           props:
             label: Switch team
@@ -99,7 +103,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20910
+        - id: button_21356
           component: button
           props:
             label: Finance menu

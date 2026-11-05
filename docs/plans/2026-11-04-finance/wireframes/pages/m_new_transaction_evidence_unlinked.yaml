@@ -20,39 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21020
+        - id: row_21469
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21018
+            - id: button_21467
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: evidence_linked
-                  value: true
                 - type: navigation
                   targetRoute: m_new_transaction_evidence
-            - id: icon_21019
+            - id: icon_21468
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21017
+            - id: heading_21466
               component: heading
               props:
                 text: OfficeLab · evidence unlinked
                 level: 1
               size:
                 width: 180
-            - id: button_21016
+            - id: button_21465
               component: button
               props:
                 label: Chat
@@ -61,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21025
+        - id: divider_21474
           component: divider
           props: {}
         - id: paragraph_3405
@@ -91,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21026
+        - id: text_21475
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21027
+        - id: button_21476
           component: button
           props:
             label: Switch team
@@ -108,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21028
+        - id: button_21477
           component: button
           props:
             label: Finance menu
@@ -127,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21021
+        - id: heading_21470
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21022
+        - id: paragraph_21471
           component: paragraph
           props:
             text: OfficeLab · evidence unlinked
-        - id: button_21015
+        - id: button_21464
           component: button
           props:
             label: Ask agent
@@ -149,7 +145,7 @@ page:
               value: OfficeLab · evidence unlinked · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21023
+        - id: button_21472
           component: button
           props:
             label: Close panel

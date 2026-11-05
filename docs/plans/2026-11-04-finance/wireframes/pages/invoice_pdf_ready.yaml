@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10853
+        - id: row_11034
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10851
+            - id: button_11032
               component: button
               props:
                 label: Back
@@ -35,19 +35,23 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_pdf_request
-            - id: icon_10852
+            - id: icon_11033
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10850
+            - id: heading_11031
               component: heading
               props:
                 text: INV-015.pdf
                 level: 1
-        - id: divider_10856
+        - id: divider_11037
           component: divider
           props: {}
+        - id: paragraph_3813
+          component: paragraph
+          props:
+            text: Draft PDF · not an issued invoice. Creating or viewing it does not issue or send INV-015.
         - id: paragraph_3141
           component: paragraph
           props:
@@ -68,18 +72,22 @@ page:
             variant: secondary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: standard_draft
             - type: navigation
-              targetRoute: invoice_issued
+              targetRoute: invoice_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10857
+        - id: text_11038
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10858
+        - id: button_11039
           component: button
           props:
             label: Switch team
@@ -90,7 +98,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10859
+        - id: nav_11040
           component: nav
           props:
             items:
@@ -116,7 +124,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10860
+        - id: nav_11041
           component: nav
           props:
             items:

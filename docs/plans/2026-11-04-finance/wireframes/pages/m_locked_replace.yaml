@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18843
+        - id: row_19276
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18841
+            - id: button_19274
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_partial
-            - id: icon_18842
+            - id: icon_19275
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18840
+            - id: heading_19273
               component: heading
               props:
                 text: Replace locked invoice
                 level: 1
               size:
                 width: 180
-            - id: button_18839
+            - id: button_19272
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18848
+        - id: divider_19281
           component: divider
           props: {}
         - id: paragraph_3081
@@ -93,13 +93,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18849
+        - id: text_19282
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18850
+        - id: button_19283
           component: button
           props:
             label: Switch team
@@ -110,7 +110,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18851
+        - id: button_19284
           component: button
           props:
             label: Finance menu
@@ -129,16 +129,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18844
+        - id: heading_19277
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18845
+        - id: paragraph_19278
           component: paragraph
           props:
             text: Replace locked invoice
-        - id: button_18838
+        - id: button_19271
           component: button
           props:
             label: Ask agent
@@ -151,7 +151,7 @@ page:
               value: Replace locked invoice · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18846
+        - id: button_19279
           component: button
           props:
             label: Close panel

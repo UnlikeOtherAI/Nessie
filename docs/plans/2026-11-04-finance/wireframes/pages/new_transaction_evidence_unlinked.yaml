@@ -19,37 +19,33 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12540
+        - id: row_12737
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12538
+            - id: button_12735
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: evidence_linked
-                  value: true
                 - type: navigation
                   targetRoute: new_transaction_evidence
-            - id: icon_12539
+            - id: icon_12736
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12537
+            - id: heading_12734
               component: heading
               props:
                 text: OfficeLab · evidence unlinked
                 level: 1
-            - id: button_12536
+            - id: button_12733
               component: button
               props:
                 label: Chat
@@ -59,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_new_transaction_evidence_unlinked
-        - id: divider_12547
+        - id: divider_12744
           component: divider
           props: {}
-        - id: split_12546
+        - id: split_12743
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12545
+            - id: stack_12742
               component: stack
               props:
                 gap: 20
@@ -96,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_new
-            - id: section_12544
+            - id: section_12741
               component: section
               props: {}
               surface: false
@@ -117,16 +113,16 @@ page:
                   sizeKey: help_size_new_transaction_evidence_unlinked
                   collapsedKey: help_new_transaction_evidence_unlinked
               children:
-                - id: heading_12541
+                - id: heading_12738
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12542
+                - id: paragraph_12739
                   component: paragraph
                   props:
                     text: OfficeLab · evidence unlinked
-                - id: button_12535
+                - id: button_12732
                   component: button
                   props:
                     label: Ask agent
@@ -151,7 +147,7 @@ page:
                       value: OfficeLab · evidence unlinked · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12543
+                - id: button_12740
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12548
+        - id: text_12745
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12549
+        - id: button_12746
           component: button
           props:
             label: Switch team
@@ -182,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12550
+        - id: nav_12747
           component: nav
           props:
             items:
@@ -208,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12551
+        - id: nav_12748
           component: nav
           props:
             items:

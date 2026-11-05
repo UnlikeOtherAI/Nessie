@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5881
+        - id: row_6053
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5879
+            - id: button_6051
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_5880
+            - id: icon_6052
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5878
+            - id: heading_6050
               component: heading
               props:
                 text: Reconciliation saved
                 level: 1
-            - id: button_5877
+            - id: button_6049
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_paused
-        - id: divider_5888
+        - id: divider_6060
           component: divider
           props: {}
-        - id: split_5887
+        - id: split_6059
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5886
+            - id: stack_6058
               component: stack
               props:
                 gap: 20
@@ -97,7 +97,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account
-            - id: section_5885
+            - id: section_6057
               component: section
               props: {}
               surface: false
@@ -118,16 +118,16 @@ page:
                   sizeKey: help_size_reconcile_paused
                   collapsedKey: help_reconcile_paused
               children:
-                - id: heading_5882
+                - id: heading_6054
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5883
+                - id: paragraph_6055
                   component: paragraph
                   props:
                     text: Reconciliation saved
-                - id: button_5876
+                - id: button_6048
                   component: button
                   props:
                     label: Ask agent
@@ -152,7 +152,7 @@ page:
                       value: Reconciliation saved · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5884
+                - id: button_6056
                   component: button
                   props:
                     label: Close panel
@@ -166,13 +166,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5889
+        - id: text_6061
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5890
+        - id: button_6062
           component: button
           props:
             label: Switch team
@@ -183,7 +183,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5891
+        - id: nav_6063
           component: nav
           props:
             items:
@@ -209,7 +209,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5892
+        - id: nav_6064
           component: nav
           props:
             items:

@@ -968,6 +968,32 @@ appState:
   help_size_evidence_view_new_2: 250
   help_evidence_view_new_2_download: false
   help_size_evidence_view_new_2_download: 250
+  help_invoice_remainder_draft_pdf: false
+  help_size_invoice_remainder_draft_pdf: 250
+  help_invoice_remainder_issue_pdf: false
+  help_size_invoice_remainder_issue_pdf: 250
+  help_invoice_remainder_issued_pdf: false
+  help_size_invoice_remainder_issued_pdf: 250
+  help_invoice_remainder_send_pdf: false
+  help_size_invoice_remainder_send_pdf: 250
+  help_invoice_remainder_sent_pdf: false
+  help_size_invoice_remainder_sent_pdf: 250
+  help_invoice_design_draft_pdf: false
+  help_size_invoice_design_draft_pdf: 250
+  help_invoice_design_issue_pdf: false
+  help_size_invoice_design_issue_pdf: 250
+  help_invoice_design_issued_pdf: false
+  help_size_invoice_design_issued_pdf: 250
+  help_invoice_design_send_pdf: false
+  help_size_invoice_design_send_pdf: 250
+  help_invoice_design_sent_pdf: false
+  help_size_invoice_design_sent_pdf: 250
+  help_invoice_issued_preview: false
+  help_size_invoice_issued_preview: 250
+  help_invoice_issued_pdf_request: false
+  help_size_invoice_issued_pdf_request: 250
+  help_invoice_issued_pdf_ready: false
+  help_size_invoice_issued_pdf_ready: 250
   help_review_receipts_1: false
   help_size_review_receipts_1: 250
   help_review_receipts_2: false
@@ -1020,6 +1046,8 @@ appState:
   help_size_review_invoices_6: 250
   help_review_invoices_7: false
   help_size_review_invoices_7: 250
+  help_review_invoices_8: false
+  help_size_review_invoices_8: 250
   help_review_overview_1: false
   help_size_review_overview_1: 250
   help_review_suppliers_1: false
@@ -1066,6 +1094,9 @@ appState:
   help_size_review_map: 250
   help_finance_menu: false
   help_size_finance_menu: 250
+  invoice_014_standard_paid: false
+  invoice_015_view: standard_draft
+  retail_account_created: false
   invoice_014_overage: false
   paid_credit_recorded: false
   paid_refund_recorded: false
@@ -2993,6 +3024,58 @@ routes:
     path: /evidence-view-new-2-download
     page: evidence_view_new_2_download
     template: finance_desktop
+  - id: invoice_remainder_draft_pdf
+    path: /invoice-remainder-draft-pdf
+    page: invoice_remainder_draft_pdf
+    template: finance_desktop
+  - id: invoice_remainder_issue_pdf
+    path: /invoice-remainder-issue-pdf
+    page: invoice_remainder_issue_pdf
+    template: finance_desktop
+  - id: invoice_remainder_issued_pdf
+    path: /invoice-remainder-issued-pdf
+    page: invoice_remainder_issued_pdf
+    template: finance_desktop
+  - id: invoice_remainder_send_pdf
+    path: /invoice-remainder-send-pdf
+    page: invoice_remainder_send_pdf
+    template: finance_desktop
+  - id: invoice_remainder_sent_pdf
+    path: /invoice-remainder-sent-pdf
+    page: invoice_remainder_sent_pdf
+    template: finance_desktop
+  - id: invoice_design_draft_pdf
+    path: /invoice-design-draft-pdf
+    page: invoice_design_draft_pdf
+    template: finance_desktop
+  - id: invoice_design_issue_pdf
+    path: /invoice-design-issue-pdf
+    page: invoice_design_issue_pdf
+    template: finance_desktop
+  - id: invoice_design_issued_pdf
+    path: /invoice-design-issued-pdf
+    page: invoice_design_issued_pdf
+    template: finance_desktop
+  - id: invoice_design_send_pdf
+    path: /invoice-design-send-pdf
+    page: invoice_design_send_pdf
+    template: finance_desktop
+  - id: invoice_design_sent_pdf
+    path: /invoice-design-sent-pdf
+    page: invoice_design_sent_pdf
+    template: finance_desktop
+  - id: invoice_issued_preview
+    path: /invoice-issued-preview
+    page: invoice_issued_preview
+    template: finance_desktop
+  - id: invoice_issued_pdf_request
+    path: /invoice-issued-pdf-request
+    page: invoice_issued_pdf_request
+    template: finance_desktop
+  - id: invoice_issued_pdf_ready
+    path: /invoice-issued-pdf-ready
+    page: invoice_issued_pdf_ready
+    template: finance_desktop
   - id: review_receipts_1
     path: /review-receipts-1
     page: review_receipts_1
@@ -3096,6 +3179,10 @@ routes:
   - id: review_invoices_7
     path: /review-invoices-7
     page: review_invoices_7
+    template: review_desktop
+  - id: review_invoices_8
+    path: /review-invoices-8
+    page: review_invoices_8
     template: review_desktop
   - id: review_overview_1
     path: /review-overview-1
@@ -5097,6 +5184,58 @@ routes:
     path: /phone/evidence-view-new-2-download
     page: m_evidence_view_new_2_download
     template: finance_mobile
+  - id: m_invoice_remainder_draft_pdf
+    path: /phone/invoice-remainder-draft-pdf
+    page: m_invoice_remainder_draft_pdf
+    template: finance_mobile
+  - id: m_invoice_remainder_issue_pdf
+    path: /phone/invoice-remainder-issue-pdf
+    page: m_invoice_remainder_issue_pdf
+    template: finance_mobile
+  - id: m_invoice_remainder_issued_pdf
+    path: /phone/invoice-remainder-issued-pdf
+    page: m_invoice_remainder_issued_pdf
+    template: finance_mobile
+  - id: m_invoice_remainder_send_pdf
+    path: /phone/invoice-remainder-send-pdf
+    page: m_invoice_remainder_send_pdf
+    template: finance_mobile
+  - id: m_invoice_remainder_sent_pdf
+    path: /phone/invoice-remainder-sent-pdf
+    page: m_invoice_remainder_sent_pdf
+    template: finance_mobile
+  - id: m_invoice_design_draft_pdf
+    path: /phone/invoice-design-draft-pdf
+    page: m_invoice_design_draft_pdf
+    template: finance_mobile
+  - id: m_invoice_design_issue_pdf
+    path: /phone/invoice-design-issue-pdf
+    page: m_invoice_design_issue_pdf
+    template: finance_mobile
+  - id: m_invoice_design_issued_pdf
+    path: /phone/invoice-design-issued-pdf
+    page: m_invoice_design_issued_pdf
+    template: finance_mobile
+  - id: m_invoice_design_send_pdf
+    path: /phone/invoice-design-send-pdf
+    page: m_invoice_design_send_pdf
+    template: finance_mobile
+  - id: m_invoice_design_sent_pdf
+    path: /phone/invoice-design-sent-pdf
+    page: m_invoice_design_sent_pdf
+    template: finance_mobile
+  - id: m_invoice_issued_preview
+    path: /phone/invoice-issued-preview
+    page: m_invoice_issued_preview
+    template: finance_mobile
+  - id: m_invoice_issued_pdf_request
+    path: /phone/invoice-issued-pdf-request
+    page: m_invoice_issued_pdf_request
+    template: finance_mobile
+  - id: m_invoice_issued_pdf_ready
+    path: /phone/invoice-issued-pdf-ready
+    page: m_invoice_issued_pdf_ready
+    template: finance_mobile
   - id: m_review_receipts_1
     path: /phone/review-receipts-1
     page: m_review_receipts_1
@@ -5200,6 +5339,10 @@ routes:
   - id: m_review_invoices_7
     path: /phone/review-invoices-7
     page: m_review_invoices_7
+    template: review_mobile
+  - id: m_review_invoices_8
+    path: /phone/review-invoices-8
+    page: m_review_invoices_8
     template: review_mobile
   - id: m_review_overview_1
     path: /phone/review-overview-1
