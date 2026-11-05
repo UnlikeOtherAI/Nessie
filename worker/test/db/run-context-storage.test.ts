@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { admitContextBlock, createContextManifest } from '@deep/agent'
 import { runDatabaseTest } from './support.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
@@ -31,7 +31,25 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
     await withRunExecutorFence(run.id, async () => {
       const claim = await claimRunForExecution(prisma, run.id)
       assert.equal(claim.claimed, true)
-      await commitContextView(prisma, run.id, 0, state)
+      let attempts = 0
+      const transient = {
+        $transaction: async <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
+          prisma.$transaction(async tx => {
+            const result = await work(tx)
+            attempts += 1
+            if (attempts === 1) {
+              // Real rollback after the guarded update: the next attempt must
+              // still use revision 0 and the same admitted protected bytes.
+              throw new Prisma.PrismaClientKnownRequestError('Transaction expired', {
+                code: 'P2028', clientVersion: 'test',
+              })
+            }
+            return result
+          }),
+      } as unknown as PrismaClient
+      await commitContextView(transient, run.id, 0, state)
+      assert.equal(attempts, 2)
+      assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).contextViewRevision, 1)
       assert.deepEqual(await readContextView(prisma, run.id), state)
       const loaded = await readContextView(prisma, run.id)
       assert(loaded)
