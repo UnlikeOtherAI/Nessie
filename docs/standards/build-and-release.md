@@ -10,9 +10,7 @@ it is read when the work touches builds, packaging, or migrations rather than
 loaded into every session. `AGENTS.md` → "Workflow" carries the one-line
 summary and points here; **this file is the rule.**
 
-## Desktop bundles
-
-### Signing from Minis through SSH
+## Windows signing from Minis through SSH
 
 UnlikeOtherAI's existing Azure Artifact Signing publisher and certificate
 profile are also the public executor's Windows identity. The new repository
@@ -34,6 +32,8 @@ profile-specific EKU and independent `signtool verify /pa /all /tw`, then a
 verified SHA-256 after transfer. This path proved signing the public source's
 native helper; it does not establish MSI installation, runtime custody or an
 automatic update journey.
+
+## Desktop bundles
 
 - **Verification is scoped to the current task's changed component.** Native
   app builds, installer compilation and device installation are required only
