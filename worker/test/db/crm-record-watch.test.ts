@@ -50,6 +50,10 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     record: { id: watch.recordId, object_type: 'company', display_name: 'Test business' },
     old_value: 'Old name', new_value: 'PRIVATE HUMAN VALUE' })
   let events = [event('11'), event('12')], fail = false
+  await assert.rejects(judgeCrmRecordWatch({ prisma }, {
+    actor, requestId: randomUUID(), config: { enabled: true, level: 'custom', criteria: 'Any name change',
+      target: 'me', agentId: null }, events: [{ ...event('11'), new_value: 'x'.repeat(9000) }],
+  }), CrmWatchCriteriaError, 'oversized evidence stops before any provider request')
   let beforeRead: (() => Promise<void>) | null = null
   const deps: CrmRecordWatchDeps = { prisma, pool: {} as CrmRecordWatchDeps['pool'],
     connection: { mcpUrl: 'https://fixture.invalid/mcp', identity: null },
@@ -168,11 +172,19 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     assert.equal(await count(), beforeStop + 1, 'one actionable stop notice')
   }
 
+  await resetCriterion()
+  const refusedDeps: CrmRecordWatchDeps = { ...deps, pool, now: () => now, judge: async () => {
+    throw Object.assign(new Error('Requester access changed'), { requesterIdentityRefused: true })
+  } }
+  await runCrmRecordWatchSweep(refusedDeps)
+  assert.equal((await load()).health, 'needs_sign_in')
+  assert.equal((await load()).cursor, '10')
+
   const beforeRevocation = await count()
   await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
   const revoked = await load()
   await checkCrmRecordWatch(deps, revoked)
   await checkCrmRecordWatch(deps, revoked)
   assert.equal((await load()).health, 'needs_sign_in')
-  assert.equal(await count(), beforeRevocation + 1, 'one actionable health notice, even on replay')
+  assert.equal(await count(), beforeRevocation, 'an existing identity-stop notice is not repeated on replay')
 })
