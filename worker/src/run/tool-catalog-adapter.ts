@@ -1,6 +1,7 @@
 import {
   TOOL_CATEGORIES,
 } from '@nessie/schemas'
+import { zodToJsonSchema } from 'zod-to-json-schema'
 import {
   ToolCatalog,
   capabilityPurposeBrief,
@@ -29,7 +30,10 @@ export const builtinCatalogOperations = (
     capabilityLabel: category.label,
     capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
     ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
-    descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
+    descriptor: { toolName: tool.id, description: tool.description,
+      inputSchema: tool.deriveParametersFromInputSchema && tool.inputSchema
+        ? { ...tool.parameters, ...zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' }), type: 'object' }
+        : tool.parameters },
     summary: tool.summary,
   }
 })

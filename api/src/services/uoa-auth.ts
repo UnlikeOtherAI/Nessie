@@ -272,6 +272,12 @@ export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organiza
     redirect_urls: [settings.redirectUrl, DESKTOP_REDIRECT_URL],
     enabled_auth_methods: ['email_password', 'google', 'apple', 'github', 'linkedin', 'facebook', 'x'],
     language_config: 'en',
+    session: {
+      remember_me_enabled: true,
+      remember_me_default: true,
+      short_refresh_token_ttl_hours: 7 * 24,
+      long_refresh_token_ttl_days: 30,
+    },
     ui_theme: defaultUiTheme(settings, theme),
     org_features: {
       enabled: true,

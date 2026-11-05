@@ -6,8 +6,11 @@ import { createDeepCrmRecordProvider } from '../src/services/comms/crm-records/d
 import { crmEmailHasGlobalUniqueness } from '../src/services/comms/crm-records/service.js'
 import { createHubSpotRecordProvider } from '../src/services/comms/crm-records/hubspot.js'
 import { validateCrmValues } from '../src/services/comms/crm-records/provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { clientOpeningHoursJsonSchema } from '../src/services/comms/crm-records/profile-definitions.js'
 
 const ok = (structuredContent: unknown): McpToolResult => ({ content: [], structuredContent })
+
 const attribute = (slug: string, type = 'text', extra: Record<string, unknown> = {}) => ({
   slug,
   name: slug,
@@ -58,6 +61,43 @@ const field: CrmFieldDefinition = {
     { value: 'new', label: 'New' },
   ],
 }
+
+test('a lost native create response reconciles with exactly the same idempotency key and arguments', async () => {
+  const attempts: Record<string, unknown>[] = []
+  let commits = 0
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async (tool, args) => {
+      if (tool === 'crm_schema_get') return ok(schema())
+      assert.equal(tool, 'crm_record_create')
+      attempts.push(args)
+      if (attempts.length === 1) { commits += 1; throw new CustomerProviderError('UNAVAILABLE', 'response lost') }
+      return ok({ record: { id: 'original-native-id', object_type: 'company' } })
+    } })
+  assert.deepEqual(await provider.create({ name: 'Café z fotky' }, 'same-attempt-key'),
+    { state: 'done', recordId: 'original-native-id' })
+  assert.equal(commits, 1)
+  assert.equal(attempts.length, 2)
+  assert.deepEqual(attempts[0], attempts[1])
+  assert.equal(attempts[0]?.idempotency_key, 'same-attempt-key')
+})
+
+test('JSONB object-key order preserves exact typed Hours while a changed contract stays JSON', async () => {
+  const reverseKeys = (value: unknown): unknown => Array.isArray(value) ? value.map(reverseKeys)
+    : value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).reverse()
+      .map(([key, item]) => [key, reverseKeys(item)])) : value
+  const shaped = schema()
+  const config = { schema: reverseKeys(clientOpeningHoursJsonSchema()) }
+  shaped.attributes.push(attribute('opening_hours', 'json', { config }))
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    presentations: [{ objectId: shaped.id, fieldKey: 'opening_hours', type: 'hours', multiple: false,
+      model: 'opening_hours' }], call: async () => ok(shaped) })
+  assert.equal((await provider.schema()).fields.find(item => item.key === 'opening_hours')?.type, 'hours')
+  const changed = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    presentations: [{ objectId: shaped.id, fieldKey: 'opening_hours', type: 'hours', multiple: false,
+      model: 'opening_hours' }], call: async () => ok({ ...shaped, attributes: [attribute('name'),
+      attribute('opening_hours', 'json', { config: { schema: { type: 'object', additionalProperties: true } } })] }) })
+  assert.equal((await changed.schema()).fields.find(item => item.key === 'opening_hours')?.type, 'json')
+})
 
 test('DeepCRM email absence needs a native unique field across hidden record ACLs', async () => {
   const shaped = schema('person')

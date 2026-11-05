@@ -329,7 +329,7 @@ export const prepareRunExecution = async (
         conversation.find((turn) => turn.id === context.oneOnOnePlan?.earlier?.messageId)?.content
           ?? null,
       ),
-      deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset),
+      deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       routing: {
         hasDelegate: resolvedToolIds.has('delegate'),
         researchTools: mcpToolset.managedResearchToolNames,

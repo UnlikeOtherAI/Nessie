@@ -92,6 +92,8 @@ export const CrmScopeParamsSchema = z
 export const CrmRecordParamsSchema = CrmScopeParamsSchema.extend({ recordId: z.string().min(1).max(200) })
 export const CrmWriteScopeSchema = z.object({ authorityVersion: z.string(), schemaVersion: z.string() })
 export const CrmRecordWriteSchema = CrmWriteScopeSchema.extend({
+  idempotencyKey: z.string().uuid().optional()
+    .describe('Stable UUID for this exact create attempt. Reuse after a lost response; never change its values.'),
   values: z
     .record(z.unknown())
     .refine((values) => Object.keys(values).length > 0 && Object.keys(values).length <= 200),

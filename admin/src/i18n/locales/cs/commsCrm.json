@@ -328,7 +328,9 @@
       "contacts": "Někdo, s kým mluvíte. Lidé, kteří napíší na kanál, se přidávají sami; tady přidáte někoho ručně.",
       "businesses": "Firma, které prodáváte: zájemce nebo klient. Její lidé a místa se k ní propojí.",
       "location": "Místo, které firma má: obchod, kancelář, provozovna."
-    }
+    },
+    "recovery": "Čekáme na výsledek vytvoření záznamu. Opakování ověří stejný požadavek. Údaje zůstanou uzamčené, dokud nebude výsledek znám.",
+    "keepOpen": "Údaje se nepodařilo uložit. Nechte toto okno otevřené a zkuste to znovu."
   },
   "businesses": {
     "title": "Firmy",
@@ -431,9 +433,9 @@
       "CRM_PARENT_REPLACEMENT_REQUIRED": "Aktuální nadřazená položka se změnila. Obnovte stránku a zkontrolujte nahrazení.",
       "CRM_RELATION_CHECK_INCOMPLETE": "CRM nemohlo ověřit celý vztah. Před dalším pokusem obnovte stránku.",
       "CRM_RELATION_OPERATION_PENDING": "Nahrazení ještě není dokončeno. Pokračujte z původního záznamu.",
-      "CRM_MAPPING_INVALID": "Mapování profilu je neúplné nebo nekompatibilní. Zkontrolujte aktuální schéma v nastavení profilu.",
-      "CRM_MODEL_CONFLICT": "Mapování profilu je neúplné nebo nekompatibilní. Zkontrolujte aktuální schéma v nastavení profilu.",
-      "CRM_MODEL_UNCONFIGURED": "Mapování profilu je neúplné nebo nekompatibilní. Zkontrolujte aktuální schéma v nastavení profilu.",
+      "CRM_MAPPING_INVALID": "Typy záznamů nebo pole uložené v nastavení CRM tohoto týmu neodpovídají jeho aktuálnímu schématu. Požádejte asistenta o kontrolu nastavení.",
+      "CRM_MODEL_CONFLICT": "Nastavení CRM tohoto týmu je v rozporu s existujícími typy záznamů nebo poli. Požádejte asistenta o kontrolu nastavení.",
+      "CRM_MODEL_UNCONFIGURED": "CRM tohoto týmu zatím není nastavené pro tento typ záznamu. Požádejte asistenta o kontrolu nastavení.",
       "CRM_SETUP_ALREADY_RUNNING": "Zkontrolujte aktuální nastavení a pokračujte v něm nebo požádejte o nový návrh.",
       "CRM_SETUP_INVALID": "Zkontrolujte aktuální nastavení a pokračujte v něm nebo požádejte o nový návrh.",
       "CRM_SETUP_EXPIRED": "Zkontrolujte aktuální nastavení a pokračujte v něm nebo požádejte o nový návrh.",
