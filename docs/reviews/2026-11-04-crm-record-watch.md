@@ -9,7 +9,7 @@ choice, CRM onboarding or external-source monitoring is added.
 
 On Maxis, the real Vite admin and production React components were exercised
 headlessly at 1280×900, 390×900 and 390×660. HTTP fixtures supplied CRM and agent
-responses. UI revision `213dad6b219ce60deee3d866b5abe372cdd4e1e8` passed 53 captured
+responses. UI revision `242c080a5e74eaf9f41fa7914a73c81608da46a7` passed 53 captured
 states and the complete click journey: start/reload, all four levels, required
 criteria, an empty agent list, agent selection, failed save with preserved draft,
 conflicting settings/reload, pause/resume, stopped access and failed read/retry.
@@ -21,7 +21,7 @@ current metadata before another save. The short-phone cases assert that Save/Rel
 error; Save and Pause are disabled until a conflicting draft is reloaded.
 
 The eight matching base headers, including unavailable records, were rendered from
-`69e954df04f5334037ce600f94b09487d21522a8` with the same fixture, light theme and
+`30e568ada6dc66af3de0c80f15f3174b7816a94d` with the same fixture, light theme and
 viewports. The new test harness was overlaid without changing base UI source.
 Images and revision manifests are in `assets/crm-watch-20261104/` and are embedded
 side by side in the pull request. New dialog states have no prior equivalent.
@@ -30,7 +30,7 @@ Unchanged conversation pages are not included in the screenshot set.
 ## Functional checks
 
 On Maxis with an isolated, migrated PostgreSQL database outside the checkout,
-revision `cb3dec84e40d9d13e8f9dc6934cdde8ec297ff50` passed the API/worker record-watch
+revision `242c080a5e74eaf9f41fa7914a73c81608da46a7` passed the API/worker record-watch
 Turbo gate and six journal/relationship cases. These exercise real preference
 writes, current record/schema/owner admission, source revocation, configuration
 fences, quiet cursor progress, group deduplication, message/push outboxes and an
@@ -40,8 +40,8 @@ DeepCRM's real SDK/MCP and PostgreSQL feed checks passed in
 
 The admin menu/cache gate passed 124 cases, focused ESLint and all seven
 translation checks passed, and the worker was rebuilt. The API declaration-based
-typecheck passed within its unchanged 5 GiB allowance (3,772,045 KB reported by
-TypeScript on Node 24). Live Nessie event-to-conversation verification follows
+typecheck and the complete protected CI run passed at `242c080a5e`, within the
+unchanged 5 GiB compiler allowance. Live Nessie event-to-conversation verification follows
 its deployment; local results do not claim that live run or a real model judgement.
 
 ## Visual review and dispositions
@@ -69,3 +69,8 @@ The existing generic Customer header, sidebar selection and shared disabled-fiel
 background remain outside this change. Watch health belongs to the independent
 feed worker, so a detail-read failure does not invent a stopped-watch state. The
 skipped-gap wording covers both explicit pauses and automatic health stops.
+
+The final integrated visual pass inspected all 53 screenshots at `242c080a5e`
+and found no blocking defect. Optional agent-required markers, extra bottom padding
+and different button wrapping retain the shared control treatment; the short-phone
+checks verify that the current recovery actions are visible and usable.
