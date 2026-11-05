@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11857
+        - id: row_11880
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11855
+            - id: button_11878
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_edit
-            - id: icon_11856
+            - id: icon_11879
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11854
+            - id: heading_11877
               component: heading
               props:
-                text: OfficeLab · attached evidence
+                text: OfficeLab · receipt evidence
                 level: 1
-            - id: button_11853
+            - id: button_11876
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_evidence
-        - id: divider_11864
+        - id: divider_11887
           component: divider
           props: {}
-        - id: split_11863
+        - id: split_11886
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11862
+            - id: stack_11885
               component: stack
               props:
                 gap: 20
@@ -109,6 +109,12 @@ page:
                       component: icon
                       props:
                         name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
                 - id: button_3391
                   component: button
                   props:
@@ -140,6 +146,12 @@ page:
                       value: false
                     - type: navigation
                       targetRoute: transaction_evidence_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
                 - id: button_3394
                   component: button
                   props:
@@ -159,7 +171,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_11861
+            - id: section_11884
               component: section
               props: {}
               surface: false
@@ -180,16 +192,16 @@ page:
                   sizeKey: help_size_transaction_evidence
                   collapsedKey: help_transaction_evidence
               children:
-                - id: heading_11858
+                - id: heading_11881
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11859
+                - id: paragraph_11882
                   component: paragraph
                   props:
-                    text: OfficeLab · attached evidence
-                - id: button_11852
+                    text: OfficeLab · receipt evidence
+                - id: button_11875
                   component: button
                   props:
                     label: Ask agent
@@ -199,7 +211,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: OfficeLab · attached evidence · Studio team
+                      value: OfficeLab · receipt evidence · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -211,10 +223,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: OfficeLab · attached evidence · Studio team
+                      value: OfficeLab · receipt evidence · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11860
+                - id: button_11883
                   component: button
                   props:
                     label: Close panel
@@ -228,13 +240,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11865
+        - id: text_11888
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11866
+        - id: button_11889
           component: button
           props:
             label: Switch team
@@ -245,7 +257,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11867
+        - id: nav_11890
           component: nav
           props:
             items:
@@ -271,7 +283,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11868
+        - id: nav_11891
           component: nav
           props:
             items:

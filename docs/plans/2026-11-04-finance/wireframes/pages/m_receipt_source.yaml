@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14358
+        - id: row_14381
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14356
+            - id: button_14379
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_14357
+            - id: icon_14380
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14355
+            - id: heading_14378
               component: heading
               props:
                 text: Original receipt
                 level: 1
               size:
                 width: 180
-            - id: button_14353
+            - id: button_14376
               component: button
               props:
                 label: Ask agent
@@ -73,7 +73,7 @@ page:
                   value: Original receipt · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_14370
+        - id: divider_14393
           component: divider
           props: {}
         - id: paragraph_446
@@ -123,13 +123,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14371
+        - id: text_14394
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14372
+        - id: button_14395
           component: button
           props:
             label: Switch team
@@ -140,7 +140,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14373
+        - id: button_14396
           component: button
           props:
             label: Finance menu

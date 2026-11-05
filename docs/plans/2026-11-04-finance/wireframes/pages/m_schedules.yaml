@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15719
+        - id: row_15742
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_15717
+            - id: icon_15740
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15716
+            - id: heading_15739
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
               size:
                 width: 240
-            - id: button_15718
+            - id: button_15741
               component: button
               props:
                 label: New schedule
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_new
-            - id: button_15715
+            - id: button_15738
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15727
+        - id: divider_15750
           component: divider
           props: {}
         - id: paragraph_1139
@@ -159,10 +159,10 @@ page:
                   size:
                     width: 16
                     minWidth: 16
-        - id: divider_15728
+        - id: divider_15751
           component: divider
           props: {}
-        - id: section_15731
+        - id: section_15754
           component: section
           props:
             title: "Prototype only: show another state"
@@ -171,7 +171,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_15729
+            - id: button_15752
               component: button
               props:
                 label: No search matches
@@ -180,7 +180,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules_no_matches
-            - id: button_15730
+            - id: button_15753
               component: button
               props:
                 label: Another list page
@@ -192,13 +192,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15732
+        - id: text_15755
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15733
+        - id: button_15756
           component: button
           props:
             label: Switch team
@@ -209,7 +209,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15734
+        - id: button_15757
           component: button
           props:
             label: Finance menu
@@ -228,31 +228,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15720
+        - id: heading_15743
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15721
+        - id: paragraph_15744
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_15722
+        - id: divider_15745
           component: divider
           props: {}
-        - id: heading_15723
+        - id: heading_15746
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15724
+        - id: paragraph_15747
           component: paragraph
           props:
             text: Scheduled entries
-        - id: button_15714
+        - id: button_15737
           component: button
           props:
             label: Ask agent
@@ -265,7 +265,7 @@ page:
               value: Scheduled entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15725
+        - id: button_15748
           component: button
           props:
             label: Close panel

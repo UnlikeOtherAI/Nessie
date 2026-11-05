@@ -19,49 +19,33 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11993
+        - id: row_12016
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11991
+            - id: button_12014
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: remaining_draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_variant
-                  value: remaining
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_status
-                  value: draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_summary
-                  value: Draft · £60.00
                 - type: navigation
-                  targetRoute: invoice_remainder_draft
-            - id: icon_11992
+                  targetRoute: invoice_remainder_issued
+            - id: icon_12015
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11990
+            - id: heading_12013
               component: heading
               props:
                 text: Send remaining-line INV-015
                 level: 1
-            - id: button_11989
+            - id: button_12012
               component: button
               props:
                 label: Chat
@@ -71,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_send
-        - id: divider_12000
+        - id: divider_12023
           component: divider
           props: {}
-        - id: split_11999
+        - id: split_12022
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11998
+            - id: stack_12021
               component: stack
               props:
                 gap: 20
@@ -120,6 +104,10 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_sent
+                      value: true
                     - type: navigation
                       targetRoute: invoice_remainder_sent
                 - id: button_3444
@@ -131,7 +119,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_send_pdf
-            - id: section_11997
+            - id: section_12020
               component: section
               props: {}
               surface: false
@@ -152,16 +140,16 @@ page:
                   sizeKey: help_size_invoice_remainder_send
                   collapsedKey: help_invoice_remainder_send
               children:
-                - id: heading_11994
+                - id: heading_12017
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11995
+                - id: paragraph_12018
                   component: paragraph
                   props:
                     text: Send remaining-line INV-015
-                - id: button_11988
+                - id: button_12011
                   component: button
                   props:
                     label: Ask agent
@@ -186,7 +174,7 @@ page:
                       value: Send remaining-line INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11996
+                - id: button_12019
                   component: button
                   props:
                     label: Close panel
@@ -200,13 +188,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12001
+        - id: text_12024
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12002
+        - id: button_12025
           component: button
           props:
             label: Switch team
@@ -217,7 +205,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12003
+        - id: nav_12026
           component: nav
           props:
             items:
@@ -243,7 +231,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12004
+        - id: nav_12027
           component: nav
           props:
             items:

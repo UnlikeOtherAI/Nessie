@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11733
+        - id: row_11756
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11731
+            - id: button_11754
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_calendar
-            - id: icon_11732
+            - id: icon_11755
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11730
+            - id: heading_11753
               component: heading
               props:
                 text: 2 November · transactions
                 level: 1
-            - id: button_11729
+            - id: button_11752
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_day
-        - id: divider_11740
+        - id: divider_11763
           component: divider
           props: {}
-        - id: split_11739
+        - id: split_11762
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11738
+            - id: stack_11761
               component: stack
               props:
                 gap: 20
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_calendar
-            - id: section_11737
+            - id: section_11760
               component: section
               props: {}
               surface: false
@@ -139,16 +139,16 @@ page:
                   sizeKey: help_size_transactions_day
                   collapsedKey: help_transactions_day
               children:
-                - id: heading_11734
+                - id: heading_11757
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11735
+                - id: paragraph_11758
                   component: paragraph
                   props:
                     text: 2 November · transactions
-                - id: button_11728
+                - id: button_11751
                   component: button
                   props:
                     label: Ask agent
@@ -173,7 +173,7 @@ page:
                       value: 2 November · transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11736
+                - id: button_11759
                   component: button
                   props:
                     label: Close panel
@@ -187,13 +187,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11741
+        - id: text_11764
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11742
+        - id: button_11765
           component: button
           props:
             label: Switch team
@@ -204,7 +204,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11743
+        - id: nav_11766
           component: nav
           props:
             items:
@@ -230,7 +230,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11744
+        - id: nav_11767
           component: nav
           props:
             items:

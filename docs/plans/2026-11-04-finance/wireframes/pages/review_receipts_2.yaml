@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13321
+        - id: row_13344
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13319
+            - id: button_13342
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13320
+            - id: icon_13343
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13318
+            - id: heading_13341
               component: heading
               props:
                 text: Receipts · review 2
                 level: 1
-        - id: divider_13324
+        - id: divider_13347
           component: divider
           props: {}
-        - id: button_3911
+        - id: button_3934
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_review
-        - id: button_3912
+        - id: button_3935
           component: button
           props:
             label: Enter receipt details
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_manual
-        - id: button_3913
+        - id: button_3936
           component: button
           props:
             label: OfficeLab · line items
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_lines
-        - id: button_3914
+        - id: button_3937
           component: button
           props:
             label: Add receipt line
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_line_new
-        - id: button_3915
+        - id: button_3938
           component: button
           props:
             label: OfficeLab · OL-1082 saved
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_saved
-        - id: button_3916
+        - id: button_3939
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_ready_unlinked
-        - id: button_3917
+        - id: button_3940
           component: button
           props:
             label: Harbour Cafe · HC-018
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_ready
-        - id: button_3918
+        - id: button_3941
           component: button
           props:
             label: Edit reviewed receipt
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_edit_ready
-        - id: button_3919
+        - id: button_3942
           component: button
           props:
             label: Delete this receipt?
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_delete
-        - id: button_3920
+        - id: button_3943
           component: button
           props:
             label: Receipt deleted
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_deleted
-        - id: button_3921
+        - id: button_3944
           component: button
           props:
             label: OfficeLab.pdf
@@ -147,10 +147,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_processing
-        - id: button_3922
+        - id: button_3945
           component: button
           props:
-            label: Damaged_scan.pdf
+            label: Receipt processing failed
             variant: link
             size: lg
           interaction:

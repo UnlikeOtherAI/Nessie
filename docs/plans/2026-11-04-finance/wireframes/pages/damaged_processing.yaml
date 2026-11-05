@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10310
+        - id: row_10333
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10308
+            - id: button_10331
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_failed
-            - id: icon_10309
+            - id: icon_10332
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10307
+            - id: heading_10330
               component: heading
               props:
-                text: Damaged_scan.pdf · processing
+                text: Processing receipt
                 level: 1
-            - id: button_10306
+            - id: button_10329
               component: button
               props:
                 label: Chat
@@ -55,43 +55,45 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_damaged_processing
-        - id: divider_10317
+        - id: divider_10340
           component: divider
           props: {}
-        - id: split_10316
+        - id: split_10339
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10315
+            - id: stack_10338
               component: stack
               props:
                 gap: 20
               children:
+                - id: paragraph_3915
+                  component: paragraph
+                  props:
+                    text: "Document: Damaged_scan.pdf"
                 - id: badge_2971
                   component: badge
                   props:
                     text: Processing
                     variant: outline
                 - id: paragraph_3496
-                  component: row
+                  component: stack
                   props:
                     gap: 4
-                    wrap: true
-                    align: center
                   children:
-                    - id: text_10318
-                      component: text
+                    - id: paragraph_10341
+                      component: paragraph
                       props:
                         text: "Current source: "
-                    - id: text_10319
-                      component: text
+                    - id: paragraph_10342
+                      component: paragraph
                       props:
                         text: "{{appState.damaged_source}}"
                       stateBindings:
                         text: "{{appState.damaged_source}}"
-                    - id: text_10320
-                      component: text
+                    - id: paragraph_10343
+                      component: paragraph
                       props:
                         text: >-
                           . Damaged_scan.pdf remains this document’s historical original; retries reuse the
@@ -123,7 +125,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: damaged_replace
-            - id: section_10314
+            - id: section_10337
               component: section
               props: {}
               surface: false
@@ -144,16 +146,16 @@ page:
                   sizeKey: help_size_damaged_processing
                   collapsedKey: help_damaged_processing
               children:
-                - id: heading_10311
+                - id: heading_10334
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10312
+                - id: paragraph_10335
                   component: paragraph
                   props:
-                    text: Damaged_scan.pdf
-                - id: button_10305
+                    text: Studio · document Damaged_scan.pdf · same retained document
+                - id: button_10328
                   component: button
                   props:
                     label: Ask agent
@@ -163,7 +165,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Damaged_scan.pdf · Studio team
+                      value: Studio · document Damaged_scan.pdf · same retained document · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -175,10 +177,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Damaged_scan.pdf · Studio team
+                      value: Studio · document Damaged_scan.pdf · same retained document · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10313
+                - id: button_10336
                   component: button
                   props:
                     label: Close panel
@@ -192,13 +194,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10321
+        - id: text_10344
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10322
+        - id: button_10345
           component: button
           props:
             label: Switch team
@@ -209,7 +211,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10323
+        - id: nav_10346
           component: nav
           props:
             items:
@@ -235,7 +237,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10324
+        - id: nav_10347
           component: nav
           props:
             items:

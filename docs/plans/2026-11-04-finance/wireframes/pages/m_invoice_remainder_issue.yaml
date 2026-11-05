@@ -20,51 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20731
+        - id: row_20754
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20729
+            - id: button_20752
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: remaining_draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_variant
-                  value: remaining
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_status
-                  value: draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_summary
-                  value: Draft · £60.00
                 - type: navigation
                   targetRoute: m_invoice_remainder_draft
-            - id: icon_20730
+            - id: icon_20753
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20728
+            - id: heading_20751
               component: heading
               props:
                 text: Issue remaining-line INV-015?
                 level: 1
               size:
                 width: 180
-            - id: button_20727
+            - id: button_20750
               component: button
               props:
                 label: Chat
@@ -73,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20736
+        - id: divider_20759
           component: divider
           props: {}
         - id: table_3432
@@ -81,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20741
+            - id: section_20764
               component: section
               props:
                 title: ""
@@ -90,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20737
+                - id: paragraph_20760
                   component: paragraph
                   props:
                     text: "Line: Printed handbook"
-                - id: paragraph_20738
+                - id: paragraph_20761
                   component: paragraph
                   props:
                     text: "Net: £60.00"
-                - id: paragraph_20739
+                - id: paragraph_20762
                   component: paragraph
                   props:
                     text: "VAT: £0.00"
-                - id: paragraph_20740
+                - id: paragraph_20763
                   component: paragraph
                   props:
                     text: "Total: £60.00"
@@ -147,13 +131,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20742
+        - id: text_20765
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20743
+        - id: button_20766
           component: button
           props:
             label: Switch team
@@ -164,7 +148,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20744
+        - id: button_20767
           component: button
           props:
             label: Finance menu
@@ -183,16 +167,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20732
+        - id: heading_20755
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20733
+        - id: paragraph_20756
           component: paragraph
           props:
             text: Issue remaining-line INV-015?
-        - id: button_20726
+        - id: button_20749
           component: button
           props:
             label: Ask agent
@@ -205,7 +189,7 @@ page:
               value: Issue remaining-line INV-015? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20734
+        - id: button_20757
           component: button
           props:
             label: Close panel

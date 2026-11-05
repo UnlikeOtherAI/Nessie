@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20100
+        - id: row_20123
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20098
+            - id: button_20121
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_income
-            - id: icon_20099
+            - id: icon_20122
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20097
+            - id: heading_20120
               component: heading
               props:
                 text: Archive Client income?
                 level: 1
               size:
                 width: 180
-            - id: button_20096
+            - id: button_20119
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20105
+        - id: divider_20128
           component: divider
           props: {}
         - id: paragraph_3211
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20106
+        - id: text_20129
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20107
+        - id: button_20130
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20108
+        - id: button_20131
           component: button
           props:
             label: Finance menu
@@ -121,16 +121,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20101
+        - id: heading_20124
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20102
+        - id: paragraph_20125
           component: paragraph
           props:
             text: Archive Client income?
-        - id: button_20095
+        - id: button_20118
           component: button
           props:
             label: Ask agent
@@ -143,7 +143,7 @@ page:
               value: Archive Client income? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20103
+        - id: button_20126
           component: button
           props:
             label: Close panel

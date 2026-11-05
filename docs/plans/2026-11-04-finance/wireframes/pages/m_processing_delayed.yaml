@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19438
+        - id: row_19461
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19436
+            - id: button_19459
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_processing
-            - id: icon_19437
+            - id: icon_19460
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19435
+            - id: heading_19458
               component: heading
               props:
                 text: OfficeLab.pdf · still processing
                 level: 1
               size:
                 width: 180
-            - id: button_19434
+            - id: button_19457
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19443
+        - id: divider_19466
           component: divider
           props: {}
         - id: alert_3043
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19444
+        - id: text_19467
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19445
+        - id: button_19468
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19446
+        - id: button_19469
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19439
+        - id: heading_19462
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19440
+        - id: paragraph_19463
           component: paragraph
           props:
             text: The original is saved
-        - id: button_19433
+        - id: button_19456
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: The original is saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19441
+        - id: button_19464
           component: button
           props:
             label: Close panel

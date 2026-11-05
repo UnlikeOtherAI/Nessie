@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22098
+        - id: row_22121
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22096
+            - id: button_22119
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22097
+            - id: icon_22120
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22095
+            - id: heading_22118
               component: heading
               props:
                 text: Receipts · review 8
                 level: 1
               size:
                 width: 180
-        - id: divider_22101
+        - id: divider_22124
           component: divider
           props: {}
-        - id: button_3989
+        - id: button_4012
           component: button
           props:
             label: Review captured page
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_one_page
-        - id: button_3990
+        - id: button_4013
           component: button
           props:
             label: Review page order
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_reordered
-        - id: button_3991
+        - id: button_4014
           component: button
           props:
             label: Camera unavailable
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_denied
-        - id: button_3992
+        - id: button_4015
           component: button
           props:
             label: Some files cannot be uploaded
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_invalid
-        - id: button_3993
+        - id: button_4016
           component: button
           props:
             label: Checking upload result
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_interrupted
-        - id: button_3994
+        - id: button_4017
           component: button
           props:
             label: OfficeLab.pdf · still processing
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_processing_delayed
-        - id: button_3995
+        - id: button_4018
           component: button
           props:
             label: Email attachment accepted
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_intake_accepted
-        - id: button_3996
+        - id: button_4019
           component: button
           props:
             label: Email attachment needs attention
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_intake_rejected
-        - id: button_3997
+        - id: button_4020
           component: button
           props:
             label: Uploading valid file
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_valid_subset
-        - id: button_3998
+        - id: button_4021
           component: button
           props:
             label: Original · RR-023
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_source
-        - id: button_3999
+        - id: button_4022
           component: button
           props:
             label: Original · RR-023
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_ready_source
-        - id: button_4000
+        - id: button_4023
           component: button
           props:
             label: Locked_invoice.pdf · manual details

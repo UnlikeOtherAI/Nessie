@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19826
+        - id: row_19849
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19824
+            - id: button_19847
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_pdf_request
-            - id: icon_19825
+            - id: icon_19848
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19823
+            - id: heading_19846
               component: heading
               props:
                 text: INV-015.pdf
                 level: 1
               size:
                 width: 180
-        - id: divider_19829
+        - id: divider_19852
           component: divider
           props: {}
         - id: paragraph_3813
@@ -75,22 +75,18 @@ page:
             variant: secondary
             size: lg
           interaction:
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_view
-              value: standard_draft
             - type: navigation
               targetRoute: m_invoice_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19830
+        - id: text_19853
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19831
+        - id: button_19854
           component: button
           props:
             label: Switch team
@@ -101,7 +97,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19832
+        - id: button_19855
           component: button
           props:
             label: Finance menu

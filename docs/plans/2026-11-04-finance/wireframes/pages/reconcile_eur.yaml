@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8042
+        - id: row_8065
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8040
+            - id: button_8063
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_8041
+            - id: icon_8064
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8039
+            - id: heading_8062
               component: heading
               props:
                 text: Reconcile Euro account
                 level: 1
-            - id: button_8038
+            - id: button_8061
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_eur
-        - id: divider_8049
+        - id: divider_8072
           component: divider
           props: {}
-        - id: split_8048
+        - id: split_8071
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8047
+            - id: stack_8070
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: reconcile_eur_ready
-            - id: section_8046
+            - id: section_8069
               component: section
               props: {}
               surface: false
@@ -114,16 +114,16 @@ page:
                   sizeKey: help_size_reconcile_eur
                   collapsedKey: help_reconcile_eur
               children:
-                - id: heading_8043
+                - id: heading_8066
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8044
+                - id: paragraph_8067
                   component: paragraph
                   props:
                     text: Reconcile Euro account
-                - id: button_8037
+                - id: button_8060
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: Reconcile Euro account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8045
+                - id: button_8068
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8050
+        - id: text_8073
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8051
+        - id: button_8074
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8052
+        - id: nav_8075
           component: nav
           props:
             items:
@@ -205,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8053
+        - id: nav_8076
           component: nav
           props:
             items:

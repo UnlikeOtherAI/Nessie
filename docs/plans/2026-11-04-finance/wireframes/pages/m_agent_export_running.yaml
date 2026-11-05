@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16724
+        - id: row_16747
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16722
+            - id: button_16745
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_16723
+            - id: icon_16746
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16721
+            - id: heading_16744
               component: heading
               props:
                 text: Creating your file
                 level: 1
               size:
                 width: 180
-        - id: divider_16727
+        - id: divider_16750
           component: divider
           props: {}
         - id: progress_1678
@@ -77,10 +77,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-        - id: divider_16728
+        - id: divider_16751
           component: divider
           props: {}
-        - id: section_16730
+        - id: section_16753
           component: section
           props:
             title: "Prototype only: show another state"
@@ -89,7 +89,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_16729
+            - id: button_16752
               component: button
               props:
                 label: File ready
@@ -101,13 +101,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16731
+        - id: text_16754
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16732
+        - id: button_16755
           component: button
           props:
             label: Switch team
@@ -118,7 +118,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16733
+        - id: button_16756
           component: button
           props:
             label: Finance menu

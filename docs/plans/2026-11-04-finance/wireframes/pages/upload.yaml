@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4693
+        - id: row_4716
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4691
+            - id: button_4714
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_4692
+            - id: icon_4715
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4690
+            - id: heading_4713
               component: heading
               props:
                 text: Add receipts
                 level: 1
-            - id: button_4689
+            - id: button_4712
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload
-        - id: divider_4707
+        - id: divider_4730
           component: divider
           props: {}
-        - id: split_4706
+        - id: split_4729
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4705
+            - id: stack_4728
               component: stack
               props:
                 gap: 20
@@ -208,7 +208,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: upload_progress
-            - id: section_4704
+            - id: section_4727
               component: section
               props: {}
               surface: false
@@ -229,44 +229,44 @@ page:
                   sizeKey: help_size_upload
                   collapsedKey: help_upload
               children:
-                - id: heading_4694
+                - id: heading_4717
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4695
+                - id: paragraph_4718
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4696
+                - id: paragraph_4719
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4697
+                - id: paragraph_4720
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4698
+                - id: paragraph_4721
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4699
+                - id: paragraph_4722
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4700
+                - id: divider_4723
                   component: divider
                   props: {}
-                - id: heading_4701
+                - id: heading_4724
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4702
+                - id: paragraph_4725
                   component: paragraph
                   props:
                     text: Add receipts
-                - id: button_4688
+                - id: button_4711
                   component: button
                   props:
                     label: Ask agent
@@ -291,7 +291,7 @@ page:
                       value: Add receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4703
+                - id: button_4726
                   component: button
                   props:
                     label: Close panel
@@ -302,10 +302,10 @@ page:
                       scope: app
                       stateKey: help_upload
                       value: true
-        - id: divider_4708
+        - id: divider_4731
           component: divider
           props: {}
-        - id: section_4711
+        - id: section_4734
           component: section
           props:
             title: "Prototype only: show another state"
@@ -314,7 +314,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4709
+            - id: button_4732
               component: button
               props:
                 label: Unsupported or oversized files
@@ -323,7 +323,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload_invalid
-            - id: button_4710
+            - id: button_4733
               component: button
               props:
                 label: Connection lost during upload
@@ -335,13 +335,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4712
+        - id: text_4735
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4713
+        - id: button_4736
           component: button
           props:
             label: Switch team
@@ -352,7 +352,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4714
+        - id: nav_4737
           component: nav
           props:
             items:
@@ -378,7 +378,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4715
+        - id: nav_4738
           component: nav
           props:
             items:

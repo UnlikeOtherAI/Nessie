@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22233
+        - id: row_22256
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22231
+            - id: button_22254
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22232
+            - id: icon_22255
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22230
+            - id: heading_22253
               component: heading
               props:
                 text: Invoices · review 4
                 level: 1
               size:
                 width: 180
-        - id: divider_22236
+        - id: divider_22259
           component: divider
           props: {}
-        - id: button_4179
+        - id: button_4202
           component: button
           props:
             label: INV-013 · paid
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_013_paid
-        - id: button_4180
+        - id: button_4203
           component: button
           props:
             label: INV-012 · paid
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_012
-        - id: button_4181
+        - id: button_4204
           component: button
           props:
             label: Review new payment · INV-013
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_review_013
-        - id: button_4182
+        - id: button_4205
           component: button
           props:
             label: Existing payment · INV-013
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_pick_013
-        - id: button_4183
+        - id: button_4206
           component: button
           props:
             label: Link existing £300.00?
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_link_013
-        - id: button_4184
+        - id: button_4207
           component: button
           props:
             label: Allocate an £800.00 receipt
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_overage
-        - id: button_4185
+        - id: button_4208
           component: button
           props:
             label: Review £800.00 allocation
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_overage_review
-        - id: button_4186
+        - id: button_4209
           component: button
           props:
             label: INV-014 paid · £50.00 unallocated
@@ -139,7 +139,7 @@ page:
               value: false
             - type: navigation
               targetRoute: m_payment_overage_done
-        - id: button_4187
+        - id: button_4210
           component: button
           props:
             label: Credit paid INV-014
@@ -148,7 +148,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_paid_invoice_credit
-        - id: button_4188
+        - id: button_4211
           component: button
           props:
             label: INV-014 · credit recorded
@@ -161,7 +161,7 @@ page:
               value: true
             - type: navigation
               targetRoute: m_paid_invoice_credited
-        - id: button_4189
+        - id: button_4212
           component: button
           props:
             label: Refund paid INV-014
@@ -170,7 +170,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_paid_refund_pick
-        - id: button_4190
+        - id: button_4213
           component: button
           props:
             label: Review existing refund

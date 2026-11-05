@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14420
+        - id: row_14443
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_14419
+            - id: icon_14442
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14418
+            - id: heading_14441
               component: heading
               props:
                 text: Duplicate receipts
                 level: 1
               size:
                 width: 240
-            - id: button_14417
+            - id: button_14440
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14432
+        - id: divider_14455
           component: divider
           props: {}
         - id: tab_bar_458
@@ -140,13 +140,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14433
+        - id: text_14456
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14434
+        - id: button_14457
           component: button
           props:
             label: Switch team
@@ -157,7 +157,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14435
+        - id: button_14458
           component: button
           props:
             label: Finance menu
@@ -176,44 +176,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14421
+        - id: heading_14444
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14422
+        - id: paragraph_14445
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14423
+        - id: paragraph_14446
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14424
+        - id: paragraph_14447
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14425
+        - id: paragraph_14448
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14426
+        - id: paragraph_14449
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14427
+        - id: divider_14450
           component: divider
           props: {}
-        - id: heading_14428
+        - id: heading_14451
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14429
+        - id: paragraph_14452
           component: paragraph
           props:
             text: Duplicate receipts
-        - id: button_14416
+        - id: button_14439
           component: button
           props:
             label: Ask agent
@@ -226,7 +226,7 @@ page:
               value: Duplicate receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14430
+        - id: button_14453
           component: button
           props:
             label: Close panel

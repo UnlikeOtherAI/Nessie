@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16452
+        - id: row_16475
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16450
+            - id: button_16473
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_16451
+            - id: icon_16474
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16449
+            - id: heading_16472
               component: heading
               props:
                 text: Tags
                 level: 1
               size:
                 width: 180
-            - id: button_16448
+            - id: button_16471
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16457
+        - id: divider_16480
           component: divider
           props: {}
         - id: tab_bar_1507
@@ -217,7 +217,7 @@ page:
                 width: 100%
               children:
                 - id: text_3559
-                  component: text
+                  component: paragraph
                   props:
                     text: "{{appState.travel_tag}}"
                   stateBindings:
@@ -244,13 +244,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16458
+        - id: text_16481
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16459
+        - id: button_16482
           component: button
           props:
             label: Switch team
@@ -261,7 +261,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16460
+        - id: button_16483
           component: button
           props:
             label: Finance menu
@@ -280,16 +280,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16453
+        - id: heading_16476
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16454
+        - id: paragraph_16477
           component: paragraph
           props:
             text: Tags
-        - id: button_16447
+        - id: button_16470
           component: button
           props:
             label: Ask agent
@@ -302,7 +302,7 @@ page:
               value: Tags · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16455
+        - id: button_16478
           component: button
           props:
             label: Close panel

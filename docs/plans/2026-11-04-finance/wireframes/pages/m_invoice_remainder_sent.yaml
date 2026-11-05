@@ -20,51 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20788
+        - id: row_20811
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20786
+            - id: button_20809
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: remaining_draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_variant
-                  value: remaining
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_status
-                  value: draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_summary
-                  value: Draft · £60.00
                 - type: navigation
-                  targetRoute: m_invoice_remainder_draft
-            - id: icon_20787
+                  targetRoute: m_invoice_remainder_issued
+            - id: icon_20810
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20785
+            - id: heading_20808
               component: heading
               props:
                 text: INV-015 · sent · £60.00
                 level: 1
               size:
                 width: 180
-            - id: button_20784
+            - id: button_20807
               component: button
               props:
                 label: Chat
@@ -73,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20793
+        - id: divider_20816
           component: divider
           props: {}
         - id: table_3445
@@ -81,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20798
+            - id: section_20821
               component: section
               props:
                 title: ""
@@ -90,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20794
+                - id: paragraph_20817
                   component: paragraph
                   props:
                     text: "Line: Printed handbook"
-                - id: paragraph_20795
+                - id: paragraph_20818
                   component: paragraph
                   props:
                     text: "Net: £60.00"
-                - id: paragraph_20796
+                - id: paragraph_20819
                   component: paragraph
                   props:
                     text: "VAT: £0.00"
-                - id: paragraph_20797
+                - id: paragraph_20820
                   component: paragraph
                   props:
                     text: "Total: £60.00"
@@ -131,13 +115,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20799
+        - id: text_20822
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20800
+        - id: button_20823
           component: button
           props:
             label: Switch team
@@ -148,7 +132,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20801
+        - id: button_20824
           component: button
           props:
             label: Finance menu
@@ -167,16 +151,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20789
+        - id: heading_20812
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20790
+        - id: paragraph_20813
           component: paragraph
           props:
             text: INV-015 · sent · £60.00
-        - id: button_20783
+        - id: button_20806
           component: button
           props:
             label: Ask agent
@@ -189,7 +173,7 @@ page:
               value: INV-015 · sent · £60.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20791
+        - id: button_20814
           component: button
           props:
             label: Close panel

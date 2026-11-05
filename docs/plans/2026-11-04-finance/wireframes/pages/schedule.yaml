@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6663
+        - id: row_6686
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6661
+            - id: button_6684
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_6662
+            - id: icon_6685
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6660
+            - id: heading_6683
               component: heading
               props:
                 text: Studio rent
                 level: 1
-            - id: button_6659
+            - id: button_6682
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule
-        - id: divider_6673
+        - id: divider_6696
           component: divider
           props: {}
-        - id: split_6672
+        - id: split_6695
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6671
+            - id: stack_6694
               component: stack
               props:
                 gap: 20
@@ -130,7 +130,7 @@ page:
                   component: paragraph
                   props:
                     text: The next generated entry is checked for duplicates before it is recorded.
-            - id: section_6670
+            - id: section_6693
               component: section
               props: {}
               surface: false
@@ -151,31 +151,31 @@ page:
                   sizeKey: help_size_schedule
                   collapsedKey: help_schedule
               children:
-                - id: heading_6664
+                - id: heading_6687
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6665
+                - id: paragraph_6688
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6666
+                - id: divider_6689
                   component: divider
                   props: {}
-                - id: heading_6667
+                - id: heading_6690
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6668
+                - id: paragraph_6691
                   component: paragraph
                   props:
                     text: Studio rent
-                - id: button_6658
+                - id: button_6681
                   component: button
                   props:
                     label: Ask agent
@@ -200,7 +200,7 @@ page:
                       value: Studio rent · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6669
+                - id: button_6692
                   component: button
                   props:
                     label: Close panel
@@ -214,13 +214,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6674
+        - id: text_6697
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6675
+        - id: button_6698
           component: button
           props:
             label: Switch team
@@ -231,7 +231,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6676
+        - id: nav_6699
           component: nav
           props:
             items:
@@ -257,7 +257,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6677
+        - id: nav_6700
           component: nav
           props:
             items:

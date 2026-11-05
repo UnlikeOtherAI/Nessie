@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22251
+        - id: row_22274
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22249
+            - id: button_22272
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22250
+            - id: icon_22273
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22248
+            - id: heading_22271
               component: heading
               props:
                 text: Invoices · review 6
                 level: 1
               size:
                 width: 180
-        - id: divider_22254
+        - id: divider_22277
           component: divider
           props: {}
-        - id: button_4205
+        - id: button_4228
           component: button
           props:
             label: INV-015 · paid · £60.00
@@ -76,7 +76,7 @@ page:
               value: Paid · £0.00 outstanding · £60.00 invoice
             - type: navigation
               targetRoute: m_invoice_remainder_paid
-        - id: button_4206
+        - id: button_4229
           component: button
           props:
             label: INV-015 · Design services remains
@@ -85,7 +85,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_only
-        - id: button_4207
+        - id: button_4230
           component: button
           props:
             label: Edit retained Design services
@@ -94,7 +94,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_edit
-        - id: button_4208
+        - id: button_4231
           component: button
           props:
             label: INV-015 · current remaining-line state
@@ -103,32 +103,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_remainder_current
-        - id: button_4209
+        - id: button_4232
           component: button
           props:
             label: INV-015 · Design services draft
             variant: link
             size: lg
           interaction:
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_view
-              value: design_draft
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_variant
-              value: design
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_status
-              value: draft
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_summary
-              value: Draft · £540.00
             - type: navigation
               targetRoute: m_invoice_design_draft
-        - id: button_4210
+        - id: button_4233
           component: button
           props:
             label: Issue Design services INV-015?
@@ -137,7 +121,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_issue
-        - id: button_4211
+        - id: button_4234
           component: button
           props:
             label: INV-015 · issued · £540.00
@@ -146,7 +130,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_issued
-        - id: button_4212
+        - id: button_4235
           component: button
           props:
             label: Send Design services INV-015
@@ -155,7 +139,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_send
-        - id: button_4213
+        - id: button_4236
           component: button
           props:
             label: INV-015 · sent · £540.00
@@ -164,7 +148,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_sent
-        - id: button_4214
+        - id: button_4237
           component: button
           props:
             label: INV-015.pdf · £540.00
@@ -173,7 +157,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_pdf
-        - id: button_4215
+        - id: button_4238
           component: button
           props:
             label: Payment · Design services INV-015
@@ -182,7 +166,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_design_payment
-        - id: button_4216
+        - id: button_4239
           component: button
           props:
             label: Review £540.00 incoming entry

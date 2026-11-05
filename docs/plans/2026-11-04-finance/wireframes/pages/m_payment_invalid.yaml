@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17264
+        - id: row_17287
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17262
+            - id: button_17285
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new
-            - id: icon_17263
+            - id: icon_17286
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17261
+            - id: heading_17284
               component: heading
               props:
                 text: Check payment amount
                 level: 1
               size:
                 width: 180
-            - id: button_17260
+            - id: button_17283
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17272
+        - id: divider_17295
           component: divider
           props: {}
         - id: alert_3286
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17273
+        - id: text_17296
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17274
+        - id: button_17297
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17275
+        - id: button_17298
           component: button
           props:
             label: Finance menu
@@ -124,31 +124,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_17265
+        - id: heading_17288
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17266
+        - id: paragraph_17289
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_17267
+        - id: divider_17290
           component: divider
           props: {}
-        - id: heading_17268
+        - id: heading_17291
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17269
+        - id: paragraph_17292
           component: paragraph
           props:
             text: Check payment amount
-        - id: button_17259
+        - id: button_17282
           component: button
           props:
             label: Ask agent
@@ -161,7 +161,7 @@ page:
               value: Check payment amount · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17270
+        - id: button_17293
           component: button
           props:
             label: Close panel

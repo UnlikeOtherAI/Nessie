@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18901
+        - id: row_18924
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18899
+            - id: button_18922
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_undo_result
-            - id: icon_18900
+            - id: icon_18923
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18898
+            - id: heading_18921
               component: heading
               props:
                 text: Studio Cleaners · reconciled entry
                 level: 1
               size:
                 width: 180
-            - id: button_18897
+            - id: button_18920
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18906
+        - id: divider_18929
           component: divider
           props: {}
         - id: badge_2834
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18907
+        - id: text_18930
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18908
+        - id: button_18931
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18909
+        - id: button_18932
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18902
+        - id: heading_18925
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18903
+        - id: paragraph_18926
           component: paragraph
           props:
             text: Studio Cleaners · reconciled entry
-        - id: button_18896
+        - id: button_18919
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Studio Cleaners · reconciled entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18904
+        - id: button_18927
           component: button
           props:
             label: Close panel

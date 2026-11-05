@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7362
+        - id: row_7385
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7360
+            - id: button_7383
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_7361
+            - id: icon_7384
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7359
+            - id: heading_7382
               component: heading
               props:
                 text: Tags
                 level: 1
-            - id: button_7358
+            - id: button_7381
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_tags
-        - id: divider_7369
+        - id: divider_7392
           component: divider
           props: {}
-        - id: split_7368
+        - id: split_7391
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7367
+            - id: stack_7390
               component: stack
               props:
                 gap: 20
@@ -213,7 +213,7 @@ page:
                         width: 100%
                       children:
                         - id: text_3559
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.travel_tag}}"
                           stateBindings:
@@ -231,7 +231,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_7366
+            - id: section_7389
               component: section
               props: {}
               surface: false
@@ -252,16 +252,16 @@ page:
                   sizeKey: help_size_tags
                   collapsedKey: help_tags
               children:
-                - id: heading_7363
+                - id: heading_7386
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7364
+                - id: paragraph_7387
                   component: paragraph
                   props:
                     text: Tags
-                - id: button_7357
+                - id: button_7380
                   component: button
                   props:
                     label: Ask agent
@@ -286,7 +286,7 @@ page:
                       value: Tags · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7365
+                - id: button_7388
                   component: button
                   props:
                     label: Close panel
@@ -300,13 +300,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7370
+        - id: text_7393
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7371
+        - id: button_7394
           component: button
           props:
             label: Switch team
@@ -317,7 +317,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7372
+        - id: nav_7395
           component: nav
           props:
             items:
@@ -343,7 +343,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7373
+        - id: nav_7396
           component: nav
           props:
             items:

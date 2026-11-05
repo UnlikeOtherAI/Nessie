@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9736
+        - id: row_9759
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9735
+            - id: icon_9758
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9734
+            - id: heading_9757
               component: heading
               props:
                 text: Finance availability · proposal
                 level: 1
-        - id: divider_9739
+        - id: divider_9762
           component: divider
           props: {}
         - id: alert_2447

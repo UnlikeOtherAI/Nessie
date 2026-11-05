@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13645
+        - id: row_13668
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13643
+            - id: button_13666
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13644
+            - id: icon_13667
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13642
+            - id: heading_13665
               component: heading
               props:
                 text: Existing Nessie · review 1
                 level: 1
-        - id: divider_13648
+        - id: divider_13671
           component: divider
           props: {}
-        - id: button_4346
+        - id: button_4369
           component: button
           props:
             label: Your settings · language
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: account_locale
-        - id: button_4347
+        - id: button_4370
           component: button
           props:
             label: Apps and connections
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connections
-        - id: button_4348
+        - id: button_4371
           component: button
           props:
             label: Xero · Northstar Studio
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_xero
-        - id: button_4349
+        - id: button_4372
           component: button
           props:
             label: Xero access checked
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_checked
-        - id: button_4350
+        - id: button_4373
           component: button
           props:
             label: Reconnect Studio mailbox
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_reconnect
-        - id: button_4351
+        - id: button_4374
           component: button
           props:
             label: Check restored connection
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_return
-        - id: button_4352
+        - id: button_4375
           component: button
           props:
             label: Clients
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: clients
-        - id: button_4353
+        - id: button_4376
           component: button
           props:
             label: Oak & Co
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: clients_customer
-        - id: button_4354
+        - id: button_4377
           component: button
           props:
             label: CFO · tool access
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_access
-        - id: button_4355
+        - id: button_4378
           component: button
           props:
             label: Choose an agent
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_picker
-        - id: button_4356
+        - id: button_4379
           component: button
           props:
             label: Clients
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: clients_finance_off
-        - id: button_4357
+        - id: button_4380
           component: button
           props:
             label: Clients · Retail

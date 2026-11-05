@@ -19,37 +19,33 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6280
+        - id: row_6303
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6278
+            - id: button_6301
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: standard_draft
                 - type: navigation
                   targetRoute: invoice_draft
-            - id: icon_6279
+            - id: icon_6302
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6277
+            - id: heading_6300
               component: heading
               props:
                 text: Issue INV-015?
                 level: 1
-            - id: button_6276
+            - id: button_6299
               component: button
               props:
                 label: Help / chat
@@ -59,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_issue
-        - id: divider_6290
+        - id: divider_6313
           component: divider
           props: {}
-        - id: split_6289
+        - id: split_6312
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6288
+            - id: stack_6311
               component: stack
               props:
                 gap: 20
@@ -137,10 +133,6 @@ page:
                         variant: secondary
                         size: lg
                       interaction:
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_view
-                          value: standard_draft
                         - type: navigation
                           targetRoute: invoice_draft
                 - id: paragraph_3413
@@ -149,7 +141,7 @@ page:
                     text: >-
                       Invoice line basis: £510.00 net + £90.00 VAT = £600.00 GBP. Both lines remain on the
                       issued document and its PDF.
-            - id: section_6287
+            - id: section_6310
               component: section
               props: {}
               surface: false
@@ -170,31 +162,31 @@ page:
                   sizeKey: help_size_invoice_issue
                   collapsedKey: help_invoice_issue
               children:
-                - id: heading_6281
+                - id: heading_6304
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6282
+                - id: paragraph_6305
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6283
+                - id: divider_6306
                   component: divider
                   props: {}
-                - id: heading_6284
+                - id: heading_6307
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6285
+                - id: paragraph_6308
                   component: paragraph
                   props:
                     text: Issue INV-015?
-                - id: button_6275
+                - id: button_6298
                   component: button
                   props:
                     label: Ask agent
@@ -219,7 +211,7 @@ page:
                       value: Issue INV-015? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6286
+                - id: button_6309
                   component: button
                   props:
                     label: Close panel
@@ -233,13 +225,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6291
+        - id: text_6314
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6292
+        - id: button_6315
           component: button
           props:
             label: Switch team
@@ -250,7 +242,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6293
+        - id: nav_6316
           component: nav
           props:
             items:
@@ -276,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6294
+        - id: nav_6317
           component: nav
           props:
             items:

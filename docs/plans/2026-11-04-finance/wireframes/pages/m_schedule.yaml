@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15740
+        - id: row_15763
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15738
+            - id: button_15761
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_15739
+            - id: icon_15762
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15737
+            - id: heading_15760
               component: heading
               props:
                 text: Studio rent
                 level: 1
               size:
                 width: 180
-            - id: button_15736
+            - id: button_15759
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15748
+        - id: divider_15771
           component: divider
           props: {}
         - id: badge_1153
@@ -70,7 +70,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_15751
+            - id: section_15774
               component: section
               props:
                 title: ""
@@ -79,15 +79,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15749
+                - id: paragraph_15772
                   component: paragraph
                   props:
                     text: "Setting: Amount"
-                - id: paragraph_15750
+                - id: paragraph_15773
                   component: paragraph
                   props:
                     text: "Value: £800.00 GBP"
-            - id: section_15754
+            - id: section_15777
               component: section
               props:
                 title: ""
@@ -96,15 +96,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15752
+                - id: paragraph_15775
                   component: paragraph
                   props:
                     text: "Setting: Account"
-                - id: paragraph_15753
+                - id: paragraph_15776
                   component: paragraph
                   props:
                     text: "Value: Main account"
-            - id: section_15757
+            - id: section_15780
               component: section
               props:
                 title: ""
@@ -113,15 +113,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15755
+                - id: paragraph_15778
                   component: paragraph
                   props:
                     text: "Setting: Category"
-                - id: paragraph_15756
+                - id: paragraph_15779
                   component: paragraph
                   props:
                     text: "Value: Rent"
-            - id: section_15760
+            - id: section_15783
               component: section
               props:
                 title: ""
@@ -130,15 +130,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15758
+                - id: paragraph_15781
                   component: paragraph
                   props:
                     text: "Setting: Repeats"
-                - id: paragraph_15759
+                - id: paragraph_15782
                   component: paragraph
                   props:
                     text: "Value: Monthly · day 1 · Europe/London"
-            - id: section_15763
+            - id: section_15786
               component: section
               props:
                 title: ""
@@ -147,11 +147,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15761
+                - id: paragraph_15784
                   component: paragraph
                   props:
                     text: "Setting: Next entry"
-                - id: paragraph_15762
+                - id: paragraph_15785
                   component: paragraph
                   props:
                     text: "Value: 1 December 2026"
@@ -196,13 +196,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15764
+        - id: text_15787
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15765
+        - id: button_15788
           component: button
           props:
             label: Switch team
@@ -213,7 +213,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15766
+        - id: button_15789
           component: button
           props:
             label: Finance menu
@@ -232,31 +232,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15741
+        - id: heading_15764
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15742
+        - id: paragraph_15765
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_15743
+        - id: divider_15766
           component: divider
           props: {}
-        - id: heading_15744
+        - id: heading_15767
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15745
+        - id: paragraph_15768
           component: paragraph
           props:
             text: Studio rent
-        - id: button_15735
+        - id: button_15758
           component: button
           props:
             label: Ask agent
@@ -269,7 +269,7 @@ page:
               value: Studio rent · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15746
+        - id: button_15769
           component: button
           props:
             label: Close panel

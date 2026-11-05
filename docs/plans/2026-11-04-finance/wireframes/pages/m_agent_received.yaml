@@ -20,7 +20,7 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17292
+        - id: row_17315
           component: row
           props:
             gap: 12
@@ -57,34 +57,32 @@ page:
                   scope: app
                   key: finance_actor
                   equals: Personal assistant
-            - id: icon_17291
+            - id: icon_17314
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17290
+            - id: heading_17313
               component: heading
               props:
                 text: Finance conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_17295
+        - id: divider_17318
           component: divider
           props: {}
         - id: paragraph_3477
-          component: row
+          component: stack
           props:
             gap: 4
-            wrap: true
-            align: center
           children:
-            - id: text_17301
-              component: text
+            - id: paragraph_17324
+              component: paragraph
               props:
                 text: "Agent: "
-            - id: text_17302
-              component: text
+            - id: paragraph_17325
+              component: paragraph
               props:
                 text: "{{appState.finance_actor}}"
               stateBindings:
@@ -100,18 +98,16 @@ page:
           props:
             text: Your request remains attached to this record or selection in the current team.
         - id: paragraph_3134
-          component: row
+          component: stack
           props:
             gap: 4
-            wrap: true
-            align: center
           children:
-            - id: text_17303
-              component: text
+            - id: paragraph_17326
+              component: paragraph
               props:
                 text: "Requested action: "
-            - id: text_17304
-              component: text
+            - id: paragraph_17327
+              component: paragraph
               props:
                 text: "{{appState.finance_task}}"
               stateBindings:
@@ -146,10 +142,10 @@ page:
               scope: app
               key: finance_actor
               equals: Personal assistant
-        - id: divider_17296
+        - id: divider_17319
           component: divider
           props: {}
-        - id: section_17300
+        - id: section_17323
           component: section
           props:
             title: "Prototype only: show another state"
@@ -158,7 +154,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_17297
+            - id: button_17320
               component: button
               props:
                 label: Receipt-category proposal for three selected receipts
@@ -167,7 +163,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_review
-            - id: button_17298
+            - id: button_17321
               component: button
               props:
                 label: File request for ready receipts
@@ -176,7 +172,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export
-            - id: button_17299
+            - id: button_17322
               component: button
               props:
                 label: Custom chart request
@@ -188,13 +184,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17305
+        - id: text_17328
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17306
+        - id: button_17329
           component: button
           props:
             label: Switch team
@@ -205,7 +201,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17307
+        - id: button_17330
           component: button
           props:
             label: Finance menu

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21244
+        - id: row_21267
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21242
+            - id: button_21265
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_tags
-            - id: icon_21243
+            - id: icon_21266
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21241
+            - id: heading_21264
               component: heading
               props:
                 text: Work travel · tag saved
                 level: 1
               size:
                 width: 180
-            - id: button_21240
+            - id: button_21263
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21249
+        - id: divider_21272
           component: divider
           props: {}
         - id: paragraph_3569
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21250
+        - id: text_21273
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21251
+        - id: button_21274
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21252
+        - id: button_21275
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21245
+        - id: heading_21268
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21246
+        - id: paragraph_21269
           component: paragraph
           props:
             text: Work travel · tag saved
-        - id: button_21239
+        - id: button_21262
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Work travel · tag saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21247
+        - id: button_21270
           component: button
           props:
             label: Close panel

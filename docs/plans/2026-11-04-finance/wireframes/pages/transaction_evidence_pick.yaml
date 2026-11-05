@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11874
+        - id: row_11897
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11872
+            - id: button_11895
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_edit
-            - id: icon_11873
+            - id: icon_11896
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11871
+            - id: heading_11894
               component: heading
               props:
                 text: Choose evidence for OfficeLab
                 level: 1
-            - id: button_11870
+            - id: button_11893
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_evidence_pick
-        - id: divider_11881
+        - id: divider_11904
           component: divider
           props: {}
-        - id: split_11880
+        - id: split_11903
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11879
+            - id: stack_11902
               component: stack
               props:
                 gap: 20
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_edit
-            - id: section_11878
+            - id: section_11901
               component: section
               props: {}
               surface: false
@@ -139,16 +139,16 @@ page:
                   sizeKey: help_size_transaction_evidence_pick
                   collapsedKey: help_transaction_evidence_pick
               children:
-                - id: heading_11875
+                - id: heading_11898
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11876
+                - id: paragraph_11899
                   component: paragraph
                   props:
                     text: Choose evidence for OfficeLab
-                - id: button_11869
+                - id: button_11892
                   component: button
                   props:
                     label: Ask agent
@@ -173,7 +173,7 @@ page:
                       value: Choose evidence for OfficeLab · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11877
+                - id: button_11900
                   component: button
                   props:
                     label: Close panel
@@ -187,13 +187,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11882
+        - id: text_11905
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11883
+        - id: button_11906
           component: button
           props:
             label: Switch team
@@ -204,7 +204,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11884
+        - id: nav_11907
           component: nav
           props:
             items:
@@ -230,7 +230,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11885
+        - id: nav_11908
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18185
+        - id: row_18208
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18183
+            - id: button_18206
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_18184
+            - id: icon_18207
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18182
+            - id: heading_18205
               component: heading
               props:
                 text: Consulting income · £300.00
                 level: 1
               size:
                 width: 180
-            - id: button_18181
+            - id: button_18204
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18190
+        - id: divider_18213
           component: divider
           props: {}
         - id: paragraph_2209
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18191
+        - id: text_18214
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18192
+        - id: button_18215
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18193
+        - id: button_18216
           component: button
           props:
             label: Finance menu
@@ -112,16 +112,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18186
+        - id: heading_18209
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18187
+        - id: paragraph_18210
           component: paragraph
           props:
             text: Consulting income · £300.00
-        - id: button_18180
+        - id: button_18203
           component: button
           props:
             label: Ask agent
@@ -134,7 +134,7 @@ page:
               value: Consulting income · £300.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18188
+        - id: button_18211
           component: button
           props:
             label: Close panel

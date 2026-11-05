@@ -20,51 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21914
+        - id: row_21937
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21912
+            - id: button_21935
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: design_draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_variant
-                  value: design
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_status
-                  value: draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_summary
-                  value: Draft · £540.00
                 - type: navigation
                   targetRoute: m_invoice_design_draft
-            - id: icon_21913
+            - id: icon_21936
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21911
+            - id: heading_21934
               component: heading
               props:
                 text: INV-015.pdf · £540.00
                 level: 1
               size:
                 width: 180
-            - id: button_21910
+            - id: button_21933
               component: button
               props:
                 label: Chat
@@ -73,9 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21919
+        - id: divider_21942
           component: divider
           props: {}
+        - id: badge_3905
+          component: badge
+          props:
+            text: Draft preview · not issued
+            variant: outline
         - id: paragraph_3449
           component: paragraph
           props:
@@ -87,34 +76,18 @@ page:
             variant: secondary
             size: lg
           interaction:
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_view
-              value: design_draft
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_variant
-              value: design
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_status
-              value: draft
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_summary
-              value: Draft · £540.00
             - type: navigation
               targetRoute: m_invoice_design_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21920
+        - id: text_21943
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21921
+        - id: button_21944
           component: button
           props:
             label: Switch team
@@ -125,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21922
+        - id: button_21945
           component: button
           props:
             label: Finance menu
@@ -144,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21915
+        - id: heading_21938
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21916
+        - id: paragraph_21939
           component: paragraph
           props:
             text: INV-015.pdf · £540.00
-        - id: button_21909
+        - id: button_21932
           component: button
           props:
             label: Ask agent
@@ -166,7 +139,7 @@ page:
               value: INV-015.pdf · £540.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21917
+        - id: button_21940
           component: button
           props:
             label: Close panel

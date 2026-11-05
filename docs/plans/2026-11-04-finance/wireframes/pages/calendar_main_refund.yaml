@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12811
+        - id: row_12834
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12809
+            - id: button_12832
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_calendar_day
-            - id: icon_12810
+            - id: icon_12833
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12808
+            - id: heading_12831
               component: heading
               props:
                 text: Paper Depot refund · £24.60
                 level: 1
-            - id: button_12807
+            - id: button_12830
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_calendar_main_refund
-        - id: divider_12818
+        - id: divider_12841
           component: divider
           props: {}
-        - id: split_12817
+        - id: split_12840
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12816
+            - id: stack_12839
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: reconcile_match
-            - id: section_12815
+            - id: section_12838
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_calendar_main_refund
                   collapsedKey: help_calendar_main_refund
               children:
-                - id: heading_12812
+                - id: heading_12835
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12813
+                - id: paragraph_12836
                   component: paragraph
                   props:
                     text: Paper Depot refund · £24.60
-                - id: button_12806
+                - id: button_12829
                   component: button
                   props:
                     label: Ask agent
@@ -142,7 +142,7 @@ page:
                       value: Paper Depot refund · £24.60 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12814
+                - id: button_12837
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12819
+        - id: text_12842
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12820
+        - id: button_12843
           component: button
           props:
             label: Switch team
@@ -173,7 +173,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12821
+        - id: nav_12844
           component: nav
           props:
             items:
@@ -199,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12822
+        - id: nav_12845
           component: nav
           props:
             items:

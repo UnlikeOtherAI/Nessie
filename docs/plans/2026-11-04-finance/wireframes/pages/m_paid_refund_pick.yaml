@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20455
+        - id: row_20478
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20453
+            - id: button_20476
               component: button
               props:
                 label: Back
@@ -40,19 +40,19 @@ page:
                   value: true
                 - type: navigation
                   targetRoute: m_paid_invoice_credited
-            - id: icon_20454
+            - id: icon_20477
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20452
+            - id: heading_20475
               component: heading
               props:
                 text: Refund paid INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_20451
+            - id: button_20474
               component: button
               props:
                 label: Chat
@@ -61,7 +61,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20460
+        - id: divider_20483
           component: divider
           props: {}
         - id: paragraph_3295
@@ -125,13 +125,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20461
+        - id: text_20484
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20462
+        - id: button_20485
           component: button
           props:
             label: Switch team
@@ -142,7 +142,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20463
+        - id: button_20486
           component: button
           props:
             label: Finance menu
@@ -161,16 +161,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20456
+        - id: heading_20479
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20457
+        - id: paragraph_20480
           component: paragraph
           props:
             text: Refund paid INV-014
-        - id: button_20450
+        - id: button_20473
           component: button
           props:
             label: Ask agent
@@ -183,7 +183,7 @@ page:
               value: Refund paid INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20458
+        - id: button_20481
           component: button
           props:
             label: Close panel
