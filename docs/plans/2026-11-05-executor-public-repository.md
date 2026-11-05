@@ -6,10 +6,12 @@ it does not claim that a release or installed update has been verified.
 The public snapshot is on `codex/public-executor-20261105` in
 [`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
 Its standalone CI, including native Windows/macOS/Linux checks, passed at
-`28df3e73f85f9058b1dc314e426224d3042b205d`. Nessie's integration branch is
+`fd65dedc72129219d2d243b6dc32ed142f4e85be`. Nessie's integration branch is
 `codex/executor-public-20261105`; neither migration PR has merged. Schema and
-runtime typechecks passed on Maxis. Integration checks and installed journeys
-are still outstanding. The new repository's Windows release signing setup
+runtime typechecks and 44 source/build integration tests passed on Maxis.
+The public CLI's actual `--version` entry point also ran there. Installed
+pairing, package upgrade and recovery journeys remain unverified. The new
+repository's Windows release signing setup
 uses the existing UnlikeOtherAI Artifact Signing identity on Minis. Signing
 the native helper in its active desktop session passed Authenticode and
 SignTool verification, including the publisher-specific EKU and timestamp.
@@ -17,7 +19,7 @@ SSH could not use the Windows broker token directly. No new identity or
 sign-in was required, and no credential was copied.
 
 Signed catalogue verification and durable local update-policy primitives are
-being prepared. Automatic installation, its native helper, settings, popup,
+implemented and unit-tested. Automatic installation, its native helper, settings, popup,
 reminders and the first transition release are **not delivered**. The public
 [update implementation guide](https://github.com/UnlikeOtherAI/nessie-executor/blob/codex/public-executor-20261105/docs/automatic-updates.md)
 records their ownership and release gates. Do not advertise automatic updating
