@@ -11,9 +11,13 @@ git submodule update --init --recursive
 node scripts/verify-executor-source.mjs
 node --test scripts/executor-source.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/executor-menu-bar-release.test.mjs scripts/executor-windows-packaging.test.mjs
 pnpm exec turbo run typecheck --filter=@nessie/schemas --filter=@nessie/runtime --concurrency=1
+pnpm exec turbo run test:build-declarations --filter=@nessie/api --concurrency=1
 ```
 
-These typechecks do not connect to Postgres. Database-backed tests require the
+These typechecks and the declaration-resolution gate do not connect to Postgres.
+The gate verifies every concrete export of the API's transitive workspace
+dependencies, including wildcard exports from the pinned public packages.
+Database-backed tests require the
 isolated database and exported `DATABASE_URL` in the testing standard.
 
 In a separate public executor checkout, run `pnpm install --frozen-lockfile`

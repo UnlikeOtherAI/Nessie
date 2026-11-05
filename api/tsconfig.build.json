@@ -5,6 +5,11 @@
     "outDir": "dist",
     "rootDir": "src",
     "paths": {
+      "@nessie/executor-protocol": ["../executor/packages/protocol/dist/index.d.ts"],
+      "@nessie/executor-protocol/*": ["../executor/packages/protocol/dist/*.d.ts"],
+      "@nessie/executor-support": ["../executor/packages/support/dist/index.d.ts"],
+      "@nessie/executor-support/*": ["../executor/packages/support/dist/*.d.ts"],
+      "@nessie/local-inference-host": ["../executor/packages/local-inference-host/dist/index.d.ts"],
       "@nessie/site-agent-browser/page-tools": ["../packages/site-agent-browser/dist/page-tool-descriptors.d.ts"],
       "@nessie/worker": ["../worker/dist/index.d.ts"],
       "@nessie/worker/*": ["../worker/dist/*.d.ts"],
