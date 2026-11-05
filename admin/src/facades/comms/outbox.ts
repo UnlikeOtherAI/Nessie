@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { OutboxItemSchema, OutboxPageSchema, OutboxSummarySchema } from '@nessie/schemas'
 import type { z } from 'zod'
+import { useEffect } from 'react'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 
@@ -25,8 +26,17 @@ export const useOutboxItems = (filter: { view?: string; request?: string; conver
 }
 export const useOutboxItem = (id: string | undefined) => {
   const api = useApiClient()
-  return useQuery({ queryKey: [...KEY, 'item', id], enabled: Boolean(id), refetchInterval: 5000,
+  const cache = useQueryClient()
+  const query = useQuery({ queryKey: [...KEY, 'item', id], enabled: Boolean(id), refetchInterval: 5000,
     queryFn: async () => OutboxItemSchema.parse(await api.get(`${ROOT}/${encodeURIComponent(id!)}`)) })
+  const itemId = query.data?.id
+  const status = query.data?.status
+  useEffect(() => {
+    if (!itemId || !status) return
+    void cache.invalidateQueries({ queryKey: [...KEY, 'list'] })
+    void cache.invalidateQueries({ queryKey: [...KEY, 'summary'] })
+  }, [cache, itemId, status])
+  return query
 }
 export const useOutboxAction = () => {
   const api = useApiClient()

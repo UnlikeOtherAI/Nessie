@@ -49,7 +49,10 @@ shared menu/doorways. At 1280 and 390 px it opens the request card, reviews and
 edits a message, reloads the saved wording, sends it once, opens the next item,
 skips/restores it, traverses the sent-item/Inbox links, sends a required note
 back, retries an unfinished rewrite, and observes the agent writer returning
-revised text. It also sends SMS, freezes uncertain email delivery and observes
+revised text in To review with refreshed counts. It checks the immediate
+conversation link after Send, the completed queue, a note applied to all waiting
+messages, recipient details with the reasons hidden, and focused phone fields
+clear of the action bar. It also sends SMS, freezes uncertain email delivery and observes
 a later receipt settling without another dispatch. It loads a 70-message
 request, keeps inaccessible evidence visible without a link, and checks
 that a requester without the sending grant can review but cannot Send.
@@ -83,6 +86,10 @@ implementation revision and screenshots.
   purchase and live language-model/provider journeys were not exercised.
 - The original design fixture passed its 26 screenshots. Matching base
   screenshots were captured from the actual base revision on ports 5468/5469.
+- After visual review, both journeys passed again: 26 design-fixture pictures
+  and 40 production-flow pictures. The uncertain-delivery warning and row label
+  are explicit, and an unfinished rewrite keeps its saved note and retry action
+  without claiming that the agent is still working.
 
 All mail, SMS and prepaid ports used synthetic test transports. No customer,
 production account, paid provider call, actual credit purchase or WhatsApp

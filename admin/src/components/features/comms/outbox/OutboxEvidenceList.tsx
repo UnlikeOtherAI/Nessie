@@ -41,9 +41,10 @@ const Row = ({ evidence }: { evidence: OutboxEvidence }) => {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{evidence.title}</span>
-        <span className="block truncate text-xs text-[color:var(--tx3)]">
-          {[t(`evidence.kinds.${evidence.kind}`), evidence.detail].filter(Boolean).join(' · ')}
-        </span>
+        {evidence.available !== false || evidence.detail ? <span className="block truncate text-xs text-[color:var(--tx3)]">
+          {evidence.available === false ? evidence.detail
+            : [t(`evidence.kinds.${evidence.kind}`), evidence.detail].filter(Boolean).join(' · ')}
+        </span> : null}
         {evidence.available === false ? <span className="block text-xs text-[color:var(--tx3)]">{t('evidence.unavailable')}</span> : null}
       </span>
       {evidence.available !== false ? <span className="shrink-0 text-[color:var(--tx3)]">

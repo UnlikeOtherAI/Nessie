@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { formatRelativeTime } from '../../../../i18n/formatters'
+import { revealFocusedControl } from '../../../../hooks/useFocusedOverlayControl'
 import { Notice } from '../../../primitives/Notice'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { providerName } from '../provider-names'
@@ -10,7 +11,8 @@ import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 import { OutboxBrief } from './OutboxBrief'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
-import type { OutboxItem, OutboxMessage } from './outbox-model'
+import { OutboxSentNotice } from './OutboxSentNotice'
+import { messageEdited, type OutboxItem, type OutboxMessage, type OutboxJustSent } from './outbox-model'
 
 /** Send names its channel, so nobody presses it thinking a text is an email. */
 const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms', whatsapp: 'actions.sendWhatsapp' } as const
@@ -41,18 +43,25 @@ export const OutboxReader = ({
   briefOpen: boolean
   item: OutboxItem
   /** The person the previous message just went to, said once on the next one. */
-  justSent?: string
+  justSent?: OutboxJustSent
   onToggleBrief: () => void
   othersWaiting: number
 }) => {
   const { t, i18n } = useTranslation('commsOutbox')
   const { t: comms } = useTranslation('comms')
   const [sendingBack, setSendingBack] = useState(false)
-  const when = (at: string) => formatRelativeTime(at, i18n.language)
+  const scroller = useRef<HTMLDivElement>(null)
+  const when = (at: string) => Math.abs(Date.now() - Date.parse(at)) < 60_000
+    ? t('justNow') : formatRelativeTime(at, i18n.language)
   const title = item.recipient.business ?? item.recipient.name
   const waiting = item.status === 'to_review'
+  const inFlight = item.delivery?.state === 'sending' || item.delivery?.state === 'delivery_unknown'
   const editing = waiting && item.permissions?.canReview !== false
     && item.delivery?.state !== 'sending' && item.delivery?.state !== 'delivery_unknown'
+  const edited = editing && messageEdited(item)
+  useLayoutEffect(() => {
+    if (edited && scroller.current) revealFocusedControl(scroller.current)
+  }, [edited])
   return (
     <section aria-busy={actions.busy} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
       <div className="comms-reader-header shrink-0 border-b border-[color:var(--sep)]">
@@ -70,11 +79,12 @@ export const OutboxReader = ({
           </div>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto" ref={scroller}>
         {item.delivery ? (
           <div className="px-[var(--page-gutter)] pt-3">
             {item.delivery.code === 'BILLING_SMS_INSUFFICIENT_CREDITS' ? <BillingRecoveryNotice sms />
-              : <Notice role="status" size="sm" tone={item.delivery.state === 'failed' ? 'danger' : 'info'}>
+              : <Notice role="status" size="sm" tone={item.delivery.state === 'failed' ? 'danger'
+                : item.delivery.state === 'delivery_unknown' ? 'warning' : 'info'}>
               {t(`delivery.${item.delivery.state}`)}
               {item.delivery.conversationHref ? (
                 <Link className="ml-1 font-semibold underline" to={item.delivery.conversationHref}>
@@ -86,18 +96,20 @@ export const OutboxReader = ({
         ) : null}
         {item.rewriteFailed ? (
           <div className="px-[var(--page-gutter)] pt-3">
-            <Notice tone="warning">{t('notice.rewriteFailed')}
-              <button className="admin-button admin-button-secondary ml-2" disabled={actions.busy}
-                onClick={actions.onRetryRewrite} type="button">{t('actions.retryRewrite')}</button>
+            <Notice tone="warning"><div className="grid gap-2">
+              <p>{t('notice.rewriteFailed', { agent: item.agent.name })}</p>
+              <button className="admin-button admin-button-secondary justify-self-start" disabled={actions.busy}
+                onClick={actions.onRetryRewrite} type="button">{t('actions.retryRewrite', { agent: item.agent.name })}</button>
+            </div>
             </Notice>
           </div>
         ) : null}
-        {justSent || !waiting || item.sentBack ? (
+        {justSent || !waiting || (item.sentBack && !inFlight) ? (
           <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3">
             {justSent ? (
-              <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
+              <OutboxSentNotice receipt={justSent} next={title} />
             ) : null}
-            {waiting && item.sentBack ? (
+            {waiting && item.sentBack && !inFlight ? (
               <Notice size="sm" tone="info">
                 {t('notice.rewritten', { agent: item.agent.name })}
                 <span className="mt-1 block italic">“{item.sentBack.note}”</span>
@@ -105,7 +117,7 @@ export const OutboxReader = ({
             ) : null}
             {item.status === 'with_agent' && item.sentBack ? (
               <Notice size="sm" tone="info">
-                {t('notice.withAgent', { agent: item.agent.name,
+                {item.rewriteFailed ? t('notice.returnedNote') : t('notice.withAgent', { agent: item.agent.name,
                   by: item.sentBack.by || t('personUnavailable'), time: when(item.sentBack.at) })}
                 <span className="mt-1 block italic">“{item.sentBack.note}”</span>
               </Notice>
@@ -122,7 +134,8 @@ export const OutboxReader = ({
               <Notice size="sm" tone="neutral">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span>{t('notice.skipped', { by: item.skipped.by || t('personUnavailable'), time: when(item.skipped.at) })}</span>
-                  <button className="admin-button admin-button-secondary admin-button-compact" onClick={actions.onRestore} type="button">
+                  <button className="admin-button admin-button-secondary admin-button-compact"
+                    disabled={actions.busy} onClick={actions.onRestore} type="button">
                     {t('actions.restore')}
                   </button>
                 </span>

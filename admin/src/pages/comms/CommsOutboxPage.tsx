@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { OutboxMessageSchema, type OutboxItemRecord } from '@nessie/schemas'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
 import { nextOutboxItem, outboxCriteria, outboxItemPath, outboxPath,
-  type OutboxItem, type OutboxMessage } from '../../components/features/comms/outbox/outbox-model'
+  type OutboxItem, type OutboxMessage, type OutboxJustSent } from '../../components/features/comms/outbox/outbox-model'
 import { Notice } from '../../components/primitives/Notice'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useOutboxAction, useOutboxItem, useOutboxItems } from '../../facades/comms/outbox'
@@ -14,6 +14,7 @@ import { isSmsCreditRefusal } from '../../facades/sms/errors'
 import { useNow } from '../../hooks/useNow'
 import { draftKey, useDraft } from '../../navigation/useDraft'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useRedirect } from '../../navigation/redirect'
 
 type Draft = { id: string; baseRevision: number; message: OutboxMessage }
 const sameMessage = (left: OutboxMessage, right: OutboxMessage) =>
@@ -21,12 +22,13 @@ const sameMessage = (left: OutboxMessage, right: OutboxMessage) =>
 
 export const CommsOutboxPage = () => {
   const { itemId } = useParams()
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
   const criteria = outboxCriteria(search)
   const list = useOutboxItems(criteria)
   const selected = useOutboxItem(itemId)
   const mutation = useOutboxAction()
   const navigate = useOpenRoute()
+  const redirect = useRedirect()
   const { t } = useTranslation('commsOutbox')
   const now = useNow(60_000)
   const [error, setError] = useState<string | null>(null)
@@ -34,7 +36,16 @@ export const CommsOutboxPage = () => {
   activeItem.current = itemId
   useEffect(() => { setError(null) }, [itemId])
   const [busy, setBusy] = useState(false)
-  const [justSent, setJustSent] = useState<{ id: string; name: string }>()
+  const [justSent, setJustSent] = useState<{ path: string; receipt: OutboxJustSent }>()
+  useEffect(() => {
+    setJustSent(current => current?.path === pathname + search ? current : undefined)
+  }, [pathname, search])
+  const selectedStatus = selected.data?.status
+  useEffect(() => {
+    if (!busy && itemId && criteria.view === 'with_agent' && selectedStatus === 'to_review') {
+      redirect(outboxItemPath(itemId, { view: selectedStatus, request: criteria.request }))
+    }
+  }, [busy, criteria.request, criteria.view, itemId, redirect, selectedStatus])
   const explainRefusal = (cause: unknown) => {
     const code = cause instanceof ApiClientError ? cause.code : undefined
     if (code === 'OUTBOX_CHANGED') return t('errors.changed')
@@ -106,6 +117,7 @@ export const CommsOutboxPage = () => {
     if (busy) return false
     setBusy(true)
     setError(null)
+    setJustSent(undefined)
     try {
       await saving.current.catch(() => undefined)
       let current = selected.data!
@@ -121,10 +133,12 @@ export const CommsOutboxPage = () => {
       if (result.delivery) return false
       draft.clear({ id: result.id, baseRevision: result.revision, message: result.message })
       saved.current.delete(item.id)
-      if (action === 'send' && next) setJustSent({ id: next.id, name: item.recipient.business ?? item.recipient.name })
-      if (action === 'restore') await navigate(outboxItemPath(item.id, { ...criteria, view: 'to_review' }))
-      else await navigate(next && !(action === 'send-back' && everyWaiting)
-        ? outboxItemPath(next.id, criteria) : outboxPath(criteria), { replace: true })
+      const destination = action === 'restore' ? outboxItemPath(item.id, { ...criteria, view: 'to_review' })
+        : next && !(action === 'send-back' && everyWaiting) ? outboxItemPath(next.id, criteria) : outboxPath(criteria)
+      if (action === 'send') setJustSent({ path: destination, receipt: {
+        name: item.recipient.business ?? item.recipient.name, conversationHref: result.sent?.conversationHref,
+      } })
+      await navigate(destination, { replace: action !== 'restore' })
       return true
     } catch (cause) {
       if (isSmsCreditRefusal(cause)) await selected.refetch()
@@ -153,7 +167,7 @@ export const CommsOutboxPage = () => {
         }} type="button">{t('errors.useSaved')}</button>
       </Notice> : null}
       <OutboxScreen criteria={criteria} items={shown} requests={requests} selectedId={itemId} now={now}
-        justSent={justSent && justSent.id === itemId ? justSent.name : undefined}
+        justSent={justSent?.path === pathname + search ? justSent.receipt : undefined}
         hasAny={list.data?.pages[0]?.hasAny} totalCount={list.data?.pages[0]?.total}
         hasMore={list.hasNextPage} onLoadMore={() => { void list.fetchNextPage() }}
         onBack={() => { void navigate(outboxPath(criteria)) }}

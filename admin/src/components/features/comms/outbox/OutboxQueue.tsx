@@ -60,7 +60,9 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
       ) : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         {firstTime ? (
-          <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>
+          <EmptyState className="m-3" title={t('empty.firstTitle')}>
+            <p>{t('empty.firstBody')}</p><p className="mt-2">{t('empty.nextStep')}</p>
+          </EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState className="m-3">{t(`empty.${criteria.view}`)}</EmptyState>
         ) : rows.map((item) => (

@@ -41,7 +41,7 @@ const Shell = () => {
   return (
     <div className="flex h-dvh min-h-0 bg-[color:var(--bg)] text-[color:var(--tx)]">
       <div className="hidden w-64 shrink-0 overflow-y-auto md:block"><SidebarMenu expansion={controller} model={model} /></div>
-      <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
+      <main data-outbox-route={pathname + search} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
         <Routes>
           <Route path="/comms/outbox" element={<CommsOutboxPage />} />
           <Route path="/comms/outbox/:itemId" element={<CommsOutboxPage />} />

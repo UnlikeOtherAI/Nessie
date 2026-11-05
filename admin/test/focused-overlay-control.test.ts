@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 
-import { revealFocusedOverlayControl } from '../src/hooks/useFocusedOverlayControl.js'
+import { revealFocusedControl } from '../src/hooks/useFocusedOverlayControl.js'
 
 const rect = (top: number, bottom: number): DOMRect => ({
   bottom,
@@ -37,7 +37,7 @@ test('a focused field below the visible mobile viewport scrolls only its overlay
   const { field, panel } = overlayWithFocusedField()
   field.getBoundingClientRect = () => rect(350, 390)
 
-  revealFocusedOverlayControl(panel, field)
+  revealFocusedControl(panel, field)
 
   assert.equal(panel.scrollTop, 62)
 })
@@ -47,7 +47,7 @@ test('a focused field already visible above the keyboard leaves the overlay in p
   panel.scrollTop = 48
   field.getBoundingClientRect = () => rect(140, 180)
 
-  revealFocusedOverlayControl(panel, field)
+  revealFocusedControl(panel, field)
 
   assert.equal(panel.scrollTop, 48)
 })
@@ -62,7 +62,7 @@ test('a nested overlay scroller moves before the panel itself', () => {
   scroller.getBoundingClientRect = () => rect(100, 450)
   field.getBoundingClientRect = () => rect(430, 470)
 
-  revealFocusedOverlayControl(panel, field)
+  revealFocusedControl(panel, field)
 
   assert.equal(scroller.scrollTop, 142)
   assert.equal(panel.scrollTop, 0)

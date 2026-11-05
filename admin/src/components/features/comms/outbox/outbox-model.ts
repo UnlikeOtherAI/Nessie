@@ -42,6 +42,7 @@ export type OutboxEvidence = {
 export type OutboxFinding = { evidenceId?: string; text: string }
 
 export type OutboxMessage = { body: string; subject?: string }
+export type OutboxJustSent = { name: string; conversationHref?: string }
 
 export type OutboxItem = {
   revision?: number

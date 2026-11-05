@@ -505,9 +505,17 @@
   "callHistoryLoading": "Caricamento della cronologia…",
   "callHistoryEmpty": "Nessun parlato dell’agente salvato per questa chiamata.",
   "callHistoryTruncated": "Parte del parlato dell’agente non è stata salvata.",
-  "callStatus": { "queued": "In coda", "initiated": "Chiamata in corso", "ringing": "Squilla",
-    "in-progress": "Connessa", "completed": "Terminata", "failed": "Non riuscita",
-    "busy": "Occupato", "no-answer": "Nessuna risposta", "canceled": "Annullata" },
+  "callStatus": {
+    "queued": "In coda",
+    "initiated": "Chiamata in corso",
+    "ringing": "Squilla",
+    "in-progress": "Connessa",
+    "completed": "Terminata",
+    "failed": "Non riuscita",
+    "busy": "Occupato",
+    "no-answer": "Nessuna risposta",
+    "canceled": "Annullata"
+  },
   "clientsInbox": "Casella Clienti",
   "numberSetupTitle": "Preparazione del numero",
   "numberSetupExplanation": "Nessie configura i messaggi in arrivo e prepara automaticamente il numero. La configurazione continua se lasci questa pagina.",
@@ -516,5 +524,7 @@
   "numberNameFor": "Nome per {{number}} (facoltativo)",
   "numberNameOptional": "Nome (facoltativo)",
   "updatedElsewhere": "Appena modificato da qualcun altro",
-  "contactEmailInvalid": "Inserisci un indirizzo email valido."
+  "contactEmailInvalid": "Inserisci un indirizzo email valido.",
+  "segmentEstimateCompact_one": "Conta come circa {{count}} SMS. Il costo finale può variare.",
+  "segmentEstimateCompact_other": "Conta come circa {{count}} SMS. Il costo finale può variare."
 }

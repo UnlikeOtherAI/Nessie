@@ -10,7 +10,8 @@ import {
 } from '../inbox-columns'
 import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
-import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest } from './outbox-model'
+import { OutboxSentNotice } from './OutboxSentNotice'
+import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest, type OutboxJustSent } from './outbox-model'
 
 /** Whether "Why this message" starts open, remembered per browser. */
 const BRIEF_OPEN_KEY = 'nessie.comms.outboxBriefOpen'
@@ -28,7 +29,7 @@ export const OutboxScreen = ({
   actionsFor: (item: OutboxItem) => OutboxReaderActions
   criteria: OutboxCriteria
   items: readonly OutboxItem[]
-  justSent?: string
+  justSent?: OutboxJustSent
   now: number
   /** Back from a message to its list, where the two do not fit side by side. */
   onBack: () => void
@@ -67,6 +68,9 @@ export const OutboxScreen = ({
         onBack={readerOnly ? onBack : undefined}
         title={readerOnly ? t('reader.title') : t('title')}
       />
+      {!selected && justSent ? <div className="px-[var(--page-gutter)] py-2">
+        <OutboxSentNotice receipt={justSent} />
+      </div> : null}
       <div className="relative flex min-h-0 flex-1">
         {showQueue ? (
           <OutboxQueue

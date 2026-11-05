@@ -24,11 +24,15 @@
     "to_review": "Tous les messages ont été traités. Les nouveaux apparaissent ici dès que les agents les préparent.",
     "with_agent": "Aucun message n'est chez un agent. Un message renvoyé avec une note attend ici que l'agent le réécrive.",
     "sent": "Rien n'a encore été envoyé depuis la boîte d'envoi.",
-    "skipped": "Aucun message n'a été ignoré."
+    "skipped": "Aucun message n'a été ignoré.",
+    "nextStep": "Pour commencer, demandez à un agent de préparer des messages dans une conversation."
   },
   "row": {
     "rewritten": "Réécrit",
-    "edited": "Modifié"
+    "edited": "Modifié",
+    "sending": "Envoi en cours",
+    "delivery_unknown": "Livraison non confirmée",
+    "failed": "Non envoyé"
   },
   "reader": {
     "title": "Message",
@@ -58,7 +62,7 @@
       "research": "Rapport de recherche"
     },
     "openExternal": "{{title}} (s'ouvre dans un nouvel onglet)",
-    "unavailable": "Cette source ne vous est pas accessible."
+    "unavailable": "Cette source ne peut pas être ouverte."
   },
   "message": {
     "label": "Le message à envoyer",
@@ -79,16 +83,18 @@
     "sendEmail": "Envoyer l'e-mail",
     "sendWhatsapp": "Envoyer sur WhatsApp",
     "sendSms": "Envoyer le SMS",
-    "retryRewrite": "Redemander à l’agent"
+    "retryRewrite": "Redemander à {{agent}}"
   },
   "notice": {
-    "justSent": "Envoyé à {{name}}. Voici maintenant {{next}}.",
-    "rewritten": "{{agent}} l'a réécrit après votre note :",
+    "justSent": "Envoyé à {{name}}.",
+    "rewritten": "{{agent}} l’a réécrit en suivant la note ci-dessous :",
     "withAgent": "{{by}} l'a renvoyé à {{agent}} {{time}} avec la note ci-dessous. Il reviendra dans À vérifier une fois réécrit ; rien n'a été envoyé.",
     "sent": "Envoyé par {{by}} {{time}}.",
     "openConversation": "Ouvrir la conversation",
     "skipped": "Ignoré par {{by}} {{time}}. Rien n'a été envoyé.",
-    "rewriteFailed": "L’agent a terminé sans renvoyer ce message pour vérification. Votre note et le texte sont toujours enregistrés."
+    "rewriteFailed": "{{agent}} s’est arrêté avant de réécrire ce message. Rien n’a été envoyé et la note est enregistrée.",
+    "returnedNote": "Renvoyé avec cette note :",
+    "next": "Voici maintenant {{next}}."
   },
   "sendBack": {
     "title": "Renvoyer à {{agent}}",
@@ -103,9 +109,9 @@
   },
   "delivery": {
     "sending": "Envoi en cours. Cette tentative est en cours de vérification ; ne renvoyez pas le message.",
-    "delivery_unknown": "La livraison n’a pas pu être confirmée. Vérifiez la conversation dans la boîte de réception avant de recontacter cette personne.",
+    "delivery_unknown": "Nous ne savons pas si ce message est arrivé. Il ne peut donc pas être renvoyé d’ici. Vérifiez la conversation avant de contacter cette personne autrement.",
     "failed": "Rien n’a été envoyé. Corrigez le compte d’envoi ou le message, puis réessayez.",
-    "noSendPermission": "Vous pouvez vérifier ce message. Une personne autorisée à répondre depuis ce compte doit l’envoyer."
+    "noSendPermission": "Vous pouvez vérifier ce message, mais pas l’envoyer depuis ce compte. Une personne autorisée à y répondre doit appuyer sur Envoyer."
   },
   "errors": {
     "load": "Impossible de charger la boîte d’envoi.",
@@ -118,9 +124,11 @@
     "useSaved": "Utiliser le message enregistré"
   },
   "doorways": {
-    "prepared": "Messages préparés pour {{title}} : {{count}}.",
     "review": "Vérifier dans la boîte d’envoi",
-    "sentFrom": "Envoyé depuis la boîte d’envoi — pourquoi"
+    "sentFrom": "Envoyé depuis la boîte d’envoi. Voir pourquoi il a été envoyé",
+    "prepared_one": "L’agent a préparé {{count}} message pour {{title}}, sans l’envoyer.",
+    "prepared_other": "L’agent a préparé {{count}} messages pour {{title}}, sans les envoyer."
   },
-  "personUnavailable": "Informations sur la personne indisponibles"
+  "personUnavailable": "Informations sur la personne indisponibles",
+  "justNow": "à l’instant"
 }

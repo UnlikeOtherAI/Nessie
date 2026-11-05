@@ -26,8 +26,9 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, to }: {
   const { t: comms } = useTranslation('comms')
   const title = item.recipient.business ?? item.recipient.name
   const preview = item.message.subject?.trim() || item.message.body
-  const edited = item.status === 'to_review' && messageEdited(item)
-  const rewritten = item.status === 'to_review' && Boolean(item.sentBack)
+  const delivery = item.status === 'to_review' ? item.delivery?.state : undefined
+  const edited = item.status === 'to_review' && !delivery && messageEdited(item)
+  const rewritten = item.status === 'to_review' && !delivery && Boolean(item.sentBack)
   return (
     <Link
       aria-current={selected ? 'page' : undefined}
@@ -56,10 +57,15 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, to }: {
         <span className="block min-w-0 truncate text-[13px] leading-[18px] text-[color:var(--tx2)]">
           {item.recipient.business ? `${item.recipient.name} · ${preview}` : preview}
         </span>
-        {requestTitle || edited || rewritten ? (
+        {requestTitle || edited || rewritten || delivery ? (
           <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
             {requestTitle ? <span className="comms-topic-pill min-w-0 truncate">{requestTitle}</span> : null}
-            {rewritten ? (
+            {delivery ? (
+              <span className={`ml-auto shrink-0 text-xs ${delivery === 'sending'
+                ? 'text-[color:var(--info-text)]' : 'text-[color:var(--warning-text)]'}`}>
+                {t(`row.${delivery}`)}
+              </span>
+            ) : rewritten ? (
               <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-[color:var(--info-text)]">
                 <Icon name="redo" size="xs" />{t('row.rewritten')}
               </span>

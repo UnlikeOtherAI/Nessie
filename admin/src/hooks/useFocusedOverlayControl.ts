@@ -55,7 +55,7 @@ const applyVisualViewportHeight = (panel: HTMLElement): void => {
 }
 
 /**
- * Scrolls an overlay's nearest local scroll root just enough to expose a
+ * Scrolls a panel's nearest local scroll root just enough to expose a
  * focused child.
  *
  * `Element.scrollIntoView()` is deliberately not used here: it climbs every
@@ -64,7 +64,7 @@ const applyVisualViewportHeight = (panel: HTMLElement): void => {
  * panel while a phone keyboard is open, which is the missing boundary native
  * browser focus handling cannot always infer.
  */
-export const revealFocusedOverlayControl = (
+export const revealFocusedControl = (
   panel: HTMLElement,
   target: Element | null = panel.ownerDocument.activeElement,
 ): void => {
@@ -105,7 +105,7 @@ export const useFocusedOverlayControl = (
       if (frame !== undefined) ownerWindow.cancelAnimationFrame(frame)
       frame = ownerWindow.requestAnimationFrame(() => {
         frame = undefined
-        revealFocusedOverlayControl(panel)
+        revealFocusedControl(panel)
       })
     }
 

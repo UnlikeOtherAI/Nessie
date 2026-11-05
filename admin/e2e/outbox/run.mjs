@@ -21,8 +21,8 @@ const SCREENS = [
   { headline: 'The Crown & Anchor', name: 'list-to-review', query: page('/comms/outbox') },
   { headline: 'Why Rush Sales chose them', name: 'email', query: page(item('crown-and-anchor')) },
   { headline: 'Tom Hale', name: 'whatsapp', query: page(item('old-forge')) },
-  { headline: 'Estimated SMS segments', name: 'sms', query: page(item('plough')) },
-  { headline: 'rewrote this after your note', name: 'rewritten', query: page(item('red-lion')) },
+  { headline: 'Counts as about', name: 'sms', query: page(item('plough')) },
+  { headline: 'rewrote this after the note below', name: 'rewritten', query: page(item('red-lion')) },
   { headline: 'sent this back to Rush Sales', name: 'with-agent', query: page(item('ship', 'with_agent')) },
   { headline: 'Open the conversation', name: 'sent', query: page(item('bell', 'sent')) },
   { headline: 'Nothing was sent', name: 'skipped', query: page(item('railway', 'skipped')) },
@@ -70,7 +70,8 @@ try {
     await see(tab, 'Edited from the agent’s version.')
     await shoot(tab, `edited-${width}.png`, false)
     await tab.getByRole('button', { name: 'Send email', exact: true }).click()
-    await see(tab, 'Sent to The Crown & Anchor. Now showing The Old Forge.')
+    await see(tab, 'Sent to The Crown & Anchor.')
+    await see(tab, 'Now showing The Old Forge.')
     await see(tab, 'Tom Hale')
     await shoot(tab, `after-send-${width}.png`, false)
     await context.close()

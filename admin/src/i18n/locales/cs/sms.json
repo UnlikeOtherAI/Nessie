@@ -508,9 +508,17 @@
   "callHistoryLoading": "Načítání historie hovoru…",
   "callHistoryEmpty": "Pro tento hovor není uložena žádná řeč agenta.",
   "callHistoryTruncated": "Část řeči agenta se neuložila.",
-  "callStatus": { "queued": "Ve frontě", "initiated": "Vytáčí se", "ringing": "Vyzvání",
-    "in-progress": "Spojeno", "completed": "Ukončeno", "failed": "Nezdařilo se",
-    "busy": "Obsazeno", "no-answer": "Bez odpovědi", "canceled": "Zrušeno" },
+  "callStatus": {
+    "queued": "Ve frontě",
+    "initiated": "Vytáčí se",
+    "ringing": "Vyzvání",
+    "in-progress": "Spojeno",
+    "completed": "Ukončeno",
+    "failed": "Nezdařilo se",
+    "busy": "Obsazeno",
+    "no-answer": "Bez odpovědi",
+    "canceled": "Zrušeno"
+  },
   "clientsInbox": "Schránka Klienti",
   "numberSetupTitle": "Připravujeme vaše číslo",
   "numberSetupExplanation": "Nessie automaticky nastaví příjem zpráv a připraví vaše číslo. Nastavení pokračuje i po opuštění stránky.",
@@ -519,5 +527,8 @@
   "numberNameFor": "Název pro {{number}} (nepovinné)",
   "numberNameOptional": "Název (nepovinné)",
   "updatedElsewhere": "Právě to upravil někdo jiný",
-  "contactEmailInvalid": "Zadejte platnou e-mailovou adresu."
+  "contactEmailInvalid": "Zadejte platnou e-mailovou adresu.",
+  "segmentEstimateCompact_one": "Odpovídá přibližně {{count}} SMS. Konečná cena se může lišit.",
+  "segmentEstimateCompact_other": "Odpovídá přibližně {{count}} SMS. Konečná cena se může lišit.",
+  "segmentEstimateCompact_few": "Odpovídá přibližně {{count}} SMS. Konečná cena se může lišit."
 }

@@ -24,7 +24,17 @@ export const OutboxBrief = ({ item, onToggle, open }: {
   const evidenceById = new Map(item.evidence.map((entry) => [entry.id, entry]))
   const who = [item.recipient.name, item.recipient.role].filter(Boolean).join(', ')
   return (
-    <section aria-labelledby={`outbox-brief-${item.id}`} className="border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
+    <>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-[var(--page-gutter)] pt-3 text-sm">
+        <dt className="text-[color:var(--tx3)]">{t('brief.from')}</dt>
+        <dd className="min-w-0 break-words text-[color:var(--tx)]">{item.from}</dd>
+        <dt className="text-[color:var(--tx3)]">{t('brief.to')}</dt>
+        <dd className="min-w-0 text-[color:var(--tx)]">
+          {who}{item.recipient.business ? ` · ${item.recipient.business}` : ''}
+          <span className="block break-all text-xs text-[color:var(--tx3)]">{item.recipient.address}</span>
+        </dd>
+      </dl>
+      <section aria-labelledby={`outbox-brief-${item.id}`} className="border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
       <div className="flex min-h-8 items-center gap-2">
         <SectionLabel as="h2" id={`outbox-brief-${item.id}`} size="xs">{t('brief.title')}</SectionLabel>
         {!open ? (
@@ -43,15 +53,6 @@ export const OutboxBrief = ({ item, onToggle, open }: {
       </div>
       {open ? (
         <div className="mt-2 flex flex-col gap-4">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-[color:var(--tx3)]">{t('brief.from')}</dt>
-            <dd className="min-w-0 break-words text-[color:var(--tx)]">{item.from}</dd>
-            <dt className="text-[color:var(--tx3)]">{t('brief.to')}</dt>
-            <dd className="min-w-0 text-[color:var(--tx)]">
-              {who}{item.recipient.business ? ` · ${item.recipient.business}` : ''}
-              <span className="block break-all text-xs text-[color:var(--tx3)]">{item.recipient.address}</span>
-            </dd>
-          </dl>
           <div className="flex gap-3">
             <span className="mt-0.5 shrink-0"><AgentAvatar agent={item.agent} size={24} token={token} /></span>
             <div className="min-w-0 flex-1">
@@ -91,6 +92,7 @@ export const OutboxBrief = ({ item, onToggle, open }: {
           ) : null}
         </div>
       ) : null}
-    </section>
+      </section>
+    </>
   )
 }

@@ -88,7 +88,8 @@ const Outbox = ({ items, setItems }: { items: OutboxItem[]; setItems: SetItems }
       })}
       criteria={criteria}
       items={items}
-      justSent={justSent && justSent.forId === itemId ? justSent.name : undefined}
+      justSent={justSent && justSent.forId === itemId
+        ? { name: justSent.name, conversationHref: '/comms/inbox' } : undefined}
       now={NOW}
       onBack={() => void navigate(outboxPath(criteria))}
       onClearRequest={() => void navigate(outboxPath({ view: criteria.view }))}

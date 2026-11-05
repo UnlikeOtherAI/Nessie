@@ -24,11 +24,15 @@
     "to_review": "Todos los mensajes tienen respuesta. Los nuevos aparecen aquí a medida que los agentes los preparan.",
     "with_agent": "Ningún mensaje está con un agente. Un mensaje que devuelves con una nota espera aquí hasta que el agente lo reescribe.",
     "sent": "Todavía no se ha enviado nada desde la bandeja de salida.",
-    "skipped": "No se ha omitido ningún mensaje."
+    "skipped": "No se ha omitido ningún mensaje.",
+    "nextStep": "Para empezar, pide a un agente en una conversación que prepare los mensajes."
   },
   "row": {
     "rewritten": "Reescrito",
-    "edited": "Editado"
+    "edited": "Editado",
+    "sending": "Enviando",
+    "delivery_unknown": "Entrega sin confirmar",
+    "failed": "No enviado"
   },
   "reader": {
     "title": "Mensaje",
@@ -58,7 +62,7 @@
       "research": "Informe de investigación"
     },
     "openExternal": "{{title}} (se abre en una pestaña nueva)",
-    "unavailable": "No tiene acceso a esta fuente."
+    "unavailable": "No se puede abrir esta fuente."
   },
   "message": {
     "label": "El mensaje que se enviará",
@@ -79,16 +83,18 @@
     "sendEmail": "Enviar correo",
     "sendWhatsapp": "Enviar por WhatsApp",
     "sendSms": "Enviar SMS",
-    "retryRewrite": "Pedirlo de nuevo al agente"
+    "retryRewrite": "Pedirlo de nuevo a {{agent}}"
   },
   "notice": {
-    "justSent": "Enviado a {{name}}. Ahora ves {{next}}.",
-    "rewritten": "{{agent}} lo reescribió después de tu nota:",
+    "justSent": "Enviado a {{name}}.",
+    "rewritten": "{{agent}} lo reescribió siguiendo la nota de abajo:",
     "withAgent": "{{by}} lo devolvió a {{agent}} {{time}} con la nota de abajo. Vuelve a Por revisar cuando esté reescrito; no se ha enviado nada.",
     "sent": "Enviado por {{by}} {{time}}.",
     "openConversation": "Abrir la conversación",
     "skipped": "Omitido por {{by}} {{time}}. No se envió nada.",
-    "rewriteFailed": "El agente ha terminado sin devolver este mensaje para revisión. Su nota y el texto siguen guardados."
+    "rewriteFailed": "{{agent}} se detuvo antes de reescribir este mensaje. No se ha enviado nada y la nota está guardada.",
+    "returnedNote": "Devuelto con esta nota:",
+    "next": "Ahora ves {{next}}."
   },
   "sendBack": {
     "title": "Devolver a {{agent}}",
@@ -103,9 +109,9 @@
   },
   "delivery": {
     "sending": "Enviando. Se está comprobando este intento; no vuelva a enviarlo.",
-    "delivery_unknown": "No se pudo confirmar la entrega. Revise la conversación en la bandeja de entrada antes de contactar de nuevo con esta persona.",
+    "delivery_unknown": "No sabemos si este mensaje llegó, por lo que no puede volver a enviarse desde aquí. Revisa la conversación antes de contactar con esa persona por otra vía.",
     "failed": "No se ha enviado nada. Corrija la cuenta de envío o el mensaje y vuelva a intentarlo.",
-    "noSendPermission": "Puede revisar este mensaje. Debe enviarlo alguien con permiso para responder desde esta cuenta."
+    "noSendPermission": "Puedes revisar el mensaje, pero no enviar desde esta cuenta. Alguien con permiso para responder desde ella debe pulsar Enviar."
   },
   "errors": {
     "load": "No se pudo cargar la bandeja de salida.",
@@ -118,9 +124,11 @@
     "useSaved": "Usar el mensaje guardado"
   },
   "doorways": {
-    "prepared": "Mensajes preparados para {{title}}: {{count}}.",
     "review": "Revisar en la bandeja de salida",
-    "sentFrom": "Enviado desde la bandeja de salida: por qué"
+    "sentFrom": "Enviado desde la bandeja de salida. Ver por qué se envió",
+    "prepared_one": "El agente preparó {{count}} mensaje para {{title}} sin enviarlo.",
+    "prepared_other": "El agente preparó {{count}} mensajes para {{title}} sin enviarlos."
   },
-  "personUnavailable": "Datos de la persona no disponibles"
+  "personUnavailable": "Datos de la persona no disponibles",
+  "justNow": "ahora mismo"
 }

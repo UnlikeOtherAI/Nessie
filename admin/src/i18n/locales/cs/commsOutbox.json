@@ -26,11 +26,15 @@
     "to_review": "Všechny zprávy jsou vyřízené. Nové se tu objeví, jakmile je agenti připraví.",
     "with_agent": "U agenta teď není žádná zpráva. Zpráva, kterou vrátíte s poznámkou, tu počká, dokud ji agent nepřepíše.",
     "sent": "Odsud se zatím nic neodeslalo.",
-    "skipped": "Žádná zpráva nebyla přeskočena."
+    "skipped": "Žádná zpráva nebyla přeskočena.",
+    "nextStep": "Začněte tím, že v konverzaci požádáte agenta o přípravu zpráv."
   },
   "row": {
     "rewritten": "Přepsáno",
-    "edited": "Upraveno"
+    "edited": "Upraveno",
+    "sending": "Odesílání",
+    "delivery_unknown": "Doručení nepotvrzeno",
+    "failed": "Neodesláno"
   },
   "reader": {
     "title": "Zpráva",
@@ -60,7 +64,7 @@
       "research": "Výzkumná zpráva"
     },
     "openExternal": "{{title}} (otevře se na nové kartě)",
-    "unavailable": "K tomuto podkladu nemáte přístup."
+    "unavailable": "Tento podklad nelze otevřít."
   },
   "message": {
     "label": "Zpráva k odeslání",
@@ -83,16 +87,18 @@
     "sendEmail": "Odeslat e-mail",
     "sendWhatsapp": "Odeslat přes WhatsApp",
     "sendSms": "Odeslat SMS",
-    "retryRewrite": "Požádat agenta znovu"
+    "retryRewrite": "Znovu požádat {{agent}}"
   },
   "notice": {
-    "justSent": "Odesláno: {{name}}. Teď se zobrazuje {{next}}.",
-    "rewritten": "Agent {{agent}} zprávu přepsal podle vaší poznámky:",
+    "justSent": "Odesláno: {{name}}.",
+    "rewritten": "{{agent}} zprávu přepsal podle této poznámky:",
     "withAgent": "Zpráva byla vrácena agentovi {{agent}} {{time}} ({{by}}) s poznámkou níže. Po přepsání se vrátí do Ke kontrole; nic nebylo odesláno.",
     "sent": "Odesláno {{time}} ({{by}}).",
     "openConversation": "Otevřít konverzaci",
     "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno.",
-    "rewriteFailed": "Agent skončil, ale tuto zprávu nevrátil ke kontrole. Vaše poznámka i text zůstávají uložené."
+    "rewriteFailed": "{{agent}} zprávu nestihl přepsat. Nic se neodeslalo a poznámka je uložená.",
+    "returnedNote": "Vráceno s touto poznámkou:",
+    "next": "Teď se zobrazuje {{next}}."
   },
   "sendBack": {
     "title": "Vrátit agentovi {{agent}}",
@@ -108,9 +114,9 @@
   },
   "delivery": {
     "sending": "Odesílání. Výsledek se ověřuje; zprávu znovu neodesílejte.",
-    "delivery_unknown": "Doručení se nepodařilo potvrdit. Než příjemce znovu oslovíte, zkontrolujte konverzaci v příchozích.",
+    "delivery_unknown": "Nevíme, zda tato zpráva dorazila, proto ji odsud nelze znovu odeslat. Než příjemce oslovíte jinak, zkontrolujte konverzaci.",
     "failed": "Nic nebylo odesláno. Opravte odesílací účet nebo zprávu a zkuste ji odeslat znovu.",
-    "noSendPermission": "Zprávu můžete zkontrolovat. Odeslat ji musí člověk s oprávněním odpovídat z tohoto účtu."
+    "noSendPermission": "Zprávu můžete zkontrolovat, ale z tohoto účtu nemůžete odesílat. Odeslat ji musí někdo s oprávněním z něj odpovídat."
   },
   "errors": {
     "load": "Zprávy k odeslání se nepodařilo načíst.",
@@ -123,9 +129,12 @@
     "useSaved": "Použít uloženou zprávu"
   },
   "doorways": {
-    "prepared": "Připravené zprávy: {{count}}. Požadavek: {{title}}.",
     "review": "Zkontrolovat zprávy k odeslání",
-    "sentFrom": "Odesláno z fronty zpráv — proč"
+    "sentFrom": "Odesláno z K odeslání. Podívat se, proč zpráva odešla",
+    "prepared_one": "Agent připravil pro {{title}} {{count}} zprávu, ale neodeslal ji.",
+    "prepared_few": "Agent připravil pro {{title}} {{count}} zprávy, ale neodeslal je.",
+    "prepared_other": "Agent připravil pro {{title}} {{count}} zpráv, ale neodeslal je."
   },
-  "personUnavailable": "Údaje o člověku nejsou dostupné"
+  "personUnavailable": "Údaje o člověku nejsou dostupné",
+  "justNow": "právě teď"
 }

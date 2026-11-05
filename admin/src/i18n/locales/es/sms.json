@@ -505,9 +505,17 @@
   "callHistoryLoading": "Cargando historial de llamadas…",
   "callHistoryEmpty": "No hay voz del agente guardada para esta llamada.",
   "callHistoryTruncated": "Parte de la voz del agente no se guardó.",
-  "callStatus": { "queued": "En espera", "initiated": "Llamando", "ringing": "Sonando",
-    "in-progress": "Conectada", "completed": "Finalizada", "failed": "Fallida",
-    "busy": "Ocupado", "no-answer": "Sin respuesta", "canceled": "Cancelada" },
+  "callStatus": {
+    "queued": "En espera",
+    "initiated": "Llamando",
+    "ringing": "Sonando",
+    "in-progress": "Conectada",
+    "completed": "Finalizada",
+    "failed": "Fallida",
+    "busy": "Ocupado",
+    "no-answer": "Sin respuesta",
+    "canceled": "Cancelada"
+  },
   "clientsInbox": "Bandeja de Clientes",
   "numberSetupTitle": "Preparando tu número",
   "numberSetupExplanation": "Nessie configura los mensajes entrantes y prepara tu número automáticamente. La configuración continúa si sales de esta página.",
@@ -516,5 +524,7 @@
   "numberNameFor": "Nombre para {{number}} (opcional)",
   "numberNameOptional": "Nombre (opcional)",
   "updatedElsewhere": "Alguien más lo acaba de cambiar",
-  "contactEmailInvalid": "Introduce una dirección de correo válida."
+  "contactEmailInvalid": "Introduce una dirección de correo válida.",
+  "segmentEstimateCompact_one": "Cuenta como aproximadamente {{count}} mensaje de texto. El coste final puede variar.",
+  "segmentEstimateCompact_other": "Cuenta como aproximadamente {{count}} mensajes de texto. El coste final puede variar."
 }

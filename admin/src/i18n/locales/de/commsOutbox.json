@@ -24,11 +24,15 @@
     "to_review": "Alle Nachrichten sind beantwortet. Neue erscheinen hier, sobald Agenten sie vorbereiten.",
     "with_agent": "Keine Nachricht liegt bei einem Agenten. Eine Nachricht, die Sie mit einer Notiz zurückschicken, wartet hier, bis der Agent sie neu schreibt.",
     "sent": "Aus dem Postausgang wurde noch nichts gesendet.",
-    "skipped": "Es wurden keine Nachrichten übersprungen."
+    "skipped": "Es wurden keine Nachrichten übersprungen.",
+    "nextStep": "Bitten Sie zuerst einen Agenten in einem Gespräch, Nachrichten vorzubereiten."
   },
   "row": {
     "rewritten": "Neu geschrieben",
-    "edited": "Bearbeitet"
+    "edited": "Bearbeitet",
+    "sending": "Wird gesendet",
+    "delivery_unknown": "Zustellung unbestätigt",
+    "failed": "Nicht gesendet"
   },
   "reader": {
     "title": "Nachricht",
@@ -58,7 +62,7 @@
       "research": "Recherchebericht"
     },
     "openExternal": "{{title}} (öffnet in einem neuen Tab)",
-    "unavailable": "Dieser Beleg ist für Sie nicht verfügbar."
+    "unavailable": "Diese Quelle lässt sich nicht öffnen."
   },
   "message": {
     "label": "Die zu sendende Nachricht",
@@ -79,16 +83,18 @@
     "sendEmail": "E-Mail senden",
     "sendWhatsapp": "WhatsApp senden",
     "sendSms": "SMS senden",
-    "retryRewrite": "Den Agenten erneut bitten"
+    "retryRewrite": "{{agent}} erneut bitten"
   },
   "notice": {
-    "justSent": "An {{name}} gesendet. Jetzt angezeigt: {{next}}.",
-    "rewritten": "{{agent}} hat dies nach Ihrer Notiz neu geschrieben:",
+    "justSent": "An {{name}} gesendet.",
+    "rewritten": "{{agent}} hat dies nach der folgenden Notiz neu geschrieben:",
     "withAgent": "{{by}} hat dies {{time}} mit der Notiz unten an {{agent}} zurückgeschickt. Nach dem Umschreiben kommt sie zurück zu „Zu prüfen“; gesendet wurde nichts.",
     "sent": "Gesendet von {{by}} {{time}}.",
     "openConversation": "Konversation öffnen",
     "skipped": "Übersprungen von {{by}} {{time}}. Es wurde nichts gesendet.",
-    "rewriteFailed": "Der Agent ist fertig, hat diese Nachricht aber nicht zur Prüfung zurückgegeben. Ihre Notiz und der Text sind weiterhin gespeichert."
+    "rewriteFailed": "{{agent}} hat diese Nachricht nicht fertig überarbeitet. Es wurde nichts gesendet. Die Notiz ist gespeichert.",
+    "returnedNote": "Mit dieser Notiz zurückgeschickt:",
+    "next": "Jetzt angezeigt: {{next}}."
   },
   "sendBack": {
     "title": "An {{agent}} zurückschicken",
@@ -103,9 +109,9 @@
   },
   "delivery": {
     "sending": "Wird gesendet. Der Versuch wird geprüft; senden Sie die Nachricht nicht erneut.",
-    "delivery_unknown": "Die Zustellung konnte nicht bestätigt werden. Prüfen Sie die Unterhaltung im Posteingang, bevor Sie diese Person erneut kontaktieren.",
+    "delivery_unknown": "Wir wissen nicht, ob diese Nachricht angekommen ist. Sie kann von hier nicht erneut gesendet werden. Prüfen Sie die Unterhaltung, bevor Sie die Person auf anderem Weg kontaktieren.",
     "failed": "Es wurde nichts gesendet. Korrigieren Sie das Absenderkonto oder die Nachricht und versuchen Sie es erneut.",
-    "noSendPermission": "Sie können diese Nachricht prüfen. Senden muss sie jemand mit Antwortberechtigung für dieses Konto."
+    "noSendPermission": "Sie können die Nachricht prüfen, aber nicht von diesem Konto senden. Jemand mit Antwortberechtigung für das Konto muss auf Senden drücken."
   },
   "errors": {
     "load": "Der Postausgang konnte nicht geladen werden.",
@@ -118,9 +124,11 @@
     "useSaved": "Gespeicherte Nachricht verwenden"
   },
   "doorways": {
-    "prepared": "Vorbereitete Nachrichten für {{title}}: {{count}}.",
     "review": "Im Postausgang prüfen",
-    "sentFrom": "Aus dem Postausgang gesendet — warum"
+    "sentFrom": "Aus dem Postausgang gesendet. Den Grund ansehen",
+    "prepared_one": "Der Agent hat {{count}} Nachricht für {{title}} vorbereitet, ohne sie zu senden.",
+    "prepared_other": "Der Agent hat {{count}} Nachrichten für {{title}} vorbereitet, ohne sie zu senden."
   },
-  "personUnavailable": "Personendaten nicht verfügbar"
+  "personUnavailable": "Personendaten nicht verfügbar",
+  "justNow": "gerade eben"
 }

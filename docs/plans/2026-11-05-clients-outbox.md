@@ -59,10 +59,12 @@ trusted.
    and which agent prepared it when.
 2. **Status notice** — only when there is news: just sent the previous one,
    rewritten after a note, with the agent, sent, skipped.
-3. **Why this message** — the recipient and address; the agent's reason in its
+3. **Why this message** — the agent's reason in its
    own words; what it found, each fact pointing at the evidence it came from;
    and the evidence. It folds to one line and the choice is remembered per
    browser, so a reviewer who has read a hundred can go straight to the words.
+   The sending account and recipient remain above this fold, visible when the
+   reasons are hidden.
 4. **Evidence** — references, never copies: a document, a dashboard the agent
    built, a web page, a contact, a conversation, a research report, a file.
    Each opens where it lives; a web page opens in a new tab.
@@ -72,7 +74,8 @@ trusted.
 6. **Answers** — Skip, Send back to agent…, and Send, last and strongest, in
    the same place on every message. Answering opens the next message in the
    same list, and the next one says what just went: "Sent to The Crown &
-   Anchor."
+   Anchor.", with a link to that message's Inbox conversation. The receipt
+   remains available when the last message leaves the queue.
 
 **Send back** asks "What should change?" (required). When the same request
 has others waiting it offers to send the note with all of them, because
@@ -115,6 +118,9 @@ reopen a dispatched item. No agent operation sends or approves an item.
 The API recovery sweep reconciles interrupted attempts from the existing
 `CommsMessage`/mailbox send receipt. A stale attempt with no dispatch becomes
 retryable; uncertain delivery remains read-only and links to the Inbox.
+Its row says **Delivery unconfirmed** and its warning explains why Send and
+editing are unavailable. An open item returned by the agent moves to To review
+without closing it, and refreshes the list and counts.
 Recovery never calls a provider. Failed or incomplete rewrite turns retain
 their note and messages and offer an explicit new request to the agent.
 SMS credit refusals retain the authoritative code and reuse the shared billing
