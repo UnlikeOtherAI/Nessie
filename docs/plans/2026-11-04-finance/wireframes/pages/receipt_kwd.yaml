@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9222
+        - id: row_9225
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9220
+            - id: button_9223
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_9221
+            - id: icon_9224
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9219
+            - id: heading_9222
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
-            - id: button_9218
+            - id: button_9221
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_kwd
-        - id: divider_9236
+        - id: divider_9239
           component: divider
           props: {}
-        - id: split_9235
+        - id: split_9238
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9234
+            - id: stack_9237
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_kwd_ready
-            - id: section_9233
+            - id: section_9236
               component: section
               props: {}
               surface: false
@@ -128,44 +128,44 @@ page:
                   sizeKey: help_size_receipt_kwd
                   collapsedKey: help_receipt_kwd
               children:
-                - id: heading_9223
+                - id: heading_9226
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9224
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9225
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
-                - id: paragraph_9226
-                  component: paragraph
-                  props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
                 - id: paragraph_9227
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_9228
                   component: paragraph
                   props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_9229
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_9230
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_9231
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9229
+                - id: divider_9232
                   component: divider
                   props: {}
-                - id: heading_9230
+                - id: heading_9233
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9231
+                - id: paragraph_9234
                   component: paragraph
                   props:
                     text: Kuwait Supplies · amount review
-                - id: button_9217
+                - id: button_9220
                   component: button
                   props:
                     label: Ask agent
@@ -190,7 +190,7 @@ page:
                       value: Kuwait Supplies · amount review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9232
+                - id: button_9235
                   component: button
                   props:
                     label: Close panel
@@ -201,10 +201,10 @@ page:
                       scope: app
                       stateKey: help_receipt_kwd
                       value: true
-        - id: divider_9237
+        - id: divider_9240
           component: divider
           props: {}
-        - id: section_9239
+        - id: section_9242
           component: section
           props:
             title: "Prototype only: show another state"
@@ -213,7 +213,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9238
+            - id: button_9241
               component: button
               props:
                 label: Invalid precision
@@ -225,13 +225,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9240
+        - id: text_9243
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9241
+        - id: button_9244
           component: button
           props:
             label: Switch team
@@ -242,7 +242,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9242
+        - id: nav_9245
           component: nav
           props:
             items:
@@ -268,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9243
+        - id: nav_9246
           component: nav
           props:
             items:

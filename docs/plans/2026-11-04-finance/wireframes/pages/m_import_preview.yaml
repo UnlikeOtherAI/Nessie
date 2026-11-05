@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16659
+        - id: row_16662
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16657
+            - id: button_16660
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_16658
+            - id: icon_16661
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16656
+            - id: heading_16659
               component: heading
               props:
                 text: Review statement import
                 level: 1
               size:
                 width: 180
-            - id: button_16655
+            - id: button_16658
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16667
+        - id: divider_16670
           component: divider
           props: {}
         - id: stepper_1227
@@ -78,7 +78,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_16671
+            - id: section_16674
               component: section
               props:
                 title: ""
@@ -87,40 +87,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16668
+                - id: paragraph_16671
                   component: paragraph
                   props:
                     text: "Entry: Studio Cleaners"
-                - id: paragraph_16669
-                  component: paragraph
-                  props:
-                    text: "Date: 3 Nov"
-                - id: paragraph_16670
-                  component: paragraph
-                  props:
-                    text: "Main account · GBP: −£64.00"
-            - id: section_16675
-              component: section
-              props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
                 - id: paragraph_16672
                   component: paragraph
                   props:
-                    text: "Entry: Window Care"
+                    text: "Date: 3 Nov"
                 - id: paragraph_16673
                   component: paragraph
                   props:
-                    text: "Date: 3 Nov"
-                - id: paragraph_16674
-                  component: paragraph
-                  props:
-                    text: "Main account · GBP: −£36.00"
-            - id: section_16679
+                    text: "Main account · GBP: −£64.00"
+            - id: section_16678
               component: section
               props:
                 title: ""
@@ -129,19 +108,19 @@ page:
                 type: stack
                 gap: 12
               children:
+                - id: paragraph_16675
+                  component: paragraph
+                  props:
+                    text: "Entry: Window Care"
                 - id: paragraph_16676
                   component: paragraph
                   props:
-                    text: "Entry: Desk Repairs"
+                    text: "Date: 3 Nov"
                 - id: paragraph_16677
                   component: paragraph
                   props:
-                    text: "Date: 2 Nov"
-                - id: paragraph_16678
-                  component: paragraph
-                  props:
-                    text: "Main account · GBP: −£85.00"
-            - id: section_16683
+                    text: "Main account · GBP: −£36.00"
+            - id: section_16682
               component: section
               props:
                 title: ""
@@ -150,19 +129,19 @@ page:
                 type: stack
                 gap: 12
               children:
+                - id: paragraph_16679
+                  component: paragraph
+                  props:
+                    text: "Entry: Desk Repairs"
                 - id: paragraph_16680
                   component: paragraph
                   props:
-                    text: "Entry: Printer Supplies"
+                    text: "Date: 2 Nov"
                 - id: paragraph_16681
                   component: paragraph
                   props:
-                    text: "Date: 2 Nov"
-                - id: paragraph_16682
-                  component: paragraph
-                  props:
-                    text: "Main account · GBP: −£42.00"
-            - id: section_16687
+                    text: "Main account · GBP: −£85.00"
+            - id: section_16686
               component: section
               props:
                 title: ""
@@ -171,15 +150,36 @@ page:
                 type: stack
                 gap: 12
               children:
+                - id: paragraph_16683
+                  component: paragraph
+                  props:
+                    text: "Entry: Printer Supplies"
                 - id: paragraph_16684
                   component: paragraph
                   props:
-                    text: "Entry: Studio Insurance"
+                    text: "Date: 2 Nov"
                 - id: paragraph_16685
                   component: paragraph
                   props:
+                    text: "Main account · GBP: −£42.00"
+            - id: section_16690
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_16687
+                  component: paragraph
+                  props:
+                    text: "Entry: Studio Insurance"
+                - id: paragraph_16688
+                  component: paragraph
+                  props:
                     text: "Date: 1 Nov"
-                - id: paragraph_16686
+                - id: paragraph_16689
                   component: paragraph
                   props:
                     text: "Main account · GBP: −£90.00"
@@ -358,13 +358,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16688
+        - id: text_16691
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16689
+        - id: button_16692
           component: button
           props:
             label: Switch team
@@ -375,7 +375,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16690
+        - id: button_16693
           component: button
           props:
             label: Finance menu
@@ -394,31 +394,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16660
+        - id: heading_16663
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16661
+        - id: paragraph_16664
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_16662
+        - id: divider_16665
           component: divider
           props: {}
-        - id: heading_16663
+        - id: heading_16666
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16664
+        - id: paragraph_16667
           component: paragraph
           props:
             text: Review statement import
-        - id: button_16654
+        - id: button_16657
           component: button
           props:
             label: Ask agent
@@ -431,7 +431,7 @@ page:
               value: Review statement import · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16665
+        - id: button_16668
           component: button
           props:
             label: Close panel

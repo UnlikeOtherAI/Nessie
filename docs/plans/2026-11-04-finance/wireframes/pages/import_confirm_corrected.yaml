@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12033
+        - id: row_12036
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12031
+            - id: button_12034
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_corrected
-            - id: icon_12032
+            - id: icon_12035
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12030
+            - id: heading_12033
               component: heading
               props:
                 text: Import 6 transactions?
                 level: 1
-            - id: button_12029
+            - id: button_12032
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_confirm_corrected
-        - id: divider_12040
+        - id: divider_12043
           component: divider
           props: {}
-        - id: split_12039
+        - id: split_12042
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12038
+            - id: stack_12041
               component: stack
               props:
                 gap: 20
@@ -121,7 +121,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_result_corrected
-            - id: section_12037
+            - id: section_12040
               component: section
               props: {}
               surface: false
@@ -142,16 +142,16 @@ page:
                   sizeKey: help_size_import_confirm_corrected
                   collapsedKey: help_import_confirm_corrected
               children:
-                - id: heading_12034
+                - id: heading_12037
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12035
+                - id: paragraph_12038
                   component: paragraph
                   props:
                     text: Import 6 transactions?
-                - id: button_12028
+                - id: button_12031
                   component: button
                   props:
                     label: Ask agent
@@ -176,7 +176,7 @@ page:
                       value: Import 6 transactions? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12036
+                - id: button_12039
                   component: button
                   props:
                     label: Close panel
@@ -190,13 +190,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12041
+        - id: text_12044
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12042
+        - id: button_12045
           component: button
           props:
             label: Switch team
@@ -207,7 +207,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12043
+        - id: nav_12046
           component: nav
           props:
             items:
@@ -233,7 +233,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12044
+        - id: nav_12047
           component: nav
           props:
             items:

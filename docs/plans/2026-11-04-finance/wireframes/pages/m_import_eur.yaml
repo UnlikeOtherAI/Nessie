@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19017
+        - id: row_19020
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19015
+            - id: button_19018
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: icon_19016
+            - id: icon_19019
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19014
+            - id: heading_19017
               component: heading
               props:
                 text: Review Euro account import
                 level: 1
               size:
                 width: 180
-            - id: button_19013
+            - id: button_19016
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19025
+        - id: divider_19028
           component: divider
           props: {}
         - id: paragraph_2257
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19026
+        - id: text_19029
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19027
+        - id: button_19030
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19028
+        - id: button_19031
           component: button
           props:
             label: Finance menu
@@ -112,31 +112,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_19018
+        - id: heading_19021
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_19019
+        - id: paragraph_19022
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_19020
+        - id: divider_19023
           component: divider
           props: {}
-        - id: heading_19021
+        - id: heading_19024
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19022
+        - id: paragraph_19025
           component: paragraph
           props:
             text: Review Euro account import
-        - id: button_19012
+        - id: button_19015
           component: button
           props:
             label: Ask agent
@@ -149,7 +149,7 @@ page:
               value: Review Euro account import · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19023
+        - id: button_19026
           component: button
           props:
             label: Close panel

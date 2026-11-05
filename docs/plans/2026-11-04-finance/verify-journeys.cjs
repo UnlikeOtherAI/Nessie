@@ -66,6 +66,7 @@ async function run(browser, mobile) {
 
   await test('upload_partial_recovery', async () => {
     await start('receipts');
+    assert.equal(await page.getByRole('button').filter({hasText:/OfficeLab · (Email|email) copy/}).filter({visible:true}).count(),1,'One email-copy state should be visible');
     await click('Add receipts', 'upload');
     await click('Upload 2 files', 'upload_progress');
     await click('View upload result', 'upload_partial');

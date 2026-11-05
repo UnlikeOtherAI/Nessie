@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13985
+        - id: row_13988
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13983
+            - id: button_13986
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_13984
+            - id: icon_13987
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13982
+            - id: heading_13985
               component: heading
               props:
                 text: OfficeLab · email purchase ready
                 level: 1
-            - id: button_13981
+            - id: button_13984
               component: button
               props:
                 label: Chat
@@ -55,29 +55,29 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_office_email_ready
-        - id: divider_13992
+        - id: divider_13995
           component: divider
           props: {}
-        - id: split_13991
+        - id: split_13994
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13990
+            - id: stack_13993
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_4310
+                - id: badge_4311
                   component: badge
                   props:
                     text: Ready
                     variant: outline
-                - id: paragraph_4311
+                - id: paragraph_4312
                   component: paragraph
                   props:
                     text: Reviewed separate purchase · £120.00 GBP · Office supplies · no transaction linked.
-                - id: button_4312
+                - id: button_4313
                   component: button
                   props:
                     label: Back to receipts
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-                - id: button_4313
+                - id: button_4314
                   component: button
                   props:
                     label: View retained original
@@ -95,7 +95,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: office_email_source
-            - id: section_13989
+            - id: section_13992
               component: section
               props: {}
               surface: false
@@ -116,16 +116,16 @@ page:
                   sizeKey: help_size_office_email_ready
                   collapsedKey: help_office_email_ready
               children:
-                - id: heading_13986
+                - id: heading_13989
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13987
+                - id: paragraph_13990
                   component: paragraph
                   props:
                     text: OfficeLab · email purchase ready
-                - id: button_13980
+                - id: button_13983
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: OfficeLab · email purchase ready · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13988
+                - id: button_13991
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13993
+        - id: text_13996
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13994
+        - id: button_13997
           component: button
           props:
             label: Switch team
@@ -181,7 +181,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13995
+        - id: nav_13998
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13996
+        - id: nav_13999
           component: nav
           props:
             items:

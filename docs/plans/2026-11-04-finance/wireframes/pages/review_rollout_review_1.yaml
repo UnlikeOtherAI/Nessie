@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14443
+        - id: row_14446
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14441
+            - id: button_14444
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14442
+            - id: icon_14445
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14440
+            - id: heading_14443
               component: heading
               props:
                 text: Rollout review · review 1
                 level: 1
-        - id: divider_14446
+        - id: divider_14449
           component: divider
           props: {}
-        - id: button_5057
+        - id: button_5060
           component: button
           props:
             label: Finance availability · proposal

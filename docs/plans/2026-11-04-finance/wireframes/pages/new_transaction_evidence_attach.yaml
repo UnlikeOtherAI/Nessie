@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13326
+        - id: row_13329
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13324
+            - id: button_13327
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-            - id: icon_13325
+            - id: icon_13328
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13323
+            - id: heading_13326
               component: heading
               props:
                 text: Attach OfficeLab original
                 level: 1
-            - id: button_13322
+            - id: button_13325
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_new_transaction_evidence_attach
-        - id: divider_13333
+        - id: divider_13336
           component: divider
           props: {}
-        - id: split_13332
+        - id: split_13335
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13331
+            - id: stack_13334
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                       value: true
                     - type: navigation
                       targetRoute: new_transaction_evidence
-            - id: section_13330
+            - id: section_13333
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_new_transaction_evidence_attach
                   collapsedKey: help_new_transaction_evidence_attach
               children:
-                - id: heading_13327
+                - id: heading_13330
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13328
+                - id: paragraph_13331
                   component: paragraph
                   props:
                     text: Attach OfficeLab original
-                - id: button_13321
+                - id: button_13324
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Attach OfficeLab original · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13329
+                - id: button_13332
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13334
+        - id: text_13337
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13335
+        - id: button_13338
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13336
+        - id: nav_13339
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13337
+        - id: nav_13340
           component: nav
           props:
             items:

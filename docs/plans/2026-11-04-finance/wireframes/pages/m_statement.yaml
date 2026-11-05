@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15885
+        - id: row_15888
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15883
+            - id: button_15886
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_15884
+            - id: icon_15887
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15882
+            - id: heading_15885
               component: heading
               props:
                 text: Statement to 3 November
                 level: 1
               size:
                 width: 180
-            - id: button_15881
+            - id: button_15884
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15890
+        - id: divider_15893
           component: divider
           props: {}
         - id: badge_2600
@@ -364,13 +364,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15891
+        - id: text_15894
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15892
+        - id: button_15895
           component: button
           props:
             label: Switch team
@@ -381,7 +381,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15893
+        - id: button_15896
           component: button
           props:
             label: Finance menu
@@ -400,16 +400,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15886
+        - id: heading_15889
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15887
+        - id: paragraph_15890
           component: paragraph
           props:
             text: Statement to 3 November
-        - id: button_15880
+        - id: button_15883
           component: button
           props:
             label: Ask agent
@@ -422,7 +422,7 @@ page:
               value: Statement to 3 November · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15888
+        - id: button_15891
           component: button
           props:
             label: Close panel

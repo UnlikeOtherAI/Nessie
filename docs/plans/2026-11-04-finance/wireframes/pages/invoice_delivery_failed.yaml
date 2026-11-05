@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11731
+        - id: row_11734
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11729
+            - id: button_11732
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_send
-            - id: icon_11730
+            - id: icon_11733
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11728
+            - id: heading_11731
               component: heading
               props:
                 text: Invoice email not sent
                 level: 1
-        - id: divider_11734
+        - id: divider_11737
           component: divider
           props: {}
         - id: button_3176
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11735
+        - id: text_11738
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11736
+        - id: button_11739
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11737
+        - id: nav_11740
           component: nav
           props:
             items:
@@ -128,7 +128,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11738
+        - id: nav_11741
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12939
+        - id: row_12942
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12937
+            - id: button_12940
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_errors
-            - id: icon_12938
+            - id: icon_12941
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12936
+            - id: heading_12939
               component: heading
               props:
                 text: Import 5 selected transactions?
                 level: 1
-            - id: button_12935
+            - id: button_12938
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_excluded_confirm
-        - id: divider_12946
+        - id: divider_12949
           component: divider
           props: {}
-        - id: split_12945
+        - id: split_12948
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12944
+            - id: stack_12947
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_excluded_done
-            - id: section_12943
+            - id: section_12946
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_import_excluded_confirm
                   collapsedKey: help_import_excluded_confirm
               children:
-                - id: heading_12940
+                - id: heading_12943
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12941
+                - id: paragraph_12944
                   component: paragraph
                   props:
                     text: Import 5 selected transactions?
-                - id: button_12934
+                - id: button_12937
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: Import 5 selected transactions? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12942
+                - id: button_12945
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12947
+        - id: text_12950
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12948
+        - id: button_12951
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12949
+        - id: nav_12952
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12950
+        - id: nav_12953
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21322
+        - id: row_21325
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21320
+            - id: button_21323
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_child_account
-            - id: icon_21321
+            - id: icon_21324
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21319
+            - id: heading_21322
               component: heading
               props:
                 text: Studio cash · new purchase
                 level: 1
               size:
                 width: 180
-            - id: button_21318
+            - id: button_21321
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21327
+        - id: divider_21330
           component: divider
           props: {}
         - id: input_3369
@@ -96,13 +96,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21328
+        - id: text_21331
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21329
+        - id: button_21332
           component: button
           props:
             label: Switch team
@@ -113,7 +113,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21330
+        - id: button_21333
           component: button
           props:
             label: Finance menu
@@ -132,16 +132,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21323
+        - id: heading_21326
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21324
+        - id: paragraph_21327
           component: paragraph
           props:
             text: Studio cash · new purchase
-        - id: button_21317
+        - id: button_21320
           component: button
           props:
             label: Ask agent
@@ -154,7 +154,7 @@ page:
               value: Studio cash · new purchase · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21325
+        - id: button_21328
           component: button
           props:
             label: Close panel

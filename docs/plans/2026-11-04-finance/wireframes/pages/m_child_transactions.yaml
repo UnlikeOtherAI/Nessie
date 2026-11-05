@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21336
+        - id: row_21339
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21334
+            - id: button_21337
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_child_account
-            - id: icon_21335
+            - id: icon_21338
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21333
+            - id: heading_21336
               component: heading
               props:
                 text: Studio cash · transactions
                 level: 1
               size:
                 width: 180
-            - id: button_21332
+            - id: button_21335
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21341
+        - id: divider_21344
           component: divider
           props: {}
         - id: paragraph_3377
@@ -104,17 +104,17 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_21342
+            - id: paragraph_21345
               component: paragraph
               props:
                 text: "Current child balance: "
-            - id: paragraph_21343
+            - id: paragraph_21346
               component: paragraph
               props:
                 text: "{{appState.child_balance}}"
               stateBindings:
                 text: "{{appState.child_balance}}"
-            - id: paragraph_21344
+            - id: paragraph_21347
               component: paragraph
               props:
                 text: " GBP. Main-account and other child entries are excluded."
@@ -130,13 +130,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21345
+        - id: text_21348
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21346
+        - id: button_21349
           component: button
           props:
             label: Switch team
@@ -147,7 +147,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21347
+        - id: button_21350
           component: button
           props:
             label: Finance menu
@@ -166,16 +166,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21337
+        - id: heading_21340
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21338
+        - id: paragraph_21341
           component: paragraph
           props:
             text: Studio cash · transactions
-        - id: button_21331
+        - id: button_21334
           component: button
           props:
             label: Ask agent
@@ -188,7 +188,7 @@ page:
               value: Studio cash · transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21339
+        - id: button_21342
           component: button
           props:
             label: Close panel

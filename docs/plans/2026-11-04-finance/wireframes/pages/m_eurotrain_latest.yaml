@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21863
+        - id: row_21866
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21861
+            - id: button_21864
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_eurotrain_conflict
-            - id: icon_21862
+            - id: icon_21865
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_21860
+            - id: heading_21863
               component: heading
               props:
                 text: Eurotrain · latest version
                 level: 1
               size:
                 width: 180
-            - id: button_21859
+            - id: button_21862
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21868
+        - id: divider_21871
           component: divider
           props: {}
         - id: badge_3493
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21869
+        - id: text_21872
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21870
+        - id: button_21873
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21871
+        - id: button_21874
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21864
+        - id: heading_21867
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21865
+        - id: paragraph_21868
           component: paragraph
           props:
             text: Eurotrain · latest version
-        - id: button_21858
+        - id: button_21861
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: Eurotrain · latest version · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21866
+        - id: button_21869
           component: button
           props:
             label: Close panel

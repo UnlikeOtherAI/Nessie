@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21893
+        - id: row_21896
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21891
+            - id: button_21894
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_tag_travel
-            - id: icon_21892
+            - id: icon_21895
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21890
+            - id: heading_21893
               component: heading
               props:
                 text: Local transport · 18 Oct
                 level: 1
               size:
                 width: 180
-            - id: button_21889
+            - id: button_21892
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21898
+        - id: divider_21901
           component: divider
           props: {}
         - id: paragraph_3506
@@ -65,11 +65,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_21899
+            - id: paragraph_21902
               component: paragraph
               props:
                 text: "Main account · GBP · Travel · £15.00 expense · October 2026 · tag "
-            - id: paragraph_21900
+            - id: paragraph_21903
               component: paragraph
               props:
                 text: "{{appState.travel_tag}}"
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21901
+        - id: text_21904
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21902
+        - id: button_21905
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21903
+        - id: button_21906
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21894
+        - id: heading_21897
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21895
+        - id: paragraph_21898
           component: paragraph
           props:
             text: Local transport · 18 Oct
-        - id: button_21888
+        - id: button_21891
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Local transport · 18 Oct · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21896
+        - id: button_21899
           component: button
           props:
             label: Close panel

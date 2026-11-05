@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10970
+        - id: row_10973
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10968
+            - id: button_10971
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: damaged_saved
-            - id: icon_10969
+            - id: icon_10972
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10967
+            - id: heading_10970
               component: heading
               props:
                 text: Review receipt
                 level: 1
-            - id: button_10966
+            - id: button_10969
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_damaged_review
-        - id: divider_10977
+        - id: divider_10980
           component: divider
           props: {}
-        - id: split_10976
+        - id: split_10979
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10975
+            - id: stack_10978
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       value: Ready
                     - type: navigation
                       targetRoute: damaged_ready
-            - id: section_10974
+            - id: section_10977
               component: section
               props: {}
               surface: false
@@ -126,16 +126,16 @@ page:
                   sizeKey: help_size_damaged_review
                   collapsedKey: help_damaged_review
               children:
-                - id: heading_10971
+                - id: heading_10974
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10972
+                - id: paragraph_10975
                   component: paragraph
                   props:
                     text: Studio · document Damaged_scan.pdf · same retained document
-                - id: button_10965
+                - id: button_10968
                   component: button
                   props:
                     label: Ask agent
@@ -160,7 +160,7 @@ page:
                       value: Studio · document Damaged_scan.pdf · same retained document · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10973
+                - id: button_10976
                   component: button
                   props:
                     label: Close panel
@@ -174,13 +174,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10978
+        - id: text_10981
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10979
+        - id: button_10982
           component: button
           props:
             label: Switch team
@@ -191,7 +191,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10980
+        - id: nav_10983
           component: nav
           props:
             items:
@@ -217,7 +217,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10981
+        - id: nav_10984
           component: nav
           props:
             items:

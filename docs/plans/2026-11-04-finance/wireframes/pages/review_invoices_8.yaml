@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14254
+        - id: row_14257
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14252
+            - id: button_14255
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14253
+            - id: icon_14256
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14251
+            - id: heading_14254
               component: heading
               props:
                 text: Invoices · review 8
                 level: 1
-        - id: divider_14257
+        - id: divider_14260
           component: divider
           props: {}
-        - id: button_4839
+        - id: button_4842
           component: button
           props:
             label: INV-015.pdf · £540.00
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_sent_pdf
-        - id: button_4840
+        - id: button_4843
           component: button
           props:
             label: Issued invoice preview

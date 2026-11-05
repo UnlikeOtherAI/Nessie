@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6144
+        - id: row_6147
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6142
+            - id: button_6145
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_6143
+            - id: icon_6146
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6141
+            - id: heading_6144
               component: heading
               props:
                 text: 2 receipts updated
                 level: 1
-            - id: button_6140
+            - id: button_6143
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_bulk_result
-        - id: divider_6158
+        - id: divider_6161
           component: divider
           props: {}
-        - id: split_6157
+        - id: split_6160
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6156
+            - id: stack_6159
               component: stack
               props:
                 gap: 20
@@ -98,7 +98,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts
-            - id: section_6155
+            - id: section_6158
               component: section
               props: {}
               surface: false
@@ -119,44 +119,44 @@ page:
                   sizeKey: help_size_bulk_result
                   collapsedKey: help_bulk_result
               children:
-                - id: heading_6145
+                - id: heading_6148
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6146
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_6147
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
-                - id: paragraph_6148
-                  component: paragraph
-                  props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
                 - id: paragraph_6149
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_6150
                   component: paragraph
                   props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6151
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6152
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6153
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_6151
+                - id: divider_6154
                   component: divider
                   props: {}
-                - id: heading_6152
+                - id: heading_6155
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6153
+                - id: paragraph_6156
                   component: paragraph
                   props:
                     text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
-                - id: button_6139
+                - id: button_6142
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6154
+                - id: button_6157
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6159
+        - id: text_6162
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6160
+        - id: button_6163
           component: button
           props:
             label: Switch team
@@ -212,7 +212,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6161
+        - id: nav_6164
           component: nav
           props:
             items:
@@ -238,7 +238,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6162
+        - id: nav_6165
           component: nav
           props:
             items:

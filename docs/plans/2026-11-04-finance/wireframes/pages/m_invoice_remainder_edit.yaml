@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21409
+        - id: row_21412
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21407
+            - id: button_21410
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_line_removed
-            - id: icon_21408
+            - id: icon_21411
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21406
+            - id: heading_21409
               component: heading
               props:
                 text: INV-015 · edit Printed handbook
                 level: 1
               size:
                 width: 180
-            - id: button_21405
+            - id: button_21408
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21414
+        - id: divider_21417
           component: divider
           props: {}
         - id: input_3423
@@ -110,13 +110,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21415
+        - id: text_21418
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21416
+        - id: button_21419
           component: button
           props:
             label: Switch team
@@ -127,7 +127,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21417
+        - id: button_21420
           component: button
           props:
             label: Finance menu
@@ -146,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21410
+        - id: heading_21413
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21411
+        - id: paragraph_21414
           component: paragraph
           props:
             text: INV-015 · edit Printed handbook
-        - id: button_21404
+        - id: button_21407
           component: button
           props:
             label: Ask agent
@@ -168,7 +168,7 @@ page:
               value: INV-015 · edit Printed handbook · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21412
+        - id: button_21415
           component: button
           props:
             label: Close panel

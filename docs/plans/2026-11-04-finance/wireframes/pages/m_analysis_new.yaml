@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16923
+        - id: row_16926
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16921
+            - id: button_16924
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_16922
+            - id: icon_16925
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16920
+            - id: heading_16923
               component: heading
               props:
                 text: Build an analysis
                 level: 1
               size:
                 width: 180
-            - id: button_16919
+            - id: button_16922
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16928
+        - id: divider_16931
           component: divider
           props: {}
         - id: input_2106
@@ -169,13 +169,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16929
+        - id: text_16932
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16930
+        - id: button_16933
           component: button
           props:
             label: Switch team
@@ -186,7 +186,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16931
+        - id: button_16934
           component: button
           props:
             label: Finance menu
@@ -205,16 +205,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16924
+        - id: heading_16927
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16925
+        - id: paragraph_16928
           component: paragraph
           props:
             text: Build an analysis
-        - id: button_16918
+        - id: button_16921
           component: button
           props:
             label: Ask agent
@@ -227,7 +227,7 @@ page:
               value: Build an analysis · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16926
+        - id: button_16929
           component: button
           props:
             label: Close panel

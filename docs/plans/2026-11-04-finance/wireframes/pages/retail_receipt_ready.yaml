@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13259
+        - id: row_13262
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13257
+            - id: button_13260
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_receipt_review
-            - id: icon_13258
+            - id: icon_13261
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13256
+            - id: heading_13259
               component: heading
               props:
                 text: Retail parking · ready
                 level: 1
-        - id: divider_13262
+        - id: divider_13265
           component: divider
           props: {}
         - id: badge_3626
@@ -69,13 +69,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13263
+        - id: text_13266
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_13264
+        - id: button_13267
           component: button
           props:
             label: Switch team
@@ -86,7 +86,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13265
+        - id: nav_13268
           component: nav
           props:
             items:
@@ -112,7 +112,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13266
+        - id: nav_13269
           component: nav
           props:
             items:

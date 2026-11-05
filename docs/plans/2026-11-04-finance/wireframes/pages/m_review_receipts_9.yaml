@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22887
+        - id: row_22890
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22885
+            - id: button_22888
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22886
+            - id: icon_22889
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22884
+            - id: heading_22887
               component: heading
               props:
                 text: Receipts · review 9
                 level: 1
               size:
                 width: 180
-        - id: divider_22890
+        - id: divider_22893
           component: divider
           props: {}
-        - id: button_4603
+        - id: button_4606
           component: button
           props:
             label: RR-023 · review manual details
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_manual_review
-        - id: button_4604
+        - id: button_4607
           component: button
           props:
             label: RR-023 · manually reviewed
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_manual_ready
-        - id: button_4605
+        - id: button_4608
           component: button
           props:
             label: Retained original
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_damaged_original
-        - id: button_4606
+        - id: button_4609
           component: button
           props:
             label: Eurotrain · ET-432 changed
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_eurotrain_conflict
-        - id: button_4607
+        - id: button_4610
           component: button
           props:
             label: Kuwait supplies · check amount
@@ -96,33 +96,6 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_kwd_precision_error
-        - id: button_4608
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_receipt_source_download
-        - id: button_4609
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_receipt_source_2_download
-        - id: button_4610
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_linked_receipt_source_download
         - id: button_4611
           component: button
           props:
@@ -131,8 +104,35 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_linked_receipt_source_2_download
+              targetRoute: m_receipt_source_download
         - id: button_4612
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_source_2_download
+        - id: button_4613
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_linked_receipt_source_download
+        - id: button_4614
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_linked_receipt_source_2_download
+        - id: button_4615
           component: button
           props:
             label: Shared receipts
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_receipts
-        - id: button_4613
+        - id: button_4616
           component: button
           props:
             label: Review new supplier payment
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_supplier_pay_new_confirm
-        - id: button_4614
+        - id: button_4617
           component: button
           props:
             label: Eurotrain · latest version

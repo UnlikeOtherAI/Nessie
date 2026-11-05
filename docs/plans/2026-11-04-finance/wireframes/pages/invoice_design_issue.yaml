@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12769
+        - id: row_12772
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12767
+            - id: button_12770
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_draft
-            - id: icon_12768
+            - id: icon_12771
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12766
+            - id: heading_12769
               component: heading
               props:
                 text: Issue Design services INV-015?
                 level: 1
-            - id: button_12765
+            - id: button_12768
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_issue
-        - id: divider_12776
+        - id: divider_12779
           component: divider
           props: {}
-        - id: split_12775
+        - id: split_12778
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12774
+            - id: stack_12777
               component: stack
               props:
                 gap: 20
@@ -125,7 +125,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_issue_pdf
-            - id: section_12773
+            - id: section_12776
               component: section
               props: {}
               surface: false
@@ -146,16 +146,16 @@ page:
                   sizeKey: help_size_invoice_design_issue
                   collapsedKey: help_invoice_design_issue
               children:
-                - id: heading_12770
+                - id: heading_12773
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12771
+                - id: paragraph_12774
                   component: paragraph
                   props:
                     text: Issue Design services INV-015?
-                - id: button_12764
+                - id: button_12767
                   component: button
                   props:
                     label: Ask agent
@@ -180,7 +180,7 @@ page:
                       value: Issue Design services INV-015? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12772
+                - id: button_12775
                   component: button
                   props:
                     label: Close panel
@@ -194,13 +194,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12777
+        - id: text_12780
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12778
+        - id: button_12781
           component: button
           props:
             label: Switch team
@@ -211,7 +211,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12779
+        - id: nav_12782
           component: nav
           props:
             items:
@@ -237,7 +237,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12780
+        - id: nav_12783
           component: nav
           props:
             items:

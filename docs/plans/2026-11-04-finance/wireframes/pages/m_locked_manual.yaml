@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20249
+        - id: row_20252
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20247
+            - id: button_20250
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_partial
-            - id: icon_20248
+            - id: icon_20251
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20246
+            - id: heading_20249
               component: heading
               props:
                 text: Enter invoice details
                 level: 1
               size:
                 width: 180
-            - id: button_20245
+            - id: button_20248
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20254
+        - id: divider_20257
           component: divider
           props: {}
         - id: paragraph_3063
@@ -131,13 +131,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20255
+        - id: text_20258
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20256
+        - id: button_20259
           component: button
           props:
             label: Switch team
@@ -148,7 +148,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20257
+        - id: button_20260
           component: button
           props:
             label: Finance menu
@@ -167,16 +167,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20250
+        - id: heading_20253
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20251
+        - id: paragraph_20254
           component: paragraph
           props:
             text: Enter invoice details
-        - id: button_20244
+        - id: button_20247
           component: button
           props:
             label: Ask agent
@@ -189,7 +189,7 @@ page:
               value: Enter invoice details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20252
+        - id: button_20255
           component: button
           props:
             label: Close panel

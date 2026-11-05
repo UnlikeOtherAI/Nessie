@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22995
+        - id: row_22998
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22993
+            - id: button_22996
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22994
+            - id: icon_22997
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22992
+            - id: heading_22995
               component: heading
               props:
                 text: Reconciliation · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_22998
+        - id: divider_23001
           component: divider
           props: {}
-        - id: button_4739
+        - id: button_4742
           component: button
           props:
             label: Reconcile Company card
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_card
-        - id: button_4740
+        - id: button_4743
           component: button
           props:
             label: Company card · ready to reconcile
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reconcile_card_ready
-        - id: button_4741
+        - id: button_4744
           component: button
           props:
             label: Company card · Statement to 3 November
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_statement_card
-        - id: button_4742
+        - id: button_4745
           component: button
           props:
             label: October statement
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_statement_october
-        - id: button_4743
+        - id: button_4746
           component: button
           props:
             label: Correct OfficeLab expense
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_expense_correction
-        - id: button_4744
+        - id: button_4747
           component: button
           props:
             label: Review OfficeLab correction
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_expense_correction_review
-        - id: button_4745
+        - id: button_4748
           component: button
           props:
             label: OfficeLab correction recorded

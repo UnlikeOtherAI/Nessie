@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9130
+        - id: row_9133
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9128
+            - id: button_9131
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_9129
+            - id: icon_9132
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9127
+            - id: heading_9130
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-            - id: button_9126
+            - id: button_9129
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_015_current
-        - id: divider_9140
+        - id: divider_9143
           component: divider
           props: {}
-        - id: split_9139
+        - id: split_9142
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9138
+            - id: stack_9141
               component: stack
               props:
                 gap: 20
@@ -264,7 +264,7 @@ page:
                       scope: app
                       key: invoice_015_view
                       equals: design_paid
-            - id: section_9137
+            - id: section_9140
               component: section
               props: {}
               surface: false
@@ -285,31 +285,31 @@ page:
                   sizeKey: help_size_invoice_015_current
                   collapsedKey: help_invoice_015_current
               children:
-                - id: heading_9131
+                - id: heading_9134
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9132
+                - id: paragraph_9135
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_9133
+                - id: divider_9136
                   component: divider
                   props: {}
-                - id: heading_9134
+                - id: heading_9137
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9135
+                - id: paragraph_9138
                   component: paragraph
                   props:
                     text: INV-015 · Oak & Co
-                - id: button_9125
+                - id: button_9128
                   component: button
                   props:
                     label: Ask agent
@@ -334,7 +334,7 @@ page:
                       value: INV-015 · Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9136
+                - id: button_9139
                   component: button
                   props:
                     label: Close panel
@@ -348,13 +348,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9141
+        - id: text_9144
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9142
+        - id: button_9145
           component: button
           props:
             label: Switch team
@@ -365,7 +365,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9143
+        - id: nav_9146
           component: nav
           props:
             items:
@@ -391,7 +391,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9144
+        - id: nav_9147
           component: nav
           props:
             items:

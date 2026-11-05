@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15914
+        - id: row_15917
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15912
+            - id: button_15915
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statement
-            - id: icon_15913
+            - id: icon_15916
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15911
+            - id: heading_15914
               component: heading
               props:
                 text: Correct reconciled transaction
                 level: 1
               size:
                 width: 180
-            - id: button_15910
+            - id: button_15913
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15919
+        - id: divider_15922
           component: divider
           props: {}
         - id: alert_896
@@ -104,13 +104,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15920
+        - id: text_15923
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15921
+        - id: button_15924
           component: button
           props:
             label: Switch team
@@ -121,7 +121,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15922
+        - id: button_15925
           component: button
           props:
             label: Finance menu
@@ -140,16 +140,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15915
+        - id: heading_15918
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15916
+        - id: paragraph_15919
           component: paragraph
           props:
             text: Correct reconciled transaction
-        - id: button_15909
+        - id: button_15912
           component: button
           props:
             label: Ask agent
@@ -162,7 +162,7 @@ page:
               value: Correct reconciled transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15917
+        - id: button_15920
           component: button
           props:
             label: Close panel
