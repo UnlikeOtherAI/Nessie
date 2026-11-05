@@ -72,7 +72,7 @@ const toolRun = async (
   pool: Pool,
   s: Seed,
   room: Room,
-  asker: { live: boolean; userId: string },
+  asker: { live: boolean; userId: string; messageId?: string },
 ) => {
   const sink = createConsumedSourceSink()
   const payload = await askerPayload(prisma, s, asker.userId)
@@ -83,7 +83,7 @@ const toolRun = async (
     assert.equal(viewer.kind, 'user')
     if (viewer.kind === 'user') {
       sink.openRequestedReads({
-        messageId: randomUUID(),
+        messageId: asker.messageId ?? randomUUID(),
         scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
         userId: asker.userId,
       })
@@ -167,6 +167,35 @@ runDatabaseTest('search bodies enter the applied ledger once; learned indexes do
     assert.doesNotMatch(index, /Body hidden/)
     assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: indexed.run.run.id,
       appliedAt: { not: null } } }), 0)
+  })
+})
+
+runDatabaseTest('ordinary recall omits the current captured request and preserves earlier messages and exact reads', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const room = devRoom(s)
+    const id = s.thoughts.devRoom
+    const thought = await prisma.thought.findUniqueOrThrow({ where: { id } })
+    const thread = await prisma.thread.create({ data: { channelId: room.channelId } })
+    const message = () => prisma.message.create({ data: { threadId: thread.id, role: 'user',
+      userId: s.devId, content: thought.content } })
+    const earlier = await message()
+    const current = await message()
+    const metadata = (source: string) => ({ memory_origin: 'user_authored_team_message', source_message_id: source })
+    await prisma.thought.update({ where: { id }, data: { metadata: metadata(earlier.id) } })
+    const previous = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId, messageId: current.id })
+    const history = await runMemorySearchTool(previous.context, { query: 'spend', limit: 20 })
+    assert.ok(memoryIdsIn(history).includes(id))
+    assert.match(history, /record=user_message/)
+    assert.match(history, /not proof that work was completed/)
+
+    await prisma.thought.update({ where: { id }, data: { metadata: metadata(current.id) } })
+    const now = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId, messageId: current.id })
+    const result = await runMemorySearchTool(now.context, { query: 'spend', limit: 20 })
+    assert.ok(!memoryIdsIn(result).includes(id), 'the current prompt is not evidence of earlier work')
+    assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: now.run.run.id } }), 0)
+    assert.equal((await prisma.thought.findUniqueOrThrow({ where: { id } })).deletedAt, null)
+    const exact = JSON.parse(await runMemoryReadTool(now.context, { id })) as { content: string }
+    assert.equal(exact.content, thought.content, 'an intentional authorized read still works')
   })
 })
 

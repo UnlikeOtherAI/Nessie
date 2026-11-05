@@ -38,6 +38,7 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
   thoughtLineageScopes, thoughtWithinReach } from './memory-lineage.js'
 
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
+import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
 import { memoryIndexParts, type RecalledThought } from './memory-index.js'
 
@@ -221,6 +222,8 @@ export const recallMemories = async (
     ? options.requestedBy
     : null
 
+  const currentMessageId = options.exactMemoryId ? null : requestedBy?.messageId ?? payload.messageId
+
   const mode: ScopeResolutionMode = actsAsPerson
     ? 'personal_assistant'
     : effectiveUserId
@@ -333,6 +336,7 @@ export const recallMemories = async (
       || !found.some(result => learningMetadataOf(result.metadata))
       || await agentMemoryEnabled(deps.prisma, context.agent.id)
     const retained = found.filter((result) => inTeam.has(result.id)
+      && !isCurrentRequestCopy(result.metadata, currentMessageId)
       && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata)
       && (allowDocuments || !learningMetadataOf(result.metadata)))
     if (retained.length === 0) return retained
