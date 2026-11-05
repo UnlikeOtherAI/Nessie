@@ -2,7 +2,7 @@
   "baseRevision": "a7a752b53210534275fd052b6c9852f9fd37090a",
   "rendererRevision": "4ab934b734",
   "captureStartHead": "a091608aeb47b7d4736678d9a0347ce5c54245fc",
-  "rendererNote": "Unchanged states retain verified f03669d3b4 captures. Contact Retry and corrected blocked-save copy were captured from the working source committed as4ab934b734; only these visibly changed states were recaptured.",
+  "rendererNote": "Unchanged states retain verified f03669d3b4 captures. Contact Retry and corrected blocked-save copy were captured from the working source committed as 4ab934b734; only these visibly changed states were recaptured.",
   "host": "Windows 11 Minis; permitted fallback after Maxis disk/memory overload",
   "browser": "Headless Chromium via Playwright",
   "theme": "nessie",

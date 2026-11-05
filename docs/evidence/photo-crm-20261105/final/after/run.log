@@ -22,3 +22,14 @@ PASS create confirmation retained after dismiss/reload; only explicit Confirm co
 PASS accepted confirmation response loss reconciles original create; no second Confirm
 Supplement: CRM_CREATE_PENDING_ONLY=1 node admin/e2e/crm-records/create-recovery.mjs; exit 0
 PASS unresolved confirmation reconciles pending state before explicit Confirm
+
+Round 5 contact-recovery-after; renderer 4ab934b734; exit 0
+PASS contact recovery 1280: typed name, visible Retry, original request and same person
+PASS contact recovery 390: typed name, visible Retry, original request and same person
+
+Round 5 initial-confirmation; renderer 4ab934b734; exit 0
+PASS lost initial confirmation returns same retained challenge before explicit Confirm
+
+Round 5 storage-refusal; renderer 4ab934b734; exit 0
+PASS create 1280 blocked storage prevents dispatch
+PASS create 390 blocked storage prevents dispatch

@@ -446,3 +446,10 @@ copy use the final Round 5 source. Current changed-file TS/MJS lint,
 translations and whitespace checks pass for the UI-owned files. The integrated
 base whitespace audit separately reports terminal CRs in two sibling-owned
 worker/runtime files; they were reported to the coordinator and not edited here.
+
+Round 5 final renderer: `4ab934b734`. Final admin TypeScript passed; focused
+TS/MJS lint, all seven-language translations and UI-owned whitespace checks
+passed. The final manifest/table and complete per-side stdout now include the
+contact doorway, invalid-list recovery, lost initial confirmation and corrected
+blocked-save cases. Backend receipt/cache-drift acceptance is independently
+owned by the coordinator/MCP reviewer. No native build was run.

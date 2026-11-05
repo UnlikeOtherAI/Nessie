@@ -15,3 +15,7 @@ PASS CRM_MODEL_CONFLICT 390: truthful failure and healthy empty recovery
 create-recovery exit 0
 PASS create 1280 lost response and cache revision preserve original attempt
 PASS create 390 lost response and cache revision preserve original attempt
+
+Round 5 contact-recovery-before; renderer 4ab934b734; exit 0
+PASS contact recovery 1280: typed name, visible Retry, original request and same person
+PASS contact recovery 390: typed name, visible Retry, original request and same person
