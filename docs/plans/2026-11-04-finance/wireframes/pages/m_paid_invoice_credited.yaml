@@ -140,8 +140,8 @@ page:
             condition:
               type: state_equals
               scope: app
-              key: invoice_014_credited
-              equals: true
+              key: invoice_014_refunded
+              equals: false
         - id: paragraph_3981
           component: paragraph
           props:
