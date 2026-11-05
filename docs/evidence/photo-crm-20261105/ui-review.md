@@ -397,7 +397,7 @@ an uncertain result. The body told the person to Retry, but no Retry was
 visible. `AddContactsDialog.tsx:203` now uses the shared form's recovery
 state to relabel that existing button; an incomplete unrelated list choice
 cannot disable reconciliation. `CreateCrmRecordBody` forwards the optional
-state callback; no new panel, route, control or string was added.
+state callback; no new panel, route or control was added.
 
 The routed typed-person fixture passed at both widths with first/last name,
 visible Retry, preserved original values/body/key and the same resulting
@@ -421,3 +421,28 @@ and existing Retry/Confirm controls explain or resolve actual blocked work.
 Native initial-challenge response loss and pending-confirmation/cache-only
 revision recovery remain backend findings owned by the MCP reviewer; this is
 not a claim that the overall native audit is clean.
+
+Round 5 completed UI checks: typed-person recovery passed desktop and phone,
+including an incomplete unrelated list choice that cannot block Retry. The
+lost-initial-confirmation case passed: original POST returned the same retained
+challenge, no automatic Confirm or new native challenge occurred, and explicit
+Confirm completed once. These remain HTTP fixtures; native receipt/token
+retention and maintenance are separately verified by the coordinator.
+
+Visual review removed the redundant unclassified failure notice beside the
+specific held-attempt recovery instruction. Named refusal/reconnect feedback
+remains. The coordinator also caught inaccurate draft wording when the required
+local flush fails: the details are only in memory. The form now uses a plain
+seven-language message, “Your details could not be saved. Keep this window open
+and try again.” Neither pre-dispatch catch echoes an exception. The targeted
+blocked-storage rerun passed both widths with zero dispatch, editable words,
+no obsolete durable-draft claim and no raw exception text. Only those two
+visibly changed failure images were recaptured. The new contact Retry state
+has matching actual-original-base pairs for desktop and phone.
+
+The final comparison now contains 22 state/device rows. Unchanged final
+states keep their verified captures; contact Retry and corrected blocked-save
+copy use the final Round 5 source. Current changed-file TS/MJS lint,
+translations and whitespace checks pass for the UI-owned files. The integrated
+base whitespace audit separately reports terminal CRs in two sibling-owned
+worker/runtime files; they were reported to the coordinator and not edited here.

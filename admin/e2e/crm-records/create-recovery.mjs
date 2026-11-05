@@ -7,6 +7,7 @@ import { createProfileFixture } from './profile-fixture.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 const fixed = process.env.CRM_CREATE_EXPECT_FIXED !== '0'
+const onlyStorage = process.env.CRM_CREATE_STORAGE_ONLY === '1'
 const onlyFailure = process.env.CRM_CREATE_PENDING_ONLY === '1' || process.env.CRM_CREATE_INITIAL_ONLY === '1'
 const shots = process.env.CRM_CREATE_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'crm-create-recovery')
 const walk = async (browser, width, blocked = false) => {
@@ -50,7 +51,10 @@ const walk = async (browser, width, blocked = false) => {
       && response.request().method() === 'GET')
     await dialog.getByRole('button', { name: 'Create business', exact: true }).click()
     if (blocked) {
-      await dialog.getByRole('alert').waitFor()
+      await dialog.getByRole('alert').getByText(
+        'Your details could not be saved. Keep this window open and try again.', { exact: true }).waitFor()
+      assert(!(await dialog.innerText()).includes('Your draft is kept'))
+      assert(!(await dialog.innerText()).includes('QuotaExceededError'))
       assert.equal(calls.length, 0, 'Create dispatched without durable recovery')
       assert(await input().isEnabled())
       assert.equal(await input().inputValue(), 'Retry cafe (Falkirk)')
@@ -218,10 +222,10 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
   await warmAdmin(browser, '/comms/businesses')
   for (const width of onlyFailure ? [] : [1280, 390]) {
-    await walk(browser, width)
+    if (!onlyStorage) await walk(browser, width)
     if (fixed) await walk(browser, width, true)
   }
-  if (fixed) {
+  if (fixed && !onlyStorage) {
     if (process.env.CRM_CREATE_PENDING_ONLY !== '1' && process.env.CRM_CREATE_INITIAL_ONLY !== '1') {
       await refused(browser); await confirmation(browser); await confirmation(browser, true)
     }
