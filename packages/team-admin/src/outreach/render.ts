@@ -47,8 +47,8 @@ const variantFor = (variants: Map<string, MessageTemplateVariant>, language: str
   variants.get(language) ?? [...variants.values()].find((variant) => sameLanguage(variant.language, language)) ?? null
 
 /** Where a language's text comes from before any translation: its own variant, or the source. */
-const sourceWording = async (batch: OutreachBatchRow, language: string,
-  variants: Map<string, MessageTemplateVariant> | null): Promise<Wording | null> => {
+export const outreachSourceWording = (batch: OutreachBatchRow, language: string,
+  variants: Map<string, MessageTemplateVariant> | null): Wording | null => {
   if (!variants) {
     return { body: batch.body, fromLanguage: batch.sourceLanguage, subject: batch.subject, variantId: null }
   }
@@ -103,7 +103,7 @@ export const prepareOutreachRenderings = async (
   const made: Array<{ language: string; wording: Wording }> = []
   const { smsOptOutLine } = await readOutreachSettings(prisma, scope)
   for (const language of languages.filter((tag) => !current.has(tag))) {
-    const source = await sourceWording(batch, language, variants)
+    const source = outreachSourceWording(batch, language, variants)
     if (!source) continue
     // An ad-hoc batch that does not translate sends its own words to everybody.
     const wording = batch.translate || batch.templateId ? await translated(source, language, deps.translate) : source

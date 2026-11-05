@@ -3,7 +3,7 @@ import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { customerProviderForAuthority, type CustomerAuthority, type CustomerProvider } from '@nessie/team-admin'
 
-import { createDeepCrmHumanCall } from './deepcrm-human-call.js'
+import { createDeepCrmHumanCall } from '@nessie/mcp-manage'
 
 /** Who is reading: the signed-in person and the request they made. */
 export type CustomerViewer = {

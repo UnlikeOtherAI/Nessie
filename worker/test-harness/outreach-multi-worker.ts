@@ -10,7 +10,7 @@ const input = JSON.parse(process.argv[2]!) as { job: OutreachSendJob; conversati
 const prisma = new PrismaClient()
 let held = false
 try {
-  await sendOutreachBatch({ prisma,
+  await sendOutreachBatch({ prisma, readConsent: async () => new Map(),
     prepareAuthority: async () => ({ decision: { entitlements: { kind: 'local' }, status: 'allowed' },
       consume: async () => ({ status: 'allowed' }) }) as unknown as PreparedSavedActorAuthority,
     send: async (message) => {

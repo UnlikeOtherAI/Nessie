@@ -85,6 +85,9 @@ audience pass, the batch's `fields` or a recipient's own. A malformed
 `{{…}}` is refused when the batch is written (`OUTREACH_MERGE_FIELD_INVALID`).
 A recipient missing a value is skipped (`missing_field`), never sent
 "Dear ,".
+The audience pass checks only the wording selected for that recipient's
+language, using the same variant selection as rendering. Fields in another
+language or an unapproved WhatsApp revision cannot exclude that recipient.
 
 Translation happens per language before approval. `prepareOutreachRenderings`
 asks the team's translation, through the injected `OutreachTranslatePort`
@@ -162,6 +165,11 @@ of them names its claim, so a worker that lost its rows writes nothing.
   number, the team's email skip list, a message from another batch in the
   last 24 hours), and for marketing whether CRM consent the worker read again
   was withdrawn. A hit is settled `skipped`.
+  The worker reads the claimed records afresh through the shared
+  `@nessie/mcp-manage` human DeepCRM transport, under the re-admitted Send
+  authority and exact team. It does not use the UI record cache. An unavailable
+  CRM releases the claims and pauses for automatic recovery; a lost sender or
+  CRM scope pauses for authorization. No message key is stamped in either case.
 - **Send key.** `stampOutreachSendKey` writes a fresh UUID under the claim
   before the sender is called. Writing it is also the check that the claim
   still belongs to this worker. The key is the sender's idempotency key, so
@@ -224,7 +232,7 @@ functions and no tables.
   per row: merge (`outreachMessageFor`); in one transaction, check the
   presser still holds a responder or manager grant and consume their
   authority, then write the send key; send; settle. Nothing is begun more
-  than 90 seconds after the claim, so a slow provider cannot carry a claim to
+  than 90 seconds after the claim, including the consent lookup, so a slow provider cannot carry a claim to
   the four-minute horizon. A drain stops between two messages, and the rows
   not begun go back.
 - **The channel's own sender.** SMS goes through `startCommsSmsConversation`.

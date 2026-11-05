@@ -317,7 +317,8 @@ export const startWorker = async (
   })
   // Clients › Outreach: one message per recipient through the channel's own sender, as the person who sent it.
   registerOutreachSendSubscription({
-    abortSignal: abortController.signal, config, encryptionKeyRing, fileService, humanAuthorityAdmission, prisma,
+    abortSignal: abortController.signal, config, deepCrm, encryptionKeyRing, fileService,
+    humanAuthorityAdmission, prisma, secretResolver: mcpSecrets.resolver,
     subscribe, uoaAssuranceResolver,
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.

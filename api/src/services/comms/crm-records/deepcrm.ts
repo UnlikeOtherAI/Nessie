@@ -10,7 +10,7 @@ import {
   type CrmFieldDefinition,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
 
 import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'

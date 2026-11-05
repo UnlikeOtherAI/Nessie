@@ -9,6 +9,7 @@ import {
 } from '@nessie/schemas'
 import {
   claimOutreachRecipients,
+  CustomerProviderError,
   currentOutreachSendAuthority,
   finishOutreachBatchIfSettled,
   outreachMessageFor,
@@ -34,6 +35,7 @@ import {
   type PrepareOutreachAuthority,
 } from './authority.js'
 import type { OutreachChannelSend } from './channel-send.js'
+import type { OutreachConsentReader } from './consent.js'
 import {
   OUTREACH_REFUSALS_IN_A_ROW,
   OUTREACH_SEND_INTERVAL_MS,
@@ -59,6 +61,7 @@ export type OutreachSendDeps = {
   prisma: PrismaClient
   /** The transport boundary. The claims and settlements around it are never injected. */
   send: OutreachChannelSend
+  readConsent: OutreachConsentReader
   humanAuthorityAdmission?: HumanAuthorityAdmission
   prepareAuthority?: PrepareOutreachAuthority
 }
@@ -108,7 +111,7 @@ const deliverSlice = async (deps: OutreachSendDeps, slice: Slice, signal: AbortS
   const renderings = new Map(batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
     .map((row) => [row.language, row]))
   const waiting = [...slice.claims]
-  const startedAt = Date.now()
+  const startedAt = Math.min(Date.now(), Date.parse(waiting[0]!.claimedAt))
   let refusedInARow = 0
   try {
     // A drain or a lost lock stops the slice between two messages: the one in flight settles, the rest go back.
@@ -181,8 +184,21 @@ const prepareSlice = async (deps: OutreachSendDeps, batch: Batch, epochId: strin
   }
   const claimed = await claimOutreachRecipients(prisma, { authorityEpochId: epochId, batchId: batch.id,
     limit: OUTREACH_PACING[batch.channel as OutreachChannel] })
-  // The second look: a STOP, an unsubscribe or another batch's message since the audience was read.
-  const skips = await outreachSecondLook(prisma, batch, claimed, new Date())
+  if (claimed.length === 0) return null
+  let consent: Awaited<ReturnType<OutreachConsentReader>> = new Map()
+  try {
+    if (batch.purpose === 'marketing') consent = await deps.readConsent({ authority, claims: claimed, epoch })
+  } catch (error) {
+    await releaseOutreachClaims(prisma, { batchId: batch.id, claimedAt: claimed[0]!.claimedAt,
+      ids: claimed.map((claim) => claim.id) })
+    if (!(error instanceof CustomerProviderError)) throw error
+    const denied = error.code === 'UNAUTHORIZED'
+    await pauseBatch(prisma, batch, epoch.id, denied ? 'authorization' : 'senderUnavailable',
+      denied ? null : OUTREACH_LIMITS.senderRetryMs)
+    return null
+  }
+  // STOP, unsubscribe, another batch's message, and CRM consent changed since review.
+  const skips = await outreachSecondLook(prisma, batch, claimed, new Date(), consent)
   for (const claim of claimed) {
     const reason = skips.get(claim.id)
     if (reason) await settleOutreachRecipient(prisma, claim, { reason, to: 'skipped' })

@@ -97,7 +97,7 @@ export const outreachSecondLook = async (
   batch: { audience: unknown; channel: string; endpointId: string; id: string; purpose: string; teamId: string },
   claims: readonly Pick<OutreachClaim, 'address' | 'authorityId' | 'id'>[],
   now: Date,
-  consent: ReadonlyMap<string, NewsletterConsent | null> = new Map(),
+  consent: ReadonlyMap<string, NewsletterConsent | null>,
 ): Promise<Map<string, OutreachSkipReason>> => {
   const stops = await outreachHardStops(db, batch, claims.map((claim) => claim.address), now)
   const skips = new Map<string, OutreachSkipReason>()
