@@ -78,6 +78,37 @@ connects each client is in [connecting MCP clients](../connecting-mcp-clients.md
   revoke any of them. The personal list stays self-only: a credential list is a
   list of live footholds, not general reading.
 
+## CRM records and fields
+
+The sixteen `nessie_clients_crm_*` tools adapt the Clients CRM application
+services: catalogue and object schema; record search/read/create/update; field
+define/edit/archive; object definition; relationship list/write/pending; native
+timeline/context and note/interaction writes. Values follow each object's live
+schema, including structured opening hours and custom fields. DeepCRM remains
+the only durable record store.
+
+These are bounded product operations under the credential's human authority,
+as the other public Clients tools are. They are not an arbitrary DeepCRM MCP
+proxy and do not impersonate a Nessie agent. The credential's identifier stays
+audit attribution, never an invented DeepCRM agent identity. Internal agents
+continue to discover DeepCRM's native `mcp_crm_*` tools under their own agent
+and run provenance.
+
+Each tool resolves the admitted selected team's live Clients membership and
+the canonical service rechecks the native CRM authority. The input cannot
+override that team or choose another provider. Reads require `clients_read`;
+writes require `clients_write` plus the human's normal record/schema rights.
+Writes retain the live authority/schema/record revision checks. A failed or
+redacted read cannot become a writable value. Native confirmation and approval
+results stay pending: there is no MCP confirmation/continuation tool. The
+program must report that a person needs to complete the action in Clients.
+The schema and fields screens remain their owning UI surfaces.
+
+The focused `@nessie/api test:mcp-crm` Turbo gate covers the actual MCP SDK and
+the canonical record service against PostgreSQL, with the native provider
+boundary controlled. The separate live photo journey and its UI/native MCP
+readback remain [manual acceptance](../testing/clients-mcp-photo.md).
+
 ## Website tools while the person is offline
 
 The separately approved `website_tools` scope exposes the registered Site Agent's
