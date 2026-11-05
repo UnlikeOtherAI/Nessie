@@ -100,7 +100,12 @@ try {
         await publishPackage(state)
         await expectText(page, 'Recovered after reconnect')
         await openChat()
-        await page.locator('[data-testid="workspace-drawer"]:visible').getByRole('textbox').waitFor()
+        const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
+        await drawer.getByRole('textbox').fill('Change this reusable component')
+        const sent = page.waitForResponse(response => response.url().endsWith('/messages')
+          && response.request().method() === 'POST')
+        await drawer.getByRole('button', { name: 'Send message', exact: true }).click()
+        await sent
         await capture('private-chat')
         if (width >= 1024) {
           const columns = new URL(page.url()); columns.searchParams.set('view', 'columns')
@@ -151,6 +156,14 @@ try {
       assert.match(await presenceTile.getAttribute('aria-label'),
         /Dana Rivera.*content\/pages\/home.yaml/)
       await capture('lines-presence')
+      peer.location.anchor = { kind: 'file', path: 'content/components/footer.yaml' }
+      await feed(page, [['collab.presence', peer]])
+      await presenceTile.click()
+      if (width < 1024) await page.getByRole('button', { name: 'Go to Dana Rivera', exact: true }).click()
+      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/components/footer.yaml')
+      await expectText(page, 'Changed on another device')
+      await selectFile('content/pages/about.yaml')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
       state.conflictNext = true
       await page.getByRole('radio', { name: 'Cards', exact: true }).click()
       await page.getByRole('alert').getByText('The action failed. Try again.').waitFor()
@@ -235,7 +248,7 @@ try {
       assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
         conflictRecovery: true, reconnect: true, privateChat: true, fileMenu: true,
-        componentPreview: true, reloadAndBack: true, errors })
+        componentPreview: true, presenceJump: true, reloadAndBack: true, errors })
     } catch (error) {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
