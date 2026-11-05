@@ -1194,6 +1194,7 @@
     "watching": "Modifications surveillées",
     "needsAttention": "La surveillance nécessite votre attention",
     "title": "Surveiller les modifications",
+    "recordUnavailable": "Chargez la fiche pour démarrer ou modifier une surveillance. Vous pouvez toujours suspendre une surveillance existante.",
     "changes": "Quelles modifications ?",
     "criteria": "Que recherchez-vous ?",
     "criteriaPlaceholder": "Par exemple : un changement de propriétaire ou une personne qui rejoint une autre entreprise.",

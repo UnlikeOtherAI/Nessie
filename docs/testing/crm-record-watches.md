@@ -28,3 +28,6 @@ paused/stopped headers and a 390×660 recovery check.
 The short-phone checks assert that Save/Reload is visible immediately after a
 failure. Both Save and Pause are disabled during a settings conflict. A team
 without an eligible agent has an explicit Message me recovery path.
+Cold-load outage checks open both person and business URLs without a native
+catalog or record response, reach the same eye/dialog, pause without native
+metadata, reload the paused preference and retry the record before resuming.

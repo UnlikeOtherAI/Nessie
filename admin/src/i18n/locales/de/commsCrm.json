@@ -1194,6 +1194,7 @@
     "watching": "Änderungen werden beobachtet",
     "needsAttention": "Beobachtung erfordert Aufmerksamkeit",
     "title": "Änderungen beobachten",
+    "recordUnavailable": "Laden Sie den Datensatz, um eine Beobachtung zu starten oder zu ändern. Eine bestehende Beobachtung können Sie weiterhin pausieren.",
     "changes": "Welche Änderungen?",
     "criteria": "Worauf möchten Sie achten?",
     "criteriaPlaceholder": "Zum Beispiel: Eigentümerwechsel oder Wechsel einer Person zu einem anderen Unternehmen.",

@@ -17,12 +17,17 @@ const validateConfig = (value: z.infer<typeof ConfigFieldsSchema>, ctx: z.Refine
     ctx.addIssue({ code: 'custom', path: ['agentId'], message: 'Choose the agent to notify.' })
 }
 export const CrmWatchConfigSchema = ConfigFieldsSchema.superRefine(validateConfig)
-export const CrmWatchWriteSchema = CrmWriteScopeSchema.extend({ ...config,
+export const CrmWatchWriteSchema = CrmWriteScopeSchema.partial().extend({ ...config,
+  objectId: z.string().uuid(),
   expectedRevision: z.number().int().nonnegative().nullable(),
-}).strict().superRefine(validateConfig)
+}).strict().superRefine((value, ctx) => {
+  validateConfig(value, ctx)
+  if (value.enabled) for (const key of ['authorityVersion', 'schemaVersion'] as const)
+    if (value[key] === undefined) ctx.addIssue({ code: 'custom', path: [key], message: 'Reload the record.' })
+})
 export const CrmRecordWatchSchema = z.object({
   ...config,
-  id: z.string().uuid(), revision: z.number().int().nonnegative(),
+  id: z.string().uuid(), objectId: z.string().min(1), revision: z.number().int().nonnegative(),
   health: z.enum(['ok', 'unavailable', 'needs_sign_in', 'agent_unavailable', 'criteria_unavailable']),
   checkedAt: z.string().datetime({ offset: true }).nullable(),
   matchedAt: z.string().datetime({ offset: true }).nullable(),

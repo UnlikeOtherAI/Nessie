@@ -1194,6 +1194,7 @@
     "watching": "Modifiche monitorate",
     "needsAttention": "Il monitoraggio richiede attenzione",
     "title": "Monitora le modifiche",
+    "recordUnavailable": "Carica il record per avviare o modificare un monitoraggio. Puoi comunque sospendere un monitoraggio esistente.",
     "changes": "Quali modifiche?",
     "criteria": "Che cosa cerchi?",
     "criteriaPlaceholder": "Ad esempio: un cambio di proprietà o una persona che passa a un’altra azienda.",

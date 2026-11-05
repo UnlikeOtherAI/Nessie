@@ -1194,6 +1194,7 @@
     "watching": "Cambios vigilados",
     "needsAttention": "La vigilancia necesita atención",
     "title": "Vigilar cambios",
+    "recordUnavailable": "Carga el registro para iniciar o cambiar un seguimiento. Aun así, puedes pausar un seguimiento existente.",
     "changes": "¿Qué cambios?",
     "criteria": "¿Qué buscas?",
     "criteriaPlaceholder": "Por ejemplo: un cambio de propietario o alguien que pasa a otra empresa.",

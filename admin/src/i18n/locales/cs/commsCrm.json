@@ -1208,6 +1208,7 @@
     "watching": "Změny se sledují",
     "needsAttention": "Sledování vyžaduje pozornost",
     "title": "Sledování změn",
+    "recordUnavailable": "Pro spuštění nebo změnu sledování načtěte záznam. Stávající sledování můžete i tak pozastavit.",
     "changes": "Které změny?",
     "criteria": "Jaké změny vás zajímají?",
     "criteriaPlaceholder": "Například změna vlastníka nebo přechod člověka do jiné firmy.",

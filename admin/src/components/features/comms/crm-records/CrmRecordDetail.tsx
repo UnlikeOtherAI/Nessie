@@ -72,7 +72,8 @@ export const CrmRecordDetail = ({ below, kind }: {
     : null
   const query = useCrmRecordDetail(scope, recordId ?? '')
   const detail = query.isSuccess ? query.data : null
-  const watchSource = useCrmRecordWatch(detail?.schema ?? null, detail?.record.id ?? '')
+  const watchScope = authorityScope ?? (provider === 'deepcrm' && teamId ? { provider, teamId } : null)
+  const watchSource = useCrmRecordWatch(watchScope, recordId ?? '', detail?.schema ?? null)
   const [watchOpen, setWatchOpen] = useState(false)
   const watch = watchSource.query.data?.watch
   // Basic contact access remains independent when field metadata is refused.
@@ -133,7 +134,7 @@ export const CrmRecordDetail = ({ below, kind }: {
         },
       ]
     : []
-  if (detail?.schema.provider === 'deepcrm') actions.push({ id: 'record-watch', icon: 'eye',
+  if (watchScope?.provider === 'deepcrm' && recordId) actions.push({ id: 'record-watch', icon: 'eye',
     compact: !watch || (watch.enabled && watch.health === 'ok'), collapse: 'never', priority: 100,
     selected: Boolean(watch?.enabled && watch.health === 'ok'),
     label: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
@@ -150,7 +151,7 @@ export const CrmRecordDetail = ({ below, kind }: {
         leading={person?.leading}
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
-      {watchOpen && detail ? <CrmRecordWatchDialog key={`${identity}:${detail.schema.authorityId}:${detail.record.id}`}
+      {watchOpen && watchScope ? <CrmRecordWatchDialog key={`${identity}:${watchScope.teamId}:${recordId}`}
         source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
         <QueryState

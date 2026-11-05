@@ -6,7 +6,7 @@ import type { z } from 'zod'
 import { createCrmAuthorityAccess, readCrmRecordAnchor, type CrmProfileDeps } from './access.js'
 import { CrmRecordError } from './provider.js'
 
-type Scope = { provider: 'deepcrm' | 'hubspot'; teamId: string; objectId: string; recordId: string }
+type Scope = { provider: 'deepcrm' | 'hubspot'; teamId: string; objectId?: string; recordId: string }
 const view = (watch: CommsCrmRecordWatch | null) => ({ watch: watch ? CrmRecordWatchSchema.parse({
   ...watch, checkedAt: watch.checkedAt?.toISOString() ?? null, matchedAt: watch.matchedAt?.toISOString() ?? null,
 }) : null })
@@ -37,9 +37,12 @@ export const createCrmRecordWatchService = (deps: CrmProfileDeps) => {
       // They remain readable for pausing during a DeepCRM outage.
       return view(watch)
     },
-    async save(actor: AuthorizedActionContext, scope: Scope, input: z.infer<typeof CrmWatchWriteSchema>) {
+    async save(actor: AuthorizedActionContext, scope: Scope & { objectId: string },
+      input: Omit<z.infer<typeof CrmWatchWriteSchema>, 'objectId'>) {
       const { authority, where } = await ready(actor, scope)
-      if (input.enabled) access.assertRevision(authority, input.authorityVersion)
+      if (input.enabled && (input.authorityVersion === undefined || input.schemaVersion === undefined))
+        throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
+      if (input.enabled) access.assertRevision(authority, input.authorityVersion!)
       let baseline: string | undefined
       if (input.enabled) {
         const provider = await access.providerFor(actor, authority)
@@ -69,7 +72,7 @@ export const createCrmRecordWatchService = (deps: CrmProfileDeps) => {
           health: 'ok', nextCheckAt: new Date(), ...(baseline === undefined ? {} : { cursor: baseline }) }
         return previous ? tx.commsCrmRecordWatch.update({ where: { id: previous.id },
           data: { ...data, revision: { increment: 1 } } })
-          : tx.commsCrmRecordWatch.create({ data: { ...where, ...data, cursor: baseline! } })
+          : tx.commsCrmRecordWatch.create({ data: { ...where, objectId: scope.objectId, ...data, cursor: baseline! } })
       })
       return view(watch)
     },

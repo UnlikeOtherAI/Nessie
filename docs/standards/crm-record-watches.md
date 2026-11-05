@@ -13,8 +13,11 @@ record edits, incoming/outgoing relationship changes and relevant schema events.
 Every worker read delegates as the exact original creator, with fresh UOA
 admission. Watches hold stable record pointers, configuration, source authority
 references and delivery/cursor state; no CRM record or UOA profile mirror.
-The API repeats the native record/schema read on enable. Pausing owned settings
-does not need an available CRM. Cursor progress and native event ordering are
+The API repeats the native record/schema read on enable. Watch preferences use
+the stable team/record route, independently of the native catalog and details.
+Their object pointer lets a person pause from a cold page load during a CRM
+outage, including the person URL that carries no object id. Enabling needs current
+authority/schema versions; pausing does not. Cursor progress and native event ordering are
 validated at the boundary.
 
 The worker checks due watches under the cluster sweep lock. Quiet reads advance

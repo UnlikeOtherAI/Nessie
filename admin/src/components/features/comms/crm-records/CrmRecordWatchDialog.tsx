@@ -13,17 +13,19 @@ import { RecipientBar } from '../../../shared/RecipientBar'
 
 type WatchSource = ReturnType<typeof useCrmRecordWatch>
 const defaults: CrmWatchConfig = { enabled: true, level: 'any', criteria: '', target: 'me', agentId: null }
-const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRecordWatch | null;
+const WatchForm = ({ watch, update, targets, canEnable, onClose, onReload }: { watch: CrmRecordWatch | null;
+  canEnable: boolean;
   targets: WatchSource['targets']; update: WatchSource['update']; onClose: () => void; onReload: () => void }) => {
   const { t } = useTranslation('commsCrm')
+  const { t: commonT } = useTranslation('common')
   const { token } = useAuthSession()
   const [draft, setDraft] = useState<CrmWatchConfig>(() => watch ? { enabled: watch.enabled,
     level: watch.level, criteria: watch.criteria, target: watch.target, agentId: watch.agentId } : defaults)
   const [revision] = useState(watch?.revision ?? null)
   const actions = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (update.isError) actions.current?.scrollIntoView({ block: 'nearest' })
-  }, [update.error, update.isError])
+    if (update.isError || !canEnable) actions.current?.scrollIntoView({ block: 'nearest' })
+  }, [canEnable, update.error, update.isError])
   const agents = useAgents({ enabled: draft.target === 'agent' })
   const eligible = (agents.data ?? []).filter(agent => agent.agentKind === 'shared'
     && targets.data?.agentIds.includes(agent.id))
@@ -37,7 +39,12 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
   return <form id="crm-record-watch-form" className="grid gap-5" onSubmit={event => {
     event.preventDefault(); void save({ ...draft, enabled: true })
   }}>
-    <fieldset disabled={update.isPending} className="grid gap-5">
+    {!canEnable ? <div role="status" className="grid gap-2 text-sm text-[color:var(--tx2)]">
+      <p>{t('watch.recordUnavailable')}</p>
+      <button type="button" className="admin-button admin-button-secondary justify-self-start"
+        onClick={onReload}>{commonT('retry')}</button>
+    </div> : null}
+    <fieldset disabled={update.isPending || !canEnable} className="grid gap-5">
       <FormField label={t('watch.changes')} help={t(`watch.levelHelp.${draft.level}`)}>
         <Select value={draft.level} onChange={event => setDraft(current => ({ ...current,
           level: event.target.value as CrmWatchConfig['level'] }))}>
@@ -80,7 +87,7 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
     </div> : null}
     <div ref={actions} className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={update.isPending
-        || changed || !CrmWatchConfigSchema.safeParse({ ...draft, enabled: true }).success}>
+        || !canEnable || changed || !CrmWatchConfigSchema.safeParse({ ...draft, enabled: true }).success}>
         {t(watch ? watch.enabled ? watch.health === 'ok' || watch.health === 'unavailable'
           ? 'watch.save' : 'watch.restart' : 'watch.resume' : 'watch.start')}</button>
       {watch?.enabled ? <button type="button" className="admin-button admin-button-secondary"
@@ -102,7 +109,7 @@ export const CrmRecordWatchDialog = ({ source, onClose }: { source: WatchSource;
         {t(!watch.enabled ? 'watch.paused' : `watch.health.${watch.health}`)}</p> : null}
       <QueryState query={source.query} loadingLabel={t('loading')} errorLabel={t('watch.loadFailed')}>
         {() => <WatchForm key={generation} watch={source.query.data?.watch ?? null}
-          update={source.update} targets={source.targets}
+          update={source.update} targets={source.targets} canEnable={source.canEnable}
           onClose={onClose} onReload={() => { void source.reload().then(() => {
             source.update.reset(); setGeneration(value => value + 1)
           }) }} />}
