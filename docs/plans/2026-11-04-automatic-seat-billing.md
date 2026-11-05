@@ -472,6 +472,20 @@ and delayed webhook delivery.
   original-account key, zero Nessie subscriptions and no published regional
   licensed prices or complete manual offer sets. Existing customers in that
   account preclude substituting the named sandbox.
+- All 15 UOA credit purchases passed in the named sandbox. The real Checkouts
+  covered 5, 10, 20, 100 and 500 in each currency. Each payment saved a card
+  and produced an invoice and one wallet entry. Automatic reload stayed off.
+  EUR and GBP used live Stripe FX quotes. Replaying the original failed USD 5
+  event into a reconstructed pending purchase granted 5,000 credits once.
+  Resuming an interrupted EUR 5 Checkout used its original row and session.
+- Applying the catalog provisioner twice in the named sandbox produced three
+  monthly licensed prices. EUR 2.99 is `price_1UYEz0Ger0cNi5R2zSdZ5Ct1`,
+  GBP 2.99 is `price_1UYEz6Ger0cNi5R2c1UZ1r3k` and USD 3.99 is
+  `price_1UYEytGer0cNi5R2hnkXs2EK`. Each has unspecified tax behaviour.
+- Twelve PostgreSQL cases verified standard, custom and zero-price seats with
+  paid or waived usage at both operator assignment scopes. The effective
+  tariff month governs Checkout and invitation admission. Two concurrent
+  acceptances raised the seat quantity from two to three and three to four.
 - The original invitation incident has no identified cause. Staging had no
   active Nessie seat subscription that could have run out of purchased seats.
 

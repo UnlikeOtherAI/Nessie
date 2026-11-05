@@ -372,6 +372,21 @@ issued document bytes are not rewritten or translated by Nessie. Both pages reus
 client keeps its short-lived endpoint-bound actor signer in a separate service;
 authentication, native scope evidence and expiry are unchanged.
 
+## Registration and invitations
+
+When a newly created organisation has selected its region, its owner lands on
+Credits and billing. UOA's current statement supplies the monthly unit price
+and the action that opens card registration. Paid automatic seats include the
+owner. Only prepaid usage terms offer a separate credit purchase during setup.
+If the statement is unavailable, the owner can retry on the same page.
+
+A pending invitation incurs no charge. An accepted member on an automatic paid
+plan starts a prorated seat. Removing the member reduces the renewal quantity
+without a refund. The invite form keeps the draft when UOA refuses capacity or
+requires payment. A billing manager can open Billing from that refusal.
+UOA owns seat counts, tariff exceptions, card payments, credit balances and
+invoices. See the [billing evaluations](../testing/billing-evaluation.md).
+
 ## App Store apps sell nothing
 
 The iOS app and the Mac App Store build of Nessie Desktop show no purchase
