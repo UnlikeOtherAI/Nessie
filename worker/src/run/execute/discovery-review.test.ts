@@ -15,7 +15,7 @@ test('clear Jev admission avoids a generative reviewer; all evidence stays on th
     inference: {
       decide: async request => {
         assert.match(String(request.state.request), /deployment decision/)
-        return { continuation: { choice: 'continue', probabilities: { continue: 0.95, review: 0.05 } } }
+        return { continuation: { type: 'choice', choice: 'continue', probabilities: { continue: 0.95, review: 0.05 } } }
       },
       runUtility: async () => { assert.fail('extra generative review') },
     },
