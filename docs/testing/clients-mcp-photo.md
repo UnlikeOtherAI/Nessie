@@ -46,6 +46,16 @@ read-only scopes, foreign teams, stale versions, nonwritable fields and native
 approval states. The native provider response is controlled in that gate; it
 does not establish the live photo result.
 
+Internal Clients tools and public MCP reads present SHA-256 revision metadata
+as `nessie_crm_revision_<digest>` identifiers. Return these references unchanged
+in schema, record and profile writes. Both adapters decode only contract-owned
+revision fields before canonical admission and dispatch. Canonical hashes,
+idempotency receipts, sealed continuations and exact-version checks remain
+unchanged. User values, labels and field configuration still pass through the
+ordinary secret filter; arbitrary nested revision-looking keys are not exempt.
+The management gates cover a real fingerprint through read, secret filtering,
+exact own-source authorization, write and readback, plus stale-reference refusal.
+
 The canonical internal typed record writer is `clients_crm_record_write`;
 `clients_crm_schema_write` defines a typed hours field through the same product
 writer as Fields, including its presentation metadata. Read via

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { parseAgentId, parseChannelId, parseOrganizationId, parseTeamId, type AuthorizedActionContext,
+import { parseAgentId, parseChannelId, parseOrganizationId, parseTeamId, redactDetectedSecrets,
+  type AuthorizedActionContext,
   type CommsContactAgentRequest, type CrmField } from '@nessie/schemas'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { authorizeCrmWriteDisclosure, consumeCrmWriteDisclosure,
@@ -104,6 +105,41 @@ test('the real management handler consumes this exact capability before one cano
   assert.equal(JSON.parse(result.outputPreview).recordId, 'cafe')
   await assert.rejects(runClientsManagementTool(f.call.toolName, context as never, f.call.args), /expired or changed/)
   assert.equal(calls, 1)
+})
+
+test('a real schema fingerprint survives the read/redaction/write boundary without weakening the exact permit', async () => {
+  const f = fixture()
+  const revision = '6c1234f93521b86e87405d79a0536c182edf40b213673d5829aec1f570c98a62'
+  f.current.schema.schemaVersion = revision
+  const context = { prisma: f.prisma, agentId: AGENT, actorContext: f.call.actorContext,
+    channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM },
+    run: { id: RUN, threadId: OTHER, messageId: MESSAGE, interactive: true }, toolCallId: 'call-1',
+    consumedSources: f.sources, clientsIdentityOperation: f.clientsIdentityOperation }
+  const read = await runClientsManagementTool('clients_crm_read', { ...context,
+    actorContext: { ...context.actorContext, actionContext: { ...context.actorContext.actionContext,
+      toolId: 'clients_crm_read' } } } as never,
+    { action: 'schema', object: { kind: 'businesses' } })
+  const schema = JSON.parse(redactDetectedSecrets(read.outputPreview))
+  assert.notEqual(redactDetectedSecrets(revision), revision)
+  assert.equal(redactDetectedSecrets(schema.schemaVersion), schema.schemaVersion,
+    'the identifier also survives argument values being filtered on their own')
+  f.call.args.record = { ...(f.call.args.record as object), schemaVersion: schema.schemaVersion }
+  const grant = await f.mint()
+  assert.equal(grant.status, 'authorized')
+  if (grant.status !== 'authorized') return
+  let dispatches = 0
+  await runClientsManagementTool(f.call.toolName, { ...context, crmWriteDisclosurePermit: grant.permit,
+    clientsIdentityOperation: async (request: CommsContactAgentRequest) => {
+      dispatches += 1
+      assert.equal(request.action.operation, 'client_management')
+      if (request.action.operation === 'client_management'
+        && request.action.management.tool === 'clients_crm_record_write')
+        assert.equal(request.action.management.input.record.schemaVersion, revision)
+      return { state: 'done', recordId: 'cafe' }
+    } } as never, f.call.args)
+  assert.equal(dispatches, 1)
+  f.current.schema.schemaVersion = `${revision.slice(0, -1)}3`
+  assert.equal((await f.mint()).status, 'denied', 'old public references do not bypass canonical freshness')
 })
 
 test('a typed Hours field has its own exact permit; a record update pins the existing record revision', async () => {

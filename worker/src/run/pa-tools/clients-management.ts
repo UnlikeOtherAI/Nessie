@@ -1,9 +1,11 @@
-import { ClientsManagementOperationSchema, clientsOutreachActionWrites,
+import { clientsOutreachActionWrites, presentCrmCatalog, presentCrmDirectory, presentCrmObject,
+  presentCrmRecordDetail, presentCrmProfileProposal,
   type CommsContactAgentRequest } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertTeamWriteDestination } from './team-write-destination.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
+import { canonicalClientsManagement } from '../execute/clients-write-target.js'
 
 /** Model arguments never contain the actor, team or internal transport proof. */
 export const runClientsManagementTool = async (toolName: string, context: BuiltinToolRuntimeContext,
@@ -15,9 +17,7 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
     throw new Error('A live person must request this work in the selected team.')
   }
   if (!context.clientsIdentityOperation) throw new Error('Clients management is unavailable on this server.')
-  const action = ClientsManagementOperationSchema.parse({ operation: 'client_management',
-    management: { tool: toolName, input: args } })
-  const { management } = action
+  const management = canonicalClientsManagement(toolName, args)
   const teamWrite = management.tool === 'clients_crm_profile_write'
     || management.tool === 'clients_crm_schema_write' || management.tool === 'clients_crm_record_write'
     || ((management.tool === 'clients_outreach_manage' || management.tool === 'clients_template_manage')
@@ -35,9 +35,19 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
       'These changes are shared with the team. Restricted source content cannot be copied here.')
   }
   const request: CommsContactAgentRequest = { agentId: context.agentId, runId: context.run.id,
-    actorContext: context.actorContext, action, ...(context.toolCallId ? { toolCallId: context.toolCallId } : {}) }
+    actorContext: context.actorContext, action: { operation: 'client_management', management },
+    ...(context.toolCallId ? { toolCallId: context.toolCallId } : {}) }
   const result = await context.clientsIdentityOperation(request)
   // Canonical DTOs do not prove all returned material is team-common (native visibility and private setup apply).
   context.consumedSources?.add({ scopeType: 'user', scopeId: resolveEffectiveUserId(context)! })
-  return { outputPreview: JSON.stringify(result) }
+  let presented = result
+  if (management.tool === 'clients_crm_read') {
+    const { action } = management.input
+    presented = action === 'catalog' ? presentCrmCatalog(result) : action === 'schema' ? presentCrmObject(result)
+      : action === 'get' ? presentCrmRecordDetail(result) : presentCrmDirectory(result)
+  } else if (management.tool === 'clients_crm_profile_read') {
+    if (management.input.action === 'catalog') presented = presentCrmCatalog(result)
+    else if (management.input.action === 'review') presented = presentCrmProfileProposal(result)
+  }
+  return { outputPreview: JSON.stringify(presented) }
 }
