@@ -387,3 +387,20 @@ its safe projection had no derived title. Use a neutral link caption in the
 knowledge tool presentation and preserve the published-only projection.
 Verify listing, exact reading and the returned link through the ordinary UI;
 do not fall back to mutable draft metadata.
+
+## 5 November: explicit published-only arguments
+
+The fe690 ordinary browser flow opened the correct empty published file, but
+its retained calls contained publishedOnly as the string "True". The KB
+dispatcher silently interpreted that as false. That trial does not verify the
+published-only projection, even though its document link and read succeeded.
+
+At the existing KB dispatch boundary, normalize only explicit true/false
+string spellings (case-insensitive, surrounding whitespace allowed) to the
+declared boolean. Keep omission as the existing false default. Refuse every
+other explicitly supplied value as invalid arguments before a read or write
+handler; never silently drop a requested restriction. Apply this to the same
+search, list, read and publish-request flag, without changing access checks
+or global argument coercion. Add dispatch-level privacy/refusal checks, retain
+the earlier trial and repeat the same normal-user published-only request on
+the corrected source. No inference call or success threshold is added.
