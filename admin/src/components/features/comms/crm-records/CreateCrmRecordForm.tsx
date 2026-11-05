@@ -26,6 +26,7 @@ export const CreateCrmRecordForm = ({
   onCancel,
   onCreated,
   onPendingChange,
+  onRecoveryChange,
   initialValues,
   draftContext,
   submitLabel,
@@ -40,6 +41,7 @@ export const CreateCrmRecordForm = ({
   onCancel?: () => void
   onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
+  onRecoveryChange?: (recovering: boolean) => void
   /** The button, in the words of the host that asked for the record: "Create person" for a contact's. */
   submitLabel?: string | undefined
 }) => {
@@ -89,6 +91,8 @@ export const CreateCrmRecordForm = ({
   useEffect(() => {
     onPendingChange?.(frozen)
   }, [frozen, onPendingChange])
+  const recovering = Boolean(attempt) && !frozen
+  useEffect(() => { onRecoveryChange?.(recovering) }, [recovering, onRecoveryChange])
   const valueOf = (field: CrmField): unknown =>
     field.key === schema.nameField && affiliation ? nameValue : changed[field.key]
   const editable = (field: CrmField): boolean => !field.readOnly

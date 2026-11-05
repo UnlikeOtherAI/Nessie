@@ -382,3 +382,42 @@ The wrapper verifies HTTP 200/Vite HMR, reuses only its own Vite server, runs
 the four headless routed suites, records their outcomes and stops its server.
 Native persistence, installed executor/photo acceptance and receipt/authority
 failure-path verification remain the coordinator/backend reviewer's work.
+
+## Round 5 — integrated ordinary doorways
+
+Reviewed integrated source `7fdff5a2c158db64d964e9e7b3b4627f3310fa89`.
+Its renderer source matches the prior captured UI; receipt/schema changes
+were reviewed at their canonical boundary without repeating unchanged suites.
+
+**[P2, fixed] Add contacts hides the named recovery action.** The supported
+People → Add contacts → By hand doorway hosts the shared record form with an
+external footer. `CreateCrmRecordForm` hides its own buttons for a `formId`
+host, while `AddContactsDialog` still labelled its button Add contact after
+an uncertain result. The body told the person to Retry, but no Retry was
+visible. `AddContactsDialog.tsx:203` now uses the shared form's recovery
+state to relabel that existing button; an incomplete unrelated list choice
+cannot disable reconciliation. `CreateCrmRecordBody` forwards the optional
+state callback; no new panel, route, control or string was added.
+
+The routed typed-person fixture passed at both widths with first/last name,
+visible Retry, preserved original values/body/key and the same resulting
+person with one creation. The actual original-base run also passed and exposed
+the lost draft. Additional incomplete-list and lost-initial-confirmation
+checks are running at this source checkpoint. Admin TypeScript, changed-file
+ESLint and seven-language translation lint passed; the final post-checkpoint
+TypeScript rerun is in progress. Terminal CRs in four owned files were
+normalised to LF as requested by the integrated whitespace check.
+
+An initial HubSpot concern was disproved by the actual supported boundary:
+`resolution.ts:17` and this standard's connector-only contract already refuse
+historical HubSpot CRM storage. No retired provider path was restored. Mock
+HubSpot success is not evidence of supported native storage.
+
+No further UI reachability or unnecessary-element finding was identified in
+this pass after checking the hours record/Fields/More fields doors, channel
+Services, template fields, ordinary Add business and Add contacts, and the
+existing header assistant for model failures. The inline recovery sentence
+and existing Retry/Confirm controls explain or resolve actual blocked work.
+Native initial-challenge response loss and pending-confirmation/cache-only
+revision recovery remain backend findings owned by the MCP reviewer; this is
+not a claim that the overall native audit is clean.
