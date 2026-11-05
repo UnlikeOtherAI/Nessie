@@ -30,7 +30,7 @@ const isFundingAdmissionNotice = (message: RawHumanMessage): boolean => {
 const LocalSourceRefusalMetadataSchema = z.object({
   postedByRunId: z.string().uuid(),
   agentFailureNotice: z.object({ key: z.literal('local_source_permission') }).strict(),
-})
+}).strict()
 
 /** This server key contains no prompt material, even when its failed run read some. */
 const isLocalSourceRefusal = (message: RawHumanMessage & { content?: string }): boolean =>
