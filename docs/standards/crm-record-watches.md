@@ -61,7 +61,7 @@ Temporary model transport failures, timeouts, rate limits and service outages al
 retry automatically without changing the saved configuration or pending cursor.
 The retry notice covers any unavailable watch dependency. Unjudgeable evidence,
 model access or credit refusals, and an explicitly unknown paid outcome still stop
-the watch visibly; an unknown paid attempt never authorizes another attempt.
+the watch visibly; an unknown paid attempt never authorizes an automatic retry.
 
 The event producer is [DeepCRM PR 9](https://github.com/UnlikeOtherAI/deepcrm.live/pull/9).
 Nessie must not be released before that native `record_ids` contract is deployed.
