@@ -62,7 +62,22 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
         blocks: [admitContextBlock({ ...block, messages: [{ role: 'user', content: 'shortened' }] })] })
       await assert.rejects(commitContextView(prisma, run.id, 2, changed), /protected assignment/)
       const payload = { output: 'complete original'.repeat(300_000) }
-      const id = await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [receipt] })
+      let evidenceAttempts = 0
+      const evidenceTransient = {
+        $transaction: async <T>(work: (tx: Prisma.TransactionClient) => Promise<T>) =>
+          prisma.$transaction(async tx => {
+            const result = await work(tx)
+            evidenceAttempts += 1
+            if (evidenceAttempts === 1) throw new Prisma.PrismaClientKnownRequestError('Transaction expired', {
+              code: 'P2028', clientVersion: 'test',
+            })
+            return result
+          }),
+      } as unknown as PrismaClient
+      const id = await retainContextEvidence({ prisma: evidenceTransient, runId: run.id,
+        payload, sourceReceipts: [receipt] })
+      assert.equal(evidenceAttempts, 2)
+      assert.equal(await prisma.runContextEvidence.count({ where: { runId: run.id } }), 1)
       const stricter = { ...receipt, source: { ...receipt.source, id: 'restricted-source' } }
       assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [stricter] }), id)
       const anotherVersion = { ...receipt, source: { ...receipt.source, version: '2', hash: 'another-hash' } }
