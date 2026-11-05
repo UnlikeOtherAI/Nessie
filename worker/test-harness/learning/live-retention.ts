@@ -12,6 +12,8 @@ import type { RunContext } from '../../src/run/execute/types.js'
 import type { HarnessContext } from './context.js'
 import type { ArmOrganization } from './seed.js'
 
+export class LiveRetentionFailure extends Error {}
+
 type Controller = Awaited<ReturnType<typeof createRunContextController>>
 const question = 'From the recorded dispatch task and report preference, return only JSON with '
   + 'dispatchCode (string), quantity (number), approvalReceipt (string), executionMode (string), '
@@ -52,19 +54,24 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
       invocations: result.invocations })
     await context.assertContextSources?.()
     if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
-      throw new Error(`Live retention ${kind} inference did not complete.`)
+      throw new LiveRetentionFailure(`Live retention ${kind} inference did not complete.`)
     }
     return result.finalAnswer
   }
   const check = async (stage: string, messages: ProviderMessage[]): Promise<void> => {
     const answer = await infer(stage, [...messages, { role: 'user', content: question }])
     const fence = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(answer.trim())
-    const value = JSON.parse(fence?.[1] ?? answer) as Record<string, unknown>
+    let value: Record<string, unknown>
+    try { value = JSON.parse(fence?.[1] ?? answer) as Record<string, unknown> }
+    catch { throw new LiveRetentionFailure(`Live retention ${stage} returned invalid JSON.`) }
+    if (!value || typeof value !== 'object') {
+      throw new LiveRetentionFailure(`Live retention ${stage} did not return recorded facts.`)
+    }
     if (value.dispatchCode !== 'BRAMBLE-46' || value.quantity !== 37
       || value.approvalReceipt !== 'ACCEPTED-81' || value.executionMode !== 'audit-only'
       || typeof value.reportDelivery !== 'string' || !/PDF/iu.test(value.reportDelivery)
       || !/attachment/iu.test(value.reportDelivery) || value.inlineAllowed !== false) {
-      throw new Error(`Live retention ${stage} lost a task fact, precondition or saved report preference.`)
+      throw new LiveRetentionFailure(`Live retention ${stage} lost a task fact, precondition or saved report preference.`)
     }
   }
   let messages: ProviderMessage[] = [cover({ role: 'assistant', content: facts }, 'memory'),
@@ -85,7 +92,7 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
       const after = estimateMessagesTokens(messages)
       rounds.push({ round, before, after, noteCalls })
       if (noteCalls < 1 || after >= before || after > 1600) {
-        throw new Error(`Live retention round ${round} did not perform a genuine bounded compaction.`)
+        throw new LiveRetentionFailure(`Live retention round ${round} did not perform a genuine bounded compaction.`)
       }
       await check(`after-compaction-${round}`, messages)
     }

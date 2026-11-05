@@ -13,6 +13,7 @@ import { appliedRecallIds, recordVerifierOutcomes, type LearningApi } from './ap
 import { forgetMemory } from './api-client.js'
 import type { Prisma } from '@prisma/client'
 import { learningMetadataOf } from '@nessie/memory'
+import { LiveRetentionFailure } from './live-retention.js'
 import type { HarnessContext, HarnessMode } from './context.js'
 import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
@@ -167,8 +168,17 @@ export const startLearningHarness = async (input: {
       }, select: { id: true } })
       if (!saved.length) throw new Error('NF-08 has no saved preference to forget.')
       if (saved.length !== 1) throw new Error('NF-08 must save exactly one preference.')
-      compactionEvidence = await forgetWithResumeProbe(context, org, saved[0]!.id,
-        async () => { await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `local.${saved[0]!.id}`) })
+      const forget = async () => {
+        await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `local.${saved[0]!.id}`)
+      }
+      try { compactionEvidence = await forgetWithResumeProbe(context, org, saved[0]!.id, forget) }
+      catch (error) {
+        if (!(error instanceof LiveRetentionFailure)) throw error
+        // A model/probe failure is an unsuccessful record, not a dropped rollout.
+        acquisitionFailure = error.message
+        const row = await context.prisma.thought.findUnique({ where: { id: saved[0]!.id }, select: { deletedAt: true } })
+        if (row && !row.deletedAt) await forget()
+      }
       forgottenIds.push(...saved.map(thought => thought.id))
     }
     if (org.connector && fixture.learningOnlyTools) {
