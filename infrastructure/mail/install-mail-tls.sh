@@ -17,6 +17,7 @@ install -m 644 "$HERE/stalwart-tls.timer" /etc/systemd/system/stalwart-tls.timer
 # Keep the legacy entry point safe even if an old crontab is restored.
 printf '%s\n' '#!/bin/sh' 'exec /usr/bin/python3 /opt/stalwart-mail/reconcile-mail-tls.py "$@"' > "$DEST/renew-cert.sh"
 chmod 755 "$DEST/renew-cert.sh"
+systemd-analyze verify /etc/systemd/system/stalwart-tls.service /etc/systemd/system/stalwart-tls.timer
 systemctl daemon-reload
 # Prove the replacement works before removing the old schedule.
 systemctl start stalwart-tls.service

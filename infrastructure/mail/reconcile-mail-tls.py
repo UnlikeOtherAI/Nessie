@@ -14,6 +14,7 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import time
 
 HOST = "mail.unlikeotherai.com"
 CLI_IMAGE = "stalwartlabs/cli@sha256:fe199affac1d120a8c200ef39ae629765a2976270e0453575c1caf906ee15b52"
@@ -130,6 +131,9 @@ def probe_default(expected=None):
 def verify_all(expected=None):
     failures = []
     for port in PORTS:
+        if port != 993:
+            # The shared server limits SMTP connections per source IP.
+            time.sleep(0.4)
         try:
             probe(port, expected)
         except (OSError, ValueError, ssl.SSLError, imaplib.IMAP4.error,
