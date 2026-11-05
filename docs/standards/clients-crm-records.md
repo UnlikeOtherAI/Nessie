@@ -491,6 +491,11 @@ decision remains mandatory; no first-time automatic confirmation is introduced.
 
 `nessie_clients_crm_record_confirm` passes only the explicit confirmed sealed
 product continuation to this same service. The separate
+`nessie_clients_crm_object_confirm/relation_confirm/journal_confirm` tools use
+their own canonical sealed continuation families. Each requires an explicit
+human confirmation and rechecks the original actor/subject, selected team,
+native target, current authority/schema and expiry. They accept neither raw
+native invocation nor interchangeable tokens. The separate
 `nessie_clients_crm_decision_list/get/answer` adapters read and answer only
 `deepcrm.tool.continue` requests through the canonical approval service. They
 keep selected-team visibility, current human UOA role, exact original person

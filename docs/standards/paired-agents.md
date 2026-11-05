@@ -111,6 +111,12 @@ redacted read cannot become a writable value. Product-record confirmation uses
 target-bound continuation and explicit `confirmed:true`; it accepts no raw tool
 arguments or substituted request state. Current rights and exact native schema
 remain required, and exact-create recovery retains the original attempt key.
+Object definitions, relationships and journal entries have separate sealed
+continuation families: `nessie_clients_crm_object_confirm`, `relation_confirm`
+and `journal_confirm` call those exact canonical services. Tokens cannot be
+interchanged between families or applied to another record. All are public
+human decisions, with current rights and native checks; internal PAs gain no
+confirmation or approval action.
 
 `nessie_clients_crm_decision_list/get/answer` reaches only the existing native
 `deepcrm.tool.continue` approval family. It reuses canonical selected-team

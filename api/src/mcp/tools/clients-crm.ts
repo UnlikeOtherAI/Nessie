@@ -62,7 +62,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     description: 'Create a record using fields and authority/schema revisions from the live object schema. '
       + 'Structured opening hours, JSON and custom fields retain their schema types. Nothing is sent to customers. '
       + 'Reuse its UUID idempotencyKey and exact original body after a lost response; do not issue a second key. '
-      + 'A native confirmation or approval remains for a person to answer in Clients.',
+      + 'A granting human may use record_confirm for its sealed confirmation; native approval uses decision_answer.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...Create.parse(input.record), operation: 'create' })),
@@ -82,7 +82,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     inputSchema: { ...Record.shape, record: CrmRecordWriteSchema },
     description: 'Change only the named CRM values using the authority/schema and record versions last read. '
       + 'Native schema, redaction, identity and conflict checks are the same as the record editor’s. '
-      + 'A native confirmation or approval remains for a person to answer in Clients.',
+      + 'A granting human may use record_confirm for its sealed confirmation; native approval uses decision_answer.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...CrmRecordWriteSchema.parse(input.record), operation: 'update',
@@ -114,9 +114,17 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_object_define', title: 'Define a CRM object', effect: 'write',
     inputSchema: { definition: CrmObjectDefineWriteSchema },
     description: 'Define a custom CRM object with the same manager authority and schema revision checks as Fields. '
-      + 'Any native confirmation or approval remains for a person in Clients.',
+      + 'Use object_confirm for its sealed human confirmation, or decision_answer for native approval.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.objects.define(context.actorContext, scope, CrmObjectDefineWriteSchema.parse(input.definition))),
+  },
+  {
+    name: 'nessie_clients_crm_object_confirm', title: 'Confirm a CRM object definition', effect: 'write',
+    inputSchema: { confirmation: CrmContinuationSchema },
+    description: 'Explicitly confirm the granting human’s exact sealed object definition. '
+      + 'Canonical admin, subject/team, authority/schema and expiry checks remain; no definition can be substituted.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) => crm.objects.confirm(
+      context.actorContext, scope, CrmContinuationSchema.parse(input.confirmation).continuation)),
   },
   {
     name: 'nessie_clients_crm_relations_list', title: 'Read CRM relationships', effect: 'read',
@@ -131,10 +139,19 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_relation_write', title: 'Change a CRM relationship', effect: 'write',
     inputSchema: { ...Anchor.shape, relation: CrmRelationWriteSchema },
     description: 'Link, unlink or replace a relationship using the catalogue schema and revision checks. '
-      + 'Native confirmation and recovery rules are preserved; read pending for an interrupted change.',
+      + 'Use relation_confirm for its sealed human confirmation; read pending for an interrupted change.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.relations.write(context.actorContext, scope, objectId.parse(input.objectId), recordId.parse(input.recordId),
         CrmRelationWriteSchema.parse(input.relation))),
+  },
+  {
+    name: 'nessie_clients_crm_relation_confirm', title: 'Confirm a CRM relationship change', effect: 'write',
+    inputSchema: { ...Anchor.shape, confirmation: CrmContinuationSchema },
+    description: 'Explicitly confirm only the granting human’s sealed relationship change at this exact record. '
+      + 'Canonical subject/team, target, current native relationship policy, revisions and expiry remain required.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) => crm.relations.confirm(
+      context.actorContext, scope, objectId.parse(input.objectId), recordId.parse(input.recordId),
+      CrmContinuationSchema.parse(input.confirmation).continuation)),
   },
   {
     name: 'nessie_clients_crm_relation_pending_get', title: 'Read pending CRM relationship work', effect: 'read',
@@ -158,9 +175,19 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_journal_add', title: 'Add a CRM note or interaction', effect: 'write',
     inputSchema: { ...Anchor.shape, entry: CrmJournalWriteSchema },
     description: 'Record a native note or interaction with its idempotency key and current revisions. '
-      + 'Logging an email does not send mail. Native confirmations and approvals remain for a person in Clients.',
+      + 'Logging an email does not send mail. Use journal_confirm for its sealed human confirmation, '
+      + 'or decision_answer for native approval.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.journal.write(context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId,
         recordId: input.recordId }) }, CrmJournalWriteSchema.parse(input.entry))),
+  },
+  {
+    name: 'nessie_clients_crm_journal_confirm', title: 'Confirm a CRM journal entry', effect: 'write',
+    inputSchema: { ...Anchor.shape, confirmation: CrmContinuationSchema },
+    description: 'Explicitly confirm the granting human’s sealed note/interaction for this exact record. '
+      + 'Canonical subject/team, current record visibility, authority/schema and expiry checks remain.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) => crm.journal.confirm(
+      context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId, recordId: input.recordId }) },
+      CrmContinuationSchema.parse(input.confirmation).continuation)),
   },
 ]
