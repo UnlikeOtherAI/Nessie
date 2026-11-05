@@ -22,10 +22,14 @@ const authority = { decision: { status: 'allowed' }, actorContext } as PreparedS
 test('consent reads use the original person and exact CRM team, and never reuse the prior answer', async () => {
   const headers: Parameters<DeepCrmMcpIdentityService['humanToolCallHeaders']>[0][] = []
   const queries: unknown[] = []
-  const identity = { appCredentialHeaders: () => ({ Authorization: 'Bearer fixture-only' }),
+  const identity: DeepCrmMcpIdentityService = { appCredentialHeaders: () => ({ Authorization: 'Bearer fixture-only' }),
     humanToolCallHeaders: async (input: Parameters<DeepCrmMcpIdentityService['humanToolCallHeaders']>[0]) => {
       headers.push(input); return {}
-    } } as DeepCrmMcpIdentityService
+    },
+    agentToolCallHeaders: async () => { throw Error('consent is never read as an agent') },
+    subjectToolCallHeaders: () => { throw Error('consent is never read as a subject act') },
+    listCallHeaders: async () => { throw Error('consent is a record read, never a listing') },
+  }
   let state = 'confirmed'
   let calls = 0
   const read = createOutreachConsentReader({
@@ -38,7 +42,7 @@ test('consent reads use the original person and exact CRM team, and never reuse 
       calls += 1
       assert.equal(toolName, 'crm_record_get')
       assert.deepEqual(args, { id: 'record' })
-      return { content: [], structuredContent: { record: { id: 'record', display_name: 'Person',
+      return { isError: false, content: [], structuredContent: { record: { id: 'record', display_name: 'Person',
         data: { [CONSENT.state]: state } } } }
     },
   })
@@ -59,7 +63,9 @@ test('a recipient outside the sender team or without the original authority is r
   const read = createOutreachConsentReader({
     prisma: { commsCrmAuthority: { findMany: async () => [] } } as unknown as PrismaClient,
     deepCrm: { identity: null, mcpUrl: 'https://deepcrm.example.test/mcp' },
-    secretResolver: { resolve: async () => null }, callTool: async () => { called = true; return { content: [] } },
+    secretResolver: { resolve: async () => null }, callTool: async () => {
+      called = true; return { isError: false, content: [] }
+    },
   })
   await assert.rejects(read({ authority, claims: [claim], epoch }), { code: 'UNAUTHORIZED' })
   await assert.rejects(read({ authority: { ...authority, actorContext: undefined }, claims: [claim], epoch }),
