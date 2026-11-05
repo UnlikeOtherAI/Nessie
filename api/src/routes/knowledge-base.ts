@@ -15,6 +15,7 @@ import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosu
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
 import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
 import { registerKnowledgeLiveRoute } from './knowledge-live.js'
+import { registerKnowledgePackageRoutes } from './knowledge-packages.js'
 import { createKnowledgePresenceRouteContext, registerKnowledgePresenceRoutes } from './knowledge-presence.js'
 
 export const registerKnowledgeBaseRoutes = (
@@ -44,6 +45,7 @@ export const registerKnowledgeBaseRoutes = (
   const presenceContext = createKnowledgePresenceRouteContext(deps, access)
   registerKnowledgeLiveRoute(app, deps, presenceContext)
   registerKnowledgePresenceRoutes(app, deps, presenceContext)
+  registerKnowledgePackageRoutes(app, deps)
 
   // Lazy and memoised: the restore branch is the only spreadsheet work this
   // module does, and building the service eagerly here would give this module

@@ -73,6 +73,7 @@ export type CreateThreadMessageInput = {
   requiresConfirmation?: boolean
   /** Server-admitted Set goal action, stamped beside the authenticated authorship marker. */
   explicitGoalIntent?: true
+  wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
   agentMentions?: AgentMention[]
   /**

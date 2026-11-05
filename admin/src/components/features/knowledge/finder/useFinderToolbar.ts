@@ -22,6 +22,7 @@ export type FinderToolbarInput = {
   needsReviewOnly: boolean
   onCreateDocument: (parentPageId: string | null) => void
   onCreateRootFolder?: () => void
+  onCreateWireframe?: (parentPageId: string | null) => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
@@ -45,6 +46,7 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
     isVirtualColumn: input.isVirtualColumn,
     needsReviewOnly: input.needsReviewOnly,
     onCreateDocument: () => input.onCreateDocument(input.activeParentPageId),
+    onCreateWireframe: input.onCreateWireframe ? () => input.onCreateWireframe?.(input.activeParentPageId) : undefined,
     onCreateSpreadsheet: input.onCreateSpreadsheet
       ? () => input.onCreateSpreadsheet?.(input.activeParentPageId)
       : undefined,

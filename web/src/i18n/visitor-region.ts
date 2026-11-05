@@ -1,5 +1,5 @@
 // Where the visitor's address is, read once per page load and shared by the
-// EU headline and the language offer. The API answers from a GeoIP database
+// EU headline and the automatic language selection. The API answers from a GeoIP database
 // it bundles, so the address never leaves Nessie's server; nothing here is
 // stored or treated as anything more than a guess.
 

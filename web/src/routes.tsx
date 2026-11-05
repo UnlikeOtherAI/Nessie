@@ -11,7 +11,7 @@ import { Route, Routes } from 'react-router-dom'
 
 import { App, homeNamespaces } from './App'
 import type { Namespace } from './i18n/catalog'
-import { LanguageOffer } from './i18n/LanguageOffer'
+import { LanguageRedirect } from './i18n/LanguageRedirect'
 import { CanonicalPath, LocaleProvider } from './i18n/locale-context'
 import type { LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
@@ -24,11 +24,11 @@ import { PageShell, ScrollToLocation } from './pages/shell'
 // Production builds take the default; a local run points it at its own API.
 export const apiOrigin = import.meta.env.VITE_NESSIE_API_ORIGIN ?? 'https://api.nessie.works'
 
-/** A route's content, told which page it is in every language, with the language offer over it. */
+/** A route's content, told which page it is in every language, with the automatic language selection. */
 const Located = ({ children, path }: { children: ReactNode; path: string | null }) => (
   <CanonicalPath path={path}>
     {children}
-    <LanguageOffer apiOrigin={apiOrigin} />
+    <LanguageRedirect apiOrigin={apiOrigin} />
   </CanonicalPath>
 )
 

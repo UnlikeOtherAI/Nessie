@@ -1,0 +1,22 @@
+{
+  "name": "@nessie/wireframes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./dist/index.js" },
+    "./runtime.js": "./dist/runtime.js"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "node --check build.mjs",
+    "typecheck": "tsc --noEmit --skipLibCheck index.d.ts"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "wireframes": "github:UnlikeOtherAI/wireframes#f9d4ad51b4111b359483c1f8159189812662da8f"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.7"
+  }
+}

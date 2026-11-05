@@ -102,6 +102,7 @@ export const installDocumentFixtures = async (
   const personalSpace = projectDocuments ? { ...space, id: '00000000-0000-4000-8000-000000000090',
     spaceId: '00000000-0000-4000-8000-000000000090' } : visibleSpace
   await context.addInitScript((live) => {
+    if (window.top !== window) return
     localStorage.setItem('nessie.admin.token', 'document-reader-fixture')
     class QuietWebSocket extends EventTarget {
       static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3

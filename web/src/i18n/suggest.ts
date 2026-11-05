@@ -1,10 +1,5 @@
-// Which language to offer a visitor, from the country their address is in.
-//
-// Only an offer: the visitor answers it, and nothing switches by itself — a
-// crawler, a VPN user and a traveller all keep the page they asked for. Each
-// country lists the languages the site has for it, most widely read first.
-// Where a country reads more than one, the browser's own ordered preferences
-// pick between them; otherwise the first is offered.
+// The country selects supported local languages. Browser preferences choose
+// between them where a country has more than one; otherwise use the first.
 
 import { isLocaleCode, type LocaleCode } from './locales'
 

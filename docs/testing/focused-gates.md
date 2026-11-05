@@ -384,9 +384,7 @@ list/create/import/picker/save-as edit and fixture readback plus the phone
 directory layout. It uses the shared Comms API fixture and real admin components;
 all writes are intercepted and no message is sent.
 
-- Website chat — the contract's own tests run in `@nessie/schemas` `test` (`src/__tests__/website-chat.test.ts`), the widget's in `@nessie/website-chat` `test` (its look under a strict Content-Security-Policy is the local `pnpm --filter @nessie/website-chat check:csp`, headless Chromium, never CI), and the admin page's headless journey is `test:e2e:website-chat` on `@nessie/admin`; see [browser suites](browser-suites.md) and [the plan](../plans/2026-10-16-website-chat/overview.md#verification-built-here). The server's admin routes, the `web` endpoint record, a person's reply to a visitor and `GET /api/widget/v1/chat.js` are `test:website-chat-admin` on `@nessie/api` (Turbo, with a migrated `DATABASE_URL` and `TZ=UTC`); the Support template's prompt and policy are in `@nessie/team-admin` `test` (`test/website-chat-support-template.test.ts`). The public routes and intake have the Postgres gate `test:website-chat-public` on `@nessie/api` (export `DATABASE_URL`); it also checks primary-locale greeting translation, shared cache hits, source-generation invalidation, disabled policy, retries and publisher revocation. [api.md → Tests](../plans/2026-10-16-website-chat/api.md#tests) lists the full coverage.
-- Website chat CRM capture — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-crm --filter=@nessie/worker` on a migrated database: the worker job against real rows with a fake DeepCRM that records every call and whom it was signed as ([the plan](../plans/2026-10-16-website-chat/api.md#the-crm-capture-built)). It proves no live DeepCRM or HubSpot write.
-- Website chat agent boundary — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-agent --filter=@nessie/worker` on a migrated database: a visitor's wake gets only the Clients tools and knowledge reads fenced to the widget's team-wide answer folders, a read outside them is refused, and the widget's daily budget and pause stop the agent ([the Support agent](../plans/2026-10-16-website-chat/support-agent.md#verification-to-write-with-it)).
+Public website language selection and chat use the [website focused checks](website-focused-gates.md).
 
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
@@ -418,6 +416,9 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 `DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
 
 ## Documents and knowledge
+
+- [Wireframe package verification](wireframe-packages.md) covers the focused Turbo
+  gate, folder-sync boundary, desktop/phone browser journey and real FullSend edits.
 
 - Spreadsheet live publication and legacy draft repair use
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
@@ -753,7 +754,7 @@ its evidence directory must live outside the worktree. No native build is needed
 
 `test:live-directory` on API and admin includes knowledge metadata rollback,
 PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
-regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
+regressions. Project emoji/image projection uses knowledge `test:menu-loading` and API `test:live-directory`; the local headless admin `test:e2e:docs-project-avatars` covers both views at 1280/390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
 `@nessie/worker` covers injected spreadsheet human labels and selected-team
 mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
 The API leg also covers private-room invite previews against the current team
@@ -989,14 +990,5 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 ### Person overview and journal
 
-The person summary, DeepCRM journal and relationship context use the CRM schema,
-API and admin packages. Run `pnpm exec turbo run test:crm-journal --filter=@nessie/api` with
-the native employment-link policy check included (no mapping, protected direct
-field, hidden/derived references, required unlink and existing-employer refusal),
-`DATABASE_URL` exported, `pnpm lint:translations`, and
-`pnpm --filter @nessie/admin test:e2e:crm-person` headless. The journey enables
-`NESSIE_CRM_PERSON_E2E_FIXTURE=1` to read workspace sources in Vite and uses
-HTTP fixtures; the flag does not add a production route or an auth override. Manually create a note and interaction, reload, link a related record,
-create and reschedule a follow-up, observe its in-app reminder and reopen it,
-and switch teams to check isolation. Capture the changed desktop and phone
-states against the base revision; CI does not run this browser journey.
+[Person overview and journal verification](crm-person.md) covers the CRM gate,
+employment-link policy, local browser journey and manual follow-up checks.

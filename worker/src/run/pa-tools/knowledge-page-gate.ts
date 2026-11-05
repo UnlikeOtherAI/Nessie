@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import {
   canReadKnowledgePageVersion,
   canReadSpace,
+  viewerHoldsPageShare,
   createNativeKnowledgeProvider,
   releasedPublishedPage,
   htmlToPlainText,
@@ -47,6 +48,7 @@ export const openReadablePage = async (
   context: BuiltinToolRuntimeContext,
   pageId: string,
   access?: KnowledgeAccessViewers,
+  options: { allowPersonPageShare?: boolean } = {},
 ): Promise<ReadablePage | PageGateRefusal> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createNativeKnowledgeProvider(context.prisma)
@@ -61,7 +63,10 @@ export const openReadablePage = async (
   const principal = buildSpaceViewerPrincipal(context)
   const { disclosureViewer, viewer, reviewedInstructionAgentIds } =
     access ?? await resolveKnowledgeAccessViewers(context)
-  if (!emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)) {
+  const sharedPage = options.allowPersonPageShare === true && await viewerHoldsPageShare(context.prisma, {
+    organizationId, actorType: principal.actorType, page, viewer, minimum: 'view',
+  })
+  if (!emailReplyKnowledgeSpaceAllowed(context, space) || (!canReadSpace(space, viewer) && !sharedPage)) {
     return { refused: ACCESS_DENIED_MESSAGE }
   }
   // Page-level privacy beyond the space: an agent viewer never sees a page
