@@ -26,7 +26,8 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
     triggerMessageId: trigger.id, status: 'running' } })
   for (const toolId of ['clients_template_manage', 'clients_crm_watch']) await prisma.toolRegistryEntry.create({ data: {
     organizationId: seed.organizationId, scopeKey: 'builtin', toolId, builtin: true, enabled: true,
-    handlerKind: 'builtin', label: toolId, description: 'Isolated management fixture', safe: false,
+    handlerKind: 'builtin', label: toolId, description: 'Isolated management fixture',
+    overview: 'Isolated management fixture', safe: false,
   } })
   const actor = { ...world.actor(), actionContext: { ...world.actor().actionContext,
     agentId: home.agentId, toolId: 'clients_template_manage', channelId: home.channelId } }
