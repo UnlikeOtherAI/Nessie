@@ -15,6 +15,7 @@ import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './pro
 
 import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'
 import { clientOpeningHoursJsonSchema } from './profile-definitions.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 
 const Attribute = z.object({
   slug: z.string(),
@@ -120,7 +121,8 @@ export const createDeepCrmRecordProvider = (input: {
         ? Options.parse(attribute.config.options ?? [])
             .filter((option) => !option.archived)
             .map((option) => ({ value: option.id, label: option.label,
-              ...(typeof option.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(option.color) ? { color: option.color } : {}) }))
+              ...(typeof option.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(option.color)
+                ? { color: option.color } : {}) }))
         : []
       return {
         key: attribute.slug,
@@ -345,11 +347,17 @@ export const createDeepCrmRecordProvider = (input: {
       return record(raw, response.links)
     },
     async create(values, idempotencyKey) {
-      return mutate('crm_record_create', {
+      const args = {
         object_type: input.objectType,
         data: await data(values),
         ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
-      })
+      }
+      try { return await mutate('crm_record_create', args) }
+      catch (error) {
+        if (!idempotencyKey || !(error instanceof CustomerProviderError) || error.code !== 'UNAVAILABLE') throw error
+        // Supported native replay reconciles the exact accepted create; it never uses a second key.
+        return mutate('crm_record_create', args)
+      }
     },
     async update(id, values, version) {
       if (!version || !/^\d+$/.test(version)) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')

@@ -398,3 +398,39 @@ ordinary public catalogue. Installation binds the exact reviewed proposal hash
 and authority/schema revisions and keeps the canonical administrator check.
 Neither adapter can accept a native continuation. No profile setup UI is
 restored, and saving a photo does not justify installing a whole profile.
+
+### Exact create attempts and lost responses
+
+The public `nessie_clients_crm_record_create` requires a caller-generated UUID
+`record.idempotencyKey`. The browser persists that UUID with the exact original
+body before dispatch. A retry keeps its authority/schema revisions, values and
+target; it never silently substitutes a new key or edited payload. Internal
+record creates accept no model-supplied key. The worker seals canonical create
+arguments in its committed `RunToolEffect.argumentsHash`; the API verifies that
+hash and its running run/dispatched tool, then uses the server-generated effect
+row id as a separate attempt namespace.
+
+`CommsCrmCreateAttempt` is product operation metadata, not a CRM record copy: it
+stores principal/team, immutable input hash, original authority/native object
+anchor, state and resulting native record id. It contains no CRM field values
+or human profile. Receipts survive record/authority changes and are deleted only
+with their owning tenant/team. A known exact attempt rechecks the current human
+and native schema/visibility and may reconcile the same native idempotency key
+despite a cache-only authority revision bump. Fresh writes still require the
+current authority revision. Changed values, targets, key collisions, actual
+authority switches, revoked access and expired uncertain attempts refuse.
+
+Completed attempts read the original native record; they do not call Create
+again. Pending attempts replay only inside a conservative 23-hour bound within
+DeepCRM's documented 24-hour contract. A native network miss gets one exact-key
+reconciliation; worker/API connection loss gets at most one identical retry.
+After unresolved losses the outcome remains unknown. The ordinary effect ledger
+never blindly replays an unknown dispatch or mints a second key; generic crash
+recovery is not claimed by this bounded transport behavior.
+
+Only an explicit `error.details.createAttemptState: "not_applied"` proves the
+attempt never reached native dispatch and lets a form release its frozen body.
+Ordinary status/error codes are not that proof. Native approvals/confirmations
+remain human decisions; a retained continuation carries the create receipt id.
+After an uncertain confirmation response, retry the original create body first
+to read/reconcile its accepted result. No automatic confirmation is performed.

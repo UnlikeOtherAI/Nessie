@@ -35,7 +35,7 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
       'These changes are shared with the team. Restricted source content cannot be copied here.')
   }
   const request: CommsContactAgentRequest = { agentId: context.agentId, runId: context.run.id,
-    actorContext: context.actorContext, action }
+    actorContext: context.actorContext, action, ...(context.toolCallId ? { toolCallId: context.toolCallId } : {}) }
   const result = await context.clientsIdentityOperation(request)
   context.consumedSources?.add(management.tool === 'clients_crm_watch' || management.tool === 'clients_crm_read'
     ? { scopeType: 'user', scopeId: resolveEffectiveUserId(context)! }

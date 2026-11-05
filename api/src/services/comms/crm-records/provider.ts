@@ -12,6 +12,7 @@ export class CrmRecordError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
+    public readonly createAttemptState?: 'not_applied',
   ) {
     super(code)
   }
