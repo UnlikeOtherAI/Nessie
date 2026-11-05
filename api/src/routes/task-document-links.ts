@@ -34,7 +34,7 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
         const admitted = await gate(request, reply, params.taskId)
         if (!admitted || admitted.actor.userId === null) return reply
         const decision = await requireKnowledgePolicy(deps, admitted.actorContext, reply,
-          'knowledge_page', method === 'GET' ? 'view' : 'edit')
+          'knowledge_page', 'view')
         if (!decision) return reply
         const context: TaskDocumentLinkContext = { prisma: deps.prisma, provider: access.provider,
           viewer: await access.buildViewer(admitted.actorContext),

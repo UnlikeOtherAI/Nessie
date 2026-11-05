@@ -31,15 +31,17 @@ export const KnowledgeDocumentPicker = ({
     params: mode === 'any' ? { includePersonal: 'true' } : undefined,
   })
   const roots = useKnowledgeRoot(mode === 'any')
-  const projectNames = new Map(roots.data?.projects.map((project) => [project.projectId, project.projectName]) ?? [])
+  const projectNames = new Map(mode === 'any'
+    ? roots.data?.projects.map((project) => [project.projectId, project.projectName]) ?? [] : [])
   const shared = useSharedWithMe(mode === 'any')
-  const sharedRows = virtualRows(shared.data)
+  const sharedRows = mode === 'any' ? virtualRows(shared.data) : []
   const pages = useKnowledgePages(spaceId || undefined, sharedRoot)
   const options = (pages.data ?? []).filter((page) =>
     page.spaceId === spaceId && (mode === 'any' ? true : mode === 'folder' ? page.kind === 'folder'
       : mode === 'spreadsheet' ? page.kind === 'spreadsheet' : page.kind === 'file' || page.kind === 'spreadsheet'),
   )
   const optionTitle = (page: KnowledgePageRecord) => {
+    if (mode !== 'any') return page.title
     const names = [page.title]
     const seen = new Set([page.id])
     let parentId = page.parentPageId
@@ -62,7 +64,7 @@ export const KnowledgeDocumentPicker = ({
               const selectedSpace = root?.home.spaceId ?? event.target.value
               setSpaceId(selectedSpace)
               setSharedRoot(root?.id)
-              onSelect({ spaceId: selectedSpace })
+              if (mode === 'folder' || mode === 'any') onSelect({ spaceId: selectedSpace })
             }} value={sharedRoot ? `shared:${sharedRoot}` : spaceId}>
               <option value="">{t('documentPicker.chooseSpace')}</option>
               {spaces.items.map((space) => <option key={space.id} value={space.id}>{projectNames.has(space.projectId) && space.visibility !== 'private'
@@ -73,7 +75,7 @@ export const KnowledgeDocumentPicker = ({
             </Select>
           </FormField>
           <PaginationFooter {...spaces} />
-          {shared.hasNextPage ? <button className="text-sm underline" disabled={disabled || shared.isFetchingNextPage}
+          {mode === 'any' && shared.hasNextPage ? <button className="text-sm underline" disabled={disabled || shared.isFetchingNextPage}
             onClick={() => void shared.fetchNextPage()} type="button">{finder('loadMore')}</button> : null}
         </>}
       </QueryState>

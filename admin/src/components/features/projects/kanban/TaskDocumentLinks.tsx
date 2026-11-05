@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faLink, faXmark, faFolder } from '@fortawesome/free-solid-svg-icons'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { knowledgeDocumentPath } from '../../../../navigation/knowledge-document-path'
 import { useTaskDocumentLinks, useRemoveTaskDocumentLink } from '../../../../facades/knowledge/task-document-links'
 
 export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit: boolean }) => {
@@ -21,7 +22,7 @@ export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit
       <button className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-[color:var(--overlay-weak)]"
         disabled={!page} onClick={() => {
           if (!page) return
-          open(`/knowledge-base?${new URLSearchParams({ spaceId: page.spaceId, pageId: page.id })}`)
+          open(knowledgeDocumentPath('/knowledge-base', page.spaceId, [page.id]))
         }} type="button">
         <FontAwesomeIcon className="shrink-0 text-[color:var(--tx3)]" icon={page?.kind === 'folder' ? faFolder : faLink} />
         <span className="min-w-0 flex-1 truncate">{page?.title ?? t('taskDocuments.linkUnavailable')}</span>

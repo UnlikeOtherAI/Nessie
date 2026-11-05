@@ -12,6 +12,7 @@ await assertFreshServersAvailable()
 const server = await startAdmin()
 const browser = await launchBrowser()
 const errors = []
+let activePage
 try {
   const viewports = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } }
   for (const [device, viewport] of Object.entries(viewports)) {
@@ -19,9 +20,10 @@ try {
     await context.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'application/json',
       body: '{"error":{"message":"signed out"}}' }))
     const page = await context.newPage()
+    activePage = page
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(180_000)
-    page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
+    page.on('pageerror', (error) => { errors.push(error.message); console.error(error.stack) })
     const open = async (query = '') => {
       await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?scenario=editable&${query}`)
       try {
@@ -96,6 +98,14 @@ try {
     await capture('copy-progress')
     await docs.getByRole('button', { name: /^Customer research\b/ }).waitFor()
 
+    await open('queued=1&queuedFail=1')
+    picker = await select('My Documents', 'Customer research')
+    await picker.getByRole('button', { name: 'Link', exact: true }).click()
+    await picker.getByRole('button', { name: 'Make a copy', exact: true }).click()
+    await picker.getByText('Could not make a copy. Please try again.', { exact: true }).waitFor()
+    await picker.getByRole('button', { name: 'Make a copy', exact: true }).click()
+    await docs.getByRole('button', { name: /^Customer research\b/ }).waitFor()
+
     await open('unavailable=1')
     picker = await select('Team knowledge', 'Team handbook')
     await picker.getByRole('button', { name: 'Link', exact: true }).click()
@@ -119,4 +129,10 @@ try {
   }
   assert.deepEqual(errors, [], 'no uncaught browser errors')
   console.log(`Ticket document links: ${before ? 'baseline captured' : 'desktop and mobile flows passed'}`)
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ path: resolve(shots, 'failure-current.png') })
+    console.error(await activePage.locator('body').innerText())
+  }
+  throw error
 } finally { await browser.close(); await stopProcess(server) }
