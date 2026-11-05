@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16233
+        - id: row_16355
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16231
+            - id: button_16353
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_merge
-            - id: icon_16232
+            - id: icon_16354
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16230
+            - id: heading_16352
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
               size:
                 width: 180
-            - id: button_16229
+            - id: button_16351
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16238
+        - id: divider_16360
           component: divider
           props: {}
         - id: paragraph_1135
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_16243
+            - id: section_16365
               component: section
               props:
                 title: ""
@@ -78,23 +78,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16239
+                - id: paragraph_16361
                   component: paragraph
                   props:
                     text: "Source supplier: Office Lab Ltd."
-                - id: paragraph_16240
+                - id: paragraph_16362
                   component: paragraph
                   props:
                     text: "Document: OL-1082"
-                - id: paragraph_16241
+                - id: paragraph_16363
                   component: paragraph
                   props:
                     text: "Amount: £120.00 GBP"
-                - id: paragraph_16242
+                - id: paragraph_16364
                   component: paragraph
                   props:
                     text: "Destination: OfficeLab"
-            - id: section_16248
+            - id: section_16370
               component: section
               props:
                 title: ""
@@ -103,19 +103,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16244
+                - id: paragraph_16366
                   component: paragraph
                   props:
                     text: "Source supplier: Office Lab Ltd."
-                - id: paragraph_16245
+                - id: paragraph_16367
                   component: paragraph
                   props:
                     text: "Document: CN-1082"
-                - id: paragraph_16246
+                - id: paragraph_16368
                   component: paragraph
                   props:
                     text: "Amount: £12.00 GBP credit"
-                - id: paragraph_16247
+                - id: paragraph_16369
                   component: paragraph
                   props:
                     text: "Destination: OfficeLab"
@@ -147,13 +147,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16249
+        - id: text_16371
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16250
+        - id: button_16372
           component: button
           props:
             label: Switch team
@@ -164,7 +164,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16251
+        - id: button_16373
           component: button
           props:
             label: Finance menu
@@ -183,16 +183,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16234
+        - id: heading_16356
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16235
+        - id: paragraph_16357
           component: paragraph
           props:
             text: Confirm supplier merge
-        - id: button_16228
+        - id: button_16350
           component: button
           props:
             label: Ask agent
@@ -205,7 +205,7 @@ page:
               value: Confirm supplier merge · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16236
+        - id: button_16358
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14938
+        - id: row_15060
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4176
+            - id: button_4177
               component: button
               props:
                 label: Back
@@ -42,12 +42,12 @@ page:
                   scope: app
                   key: office_ready
                   equals: false
-            - id: stack_4179
+            - id: stack_4180
               component: stack
               props:
                 gap: 16
               children:
-                - id: button_4177
+                - id: button_4178
                   component: button
                   props:
                     label: Back
@@ -62,7 +62,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: true
-                - id: button_4178
+                - id: button_4179
                   component: button
                   props:
                     label: Back
@@ -83,19 +83,19 @@ page:
                   scope: app
                   key: office_ready
                   equals: true
-            - id: icon_14937
+            - id: icon_15059
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14936
+            - id: heading_15058
               component: heading
               props:
                 text: Receipt history
                 level: 1
               size:
                 width: 180
-            - id: button_14935
+            - id: button_15057
               component: button
               props:
                 label: Help / chat
@@ -104,10 +104,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14950
+        - id: divider_15072
           component: divider
           props: {}
-        - id: badge_4180
+        - id: badge_4181
           component: badge
           props:
             text: Ready · Office supplies
@@ -143,13 +143,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14951
+        - id: text_15073
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14952
+        - id: button_15074
           component: button
           props:
             label: Switch team
@@ -160,7 +160,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14953
+        - id: button_15075
           component: button
           props:
             label: Finance menu
@@ -179,44 +179,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14939
+        - id: heading_15061
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14940
+        - id: paragraph_15062
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14941
+        - id: paragraph_15063
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14942
+        - id: paragraph_15064
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14943
+        - id: paragraph_15065
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14944
+        - id: paragraph_15066
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14945
+        - id: divider_15067
           component: divider
           props: {}
-        - id: heading_14946
+        - id: heading_15068
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14947
+        - id: paragraph_15069
           component: paragraph
           props:
             text: Receipt history
-        - id: button_14934
+        - id: button_15056
           component: button
           props:
             label: Ask agent
@@ -229,7 +229,7 @@ page:
               value: Receipt history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14948
+        - id: button_15070
           component: button
           props:
             label: Close panel

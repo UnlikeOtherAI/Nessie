@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22622
+        - id: row_22744
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22620
+            - id: button_22742
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_22621
+            - id: icon_22743
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_22619
+            - id: heading_22741
               component: heading
               props:
                 text: OfficeLab · separate email purchase
                 level: 1
               size:
                 width: 180
-            - id: button_22618
+            - id: button_22740
               component: button
               props:
                 label: Chat
@@ -57,21 +57,21 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22627
+        - id: divider_22749
           component: divider
           props: {}
-        - id: badge_4251
+        - id: badge_4256
           component: badge
           props:
             text: Needs review
             variant: outline
-        - id: paragraph_4252
+        - id: paragraph_4257
           component: paragraph
           props:
             text: >-
               OL-1082 · email copy · £120.00 GBP · category Office supplies. You kept this as a separate
               purchase; compare its retained source before marking Ready.
-        - id: button_4253
+        - id: button_4258
           component: button
           props:
             label: Decision history
@@ -80,7 +80,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_duplicate_history
-        - id: button_4254
+        - id: button_4259
           component: button
           props:
             label: View retained original
@@ -89,7 +89,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_office_email_source
-        - id: button_4255
+        - id: button_4260
           component: button
           props:
             label: Mark ready
@@ -105,13 +105,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22628
+        - id: text_22750
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22629
+        - id: button_22751
           component: button
           props:
             label: Switch team
@@ -122,7 +122,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22630
+        - id: button_22752
           component: button
           props:
             label: Finance menu
@@ -141,16 +141,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22623
+        - id: heading_22745
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22624
+        - id: paragraph_22746
           component: paragraph
           props:
             text: OfficeLab · separate email purchase
-        - id: button_22617
+        - id: button_22739
           component: button
           props:
             label: Ask agent
@@ -163,7 +163,7 @@ page:
               value: OfficeLab · separate email purchase · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22625
+        - id: button_22747
           component: button
           props:
             label: Close panel

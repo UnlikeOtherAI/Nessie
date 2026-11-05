@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11968
+        - id: row_12089
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11966
+            - id: button_12087
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_pick_013
-            - id: icon_11967
+            - id: icon_12088
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11965
+            - id: heading_12086
               component: heading
               props:
                 text: Link existing £300.00?
                 level: 1
-            - id: button_11964
+            - id: button_12085
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_link_013
-        - id: divider_11975
+        - id: divider_12096
           component: divider
           props: {}
-        - id: split_11974
+        - id: split_12095
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11973
+            - id: stack_12094
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_013_paid
-            - id: section_11972
+            - id: section_12093
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_payment_link_013
                   collapsedKey: help_payment_link_013
               children:
-                - id: heading_11969
+                - id: heading_12090
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11970
+                - id: paragraph_12091
                   component: paragraph
                   props:
                     text: Link existing £300.00?
-                - id: button_11963
+                - id: button_12084
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Link existing £300.00? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11971
+                - id: button_12092
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11976
+        - id: text_12097
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11977
+        - id: button_12098
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11978
+        - id: nav_12099
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11979
+        - id: nav_12100
           component: nav
           props:
             items:

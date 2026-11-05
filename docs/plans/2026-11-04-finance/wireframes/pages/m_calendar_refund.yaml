@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22119
+        - id: row_22241
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22117
+            - id: button_22239
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_calendar_day
-            - id: icon_22118
+            - id: icon_22240
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22116
+            - id: heading_22238
               component: heading
               props:
                 text: Link refund
                 level: 1
               size:
                 width: 180
-            - id: button_22115
+            - id: button_22237
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22124
+        - id: divider_22246
           component: divider
           props: {}
         - id: paragraph_700
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22125
+        - id: text_22247
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22126
+        - id: button_22248
           component: button
           props:
             label: Switch team
@@ -111,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22127
+        - id: button_22249
           component: button
           props:
             label: Finance menu
@@ -130,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22120
+        - id: heading_22242
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22121
+        - id: paragraph_22243
           component: paragraph
           props:
             text: Link refund
-        - id: button_22114
+        - id: button_22236
           component: button
           props:
             label: Ask agent
@@ -152,7 +152,7 @@ page:
               value: Link refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22122
+        - id: button_22244
           component: button
           props:
             label: Close panel

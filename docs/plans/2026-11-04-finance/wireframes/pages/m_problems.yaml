@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14832
+        - id: row_14954
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_14831
+            - id: icon_14953
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14830
+            - id: heading_14952
               component: heading
               props:
                 text: Receipt problems
                 level: 1
               size:
                 width: 240
-            - id: button_14829
+            - id: button_14951
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14844
+        - id: divider_14966
           component: divider
           props: {}
         - id: tab_bar_415
@@ -81,7 +81,7 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_421
+            - id: section_4373
               component: section
               props: {}
               surface: false
@@ -94,36 +94,42 @@ page:
                 - type: navigation
                   targetRoute: m_receipt_failed
               children:
-                - id: stack_418
+                - id: stack_4370
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_416
+                    - id: text_4368
                       component: text
                       props:
                         text: Damaged_scan.pdf
-                    - id: text_417
+                    - id: text_4369
                       component: text
                       props:
-                        text: Text could not be read · original retained
+                        text: Paper Depot · retained original · Failed
                         variant: meta
-                - id: text_419
+                - id: text_4371
                   component: text
                   props:
-                    text: Retry available
+                    text: Failed
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_420
+                - id: icon_4372
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: damaged_stage
+                  equals: Failed
             - id: section_427
               component: section
               props: {}
@@ -210,16 +216,26 @@ page:
                   size:
                     width: 16
                     minWidth: 16
+        - id: paragraph_4386
+          component: paragraph
+          props:
+            text: Damaged_scan.pdf has been reviewed and is available in Ready receipts.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: damaged_stage
+              equals: Ready
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14845
+        - id: text_14967
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14846
+        - id: button_14968
           component: button
           props:
             label: Switch team
@@ -230,7 +246,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14847
+        - id: button_14969
           component: button
           props:
             label: Finance menu
@@ -249,44 +265,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14833
+        - id: heading_14955
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14834
+        - id: paragraph_14956
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14835
+        - id: paragraph_14957
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14836
+        - id: paragraph_14958
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14837
+        - id: paragraph_14959
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14838
+        - id: paragraph_14960
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14839
+        - id: divider_14961
           component: divider
           props: {}
-        - id: heading_14840
+        - id: heading_14962
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14841
+        - id: paragraph_14963
           component: paragraph
           props:
             text: Receipt problems
-        - id: button_14828
+        - id: button_14950
           component: button
           props:
             label: Ask agent
@@ -299,7 +315,7 @@ page:
               value: Receipt problems · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14842
+        - id: button_14964
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13321
+        - id: row_13442
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13319
+            - id: button_13440
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_tag
-            - id: icon_13320
+            - id: icon_13441
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13318
+            - id: heading_13439
               component: heading
               props:
                 text: Studio Power · £100.00 payment
                 level: 1
-            - id: button_13317
+            - id: button_13438
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_tag_studio_power_payment
-        - id: divider_13328
+        - id: divider_13449
           component: divider
           props: {}
-        - id: split_13327
+        - id: split_13448
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13326
+            - id: stack_13447
               component: stack
               props:
                 gap: 20
@@ -85,7 +85,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_bill
-            - id: section_13325
+            - id: section_13446
               component: section
               props: {}
               surface: false
@@ -106,16 +106,16 @@ page:
                   sizeKey: help_size_tag_studio_power_payment
                   collapsedKey: help_tag_studio_power_payment
               children:
-                - id: heading_13322
+                - id: heading_13443
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13323
+                - id: paragraph_13444
                   component: paragraph
                   props:
                     text: Studio Power · £100.00 payment
-                - id: button_13316
+                - id: button_13437
                   component: button
                   props:
                     label: Ask agent
@@ -140,7 +140,7 @@ page:
                       value: Studio Power · £100.00 payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13324
+                - id: button_13445
                   component: button
                   props:
                     label: Close panel
@@ -154,13 +154,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13329
+        - id: text_13450
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13330
+        - id: button_13451
           component: button
           props:
             label: Switch team
@@ -171,7 +171,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13331
+        - id: nav_13452
           component: nav
           props:
             items:
@@ -197,7 +197,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13332
+        - id: nav_13453
           component: nav
           props:
             items:

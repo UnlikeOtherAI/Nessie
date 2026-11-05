@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13854
+        - id: row_13974
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13852
+            - id: button_13972
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13853
+            - id: icon_13973
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13851
+            - id: heading_13971
               component: heading
               props:
                 text: Receipts · review 3
                 level: 1
-        - id: divider_13857
+        - id: divider_13977
           component: divider
           props: {}
-        - id: button_4360
+        - id: button_4479
           component: button
           props:
             label: Receipt problems
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: problems
-        - id: button_4361
+        - id: button_4480
           component: button
           props:
             label: OfficeLab · OL-1082 changed
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_conflict
-        - id: button_4362
+        - id: button_4481
           component: button
           props:
             label: Keep your OfficeLab changes?
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: unsaved_receipt
-        - id: button_4363
+        - id: button_4482
           component: button
           props:
             label: Original receipt
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_source
-        - id: button_4364
+        - id: button_4483
           component: button
           props:
             label: Original receipt · page 2
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_source_2
-        - id: button_4365
+        - id: button_4484
           component: button
           props:
             label: Receipt history
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_history
-        - id: button_4366
+        - id: button_4485
           component: button
           props:
             label: Duplicate receipts
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicates
-        - id: button_4367
+        - id: button_4486
           component: button
           props:
             label: Compare duplicate receipts
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicate_compare
-        - id: button_4368
+        - id: button_4487
           component: button
           props:
             label: Keep the first upload?
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicate_confirm
-        - id: button_4369
+        - id: button_4488
           component: button
           props:
             label: Keep both receipts
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicate_separate
-        - id: button_4370
+        - id: button_4489
           component: button
           props:
             label: OfficeLab · email copy
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_duplicate
-        - id: button_4371
+        - id: button_4490
           component: button
           props:
             label: Duplicate decisions

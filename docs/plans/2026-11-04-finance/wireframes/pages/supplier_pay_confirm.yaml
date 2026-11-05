@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9294
+        - id: row_9415
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9292
+            - id: button_9413
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_pay
-            - id: icon_9293
+            - id: icon_9414
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9291
+            - id: heading_9412
               component: heading
               props:
                 text: Apply £140.00 to SP-224?
                 level: 1
-            - id: button_9290
+            - id: button_9411
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_pay_confirm
-        - id: divider_9308
+        - id: divider_9429
           component: divider
           props: {}
-        - id: split_9307
+        - id: split_9428
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9306
+            - id: stack_9427
               component: stack
               props:
                 gap: 20
@@ -101,7 +101,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier_pay
-            - id: section_9305
+            - id: section_9426
               component: section
               props: {}
               surface: false
@@ -122,44 +122,44 @@ page:
                   sizeKey: help_size_supplier_pay_confirm
                   collapsedKey: help_supplier_pay_confirm
               children:
-                - id: heading_9295
+                - id: heading_9416
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9296
+                - id: paragraph_9417
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9297
+                - id: paragraph_9418
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_9298
+                - id: paragraph_9419
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_9299
+                - id: paragraph_9420
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_9300
+                - id: paragraph_9421
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9301
+                - id: divider_9422
                   component: divider
                   props: {}
-                - id: heading_9302
+                - id: heading_9423
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9303
+                - id: paragraph_9424
                   component: paragraph
                   props:
                     text: Apply £140.00 to SP-224?
-                - id: button_9289
+                - id: button_9410
                   component: button
                   props:
                     label: Ask agent
@@ -184,7 +184,7 @@ page:
                       value: Apply £140.00 to SP-224? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9304
+                - id: button_9425
                   component: button
                   props:
                     label: Close panel
@@ -198,13 +198,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9309
+        - id: text_9430
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9310
+        - id: button_9431
           component: button
           props:
             label: Switch team
@@ -215,7 +215,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9311
+        - id: nav_9432
           component: nav
           props:
             items:
@@ -241,7 +241,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9312
+        - id: nav_9433
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_23087
+        - id: row_23208
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_23085
+            - id: button_23206
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_23086
+            - id: icon_23207
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_23084
+            - id: heading_23205
               component: heading
               props:
                 text: First use · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_23090
+        - id: divider_23211
           component: divider
           props: {}
-        - id: button_4876
+        - id: button_4995
           component: button
           props:
             label: Accounts
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_accounts_empty
-        - id: button_4877
+        - id: button_4996
           component: button
           props:
             label: Transactions
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transactions_empty
-        - id: button_4878
+        - id: button_4997
           component: button
           props:
             label: Suppliers
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_suppliers_empty
-        - id: button_4879
+        - id: button_4998
           component: button
           props:
             label: Scheduled entries

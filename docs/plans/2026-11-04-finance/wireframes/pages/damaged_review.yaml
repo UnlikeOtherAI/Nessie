@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10803
+        - id: row_10924
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10801
+            - id: button_10922
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: damaged_saved
-            - id: icon_10802
+            - id: icon_10923
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10800
+            - id: heading_10921
               component: heading
               props:
                 text: Review receipt
                 level: 1
-            - id: button_10799
+            - id: button_10920
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_damaged_review
-        - id: divider_10810
+        - id: divider_10931
           component: divider
           props: {}
-        - id: split_10809
+        - id: split_10930
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10808
+            - id: stack_10929
               component: stack
               props:
                 gap: 20
@@ -99,9 +99,13 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: damaged_stage
+                      value: Ready
                     - type: navigation
                       targetRoute: damaged_ready
-            - id: section_10807
+            - id: section_10928
               component: section
               props: {}
               surface: false
@@ -122,16 +126,16 @@ page:
                   sizeKey: help_size_damaged_review
                   collapsedKey: help_damaged_review
               children:
-                - id: heading_10804
+                - id: heading_10925
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10805
+                - id: paragraph_10926
                   component: paragraph
                   props:
                     text: Studio · document Damaged_scan.pdf · same retained document
-                - id: button_10798
+                - id: button_10919
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +160,7 @@ page:
                       value: Studio · document Damaged_scan.pdf · same retained document · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10806
+                - id: button_10927
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +174,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10811
+        - id: text_10932
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10812
+        - id: button_10933
           component: button
           props:
             label: Switch team
@@ -187,7 +191,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10813
+        - id: nav_10934
           component: nav
           props:
             items:
@@ -213,7 +217,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10814
+        - id: nav_10935
           component: nav
           props:
             items:

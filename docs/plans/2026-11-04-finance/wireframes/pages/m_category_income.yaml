@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20645
+        - id: row_20767
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20643
+            - id: button_20765
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_categories
-            - id: icon_20644
+            - id: icon_20766
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20642
+            - id: heading_20764
               component: heading
               props:
                 text: Edit Client income
                 level: 1
               size:
                 width: 180
-            - id: button_20641
+            - id: button_20763
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20650
+        - id: divider_20772
           component: divider
           props: {}
         - id: input_3206
@@ -101,13 +101,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20651
+        - id: text_20773
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20652
+        - id: button_20774
           component: button
           props:
             label: Switch team
@@ -118,7 +118,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20653
+        - id: button_20775
           component: button
           props:
             label: Finance menu
@@ -137,16 +137,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20646
+        - id: heading_20768
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20647
+        - id: paragraph_20769
           component: paragraph
           props:
             text: Edit Client income
-        - id: button_20640
+        - id: button_20762
           component: button
           props:
             label: Ask agent
@@ -159,7 +159,7 @@ page:
               value: Edit Client income · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20648
+        - id: button_20770
           component: button
           props:
             label: Close panel

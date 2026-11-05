@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12738
+        - id: row_12859
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12736
+            - id: button_12857
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_12737
+            - id: icon_12858
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12735
+            - id: heading_12856
               component: heading
               props:
                 text: INV-015 · current Design services state
                 level: 1
-            - id: button_12734
+            - id: button_12855
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_current
-        - id: divider_12745
+        - id: divider_12866
           component: divider
           props: {}
-        - id: split_12744
+        - id: split_12865
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12743
+            - id: stack_12864
               component: stack
               props:
                 gap: 20
@@ -124,7 +124,7 @@ page:
                       scope: app
                       key: invoice_015_status
                       equals: issued
-            - id: section_12742
+            - id: section_12863
               component: section
               props: {}
               surface: false
@@ -145,16 +145,16 @@ page:
                   sizeKey: help_size_invoice_design_current
                   collapsedKey: help_invoice_design_current
               children:
-                - id: heading_12739
+                - id: heading_12860
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12740
+                - id: paragraph_12861
                   component: paragraph
                   props:
                     text: INV-015 · current Design services state
-                - id: button_12733
+                - id: button_12854
                   component: button
                   props:
                     label: Ask agent
@@ -179,7 +179,7 @@ page:
                       value: INV-015 · current Design services state · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12741
+                - id: button_12862
                   component: button
                   props:
                     label: Close panel
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12746
+        - id: text_12867
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12747
+        - id: button_12868
           component: button
           props:
             label: Switch team
@@ -210,7 +210,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12748
+        - id: nav_12869
           component: nav
           props:
             items:
@@ -236,7 +236,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12749
+        - id: nav_12870
           component: nav
           props:
             items:

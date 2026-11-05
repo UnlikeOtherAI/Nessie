@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_23015
+        - id: row_23136
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_23013
+            - id: button_23134
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_23014
+            - id: icon_23135
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_23012
+            - id: heading_23133
               component: heading
               props:
                 text: Existing Nessie · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_23018
+        - id: divider_23139
           component: divider
           props: {}
-        - id: button_4789
+        - id: button_4908
           component: button
           props:
             label: Your settings · language
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_locale
-        - id: button_4790
+        - id: button_4909
           component: button
           props:
             label: Apps and connections
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connections
-        - id: button_4791
+        - id: button_4910
           component: button
           props:
             label: Xero · Northstar Studio
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_xero
-        - id: button_4792
+        - id: button_4911
           component: button
           props:
             label: Xero access checked
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_checked
-        - id: button_4793
+        - id: button_4912
           component: button
           props:
             label: Reconnect Studio mailbox
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_reconnect
-        - id: button_4794
+        - id: button_4913
           component: button
           props:
             label: Check restored connection
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_return
-        - id: button_4795
+        - id: button_4914
           component: button
           props:
             label: Clients
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_clients
-        - id: button_4796
+        - id: button_4915
           component: button
           props:
             label: Oak & Co
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_clients_customer
-        - id: button_4797
+        - id: button_4916
           component: button
           props:
             label: CFO · tool access
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_access
-        - id: button_4798
+        - id: button_4917
           component: button
           props:
             label: Choose an agent
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_picker
-        - id: button_4799
+        - id: button_4918
           component: button
           props:
             label: Clients
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_clients_finance_off
-        - id: button_4800
+        - id: button_4919
           component: button
           props:
             label: Clients · Retail

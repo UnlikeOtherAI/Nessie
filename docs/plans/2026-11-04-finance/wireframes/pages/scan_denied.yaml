@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10990
+        - id: row_11111
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10988
+            - id: button_11109
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan
-            - id: icon_10989
+            - id: icon_11110
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10987
+            - id: heading_11108
               component: heading
               props:
                 text: Camera unavailable
                 level: 1
-            - id: button_10986
+            - id: button_11107
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_scan_denied
-        - id: divider_10997
+        - id: divider_11118
           component: divider
           props: {}
-        - id: split_10996
+        - id: split_11117
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10995
+            - id: stack_11116
               component: stack
               props:
                 gap: 20
@@ -91,7 +91,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: scan
-            - id: section_10994
+            - id: section_11115
               component: section
               props: {}
               surface: false
@@ -112,16 +112,16 @@ page:
                   sizeKey: help_size_scan_denied
                   collapsedKey: help_scan_denied
               children:
-                - id: heading_10991
+                - id: heading_11112
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10992
+                - id: paragraph_11113
                   component: paragraph
                   props:
                     text: Camera access was declined
-                - id: button_10985
+                - id: button_11106
                   component: button
                   props:
                     label: Ask agent
@@ -146,7 +146,7 @@ page:
                       value: Camera access was declined · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10993
+                - id: button_11114
                   component: button
                   props:
                     label: Close panel
@@ -160,13 +160,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10998
+        - id: text_11119
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10999
+        - id: button_11120
           component: button
           props:
             label: Switch team
@@ -177,7 +177,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11000
+        - id: nav_11121
           component: nav
           props:
             items:
@@ -203,7 +203,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11001
+        - id: nav_11122
           component: nav
           props:
             items:

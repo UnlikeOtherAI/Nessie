@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14205
+        - id: row_14325
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14203
+            - id: button_14323
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14204
+            - id: icon_14324
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14202
+            - id: heading_14322
               component: heading
               props:
                 text: Agents · review 1
                 level: 1
-        - id: divider_14208
+        - id: divider_14328
           component: divider
           props: {}
-        - id: button_4807
+        - id: button_4926
           component: button
           props:
             label: CFO · conversation
@@ -69,7 +69,7 @@ page:
               value: CFO
             - type: navigation
               targetRoute: agent_request
-        - id: button_4808
+        - id: button_4927
           component: button
           props:
             label: What the agent can do
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_capabilities
-        - id: button_4809
+        - id: button_4928
           component: button
           props:
             label: Review receipt suggestions
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_review
-        - id: button_4810
+        - id: button_4929
           component: button
           props:
             label: Category changes applied
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_result
-        - id: button_4811
+        - id: button_4930
           component: button
           props:
             label: Ask for a file
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_export
-        - id: button_4812
+        - id: button_4931
           component: button
           props:
             label: Creating your file
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_export_running
-        - id: button_4813
+        - id: button_4932
           component: button
           props:
             label: Your file is ready
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_export_done
-        - id: button_4814
+        - id: button_4933
           component: button
           props:
             label: Attachment preview
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_file
-        - id: button_4815
+        - id: button_4934
           component: button
           props:
             label: Sample file
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_file_downloaded
-        - id: button_4816
+        - id: button_4935
           component: button
           props:
             label: File creation needs attention
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_export_failed
-        - id: button_4817
+        - id: button_4936
           component: button
           props:
             label: Build a chart with an agent
@@ -159,7 +159,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_chart
-        - id: button_4818
+        - id: button_4937
           component: button
           props:
             label: Send invoice to Oak & Co

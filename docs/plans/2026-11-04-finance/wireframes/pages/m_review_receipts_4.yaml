@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22691
+        - id: row_22812
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22689
+            - id: button_22810
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22690
+            - id: icon_22811
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22688
+            - id: heading_22809
               component: heading
               props:
                 text: Receipts · review 4
                 level: 1
               size:
                 width: 180
-        - id: divider_22694
+        - id: divider_22815
           component: divider
           props: {}
-        - id: button_4373
+        - id: button_4492
           component: button
           props:
             label: Eurotrain · ET-432
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_fx
-        - id: button_4374
+        - id: button_4493
           component: button
           props:
             label: OfficeLab · credit note
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_credit_note
-        - id: button_4375
+        - id: button_4494
           component: button
           props:
             label: Match receipt to transaction
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_match
-        - id: button_4376
+        - id: button_4495
           component: button
           props:
             label: Link this transaction?
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_match_confirm
-        - id: button_4377
+        - id: button_4496
           component: button
           props:
             label: Selected receipts
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_bulk
-        - id: button_4378
+        - id: button_4497
           component: button
           props:
             label: Change category
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_bulk_category
-        - id: button_4379
+        - id: button_4498
           component: button
           props:
             label: 2 receipts updated
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_bulk_result
-        - id: button_4380
+        - id: button_4499
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_ready_linked
-        - id: button_4381
+        - id: button_4500
           component: button
           props:
             label: OfficeLab · check amounts
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_invalid
-        - id: button_4382
+        - id: button_4501
           component: button
           props:
             label: Harbour Cafe · original
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_harbour_source
-        - id: button_4383
+        - id: button_4502
           component: button
           props:
             label: Harbour Cafe · history
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_harbour_history
-        - id: button_4384
+        - id: button_4503
           component: button
           props:
             label: Eurotrain · ET-432

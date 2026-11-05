@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14563
+        - id: row_14683
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14561
+            - id: button_14681
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_14562
+            - id: icon_14682
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14560
+            - id: heading_14680
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
               size:
                 width: 180
-            - id: button_14559
+            - id: button_14679
               component: button
               props:
                 label: Help / chat
@@ -57,9 +57,19 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14575
+        - id: divider_14695
           component: divider
           props: {}
+        - id: paragraph_4081
+          component: paragraph
+          props:
+            text: "Saved category: Office supplies. Compare the original and confirm the remaining review checks."
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_category_saved
+              equals: true
         - id: badge_279
           component: badge
           props:
@@ -98,11 +108,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14576
+                - id: paragraph_14696
                   component: paragraph
                   props:
                     text: OL-1082 · original retained · 2 pages
-                - id: button_14577
+                - id: button_14697
                   component: button
                   props:
                     label: Compare original
@@ -278,13 +288,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14578
+        - id: text_14698
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14579
+        - id: button_14699
           component: button
           props:
             label: Switch team
@@ -295,7 +305,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14580
+        - id: button_14700
           component: button
           props:
             label: Finance menu
@@ -314,44 +324,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14564
+        - id: heading_14684
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14565
+        - id: paragraph_14685
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14566
+        - id: paragraph_14686
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14567
+        - id: paragraph_14687
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14568
+        - id: paragraph_14688
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14569
+        - id: paragraph_14689
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14570
+        - id: divider_14690
           component: divider
           props: {}
-        - id: heading_14571
+        - id: heading_14691
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14572
+        - id: paragraph_14692
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_14558
+        - id: button_14678
           component: button
           props:
             label: Ask agent
@@ -364,7 +374,7 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14573
+        - id: button_14693
           component: button
           props:
             label: Close panel

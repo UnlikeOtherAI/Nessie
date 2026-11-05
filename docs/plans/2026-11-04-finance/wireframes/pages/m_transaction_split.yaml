@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15346
+        - id: row_15468
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15344
+            - id: button_15466
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_15345
+            - id: icon_15467
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15343
+            - id: heading_15465
               component: heading
               props:
                 text: Split transaction
                 level: 1
               size:
                 width: 180
-            - id: button_15342
+            - id: button_15464
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15351
+        - id: divider_15473
           component: divider
           props: {}
         - id: paragraph_653
@@ -148,13 +148,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15352
+        - id: text_15474
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15353
+        - id: button_15475
           component: button
           props:
             label: Switch team
@@ -165,7 +165,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15354
+        - id: button_15476
           component: button
           props:
             label: Finance menu
@@ -184,16 +184,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15347
+        - id: heading_15469
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15348
+        - id: paragraph_15470
           component: paragraph
           props:
             text: Split transaction
-        - id: button_15341
+        - id: button_15463
           component: button
           props:
             label: Ask agent
@@ -206,7 +206,7 @@ page:
               value: Split transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15349
+        - id: button_15471
           component: button
           props:
             label: Close panel

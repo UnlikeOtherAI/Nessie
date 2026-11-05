@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9106
+        - id: row_9227
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9104
+            - id: button_9225
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_9105
+            - id: icon_9226
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9103
+            - id: heading_9224
               component: heading
               props:
                 text: Tokyo Stationery · amount review
                 level: 1
-            - id: button_9102
+            - id: button_9223
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_jpy
-        - id: divider_9120
+        - id: divider_9241
           component: divider
           props: {}
-        - id: split_9119
+        - id: split_9240
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9118
+            - id: stack_9239
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_jpy_ready
-            - id: section_9117
+            - id: section_9238
               component: section
               props: {}
               surface: false
@@ -128,44 +128,44 @@ page:
                   sizeKey: help_size_receipt_jpy
                   collapsedKey: help_receipt_jpy
               children:
-                - id: heading_9107
+                - id: heading_9228
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9108
+                - id: paragraph_9229
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9109
+                - id: paragraph_9230
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_9110
+                - id: paragraph_9231
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_9111
+                - id: paragraph_9232
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_9112
+                - id: paragraph_9233
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9113
+                - id: divider_9234
                   component: divider
                   props: {}
-                - id: heading_9114
+                - id: heading_9235
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9115
+                - id: paragraph_9236
                   component: paragraph
                   props:
                     text: Tokyo Stationery · amount review
-                - id: button_9101
+                - id: button_9222
                   component: button
                   props:
                     label: Ask agent
@@ -190,7 +190,7 @@ page:
                       value: Tokyo Stationery · amount review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9116
+                - id: button_9237
                   component: button
                   props:
                     label: Close panel
@@ -201,10 +201,10 @@ page:
                       scope: app
                       stateKey: help_receipt_jpy
                       value: true
-        - id: divider_9121
+        - id: divider_9242
           component: divider
           props: {}
-        - id: section_9123
+        - id: section_9244
           component: section
           props:
             title: "Prototype only: show another state"
@@ -213,7 +213,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9122
+            - id: button_9243
               component: button
               props:
                 label: Invalid precision
@@ -225,13 +225,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9124
+        - id: text_9245
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9125
+        - id: button_9246
           component: button
           props:
             label: Switch team
@@ -242,7 +242,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9126
+        - id: nav_9247
           component: nav
           props:
             items:
@@ -268,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9127
+        - id: nav_9248
           component: nav
           props:
             items:

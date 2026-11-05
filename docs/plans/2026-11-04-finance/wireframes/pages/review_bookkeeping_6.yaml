@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13980
+        - id: row_14100
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13978
+            - id: button_14098
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13979
+            - id: icon_14099
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13977
+            - id: heading_14097
               component: heading
               props:
                 text: Bookkeeping · review 6
                 level: 1
-        - id: divider_13983
+        - id: divider_14103
           component: divider
           props: {}
-        - id: button_4532
+        - id: button_4651
           component: button
           props:
             label: Local transport · 18 Oct
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: travel_bus
-        - id: button_4533
+        - id: button_4652
           component: button
           props:
             label: Taxi · 22 Oct
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: travel_taxi
-        - id: button_4534
+        - id: button_4653
           component: button
           props:
             label: November · tagged transactions
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_tag_november
-        - id: button_4535
+        - id: button_4654
           component: button
           props:
             label: Tagged travel transactions
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_tag_travel
-        - id: button_4536
+        - id: button_4655
           component: button
           props:
             label: Transactions by day
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_calendar_day
-        - id: button_4537
+        - id: button_4656
           component: button
           props:
             label: OfficeLab · receipt evidence
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: new_transaction_evidence
-        - id: button_4538
+        - id: button_4657
           component: button
           props:
             label: Choose evidence for OfficeLab
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: new_transaction_evidence_pick
-        - id: button_4539
+        - id: button_4658
           component: button
           props:
             label: Attach OfficeLab original
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: new_transaction_evidence_attach
-        - id: button_4540
+        - id: button_4659
           component: button
           props:
             label: OfficeLab · evidence unlinked
@@ -133,7 +133,7 @@ page:
               value: false
             - type: navigation
               targetRoute: new_transaction_evidence_unlinked
-        - id: button_4541
+        - id: button_4660
           component: button
           props:
             label: OfficeLab · £120.00
@@ -142,7 +142,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_transaction
-        - id: button_4542
+        - id: button_4661
           component: button
           props:
             label: Studio rent · £800.00
@@ -151,7 +151,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_rent_transaction
-        - id: button_4543
+        - id: button_4662
           component: button
           props:
             label: Paper Depot refund · £24.60

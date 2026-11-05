@@ -1137,6 +1137,10 @@ appState:
   internet_is_ready: false
   office_duplicate_decision: pending
   office_email_is_ready: false
+  harbour_category: Meals
+  damaged_stage: Failed
+  locked_stage: none
+  locked_path: unlocked
 contexts:
   desktop:
     minWidth: 768

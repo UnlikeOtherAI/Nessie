@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22754
+        - id: row_22875
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22752
+            - id: button_22873
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22753
+            - id: icon_22874
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22751
+            - id: heading_22872
               component: heading
               props:
                 text: Receipts · review 11
                 level: 1
               size:
                 width: 180
-        - id: divider_22757
+        - id: divider_22878
           component: divider
           props: {}
-        - id: button_4464
+        - id: button_4583
           component: button
           props:
             label: OfficeLab · email purchase ready

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14196
+        - id: row_14316
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14194
+            - id: button_14314
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14195
+            - id: icon_14315
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14193
+            - id: heading_14313
               component: heading
               props:
                 text: Existing Nessie · review 2
                 level: 1
-        - id: divider_14199
+        - id: divider_14319
           component: divider
           props: {}
-        - id: button_4802
+        - id: button_4921
           component: button
           props:
             label: Reconnect Studio mailbox for INV-015
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_mailbox_reconnect
-        - id: button_4803
+        - id: button_4922
           component: button
           props:
             label: Reconnect Studio mailbox for INV-013
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reminder_mailbox_reconnect
-        - id: button_4804
+        - id: button_4923
           component: button
           props:
             label: Reconnect Northstar Studio Xero

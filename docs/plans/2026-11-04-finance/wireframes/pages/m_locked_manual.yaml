@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20081
+        - id: row_20203
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20079
+            - id: button_20201
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_partial
-            - id: icon_20080
+            - id: icon_20202
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20078
+            - id: heading_20200
               component: heading
               props:
                 text: Enter invoice details
                 level: 1
               size:
                 width: 180
-            - id: button_20077
+            - id: button_20199
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20086
+        - id: divider_20208
           component: divider
           props: {}
         - id: paragraph_3063
@@ -109,6 +109,14 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: locked_path
+              value: manual
+            - type: set_state
+              scope: app
+              stateKey: locked_stage
+              value: Needs review
             - type: navigation
               targetRoute: m_locked_manual_review
         - id: button_3071
@@ -123,13 +131,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20087
+        - id: text_20209
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20088
+        - id: button_20210
           component: button
           props:
             label: Switch team
@@ -140,7 +148,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20089
+        - id: button_20211
           component: button
           props:
             label: Finance menu
@@ -159,16 +167,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20082
+        - id: heading_20204
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20083
+        - id: paragraph_20205
           component: paragraph
           props:
             text: Enter invoice details
-        - id: button_20076
+        - id: button_20198
           component: button
           props:
             label: Ask agent
@@ -181,7 +189,7 @@ page:
               value: Enter invoice details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20084
+        - id: button_20206
           component: button
           props:
             label: Close panel

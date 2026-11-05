@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19913
+        - id: row_20035
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19911
+            - id: button_20033
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_pages
-            - id: icon_19912
+            - id: icon_20034
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19910
+            - id: heading_20032
               component: heading
               props:
                 text: Retake page 2
                 level: 1
               size:
                 width: 180
-            - id: button_19909
+            - id: button_20031
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19918
+        - id: divider_20040
           component: divider
           props: {}
         - id: paragraph_3026
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19919
+        - id: text_20041
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19920
+        - id: button_20042
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19921
+        - id: button_20043
           component: button
           props:
             label: Finance menu
@@ -112,16 +112,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19914
+        - id: heading_20036
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19915
+        - id: paragraph_20037
           component: paragraph
           props:
             text: Retake page 2
-        - id: button_19908
+        - id: button_20030
           component: button
           props:
             label: Ask agent
@@ -134,7 +134,7 @@ page:
               value: Retake page 2 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19916
+        - id: button_20038
           component: button
           props:
             label: Close panel

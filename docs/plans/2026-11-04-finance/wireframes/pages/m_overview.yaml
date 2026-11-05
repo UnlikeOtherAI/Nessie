@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16088
+        - id: row_16210
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_16086
+            - id: icon_16208
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16085
+            - id: heading_16207
               component: heading
               props:
                 text: Finance
                 level: 1
               size:
                 width: 240
-            - id: button_16087
+            - id: button_16209
               component: button
               props:
                 label: Add receipt
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: button_16084
+            - id: button_16206
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16096
+        - id: divider_16218
           component: divider
           props: {}
         - id: paragraph_1030
@@ -260,13 +260,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16097
+        - id: text_16219
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16098
+        - id: button_16220
           component: button
           props:
             label: Switch team
@@ -277,7 +277,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16099
+        - id: button_16221
           component: button
           props:
             label: Finance menu
@@ -296,30 +296,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_16089
+        - id: heading_16211
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16090
+        - id: paragraph_16212
           component: paragraph
           props:
             text: >-
               Reports count each transaction once. Receipts and invoices are evidence or amounts due; linking
               them adds no money movement. Transfers are excluded from income and spending.
-        - id: divider_16091
+        - id: divider_16213
           component: divider
           props: {}
-        - id: heading_16092
+        - id: heading_16214
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16093
+        - id: paragraph_16215
           component: paragraph
           props:
             text: Finance
-        - id: button_16083
+        - id: button_16205
           component: button
           props:
             label: Ask agent
@@ -332,7 +332,7 @@ page:
               value: Finance · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16094
+        - id: button_16216
           component: button
           props:
             label: Close panel

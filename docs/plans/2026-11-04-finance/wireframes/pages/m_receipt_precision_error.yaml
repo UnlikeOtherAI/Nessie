@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18293
+        - id: row_18415
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18291
+            - id: button_18413
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_18292
+            - id: icon_18414
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18290
+            - id: heading_18412
               component: heading
               props:
                 text: Tokyo Stationery · check JPY amount
                 level: 1
               size:
                 width: 180
-            - id: button_18289
+            - id: button_18411
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18305
+        - id: divider_18427
           component: divider
           props: {}
         - id: alert_2444
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18306
+        - id: text_18428
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18307
+        - id: button_18429
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18308
+        - id: button_18430
           component: button
           props:
             label: Finance menu
@@ -121,44 +121,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_18294
+        - id: heading_18416
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_18295
+        - id: paragraph_18417
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_18296
+        - id: paragraph_18418
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_18297
+        - id: paragraph_18419
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_18298
+        - id: paragraph_18420
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_18299
+        - id: paragraph_18421
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_18300
+        - id: divider_18422
           component: divider
           props: {}
-        - id: heading_18301
+        - id: heading_18423
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18302
+        - id: paragraph_18424
           component: paragraph
           props:
             text: Tokyo Stationery · check JPY amount
-        - id: button_18288
+        - id: button_18410
           component: button
           props:
             label: Ask agent
@@ -171,7 +171,7 @@ page:
               value: Tokyo Stationery · check JPY amount · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18303
+        - id: button_18425
           component: button
           props:
             label: Close panel

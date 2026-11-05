@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22636
+        - id: row_22757
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22634
+            - id: button_4268
               component: button
               props:
                 label: Back
@@ -36,19 +36,40 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_office_email_review
-            - id: icon_22635
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_email_is_ready
+                  equals: false
+            - id: button_4269
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_office_email_ready
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_email_is_ready
+                  equals: true
+            - id: icon_22756
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_22633
+            - id: heading_22755
               component: heading
               props:
                 text: Email purchase · retained original
                 level: 1
               size:
                 width: 180
-            - id: button_22632
+            - id: button_22754
               component: button
               props:
                 label: Chat
@@ -57,20 +78,20 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22641
+        - id: divider_22762
           component: divider
           props: {}
-        - id: paragraph_4256
+        - id: paragraph_4261
           component: paragraph
           props:
             text: OfficeLab email attachment · retained alternate source · £120.00 GBP
-        - id: image_4257
+        - id: image_4262
           component: image
           props:
             src: officelab.svg
             alt: Retained OfficeLab email original
             ratio: "6:7"
-        - id: button_4258
+        - id: button_4270
           component: button
           props:
             label: Return to separate purchase
@@ -79,16 +100,37 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_office_email_review
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_email_is_ready
+              equals: false
+        - id: button_4271
+          component: button
+          props:
+            label: Return to separate purchase
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_office_email_ready
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_email_is_ready
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22642
+        - id: text_22763
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22643
+        - id: button_22764
           component: button
           props:
             label: Switch team
@@ -99,7 +141,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22644
+        - id: button_22765
           component: button
           props:
             label: Finance menu
@@ -118,16 +160,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22637
+        - id: heading_22758
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22638
+        - id: paragraph_22759
           component: paragraph
           props:
             text: Email purchase · retained original
-        - id: button_22631
+        - id: button_22753
           component: button
           props:
             label: Ask agent
@@ -140,7 +182,7 @@ page:
               value: Email purchase · retained original · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22639
+        - id: button_22760
           component: button
           props:
             label: Close panel

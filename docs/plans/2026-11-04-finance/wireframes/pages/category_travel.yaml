@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11696
+        - id: row_11817
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11694
+            - id: button_11815
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: categories
-            - id: icon_11695
+            - id: icon_11816
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11693
+            - id: heading_11814
               component: heading
               props:
                 text: Edit Travel
                 level: 1
-            - id: button_11692
+            - id: button_11813
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_travel
-        - id: divider_11703
+        - id: divider_11824
           component: divider
           props: {}
-        - id: split_11702
+        - id: split_11823
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11701
+            - id: stack_11822
               component: stack
               props:
                 gap: 20
@@ -106,7 +106,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: category_travel_archive
-            - id: section_11700
+            - id: section_11821
               component: section
               props: {}
               surface: false
@@ -127,16 +127,16 @@ page:
                   sizeKey: help_size_category_travel
                   collapsedKey: help_category_travel
               children:
-                - id: heading_11697
+                - id: heading_11818
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11698
+                - id: paragraph_11819
                   component: paragraph
                   props:
                     text: Edit Travel
-                - id: button_11691
+                - id: button_11812
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                       value: Edit Travel · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11699
+                - id: button_11820
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11704
+        - id: text_11825
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11705
+        - id: button_11826
           component: button
           props:
             label: Switch team
@@ -192,7 +192,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11706
+        - id: nav_11827
           component: nav
           props:
             items:
@@ -218,7 +218,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11707
+        - id: nav_11828
           component: nav
           props:
             items:
