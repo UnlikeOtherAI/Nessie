@@ -66,6 +66,13 @@ export const UoaBillingPlanSummary = ({ onboardingCurrency }: { onboardingCurren
   const data = statement.data
   const upgrade = data && visibleActions(data.actions).find((action) => action.id === 'upgrade')
 
+  if (onboardingCurrency && statement.isError && !isAppStoreApp()) return (
+    <div role="alert" data-testid="billing-setup-unavailable">
+      <QueryState errorLabel={t('statement.unavailable')} loadingLabel={t('statement.loading')} query={statement}>
+        {() => null}
+      </QueryState>
+    </div>
+  )
   if (statement.isLoading || statement.isError || !data) return null
 
   const runUpgrade = () => {

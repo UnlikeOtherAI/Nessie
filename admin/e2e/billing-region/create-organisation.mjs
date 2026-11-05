@@ -40,6 +40,7 @@ try {
       const owner = (request) => request.headers().authorization === `Bearer ${ownerToken}`
       // A UOA session in the fixture organisation until the switch, and in the new one after it.
       let switched = false
+      let statementUnavailable = refused
       let account
       const uoaSession = () => ({ ...account, detectedCountry: 'CZ',
         auth: { ...account.auth, providerId: 'uoa', providerType: 'uoa' },
@@ -89,6 +90,9 @@ try {
           canReadStatement: true, scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
             userId: ids.user } })
         if (path === '/api/billing/credits') return data(credits)
+        if (path === '/api/billing/statement' && owner(request) && statementUnavailable) {
+          return route.fulfill({ status: 503, json: { error: { code: 'BILLING_UNAVAILABLE', message: 'Statement unavailable' } } })
+        }
         if (path === '/api/billing/statement' && owner(request)) return data({ ...statement,
           subscription: null, plan: { ...statement.plan, monthly_subscription: {
             amount: '2.99', amount_minor: '299', currency: 'EUR', display: '€2.99',
@@ -159,7 +163,11 @@ try {
           await page.getByTestId('billing-region-currency').getByText('Billed in EUR', { exact: true }).waitFor()
           assert.equal(await alert.count(), 0, 'The alert goes once the region is chosen')
           assert.deepEqual(steps.slice(-1), ['region EUROPE as the new owner'])
-          await shot('set')
+          const unavailable = page.getByTestId('billing-setup-unavailable')
+          await unavailable.waitFor()
+          await shot('statement-unavailable')
+          statementUnavailable = false
+          await unavailable.getByRole('button', { name: 'Retry' }).click()
         }
         const setup = page.getByRole('dialog', { name: 'Register a card for your organisation' })
         await setup.getByText(/Each seat costs €2.99 per month, including yours/).waitFor()
