@@ -34,7 +34,11 @@ async function run(browser, mobile) {
     await capture(id);
   };
   const click = async (label, target) => {
-    await page.getByText(label, { exact: true }).click();
+    const candidates=await page.getByText(label,{exact:true}).all();
+    const shown=await Promise.all(candidates.map(candidate=>candidate.isVisible()));
+    const actions=candidates.filter((_,index)=>shown[index]);
+    assert.equal(actions.length,1,`Expected one visible action: ${label}`);
+    await actions[0].click();
     await ready(target);
     await capture(target);
   };
