@@ -15,7 +15,8 @@
     "count_one": "{{count}} mensaje",
     "count_other": "{{count}} mensajes",
     "requestChip": "Solicitud: {{request}}",
-    "resize": "Cambiar el ancho de la lista"
+    "resize": "Cambiar el ancho de la lista",
+    "loadMore": "Cargar más"
   },
   "empty": {
     "firstTitle": "Aún no hay nada que revisar",
@@ -56,15 +57,16 @@
       "record": "Contacto",
       "research": "Informe de investigación"
     },
-    "openExternal": "{{title}} (se abre en una pestaña nueva)"
+    "openExternal": "{{title}} (se abre en una pestaña nueva)",
+    "unavailable": "No tiene acceso a esta fuente."
   },
   "message": {
     "label": "El mensaje que se enviará",
     "title": "Mensaje",
     "subject": "Asunto",
     "body": "Texto",
-    "edited": "Has editado este mensaje.",
-    "restore": "Deshacer mis cambios",
+    "edited": "Modificado respecto a la versión del agente.",
+    "restore": "Usar la versión del agente",
     "length_one": "{{count}} carácter",
     "length_other": "{{count}} caracteres",
     "smsLength_one": "{{count}} carácter · {{parts}} × SMS",
@@ -76,7 +78,8 @@
     "restore": "Revisar de nuevo",
     "sendEmail": "Enviar correo",
     "sendWhatsapp": "Enviar por WhatsApp",
-    "sendSms": "Enviar SMS"
+    "sendSms": "Enviar SMS",
+    "retryRewrite": "Pedirlo de nuevo al agente"
   },
   "notice": {
     "justSent": "Enviado a {{name}}. Ahora ves {{next}}.",
@@ -84,7 +87,8 @@
     "withAgent": "{{by}} lo devolvió a {{agent}} {{time}} con la nota de abajo. Vuelve a Por revisar cuando esté reescrito; no se ha enviado nada.",
     "sent": "Enviado por {{by}} {{time}}.",
     "openConversation": "Abrir la conversación",
-    "skipped": "Omitido por {{by}} {{time}}. No se envió nada."
+    "skipped": "Omitido por {{by}} {{time}}. No se envió nada.",
+    "rewriteFailed": "El agente ha terminado sin devolver este mensaje para revisión. Su nota y el texto siguen guardados."
   },
   "sendBack": {
     "title": "Devolver a {{agent}}",
@@ -96,5 +100,27 @@
     "submit": "Devolver",
     "every_one": "Usar también esta nota para el otro mensaje pendiente de esta solicitud ({{count}})",
     "every_other": "Usar también esta nota para los otros {{count}} mensajes pendientes de esta solicitud"
-  }
+  },
+  "delivery": {
+    "sending": "Enviando. Se está comprobando este intento; no vuelva a enviarlo.",
+    "delivery_unknown": "No se pudo confirmar la entrega. Revise la conversación en la bandeja de entrada antes de contactar de nuevo con esta persona.",
+    "failed": "No se ha enviado nada. Corrija la cuenta de envío o el mensaje y vuelva a intentarlo.",
+    "noSendPermission": "Puede revisar este mensaje. Debe enviarlo alguien con permiso para responder desde esta cuenta."
+  },
+  "errors": {
+    "load": "No se pudo cargar la bandeja de salida.",
+    "retry": "Reintentar",
+    "action": "No se pudo completar el cambio. Actualice y revise el mensaje actual antes de volver a intentarlo.",
+    "changed": "El mensaje cambió. Sus cambios sin guardar siguen aquí. Use el mensaje guardado antes de continuar.",
+    "private": "Solo un participante de la conversación original puede enviar una nota al agente.",
+    "agent": "El agente ya no está en la conversación original. Pida a su propietario que restablezca el acceso.",
+    "held": "Otra persona ya gestiona esta conversación en la bandeja de entrada. Ábrala para continuar.",
+    "useSaved": "Usar el mensaje guardado"
+  },
+  "doorways": {
+    "prepared": "Mensajes preparados para {{title}}: {{count}}.",
+    "review": "Revisar en la bandeja de salida",
+    "sentFrom": "Enviado desde la bandeja de salida: por qué"
+  },
+  "personUnavailable": "Datos de la persona no disponibles"
 }

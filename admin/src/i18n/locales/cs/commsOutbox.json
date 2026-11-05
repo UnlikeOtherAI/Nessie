@@ -17,7 +17,8 @@
     "count_few": "{{count}} zprávy",
     "count_other": "{{count}} zpráv",
     "requestChip": "Požadavek: {{request}}",
-    "resize": "Změnit šířku seznamu"
+    "resize": "Změnit šířku seznamu",
+    "loadMore": "Načíst další"
   },
   "empty": {
     "firstTitle": "Zatím není co kontrolovat",
@@ -58,15 +59,16 @@
       "record": "Kontakt",
       "research": "Výzkumná zpráva"
     },
-    "openExternal": "{{title}} (otevře se na nové kartě)"
+    "openExternal": "{{title}} (otevře se na nové kartě)",
+    "unavailable": "K tomuto podkladu nemáte přístup."
   },
   "message": {
     "label": "Zpráva k odeslání",
     "title": "Zpráva",
     "subject": "Předmět",
     "body": "Text",
-    "edited": "Tuto zprávu jste upravili.",
-    "restore": "Zrušit mé úpravy",
+    "edited": "Upraveno oproti verzi agenta.",
+    "restore": "Použít verzi agenta",
     "length_one": "{{count}} znak",
     "length_few": "{{count}} znaky",
     "length_other": "{{count}} znaků",
@@ -80,7 +82,8 @@
     "restore": "Znovu zkontrolovat",
     "sendEmail": "Odeslat e-mail",
     "sendWhatsapp": "Odeslat přes WhatsApp",
-    "sendSms": "Odeslat SMS"
+    "sendSms": "Odeslat SMS",
+    "retryRewrite": "Požádat agenta znovu"
   },
   "notice": {
     "justSent": "Odesláno: {{name}}. Teď se zobrazuje {{next}}.",
@@ -88,7 +91,8 @@
     "withAgent": "Zpráva byla vrácena agentovi {{agent}} {{time}} ({{by}}) s poznámkou níže. Po přepsání se vrátí do Ke kontrole; nic nebylo odesláno.",
     "sent": "Odesláno {{time}} ({{by}}).",
     "openConversation": "Otevřít konverzaci",
-    "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno."
+    "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno.",
+    "rewriteFailed": "Agent skončil, ale tuto zprávu nevrátil ke kontrole. Vaše poznámka i text zůstávají uložené."
   },
   "sendBack": {
     "title": "Vrátit agentovi {{agent}}",
@@ -101,5 +105,27 @@
     "every_one": "Použít tuto poznámku i pro {{count}} další zprávu, která z tohoto požadavku čeká",
     "every_few": "Použít tuto poznámku i pro {{count}} další zprávy, které z tohoto požadavku čekají",
     "every_other": "Použít tuto poznámku i pro {{count}} dalších zpráv, které z tohoto požadavku čekají"
-  }
+  },
+  "delivery": {
+    "sending": "Odesílání. Výsledek se ověřuje; zprávu znovu neodesílejte.",
+    "delivery_unknown": "Doručení se nepodařilo potvrdit. Než příjemce znovu oslovíte, zkontrolujte konverzaci v příchozích.",
+    "failed": "Nic nebylo odesláno. Opravte odesílací účet nebo zprávu a zkuste ji odeslat znovu.",
+    "noSendPermission": "Zprávu můžete zkontrolovat. Odeslat ji musí člověk s oprávněním odpovídat z tohoto účtu."
+  },
+  "errors": {
+    "load": "Zprávy k odeslání se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "action": "Změnu se nepodařilo dokončit. Obnovte zobrazení a před dalším pokusem zkontrolujte aktuální zprávu.",
+    "changed": "Zpráva se změnila. Vaše neuložené úpravy zůstávají zde. Než budete pokračovat, použijte uloženou zprávu.",
+    "private": "Poznámku agentovi může poslat jen účastník původní konverzace.",
+    "agent": "Agent už není v původní konverzaci. Požádejte jeho vlastníka o obnovení přístupu.",
+    "held": "Konverzaci s tímto člověkem už v příchozích vyřizuje někdo jiný. Pokračujte v ní.",
+    "useSaved": "Použít uloženou zprávu"
+  },
+  "doorways": {
+    "prepared": "Připravené zprávy: {{count}}. Požadavek: {{title}}.",
+    "review": "Zkontrolovat zprávy k odeslání",
+    "sentFrom": "Odesláno z fronty zpráv — proč"
+  },
+  "personUnavailable": "Údaje o člověku nejsou dostupné"
 }

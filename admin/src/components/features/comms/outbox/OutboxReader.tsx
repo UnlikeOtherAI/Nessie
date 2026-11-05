@@ -6,6 +6,7 @@ import { formatRelativeTime } from '../../../../i18n/formatters'
 import { Notice } from '../../../primitives/Notice'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { providerName } from '../provider-names'
+import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 import { OutboxBrief } from './OutboxBrief'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
@@ -15,10 +16,13 @@ import type { OutboxItem, OutboxMessage } from './outbox-model'
 const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms', whatsapp: 'actions.sendWhatsapp' } as const
 
 export type OutboxReaderActions = {
+  error?: string | null
+  onRetryRewrite?: () => void
+  busy?: boolean
   onChange: (message: OutboxMessage) => void
   onRestore: () => void
   onSend: () => void
-  onSendBack: (note: string, everyWaiting: boolean) => void
+  onSendBack: (note: string, everyWaiting: boolean) => void | Promise<boolean | void>
   onSkip: () => void
 }
 
@@ -47,8 +51,10 @@ export const OutboxReader = ({
   const when = (at: string) => formatRelativeTime(at, i18n.language)
   const title = item.recipient.business ?? item.recipient.name
   const waiting = item.status === 'to_review'
+  const editing = waiting && item.permissions?.canReview !== false
+    && item.delivery?.state !== 'sending' && item.delivery?.state !== 'delivery_unknown'
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
+    <section aria-busy={actions.busy} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
       <div className="comms-reader-header shrink-0 border-b border-[color:var(--sep)]">
         <div className="flex min-h-14 items-center gap-2 px-[var(--page-gutter)] py-2">
           <CustomerIdentityTile name={title} seed={item.recipient.seed} size={32} />
@@ -65,6 +71,27 @@ export const OutboxReader = ({
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
+        {item.delivery ? (
+          <div className="px-[var(--page-gutter)] pt-3">
+            {item.delivery.code === 'BILLING_SMS_INSUFFICIENT_CREDITS' ? <BillingRecoveryNotice sms />
+              : <Notice role="status" size="sm" tone={item.delivery.state === 'failed' ? 'danger' : 'info'}>
+              {t(`delivery.${item.delivery.state}`)}
+              {item.delivery.conversationHref ? (
+                <Link className="ml-1 font-semibold underline" to={item.delivery.conversationHref}>
+                  {t('notice.openConversation')}
+                </Link>
+              ) : null}
+            </Notice>}
+          </div>
+        ) : null}
+        {item.rewriteFailed ? (
+          <div className="px-[var(--page-gutter)] pt-3">
+            <Notice tone="warning">{t('notice.rewriteFailed')}
+              <button className="admin-button admin-button-secondary ml-2" disabled={actions.busy}
+                onClick={actions.onRetryRewrite} type="button">{t('actions.retryRewrite')}</button>
+            </Notice>
+          </div>
+        ) : null}
         {justSent || !waiting || item.sentBack ? (
           <div className="flex flex-col gap-2 px-[var(--page-gutter)] pt-3">
             {justSent ? (
@@ -78,20 +105,23 @@ export const OutboxReader = ({
             ) : null}
             {item.status === 'with_agent' && item.sentBack ? (
               <Notice size="sm" tone="info">
-                {t('notice.withAgent', { agent: item.agent.name, by: item.sentBack.by, time: when(item.sentBack.at) })}
+                {t('notice.withAgent', { agent: item.agent.name,
+                  by: item.sentBack.by || t('personUnavailable'), time: when(item.sentBack.at) })}
                 <span className="mt-1 block italic">“{item.sentBack.note}”</span>
               </Notice>
             ) : null}
             {item.status === 'sent' && item.sent ? (
               <Notice size="sm" tone="success">
-                {t('notice.sent', { by: item.sent.by, time: when(item.sent.at) })}{' '}
-                <Link className="font-semibold underline" to={item.sent.conversationHref}>{t('notice.openConversation')}</Link>
+                {t('notice.sent', { by: item.sent.by || t('personUnavailable'), time: when(item.sent.at) })}{' '}
+                {item.sent.conversationHref ? (
+                  <Link className="font-semibold underline" to={item.sent.conversationHref}>{t('notice.openConversation')}</Link>
+                ) : null}
               </Notice>
             ) : null}
             {item.status === 'skipped' && item.skipped ? (
               <Notice size="sm" tone="neutral">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>{t('notice.skipped', { by: item.skipped.by, time: when(item.skipped.at) })}</span>
+                  <span>{t('notice.skipped', { by: item.skipped.by || t('personUnavailable'), time: when(item.skipped.at) })}</span>
                   <button className="admin-button admin-button-secondary admin-button-compact" onClick={actions.onRestore} type="button">
                     {t('actions.restore')}
                   </button>
@@ -101,29 +131,39 @@ export const OutboxReader = ({
           </div>
         ) : null}
         <OutboxBrief item={item} onToggle={onToggleBrief} open={briefOpen} />
-        <OutboxMessageEditor editable={waiting} item={item} onChange={actions.onChange} />
+        <OutboxMessageEditor disabled={actions.busy} editable={editing} item={item} onChange={actions.onChange} />
       </div>
-      {waiting ? (
+      {editing ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
-          <button className="admin-button admin-button-secondary" onClick={actions.onSkip} type="button">
+          <button className="admin-button admin-button-secondary" disabled={actions.busy} onClick={actions.onSkip} type="button">
             {t('actions.skip')}
           </button>
-          <button className="admin-button admin-button-secondary" onClick={() => setSendingBack(true)} type="button">
+          <button className="admin-button admin-button-secondary" disabled={actions.busy}
+            onClick={() => setSendingBack(true)} type="button">
             {t('actions.sendBack')}
           </button>
           <span className="flex-1" />
-          <button className="admin-button admin-button-primary" onClick={actions.onSend} type="button">
+          <button className="admin-button admin-button-primary" disabled={actions.busy || item.permissions?.canSend === false}
+            onClick={actions.onSend} type="button">
             {t(SEND_LABEL[item.channel])}
           </button>
         </div>
       ) : null}
+      {waiting && item.permissions?.canSend === false ? (
+        <p className="px-[var(--page-gutter)] py-2 text-xs text-[color:var(--tx3)]">{t('delivery.noSendPermission')}</p>
+      ) : null}
       {sendingBack ? (
         <OutboxSendBackDialog
+          itemId={item.id}
+          busy={actions.busy}
+          error={actions.error}
           agentName={item.agent.name}
           onClose={() => setSendingBack(false)}
-          onSendBack={(note, everyWaiting) => {
+          onSendBack={async (note, everyWaiting) => {
+            const result = await actions.onSendBack(note, everyWaiting)
+            if (result === false) return false
             setSendingBack(false)
-            actions.onSendBack(note, everyWaiting)
+            return true
           }}
           othersWaiting={othersWaiting}
         />

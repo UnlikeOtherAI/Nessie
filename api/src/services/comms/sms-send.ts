@@ -2,7 +2,7 @@ import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { SmsDomainError, startCommsSmsConversation, smsReplyDependencies } from '@nessie/team-admin'
+import { SmsDomainError, startCommsSmsConversation, sendCommsSmsReply, smsReplyDependencies } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput, SmsPrepaidAuthority } from '@nessie/team-admin'
 import { personSmsPrepaidAuthority } from '@nessie/team-admin/uoa-billing'
 import { maySendFromCommsEndpoint } from './channel-sender.js'
@@ -34,7 +34,11 @@ export const humanSmsPrepaid = async (
  */
 export const startHumanSmsConversation = async (
   deps: { uoaIdentityDirectory?: UoaIdentityDirectory; prisma: PrismaClient; sms: CommsSmsRuntime | null;
-    assuranceResolver?: UoaAssuranceResolver },
+    assuranceResolver?: UoaAssuranceResolver; authorizeSend?: () => Promise<boolean>;
+    /** A reviewed Outbox message may continue a conversation already held by this same person. */
+    continueExisting?: boolean;
+    /** Server-owned transport seam; production uses the canonical UOA person authority. */
+    prepaidAuthority?: typeof humanSmsPrepaid },
   actor: AuthorizedActionContext,
   input: { endpointId: string; to: string; body: string; idempotencyKey: string },
 ) => {
@@ -52,12 +56,24 @@ export const startHumanSmsConversation = async (
     | 'expectedRevision' | 'expectedSendFenceRevision'> = {
     organizationId: actor.tenant.organizationId, idempotencyKey: input.idempotencyKey, body: input.body,
     author: { kind: 'person', userId: actor.actor.actorId },
-    authorize: () => maySendFromCommsEndpoint(prisma, actor, endpoint, deps.uoaIdentityDirectory),
-    prepaid: await humanSmsPrepaid(prisma, sms, actor, endpoint.teamId, deps.assuranceResolver),
+    authorize: async () => await maySendFromCommsEndpoint(prisma, actor, endpoint, deps.uoaIdentityDirectory)
+      && (!deps.authorizeSend || await deps.authorizeSend()),
+    prepaid: await (deps.prepaidAuthority ?? humanSmsPrepaid)(
+      prisma, sms, actor, endpoint.teamId, deps.assuranceResolver),
   }
   try {
-    return await startCommsSmsConversation(prisma, { ...sendInput, endpointId: endpoint.id, to: input.to },
-      smsReplyDependencies(sms, sendInput))
+    const replyDeps = smsReplyDependencies(sms, sendInput)
+    const opened = await startCommsSmsConversation(prisma,
+      { ...sendInput, endpointId: endpoint.id, to: input.to }, replyDeps)
+    if (!opened.existing || !deps.continueExisting) return opened
+    const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: opened.conversationId } })
+    if (conversation.assignedUserId !== actor.actor.actorId) {
+      throw new CommsSmsSendFailure(409, 'CONVERSATION_HELD', 'Open the existing Inbox conversation before sending.')
+    }
+    const sent = await sendCommsSmsReply(prisma, { ...sendInput, conversationId: conversation.id,
+      streamId: opened.streamId, inReplyToMessageId: null, expectedRevision: conversation.revision,
+      expectedSendFenceRevision: conversation.sendFenceRevision }, replyDeps)
+    return { ...opened, ...sent, existing: false }
   } catch (error) {
     if (error instanceof SmsDomainError) throw new CommsSmsSendFailure(error.status, error.code, error.message)
     throw error

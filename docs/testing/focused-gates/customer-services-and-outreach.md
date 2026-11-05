@@ -36,6 +36,9 @@ the services journey checks inserted fields and draft reload.
 Both journeys start a fresh Vite process with the existing source-fixture
 aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.
 
-The Clients Outbox design (prepared messages awaiting review) has the headless
-`@nessie/admin test:e2e:outbox` journey at 1280 and 390 px over invented data; it
-runs locally only, never in CI ([the Outbox plan](../../plans/2026-11-05-clients-outbox.md#seeing-it)).
+Clients Outbox uses `test:outbox` through Turbo on `@nessie/schemas` and
+`@nessie/api`, with an isolated migrated `DATABASE_URL`. The production page's
+local headless journey is `@nessie/admin test:e2e:outbox-live` at 1280 and 390 px,
+against the real API/store and a synthetic provider; `test:e2e:outbox` retains
+the design fixture. See [Outbox verification](../clients-outbox.md). Neither
+browser journey runs in CI.

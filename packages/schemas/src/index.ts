@@ -350,3 +350,4 @@ export * from './site-agent-host-resource.js'
 
 export { starterWireframe } from './wireframe-starter.js'
 export * from './task-document-links.js'
+export * from './clients-outbox.js'

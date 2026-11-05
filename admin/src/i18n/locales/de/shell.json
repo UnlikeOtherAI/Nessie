@@ -24,6 +24,7 @@
     "skipToContent": "Zum Inhalt springen",
     "knowledgeRail": "Docs",
     "parents": {
+      "backOutbox": "Zurück zum Postausgang",
       "back": "Zurück",
       "backAgentActivity": "Zurück zur Agentenaktivität",
       "backAccount": "Zurück zum Konto",

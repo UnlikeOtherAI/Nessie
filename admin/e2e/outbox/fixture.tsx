@@ -14,9 +14,9 @@ import { SidebarMenu } from '../../src/components/shared/sidebar-menu'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { buildClientsMenuModel } from '../../src/layouts/admin-shell/clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-menu/useClientsMenuExpansion'
-import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
+import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { ITEMS, NOW, REQUESTS, REVIEWER } from './mock-data'
 import '../../src/styles.css'
 
@@ -160,7 +160,9 @@ void initializeLocalization().then(() => {
       <AuthSessionContext.Provider value={session}>
         <ApiClientProvider client={client}>
           <MemoryRouter initialEntries={[params.get('path') ?? OUTBOX_PATH]}>
-            <LocalBackProvider><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></LocalBackProvider>
+            <AssistantFixtureProvider><Routes><Route element={<NavigationFixtureFrame />}>
+              <Route path="*" element={<Fixture />} />
+            </Route></Routes></AssistantFixtureProvider>
           </MemoryRouter>
         </ApiClientProvider>
       </AuthSessionContext.Provider>

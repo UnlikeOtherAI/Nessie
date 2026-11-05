@@ -127,6 +127,7 @@ export default defineConfig(({ command, mode }) => {
   const includeAttachmentViewerFixture = env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
+  const includeOutboxFixture = env.NESSIE_OUTBOX_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -336,7 +337,8 @@ export default defineConfig(({ command, mode }) => {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture
-      || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
+      || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture
+      || includeOutboxFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),

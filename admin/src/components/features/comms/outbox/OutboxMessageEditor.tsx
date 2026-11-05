@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Input, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { SectionLabel } from '../../../primitives/SectionLabel'
-import { messageEdited, SMS_SEGMENT, type OutboxItem, type OutboxMessage } from './outbox-model'
+import { SmsSegmentEstimate } from '../SmsSegmentEstimate'
+import { messageEdited, type OutboxItem, type OutboxMessage } from './outbox-model'
 
 /**
  * The message itself, as it will leave: an email's subject and body, or a
@@ -12,10 +13,11 @@ import { messageEdited, SMS_SEGMENT, type OutboxItem, type OutboxMessage } from 
  * pub's name should not press anything first — and a changed message says so
  * and offers the agent's version back. Once answered it is read-only.
  */
-export const OutboxMessageEditor = ({ editable, item, onChange }: {
+export const OutboxMessageEditor = ({ editable, item, onChange, disabled }: {
   editable: boolean
   item: OutboxItem
   onChange: (message: OutboxMessage) => void
+  disabled?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
   const email = item.channel === 'email'
@@ -23,13 +25,14 @@ export const OutboxMessageEditor = ({ editable, item, onChange }: {
   const characters = item.message.body.length
   return (
     <section aria-label={t('message.label')} className="px-[var(--page-gutter)] py-3">
-      <div className="flex min-h-8 items-center gap-2">
+      <div className="flex min-h-8 flex-wrap items-center gap-2">
         <SectionLabel as="h2" className="flex-1" size="xs">{t('message.title')}</SectionLabel>
         {edited ? (
           <>
             <span className="text-xs text-[color:var(--tx3)]">{t('message.edited')}</span>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
+              disabled={disabled}
               onClick={() => onChange(item.agentMessage)}
               type="button"
             >
@@ -43,6 +46,7 @@ export const OutboxMessageEditor = ({ editable, item, onChange }: {
           {email ? (
             <FormField label={t('message.subject')}>
               <Input
+                disabled={disabled}
                 onChange={(event) => onChange({ ...item.message, subject: event.target.value })}
                 value={item.message.subject ?? ''}
               />
@@ -50,6 +54,7 @@ export const OutboxMessageEditor = ({ editable, item, onChange }: {
           ) : null}
           <FormField label={t('message.body')}>
             <Textarea
+              disabled={disabled}
               className="leading-6"
               onChange={(event) => onChange({ ...item.message, body: event.target.value })}
               rows={email ? 12 : 5}
@@ -57,11 +62,10 @@ export const OutboxMessageEditor = ({ editable, item, onChange }: {
             />
           </FormField>
           {!email ? (
-            <span className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
-              {item.channel === 'sms'
-                ? t('message.smsLength', { count: characters, parts: Math.max(1, Math.ceil(characters / SMS_SEGMENT)) })
-                : t('message.length', { count: characters })}
-            </span>
+            <div className="text-right text-xs tabular-nums text-[color:var(--tx3)]">
+              <span>{t('message.length', { count: characters })}</span>
+              {item.channel === 'sms' ? <SmsSegmentEstimate body={item.message.body} /> : null}
+            </div>
           ) : null}
         </div>
       ) : (

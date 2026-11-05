@@ -1,10 +1,13 @@
 # Clients › Outbox
 
-Status: **interface designed, not served.** The screens exist as components
-over a typed view model and are drawn by a fixture over invented data. No
-route, API, storage or sending exists yet, and production does not show the
-Outbox. The next change builds the storage and sending under these screens
-and turns the route and menu section on.
+Status: **email and SMS implementation.** Clients serves the Outbox at
+`/comms/outbox`, with durable requests and individually reviewed messages.
+The `clients_outbox` builtin prepares and revises them; only a person's Send
+enters the existing Clients sender. The original design fixture remains.
+WhatsApp has no Clients sender on this deployment: preparation refuses it
+rather than offering a Send that cannot work. Its original design remains an
+illustration, not a sending capability. Verification is recorded in
+[the Outbox testing guide](../testing/clients-outbox.md).
 
 ## What it is for
 
@@ -26,7 +29,7 @@ Outbox holds only what an agent prepared for a person to send.
   lists below; To review and With the agent carry a count. When more than one
   request has messages waiting, a Requests heading lists each with its count,
   so a reviewer can finish one before starting the next.
-- **Doorways (to build with the backend):**
+- **Doorways:**
   1. When an agent finishes preparing, it posts one card in the conversation
      the request came from: "Prepared 486 messages for *Pubs within ten
      miles* — review them in the Outbox", linking to the list narrowed to
@@ -65,7 +68,7 @@ trusted.
    Each opens where it lives; a web page opens in a new tab.
 5. **Message** — edited in place while it waits (subject and text for an
    email; text with a character and SMS-part count for SMS and WhatsApp).
-   A changed message says "You changed this" and offers the agent's version.
+   A changed message says it differs from the agent's version and offers that version.
 6. **Answers** — Skip, Send back to agent…, and Send, last and strongest, in
    the same place on every message. Answering opens the next message in the
    same list, and the next one says what just went: "Sent to The Crown &
@@ -84,14 +87,57 @@ was edited). They are the screen's shapes, not a wire contract; the API maps
 its records onto them. `OutboxScreen` takes the items and one set of actions
 per item (`onChange`, `onSend`, `onSendBack`, `onSkip`, `onRestore`).
 
-## Decisions for the backend change
+## Storage, authority and delivery
+
+`ClientsOutboxRequest` binds one preparing agent, original conversation,
+requesting person and selected team. `ClientsOutboxItem` keeps the original
+agent wording, current reviewed wording, referenced evidence, revisions,
+reviewer notes and provider send key. Only stable user IDs are retained;
+reviewer names are hydrated through the live identity directory.
+
+`clients_outbox` has `prepare`, `read` and `rewrite` operations. Preparation
+requires a live human request and their responder/manager grant on the
+selected team's active email/SMS endpoint. Up to 100 individually written
+messages can be appended per call; stable per-request item keys make replay
+idempotent. Appending updates the one conversation doorway card. Reading is
+paged and marks which items this wake may rewrite. Rewrites take up to 100
+individually written revisions per atomic batch, so a large request does not
+need one tool call per recipient. Every item must carry the exact send-back
+wake and current revision; a conflict rolls back the batch. Another turn
+cannot silently replace a person's reviewed words.
+
+All human writes compare the displayed revision and state. Send freezes the
+wording and one attempt key before entering the existing email/SMS sender;
+that sender rechecks both the person's channel grant and the frozen attempt
+immediately before dispatch. Concurrent Send, edits and bulk send-back cannot
+reopen a dispatched item. No agent operation sends or approves an item.
+
+The API recovery sweep reconciles interrupted attempts from the existing
+`CommsMessage`/mailbox send receipt. A stale attempt with no dispatch becomes
+retryable; uncertain delivery remains read-only and links to the Inbox.
+Recovery never calls a provider. Failed or incomplete rewrite turns retain
+their note and messages and offer an explicit new request to the agent.
+SMS credit refusals retain the authoritative code and reuse the shared billing
+recovery notice; a reload never turns an exhausted balance into an ambiguous
+provider failure.
+
+Prepared words are visible to the account's reviewers. The existing team-write
+source gate refuses copying restricted source content into this shared queue;
+an evidence link does not widen its resource's own audience.
+
+Internal evidence references are checked through the resource's usual read
+predicate. Include `resourceId` and the actual Nessie `href` when preparing
+one. A reference the reviewer cannot open stays listed with an unavailable
+notice. Findings and the evidence list share the same reference link.
+
+## Product decisions
 
 - **Not an approval list.** The approval standard has no list of approvals
   ([approval gating](../approval-gating-spec.md#2-core-rules)). An Outbox item
   is not an approval request: it is a prepared message a person sends from a
   work queue, as they reply from the Inbox. Do not create an `approvalGate`
   per item; the doorway card above is the conversation's only trace.
-- **Scope.** Items belong to the selected team. Proposed reader: anyone in
+- **Scope.** Items belong to the selected team. The reader is anyone in
   the team who may reply on the sending account, plus the person who made the
   request. Narrowing within that is an explicit filter (request), never a
   session default ([team model](../standards/team-model.md#the-team-is-the-data-boundary)).
@@ -101,6 +147,8 @@ per item (`onChange`, `onSend`, `onSendBack`, `onSkip`, `onRestore`).
 - **Sent back** re-enters the preparing agent as a run in its request's
   thread, carrying the note and the current words; "send with all waiting"
   is one run over the set, not one per item.
+  The reviewer must also be able to read the original conversation; a
+  sending-account grant never opens another person's private conversation.
 - **Evidence** is stored as references (kind, title, detail, address). The
   reader of an item may not be able to open everything it references; the
   evidence row must then say so rather than disappear.
@@ -109,6 +157,11 @@ per item (`onChange`, `onSend`, `onSendBack`, `onSkip`, `onRestore`).
   and reviewed one by one. They stay separate sections.
 
 ## Seeing it
+
+`pnpm --filter @nessie/admin test:e2e:outbox-live` exercises the production
+page, facade, API, PostgreSQL store, mailbox sender and agent rewrite writer
+against an isolated test database. Its provider transport is synthetic; no
+customer is contacted. The guide gives the required environment and checks.
 
 `pnpm --filter @nessie/admin test:e2e:outbox` serves the fixture
 (`admin/e2e/outbox/`) and screenshots the list, each channel, each state, a

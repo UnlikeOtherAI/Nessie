@@ -24,6 +24,7 @@
     "skipToContent": "Přejít na obsah",
     "knowledgeRail": "Dok.",
     "parents": {
+      "backOutbox": "Zpět ke zprávám k odeslání",
       "back": "Zpět",
       "backAgentActivity": "Zpět k aktivitě agentů",
       "backAccount": "Zpět k účtu",

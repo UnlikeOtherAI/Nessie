@@ -65,6 +65,7 @@ const runRecoverySweep = async (prisma: PrismaClient, lockPool: SweepLockPool,
   try {
     await withSweepLock(lockPool, RECOVERY_SWEEP_LOCK, async () => {
       const sweeps: Array<readonly [string, () => Promise<void>]> = [
+        ['outbox sends', () => sweepClientsOutboxSends(prisma)],
         ['workflow queue', () => sweepQueuedWorkflowRuns(prisma)],
         ['workflow identity', () => sweepWorkflowExecutionIdentityFailures(prisma)],
         ['approval effects', () => sweepApprovalEffects(prisma, humanAuthority, effects)],
@@ -183,3 +184,4 @@ export const startApiMaintenance = (
   timers.every(60 * 60_000, () => runAgentAuthorizationSweep(prisma, lockPool))
   return timers.stop
 }
+import { sweepClientsOutboxSends } from '@nessie/team-admin'

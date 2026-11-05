@@ -34,6 +34,8 @@ export type OutboxEvidence = {
   href: string
   /** Opens outside Nessie, in a new tab. */
   external?: boolean
+  available?: boolean
+  resourceId?: string
 }
 
 /** One fact the agent relied on, with the evidence it came from when it has one. */
@@ -42,6 +44,11 @@ export type OutboxFinding = { evidenceId?: string; text: string }
 export type OutboxMessage = { body: string; subject?: string }
 
 export type OutboxItem = {
+  revision?: number
+  requestWaiting?: number
+  permissions?: { canReview: boolean; canSend: boolean }
+  delivery?: { state: 'sending' | 'delivery_unknown' | 'failed'; code: string | null; conversationHref?: string }
+  rewriteFailed?: boolean
   id: string
   /** The request this item was prepared for. */
   requestId: string
@@ -72,7 +79,7 @@ export type OutboxItem = {
   agentMessage: OutboxMessage
   /** The last note it was sent back with; present on a rewritten item too. */
   sentBack?: { at: string; by: string; note: string }
-  sent?: { at: string; by: string; conversationHref: string }
+  sent?: { at: string; by: string; conversationHref?: string }
   skipped?: { at: string; by: string }
 }
 
@@ -127,6 +134,3 @@ export const nextOutboxItem = (
 
 export const messageEdited = (item: Pick<OutboxItem, 'agentMessage' | 'message'>): boolean =>
   item.message.body !== item.agentMessage.body || (item.message.subject ?? '') !== (item.agentMessage.subject ?? '')
-
-/** A text message is counted in characters, so a person sees when it splits into parts. */
-export const SMS_SEGMENT = 160

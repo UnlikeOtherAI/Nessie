@@ -15,7 +15,8 @@
     "count_one": "{{count}} Nachricht",
     "count_other": "{{count}} Nachrichten",
     "requestChip": "Auftrag: {{request}}",
-    "resize": "Listenbreite ändern"
+    "resize": "Listenbreite ändern",
+    "loadMore": "Weitere laden"
   },
   "empty": {
     "firstTitle": "Noch nichts zu prüfen",
@@ -56,15 +57,16 @@
       "record": "Kontakt",
       "research": "Recherchebericht"
     },
-    "openExternal": "{{title}} (öffnet in einem neuen Tab)"
+    "openExternal": "{{title}} (öffnet in einem neuen Tab)",
+    "unavailable": "Dieser Beleg ist für Sie nicht verfügbar."
   },
   "message": {
     "label": "Die zu sendende Nachricht",
     "title": "Nachricht",
     "subject": "Betreff",
     "body": "Text",
-    "edited": "Sie haben diese Nachricht bearbeitet.",
-    "restore": "Meine Änderungen verwerfen",
+    "edited": "Gegenüber der Version des Agenten bearbeitet.",
+    "restore": "Version des Agenten verwenden",
     "length_one": "{{count}} Zeichen",
     "length_other": "{{count}} Zeichen",
     "smsLength_one": "{{count}} Zeichen · {{parts}} × SMS",
@@ -76,7 +78,8 @@
     "restore": "Erneut prüfen",
     "sendEmail": "E-Mail senden",
     "sendWhatsapp": "WhatsApp senden",
-    "sendSms": "SMS senden"
+    "sendSms": "SMS senden",
+    "retryRewrite": "Den Agenten erneut bitten"
   },
   "notice": {
     "justSent": "An {{name}} gesendet. Jetzt angezeigt: {{next}}.",
@@ -84,7 +87,8 @@
     "withAgent": "{{by}} hat dies {{time}} mit der Notiz unten an {{agent}} zurückgeschickt. Nach dem Umschreiben kommt sie zurück zu „Zu prüfen“; gesendet wurde nichts.",
     "sent": "Gesendet von {{by}} {{time}}.",
     "openConversation": "Konversation öffnen",
-    "skipped": "Übersprungen von {{by}} {{time}}. Es wurde nichts gesendet."
+    "skipped": "Übersprungen von {{by}} {{time}}. Es wurde nichts gesendet.",
+    "rewriteFailed": "Der Agent ist fertig, hat diese Nachricht aber nicht zur Prüfung zurückgegeben. Ihre Notiz und der Text sind weiterhin gespeichert."
   },
   "sendBack": {
     "title": "An {{agent}} zurückschicken",
@@ -96,5 +100,27 @@
     "submit": "Zurückschicken",
     "every_one": "Diese Notiz auch für die {{count}} weitere wartende Nachricht aus diesem Auftrag verwenden",
     "every_other": "Diese Notiz auch für die {{count}} weiteren wartenden Nachrichten aus diesem Auftrag verwenden"
-  }
+  },
+  "delivery": {
+    "sending": "Wird gesendet. Der Versuch wird geprüft; senden Sie die Nachricht nicht erneut.",
+    "delivery_unknown": "Die Zustellung konnte nicht bestätigt werden. Prüfen Sie die Unterhaltung im Posteingang, bevor Sie diese Person erneut kontaktieren.",
+    "failed": "Es wurde nichts gesendet. Korrigieren Sie das Absenderkonto oder die Nachricht und versuchen Sie es erneut.",
+    "noSendPermission": "Sie können diese Nachricht prüfen. Senden muss sie jemand mit Antwortberechtigung für dieses Konto."
+  },
+  "errors": {
+    "load": "Der Postausgang konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "action": "Die Änderung konnte nicht abgeschlossen werden. Aktualisieren Sie die Ansicht und prüfen Sie die aktuelle Nachricht vor einem neuen Versuch.",
+    "changed": "Die Nachricht wurde geändert. Ihre ungespeicherten Änderungen bleiben hier. Verwenden Sie die gespeicherte Nachricht, bevor Sie fortfahren.",
+    "private": "Nur Teilnehmer der ursprünglichen Unterhaltung können dem Agenten eine Notiz senden.",
+    "agent": "Der Agent ist nicht mehr in der ursprünglichen Unterhaltung. Bitten Sie seinen Eigentümer, den Zugriff wiederherzustellen.",
+    "held": "Eine andere Person bearbeitet diese Unterhaltung im Posteingang. Öffnen Sie sie, um fortzufahren.",
+    "useSaved": "Gespeicherte Nachricht verwenden"
+  },
+  "doorways": {
+    "prepared": "Vorbereitete Nachrichten für {{title}}: {{count}}.",
+    "review": "Im Postausgang prüfen",
+    "sentFrom": "Aus dem Postausgang gesendet — warum"
+  },
+  "personUnavailable": "Personendaten nicht verfügbar"
 }

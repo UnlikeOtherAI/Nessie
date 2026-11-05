@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useOutboxSummary } from '../../facades/comms/outbox'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +39,8 @@ export const CommsSidebarNav = () => {
   const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' } | null>(null)
   const [connectingMailbox, setConnectingMailbox] = useState(false)
   const { t: comms } = useTranslation('comms')
+  const { t: outboxWords } = useTranslation('commsOutbox')
+  const outbox = useOutboxSummary()
   const { t: mail } = useTranslation('mailConnections')
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
@@ -111,6 +114,8 @@ export const CommsSidebarNav = () => {
         expansion={controller}
         model={buildClientsMenuModel({
           accounts,
+          outbox: { counts: outbox.data?.counts ?? { to_review: 0, with_agent: 0, sent: 0, skipped: 0 },
+            requests: outbox.data?.requests ?? [], t: outboxWords },
           accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
           contactCounts: contactCounts.data,
           counts: counts.data,

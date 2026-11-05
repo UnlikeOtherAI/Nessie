@@ -682,6 +682,7 @@ when one changes, the same turn updates it, not this section.
   Read [the newsletter standard](docs/standards/newsletter.md) before changing its audience, rendering, sending, links or approval.
 - **An outreach batch is one message on one Clients channel, approved once and sent as one conversation message
   per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first; its local headless journey is `test:e2e:outreach`.
+- Clients Outbox holds individual agent-prepared email/SMS messages for human Send; its `clients_outbox` tool, request doorways, revision checks and recovery follow [the Outbox contract](docs/plans/2026-11-05-clients-outbox.md) and [focused verification](docs/testing/clients-outbox.md).
 - **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
   Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
   before writing code here.

@@ -75,3 +75,5 @@ export { readCommsEndpointAuthorityBinding, parseCommsEndpointAuthorityBinding,
 export { readCommsQuestionAuthoritySource, commsQuestionAuthoritySource } from './comms-question-authority-source.js'
 export * from './comms-service-authority.js'
 export * from './comms-service-request-settle.js'
+export * from './clients-outbox.js'
+export * from './clients-outbox-recovery.js'

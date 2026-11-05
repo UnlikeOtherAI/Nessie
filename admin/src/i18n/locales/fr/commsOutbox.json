@@ -15,7 +15,8 @@
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
     "requestChip": "Demande : {{request}}",
-    "resize": "Redimensionner la liste"
+    "resize": "Redimensionner la liste",
+    "loadMore": "Charger la suite"
   },
   "empty": {
     "firstTitle": "Rien à vérifier pour l'instant",
@@ -56,15 +57,16 @@
       "record": "Contact",
       "research": "Rapport de recherche"
     },
-    "openExternal": "{{title}} (s'ouvre dans un nouvel onglet)"
+    "openExternal": "{{title}} (s'ouvre dans un nouvel onglet)",
+    "unavailable": "Cette source ne vous est pas accessible."
   },
   "message": {
     "label": "Le message à envoyer",
     "title": "Message",
     "subject": "Objet",
     "body": "Texte",
-    "edited": "Vous avez modifié ce message.",
-    "restore": "Annuler mes modifications",
+    "edited": "Modifié par rapport à la version de l’agent.",
+    "restore": "Utiliser la version de l’agent",
     "length_one": "{{count}} caractère",
     "length_other": "{{count}} caractères",
     "smsLength_one": "{{count}} caractère · {{parts}} × SMS",
@@ -76,7 +78,8 @@
     "restore": "Revoir",
     "sendEmail": "Envoyer l'e-mail",
     "sendWhatsapp": "Envoyer sur WhatsApp",
-    "sendSms": "Envoyer le SMS"
+    "sendSms": "Envoyer le SMS",
+    "retryRewrite": "Redemander à l’agent"
   },
   "notice": {
     "justSent": "Envoyé à {{name}}. Voici maintenant {{next}}.",
@@ -84,7 +87,8 @@
     "withAgent": "{{by}} l'a renvoyé à {{agent}} {{time}} avec la note ci-dessous. Il reviendra dans À vérifier une fois réécrit ; rien n'a été envoyé.",
     "sent": "Envoyé par {{by}} {{time}}.",
     "openConversation": "Ouvrir la conversation",
-    "skipped": "Ignoré par {{by}} {{time}}. Rien n'a été envoyé."
+    "skipped": "Ignoré par {{by}} {{time}}. Rien n'a été envoyé.",
+    "rewriteFailed": "L’agent a terminé sans renvoyer ce message pour vérification. Votre note et le texte sont toujours enregistrés."
   },
   "sendBack": {
     "title": "Renvoyer à {{agent}}",
@@ -96,5 +100,27 @@
     "submit": "Renvoyer",
     "every_one": "Utiliser aussi cette note pour l'autre message en attente de cette demande ({{count}})",
     "every_other": "Utiliser aussi cette note pour les {{count}} autres messages en attente de cette demande"
-  }
+  },
+  "delivery": {
+    "sending": "Envoi en cours. Cette tentative est en cours de vérification ; ne renvoyez pas le message.",
+    "delivery_unknown": "La livraison n’a pas pu être confirmée. Vérifiez la conversation dans la boîte de réception avant de recontacter cette personne.",
+    "failed": "Rien n’a été envoyé. Corrigez le compte d’envoi ou le message, puis réessayez.",
+    "noSendPermission": "Vous pouvez vérifier ce message. Une personne autorisée à répondre depuis ce compte doit l’envoyer."
+  },
+  "errors": {
+    "load": "Impossible de charger la boîte d’envoi.",
+    "retry": "Réessayer",
+    "action": "La modification n’a pas pu être effectuée. Actualisez et vérifiez le message actuel avant de réessayer.",
+    "changed": "Le message a changé. Vos modifications non enregistrées restent ici. Utilisez le message enregistré avant de continuer.",
+    "private": "Seuls les participants à la conversation d’origine peuvent envoyer une note à l’agent.",
+    "agent": "L’agent ne participe plus à la conversation d’origine. Demandez à son propriétaire de rétablir l’accès.",
+    "held": "Une autre personne s’occupe de cette conversation dans la boîte de réception. Ouvrez-la pour continuer.",
+    "useSaved": "Utiliser le message enregistré"
+  },
+  "doorways": {
+    "prepared": "Messages préparés pour {{title}} : {{count}}.",
+    "review": "Vérifier dans la boîte d’envoi",
+    "sentFrom": "Envoyé depuis la boîte d’envoi — pourquoi"
+  },
+  "personUnavailable": "Informations sur la personne indisponibles"
 }

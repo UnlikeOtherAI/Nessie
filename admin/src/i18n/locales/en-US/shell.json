@@ -24,6 +24,7 @@
     "skipToContent": "Skip to content",
     "knowledgeRail": "Docs",
     "parents": {
+      "backOutbox": "Back to Outbox",
       "back": "Back",
       "backAgentActivity": "Back to agent activity",
       "backAccount": "Back to account",

@@ -24,6 +24,7 @@
     "skipToContent": "Vai al contenuto",
     "knowledgeRail": "Docs",
     "parents": {
+      "backOutbox": "Torna alla posta in uscita",
       "back": "Indietro",
       "backAgentActivity": "Torna all’attività degli agenti",
       "backAccount": "Torna all’account",

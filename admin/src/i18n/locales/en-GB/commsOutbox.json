@@ -15,7 +15,8 @@
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
     "requestChip": "Request: {{request}}",
-    "resize": "Resize the list"
+    "resize": "Resize the list",
+    "loadMore": "Load more"
   },
   "empty": {
     "firstTitle": "Nothing to review yet",
@@ -56,15 +57,16 @@
       "record": "Contact",
       "research": "Research report"
     },
-    "openExternal": "{{title}} (opens in a new tab)"
+    "openExternal": "{{title}} (opens in a new tab)",
+    "unavailable": "This evidence is unavailable to you."
   },
   "message": {
     "label": "The message to send",
     "title": "Message",
     "subject": "Subject",
     "body": "Text",
-    "edited": "You edited this message.",
-    "restore": "Undo my edits",
+    "edited": "Edited from the agent’s version.",
+    "restore": "Use agent’s version",
     "length_one": "{{count}} character",
     "length_other": "{{count}} characters",
     "smsLength_one": "{{count}} character · {{parts}} × SMS",
@@ -76,7 +78,8 @@
     "restore": "Review again",
     "sendEmail": "Send email",
     "sendWhatsapp": "Send WhatsApp",
-    "sendSms": "Send text"
+    "sendSms": "Send text",
+    "retryRewrite": "Ask the agent again"
   },
   "notice": {
     "justSent": "Sent to {{name}}. Now showing {{next}}.",
@@ -84,7 +87,8 @@
     "withAgent": "{{by}} sent this back to {{agent}} {{time}} with the note below. It returns to To review once rewritten; nothing has been sent.",
     "sent": "Sent by {{by}} {{time}}.",
     "openConversation": "Open the conversation",
-    "skipped": "Skipped by {{by}} {{time}}. Nothing was sent."
+    "skipped": "Skipped by {{by}} {{time}}. Nothing was sent.",
+    "rewriteFailed": "The agent finished without returning this message. Your note and words are still here."
   },
   "sendBack": {
     "title": "Send back to {{agent}}",
@@ -96,5 +100,27 @@
     "submit": "Send back",
     "every_one": "Also use this note for the {{count}} other message waiting from this request",
     "every_other": "Also use this note for the {{count}} other messages waiting from this request"
-  }
+  },
+  "delivery": {
+    "sending": "Sending. This attempt is being checked; do not send it again.",
+    "delivery_unknown": "Delivery could not be confirmed. Check the Inbox conversation before contacting this person again.",
+    "failed": "Nothing was sent. Fix the sending account or message, then try Send again.",
+    "noSendPermission": "You can review this message. A responder on the sending account must send it."
+  },
+  "errors": {
+    "load": "The Outbox could not be loaded.",
+    "retry": "Try again",
+    "action": "The change could not be completed. Refresh and check the current message before trying again.",
+    "changed": "The message changed. Your unsaved edits remain here. Use the saved message before continuing.",
+    "private": "Only a participant in the original conversation can send a note to the agent.",
+    "agent": "The agent is no longer in the original conversation. Ask its owner to restore access.",
+    "held": "Someone else is handling this person’s Inbox conversation. Open it to continue.",
+    "useSaved": "Use saved message"
+  },
+  "doorways": {
+    "prepared": "Messages prepared for {{title}}: {{count}}.",
+    "review": "Review in the Outbox",
+    "sentFrom": "Sent from the Outbox — why"
+  },
+  "personUnavailable": "Person unavailable"
 }

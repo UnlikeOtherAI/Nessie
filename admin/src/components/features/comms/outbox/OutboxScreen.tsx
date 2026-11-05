@@ -22,7 +22,8 @@ const BRIEF_OPEN_KEY = 'nessie.comms.outboxBriefOpen'
  * never moves the reader.
  */
 export const OutboxScreen = ({
-  actionsFor, criteria, items, justSent, now, onBack, onClearRequest, requests, selectedId,
+  actionsFor, criteria, items, justSent, now, onBack, onClearRequest, requests, selectedId, onLoadMore, hasMore,
+  totalCount, hasAny,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
   criteria: OutboxCriteria
@@ -34,6 +35,10 @@ export const OutboxScreen = ({
   onClearRequest: () => void
   requests: readonly OutboxRequest[]
   selectedId?: string
+  hasMore?: boolean
+  onLoadMore?: () => void
+  totalCount?: number
+  hasAny?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
   const layout = useNavigationLayout()
@@ -52,7 +57,7 @@ export const OutboxScreen = ({
   const selected = items.find((item) => item.id === selectedId)
   const showQueue = !selected || adjacentReader
   const readerOnly = Boolean(selected && !adjacentReader)
-  const othersWaiting = selected
+  const othersWaiting = selected?.requestWaiting !== undefined ? Math.max(0, selected.requestWaiting - 1) : selected
     ? outboxItemsIn(items, { view: 'to_review', request: selected.requestId }).filter((item) => item.id !== selected.id).length
     : 0
   return (
@@ -80,6 +85,10 @@ export const OutboxScreen = ({
               width: widths.queue,
             } : undefined}
             selectedId={selectedId}
+            totalCount={totalCount}
+            hasAny={hasAny}
+            hasMore={hasMore}
+            onLoadMore={onLoadMore}
           />
         ) : null}
         {selected ? (

@@ -15,7 +15,8 @@ import {
  * next move differs: nothing to review means every message is answered;
  * nothing at all means no agent has prepared one yet.
  */
-export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, resize, selectedId }: {
+export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, resize, selectedId, hasMore, onLoadMore,
+  totalCount, hasAny }: {
   criteria: OutboxCriteria
   /** Widens the list back to every request. */
   onClearRequest: () => void
@@ -24,6 +25,10 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
   requests: readonly OutboxRequest[]
   resize?: ColumnEdgeResize
   selectedId?: string
+  hasMore?: boolean
+  onLoadMore?: () => void
+  totalCount?: number
+  hasAny?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
   const rows = outboxItemsIn(items, criteria)
@@ -31,7 +36,7 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
   // A request's name on every row says nothing once the list is that request.
   const titles = new Map(requests.map((entry) => [entry.id, entry.title]))
   const showRequest = !criteria.request && new Set(rows.map((item) => item.requestId)).size > 1
-  const firstTime = items.length === 0
+  const firstTime = hasAny === undefined ? items.length === 0 : !hasAny
   return (
     <aside
       className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${
@@ -42,7 +47,7 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
         <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>
         {rows.length > 0 ? (
           <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">
-            {t('queue.count', { count: rows.length })}
+            {t('queue.count', { count: totalCount ?? rows.length })}
           </span>
         ) : null}
       </div>
@@ -68,6 +73,9 @@ export const OutboxQueue = ({ criteria, items, now, onClearRequest, requests, re
             to={outboxItemPath(item.id, criteria)}
           />
         ))}
+        {hasMore ? (
+          <button className="admin-button admin-button-secondary m-3" onClick={onLoadMore} type="button">{t('queue.loadMore')}</button>
+        ) : null}
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
     </aside>

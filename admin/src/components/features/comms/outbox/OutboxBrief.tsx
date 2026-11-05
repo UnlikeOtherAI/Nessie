@@ -4,7 +4,7 @@ import { SectionLabel } from '../../../primitives/SectionLabel'
 import { Icon } from '../../../primitives/icons'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
-import { OutboxEvidenceList } from './OutboxEvidenceList'
+import { OutboxEvidenceList, OutboxEvidenceLink } from './OutboxEvidenceList'
 import type { OutboxItem } from './outbox-model'
 
 /**
@@ -21,7 +21,7 @@ export const OutboxBrief = ({ item, onToggle, open }: {
 }) => {
   const { t } = useTranslation('commsOutbox')
   const token = useOptionalAuthSession()?.token ?? null
-  const evidenceTitle = new Map(item.evidence.map((entry) => [entry.id, entry.title]))
+  const evidenceById = new Map(item.evidence.map((entry) => [entry.id, entry]))
   const who = [item.recipient.name, item.recipient.role].filter(Boolean).join(', ')
   return (
     <section aria-labelledby={`outbox-brief-${item.id}`} className="border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
@@ -45,11 +45,11 @@ export const OutboxBrief = ({ item, onToggle, open }: {
         <div className="mt-2 flex flex-col gap-4">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-[color:var(--tx3)]">{t('brief.from')}</dt>
-            <dd className="min-w-0 truncate text-[color:var(--tx)]">{item.from}</dd>
+            <dd className="min-w-0 break-words text-[color:var(--tx)]">{item.from}</dd>
             <dt className="text-[color:var(--tx3)]">{t('brief.to')}</dt>
             <dd className="min-w-0 text-[color:var(--tx)]">
               {who}{item.recipient.business ? ` · ${item.recipient.business}` : ''}
-              <span className="block truncate text-xs text-[color:var(--tx3)]">{item.recipient.address}</span>
+              <span className="block break-all text-xs text-[color:var(--tx3)]">{item.recipient.address}</span>
             </dd>
           </dl>
           <div className="flex gap-3">
@@ -68,10 +68,12 @@ export const OutboxBrief = ({ item, onToggle, open }: {
                     <span className="mt-[5px] shrink-0 text-[color:var(--success-text)]"><Icon name="check" size="sm" /></span>
                     <span className="min-w-0">
                       {finding.text}
-                      {finding.evidenceId && evidenceTitle.has(finding.evidenceId) ? (
-                        <span className="text-xs text-[color:var(--tx3)]">
-                          {' '}{t('brief.source', { title: evidenceTitle.get(finding.evidenceId) })}
-                        </span>
+                      {finding.evidenceId && evidenceById.has(finding.evidenceId) ? (
+                        <OutboxEvidenceLink className={evidenceById.get(finding.evidenceId)!.available === false
+                          ? 'ml-1 text-xs text-[color:var(--tx3)]' : 'ml-1 text-xs text-[color:var(--lnk)] underline'}
+                          evidence={evidenceById.get(finding.evidenceId)!}>
+                          {t('brief.source', { title: evidenceById.get(finding.evidenceId)!.title })}
+                        </OutboxEvidenceLink>
                       ) : null}
                     </span>
                   </li>

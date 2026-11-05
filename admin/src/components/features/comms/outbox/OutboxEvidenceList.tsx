@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { Icon, type IconName } from '../../../primitives/icons'
@@ -16,8 +17,20 @@ const KIND_ICONS: Record<OutboxEvidenceKind, IconName> = {
 
 const rowClass = [
   'flex min-h-11 items-center gap-3 rounded-[var(--surface-radius)] px-2 py-1.5',
-  'text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]',
+  'text-[color:var(--tx)]',
 ].join(' ')
+
+/** The same reference link serves its fact citation and its full evidence row. */
+export const OutboxEvidenceLink = ({ evidence, children, className }: {
+  evidence: OutboxEvidence; children: ReactNode; className?: string
+}) => {
+  const { t } = useTranslation('commsOutbox')
+  if (evidence.available === false) return <span className={className}>{children}</span>
+  return evidence.external ? (
+    <a aria-label={t('evidence.openExternal', { title: evidence.title })} className={className}
+      href={evidence.href} rel="noreferrer" target="_blank">{children}</a>
+  ) : <Link className={className} to={evidence.href}>{children}</Link>
+}
 
 const Row = ({ evidence }: { evidence: OutboxEvidence }) => {
   const { t } = useTranslation('commsOutbox')
@@ -31,27 +44,17 @@ const Row = ({ evidence }: { evidence: OutboxEvidence }) => {
         <span className="block truncate text-xs text-[color:var(--tx3)]">
           {[t(`evidence.kinds.${evidence.kind}`), evidence.detail].filter(Boolean).join(' · ')}
         </span>
+        {evidence.available === false ? <span className="block text-xs text-[color:var(--tx3)]">{t('evidence.unavailable')}</span> : null}
       </span>
-      <span className="shrink-0 text-[color:var(--tx3)]">
+      {evidence.available !== false ? <span className="shrink-0 text-[color:var(--tx3)]">
         <Icon name={evidence.external ? 'arrowUpRight' : 'chevronRight'} size="sm" />
-      </span>
+      </span> : null}
     </>
   )
   // What lives in Nessie opens in place; a web page opens in a tab of its own,
   // so the review stays where the person left it.
-  return evidence.external ? (
-    <a
-      aria-label={t('evidence.openExternal', { title: evidence.title })}
-      className={rowClass}
-      href={evidence.href}
-      rel="noreferrer"
-      target="_blank"
-    >
-      {body}
-    </a>
-  ) : (
-    <Link className={rowClass} to={evidence.href}>{body}</Link>
-  )
+  const className = evidence.available === false ? rowClass : `${rowClass} hover:bg-[color:var(--overlay-weak)]`
+  return <OutboxEvidenceLink className={className} evidence={evidence}>{body}</OutboxEvidenceLink>
 }
 
 /**

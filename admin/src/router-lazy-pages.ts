@@ -353,3 +353,4 @@ export const CommsActivityPage = lazy(() =>
 
 export const CommsTasksPage = lazy(() => import('./pages/comms/CommsTasksPage').then(m => ({ default: m.CommsTasksPage })))
 export const CommsTaskDetailPage = lazy(() => import('./pages/comms/CommsTaskDetailPage').then(m => ({ default: m.CommsTaskDetailPage })))
+export const CommsOutboxPage = lazy(() => import('./pages/comms/CommsOutboxPage').then(m => ({ default: m.CommsOutboxPage })))

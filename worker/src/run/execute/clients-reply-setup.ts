@@ -7,6 +7,7 @@ import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
 import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
   CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_OUTBOX_TOOL_ID,
   CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
   type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
@@ -43,6 +44,7 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
  * local program — is never held.
  */
 export const clientsReplyRunHolds = (toolName: string): boolean => {
+  if (toolName === CLIENTS_OUTBOX_TOOL_ID) return false
   if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
   if (toolName === 'clients_tasks' || toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID

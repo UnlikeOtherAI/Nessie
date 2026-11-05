@@ -1,4 +1,5 @@
 import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
+import { OutboxRequestDoorway, readOutboxDoorway } from '../comms/outbox/OutboxDoorways'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
@@ -192,7 +193,7 @@ export const ChannelMessageBody = ({
           <ApprovalGate metadata={message.metadata}
             messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard
             || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
-            || readMailSurfaceDoorway(message.metadata) ? null : (
+            || readMailSurfaceDoorway(message.metadata) || readOutboxDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
               <MessageMarkdown
                 allowRemoteImages={message.role === 'user' && Boolean(message.userId)
@@ -242,6 +243,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <TaskPresentation metadata={message.metadata} /> : null}
       {!isEditingMessage ? <TaskListPresentation metadata={message.metadata} /> : null}
       {!isEditingMessage ? <CommsConnectCard metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <OutboxRequestDoorway metadata={message.metadata} /> : null}
       {!isEditingMessage ? <EmailAccountConnectCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <GmailDraftCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? (

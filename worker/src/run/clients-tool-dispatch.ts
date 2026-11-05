@@ -17,9 +17,11 @@ import {
   CLIENTS_TASKS_TOOL_ID,
 } from '@nessie/runtime'
 import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  CLIENTS_OUTBOX_TOOL_ID,
   CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID } from '@nessie/schemas'
 
 import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
+import { runClientsOutboxTool } from './pa-tools/clients-outbox.js'
 import {
   runClientsHandoverTool,
   runClientsListTool,
@@ -45,6 +47,8 @@ export const dispatchClientsTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case CLIENTS_OUTBOX_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsOutboxTool(context, args))
     case CLIENTS_ASK_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsAskTool(context, args))
     case CLIENTS_SERVICES_TOOL_ID:

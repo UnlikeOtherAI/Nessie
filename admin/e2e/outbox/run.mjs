@@ -21,7 +21,7 @@ const SCREENS = [
   { headline: 'The Crown & Anchor', name: 'list-to-review', query: page('/comms/outbox') },
   { headline: 'Why Rush Sales chose them', name: 'email', query: page(item('crown-and-anchor')) },
   { headline: 'Tom Hale', name: 'whatsapp', query: page(item('old-forge')) },
-  { headline: '× SMS', name: 'sms', query: page(item('plough')) },
+  { headline: 'Estimated SMS segments', name: 'sms', query: page(item('plough')) },
   { headline: 'rewrote this after your note', name: 'rewritten', query: page(item('red-lion')) },
   { headline: 'sent this back to Rush Sales', name: 'with-agent', query: page(item('ship', 'with_agent')) },
   { headline: 'Open the conversation', name: 'sent', query: page(item('bell', 'sent')) },
@@ -31,7 +31,7 @@ const SCREENS = [
 ]
 
 const widths = (process.env.OUTBOX_WIDTHS ?? '1280,390').split(',').map(Number)
-const admin = await startAdmin({ reuseExisting: true })
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_OUTBOX_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 const errors = []
 const see = (tab, text) =>
@@ -67,7 +67,7 @@ try {
     // A changed word is marked and can be undone; Send moves straight to the next message.
     const subject = tab.getByRole('textbox', { name: 'Subject' })
     await subject.fill('A guest ale from three miles up the road')
-    await see(tab, 'You edited this message.')
+    await see(tab, 'Edited from the agent’s version.')
     await shoot(tab, `edited-${width}.png`, false)
     await tab.getByRole('button', { name: 'Send email', exact: true }).click()
     await see(tab, 'Sent to The Crown & Anchor. Now showing The Old Forge.')

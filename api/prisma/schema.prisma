@@ -1328,6 +1328,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  outboxRequests ClientsOutboxRequest[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
@@ -1692,6 +1693,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  outboxRequests ClientsOutboxRequest[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
   emailSignatureFields EmailSignatureField[]
@@ -2999,6 +3001,7 @@ model ProjectMember {
 }
 
 model Team {
+  outboxRequests ClientsOutboxRequest[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
   siteAgentInstallations SiteAgentInstallation[]
@@ -3203,6 +3206,7 @@ model ChannelMember {
 }
 
 model Thread {
+  outboxRequests ClientsOutboxRequest[]
   kelpieJobs KelpieJob[]
   id                         String                      @id @default(uuid()) @db.Uuid
   channelId                  String                      @map("channel_id") @db.Uuid
@@ -4057,6 +4061,7 @@ model Favorite {
 }
 
 model Agent {
+  outboxRequests ClientsOutboxRequest[]
   crmRecordWatches CommsCrmRecordWatch[]
   telephoneVoice                 AgentTelephoneVoice?
   siteAgentInstallation SiteAgentInstallation?
@@ -10164,6 +10169,69 @@ enum CommsSubscriptionStatus {
 /// provider tenant. Scoped to the organization AND the owning user — a
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
+model ClientsOutboxRequest {
+  id              String              @id @default(uuid()) @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  teamId          String              @map("team_id") @db.Uuid
+  agentId         String              @map("agent_id") @db.Uuid
+  threadId        String              @map("thread_id") @db.Uuid
+  requesterUserId String              @map("requester_user_id") @db.Uuid
+  originKey       String              @unique @map("origin_key")
+  title           String
+  cardMessageId   String?             @map("card_message_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at")
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team            Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agent           Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  thread          Thread              @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  requester       User                @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
+  items           ClientsOutboxItem[]
+
+  @@index([teamId, createdAt])
+  @@map("clients_outbox_requests")
+}
+
+model ClientsOutboxItem {
+  id               String               @id @default(uuid()) @db.Uuid
+  requestId        String               @map("request_id") @db.Uuid
+  endpointId       String               @map("endpoint_id") @db.Uuid
+  recipientKey     String               @map("recipient_key")
+  recipient        Json
+  channel          String
+  status           String               @default("to_review")
+  revision         Int                  @default(0)
+  subject          String?
+  body             String
+  agentSubject     String?              @map("agent_subject")
+  agentBody        String               @map("agent_body")
+  reason           String
+  findings         Json
+  evidence         Json
+  preparedAt       DateTime             @default(now()) @map("prepared_at")
+  sentBackAt       DateTime?            @map("sent_back_at")
+  sentBackByUserId String?              @map("sent_back_by_user_id") @db.Uuid
+  sentBackNote     String?              @map("sent_back_note")
+  rewriteMessageId String?              @map("rewrite_message_id") @db.Uuid
+  skippedAt        DateTime?            @map("skipped_at")
+  skippedByUserId  String?              @map("skipped_by_user_id") @db.Uuid
+  sendKey          String?              @unique @map("send_key") @db.Uuid
+  sendStartedAt    DateTime?            @map("send_started_at")
+  sendByUserId     String?              @map("send_by_user_id") @db.Uuid
+  deliveryState    String?              @map("delivery_state")
+  deliveryCode     String?              @map("delivery_code")
+  sentAt           DateTime?            @map("sent_at")
+  sentMessageId    String?              @unique @map("sent_message_id") @db.Uuid
+  request          ClientsOutboxRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  endpoint         CommsEndpoint        @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  sentMessage      CommsMessage?        @relation(fields: [sentMessageId], references: [id], onDelete: SetNull)
+
+  @@unique([requestId, recipientKey])
+  @@index([requestId, status, id])
+  @@index([endpointId, status])
+  @@index([deliveryState, sendStartedAt])
+  @@map("clients_outbox_items")
+}
+
 model CommsConnection {
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   authorizationOrigin Json? @map("authorization_origin")
@@ -13320,6 +13388,7 @@ enum CommsServiceRequestStatus {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  outboxItems ClientsOutboxItem[]
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   monitorAuthorizationOrigin Json? @map("monitor_authorization_origin")
   monitorAuthorityRevision Int @default(0) @map("monitor_authority_revision")
@@ -13945,6 +14014,7 @@ model CommsConversationStream {
 }
 
 model CommsMessage {
+  outboxItem ClientsOutboxItem?
   id                 String            @id @default(uuid()) @db.Uuid
   conversationId     String            @map("conversation_id") @db.Uuid
   streamId           String?           @map("stream_id") @db.Uuid

@@ -102,6 +102,7 @@ import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comm
 import { registerCustomerCommsEndpointServiceRoutes } from './routes/customer-comms-endpoint-services.js'
 import { registerCustomerCommsWebsiteChatRoutes } from './routes/customer-comms-website-chat.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
+import { registerClientsOutboxRoutes } from './routes/clients-outbox.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerCommsCrmMessageSuggestionRoutes } from './routes/comms/crm-message-suggestions.js'
@@ -322,6 +323,7 @@ export const registerApiRoutes = (
   registerCustomerCommsEndpointServiceRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
+  registerClientsOutboxRoutes(app, deps, commsSms)
   const whatsappTemplates = resolveWhatsAppTemplateRuntime(process.env,
     { warn: (message) => app.log.warn(message) })
   // After the Clients runtimes, which its Clients tools share with the routes above.

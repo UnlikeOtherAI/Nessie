@@ -303,29 +303,26 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   // Enforces access on the space a page belongs to, plus the page-level share
   // arm for a person the owner shared this page (or an ancestor folder) with.
-  const accessPageSpace = async (
+  const pageSpaceAccessFailure = async (
     actorContext: AuthorizedActionContext,
     page: KnowledgePageRecord,
     viewer: SpaceViewer,
     mode: 'read' | 'write',
-    reply: FastifyReply,
     publishedProjection = false,
-  ): Promise<boolean> => {
+  ): Promise<{ status: number; code: string; message: string } | null> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
     if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
-      return false
+      return { status: 404, code: 'KNOWLEDGE_SPACE_NOT_FOUND', message: 'Space not found' }
     }
     // A page of another team answers exactly as a missing page does, before
     // any share is consulted.
     if (!isSpaceInViewerTeam(space, viewer)) {
-      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-      return false
+      return { status: 404, code: 'KNOWLEDGE_PAGE_NOT_FOUND', message: 'Page not found' }
     }
     const spaceAllows = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
     if (!spaceAllows && !(await pageShareAllows(actorContext, page, viewer, mode))) {
-      denyAccess(reply, mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED')
-      return false
+      return { status: 403, code: 'POLICY_DENIED',
+        message: `Knowledge base access denied: ${mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED'}` }
     }
 
     // Unversioned page metadata and annotations inherit every retained
@@ -334,11 +331,19 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     // reaches past it: the basis check runs for a grantee exactly as it does
     // for a member, which is why an `edit` grant cannot open a version the
     // recipient could not already have been shown.
-    if (await canReadPageVersion(viewer, page)) return true
+    if (await canReadPageVersion(viewer, page)) return null
     if (mode === 'read' && publishedProjection
-      && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return true
-    denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
-    return false
+      && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return null
+    return { status: 403, code: 'POLICY_DENIED', message: 'Knowledge base access denied: VERSION_SOURCE_RESTRICTED' }
+  }
+
+  const accessPageSpace = async (
+    actorContext: AuthorizedActionContext, page: KnowledgePageRecord, viewer: SpaceViewer,
+    mode: 'read' | 'write', reply: FastifyReply, publishedProjection = false,
+  ): Promise<boolean> => {
+    const failure = await pageSpaceAccessFailure(actorContext, page, viewer, mode, publishedProjection)
+    if (failure) sendApiError(reply, failure.status, failure.code, failure.message)
+    return failure === null
   }
 
   /**
@@ -422,6 +427,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     accessSpace,
     accessSpaceForPageCreate,
     accessPageSpace,
+    pageSpaceAccessFailure,
     // Exposed because a surface that has already settled *whether* a caller may
     // proceed sometimes still has to answer *how far*: the spreadsheet
     // bootstrap tells the pane whether to open writable, and a share is the
