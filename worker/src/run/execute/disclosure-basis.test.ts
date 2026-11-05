@@ -39,6 +39,7 @@ test('an exact server source-permission refusal cannot poison a repaired photo r
   assert.deepEqual(conversationTurnLineage(message, channel), { basisScopes: [], disclosureSources: [] })
   for (const ordinary of [{ ...message, content: 'private words' }, { ...message, metadata: null },
     { ...message, role: 'user', agentId: null, userId: 'human-1' },
+    { ...message, metadata: { ...message.metadata, card: { content: 'private words' } } },
     { ...message, metadata: { ...message.metadata, agentFailureNotice: {
       key: 'local_source_permission', extra: 'private words',
     } } }]) {
