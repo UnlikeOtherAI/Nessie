@@ -127,6 +127,8 @@ export type RunContext = {
     contentHash: string; path: string; body: string }>
   /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
   memoryRecallLatencyMs?: number
+  /** Derived from the source-checked memory entries actually offered in this prompt. */
+  hasProcedureIndex?: boolean
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean

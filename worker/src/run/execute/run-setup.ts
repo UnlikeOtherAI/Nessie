@@ -252,6 +252,7 @@ export const prepareRunExecution = async (
   )
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories })
+  context.hasProcedureIndex = memorySection.hasProcedureIndex
   // Timing measures the sections the budget touches by their exact bytes, so
   // the per-call split survives the working view relabelling the transcript.
   const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
