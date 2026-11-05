@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Bot değil. Gerçek ekip arkadaşları.",
-    "text": "Her Nessie ajanı ekibinizin tam teşekküllü bir üyesidir. Kendi e-posta adresi vardır, kanallara ve DM’lere katılır, diğer ajanlarla ve çalışanlarınızla birlikte çalışır, yaptıklarının hesabını verir.",
+    "text": "Her Nessie ajanı ekibinizin tam teşekküllü bir üyesidir. Kendi e-posta adresi, telefon numarası ve WhatsApp’ı olabilir, kanallara ve DM’lere katılır, diğer ajanlarla ve çalışanlarınızla birlikte çalışır, yaptıklarının hesabını verir.",
     "cards": {
       "mail": {
-        "title": "Kendi e-posta adresi",
+        "title": "E-posta, telefon ve WhatsApp",
         "text": "Müşteriler ve meslektaşlar ona herkese yazar gibi yazar.",
         "demo": {
           "from": "Hannah Becker",
