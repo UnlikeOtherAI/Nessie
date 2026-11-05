@@ -1,0 +1,20 @@
+# Ordinary-user evidence
+
+These are functional checks in the synthetic local fixture, not before/after
+renderer comparisons. This branch changes no frontend renderer. The browser
+used the normal conversation composer and followed the returned document
+links. Original failures and trial-specific source revisions are in the
+[report](../browser-adaptive.md).
+
+| Flow | Source | Actual screenshot |
+| --- | --- | --- |
+| Episode text distinguished from verified old searches | fe690ea8eb | [Answer](receipt-prior-lookup-fe690-answer.jpg) |
+| Published-only listing retains a neutral empty-page name | 1496f9d76c | [Answer](published-flag-149-answer.jpg) |
+| Returned neutral link opens the correct empty Version 1 file | 1496f9d76c | [Opened file](published-flag-149-opened.jpg) |
+| Authorized client-dossier creation opens the saved Version 1 file | bb48ed1845 | [Opened Briar dossier](recovery-briar-opened.jpg) |
+| Exact-location follow-up after a qualified miss | 1496f9d76c | [Actual answer](continuation-149-answer.jpg) |
+
+Environment: Chrome on Minis; API and local Strata/Ollama on Maxis; private
+copied PostgreSQL fixture on Minis through an SSH loopback tunnel. Paid
+inference was zero. No production Remember rollout or native-app release
+was performed.

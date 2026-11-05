@@ -404,3 +404,34 @@ search, list, read and publish-request flag, without changing access checks
 or global argument coercion. Add dispatch-level privacy/refusal checks, retain
 the earlier trial and repeat the same normal-user published-only request on
 the corrected source. No inference call or success threshold is added.
+
+## Final current-source matched selection recheck
+
+After completing the six-case capture repair check on 1496f9d76c, run the
+original three exposed families NF-01, NF-02 and NF-09 across B0, B3, B5,
+L3, L3-rel and L3+irr, three repetitions each: 54 records. Use the same
+existing local Strata route, temperature 0, verified 262144 context, hybrid
+retrieval and original caps/graders/margins. Freeze one extraction for the
+corresponding learned/removed/irrelevant arms, retain all outcomes and
+unknown usage, and complete every arm even if early results are favourable.
+
+The separate pre-call registration is selection-final-plan-149.json.
+The earlier 6b40 54-case failure is preserved and is not relabelled with the
+new source. This recheck measures current controlled selection results;
+it is not unseen confirmation or evidence from independent sampled users.
+Neither installed small reader passed its frozen expert floor, and no
+live confirmation reader is called by this study.
+
+## 5 November: ordinary post-miss exact-location recovery
+
+After the complete matched selection study, exercise one combined browser
+flow on unchanged source 1496f9d76c: a qualified missing-document request,
+then a normal same-conversation follow-up supplying a known exact published
+file instead. The pre-call continuation-plan-149.json is preserved on both
+hosts with SHA-256
+4f56b1cfc8fd606d1d362ab4a679e13887e85c97e587610df8bea5028e5d240c.
+Inspect actual read flags/version receipts, click the agent-returned link
+and inspect the final file. Record extra reads, critic cost, all failures,
+zero document writes and any unverified answer assertions. A terminal
+follow-up is a new run, not an in-run checkpoint-steering test. This adds no
+confirmation calls and changes no original study margin, cap or verdict.
