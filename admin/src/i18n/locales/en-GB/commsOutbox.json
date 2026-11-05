@@ -1,0 +1,97 @@
+{
+  "title": "Outbox",
+  "views": {
+    "to_review": "To review",
+    "with_agent": "With the agent",
+    "sent": "Sent",
+    "skipped": "Skipped"
+  },
+  "menu": {
+    "count_one": "{{count}} message",
+    "count_other": "{{count}} messages",
+    "requests": "Requests"
+  },
+  "queue": {
+    "count_one": "{{count}} message",
+    "count_other": "{{count}} messages",
+    "requestChip": "Request: {{request}}",
+    "resize": "Resize the list"
+  },
+  "empty": {
+    "firstTitle": "Nothing to review yet",
+    "firstBody": "When you ask an agent to prepare messages rather than send them — an introduction to every pub it finds, say — each one waits here with the agent's reasons and evidence. Nothing goes out until you press Send.",
+    "to_review": "Every message has been answered. New ones appear here as agents prepare them.",
+    "with_agent": "No messages are with an agent. One you send back with a note waits here until the agent rewrites it.",
+    "sent": "Nothing has been sent from the Outbox yet.",
+    "skipped": "No messages have been skipped."
+  },
+  "row": {
+    "rewritten": "Rewritten",
+    "edited": "Edited"
+  },
+  "reader": {
+    "title": "Message",
+    "select": "Choose a message to review it.",
+    "via": "{{channel}} · prepared by {{agent}} {{time}}"
+  },
+  "brief": {
+    "title": "Why this message",
+    "hide": "Hide",
+    "show": "Show",
+    "to": "To",
+    "reasonBy": "Why {{agent}} chose them",
+    "findings": "What it found",
+    "source": "(from {{title}})",
+    "evidence": "Evidence ({{count}})",
+    "folded": "The agent's reasons and evidence"
+  },
+  "evidence": {
+    "kinds": {
+      "conversation": "Conversation",
+      "dashboard": "Dashboard",
+      "document": "Document",
+      "file": "File",
+      "link": "Web page",
+      "record": "Contact",
+      "research": "Research report"
+    },
+    "openExternal": "{{title}} (opens in a new tab)"
+  },
+  "message": {
+    "label": "The message to send",
+    "title": "Message",
+    "subject": "Subject",
+    "body": "Text",
+    "edited": "You changed this.",
+    "restore": "Use the agent's version",
+    "length_one": "{{count}} character",
+    "length_other": "{{count}} characters",
+    "smsLength_one": "{{count}} character · {{parts}} × SMS",
+    "smsLength_other": "{{count}} characters · {{parts}} × SMS"
+  },
+  "actions": {
+    "skip": "Skip",
+    "sendBack": "Send back to agent…",
+    "send": "Send",
+    "restore": "Move back to To review"
+  },
+  "notice": {
+    "justSent": "Sent to {{name}}. This is the next one.",
+    "rewritten": "{{agent}} rewrote this after your note:",
+    "withAgent": "{{by}} sent this back to {{agent}} {{time}} with the note below. It returns to To review once rewritten; nothing has been sent.",
+    "sent": "Sent by {{by}} {{time}}.",
+    "openConversation": "Open the conversation",
+    "skipped": "Skipped by {{by}} {{time}}. Nothing was sent."
+  },
+  "sendBack": {
+    "title": "Send back to {{agent}}",
+    "lead": "Say what to change. {{agent}} rewrites the message and it comes back to To review with your note beside it.",
+    "note": "What should change?",
+    "noteHelp": "For example: “Don't quote the price — invite them to a tasting instead.”",
+    "every_one": "Send this note with the {{count}} other message waiting from this request too",
+    "every_other": "Send this note with the {{count}} other messages waiting from this request too",
+    "everyHelp": "Each is rewritten with the same note and comes back for review.",
+    "cancel": "Cancel",
+    "submit": "Send back"
+  }
+}
