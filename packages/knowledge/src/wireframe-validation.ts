@@ -1,7 +1,10 @@
-import { parseProject, renderProject } from '@nessie/wireframes'
+import { parseProject, parseYaml, renderProject } from '@nessie/wireframes'
 import type { DocumentPackage } from '@nessie/schemas'
 
-/** Reject YAML aliases/cycles and excessively deep trees before rendering. */
+const object = (value: unknown): Record<string, unknown> =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
+
+/** Check source trees before imports clone or expand any content. */
 const assertBoundedTree = (value: unknown, ancestors: Set<object>, budget: { left: number }, depth = 0): void => {
   if (--budget.left < 0 || depth > 48) throw new Error('Wireframe structure is too large or too deeply nested')
   if (value === null || typeof value !== 'object') return
@@ -14,13 +17,8 @@ const assertBoundedTree = (value: unknown, ancestors: Set<object>, budget: { lef
   ancestors.delete(value)
 }
 
-/** Bound component expansion before the renderer materializes reused trees. */
-const assertBoundedExpansion = (
-  roots: unknown[], componentsDocument: Record<string, unknown> | null, pages: number,
-) => {
-  const components = componentsDocument?.components
-  const definitions = components && typeof components === 'object' && !Array.isArray(components)
-    ? components as Record<string, unknown> : {}
+/** Bound the actual page-specific component graph before rendering it. */
+const expansionSize = (roots: unknown[], definitions: Record<string, unknown>): number => {
   const memo = new Map<string, number>()
   const visiting = new Set<string>()
   const cost = (value: unknown): number => {
@@ -28,7 +26,7 @@ const assertBoundedExpansion = (
     const node = value as Record<string, unknown>
     let size = 1
     if (typeof node.use === 'string') {
-      const id = node.use
+      const id = node.use.trim()
       if (visiting.has(id)) throw new Error('Circular wireframe component reference')
       if (!memo.has(id)) {
         if (!Object.hasOwn(definitions, id)) throw new Error(`Unknown component: ${id}`)
@@ -45,40 +43,45 @@ const assertBoundedExpansion = (
     return size
   }
   const total = roots.reduce<number>((sum, root) => sum + cost(root), 0)
-  if (total * Math.max(1, pages) > 200_000) throw new Error('Expanded wireframe package is too large')
+  if (total > 50_000) throw new Error('Expanded wireframe is too large')
+  return total
 }
 
 export const validateWireframePackage = (content: DocumentPackage): void => {
   const files = Object.fromEntries(Object.entries(content.files).map(([path, body]) => [path.slice(8), body]))
   const identities = new Set<string>()
+  const budget = { left: 50_000 }
   for (const [path, body] of Object.entries(files)) {
-    const { documentMap: single } = parseProject({ [path]: body })
-    const keys = [
-      ...(['manifest', 'sitemap', 'templates', 'components'] as const).filter(kind => single[kind]),
-      ...[...single.pages.keys()].map(id => `page:${id}`),
-      ...[...single.datasets.keys()].map(id => `dataset:${id}`),
-    ]
-    const key = keys[0]
-    if (keys.length !== 1 || !key) throw new Error(`Unrecognized wireframe document: ${path}`)
-    if (path.startsWith('pages/') !== (single.pages.size === 1)) {
+    const raw = parseYaml(body, path)
+    assertBoundedTree(raw, new Set(), budget)
+    const document = object(raw)
+    const kind = document.documentType
+    const id = typeof document.id === 'string' ? document.id.trim() : ''
+    if (!['manifest', 'sitemap', 'templates', 'components', 'page', 'dataset'].includes(String(kind)) || !id) {
+      throw new Error(`Unrecognized wireframe document: ${path}`)
+    }
+    if (path.startsWith('pages/') !== (kind === 'page')) {
       throw new Error('Page documents must live under content/pages/')
     }
+    if (kind === 'components' && path !== 'components.yaml' && !/^components\//iu.test(path)) {
+      throw new Error('Reusable component modules must live under content/components/')
+    }
+    const key = ['page', 'dataset'].includes(String(kind)) ? `${kind}:${id}`
+      : kind === 'components' ? `components:${path}` : String(kind)
     if (identities.has(key)) throw new Error(`Duplicate wireframe document: ${key}`)
     identities.add(key)
   }
-  const parsed = parseProject(files)
-  const { documentMap } = parsed
-  const pages = Object.keys(files).filter((path) => path.startsWith('pages/'))
-  if (parsed.pageIds.length !== pages.length) {
-    throw new Error('Each page file needs documentType: page and its own unique id')
-  }
-  const budget = { left: 50_000 }
-  const roots = [documentMap.manifest, documentMap.sitemap, documentMap.templates, documentMap.components,
-    ...documentMap.pages.values(), ...documentMap.datasets.values()]
-  for (const root of roots) assertBoundedTree(root, new Set(), budget)
+  const { documentMap, pageIds } = parseProject(files)
   if (!documentMap.manifest || !documentMap.sitemap || !documentMap.templates) {
     throw new Error('A wireframe package needs manifest, sitemap and templates documents')
   }
-  assertBoundedExpansion(roots, documentMap.components, parsed.pageIds.length)
+  const resolvedBudget = { left: 200_000 }
+  let total = 0
+  for (const id of pageIds) {
+    const components = documentMap.componentRegistriesByPage?.get(id) ?? object(documentMap.components?.components)
+    assertBoundedTree(components, new Set(), resolvedBudget)
+    total += expansionSize([documentMap.templates, documentMap.pages.get(id)], components)
+    if (total > 200_000) throw new Error('Expanded wireframe package is too large')
+  }
   renderProject(files, { mode: content.settings.mode })
 }

@@ -27,7 +27,7 @@ test('starter renders two linked pages and a shared component in both display mo
 test('one shared component delta changes every page while preserving page source files', () => {
   const content = starter()
   const changed = applyPackageDelta(content, { revision: 0, operations: [{ type: 'edit_file',
-    path: 'content/components.yaml', find: 'Shared footer', replace: 'Updated footer' }] })
+    path: 'content/components/footer.yaml', find: 'Shared footer', replace: 'Updated footer' }] })
   validateWireframePackage(changed)
   assert.equal(changed.files['content/pages/home.yaml'], content.files['content/pages/home.yaml'])
   for (const html of render(changed.files).pages.values()) assert.match(html, /Updated footer/)
@@ -40,13 +40,13 @@ test('invalid YAML, duplicate page ids, recursive aliases and missing template a
   }
   const missing = starter(); delete missing.files['content/templates.yaml']
   assert.throws(() => validateWireframePackage(missing), /templates/)
-  assert.equal(parseProject(starter().files).pageIds.length, 2)
+  assert.equal(parseProject(Object.fromEntries(Object.entries(starter().files).map(([path, body]) => [path.slice(8), body]))).pageIds.length, 2)
 })
 
 test('ambiguous shared definitions and page files outside the pages folder are refused', () => {
   const duplicate = starter()
   duplicate.files['content/another-components.yaml'] = duplicate.files['content/components.yaml']!
-  assert.throws(() => validateWireframePackage(duplicate), /Duplicate wireframe document/)
+  assert.throws(() => validateWireframePackage(duplicate), /content\/components/)
   const misplaced = starter()
   misplaced.files['content/home.yaml'] = misplaced.files['content/pages/home.yaml']!
   delete misplaced.files['content/pages/home.yaml']

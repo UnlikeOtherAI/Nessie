@@ -319,7 +319,13 @@
     "title": "Název",
     "createError": "Model se nepodařilo vytvořit. Zkuste to znovu.",
     "cancel": "Zrušit",
-    "create": "Vytvořit"
+    "create": "Vytvořit",
+    "files": "Soubory",
+    "components": "Komponenty",
+    "pages": "Stránky",
+    "retry": "Zkusit znovu",
+    "expand": "Rozbalit {{name}}",
+    "collapse": "Sbalit {{name}}"
   },
   "shareLink": "Sdílet odkaz",
   "shareLinkCopied": "Odkaz zkopírován. Otevřou ho jen lidé s přístupem.",

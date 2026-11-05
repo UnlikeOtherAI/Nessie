@@ -9,9 +9,11 @@ export interface DocumentMap {
   sitemap: Record<string, unknown> | null
   templates: Record<string, unknown> | null
   components: Record<string, unknown> | null
+  componentRegistriesByPage?: Map<string, Record<string, unknown>>
   pages: Map<string, Record<string, unknown>>
   datasets: Map<string, Record<string, unknown>>
 }
+export function parseYaml(source: string, filename?: string): unknown
 export function parseProject(files: Record<string, string>): {
   documentMap: DocumentMap
   pageIds: string[]

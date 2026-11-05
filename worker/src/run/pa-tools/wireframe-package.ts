@@ -28,7 +28,11 @@ const GUIDE = [
   'Heading uses props: {text: "Title", level: 1}; paragraph/text use props.text; button uses props.label.',
   'A button links through interaction: [{type: navigation, targetRoute: route_id}].',
   'Layout examples: {type: stack, gap: 16, padding: 24} or {type: row, gap: 12}.',
-  'components.yaml: documentType: components; components maps IDs to {root: reusable_node}.',
+  'Keep reusable modules under content/components/ (the Components folder).',
+  'components.yaml imports modules: imports: {shared: components/footer.yaml}; components: {}.',
+  'Each module has documentType: components and components: {footer: {root: reusable_node}}.',
+  'Use shared.footer after that import. Page imports are relative: ../components/footer.yaml.',
+  'Read the available wireframe-authoring skill for YAML, imports and verification guidance.',
   'Instantiate one with {id: unique_instance_id, use: component_id}. Edit its definition for a shared change.',
   'Use normal YAML, never HTML or scripts. Read the relevant existing files before changing them.',
 ].join('\n')

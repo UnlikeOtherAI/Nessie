@@ -8,6 +8,11 @@ import { useDocumentLiveLane } from '../../../../facades/knowledge/presence-lane
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { isNativeShell } from '../../../../lib/tenant-navigation'
+import { useRedirect } from '../../../../navigation/redirect'
+import { useNavigationLayout } from '../../../../navigation/mobile-shell'
+import { WireframeFiles } from './WireframeFiles'
+import { componentPreview } from './component-preview'
+import { useWireframeFileRoute, wireframeFileTarget } from './file-route'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
@@ -19,8 +24,8 @@ import { KnowledgePane } from '../KnowledgePane'
 import { WireframeConversation } from './WireframeConversation'
 import { renderWireframePackage, wireframePreviewHtml } from './render'
 
-export default function WireframePane({ page, canWrite, screen, hideNavigation, onBack }: {
-  page: KnowledgePageRecord; canWrite: boolean; screen?: boolean; hideNavigation?: boolean; onBack?: () => void
+export default function WireframePane({ page, canWrite, screen, hideNavigation, onBack, filesInMenu = false }: {
+  filesInMenu?: boolean; page: KnowledgePageRecord; canWrite: boolean; screen?: boolean; hideNavigation?: boolean; onBack?: () => void
 }) {
   const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
@@ -28,7 +33,11 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const cache = useQueryClient()
   const [host, setHost] = useState<HTMLElement | null>(null)
   const present = usePanePresent(host)
-  const [selected, setSelected] = useState<string>()
+  const route = useWireframeFileRoute(page.id)
+  const redirect = useRedirect()
+  const compact = useNavigationLayout() === 'single'
+  const externalFiles = filesInMenu && !compact
+  const [filesOpen, setFilesOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [actionError, setActionError] = useState(false)
   const [laneStatus, setLaneStatus] = useState<'connecting' | 'live' | 'offline'>('connecting')
@@ -42,13 +51,22 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     catch { return { project: null, error: true } }
   }, [body])
   const project = preview?.project
-  const pageId = selected && project?.rendered.pages.has(selected)
-    ? selected : project?.defaultPage
-  const path = pageId ? project?.paths.get(pageId) : undefined
+  const path = route.path && project?.content.files[route.path] !== undefined
+    ? route.path : project?.defaultPage ? project.paths.get(project.defaultPage) : undefined
+  const pageId = [...(project?.paths ?? [])].find(([, file]) => file === path)?.[0]
+  useEffect(() => {
+    if (present && path && route.path !== path) {
+      redirect(wireframeFileTarget(route.location, page.id, path), { state: route.location.state })
+    }
+  }, [present, path, route.path, route.location, page.id, redirect])
   const html = useMemo(() => {
-    if (!project || !pageId) return ''
-    try { return wireframePreviewHtml(project, pageId) } catch { return '' }
-  }, [project, pageId])
+    if (!project || !path) return ''
+    try {
+      if (pageId) return wireframePreviewHtml(project, pageId)
+      const preview = componentPreview(project, path)
+      return preview ? wireframePreviewHtml(preview.project, preview.pageId) : ''
+    } catch { return '' }
+  }, [project, pageId, path])
   const presence = useCollaborationPresence({ resourceId: present ? page.id : undefined, surface: 'wireframe',
     canWrite, location: { mode: chatOpen ? 'editing' : 'viewing', anchor: path ? { kind: 'file', path } : null },
     lane: 'external', laneStatus })
@@ -67,18 +85,18 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   useEffect(() => registerScrollTo(location => {
     if (location.anchor?.kind !== 'file') return
     const targetPath = location.anchor.path
-    const target = [...(project?.paths ?? [])].find(([, value]) => value === targetPath)?.[0]
-    if (target) setSelected(target)
-  }), [registerScrollTo, project])
+    if (project?.content.files[targetPath] !== undefined) route.select(targetPath)
+  }), [registerScrollTo, project, route.select])
   useEffect(() => {
     const navigate = (event: MessageEvent) => {
       if (event.source !== iframe.current?.contentWindow || event.data?.type !== 'wf:navigate') return
       const target = project?.routePages.get(event.data.routeId)
-      if (target) setSelected(target)
+      const file = target ? project?.paths.get(target) : undefined
+      if (file) route.select(file)
     }
     window.addEventListener('message', navigate)
     return () => window.removeEventListener('message', navigate)
-  }, [project])
+  }, [project, route.select])
   useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
     onBack: () => setChatOpen(false), priority: 40 })
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
@@ -88,6 +106,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
       <KnowledgePane title={page.title} screen={screen} hideNavigation={hideNavigation} onBack={onBack}
         titleAside={<PresenceStrip presence={presence} />}
         actions={[
+          ...(!externalFiles && compact ? [{ id: 'wireframe-files', label: t('wireframe.files'), icon: 'folder' as const,
+            onSelect: () => setFilesOpen(true), priority: 0 }] : []),
           ...(canChat ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'message' as const,
             onSelect: () => setChatOpen(true), priority: 0 }] : []),
           { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', priority: 1, onSelect: () => {
@@ -97,15 +117,13 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
           } },
         ]}>
         <QueryState query={query} loadingLabel={t('wireframe.opening')} errorLabel={t('wireframe.loadError')}>
-          {() => <div className="flex h-full min-h-0 flex-col">
-            {preview?.error || !html ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p> : <>
+          {() => <div className="flex h-full min-h-0">
+            {!externalFiles ? <WireframeFiles packageId={page.id} spaceId={page.spaceId} compact={compact}
+              open={filesOpen} onClose={() => setFilesOpen(false)} /> : null}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {preview?.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p> : <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--sep)] px-3 py-2">
-                <label className="flex items-center gap-2 text-sm">{t('wireframe.page')}
-                  <select value={pageId} onChange={event => setSelected(event.target.value)}
-                    className="admin-input max-w-56" data-testid="wireframe-page-select">
-                    {[...(project?.rendered.pages.keys() ?? [])].map(id => <option key={id} value={id}>{id}</option>)}
-                  </select>
-                </label>
+                <span className="min-w-0 truncate text-sm" title={path}>{path?.slice(8)}</span>
                 <TabBar ariaLabel={t('wireframe.style')} role="radiogroup" value={project?.content.settings.mode ?? 'card'}
                   items={(['card', 'line'] as const).map(mode => ({ value: mode, label: t(`wireframe.${mode}`),
                     disabled: !canWrite || edit.isPending, title: t('wireframe.sharedStyle') }))}
@@ -117,9 +135,12 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
                   }} />
               </div>
               {actionError ? <p role="alert" className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('wireframe.actionError')}</p> : null}
-              <iframe ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
+              {html ? <iframe ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
                 className="min-h-0 w-full flex-1 border-0 bg-white" data-testid="wireframe-preview" />
+                : <pre className="min-h-0 flex-1 overflow-auto p-4 text-sm" data-testid="wireframe-source">
+                  {path ? project.content.files[path] : ''}</pre>}
             </>}
+            </div>
           </div>}
         </QueryState>
       </KnowledgePane>
