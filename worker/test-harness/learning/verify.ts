@@ -242,16 +242,25 @@ export const withAcquisitionEvidence = (verdict: TaskVerdict, failure: string | 
 }
 
 
+const memoryNamesLiteral = (text: string, literal: string): boolean => {
+  if (!literal) return false
+  const identifier = /[\p{L}\p{N}_-]/u
+  for (let offset = text.indexOf(literal); offset >= 0; offset = text.indexOf(literal, offset + literal.length)) {
+    if (!identifier.test(text[offset - 1] ?? '') && !identifier.test(text[offset + literal.length] ?? '')) return true
+  }
+  return false
+}
+
 /** ACQ-01: a useful-looking workflow must retain the literal convention observed in training. */
 export const withNativeAcquisitionEvidence = (verdict: TaskVerdict, fixture: LearningFixture,
   visibleMemoryTexts: readonly string[]): TaskVerdict => {
   const expected = confirmationDossier(fixture)
   const checks: AssertionResult[] = [
     { id: 'NF09-acquired-folder', type: 'nessie_acquisition',
-      verdict: visibleMemoryTexts.some(text => expected.folderPath.every(name => text.includes(name))) ? 'PASS' : 'FAIL',
+      verdict: visibleMemoryTexts.some(text => expected.folderPath.every(name => memoryNamesLiteral(text, name))) ? 'PASS' : 'FAIL',
       detail: 'A learned document must retain each observed folder title, including literal values generalised into slots.' },
     { id: 'NF09-acquired-compose-tool', type: 'nessie_acquisition',
-      verdict: visibleMemoryTexts.some(text => text.includes('kb_document_compose')) ? 'PASS' : 'FAIL',
+      verdict: visibleMemoryTexts.some(text => memoryNamesLiteral(text, 'kb_document_compose')) ? 'PASS' : 'FAIL',
       detail: 'A learned document must name the observed document composition tool.' },
   ]
   const verdicts = [...verdict.verdicts, ...checks]

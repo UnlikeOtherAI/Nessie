@@ -61,6 +61,8 @@ test('native acquisition cannot pass from a generic year placeholder or a correc
   assert.equal(generic.verdicts.find(row => row.id === 'NF09-acquired-compose-tool')?.verdict, 'PASS')
   assert.equal(withNativeAcquisitionEvidence(base, fixture, [fixture.learnedProcedure!]).status, 'Passed')
   assert.equal(withNativeAcquisitionEvidence(base, fixture, ['Dossiers/2026; use an unspecified tool.']).status, 'Failed')
+  assert.equal(withNativeAcquisitionEvidence(base, fixture, ['Dossiers/20260; use kb_document_compose.']).status, 'Failed')
+  assert.equal(withNativeAcquisitionEvidence(base, fixture, ['Dossiers/2026; use kb_document_compose_extra.']).status, 'Failed')
   for (const seed of CONFIRMATION_SEEDS) {
     const variant = confirmationFixture(fixture, seed)
     assert.equal(withNativeAcquisitionEvidence(base, variant, [variant.learnedProcedure!]).status, 'Passed')
