@@ -129,9 +129,12 @@ are named `nessie_<surface>_<verb>`:
   channels whose services you may manage; list, save, pause/resume and remove
   use the same rules as the Services section. Existing app/browser/calendar
   access must already be available.
-- **CRM and photos:** business and location records, including opening hours,
-  live in DeepCRM and are reachable through its native MCP server. Nessie's
-  managed DeepCRM tools use the signed-in person's UOA team. A photo task needs
+- **CRM and photos:** `nessie_clients_crm_catalog_get` discovers the selected
+  team's native objects; schema and record list/get/create/update tools expose
+  typed fields, including opening hours. Fields, relationships and notes use the
+  same services as Clients. Native confirmations and approvals still need a
+  person in Clients. Internal agents discover DeepCRM's native MCP tools using
+  the signed-in person's UOA team. A photo task needs
   a model that can read images; [the verification journey](testing/clients-mcp-photo.md)
   checks the saved typed data instead of trusting a completion message.
 

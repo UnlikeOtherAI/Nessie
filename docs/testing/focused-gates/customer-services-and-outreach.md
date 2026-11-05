@@ -9,6 +9,10 @@ ring, so the focused service gate does not require CI encryption settings.
 Clients MCP parity and the requested photo-to-hours user journey follow
 [photo and MCP verification](../clients-mcp-photo.md); the API outreach gate
 includes the MCP SDK/PostgreSQL authority and UI-readback cases.
+Typed CRM record adapters use `test:mcp-crm --filter=@nessie/api` through Turbo
+with a migrated `DATABASE_URL` exported. The actual SDK drives the canonical
+record service; native provider responses are controlled, while team admission,
+scope refusals, revision guards and value-free audit writes use PostgreSQL.
 
 Outreach batches and message templates follow [outreach](../../standards/outreach.md#verification):
 `test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin`, `@nessie/api`,
