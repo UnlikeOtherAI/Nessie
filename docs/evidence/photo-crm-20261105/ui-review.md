@@ -232,3 +232,24 @@ locale, theme and viewport. These fixture checks do not establish live native
 persistence. A new ordinary Businesses route case, with advanced mapping
 `objects: {}`, is running separately for the photo workflow. API outreach and
 service gates have not yet completed; no API pass is claimed here.
+
+Round 3 renderer: `7b452d350a`. Focused ESLint and all seven-language
+translation lint passed. The ordinary Businesses list → Review cafe (Falkirk)
+link passed at both widths with an empty advanced mapping. Valued hours were
+immediately visible; More fields remained the existing doorway for unfilled
+optional fields. The journey also verified redaction, editable controls,
+malformed/empty values and uninterpreted JSON, with no writes, page errors or
+overflow. Its unchanged record layout is intentionally not added to the paired
+UI screenshot set. The rerun adds a delayed app response to check that earlier
+accounts/tools are not rendered as choices for the next app.
+
+| Round 3 state and device | Before | After |
+| --- | --- | --- |
+| context-connector-open · desktop | ![Before](before/before-context-connector-open-1280.png) | ![After](after/after-context-connector-open-1280.png) |
+| CRM_MODEL_UNCONFIGURED · desktop | ![Before](before/before-CRM_MODEL_UNCONFIGURED-1280.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-1280.png) |
+| CRM_MAPPING_INVALID · desktop | ![Before](before/before-CRM_MAPPING_INVALID-1280.png) | ![After](after/after-CRM_MAPPING_INVALID-1280.png) |
+| CRM_MODEL_CONFLICT · desktop | ![Before](before/before-CRM_MODEL_CONFLICT-1280.png) | ![After](after/after-CRM_MODEL_CONFLICT-1280.png) |
+| context-connector-open · phone | ![Before](before/before-context-connector-open-390.png) | ![After](after/after-context-connector-open-390.png) |
+| CRM_MODEL_UNCONFIGURED · phone | ![Before](before/before-CRM_MODEL_UNCONFIGURED-390.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-390.png) |
+| CRM_MAPPING_INVALID · phone | ![Before](before/before-CRM_MAPPING_INVALID-390.png) | ![After](after/after-CRM_MAPPING_INVALID-390.png) |
+| CRM_MODEL_CONFLICT · phone | ![Before](before/before-CRM_MODEL_CONFLICT-390.png) | ![After](after/after-CRM_MODEL_CONFLICT-390.png) |
