@@ -1,9 +1,9 @@
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ClientTaskList, useClientTaskRows } from '../tasks/ClientTaskList'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
@@ -13,7 +13,6 @@ import {
 } from '../../../../facades/comms-crm/records'
 import {
   crmObjectsPath,
-  crmProfilePath,
   useCrmCatalog,
 } from '../../../../facades/comms-crm/profiles'
 import { TabBar } from '../../../primitives/TabBar'
@@ -27,6 +26,12 @@ import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 import { CrmAssignedChannels } from './CrmAssignedChannels'
 import { CrmPersonAffiliations } from './CrmPersonAffiliations'
 import { usePersonRecord } from '../person/usePersonRecord'
+import { PersonOverview } from '../person/PersonOverview'
+import { PersonTimeline } from '../person/PersonTimeline'
+import { useTabParam } from '../../../../navigation/useTabParam'
+import { useCrmRecordWatch } from '../../../../facades/comms-crm/watch'
+import { CrmRecordWatchDialog } from './CrmRecordWatchDialog'
+import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 
 export const CrmRecordDetail = ({ below, kind }: {
   /** What another part of Clients knows about this record, drawn under its own details. */
@@ -37,7 +42,6 @@ export const CrmRecordDetail = ({ below, kind }: {
   const navigate = useOpenRoute()
   const identity = useCrmIdentity()
   const { provider, teamId, objectId, recordId } = useParams()
-  const [params, setParams] = useSearchParams()
   const authorities = useCustomerAuthorities()
   const rows = authorities.data?.authorities ?? []
   const direct = rows.find((row) => row.provider === provider && row.teamId === teamId)
@@ -68,6 +72,10 @@ export const CrmRecordDetail = ({ below, kind }: {
     : null
   const query = useCrmRecordDetail(scope, recordId ?? '')
   const detail = query.isSuccess ? query.data : null
+  const watchScope = authorityScope ?? (provider === 'deepcrm' && teamId ? { provider, teamId } : null)
+  const watchSource = useCrmRecordWatch(watchScope, recordId ?? '', detail?.schema ?? null)
+  const [watchOpen, setWatchOpen] = useState(false)
+  const watch = watchSource.query.data?.watch
   // Basic contact access remains independent when field metadata is refused.
   const base = useCustomer(
     kind === 'contacts' && scope && query.isError
@@ -81,7 +89,7 @@ export const CrmRecordDetail = ({ below, kind }: {
   const summary = query.isError && base.isSuccess ? base.data : null
   const role = Object.entries(catalog.data?.mapping?.objects ?? {}).find(
     ([, id]) => id === detail?.schema.objectId,
-  )?.[0]
+  )?.[0] ?? (detail?.schema.objectType === 'person' ? 'person' : undefined)
   // A person's record is the one page about them: who they are in Clients
   // sits beside what the CRM holds (docs/plans/2026-10-16-clients-people-list.md §2).
   const person = usePersonRecord({
@@ -89,8 +97,11 @@ export const CrmRecordDetail = ({ below, kind }: {
     record: detail ? { displayName: detail.record.displayName, id: detail.record.id,
       objectId: detail.schema.objectId } : null,
   })
-  const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [{ value: 'details' },
-    { value: 'tasks', label: t('tasks.nextSteps') }]
+  const isPerson = Boolean(detail && (kind === 'contacts' || role === 'person'))
+  const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [
+    ...(isPerson ? [{ value: 'overview', label: t('personJournal.overview') },
+      { value: 'timeline', label: t('personJournal.timeline') }] : []),
+    { value: 'details' }, { value: 'tasks', label: t(isPerson ? 'personJournal.followUps' : 'tasks.nextSteps') }]
   if (person?.sections) panels.push({ value: 'conversations', label: t('contact.sections.conversations') })
   if (role === 'business')
     panels.push(
@@ -103,14 +114,16 @@ export const CrmRecordDetail = ({ below, kind }: {
       { value: 'structure', roles: ['physical_parent', 'owned_by', 'operated_by'] },
       { value: 'people', roles: ['affiliation_location'] },
     )
-  if (role === 'person') panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
+  if (role === 'person' && catalog.data?.mapping?.objects.affiliation) panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
   panels.push({ value: 'relationships' })
   if (person?.sections) panels.push({ value: 'history', label: t('contact.sections.history') })
-  const section = panels.find((panel) => panel.value === params.get('section')) ?? panels[0]!
+  const [selected, selectSection] = useTabParam('section', panels.map(panel => panel.value), panels[0]!.value,
+    { clears: ['relationship', 'related_cursor', 'related_page', 'related_trail', 'cursor', 'page', 'trail'] })
+  const section = panels.find(panel => panel.value === selected) ?? panels[0]!
   const taskReference = detail && scope ? { provider: scope.provider, teamId: scope.teamId,
     objectId: detail.schema.objectId, recordId: detail.record.id } : undefined
   const taskRows = useClientTaskRows(taskReference, section.value === 'tasks' && Boolean(taskReference))
-  const actions = scope
+  const actions: PageHeaderAction[] = scope && !isPerson
     ? [
         {
           id: 'record-fields',
@@ -119,15 +132,16 @@ export const CrmRecordDetail = ({ below, kind }: {
           label: t('fields.title'),
           priority: 60,
         },
-        {
-          id: 'profile-model',
-          kind: 'link' as const,
-          href: crmProfilePath(scope),
-          label: t('profiles.setup.title'),
-          priority: 40,
-        },
       ]
-    : undefined
+    : []
+  if (watchScope?.provider === 'deepcrm' && recordId) actions.push({ id: 'record-watch', icon: 'eye',
+    compact: !watch || (watch.enabled && watch.health === 'ok'), collapse: 'never', priority: 100,
+    selected: Boolean(watch?.enabled && watch.health === 'ok'),
+    label: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
+      ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.stopped'),
+    title: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
+      ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.needsAttention'),
+    onSelect: () => { watchSource.update.reset(); setWatchOpen(true) } })
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
@@ -137,6 +151,9 @@ export const CrmRecordDetail = ({ below, kind }: {
         leading={person?.leading}
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
+      {watchOpen && watchScope ? <CrmRecordWatchDialog key={`${identity}:${watchScope.teamId}:${recordId}`}
+        recordLoading={authorities.isLoading || query.isLoading}
+        source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
         <QueryState
           errorLabel={t('fields.loadFailed')}
@@ -175,24 +192,19 @@ export const CrmRecordDetail = ({ below, kind }: {
                             value: panel.value,
                             label: panel.label ?? t(`profiles.sectionsLabels.${panel.value}`),
                           }))}
-                          onChange={(value) =>
-                            setParams((previous) => {
-                              const next = new URLSearchParams(previous)
-                              next.set('section', value)
-                              next.delete('relationship')
-                              next.delete('related_cursor')
-                              next.delete('related_page')
-                              next.delete('related_trail')
-                              return next
-                            })
-                          }
+                          onChange={selectSection}
                         />
                         <div
                           aria-labelledby={`client-record-tab-${section.value}`}
                           id={`client-record-tabpanel-${section.value}`}
                           role="tabpanel"
                         >
-                          {section.value === 'tasks' && detail && scope ? (
+                          {section.value === 'overview' && isPerson ? (
+                            <PersonOverview schema={detail.schema} record={detail.record} onSection={selectSection} />
+                          ) : section.value === 'timeline' && isPerson ? (
+                            <PersonTimeline key={`${identity}:${detail.schema.authorityId}:${detail.schema.objectId}:${detail.record.id}`}
+                              schema={detail.schema} recordId={detail.record.id} />
+                          ) : section.value === 'tasks' && detail && scope ? (
                             <ClientTaskList reference={taskReference} rows={taskRows} />
                           ) : section.value === 'details' ? (
                             <div className="grid gap-4">
@@ -242,7 +254,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                             </QueryState>
                           )}
                         </div>
-                        {catalog.data ? (
+                        {catalog.data && !isPerson ? (
                           <Link
                             className="admin-button admin-button-secondary justify-self-start"
                             to={crmObjectsPath(scope, detail.schema.objectId)}

@@ -160,6 +160,12 @@ export const getAlertLink = (
     // opens on Mail and calendar by default.
     return { to: `/settings/accounts?tab=ai#local-inference-host-${alert.localInferenceHostId}` }
   }
+  if (alert.kind === 'executor_folder_sync' && alert.executorId) {
+    // The computer's Sync tab, where the request, the problem or the conflict
+    // has its button. Spelled as navigation/computers.ts `computerPath` spells
+    // it: a facade sits below the navigation layer and cannot import it.
+    return { to: `/admin/computers/${encodeURIComponent(alert.executorId)}?tab=sync` }
+  }
   if (alert.kind === 'trigger_machine_access' && alert.triggerId) {
     // The ticket trigger an agent set up for the reader, at its Machine access
     // section, where its author sets the machines up.
@@ -189,10 +195,11 @@ export const getAlertLink = (
     // conversation, with Take over and Resume auto replies. A row whose summary
     // could not be read still opens Clients rather than nothing.
     const reason = alert.clientsAttention?.reason
-    if (reason === 'channel_needs_reconnecting' && alert.commsEndpointId) {
+    if ((reason === 'channel_needs_reconnecting' || reason === 'service_paused') && alert.commsEndpointId) {
       return { to: `/comms/accounts/${alert.commsEndpointId}` }
     }
-    if (reason && reason !== 'channel_needs_reconnecting' && alert.commsConversationId) {
+    if (reason && reason !== 'channel_needs_reconnecting' && reason !== 'service_paused'
+      && alert.commsConversationId) {
       return { to: `/comms/conversations/${alert.commsConversationId}` }
     }
     return { to: '/comms' }

@@ -1,0 +1,25 @@
+{
+  "formLabel": "Foirm teagmhála",
+  "writeTo": "Scríobh chuig <mail>{{email}}</mail> agus freagrófaimid laistigh d’aon lá oibre amháin.",
+  "next": {
+    "title": "Cad a tharlaíonn ansin",
+    "text": "Léann duine d’fhoireann Nessie gach teachtaireacht agus freagraíonn sé trí ríomhphost. Má iarrann tú nuacht, gheobhaidh tú ríomhphost amháin chun an seoladh a dheimhniú ar dtús, agus aon rud eile go dtí go ndéanann tú.",
+    "direct": "Is féidir leat scríobh chuig <mail>{{email}}</mail> go díreach freisin."
+  },
+  "form": {
+    "title": "Déan teagmháil linn",
+    "description": "Inis dúinn conas is féidir linn cabhrú. Freagróimid trí ríomhphost.",
+    "required": "a thugann le fios go bhfuil sé riachtanach",
+    "email": "Seoladh ríomhphoist",
+    "firstName": "An chéad ainm",
+    "lastName": "Sloinne",
+    "message": "Teachtaireacht",
+    "marketing": "Seol nuacht agus tairiscintí chugam trí ríomhphost. Is féidir liom díliostáil am ar bith.",
+    "send": "Seol an teachtaireacht",
+    "success": "Go raibh maith agat! Seoladh do theachtaireacht.",
+    "invalidEmail": "Cuir isteach seoladh ríomhphoist bailí le do thoil.",
+    "failed": "Níorbh fhéidir do theachtaireacht a sheoladh. Bain triail eile as i gceann nóiméid.",
+    "requiredField": "Tá an réimse seo riachtanach.",
+    "tooLong": "Tá sé seo rófhada."
+  }
+}

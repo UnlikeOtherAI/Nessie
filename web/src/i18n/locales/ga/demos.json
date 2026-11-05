@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Chuig <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Freagra: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Ag fanacht le do cheadú",
+    "approve": "Ceadaigh",
+    "approved": "Ceadaithe",
+    "decline": "Diúltaigh"
+  },
+  "cost": {
+    "auditLog": "Loga iniúchta"
+  }
+}

@@ -130,8 +130,8 @@ safely be retried; the user must inspect the CRM rather than clear the claim.
 
 `Always` would mean unattended future same-kind creation for this contact and
 team. No current UOA-bound provider has the revocable standing needed for that
-write: DeepCRM requires human delegation and HubSpot still requires current
-team entitlement. The API reports `canAlways: false`, keeps no preference
+write: DeepCRM requires human delegation. Historical HubSpot authorities refuse
+active CRM operations. The API reports `canAlways: false`, keeps no preference
 row, and rejects the action with `CRM_AUTO_CREATE_UNAVAILABLE`. The interface
 does not offer an Always button. If UOA later supplies an explicit,
 revocable automation grant, its scope and live checks must be designed before

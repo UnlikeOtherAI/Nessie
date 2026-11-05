@@ -246,6 +246,8 @@ test('the research routing block rides in the system prompt when tools allow it'
       researchTools: new Set(['research_scope_start', 'research_scope_launch']),
       hasCardPost: true,
       hasWebSearch: true,
+      hasWebFetch: false,
+      hasCapabilityUse: false,
       isHandoffTurn: false,
     },
   })
@@ -257,6 +259,8 @@ test('the research routing block rides in the system prompt when tools allow it'
       researchTools: new Set(['research_scope_start', 'research_scope_launch']),
       hasCardPost: true,
       hasWebSearch: true,
+      hasWebFetch: false,
+      hasCapabilityUse: false,
       isHandoffTurn: true,
     },
   })

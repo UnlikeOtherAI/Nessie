@@ -13,6 +13,8 @@ import {
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { fill, useCopy } from '../i18n/catalog'
+import { Rich } from '../i18n/rich'
 import { Frame, Tile, initials, on, useDemoStep, type DemoProps } from './core'
 
 // The six replays behind "Not bots. Real teammates.", each written as a
@@ -36,13 +38,14 @@ export type MailCopy = {
 
 /** A customer writes straight to the agent's own address; it answers itself. */
 export function MailDemo({ copy, delay }: DemoProps & { copy: MailCopy }) {
+  const words = useCopy('demos').mail
   const { ref, step } = useDemoStep(6, delay)
   return (
     <Frame demoRef={ref} step={step} tone="green">
       <div className="n-demo-thread">
         <div className={on(step >= 1, 'n-demo-mail')}>
           <div className="n-demo-mail-to">
-            <FontAwesomeIcon icon={faEnvelope} /> To <b>{copy.to}</b>
+            <FontAwesomeIcon icon={faEnvelope} /> <Rich text={fill(words.to, { address: copy.to })} />
           </div>
           <div className="n-demo-mail-body">
             <span className="n-demo-face">{initials(copy.from)}</span>
@@ -57,7 +60,7 @@ export function MailDemo({ copy, delay }: DemoProps & { copy: MailCopy }) {
         <div className={on(step >= 3, 'n-demo-mail n-demo-reply')}>
           <div className="n-demo-mail-body">
             <Tile icon={faHandshake} tone="green" />
-            <span><b>{copy.agent} · Re: {copy.subject}</b>{copy.reply}</span>
+            <span><b>{fill(words.replyHeading, { agent: copy.agent, subject: copy.subject })}</b>{copy.reply}</span>
           </div>
         </div>
       </div>
@@ -175,18 +178,19 @@ export type ApprovalCopy = { kind: 'approval'; ask: string; chip: string }
 
 /** Anything consequential waits for a person to press Approve. */
 export function ApprovalDemo({ copy, delay }: DemoProps & { copy: ApprovalCopy }) {
+  const words = useCopy('demos').approval
   const { ref, step } = useDemoStep(6, delay)
   const approved = step >= 3
   return (
     <Frame demoRef={ref} step={step} tone="green">
       <div className={approved ? 'n-demo-panel n-demo-approval n-demo-approved' : 'n-demo-panel n-demo-approval'}>
-        <div className="n-demo-head"><FontAwesomeIcon icon={faShieldHalved} /> Waiting for your approval</div>
+        <div className="n-demo-head"><FontAwesomeIcon icon={faShieldHalved} /> {words.waiting}</div>
         <div className="n-demo-ask">{copy.ask}</div>
         <div className="n-demo-buttons">
           <span className={step === 2 ? 'n-demo-btn n-demo-btn-press' : 'n-demo-btn'}>
-            {approved ? <><FontAwesomeIcon icon={faCheck} /> Approved</> : 'Approve'}
+            {approved ? <><FontAwesomeIcon icon={faCheck} /> {words.approved}</> : words.approve}
           </span>
-          {!approved && <span className="n-demo-btn n-demo-btn-ghost">Decline</span>}
+          {!approved && <span className="n-demo-btn n-demo-btn-ghost">{words.decline}</span>}
         </div>
       </div>
       <svg className={on(step >= 1 && step <= 2, 'n-demo-cursor')} viewBox="0 0 24 24">
@@ -203,6 +207,7 @@ export type CostCopy = { kind: 'cost'; actions: [[string, number], [string, numb
 
 /** Each action lands in the audit log with what it cost. */
 export function CostDemo({ copy, delay }: DemoProps & { copy: CostCopy }) {
+  const words = useCopy('demos').cost
   const { ref, step } = useDemoStep(6, delay)
   const shown = Math.min(step, 3)
   const total = copy.actions.slice(0, shown).reduce((sum, [, cost]) => sum + cost, 0)
@@ -210,7 +215,7 @@ export function CostDemo({ copy, delay }: DemoProps & { copy: CostCopy }) {
     <Frame demoRef={ref} step={step} tone="blue">
       <div className="n-demo-panel">
         <div className="n-demo-head">
-          Audit log
+          {words.auditLog}
           <b className="n-demo-total" key={total}>€{total.toFixed(2)}</b>
         </div>
         {copy.actions.map(([label, cost], i) => (

@@ -1,0 +1,47 @@
+{
+  "intro": "Executor, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılmasını istediğiniz işletim sistemi hesabı altında kurun. Node.js’e ya da bir kaynak koduna ihtiyacınız yoktur.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI, Apple Silicon işlemcili bir Mac’te macOS 15 veya daha yeni bir sürüm gerektirir:",
+    "apps": "Tam Nessie masaüstü uygulaması ya da yerel izinler penceresi olan bağımsız executor için:",
+    "choose": "Kullanmak istediğiniz arayüzü seçin. Her eşleştirme için tek bir supervisor çalıştırın. Executor uygulamasında <strong>Settings → Open Nessie Executor when I log in</strong> seçeneği otomatik başlatmayı yönetir."
+  },
+  "debian": {
+    "heading": "Debian ve Ubuntu",
+    "intro": "x86_64 mimarisindeki Debian 12+ ya da Ubuntu 22.04+ üzerinde imzalı APT deposunu kullanın:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux ve AlmaLinux",
+    "intro": "x86_64 mimarisindeki Fedora ya da Rocky Linux / AlmaLinux 9+ üzerinde imzalı RPM deposunu kullanın:",
+    "services": "Linux arka plan hizmetleri systemd gerektirir. Paketler çalışma zamanını içerir; APT ya da DNF, bağımlılık olarak Git ve tmux’u da kurar."
+  },
+  "windows": {
+    "heading": "Windows executor",
+    "intro": "İmzalı bağımsız executor’ı WinGet ile kurun:",
+    "open": "Başlat menüsünden ya da sistem tepsisinden <strong>Nessie Executor</strong>’ı açın. Yeni ekip bağlantıları, oturum açtığınız Windows hesabınız olarak çalışır. Kurulum programı ayrıca bağımsız hizmet hesabı supervisor’ını da sağlar. Etkileşimli terminal programları yalnızca, oturum açma bilgilerinin kullanılabildiği bir kullanıcı oturumu bağlantısında çalışır."
+  },
+  "pair": {
+    "heading": "Bir ekibi eşleştirin",
+    "intro": "CLI’ı sudo kullanmadan, normal hesabınızla çalıştırın:",
+    "ownServer": "Kendi Nessie sunucunuz için <code>nessie</code> ifadesini HTTPS API adresiyle değiştirin. Masaüstü executor’ındaki <strong>Add team</strong> aynı akışı başlatır.",
+    "steps": [
+      "Bilgisayarda görünen sekiz haneli kodu kopyalayın.",
+      "Nessie’de <strong>Admin › Computers › Add a computer</strong> bölümünü açın. Kodu yapıştırın, kuruluşu, ekibi ve erişim kapsamını seçin, parmak izini inceleyin.",
+      "Bilgisayarda, talep edilen kuruluşu ve ekibi onaylayın.",
+      "Executor’ın çevrimiçi olduğunu doğrulayın, Nessie’de yeteneklerini inceleyin ve amaçlanan ajanlara erişim izni verin."
+    ],
+    "another": "Kodların süresi on dakikada dolar ve yalnızca bir kez kullanılabilir. Başka bir ekibi eşleştirmek için <code>login</code> komutunu ya da <strong>Add team</strong> seçeneğini tekrarlayın. Her bağlantının kendi makine anahtarı, klasörleri, komut kuralları ve başlangıç hizmeti vardır.",
+    "permissions": "Tüm komutlar, yapısal güvenlik denetimlerine tabi olarak varsayılan olarak izinlidir; yerel engelleme listesi (denylist), izin listesine (allowlist) göre önceliklidir. Klasör ve komut izinleri yalnızca bu bilgisayarda saklanır ve Nessie üzerinden değiştirilemez. Nessie, bağlantıyı kendi ekibi içinde hangi kişilerin ve ajanların kullanabileceğini denetler. İzinleri değiştirmeden önce yerel daemon’ı durdurun, ardından yeniden başlatın.",
+    "terminal": "Ajanlar, bu komut kurallarının izin verdiği ölçüde, bu bilgisayarda etkileşimli bir terminalde Codex, Gemini, Claude, bir shell ya da kurulu başka herhangi bir programı da başlatabilir; başka hiçbir şey yapılandırılmış değildir. Bu programların önceden kurulmuş ve aynı hesapla oturum açılmış olması gerekir; macOS ve Linux’ta tmux gerekir. Bir terminal programı işletim sistemi hesabının erişimine sahiptir ve bulunduğu klasör bir sandbox değildir. Sandbox’lanmış <code>command.run</code> için ayrıca <executors>konuk çalışma zamanı</executors> gerekir."
+  },
+  "startup": {
+    "heading": "Başlangıç, durum ve güncellemeler",
+    "autostart": "Etkileşimli <code>login</code>, eşleştirmeyi onayladıktan sonra otomatik başlatmayı etkinleştirir. macOS’te bir launchd agent, oturum açtığınızda o ekibi başlatır. Linux’ta bir systemd kullanıcı hizmeti ve lingering ayarı, oturum kapatıldığında ve sistem yeniden başlatıldığında bağlantıyı sürdürür.",
+    "foreground": "<code>disable</code>, eşleştirmeyi ya da izinleri silmeden hizmeti durdurur. Ön plan oturumu için önce hizmeti devre dışı bırakın, ardından <daemonCommand/> komutunu kullanın. Açık bir <code>--state-dir</code> ile oluşturulan eşleştirmeler ön plan denetimini kullanır.",
+    "logs": "Mac CLI günlük kayıtları <macLog/> konumundadır. Linux günlük kayıtlarına <linuxLog/> ile ulaşabilirsiniz.",
+    "upgrade": "Paket yöneticinizle yükseltin:",
+    "windowsUpgrade": "Windows’ta <wingetUpgrade/> komutunu kullanın. Yükseltmeden sonra her CLI hizmetini <code>disable</code> ve ardından <code>enable</code> ile yeniden başlatın. CLI eşleştirme anahtarları ve yerel izinler <stateDir/> konumunda tutulur. Masaüstü uygulamaları durumlarını hesabın uygulama veri klasöründe saklar. İkisi de kurulu paketin dışındadır; bu nedenle yükseltmeler bunları korur.",
+    "remove": "Yazılımı kaldırmak için her CLI hizmetini devre dışı bırakın ya da uygulamanın oturum açma ayarını kapatıp uygulamadan çıkın; ardından aynı paket yöneticisiyle kaldırın. Kaldırma, eşleştirme durumunu korur. Erişimi iptal etmek için Nessie’de executor’ı <strong>Disconnect</strong> ya da <strong>Delete</strong> ile kaldırın; yalnızca yerel dosyaları silmek, sunucudaki kaydı iptal etmez.",
+    "details": "Yerel yapılandırma ayrıntıları için <executors>yerel denetimler</executors> bölümüne bakın."
+  }
+}

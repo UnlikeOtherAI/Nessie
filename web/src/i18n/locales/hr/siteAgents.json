@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dajte svakom proizvodu vlastitog agenta za stranicu",
+    "text": "Site Agent Toolbox povezuje agenta s web-proizvodom koji vaš tim koristi. U Nessie Adminu za taj proizvod izradite instalaciju, konfigurirajte njegovu vezu i kopirajte njegov vlastiti isječak koda u stranicu. Za drugi proizvod možete dodati drugu instalaciju, bez dijeljenja njegove veze, bilješki o postavljanju ili pristupa stranici."
+  },
+  "can": {
+    "title": "Što agent može",
+    "inspect": "Kad je osoba prijavljena na povezanu stranicu i ima dopuštenje za djelovanje, agent može pregledati trenutačnu stranicu, slijediti vidljivu poveznicu, ispuniti obrazac i koristiti njegove kontrole. Vidi stranicu na kojoj se osoba nalazi i koristi postojeće ovlasti stranice. Chat ostaje unutar trenutačne sesije preglednika. Nessie ne pohranjuje transkript ni povijest izvođenja ovog asistenta stranice.",
+    "teach": "Administrator instalacije može iz chata naučiti agenta ponovljivom postupku na stranici. Jev pregledava svako predloženo sjećanje. Informacije specifične za osobu ili tim uklanjaju se i ponovno pregledavaju prije nego što se postupak može spremiti. Zapisi o učenju opisuju kontrole i korake na stranici, a ne kupce ni sadržaj tima."
+  },
+  "pays": {
+    "title": "Korištenje AI-ja plaća vaš prijavljeni tim",
+    "signIn": "Ljudi se prijavljuju putem UnlikeOtherAI u Nessiejevom chatu i biraju tim koji plaća inferenciju. Korištenje slijedi postojeća pravila modela i kredita tog tima. Instalacija ne aktivira pretplatu ni probno razdoblje; periodične naknade za instalaciju i probna razdoblja još nisu dostupni.",
+    "frame": "Web-stranica prima vezu s alatima stranice. Nessie okvir drži prijavu, odabir tima i zahtjeve za inferenciju na Nessiejevom izvoru (origin)."
+  },
+  "start": {
+    "title": "Početak rada",
+    "text": "U Nessie Adminu otvorite Site agents za odabrani tim, registrirajte točan sigurni izvor (origin) stranice i kopirajte njezinu instalacijsku skriptu. Dodajte tu jednu skriptu na stranicu da se prikaže chat. Nessie istu integraciju koristi u svojoj bočnoj ploči Pomoć, gdje se može prebacivati između pomoći na stranici i chata.",
+    "setUp": "Postavite agenta za stranicu"
+  }
+}

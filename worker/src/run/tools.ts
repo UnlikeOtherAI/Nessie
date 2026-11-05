@@ -1,9 +1,10 @@
 import { dispatchFileTool } from './file-tool-dispatch.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
-import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
+import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
 import { runSystemToolFeedback } from './system-tool-feedback.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
+import { runMemoryReadTool } from './pa-tools/memory-read.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
@@ -92,6 +93,7 @@ import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ti
 import { PROJECT_STRUCTURE_TOOL_RUNNERS } from './pa-tools/provisioning-structure.js'
 import { REMINDER_TOOL_RUNNERS } from './pa-tools/check-back-in.js'
 import { INTERNAL_EVENT_TOOL_RUNNERS } from './pa-tools/event-result-tool.js'
+import { CLIENTS_SERVICE_TOOL_RUNNERS } from './pa-tools/clients-service-result.js'
 import { NEWSLETTER_TOOL_RUNNERS } from './pa-tools/newsletter-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { dispatchSandboxedBuiltinTool } from './sandboxed-tool-dispatch.js'
@@ -102,7 +104,6 @@ export {
   runWebFetchTool,
   runWebSearchTool,
   shouldUseDocumentRead,
-  shouldUseWebFetch,
   shouldUseWebSearch,
 } from './content-tools.js'
 export {
@@ -175,10 +176,11 @@ const executeBuiltinToolUncorrected = async (
   if (sandboxedResult) return sandboxedResult
   // Ticket activity, team structure (the project and team a channel lives
   // inside, the read that turns their NAMES into ids, and what a project is
-  // made of), `check_back_in`, `event_result_submit` and the newsletter tools: dispatched by table.
+  // made of), `check_back_in`, `event_result_submit`, the newsletter tools and
+  // `clients_service_result`: dispatched by table.
   const tableTool = [
     TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, INTERNAL_EVENT_TOOL_RUNNERS,
-    NEWSLETTER_TOOL_RUNNERS,
+    NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
   const fileResult = dispatchFileTool(toolName, args, context, inputSummary)
@@ -203,6 +205,10 @@ const executeBuiltinToolUncorrected = async (
     case MEMORY_SEARCH_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
         outputPreview: await runMemorySearchTool(context, { limit: args.limit, query: String(args.query ?? '') }),
+      }))
+    case MEMORY_READ_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemoryReadTool(context, { id: String(args.id ?? ''), offset: args.offset }),
       }))
     case MEMORY_SAVE_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
@@ -407,7 +413,7 @@ const executeBuiltinToolUncorrected = async (
       )
     }
     case 'web_fetch':
-      return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? '')))
+      return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? ''), context.signal))
     case 'schedule_message':
       return wrapTool(inputSummary, () => runScheduleMessageTool(context, args))
     case 'schedule_task':

@@ -1,0 +1,197 @@
+{
+  "what": {
+    "heading": "Hvað API-ið er",
+    "oneApi": "Nessie er með eitt HTTP-API. Stjórnunarvefforritið, macOS- og iOS-forritin og fjarkeyrsluþjónninn (executor) eru allt venjulegir biðlarar þess, og ekkert af því sem þeir geta gert er aðgengilegt á annan hátt. Þetta er JSON-API ofan á Fastify-þjóni, það er ekki GraphQL, og það er enginn sérstakur „opinber“ hluti: það sem þín eigin forrit kalla á er nákvæmlega það sem varan kallar á.",
+    "versioning": "Engin útgáfuslóð er í leiðunum. Allar leiðir eru undir <code>/api</code>, nema innkomni MCP-endapunkturinn <code>POST /mcp</code> og nokkur <code>/.well-known/</code>-uppgötvunarskjöl. Samhæfni er tryggð með því að bæta eingöngu við reitum, þannig að biðlari sem hunsar það sem hann kannast ekki við heldur áfram að virka."
+  },
+  "baseUrl": {
+    "heading": "Grunnvefslóð",
+    "origin": "Nessie er hýst sjálfstætt, þannig að grunnvefslóðin er hvaða uppruni sem uppsetningin þjónar API-inu á. Rekstraraðilinn stillir hana sem <code>NESSIE_API_PUBLIC_URL</code>, og sama gildi er það sem API-ið notar þegar það þarf að útbúa sína eigin algildu vefslóð. Á þeim þjóni sem við rekum er það <code>https://api.nessie.works</code>; þróunaruppsetning sem er ræst með <code>pnpm dev</code> svarar á <code>http://localhost:5454</code>.",
+    "cors": "Stjórnunarvefforritið er á öðrum uppruna en API-ið, þannig að vafrabiðlarar falla undir CORS-lista yfir leyfða uppruna (<code>NESSIE_CORS_ORIGINS</code>). Beiðnir frá skrift eða þjóni hafa engan uppruna til að athuga og verða ekki fyrir áhrifum."
+  },
+  "auth": {
+    "heading": "Auðkenning",
+    "intro": "Sérhver beiðni utan lítils hóps opinberra leiða ber aðgangstákn í venjulegum haus:",
+    "token": "Tákn er undirritað JWT-tákn sem API-ið gefur út. Það er skammlíft — þrjátíu mínútur sjálfgefið (<code>NESSIE_AUTH_TOKEN_TTL</code>) — og það er eina skilríkið sem venjulegur biðlari framvísar nokkurn tíma. <strong>Nessie er ekki með langlíva persónulega API-lykla.</strong> Ef þú vilt að forrit kalli á API-ið skráir það sig inn á sama hátt og vafri manneskju gerir og endurnýjar tákn sitt eftir þörfum.",
+    "getting": {
+      "heading": "Að sækja tákn",
+      "session": "<code>POST /api/auth/session</code> gefur út lotu. Það svarar með aðgangstákninu og auðkenni þess sem kallar, og setur endurnýjunartáknið í sérstaka vafrakökku sem er aðeins aðgengileg um HTTP (HTTP-only).",
+      "modes": "Hvernig þú sannar hver þú ert ræðst af því hvernig uppsetningin er keyrð. Uppsetning í <code>local</code>-ham tekur við netfangi og lykilorði. Á <code>hosted</code>- eða <code>selfHosted</code>-uppsetningu er innskráning með lykilorði hafnað með öllu með <code>403 PASSWORD_AUTH_DISABLED</code>, og eina leiðin inn er um stillta auðkenningaraðilann, þannig að reikningurinn getur aldrei eignast aðra, veikari auðkenningarleið við hlið hans."
+    },
+    "sso": {
+      "heading": "Innskráning með auðkenningaraðila",
+      "intro": "Einskráning (SSO) er OAuth-skipti á heimildarkóða með PKCE í þremur skrefum. Auðkenningaraðili Nessie er UnlikeOtherAI, sem á líka skipulag fyrirtækja og teyma sem uppsetningin speglar; skiptin hér að neðan hafa sama form fyrir hvaða stillta auðkenningaraðila sem er.",
+      "providers": "<code>GET /api/auth/providers</code> sýnir hverja auðkenningaraðila þessi uppsetning tekur við, hvern með <code>providerId</code>, nafni og því hvort innskráningarsíðan á að beina þangað sjálfkrafa.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, með <code>codeChallenge</code>, <code>redirectUri</code> og <code>state</code> sem fyrirspurnarbreytum, svarar með <code>{{authorizeResponse}}</code>. Sendu manneskjuna þangað.",
+      "exchange": "Auðkenningaraðilinn skilar henni á <code>redirectUri</code> þinn með kóða. Sendu hann til baka sem <code>POST /api/auth/session</code> með <code>{{sessionBody}}</code>. Allir fjórir eru nauðsynlegir saman, og ófullkomið sett er <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Endurnýjun lotu",
+      "cookie": "Endurnýjunartáknið birtist aldrei í svarinu. Það er sett sem vafraka, aðeins aðgengileg um HTTP, sem heitir <code>nessie_refresh</code>, bundin við slóðina <code>/api/auth</code>, með þrjátíu daga gildistíma sjálfgefið (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Kall á <code>POST /api/auth/refresh</code> með þeirri vafraköku notar hana upp, gefur út nýtt aðgangstákn og setur nýja vafrakökku í hennar stað. Táknin snúast, þannig að stolið tákn gildir aðeins þar til raunverulegur biðlari endurnýjar næst."
+      ,
+      "slots": "Vafri sem er innskráður á nokkra reikninga geymir eina slíka vafrakökku fyrir hverja innskráningu, sem heitir <slotCookie/>, og tilgreinir þá sem beiðni varðar með hausnum <code>x-nessie-account-slot</code>. Biðlari sem sendir engan slíkan haus á við <code>nessie_refresh</code>, sem er allt sem skipanalínubiðlari þarf.",
+      "cookieJar": "Skipanalínubiðlari þarf því vafrakökusafn (cookie jar). Með <code>curl</code> er það <code>--cookie-jar</code> við innskráninguna og <code>--cookie</code> við endurnýjunina, eins og í dæminu hér að neðan."
+    },
+    "checked": {
+      "heading": "Hvað er athugað í hverri beiðni",
+      "body": "Auðkenning er ekki bara undirskriftarathugun. Áður en meðhöndlari keyrir sannreynir API-ið undirskrift og gildistíma táknsins, staðfestir að lotan hafi ekki verið afturkölluð (bæði með útgáfunúmeri táknsins fyrir allan notandann og með einstöku lotuauðkenni) og hleður aðild þess sem kallar að fyrirtækinu sem táknið nefnir. Óvirk aðild er <code>403</code>. Þegar fyrirtækið er tengt ytri auðkenningaraðila er staða þess sem kallar athuguð aftur hjá þeim aðila í beiðninni, í stað þess að lesa hana úr tákninu, þannig að aðgangur sem er fjarlægður þar hættir strax að virka, í stað þess að bíða eftir næsta gildistíma."
+    },
+    "other": {
+      "heading": "Skilríki sem eru ekki lotutákn",
+      "body": "Tvenn önnur bearer-skilríki eru til, og hvorugt er almennur lykill. Raddtækjaskilríki er aðeins tekið gilt á raddsímtalaleiðunum, og aðgangsskilríki fulltrúa aðeins á MCP-endapunktinum. Ef þeim er framvísað annars staðar er hafnað með <code>403</code> sem nefnir skilríkið, og það er ekki reynt aftur sem veikari lota. Sjá <mcp>MCP og tengd verkfæri</mcp> um hvernig skilríki fulltrúa er gefið út."
+    }
+  },
+  "envelope": {
+    "heading": "Svarumslagið",
+    "success": "Sérhvert árangursríkt svar er hlutur með <code>data</code>-lykli. Það er enginn hreinn listi og ekkert efst í rótinni, þannig að biðlari þarf aldrei að greina á milli forma:",
+    "lists": "Listaendapunktar bæta <code>meta</code>-hlut við hliðina. Ekkert annað er nokkurn tíma bætt við á efsta stigi.",
+    "failures": "Villur nota líka eitt form, hvað sem olli þeim:",
+    "fields": "<code>code</code> er vélalæsilegi hlutinn og er það sem þú átt að greina á; <code>message</code> er ætlað manneskju. <code>field</code> og <code>details</code> eru til staðar þegar villan er nógu sérstök til að hægt sé að staðsetja hana. Ómeðhöndluð villa á þjóni er alltaf <code>500 INTERNAL_ERROR</code> með föstum skilaboðum. Villutextinn sjálfur er skráður en aldrei skilað, því hann gæti hafa tekið upp gögn úr beiðninni á leiðinni út.",
+    "errors": {
+      "heading": "Villukóðar sem þú hittir fyrst",
+      "columns": {
+        "status": "Staða",
+        "code": "Kóði",
+        "meaning": "Merking"
+      },
+      "meanings": {
+        "accountDeactivated": "Aðild að þessu fyrirtæki hefur verið gerð óvirk.",
+        "authRequired": "Ekkert bearer-tákn, eða hausinn var gallaður.",
+        "internalError": "Ómeðhöndluð villa á þjóni, vísvitandi óljós.",
+        "notFound": "Engin slík leið, eða engin slík færsla sem þessi biðlari sér.",
+        "rateLimited": "Hólfið er fullt. Lestu <code>Retry-After</code>.",
+        "tokenExpired": "Aðgangstáknið er runnið út. Endurnýjaðu og reyndu aftur.",
+        "tokenRevoked": "Lotunni var lokað, eða allar lotur þvingaðar út.",
+        "validationError": "Efnið eða fyrirspurnin passaði ekki við skemað."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Blaðsíðun",
+    "keyset": "Listaendapunktar skipta í síður með ógagnsæjum lykilbendli (keyset cursor), ekki með frávik (offset). Færslur bætast við á meðan einhver les, og með frávik myndi önnur síðan endurtaka í hljóði færslu sem sú fyrsta sýndi.",
+    "parameters": "Þrjár fyrirspurnarbreytur eru samþykktar: <code>cursor</code>, <code>limit</code> og <code>direction</code> (<code>forward</code> eða <code>backward</code>). Sjálfgefin síða telur 25 færslur og hámarkið er 100; hærra gildi er takmarkað í stað þess að vera hafnað. Endapunktar sem raða eða sía bæta einnig við <code>sort</code>, <code>order</code> og frjálsum leitartexta <code>q</code>.",
+    "meta": "<code>meta</code> síðunnar segir þér hvar þú ert:",
+    "cursors": "<code>nextCursor</code> og <code>prevCursor</code> eru bæði raunveruleg: Fyrri og Næsta eru bæði stýringar sem fólk býst við. Þau eru ógagnsæ. Þjónninn kóðar sinn eigin röðunarlykil í þau, og biðlari sem þáttar þau eða smíðar eitt þeirra bilar um leið og listi breytir röðun sinni. <code>total</code> er til staðar á flestum listum og er sleppt þar sem talning skiptir ekki máli, eins og í röðuðum leitarniðurstöðum."
+  },
+  "rateLimits": {
+    "heading": "Hraðatakmarkanir",
+    "window": "Takmarkanir gilda fyrir fastan glugga og eru framfylgdar áður en efni beiðninnar er jafnvel lesið. Hafnuð beiðni er <code>429</code> með kóðanum <code>RATE_LIMITED</code> og <code>Retry-After</code>-hausi í sekúndum.",
+    "buckets": "Flest hólf eru bundin við IP-tölu biðlarans. Þau sem eru viðkvæm fyrir skilríkjum (innskráning, endurnýjun, endurstaðfesting lykilorðs, skrif á MCP-skilríki) halda líka teljara á hvern reikning og hafna þegar <em>annað hvort</em> lætur undan. Þannig rekast bæði á vegg: ein IP-tala sem reynir mörg reikninga og einn reikningur sem er ráðist á frá mörgum IP-tölum. Innskráning er sjálfgefið 10 tilraunir á IP-tölu og 5 á netfang á tíu mínútum; skilaboð senda 60 á mínútu; skrif undir <code>/api/agents</code> eru 60 á mínútu. Sérhver mörk eru stillanleg í hverri uppsetningu, þannig að líttu á þessi gildi sem sjálfgefin gildi í útgáfu, ekki sem samning. Heilsuathuganir og rauntímastraumar eru undanþegnir."
+  },
+  "realtime": {
+    "heading": "Rauntími",
+    "intro": "Að kanna lista aftur og aftur er rangt til að fylgjast með samtali. Í staðinn eru þrír straumendapunktar:",
+    "events": "<code>GET /api/events/stream</code> — server-sent events fyrir allt sem innskráð manneskja getur séð.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events fyrir einn þráð. Hann virðir <code>Last-Event-ID</code>, þannig að endurtenging heldur áfram í stað þess að byrja upp á nýtt.",
+    "activity": "<code>GET /api/activity</code> — WebSocket sem flytur virknistrauminn.",
+    "token": "Vafrar geta ekki sett hausa í WebSocket-handaband, þannig að WebSocket-leiðin tekur líka við aðgangstákninu sem <code>?token=</code>-fyrirspurnarbreytu. Það er eini staðurinn þar sem tákn á heima í vefslóð; allar aðrar leiðir taka við því í hausnum."
+  },
+  "families": {
+    "heading": "Auðlindafjölskyldurnar",
+    "intro": "Endapunktarnir eru vel á annað þúsund, sem er allt of mikið til að telja upp. Þeir flokkast í fjölskyldur, og þegar þú þekkir forskeyti fjölskyldu eru einstakar leiðir fyrirsjáanlegar: safn undir forskeytinu, færsla þar undir og nefndar aðgerðir sem <code>POST</code>-undirslóðir.",
+    "columns": {
+      "family": "Fjölskylda",
+      "prefix": "Forskeyti",
+      "covers": "Það sem þetta nær yfir"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Skilgreiningar fulltrúa, rásatengingar þeirra, samtöl, verkefnalistar og staða.",
+        "family": "Fulltrúar"
+      },
+      "approvals": {
+        "covers": "Biðröðin yfir aðgerðir sem fulltrúi má ekki framkvæma einhliða, og eina kallið sem leysir þær.",
+        "family": "Samþykktir"
+      },
+      "audit": {
+        "covers": "Hash-tengd endurskoðunarslóð fyrirtækisins, með sannprófunarendapunkti. Eigendur og stjórnendur.",
+        "family": "Endurskoðun"
+      },
+      "auth": {
+        "covers": "Innskráning, endurnýjun, útskráning, núverandi auðkenni og eigin lotur manneskju.",
+        "family": "Auðkenning"
+      },
+      "calls": {
+        "covers": "Símtöl innan rásar, og lota raddaðstoðarans, afrit hennar og tækjatákn.",
+        "family": "Símtöl og raddir"
+      },
+      "channels": {
+        "covers": "Samskiptalíkanið: rásir geyma þræði, þræðir geyma skilaboð, svör hreiðrast undir rót.",
+        "family": "Rásir og þræðir"
+      },
+      "connectedTools": {
+        "covers": "MCP-þjónar sem þessi uppsetning kallar út á. Sjá <mcp>MCP og tengd verkfæri</mcp>.",
+        "family": "Tengd verkfæri"
+      },
+      "cost": {
+        "covers": "Notkunar- og kostnaðarbókhald fyrir tákn, fjárhagsáætlanir og tímasetningar keyrslna; sér, inneign og áfyllingar. Eigendur og stjórnendur.",
+        "family": "Kostnaður og notkun"
+      },
+      "executors": {
+        "covers": "Vélarnar sem fulltrúar vinna á, umhverfi þeirra og pörunarrásin fyrir executor-þjóninn.",
+        "family": "Executors"
+      },
+      "health": {
+        "covers": "Lifun og tilbúningur, báðir opinberir. <code>/api/health/ready</code> athugar líka gagnagrunninn.",
+        "family": "Heilsa"
+      },
+      "knowledge": {
+        "covers": "Svæði með útgefnum síðum og skrám, með athugasemdum, bakvísunum og leit.",
+        "family": "Þekking"
+      },
+      "mail": {
+        "covers": "Tengd pósthólf, pósthólf fulltrúa og drög sem fulltrúi skrifaði fyrir manneskju til að samþykkja.",
+        "family": "Póstur"
+      },
+      "organisation": {
+        "covers": "Stjórnun fyrirtækis, teyma og aðildar, þar á meðal boð.",
+        "family": "Fyrirtæki og teymi"
+      },
+      "projects": {
+        "covers": "Verkefnaskráning: töflur og dálkar undir verkefni, verkefni á þeim og lotur yfir þeim.",
+        "family": "Verkefni og töflur"
+      },
+      "runs": {
+        "covers": "Lifandi keyrslur fulltrúa: hætta við, halda áfram, endurræsa, tengja við executor.",
+        "family": "Keyrslur"
+      },
+      "search": {
+        "covers": "Leit í skilaboðum, fyrir allt fyrirtækið eða bundin við eina rás.",
+        "family": "Leit"
+      },
+      "secrets": {
+        "covers": "Geymsla skilríkja sem aðeins er hægt að skrifa í, með skýrum heimildum, og lagskipt stillingargildi.",
+        "family": "Leyndarmál og stillingar"
+      },
+      "triggers": {
+        "covers": "Áætlanir og vefkrókar sem ræsa vinnu fulltrúa, ásamt sögu ræsinga þeirra.",
+        "family": "Kveikjur"
+      },
+      "uploads": {
+        "covers": "Hladdu skrá upp fyrst, tengdu síðan skilaða auðkennið við skilaboð.",
+        "family": "Innhleðslur"
+      }
+    },
+    "rights": "Réttindi eru framfylgd á hverri leið, ekki á hverjum flokki. Almennt séð eru endurskoðunarslóðin, kostnaðarbókin, stefnureglurnar og stjórnflötur inferensins yfirborð fyrir eigendur og stjórnendur fyrirtækisins, en samtöl, verkefni, þekking og samþykktir eru opin hverjum meðlim og takmörkuð við það sem sá meðlimur sér í raun."
+  },
+  "examples": {
+    "heading": "Dæmi",
+    "signIn": {
+      "heading": "Skráðu þig inn og geymdu endurnýjunarvafrakökuna",
+      "intro": "Á <code>local</code>-uppsetningu, með lykilorði. Aðgangstáknið kemur til baka í meginmáli svarsins; endurnýjunartáknið lendir í vafrakökusafninu.",
+      "refresh": "Þegar táknið rennur út, skiptu vafrakökunni fyrir nýja:",
+      "refreshed": "Svarið er sama <code>{{shape}}</code>-formið, og vafrakökusafnið geymir nú snúna endurnýjunartáknið."
+    },
+    "channels": {
+      "heading": "Listaðu rásirnar sem þú sérð",
+      "filters": "Bættu við <code>?teamId=…</code> til að þrengja að einu teymi, eða <code>?includeArchived=true</code> til að taka með rásir í skjalasafni. <code>defaultThreadId</code> er það sem þú sendir á næst."
+    },
+    "post": {
+      "heading": "Sendu skilaboð",
+      "intro": "Skilaboð þurfa annað hvort eitthvert <code>content</code>-efni eða að minnsta kosti eitt innhlaðið viðhengi. Sendu <code>Idempotency-Key</code> og endurreynd beiðni skilar skilaboðunum sem fyrsta tilraunin bjó til, í stað þess að senda annað afrit.",
+      "created": "Ný skilaboð eru <code>201</code>:",
+      "replay": "Endursending með sama lykli svarar <code>200</code> með upprunalegu skilaboðunum og tómu <code>pendingAgentInvites</code>, því fyrsta tilraunin hafði þegar séð um viðvaranir og sendingu sem fylkið lýsir.",
+      "refusals": "Tvær hafnanir á þessari leið er vert að meðhöndla sérstaklega. Efni umfram lengdarmörk spjallsins er <code>413 MESSAGE_TOO_LARGE</code>, og rétta svarið er að hlaða textanum upp sem skrá. Efni sem lítur út eins og skilríki er <code>422 SECRET_INTERCEPTED</code>. Þjónninn hafnar því áður en skilaboðin eru geymd, send eða skráð, og skilríkið á heima í <code>/api/secrets</code>."
+    }
+  }
+}

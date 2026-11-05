@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Ko reikia prieš pradedant",
+    "intro": "Nessie yra pnpm monorepo, sudarytas iš Node paslaugų ir dviejų statinių paketų. Kaip ją bepaleistumėte, pirmiausia turi būti tie patys keturi dalykai.",
+    "items": [
+      "<strong>PostgreSQL su <code>pgvector</code>.</strong> Tai privaloma ir negali būti pakeičiama kitu variantu – migracijos vykdo <code>CREATE EXTENSION vector</code> ir sukuria <code>vector(1024)</code> stulpelius. Gamyboje naudojamas <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 ir pnpm.</strong> Kiekvienas Dockerfile aplanke <code>infrastructure/docker/</code> kuriamas remiantis <code>node:22-slim</code>, o repozitorijos šakninis <code>package.json</code> fiksuoja paketų tvarkyklę (<code>pnpm@10.22.0</code>).",
+      "<strong>Su OpenAI suderinamas modelio galinis taškas ir jo raktas.</strong> Per jį eina ir agentai, ir įterpimai (embeddings). Žr. „Modelio išvedimo konfigūravimas“ žemiau.",
+      "<strong>S3 suderinama objektų saugykla</strong>, reikalinga bet kuriam diegimui, kuris nėra vietinis kūrėjo diegimas. Įkėlimai į vietinį diską atmetami, kai veikia ne <code>local</code> režimas, ir tas atmetimas yra paleidimo klaida, o ne sumažintų galimybių paleidimas – žr. „Vienas kompiuteris ar valdomas debesis“."
+    ],
+    "tooling": "Docker ir atvirkštinis tarpinis serveris reikalingi konteinerių keliui, aprašytam toliau, o domenas ir TLS – viskam, ką pasiekia internetas.",
+    "sizingGap": "Techninės įrangos dydis – minimalus procesoriaus, atminties ir disko kiekis tam tikram žmonių skaičiui – repozitorijoje niekur nenurodytas, todėl ir šis puslapis jo nenurodo."
+  },
+  "components": {
+    "heading": "Komponentai ir tai, kaip jie susijungia",
+    "columns": {
+      "component": "Komponentas",
+      "whatItIs": "Kas tai yra",
+      "ingress": "Įeinantis srautas"
+    },
+    "yes": "Taip",
+    "no": "Ne",
+    "objectStorageName": "Objektų saugykla",
+    "rows": {
+      "admin": "Produkto sąsaja – statinis paketas, sukurtas su Vite ir pateikiamas per nginx.",
+      "api": "HTTP/WebSocket API, pagrįstas Fastify. Visi klientai bendrauja tik su ja.",
+      "gateway": "Pasirenkamas push pranešimų tarpininkas APNs ir FCM. Neveikia, kol jo sąmoningai neįjungiate.",
+      "objectStorage": "Priedai, avatarai ir žinių bazės failai. S3 suderinama; gamyboje naudojama MinIO.",
+      "postgres": "Duomenų bazė, užduočių eilė ir realaus laiko kanalas – visi trys vienu metu.",
+      "web": "Viešoji svetainė. Statinė, neprivaloma ir nesusijusi su produkto veikimu.",
+      "worker": "Agentų valdymas ir foninės užduotys. Skaito užduočių eilę; prievado neatidaro."
+    },
+    "oneImage": "API ir darbuotojas yra <strong>vienas konteinerio vaizdas</strong>. Abu paketai glaudžiai susiję, todėl <code>Dockerfile.app</code> visus paketus sukuria vieną kartą, o darbuotojo konteineris perrašo komandą į <code>node worker/dist/index.js</code>. <code>local</code> režime atskiro darbuotojo konteinerio visai nėra: API savo procese paleidžia įterptą darbuotoją.",
+    "noRedis": "<strong>Redis nenaudojamas.</strong> Užduočių eilė ir realaus laiko perdavimas abu veikia per PostgreSQL – tai sąmoningas pasirinkimas, o ne praleidimas. Google Cloud medis dėl to paties ištrina savo Pub/Sub ir Redis modulius.",
+    "ports": {
+      "heading": "Prievadai",
+      "local": "Vietinėje kūrimo aplinkoje pagal numatytuosius nustatymus API veikia prievade <code>5454</code>, administravimo sąsaja – <code>5455</code>. Kopija gali turėti savo porą, jei aplinkoje arba repozitorijos faile <code>.env</code> nustatysite <code>NESSIE_API_PORT</code> ir <code>NESSIE_ADMIN_PORT</code>; visi repozitorijos įrankiai, įskaitant naršyklės testų rinkinius, skaito tas pačias dvi reikšmes. Porą pasirinkite prieš paleisdami ir jos nekeiskite: perkėlus veikiančią paslaugą į kitą prievadą, administravimo sąsaja kalbasi ne su tuo API.",
+      "production": "Gamyba yra kitokia ir nuo šios taisyklės nepriklauso. API konteineris klauso vidiniu prievadu <code>5554</code> (nustatytu per <code>NESSIE_API_PORT</code>), o push tarpininkas – prievadu <code>5556</code>; abu veikia už atvirkštinio tarpinio serverio."
+    }
+  },
+  "development": {
+    "heading": "Paleidimas vienoje mašinoje kūrimui",
+    "intro": "Repozitorijoje yra Compose failas, kuriame yra tik duomenų bazė – to pakanka vietiniam darbo ciklui.",
+    "afterInstall": "Šis konteineris publikuoja Postgres prievade <code>55432</code>, o naudotojas, slaptažodis ir duomenų bazė visi pavadinti <code>nessie</code>. Prisijungimo eilutę įrašykite į <code>.env</code> failą repozitorijos šakniniame aplanke – API kūrimo skriptas jį nuskaito. Tada pritaikykite migracijas ir vieną kartą sukurkite darbuotoją, nes vietiniu režimu API darbuotoją įkelia iš jo sukurto <code>dist</code> katalogo:",
+    "afterEnv": "<code>pnpm dev</code> paleidžia API ir administravimo sąsają lygiagrečiai su automatiniu perkrovimu, prievaduose 5454 ir 5455. Patikrinkite, ar API atsako į <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres ir pgvector reikalavimas",
+    "extensions": "Trys plėtiniai sukuriami pačiomis migracijomis – <code>vector</code>, <code>pg_trgm</code> ir <code>pgcrypto</code> – todėl vaidmuo, kuris jas vykdo, turi turėti teisę kurti plėtinius. Valdomame Postgres tai pirmas dalykas, kurį verta patikrinti.",
+    "vectorWidth": "Vektoriaus plotis yra schemos dalis, o ne nustatymas. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ir <code>knowledge_page_chunks.embedding</code> yra <code>vector(N)</code> stulpeliai, o <code>N</code> vienu kartu nurodytas kaip <code>EMBEDDING_DIMENSIONS</code> faile <code>packages/schemas/src/embedding.ts</code> – šiuo metu 1024, t. y. gamyboje naudojamo įterpimų modelio natūralus plotis. Kiekviena įterpimo užklausa siunčia tą plotį, todėl tiekėjas, kuris atsakytų kitu, nutrūksta garsiai, o ne įrašo vektorių, kurių duomenų bazė nepriima. Pereiti prie kito pločio įterpimų modelio reiškia pakeisti šią konstantą, parašyti migraciją, kuri perkuria tris stulpelius, ir atlikti pakartotinį įterpimą: skirtingo pločio vektorių konvertuoti neįmanoma, todėl migracija juos anuliuoja, o ne apkarpo.",
+    "sharedNetwork": "Jei Nessie veikia šalia kitų programų bendrame Docker tinkle, duomenų bazės konteineriui suteikite kitokį pavadinimą. Projekto Compose paslauga vadinasi <code>nessie-postgres</code> ir niekada nevadinasi <code>postgres</code>, nes paslaugos pavadinimas tampa DNS pseudonimu bendrame tinkle, o susidūrimas priverčia <code>postgres:5432</code> ciklinai nukreipti užklausas į dvi duomenų bazes."
+  },
+  "configuration": {
+    "heading": "Konfigūracija",
+    "layers": "Veikimo konfigūracija yra sluoksniuota: <code>nessie.config.json</code> failas prijungiamas tik skaitymui prie API ir darbuotojo, o aplinkos kintamieji užrašomi viršuje. Jų atitikmenį nurodo <code>ConfigEnvMap</code> faile <code>packages/config</code> – tai autoritetingas sąrašas.",
+    "mode": "<code>NESSIE_MODE</code> parenka diegimo tipą: <code>local</code> (numatytasis ir kūrėjo kelias), <code>hosted</code> arba <code>selfHosted</code> – pastarąjį nustato savarankiškai diegiamas įdiegimas. Jis išjungia kūrėjo prisijungimą ir reikalauja CORS leidžiamųjų kilmių sąrašo.",
+    "tableIntro": "Šie nustatymai yra tie, be kurių <code>selfHosted</code> diegimas nepasileis arba neveiks:",
+    "columns": {
+      "variable": "Kintamasis",
+      "why": "Kodėl"
+    },
+    "rows": {
+      "authSecret": "32 baitai šešioliktainės formos (<code>openssl rand -hex 32</code>). Pasirašo sesijas ir pradinės sąrankos raktus. Už <code>local</code> režimo ribų be jo paleidimas nutrūksta; ši reikšmė turi būti ta pati kiekvienoje replikoje ir visuose diegimuose, nes kitaip kiekviename išleidime nutrūksta visos sesijos.",
+      "cors": "Administratoriaus kilmė (origin). Administravimo sąsaja ir API yra atskiros kilmės, o API turi leisti tą, kurią aptarnauja.",
+      "database": "Postgres prisijungimo eilutė.",
+      "keyRing": "JSON raktų žiedas ir etiketė, pasirenkanti aktyvų šakninį raktą; už <code>local</code> režimo ribų privalomi. Tai <em>atskiras</em> šakninis raktas nuo pasirašymo paslapties – raktų žiedas šifruoja kiekvieną ilgalaikę paslaptį, kurią Nessie saugo. Nenaudokite vieno kaip kito.",
+      "model": "Kur nukreipiamas išvedimas. Žr. žemiau.",
+      "publicUrls": "Naudojami OAuth peradresavimo URI, kai jie kuriami ne HTTP užklausos metu. Be pirmojo API užklausos metu meta klaidą.",
+      "storage": "Turi būti <code>s3</code>. <code>filesystem</code> yra numatytoji reikšmė ir atmetama <code>hosted</code> bei <code>selfHosted</code> režimuose, todėl diegimas, kuriame nieko nenustatyta, nepasileidžia, o ne įrašo įkėlimų į diską, kurio nepasiekia joks kitas konteineris."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> rodo visų jų tikslią formą, o pasirenkami blokai – objektų saugykla, paslapčių saugykla, SSO, susietas paštas – pažymėti komentarais vietoje. Pilnas katalogas, įskaitant visus pasirenkamus nustatymus, yra <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Diegimas su Docker Compose",
+    "intro": "Nukopijuokite <code>.env.prod.example</code> į <code>.env</code> šalia <code>docker-compose.prod.yml</code> ir užpildykite; tada paleiskite duomenų bazę, sukurkite, pritaikykite migracijas ir paleiskite paslaugas. Tvarka svarbi: migracijos ir pradiniai duomenys vykdomi prie jau veikiančios duomenų bazės, prieš bet kuriai paslaugai pradedant aptarnauti.",
+    "lint": "Gamybiniai Dockerfile prieš kurdami kiekvieną paketą paleidžia jo lint patikrą, todėl lint klaida yra kūrimo klaida.",
+    "reconcile": {
+      "heading": "Suderinimo (reconcile) žingsnis yra privalomas",
+      "body": "<code>reconcile</code> sėja kiekvienos organizacijos numatytąsias politikos taisykles ir papildo saugomų MCP ir Asmeninio asistento (Personal Assistant) įrankių leidimus. API tai anksčiau darydavo paleidimo metu kiekvienoje replikoje; dabar jis tik prisijungia, klauso ir nieko daugiau nedaro, todėl <strong>be šio žingsnio pirmoji organizacija neturi politikos taisyklių, o kiekvienas agento susiejimas atmetamas</strong>. Jis idempotentiškas, todėl paleisti jį kiekvieno diegimo metu nekainuoja nieko – o rankiniu būdu pritaikytas atnaujinimas taip pat turi jį paleisti."
+    }
+  },
+  "firstOwner": {
+    "heading": "Pirmoji savininko paskyra",
+    "intro": "Naujai įdiegtame <code>selfHosted</code> diegime naudotojų nėra, todėl API sukuria vienkartinį pradinės sąrankos raktą ir į žurnalą įrašo sąrankos nuorodą. Raktas saugomas Postgres, o ne procese, todėl visos replikos su juo sutaria.",
+    "open": "Atidarykite <bootstrapUrl/> ir sukurkite savininko paskyrą. Raktas galioja 15 minučių; norėdami gauti naują, paleiskite API paslaugą iš naujo.",
+    "sso": "<strong>Jei konfigūruojate SSO, pradinės sąrankos žingsnio visai nėra.</strong> Pradinės sąrankos režimas išjungiamas tą akimirką, kai įjungiamas išorinis autentifikavimo tiekėjas – priešingu atveju jis perimtų prisijungimo ekraną – o pirmasis žmogus, prisijungęs per SSO, sukuria numatytąją komandą ir tampa jos savininku."
+  },
+  "inference": {
+    "heading": "Modelio išvedimo konfigūravimas",
+    "chat": "Pokalbiai veikia pagal OpenAI suderinamą protokolą. <code>NESSIE_MODEL_BASE_URL</code> yra galinis taškas, <code>NESSIE_MODEL_API_KEY</code> – nešiklio (bearer) raktas, o <code>NESSIE_MODEL_PROVIDER</code> nurodo adapterį. Nessie kompiliuoja adapterius <code>openai</code>, <code>kimi</code> ir <code>deepseek</code>, o viską kita pasiekia per bendrąjį OpenAI suderinamą jungtį. <code>NESSIE_MODEL_NAME</code> nustato diegimo numatytąjį modelį; atskiro agento pasirinktas modelis jam turi pirmenybę.",
+    "embeddings": "<strong>Įterpimai (embeddings) maršrutizuojami atskirai</strong>, nes pokalbių tiekėjas jų gali visai neteikti – pavyzdžiui, DeepSeek neturi įterpimų galinio taško. Kiekvienas nenustatytas <code>NESSIE_EMBEDDING_*</code> laukas paveldi pokalbių tiekėją, todėl diegimas, kuriame nenustatyta nė vieno, įterpimus generuoja per pokalbių galinį tašką. Kai pokalbių tiekėjas negali įterpti, nustatykite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ir, jei tarpinis serveris maršrutizuoja pagal paslaugą, paslaugos segmentą. Klaida čia nutrūksta tyliai, o ne garsiai: atsiminimų paieška ir žinių bazės paieška pereina į leksinį kanalą ir tęsia darbą, o žurnale nuolat rodoma <code>kb_search: query embedding failed</code>.",
+    "accounting": "Nessie pati vykdoma išlaidų apskaita – kiekvienos organizacijos žetonų apskaitos žurnalas ir biudžeto vartai – nepriklauso nuo to, į kurį galinį tašką nukreipiate, ir veikia vienodai, nepriklausomai nuo to, ar nustatytas pasirašytas kiekvieno iškvietimo priskyrimas."
+  },
+  "signIn": {
+    "heading": "Prisijungimas",
+    "intro": "Nessie asmenis autentifikuoja per UnlikeOtherAI, kuris taip pat tvarko organizacijos ir komandų struktūrą. Administravimo prisijungimo puslapyje rodomas vienas mygtukas „Prisijungti / Registruotis“.",
+    "flow": "Integracija yra konfigūracijos JWT srautas, o ne standartinis OIDC: API adresu <code>GET /api/auth/sso/config</code> pateikia pasirašytą RS256 konfigūracijos dokumentą, o atitinkamą JWKS adresu <code>GET /.well-known/jwks.json</code> – abu API domene. Tai nustatoma vieną kartą: sugeneruokite RSA-2048 raktų porą ir nustatykite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ir <code>UOA_CONTACT_EMAIL</code>; vieną kartą paspauskite mygtuką, kuris sukuria integracijos prašymą; patvirtinkite jį – tada į kontaktinį adresą atsiunčiama vienkartinė nuoroda su kliento paslaptimi; nustatykite <code>UOA_CLIENT_SECRET</code> ir paleiskite API iš naujo. <code>kid</code> turi būti unikalus kiekvienam domenui."
+  },
+  "domain": {
+    "heading": "Veikimas už domeno, su TLS",
+    "origins": "Diegimas aptarnauja tris vardus: viešąją svetainę, administravimo sąsają ir API. <strong>Administravimo ir API kilmės nėra pakeičiamos viena kita.</strong> <code>Dockerfile.admin</code> įkūrimo metu įrašo <code>VITE_API_BASE_URL</code> į paketą, todėl kiekvienas sukurtas administravimo artefaktas – įskaitant darbalaukio versiją, kuri jį įtraukia – turi būti kuriamas pagal API kilmę. Jei kursite pagal paties administravimo kilmę, <code>/api/auth/providers</code> atsakys administravimo HTML apvalkalu, ir prisijungimas liks įstrigęs ties „Kraunami tiekėjai...“.",
+    "proxy": "Gamyboje TLS baigiasi Caddy, kuris kiekvienam vardui gauna sertifikatus per HTTP-01 ir tam nereikia DNS tiekėjo papildinio. Nukreipkite tarpinį serverį į administravimo ir svetainės konteinerius 80 prievade, o į API – į jo vidinį prievadą.",
+    "hops": "Nustatykite <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> į tarpinių serverių, esančių prieš API, skaičių – 1, jei už vieno atvirkštinio tarpinio serverio. Numatytoji reikšmė yra <code>0</code>, kuri visiškai ignoruoja <code>X-Forwarded-For</code>. Tai vienas sprendimas su dviem pasekmėmis: ta pati reikšmė nustato ir autentifikacijos užklausų ribojimus, todėl per maža reikšmė leidžia visiems klientams dalytis tarpinio serverio kvota, o per didelė – klientas gali suklastoti savo adresą. Pradėkite nuo mažesnės reikšmės ir išmatuokite.",
+    "subdomains": "Kiekvieną organizaciją ir komandą aptarnauti jos poddomene galima, bet pagal numatytuosius nustatymus tai išjungta. Tai valdo <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: jei nenustatyta, nuomininkai pagal serverio vardą nemaršrutizuojami iš viso, o sertifikatų išdavimo vartus <code>NESSIE_TLS_CHECK_KEY</code> atmeta visa, kol jis nenustatytas – tai teisingas numatytasis pasirinkimas diegimui, kuris šios galimybės nenaudoja.",
+    "health": {
+      "heading": "Būklės patikros",
+      "columns": {
+        "endpoint": "Galinis taškas",
+        "question": "Į kokį klausimą atsako"
+      },
+      "rows": {
+        "alive": "Ar šis procesas gyvas? Nutrūksta tik tada, kai pradeda baigti darbą.",
+        "ops": "Kaip sekasi diegimui? Ataskaita žmogui – darbuotojų gyvybės signalai, eilės gylis, nepavykusios užduotys – o ne automatinė patikra.",
+        "ready": "Ar ši replika gali priimti naujas užklausas? Būtent į ją nukreipkite apkrovos balansuotoją."
+      },
+      "drain": "Gavęs <code>SIGTERM</code>, API nemiršta ten, kur stovi, o baigia darbą. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> riboja šį baigimą ir pagal numatytuosius nustatymus yra 25 sekundės; laikykite jį mažesnį už malonės laikotarpį, kurį orkestratorius suteikia konteineriui, nes kitaip vykdymo aplinka procesą nutraukia pirma ir baigimas neduoda jokios naudos."
+    }
+  },
+  "upgrading": {
+    "heading": "Atnaujinimas",
+    "steps": "Atnaujinimas yra <code>prisma migrate deploy</code> prieš esamą duomenų bazę, tada pradiniai duomenys, tada <code>reconcile</code>. Tos pačios keturios komandos, kaip ir pirmą kartą diegiant.",
+    "tested": "Kelias išbandytas pagal tai, kuriuo maršrutu eina savarankiškai diegiantis naudotojas, o ne prieš naują duomenų bazę: CI atkuria momentinę kopiją, nufotografuotą dvidešimt migracijų anksčiau, ją migruoja iki dabartinės viršūnės, patikrina schemą ir atlieka dūmų patikrą pagrindinėse lentelėse. Bet koks išleidimas tame paskutiniame lange yra patvirtintas atnaujinimo šaltinis. Įsipareigojus migracijų aplankai nekeičiami, o lint žingsnis nutraukia kūrimą, jei kuris nors pervadinamas, perkeičiamas numeriu, ištrinamas ar pakeičiamas, nes visa tai sugadina <code>migrate deploy</code> duomenų bazei, kuri jau įrašė senąją eilutę.",
+    "parked": "<strong>Viena nepavykusi migracija sustabdo visus vėlesnius diegimus.</strong> <code>migrate deploy</code> sustoja ties pirmu gedimu ir visas vėlesnes migracijas atmeta klaida <code>P3009</code>, todėl diegimas lieka ant senos versijos, kol kas nors rankiniu būdu to neišvalys. Projekto paties gamyba vieną dieną visą dieną atmetė kiekvieną diegimą šiuo būdu. Išvalyti reikia patvirtinus, kad nepavykusi migracija tikrai atšaukta – nei vienas jos sukurtas objektas neturėtų egzistuoti, o tai, ką ji pakeitė, turi išlikti pradinėje formoje – ir tik tada pažymėti ją kaip atšauktą. Migracija, kuri pritaikyta tik iš dalies, nėra kandidatė.",
+    "backupGap": "Atsarginių kopijų kūrimas ir atkūrimas savarankiškai diegiamam Compose diegimui saugykloje neaprašytas, todėl šis puslapis nenurodo jai procedūros."
+  },
+  "scaling": {
+    "heading": "Vienas kompiuteris ar valdomas debesis",
+    "proven": "Aukščiau aprašytas vieno serverio Docker Compose kelias yra patikrintas: būtent juo veikia projekto paties gamyba – ant vieno serverio, kur duomenų bazė, objektų saugykla, API, darbuotojas, administravimo sąsaja ir svetainė veikia kaip konteineriai už bendro atvirkštinio tarpinio serverio.",
+    "enforced": "Plėtimas už vieno kompiuterio ribų keičia tris dalykus, ir visi jie yra įgyvendinami, o ne rekomenduojami. Ne <code>local</code> režimu Nessie API ir darbuotoją paleidžia kaip atskirus procesus, kurių kiekvienas gali veikti keliais egzemplioriais, todėl atmetama bet kuri galimybė, kuri daro prielaidą, kad vienas procesas valdo mašinos diską: failų objektų saugykla (paleidimo klaida), vykdymo aplinkos šablonai su <code>docker</code> tiekėju (neveiksmingi, o paruošimas garsiai nutrūksta) ir įmontuoti įrankiai <code>file_read</code>, <code>file_write</code> ir <code>file_glob</code> (nesėkmingas įrankio rezultatas, kurį agentas gali perskaityti). Kiekvienas atmetimas nurodo nustatymą, režimą ir tai, ką naudoti vietoj jo.",
+    "cloud": "Valdomam debesiui repozitorijoje yra Terraform medis <code>infrastructure/terraform/</code>, nukreiptas į Google Cloud: API kaip Cloud Run paslauga, kurios mažiausias egzempliorių skaičius – vienas, nes ji laiko nuolatinį Postgres <code>LISTEN</code> klientą ir vykdo priežiūros valymo užduotis, todėl sumažinus iki nulio sustoja realaus laiko pristatymas; darbuotojas kaip Cloud Run darbuotojų baseinas (worker pool), nes jis neatidaro prievado ir paslauga niekada netaptų pasiruošusi; migracijų užduotis, kuri kiekvieną išleidimą leidžia tik po sėkmingo migravimo; Cloud SQL for PostgreSQL 17; ir GCS saugykla, pasiekiama per S3 suderinamą sąsają.",
+    "unwalked": "<strong>Šis kelias parašytas, bet neišbandytas.</strong> Repozitorijoje tai pasakyta aiškiai, ir šis puslapis tai pakartoja: Google Cloud projekto nėra, medyje niekas nebuvo suplanuota ar pritaikyta realiame projekte, įkėlimo kelias į GCS neišbandytas su tikra saugykla (bucket), darbuotojų baseino išteklių tipas nepatvirtintas, o jame esantis patikimo tarpinio serverio šuolių skaičius yra vietos rezervas, kurį reikia išmatuoti, o ne jau išmatuota reikšmė. Administravimo sąsaja ir viešoji svetainė ten visai nemodeliuojamos. Traktuokite tai kaip pradžios tašką, kurį patys patikrinsite, o ne palaikomą diegimą.",
+    "dataPage": "Kur diegimo duomenys laikomi, ką programinė įranga saugo ir ką tyčia nesaugo, aprašyta atskirame puslapyje: <eu>Sukurta ES, ir kur laikomi jūsų duomenys</eu>."
+  }
+}

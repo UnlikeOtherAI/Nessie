@@ -618,7 +618,7 @@ export const SpreadsheetPane = ({
   }
 
   return (
-    <KnowledgePane actions={headerActions} hideNavigation={hideNavigation} onBack={onBack}
+    <KnowledgePane shareDocument={page} actions={headerActions} hideNavigation={hideNavigation} onBack={onBack}
       screen={screen} title={page.title} titleAside={strip ?? undefined}>
       {body}
     </KnowledgePane>

@@ -1,0 +1,14 @@
+{
+  "label": "Abonare la newsletter",
+  "title": "Primiți noutăți despre Nessie",
+  "description": "Noutăți și actualizări despre produsul Nessie.",
+  "requiredNote": "indică un câmp obligatoriu",
+  "emailLabel": "Adresa de e-mail",
+  "submit": "Abonați-mă la newsletter",
+  "success": "Aproape gata. V-am trimis un e-mail – confirmați adresa apăsând linkul din el.",
+  "errors": {
+    "email": "Introduceți o adresă de e-mail validă.",
+    "failed": "Ceva nu a mers. Încercați din nou.",
+    "required": "Acest câmp este obligatoriu."
+  }
+}

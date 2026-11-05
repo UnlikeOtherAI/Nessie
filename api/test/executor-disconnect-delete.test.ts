@@ -44,6 +44,7 @@ dbTest('an account without a password disconnects an executor, then deletes it f
   })
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
   try {

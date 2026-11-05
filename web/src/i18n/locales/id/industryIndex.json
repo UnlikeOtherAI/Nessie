@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Industri",
+    "title": "Anda bergerak di industri apa?",
+    "text": "Ketuk industri Anda untuk melihat apa yang dikerjakan tim agen di sana sepanjang hari, apa yang mereka lakukan berikutnya tanpa diminta, dan di bagian mana orang-orang Anda tetap memegang kendali.",
+    "other": "Industri lainnya"
+  },
+  "suite": {
+    "sales": "Departemen penjualan",
+    "research": "Riset dan pemantauan tender",
+    "crm": "CRM",
+    "phone": "Nomor telepon, WhatsApp, dan SMS",
+    "mailboxes": "Kotak surat bersama",
+    "newsletter": "Newsletter dan kampanye",
+    "social": "Media sosial",
+    "support": "Layanan pelanggan dari dokumen Anda",
+    "translation": "Semua bahasa",
+    "documents": "Dokumen Anda",
+    "employees": "Karyawan digital di perangkat lunak Anda sendiri",
+    "browser": "Agen dengan browser"
+  },
+  "items": {
+    "breweries": {
+      "label": "Pabrik bir dan produsen minuman",
+      "subtitle": "Setiap pub di negeri ini ditemukan, dihubungi, dan ditindaklanjuti.",
+      "title": "Pabrik bir yang menjangkau setiap pub craft beer di negeri ini",
+      "summary": "Agen yang menyusun daftar setiap pub yang layak dipasok, membuka percakapan lewat SMS atau email, menindaklanjuti tanpa ada yang terlewat, dan hanya menawarkan bir yang tersedia di stok Anda."
+    },
+    "escapeRooms": {
+      "label": "Escape room dan atraksi wisata",
+      "subtitle": "Pemesanan, pertanyaan, dan newsletter, dalam bahasa setiap pengunjung.",
+      "title": "Escape room yang melayani setiap pengunjung dalam bahasanya",
+      "summary": "Formulir kontak, kalender pemesanan, dan daftar newsletter, semuanya ditangani agen yang mengingat setiap pengunjung dan menulis kepada mereka dalam bahasa mereka sendiri."
+    },
+    "hotels": {
+      "label": "Hotel dan penyewaan liburan",
+      "subtitle": "Tamu dijawab siang dan malam, dalam bahasa mereka sendiri.",
+      "title": "Resepsionis yang tidak pernah tutup",
+      "summary": "Agen yang menjawab tamu lewat email, WhatsApp, dan telepon, dalam bahasa mereka, berdasarkan informasi yang Anda berikan tentang kamar, area sekitar, dan aturan."
+    },
+    "restaurants": {
+      "label": "Restoran dan kafe",
+      "subtitle": "Stok, pemesanan, ulasan, dan pesanan hari Rabu.",
+      "title": "Restoran yang memesan sebelum rak kosong",
+      "summary": "Agen yang memantau sistem stok, pemesanan, dan ulasan Anda, lalu bertanya pada hari Rabu apakah pesanan perlu dibuat agar stok tidak kurang di akhir pekan."
+    },
+    "accountants": {
+      "label": "Akuntan dan konsultan",
+      "subtitle": "Dokumen ditagih, tenggat dijaga, klien baru didampingi.",
+      "title": "Kantor yang setiap tenggatnya ditagih sebelum terlambat",
+      "summary": "Agen yang menagih klien atas dokumen yang sedang Anda tunggu, menjaga setiap tenggat pelaporan tetap ada di papan, mendampingi klien baru, dan menjawab pertanyaan yang diajukan klien setiap kuartal."
+    },
+    "charities": {
+      "label": "Yayasan sosial dan nirlaba",
+      "subtitle": "Hibah ditemukan dan disusun, donatur diucapkan terima kasih, relawan diatur.",
+      "title": "Yayasan dengan lima proposal hibah siap pada pagi hari",
+      "summary": "Agen yang menemukan setiap hibah yang Anda berhak dapatkan, menyusun proposal dari dokumen Anda sendiri, mengucapkan terima kasih kepada setiap donatur, dan memastikan relawan tetap mendapat informasi."
+    },
+    "clinics": {
+      "label": "Klinik, salon, dan studio",
+      "subtitle": "Jadwal penuh, pengingat terkirim, janji yang batal segera terisi lagi.",
+      "title": "Jadwal yang terisi sendiri dan tetap penuh",
+      "summary": "Agen yang menerima janji temu dari kanal mana pun, mengirim pengingat, mengisi slot yang dibatalkan dari daftar tunggu, dan menjawab pertanyaan yang Anda terima setiap hari."
+    },
+    "recruiters": {
+      "label": "Agensi rekrutmen",
+      "subtitle": "Kandidat dicari, disaring, dan dijadwalkan; hubungan dengan klien tetap terjaga.",
+      "title": "Meja rekrutmen yang mencari kandidat sementara Anda menempatkan",
+      "summary": "Agen yang menemukan kandidat, menjalankan penyaringan awal, menjadwalkan wawancara, dan menindaklanjuti setiap klien dan kandidat, sehingga konsultan dapat menghabiskan hari mereka untuk menempatkan."
+    },
+    "architects": {
+      "label": "Studio arsitektur",
+      "subtitle": "Pemerintah daerah dan klien besar yang Anda sebutkan, dipantau untuk tender berikutnya.",
+      "title": "Studio arsitektur dengan empat proposal menunggu setiap pagi",
+      "summary": "Minta agen memantau setiap pemerintah daerah dan perusahaan terbesar untuk pekerjaan arsitektur, dan draf penawaran sudah siap sebelum Anda tiba."
+    },
+    "builders": {
+      "label": "Kontraktor bangunan dan tukang",
+      "subtitle": "Tender ditemukan, penawaran disusun, klien terus diberi kabar.",
+      "title": "Perusahaan konstruksi yang mengajukan penawaran untuk setiap proyek yang seharusnya",
+      "summary": "Agen yang memantau tender publik dan permintaan pribadi, menyusun penawaran dari daftar harga Anda, dan memastikan setiap klien tahu apa yang terjadi di lokasi."
+    },
+    "estateAgents": {
+      "label": "Agen properti dan penyewaan",
+      "subtitle": "Kunjungan dijadwalkan, pembeli ditindaklanjuti, pemilik dan penjual terus diberi kabar.",
+      "title": "Agensi properti yang tidak pernah melupakan kunjungan",
+      "summary": "Agen yang menjawab setiap permintaan dari portal, menjadwalkan kunjungan, menindaklanjuti setiap pembeli, dan menjaga pemilik serta penjual tetap mendapat informasi tanpa negosiator harus mengangkat telepon."
+    },
+    "shops": {
+      "label": "Toko dan toko daring",
+      "subtitle": "Pembaruan stok untuk pelanggan tetap, dukungan dari dokumen Anda sendiri, dan kampanye.",
+      "title": "Toko yang pelanggan tetapnya selalu tahu barang apa yang baru masuk",
+      "summary": "Agen yang memberi tahu pelanggan tetap apa yang baru masuk lewat WhatsApp atau SMS, menjawab pertanyaan layanan dari dokumen Anda sendiri, dan menjalankan kampanye yang disetujui tim Anda."
+    }
+  }
+}

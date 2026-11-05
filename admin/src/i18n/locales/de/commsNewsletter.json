@@ -953,7 +953,7 @@
     "declined_other": "{{count, number}}, die Marketing abgelehnt haben"
   },
   "record": {
-    "title": "Newsletter",
+    "title": "Marketing & Nachrichten",
     "loadFailed": "Was die Newsletter über diese Person wissen, konnte nicht geladen werden.",
     "skipped": {
       "list": "{{email}} hat sich am {{when}} von {{list}} abgemeldet.",

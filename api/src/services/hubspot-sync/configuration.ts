@@ -13,7 +13,7 @@ import {
 import type { z } from 'zod'
 
 import { visibleCommsTeamIds } from '../comms/access.js'
-import { createDeepCrmHumanCall } from '../comms/deepcrm-human-call.js'
+import { createDeepCrmHumanCall } from '@nessie/mcp-manage'
 import { customerViewer, type DeepCrmConnection } from '../comms/customer-provider-resolution.js'
 import { probeHubSpotPortalId } from '@nessie/team-admin'
 import { resolveHubSpotPersonalKey, type HubSpotPersonalKeyResolver } from '../comms/hubspot-personal-key.js'

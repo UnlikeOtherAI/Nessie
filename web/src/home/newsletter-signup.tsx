@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from 'react'
 
+import { useCopy } from '../i18n/catalog'
+import { useLocale } from '../i18n/locale-context'
 import { newsletterSignupEmbed } from './newsletter-snippet'
 
 export type EmbedScript = { src: string | null; text: string }
@@ -59,14 +61,18 @@ export const EmbeddedSnippet = ({ code, label }: { code: string; label: string }
  * The newsletter signup near the foot of the page — Nessie's own signup form,
  * embedded on Nessie's own site with the code the product hands out, so the
  * page is also the proof that the code works where a customer would put it.
- * Nothing is drawn until a snippet is pasted (newsletter-snippet.ts).
+ * Its words come from the newsletter catalog (newsletter-snippet.ts); an empty
+ * `code` draws nothing.
  */
-export function NewsletterSignup({ code = newsletterSignupEmbed }: { code?: string }) {
-  if (!code.trim()) return null
+export function NewsletterSignup({ code }: { code?: string }) {
+  const copy = useCopy('newsletter')
+  const { tag } = useLocale()
+  const embed = code ?? newsletterSignupEmbed(copy, tag)
+  if (!embed.trim()) return null
   return (
     <section className="n-section n-newsletter" id="newsletter">
       <div className="n-container n-newsletter-inner">
-        <EmbeddedSnippet code={code} label="Newsletter signup" />
+        <EmbeddedSnippet code={embed} label={copy.label} />
       </div>
     </section>
   )

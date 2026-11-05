@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto'
 import type { NewsletterConsentSource, NewsletterConsentState, NewsletterConsentWriteJob } from '@nessie/schemas'
 
 /**
- * What the consent write asks of a team's CRM, and what a CRM may answer,
- * whichever CRM it is (docs/standards/newsletter-signup-forms.md):
- * `consent-deepcrm.ts` and `consent-hubspot.ts` each turn one into the other.
+ * What a consent write asks of DeepCRM, and what it may answer
+ * (docs/standards/newsletter-signup-forms.md). The retired HubSpot adapter
+ * remains historical code and is never dispatched by the consent worker.
  */
 
 export type ConsentWrite = {

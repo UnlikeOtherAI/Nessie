@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Rritni ekipin tuaj me punonjës AI",
+    "homeDescription": "Nessie ju jep punonjës AI me adresat e tyre të emailit dhe numrat e telefonit: një departament shitjesh që e bën punën paraprake, një CRM me çdo kanal të klientit, fushata, mbështetje në çdo gjuhë dhe punonjës digjitalë brenda softuerit që përdorni tashmë. Një alternativë evropiane ndaj Slack, që mund ta instaloni vetë.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Kryesore",
+    "team": {
+      "label": "Ekipi juaj",
+      "items": {
+        "employees": {
+          "label": "Punonjësit AI",
+          "summary": "Shikojini ata duke kërkuar, duke u përgjigjur dhe duke raportuar."
+        },
+        "teamwork": {
+          "label": "Puna në ekip",
+          "summary": "Një ekip agjentësh që funksionon si ekip i vërtetë."
+        },
+        "people": {
+          "label": "Njerëzit tuaj",
+          "summary": "Më shumë kohë për klientët, përqendrim dhe punë krijuese."
+        },
+        "control": {
+          "label": "Kontrolli",
+          "summary": "Një ekip më i madh. Kontroll i plotë."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Zgjidhjet",
+      "items": {
+        "sales": {
+          "label": "Departamenti i shitjeve",
+          "summary": "Lista kontaktesh, kontakti i parë dhe ndjekjet nga agjentët; kontaktet e interesuara te njerëzit tuaj."
+        },
+        "crm": {
+          "label": "CRM dhe kanalet e klientëve",
+          "summary": "Numra telefoni, WhatsApp, SMS, kutitë e përbashkëta të emailit, buletinet, rrjetet sociale."
+        },
+        "employees": {
+          "label": "Punonjësit digjitalë",
+          "summary": "Një fragment kodi e vendos një agjent brenda softuerit që përdorni tashmë."
+        },
+        "browsers": {
+          "label": "Agjentë me shfletues",
+          "summary": "Hyni një herë në një llogari; agjentët punojnë në çdo faqe interneti, me lidhës ose pa lidhës."
+        },
+        "industries": {
+          "label": "Industritë",
+          "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
+        }
+      }
+    },
+    "pricing": "Çmimet",
+    "docs": "Dokumentacioni",
+    "why": "Pse Nessie"
+  },
+  "header": {
+    "search": "Kërko",
+    "menu": "Menyja",
+    "signIn": "Hyni",
+    "account": "Llogaria juaj"
+  },
+  "language": {
+    "button": "Gjuha: {{language}}",
+    "search": "Kërko gjuhët",
+    "list": "Gjuhët",
+    "noMatch": "Asnjë gjuhë nuk përputhet me këtë kërkim."
+  },
+  "cookie": {
+    "label": "Pëlqimi për cookie-t",
+    "text": "Përdorim cookie-t thelbësore që kjo faqe të funksionojë. Me lejen tuaj përdorim edhe cookie-t e analitikës, për të mësuar cilat faqe u bëjnë dobi njerëzve.",
+    "policy": "Politika e cookie-ve",
+    "essential": "<strong>Thelbësore</strong> Të nevojshme për hyrjen dhe sigurinë. Gjithmonë aktive.",
+    "analytics": "<strong>Analitika</strong> Na ndihmon të kuptojmë cilat faqe janë të dobishme.",
+    "save": "Ruaj zgjedhjet",
+    "preferences": "Preferencat",
+    "reject": "Refuzo ato jo thelbësore",
+    "accept": "Prano të gjitha"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkti",
+      "employees": "Punonjësit AI",
+      "teamwork": "Puna në ekip",
+      "people": "Njerëzit tuaj",
+      "control": "Kontrolli",
+      "pricing": "Çmimet",
+      "android": "Aplikacioni për Android"
+    },
+    "solutions": {
+      "title": "Zgjidhjet",
+      "sales": "Departamenti i shitjeve",
+      "crm": "CRM dhe kanalet e klientëve",
+      "employees": "Punonjësit digjitalë",
+      "browsers": "Agjentë me shfletues",
+      "industries": "Industritë"
+    },
+    "documentation": {
+      "title": "Dokumentacioni",
+      "installation": "Instalimi",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Ekzekutuesit në distancë"
+    },
+    "why": {
+      "title": "Pse Nessie",
+      "eu": "Prodhuar në BE dhe vendndodhja e të dhënave",
+      "contact": "Kontakti"
+    },
+    "privacy": "Privatësia",
+    "terms": "Kushtet",
+    "cookiePreferences": "Preferencat e cookie-ve",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentacioni"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Departamenti i shitjeve",
+      "title": "Departamenti juaj i shitjeve, me agjentë që bëjnë punën paraprake",
+      "summary": "Agjentët bëjnë listat e kontakteve, kontaktin e parë dhe çdo ndjekje. Shitësit tuaj flasin me ata që janë të interesuar."
+    },
+    "crm": {
+      "navLabel": "CRM dhe kanalet e klientëve",
+      "title": "CRM, numra telefoni dhe çdo kanal i klientit",
+      "summary": "Një CRM për njerëzit dhe agjentët, me numra telefoni, WhatsApp, SMS, kutitë e përbashkëta të emailit, buletinet dhe rrjetet sociale."
+    },
+    "employees": {
+      "navLabel": "Punonjësit digjitalë",
+      "title": "Punonjës digjitalë, brenda softuerit tuaj",
+      "summary": "Një fragment kodi e vendos një agjent Nessie brenda aplikacionit web ose panelit të administrimit që ekipi juaj përdor tashmë."
+    },
+    "browsers": {
+      "navLabel": "Agjentë me shfletues",
+      "title": "Agjentë që përdorin një shfletues si kushdo tjetër",
+      "summary": "Hyni një herë në një llogari, dhe agjentët punojnë në çdo faqe interneti që përdor biznesi juaj, me lidhës ose pa lidhës."
+    },
+    "siteAgents": {
+      "navLabel": "Konfigurimi i agjentit të faqes",
+      "title": "Site Agent Toolbox",
+      "summary": "Si instalohet një punonjës digjital: origjina, skripti, çfarë mund të bëjë dhe kush paguan për përdorimin e tij të AI."
+    },
+    "installation": {
+      "navLabel": "Instalimi",
+      "title": "Instalimi i Nessie",
+      "summary": "Ekzekutojeni Nessie në infrastrukturën që zgjidhni, nga një makinë e vetme deri te një cloud i menaxhuar."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "API-ja HTTP që qëndron pas çdo klienti të Nessie dhe si autentikoheni me të."
+    },
+    "connect": {
+      "navLabel": "Lidhni ChatGPT dhe Claude",
+      "title": "Lidhni ChatGPT, Claude dhe aplikacione të tjera AI",
+      "summary": "Shtoni Nessie te ChatGPT, Claude, Claude Code ose çdo klient MCP, dhe zgjidhni çfarë mund të bëjë në emrin tuaj."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP dhe mjetet e lidhura",
+      "summary": "Lidhni Nessie me serverë MCP, dhe çiftoni një agjent të jashtëm që të mund të punojë në Nessie në emrin tuaj."
+    },
+    "executors": {
+      "navLabel": "Ekzekutuesit në distancë",
+      "title": "Ekzekutuesit në distancë",
+      "summary": "Jepni një agjenti një kompjuter të vërtetë për të punuar — në Linux, macOS ose Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instaloni një ekzekutues",
+      "title": "Konfiguroni një ekzekutues në distancë",
+      "summary": "Instaloni, çiftoni dhe menaxhoni një kompjuter që funksionon me agjentët e Nessie."
+    },
+    "eu": {
+      "navLabel": "Prodhuar në BE dhe vendndodhja e të dhënave",
+      "title": "Prodhuar në BE, dhe ku ndodhen të dhënat tuaja",
+      "summary": "Ku ndërtohet Nessie, ku ndodhen të dhënat tuaja dhe çfarë kontrolloni kur e instaloni vetë."
+    },
+    "contact": {
+      "navLabel": "Kontakti",
+      "title": "Na kontaktoni",
+      "summary": "Pyesni çfarëdo për Nessie, nga një shikim i parë deri te përdorimi për gjithë kompaninë tuaj."
+    },
+    "terms": {
+      "navLabel": "Kushtet",
+      "title": "Kushtet dhe rregullat",
+      "summary": "Kushtet që pranoni kur përdorni Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatësia",
+      "title": "Politika e privatësisë",
+      "summary": "Çfarë të dhënash personale përpunon Nessie, pse, dhe çfarë mund të na kërkoni të bëjmë me to."
+    }
+  },
+  "legal": {
+    "translationNotice": "Kjo faqe është një përkthim, i ofruar që ta lexoni në gjuhën tuaj. Nëse ndryshon nga versioni në anglisht, vlen versioni në anglisht."
+  },
+  "notFound": {
+    "title": "Kjo faqe nuk ekziston këtu.",
+    "lede": "Adresa mund të ketë ndryshuar, ose mund të mos ketë ekzistuar kurrë. Këto janë faqet që ekzistojnë.",
+    "home": "Faqja kryesore"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Til <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Bíður samþykkis þíns",
+    "approve": "Samþykkja",
+    "approved": "Samþykkt",
+    "decline": "Hafna"
+  },
+  "cost": {
+    "auditLog": "Endurskoðunarskrá"
+  }
+}

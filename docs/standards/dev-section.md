@@ -125,4 +125,11 @@ list is where that question is asked.
 `pnpm --filter @nessie/admin test:e2e:dev` draws every state over mock data at
 1280 and 390 px into `e2e/screenshots/dev`, and pins the two decisions the
 column exists to make: live work is listed while parked work waits behind its
-own fold, and the watch screen offers no way to type into the session.
+own fold, and the watch screen's only text field is the terminal library's own
+accessibility helper, into which typing changes nothing.
+
+This gate is catalogued here rather than in
+[focused gates](../testing/focused-gates.md), which is at its 1000-line cap:
+adding an entry there fails `lint:markdown-structure`, and the remedy the lint
+names — splitting it into `focused-gates/overview.md` plus chapter files —
+is its own change, with 43 documents linking to the file today.

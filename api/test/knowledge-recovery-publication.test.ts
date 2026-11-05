@@ -21,10 +21,13 @@ dbTest('receipt recovery preserves exact publication, provenance and published p
   const publishUrl = `/api/knowledge-base/pages/${page.id}/publish`
   assert.equal((await f.app.inject({ method: 'POST', url: publishUrl, payload: {} })).statusCode, 400,
     'the normal publish menu must still name the exact reviewed version')
-  const publish = () => f.app.inject({ method: 'POST', url: publishUrl,
-    headers: { 'if-match': String(page.revision) }, payload: { expectedVersionId: page.latestVersion.id } })
-  assert.equal((await publish()).statusCode, 200)
-  assert.equal((await publish()).statusCode, 200)
+  const publish = (revision: number) => f.app.inject({ method: 'POST', url: publishUrl,
+    headers: { 'if-match': String(revision) }, payload: { expectedVersionId: page.latestVersion.id } })
+  const published = await publish(page.revision)
+  assert.equal(published.statusCode, 200, published.body)
+  assert.equal(published.json().data.revision, page.revision + 1)
+  assert.equal((await publish(page.revision)).statusCode, 409, 'the pre-publication revision is stale')
+  assert.equal((await publish(published.json().data.revision)).statusCode, 200)
   assert.deepEqual(publications.map(({ actorUserId, versionId }) => ({ actorUserId, versionId })),
     [{ actorUserId: f.user.id, versionId: page.latestVersion.id }])
   const receipt = await f.receipt(key)

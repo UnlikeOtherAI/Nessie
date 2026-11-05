@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "宛先：<b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "承認待ち",
+    "approve": "承認",
+    "approved": "承認済み",
+    "decline": "却下"
+  },
+  "cost": {
+    "auditLog": "監査ログ"
+  }
+}

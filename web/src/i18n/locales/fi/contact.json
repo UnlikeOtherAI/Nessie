@@ -1,0 +1,25 @@
+{
+  "formLabel": "Yhteydenottolomake",
+  "writeTo": "Kirjoita osoitteeseen <mail>{{email}}</mail>, niin vastaamme yhden työpäivän kuluessa.",
+  "next": {
+    "title": "Mitä seuraavaksi tapahtuu",
+    "text": "Nessie-tiimin jäsen lukee jokaisen viestin ja vastaa sähköpostilla. Jos pyydät uutisia, saat ensin yhden sähköpostin osoitteen vahvistamiseksi, eikä mitään muuta, ennen kuin vahvistat.",
+    "direct": "Voit myös kirjoittaa suoraan osoitteeseen <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Ota yhteyttä",
+    "description": "Kerro, miten voimme auttaa. Vastaamme sähköpostilla.",
+    "required": "tarkoittaa pakollista",
+    "email": "Sähköpostiosoite",
+    "firstName": "Etunimi",
+    "lastName": "Sukunimi",
+    "message": "Viesti",
+    "marketing": "Lähetä minulle uutisia ja tarjouksia sähköpostilla. Voin perua tilauksen milloin tahansa.",
+    "send": "Lähetä viesti",
+    "success": "Kiitos! Viestisi on lähetetty.",
+    "invalidEmail": "Anna kelvollinen sähköpostiosoite.",
+    "failed": "Viestiäsi ei voitu lähettää. Yritä hetken kuluttua uudelleen.",
+    "requiredField": "Tämä kenttä on pakollinen.",
+    "tooLong": "Tämä on liian pitkä."
+  }
+}

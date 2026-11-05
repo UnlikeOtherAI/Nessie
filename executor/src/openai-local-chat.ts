@@ -10,16 +10,24 @@ const invalid = (): never => { throw new LocalOpenAiError('endpoint_protocol_err
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 
-const textContent = (message: ProviderMessage): string | null => {
+const contentForLocalOpenAi = (message: ProviderMessage, vision: boolean): unknown => {
   if (message.content === null || typeof message.content === 'string') return message.content
+  if (message.content.every((part) => part.type === 'text')) {
+    return message.content.map((part) => part.text).join('')
+  }
+  if (!vision || message.role !== 'user') throw new LocalOpenAiError('unsupported_capability')
   return message.content.map((part) => {
-    if (part.type !== 'text') throw new LocalOpenAiError('unsupported_capability')
-    return part.text
-  }).join('')
+    if (part.type === 'text') return { type: 'text', text: part.text }
+    // The host relays admitted bytes, never a URL that makes the model server fetch a new source.
+    if (!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(part.imageUrl)) {
+      throw new LocalOpenAiError('unsupported_capability')
+    }
+    return { type: 'image_url', image_url: { url: part.imageUrl } }
+  })
 }
 
-export const messageForLocalOpenAi = (message: ProviderMessage): Record<string, unknown> => ({
-  role: message.role, content: textContent(message),
+export const messageForLocalOpenAi = (message: ProviderMessage, vision = false): Record<string, unknown> => ({
+  role: message.role, content: contentForLocalOpenAi(message, vision),
   ...(message.role === 'tool' ? { tool_call_id: message.toolCallId } : {}),
   ...(message.role === 'assistant' && message.reasoning ? { reasoning_content: message.reasoning } : {}),
   ...(message.role === 'assistant' && message.toolCalls ? { tool_calls: message.toolCalls.map((call) => ({
@@ -107,6 +115,8 @@ export type LocalOpenAiStreamInput = LocalInferenceStreamInput & {
   fetchImpl?: LocalOpenAiFetch
   /** The owner declared this model a thinking model; only then is its thinking switched at all. */
   thinkingModel?: boolean
+  /** Enabled only by the owner's model manifest, whose digest is the binding consent pin. */
+  visionModel?: boolean
 }
 
 /**
@@ -129,7 +139,8 @@ export const streamLocalOpenAiChat = async function* (input: LocalOpenAiStreamIn
     response = await (input.fetchImpl ?? localOpenAiFetch)(`${input.config.baseUrl}/chat/completions`, {
       method: 'POST', headers: localOpenAiHeaders(input.config), signal: input.signal, redirect: 'error',
       body: JSON.stringify({
-        model: input.attempt.modelName, messages: input.attempt.messages.map(messageForLocalOpenAi),
+        model: input.attempt.modelName,
+        messages: input.attempt.messages.map((message) => messageForLocalOpenAi(message, input.visionModel === true)),
         stream: true, stream_options: { include_usage: true },
         ...reasoningBody(input),
         ...(input.attempt.maxOutputTokens === undefined ? {} : { max_tokens: input.attempt.maxOutputTokens }),

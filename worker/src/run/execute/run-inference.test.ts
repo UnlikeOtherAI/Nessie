@@ -237,6 +237,27 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
   )
 })
 
+test('local image preparation follows the pinned endpoint capability', async () => {
+  const { createRunInference } = await import('./run-inference.js')
+  for (const supportsVision of [false, true]) {
+    localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
+    let prepared: boolean | undefined
+    const inference = createRunInference(deps, payload, context, {
+      budgetModelOverride: null,
+      local: { binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
+        modelName: 'only-local', numCtx: 8192, revision: 1, supportsVision }, runFence: 'fence' },
+      subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,
+    })
+    await assert.rejects(inference.runMain([coverProviderInputComponent(
+      { role: 'user', content: 'Read the photograph' }, 'conversation',
+    )], [], { prepareMessages: async (messages, model) => {
+      prepared = model.supportsVision
+      return messages
+    } }), /secure storage/)
+    assert.equal(prepared, supportsVision)
+  }
+})
+
 test('a local timeout keeps its classification and unknown liability after secret redaction', async () => {
   localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
   const { createRunInference } = await import('./run-inference.js')

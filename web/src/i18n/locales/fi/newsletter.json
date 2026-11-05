@@ -1,0 +1,14 @@
+{
+  "label": "Uutiskirjeen tilaus",
+  "title": "Tilaa Nessien uutiset",
+  "description": "Tuoteuutisia ja päivityksiä Nessieltä.",
+  "requiredNote": "tarkoittaa pakollista kenttää",
+  "emailLabel": "Sähköpostiosoite",
+  "submit": "Tilaa uutiskirje",
+  "success": "Melkein valmista. Olemme lähettäneet sinulle sähköpostin – vahvista osoitteesi painamalla siinä olevaa linkkiä.",
+  "errors": {
+    "email": "Anna kelvollinen sähköpostiosoite.",
+    "failed": "Jokin meni pieleen. Yritä uudelleen.",
+    "required": "Tämä kenttä on pakollinen."
+  }
+}

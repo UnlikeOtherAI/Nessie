@@ -478,7 +478,10 @@ from what the run was told. For such a run:
   exactly for a visitor's wake, and empty when no folder survives.
 - **The toolset** is `clients_read`, `clients_reply`, `clients_handover`,
   `kb_search`, `kb_page_read` and `kb_list` (and the `tool_catalog` gateway
-  that offers them) — not the agent's policy, not a project's lent tools, not
+  that offers them), plus `clients_services` and `clients_service_request`
+  only when the widget's channel offers a customer service with `identity:
+  none` ([customer services](../../standards/clients-services.md#the-customer-run);
+  `WEBSITE_CHAT_SERVICE_TOOL_IDS`) — not the agent's policy, not a project's lent tools, not
   `clients_list`, memory, `system_tool_feedback`, a connector, a machine or a
   browser. Run setup withholds the rest (`WEBSITE_CHAT_WITHHELD_TOOL_IDS`,
   `clients-reply-setup.ts`), the connector and machine toolsets are never

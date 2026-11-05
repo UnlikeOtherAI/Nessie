@@ -108,6 +108,46 @@ the first render, so the entry carries only what every screen needs:
 - GitHub Actions reads the app signing key from the `direct-download-release` environment, builds the APK on its own runner, and checks its SHA-256 certificate fingerprint before the emulator install. The app signing certificate is `B6:23:2D:20:5D:9B:19:1F:6A:94:74:CF:89:91:83:AA:31:3D:18:73:E8:9C:1D:DC:27:3A:13:06:FF:08:88:70`. Keep an owner-controlled backup of the keystore and password outside the repository; losing this key breaks updates to direct installs.
 - A separate Play upload key is reserved for future `.aab` uploads. The Play Console app exists, but no release has been uploaded. Before the first Play release, transfer an encrypted copy of the app signing key to Play App Signing, verify its displayed certificate matches the direct APK, then upload an AAB signed with the upload key. This keeps direct and Play installs update-compatible. See [mobile builds](../running-the-apps/mobile.md#android).
 
+## Private Git dependencies
+
+Two packages install from pinned commits of private repositories: `@deep/agent`
+(`UnlikeOtherAI/deep.agent`, in `@nessie/worker`) and
+`@remember-ninja/learning` (`UnlikeOtherAI/remember.ninja`, in `@nessie/worker`
+and `@nessie/memory`). Both build their `dist` in their own `prepare` script
+during the install. Locally your own SSH access fetches them. CI and Docker
+fetch them over HTTPS with a separate credential for each repository:
+
+| Repository secret | Recommended token | Install path |
+| --- | --- | --- |
+| `DEEP_AGENT_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/deep.agent` only |
+| `REMEMBER_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/remember.ninja` only |
+
+For a new read-only credential, select resource owner `UnlikeOtherAI`, "Only select
+repositories" and a 90-day expiry. Rotate it before expiry. Store it with
+`gh secret set <NAME> --repo UnlikeOtherAI/Nessie`, which prompts for the value.
+Never widen the deep.agent token, and never commit, log, persist
+in an image layer or expose a token at runtime.
+
+On 4 November 2026, the owner authorized reusing Nessie's existing server GitHub
+credential for `REMEMBER_READ_TOKEN`. That credential has broader permissions
+than the recommended read-only token. The pinned Remember commit was readable
+with it and the CI install succeeded. `DEEP_AGENT_READ_TOKEN` was unchanged.
+Deploy keys are disabled by the organization's GitHub policy.
+
+`scripts/with-private-package-tokens.sh` is the only place either token is
+used. It rewrites each repository's SSH URL to HTTPS and answers Git's password
+prompt per repository path (`credential.useHttpPath`), so each token reaches
+only its own repository; `scripts/with-private-package-tokens.test.sh` checks
+that. The `install-dependencies` action runs every CI install through it, and
+the three Dockerfiles mount both tokens as BuildKit secrets
+(`deep_agent_read_token`, `remember_read_token`) for the install step only;
+the CI image builds and Deploy pass both.
+
+A missing secret stops the install before any fetch: the action reports
+`Missing <NAME> secret` on the run summary, and the script exits naming the
+variable. A frozen install resolves every pinned Git entry in the lockfile, so
+every image needs both tokens even when its filter skips the packages.
+
 ## Lint gates and generation ordering
 
 The backend image pins Node 22's Debian Trixie slim variant for the local
@@ -172,16 +212,15 @@ live in `executor/windows-common`; run its tests as well as each native host.
   changes neither a package's public types nor runtime module resolution.
   Nothing imports the API, so its build emits JavaScript only: no
   declarations, declaration maps or build info.
-- **The API typecheck stays on sources, and is the largest compiler in the
-  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
-  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
-  with every dependency's source, including the whole embedded worker, which
-  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
-  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
-  allowance, the next step is not a raise. Give Type Check the declarations:
-  build `--filter=@nessie/api^...` in that job and check the API against
-  `api/tsconfig.build.json`, as the build does. That costs building those
-  packages in Type Check as well.
+- **The API typecheck also uses dependency declarations.** The supported Turbo
+  task checks `api/tsconfig.build.json` with `--noEmit`, after both `^typecheck`
+  and `^build`. Dependencies retain their own source checks and their typecheck
+  hashes; their builds provide the declarations before the API check starts.
+  `api/tsconfig.json` remains the source-based editor configuration. Checking
+  every dependency's source again in the API program, including the embedded
+  worker, exceeded the 5 GiB compiler allowance in CI on 2026-11-04. The
+  declaration boundary avoids that duplicate work without raising the limit.
+  Run API typechecks through Turbo so both prerequisites are satisfied.
 - **`getPrismaClient` constructs the client at its default type.** It used to
   pass an object literal to `new PrismaClient(…)`. The constructor inferred a
   narrower options type, and assigning that `PrismaClient<{ log: … }>` to the

@@ -28,11 +28,13 @@ export const isOrganizationAdminSession = (me: MeResponse | null): boolean =>
 export const useIsOrganizationAdmin = (): boolean =>
   isOrganizationAdminSession(useAuthSession().me)
 
-export const useAuthProviders = () => {
+/** A menu that only needs providers once opened passes `enabled: open`. */
+export const useAuthProviders = ({ enabled = true }: { enabled?: boolean } = {}) => {
 
   return useQuery<AuthProviderDescriptor[]>({
     queryKey: authKeys.providers,
     queryFn: () => createAuthSessionApi(getBaseUrl()).fetchProviders(),
+    enabled,
     staleTime: 60_000,
   })
 }

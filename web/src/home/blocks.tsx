@@ -3,9 +3,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useRef } from 'react'
 import { Demo } from '../demos'
 import { Streaks } from './streaks'
-import { aiBand, whatsNew } from './content'
+import { useAiBandCopy, useWhatsNewCopy } from './content'
 
 export function AiBand() {
+  const aiBand = useAiBandCopy()
   return (
     <section className="n-ai">
       <Streaks />
@@ -27,6 +28,7 @@ export function AiBand() {
 }
 
 export function WhatsNew() {
+  const whatsNew = useWhatsNewCopy()
   const track = useRef<HTMLDivElement>(null)
   const scroll = (direction: number) => track.current?.scrollBy({ left: direction * 376, behavior: 'smooth' })
   return (
@@ -35,10 +37,10 @@ export function WhatsNew() {
         <div className="n-row-head">
           <h2 className="n-h2">{whatsNew.title}</h2>
           <div className="n-row-head-actions">
-            <button aria-label="Previous" className="n-round-btn" onClick={() => scroll(-1)} type="button">
+            <button aria-label={whatsNew.previous} className="n-round-btn" onClick={() => scroll(-1)} type="button">
               <FontAwesomeIcon icon={faArrowLeft} />
             </button>
-            <button aria-label="Next" className="n-round-btn" onClick={() => scroll(1)} type="button">
+            <button aria-label={whatsNew.next} className="n-round-btn" onClick={() => scroll(1)} type="button">
               <FontAwesomeIcon icon={faArrowRight} />
             </button>
           </div>

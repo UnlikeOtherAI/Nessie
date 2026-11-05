@@ -1,0 +1,47 @@
+{
+  "intro": "Executorn ansluter en dator som du kontrollerar till Nessie. Installera den under det OS-konto vars filer och program den ska använda. Du behöver varken Node.js eller en källkodskopia.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI:n kräver macOS 15 eller senare på Apple Silicon:",
+    "apps": "För hela Nessie-skrivbordsappen, eller den fristående executorn med sitt lokala behörighetsfönster:",
+    "choose": "Välj det gränssnitt du vill använda. Kör en supervisor för varje parkoppling. I executor-appen styr <strong>Inställningar → Öppna Nessie Executor när jag loggar in</strong> automatisk start."
+  },
+  "debian": {
+    "heading": "Debian och Ubuntu",
+    "intro": "Använd det signerade APT-förrådet på x86_64 Debian 12+ eller Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux och AlmaLinux",
+    "intro": "Använd det signerade RPM-förrådet på x86_64 Fedora eller Rocky Linux / AlmaLinux 9+:",
+    "services": "Bakgrundstjänster i Linux kräver systemd. Paketen innehåller körmiljön; APT eller DNF installerar Git och tmux som beroenden."
+  },
+  "windows": {
+    "heading": "Windows-executor",
+    "intro": "Installera den signerade fristående executorn med WinGet:",
+    "open": "Öppna <strong>Nessie Executor</strong> från Start eller meddelandeområdet. Nya teamanslutningar körs som ditt inloggade Windows-konto. Installationsprogrammet levererar också den självständiga supervisorn för tjänstekontot. Interaktiva terminalprogram körs bara i en anslutning i användarsessionen, där deras inloggningsuppgifter finns tillgängliga."
+  },
+  "pair": {
+    "heading": "Parkoppla ett team",
+    "intro": "Kör CLI:n med ditt vanliga konto, utan sudo:",
+    "ownServer": "För din egen Nessie-server ersätter du <code>nessie</code> med dess HTTPS-API-adress. Skrivbordsexecutorns <strong>Lägg till team</strong> startar samma flöde.",
+    "steps": [
+      "Kopiera den åttasiffriga kod som visas på datorn.",
+      "I Nessie öppnar du <strong>Admin › Datorer › Lägg till en dator</strong>. Klistra in koden, välj organisation, team och åtkomstomfång, och granska fingeravtrycket.",
+      "Bekräfta den påstådda organisationen och teamet på datorn.",
+      "Kontrollera att executorn är online, granska dess förmågor i Nessie och ge de avsedda agenterna åtkomst."
+    ],
+    "another": "Koder går ut efter tio minuter och fungerar en gång. Upprepa <code>login</code> eller <strong>Lägg till team</strong> för att parkoppla ett annat team. Varje anslutning har sin egen maskinnyckel, egna mappar, egna kommandoregler och sin egen startuptjänst.",
+    "permissions": "Alla kommandon är tillåtna som standard, med förbehåll för strukturella säkerhetskontroller; den lokala svartlistan går före vitlistan. Mapp- och kommandobehörigheter lagras bara på den här datorn och kan inte ändras via Nessie. Nessie styr vilka personer och agenter som får använda anslutningen inom sitt team. Stoppa den lokala demonen innan du ändrar behörigheter och starta den sedan igen.",
+    "terminal": "Agenter kan också starta Codex, Gemini, Claude, ett skal eller något annat installerat program i en interaktiv terminal på den här datorn, i den mån dessa kommandoregler tillåter; inget annat är konfigurerat. Sådana program måste redan vara installerade och inloggade under samma konto, och macOS och Linux behöver tmux. Ett terminalprogram har OS-kontots åtkomst, och dess mapp är ingen sandbox. Sandboxad <code>command.run</code> kräver separat <executors>gästkörmiljön</executors>."
+  },
+  "startup": {
+    "heading": "Start, status och uppdateringar",
+    "autostart": "Interaktiv <code>login</code> aktiverar automatisk start när du har bekräftat parkopplingen. På macOS startar en launchd-agent det teamet när du loggar in. På Linux håller en systemd-användartjänst och lingering det anslutet över utloggning och omstart.",
+    "foreground": "<code>disable</code> stoppar tjänsten utan att ta bort dess parkoppling eller behörigheter. För en förgrundssession inaktiverar du först dess tjänst och kör sedan <daemonCommand/>. Parkopplingar som skapats med en explicit <code>--state-dir</code> använder förgrundsövervakning.",
+    "logs": "Loggarna för CLI:n på Mac finns i <macLog/>. Loggar för Linux når du med <linuxLog/>.",
+    "upgrade": "Uppgradera med din pakethanterare:",
+    "windowsUpgrade": "På Windows använder du <wingetUpgrade/>. Starta om varje CLI-tjänst med <code>disable</code> följt av <code>enable</code> efter uppgraderingen. CLI-parkopplingsnycklar och lokala behörigheter ligger i <stateDir/>. Skrivbordsappar sparar sitt tillstånd i kontots programdatakatalog. Båda ligger utanför det installerade paketet, så uppgraderingar bevarar dem.",
+    "remove": "För att ta bort programvaran inaktiverar du varje CLI-tjänst eller stänger av appens inloggningsinställning och avslutar den, och avinstallerar sedan via samma pakethanterare. Avinstallation bevarar parkopplingens tillstånd. <strong>Koppla från</strong> eller <strong>Ta bort</strong> executorn i Nessie för att återkalla åtkomsten; att bara ta bort lokala filer återkallar inte serverposten.",
+    "details": "För lokala konfigurationsdetaljer, se <executors>lokala inställningar</executors>."
+  }
+}

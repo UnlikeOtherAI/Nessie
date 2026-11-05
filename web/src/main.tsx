@@ -1,14 +1,41 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
+import flagFont from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2?url'
 import '@fontsource-variable/geist'
 import '@nessie/sign-in-surface/tokens.css'
 import '@nessie/sign-in-surface/styles.css'
 import '@nessie/sign-in-surface/story.css'
-import { SiteRoutes } from './routes'
+import './i18n/sources'
+import { loadNamespaces } from './i18n/catalog'
+import { isLocaleCode, localeFromPath } from './i18n/locales'
+import { namespacesForPath, SiteRoutes } from './routes'
 import './styles.css'
+import './i18n/language.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <SiteRoutes />
-  </React.StrictMode>,
-)
+// Windows draws flag emoji as two letters; this adds a flag-only font there.
+polyfillCountryFlagEmojis('Twemoji Country Flags', flagFont)
+
+// The prerendered page names its own language; the dev server's bare
+// template does not, so there the address decides.
+const declared = document.documentElement.dataset.locale
+const locale = isLocaleCode(declared) ? declared : localeFromPath(window.location.pathname)
+
+const start = async () => {
+  // The words have to be in memory before React adopts the server's markup,
+  // or the first render would differ from it.
+  await loadNamespaces(locale, namespacesForPath(locale, window.location.pathname))
+  const app = (
+    <React.StrictMode>
+      <BrowserRouter>
+        <SiteRoutes locale={locale} />
+      </BrowserRouter>
+    </React.StrictMode>
+  )
+  const root = document.getElementById('root')!
+  if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, app)
+  else ReactDOM.createRoot(root).render(app)
+}
+
+void start()

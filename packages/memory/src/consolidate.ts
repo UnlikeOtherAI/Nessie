@@ -35,9 +35,14 @@ import {
   type MemoryWrite,
 } from './consolidation-writes.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
+import { loadLearningCaptureEvidence } from './learning-evidence.js'
+import {
+  buildEpisodicCandidate,
+  buildUnsuccessfulRunEpisode,
+  loadUnsuccessfulRunFacts,
+} from './run-episodes.js'
 
 const DEFAULT_THREAD_TAIL_LIMIT = 12
-const MAX_SOURCE_PREVIEW_CHARS = 320
 
 export type ConsolidationRunContext = {
   run_id: string
@@ -79,7 +84,17 @@ export type ConsolidationThreadMessage = {
 export type ConsolidationMemoryCandidate = Omit<ExtractedConsolidationCandidate, 'memoryCategory'> & {
   memoryCategory: ThoughtMemoryCategory
   memoryType: ThoughtMemoryType
+  /** An unsuccessful run's episode: how it ended and what it tried (`metadata.episode`). */
+  episode?: {
+    failureReason: string | null
+    outcome: 'cancelled' | 'failed'
+    toolCallIds: string[]
+    toolNames: string[]
+  }
 }
+
+/** Run statuses that file an episode without an extraction call. */
+const UNSUCCESSFUL_RUN_STATUSES = new Set(['failed', 'cancelled'])
 
 /**
  * A durable preference about how a private agent works, stated by its owner,
@@ -104,6 +119,8 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
+  /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
+  learnedDocumentsEnabled?: boolean
   /** The agent-document writer; without it an agent preference stays personal. */
   applyAgentPreference?: AgentPreferenceWrite
   /**
@@ -139,80 +156,12 @@ export type ConsolidateRunMemoriesOutput = {
   skippedReason?: string
 }
 
-const collapseWhitespace = (value: string): string =>
-  value.replace(/\s+/g, ' ').trim()
-
-const truncateText = (value: string, maxChars = MAX_SOURCE_PREVIEW_CHARS): string => {
-  const collapsed = collapseWhitespace(value)
-  if (collapsed.length <= maxChars) {
-    return collapsed
-  }
-
-  return `${collapsed.slice(0, maxChars - 3).trimEnd()}...`
-}
-
 const boundedTailLimit = (requested: number | undefined): number => {
   if (requested === undefined || !Number.isFinite(requested) || requested < 1) {
     return DEFAULT_THREAD_TAIL_LIMIT
   }
   // The trigger and the reply each need a reserved place when both exist.
   return Math.min(DEFAULT_THREAD_TAIL_LIMIT, Math.max(2, Math.floor(requested)))
-}
-
-const buildTaskDescription = (run: ConsolidationRunContext): string => {
-  const title = run.task_title ? truncateText(run.task_title, 180) : ''
-  const purpose = run.task_purpose ? truncateText(run.task_purpose, 220) : ''
-
-  if (title && purpose && title !== purpose) {
-    return `${title}: ${purpose}`
-  }
-
-  return title || purpose || 'untitled task'
-}
-
-const buildEpisodicCandidate = (
-  run: ConsolidationRunContext,
-  messages: ConsolidationThreadMessage[],
-): ConsolidationMemoryCandidate | null => {
-  // The bounded tail also contains earlier turns and other agents' replies.
-  // Only the exact reply committed by this run can describe its outcome. A
-  // quiet, reaction-only or legacy run has no such proof and gets no episode.
-  const assistantMessage = messages.find((message) =>
-    message.client_message_id === `run-reply:${run.run_id}`
-    && ((message.role === 'assistant' && message.agent_id === run.agent_id)
-      || (message.role === 'user'
-        && typeof message.metadata === 'object' && message.metadata !== null
-        && !Array.isArray(message.metadata)
-        && (message.metadata as Record<string, unknown>)['delegatedFromRunId'] === run.run_id)))
-  if (!assistantMessage) return null
-  const userMessage = run.trigger_message_id
-    ? messages.find((message) => message.id === run.trigger_message_id && message.role === 'user')
-    : null
-
-  const parts = [
-    `Run completed for ${buildTaskDescription(run)}.`,
-    userMessage ? `User asked: ${truncateText(userMessage.content)}.` : null,
-    assistantMessage ? `Agent outcome: ${truncateText(assistantMessage.content)}.` : null,
-  ].filter((part): part is string => Boolean(part))
-
-  return {
-    about: null,
-    agentDocument: null,
-    cardSlot: null,
-    classification: null,
-    content: collapseWhitespace(parts.join(' ')),
-    importance: 0.64,
-    kind: 'experience',
-    memoryCategory: 'intent',
-    memoryType: 'episodic',
-    privateConversationSources: [userMessage, assistantMessage].flatMap(
-      (message) => message?.privateConversationSources ?? [],
-    ),
-    sourceMessageIds: [userMessage?.id, assistantMessage.id].filter(
-      (id): id is string => Boolean(id),
-    ),
-    subject: null,
-  }
 }
 
 export const selectConsolidationCandidates = (
@@ -344,7 +293,8 @@ export const consolidateRunMemories = async (
     return skipped('missing_run')
   }
 
-  if (run.run_status !== 'completed') {
+  const unsuccessful = UNSUCCESSFUL_RUN_STATUSES.has(run.run_status)
+  if (run.run_status !== 'completed' && !unsuccessful) {
     return skipped('run_not_completed')
   }
   if (run.organization_id !== source.organizationId) {
@@ -369,6 +319,12 @@ export const consolidateRunMemories = async (
     return skipped('missing_memory_scope')
   }
 
+  // A delayed copy of the original job is not independent evidence after a person retires its memory.
+  const forgotten = await config.pool.query(`SELECT id FROM thoughts
+    WHERE organization_id = $1::uuid AND metadata->>'memory_source_forgotten' = 'true'
+      AND (metadata->>'source_run_id' = $2 OR metadata->'memory_forgotten_run_ids' ? $2) LIMIT 1`, [run.organization_id, run.run_id])
+  if (forgotten.rows.length) return skipped('memory_source_forgotten')
+
   const messages = await loadThreadTail(
     run,
     boundedTailLimit(input.threadTailLimit),
@@ -377,16 +333,23 @@ export const consolidateRunMemories = async (
   // A shared (team) agent's run is classified in the same one answer; a
   // private agent's memories all stay with its owner, so nothing is asked.
   const shared = isSharedAgent(run)
-  const extracted = await extractConsolidationCandidates({
-    classify: shared,
-    extract: config.extractCandidates,
-    messages,
-  })
-  const candidates = selectConsolidationCandidates(run, messages, extracted)
+  // A failed or cancelled run files only its deterministic episode: no
+  // extraction call learns from it in this wave.
+  const selected = unsuccessful
+    ? [buildUnsuccessfulRunEpisode(run, messages, await loadUnsuccessfulRunFacts(config.pool, run))]
+    : selectConsolidationCandidates(run, messages, await extractConsolidationCandidates({
+      classify: shared,
+      extract: config.extractCandidates,
+      evidence: await loadLearningCaptureEvidence(config.pool, run.run_id),
+      messages,
+    }))
+  const candidates = config.learnedDocumentsEnabled === false
+    ? selected.filter(candidate => !candidate.learning) : selected
   const teamId = run.owning_team_id ?? run.team_id
-  const identifiers = shared
+  const names = shared ? await sourceNames(config, run, messages) : null
+  const identifiers = names
     ? privateSourceIdentifiers({
-      ...await sourceNames(config, run, messages),
+      ...names,
       texts: messages.map((message) => message.content),
     })
     : null
@@ -397,7 +360,10 @@ export const consolidateRunMemories = async (
     const planned = planMemoryWrites(candidate, { messages, run, shared })
     if (shared && candidate.classification && planned.widen) {
       const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
-      if (text && identifiers && !mentionsPrivateSource(text, identifiers)) {
+      const labels = [candidate.about ?? '', candidate.learning?.descriptor ?? '',
+        candidate.learning?.applicability ?? ''].join('\n')
+      if (text && names?.complete && identifiers && !mentionsPrivateSource(text, identifiers)
+        && !mentionsPrivateSource(labels, identifiers)) {
         writes.push({ candidate, target: { kind: 'team' }, text, widenedAs: text === candidate.content ? 'as_is' : 'obscured' })
         // Shared as it is, the team audience already holds the room's: no second copy.
         if (text === candidate.content) continue
@@ -432,6 +398,7 @@ export const consolidateRunMemories = async (
       embeddingModel: config.modelClient.embeddingModel,
       kind: write.candidate.kind,
       organizationId: run.organization_id,
+      supersedes: write.candidate.learning?.supersedes,
       teamId,
     })
     if (merge.action === 'update') {
@@ -481,6 +448,17 @@ export const consolidateRunMemories = async (
     } else if (merge.action === 'supersede' && merge.thoughtId !== thought.id) {
       await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: merge.thoughtId })
       supersededCount += 1
+    }
+    if (!thought.isDuplicate) for (const id of write.candidate.learning?.supersedes ?? []) {
+      if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
+      const named = await decideMemoryMerge(config.pool, { about: write.candidate.about,
+        audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
+        embedding: null, embeddingModel: config.modelClient.embeddingModel, kind: write.candidate.kind,
+        organizationId: run.organization_id, teamId, supersedes: [id] })
+      if (named.action === 'supersede') {
+        await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: named.thoughtId })
+        supersededCount += 1
+      }
     }
     if (write.target.kind === 'team') teamShared += 1
 

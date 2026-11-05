@@ -1,0 +1,14 @@
+{
+  "label": "Bülten kaydı",
+  "title": "Nessie güncellemelerini alın",
+  "description": "Nessie’den ürün haberleri ve güncellemeler.",
+  "requiredNote": "zorunlu alanı belirtir",
+  "emailLabel": "E-posta adresi",
+  "submit": "Bültene abone ol",
+  "success": "Neredeyse bitti. Size bir e-posta gönderdik – lütfen içindeki bağlantıya basarak adresinizi onaylayın.",
+  "errors": {
+    "email": "Lütfen geçerli bir e-posta adresi girin.",
+    "failed": "Bir şeyler ters gitti. Lütfen yeniden deneyin.",
+    "required": "Bu alan zorunludur."
+  }
+}

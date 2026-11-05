@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Povećajte svoj tim uz AI zaposlene",
+    "homeDescription": "Nessie vašem timu daje AI zaposlene sa sopstvenim imejl adresama i brojevima telefona: prodajno odeljenje koje obavlja pripremni posao, CRM sa svim kanalima komunikacije sa kupcima, kampanje, podršku na svim jezicima i digitalne zaposlene u softveru koji već koristite. Evropska alternativa za Slack koju možete sami da hostujete.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Glavni meni",
+    "team": {
+      "label": "Vaš tim",
+      "items": {
+        "employees": {
+          "label": "AI zaposleni",
+          "summary": "Pratite kako istražuju, odgovaraju i izveštavaju."
+        },
+        "teamwork": {
+          "label": "Timski rad",
+          "summary": "Tim agenata koji radi kao pravi tim."
+        },
+        "people": {
+          "label": "Vaši ljudi",
+          "summary": "Više vremena za kupce, fokus i kreativan rad."
+        },
+        "control": {
+          "label": "Kontrola",
+          "summary": "Veći tim. Potpuna kontrola."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Rešenja",
+      "items": {
+        "sales": {
+          "label": "Prodajno odeljenje",
+          "summary": "Liste kontakata, prvi kontakt i praćenje od strane agenata; tople potencijalne kupce predajte svojim ljudima."
+        },
+        "crm": {
+          "label": "CRM i kanali sa kupcima",
+          "summary": "Telefonski brojevi, WhatsApp, SMS, zajednička poštanska sandučad, newsletteri, društvene mreže."
+        },
+        "employees": {
+          "label": "Digitalni zaposleni",
+          "summary": "Jedan isečak koda stavlja agenta u softver koji već koristite."
+        },
+        "browsers": {
+          "label": "Agenti sa pregledačima",
+          "summary": "Jednom prijavite nalog; agenti rade na svakom sajtu, bilo da ima konektor ili ne."
+        },
+        "industries": {
+          "label": "Delatnosti",
+          "summary": "Sobe za bekstvo, restorani, arhitekte, građevinari, pivare i još mnogo toga."
+        }
+      }
+    },
+    "pricing": "Cene",
+    "docs": "Dokumentacija",
+    "why": "Zašto Nessie"
+  },
+  "header": {
+    "search": "Pretraga",
+    "menu": "Meni",
+    "signIn": "Prijavite se",
+    "account": "Vaš nalog"
+  },
+  "language": {
+    "button": "Jezik: {{language}}",
+    "search": "Pretražite jezike",
+    "list": "Jezici",
+    "noMatch": "Nijedan jezik ne odgovara pretrazi."
+  },
+  "cookie": {
+    "label": "Saglasnost za kolačiće",
+    "text": "Koristimo neophodne kolačiće da bismo pokrenuli ovaj sajt. Uz vašu dozvolu koristimo i analitičke kolačiće da saznamo koje stranice ljudima pomažu.",
+    "policy": "Politika kolačića",
+    "essential": "<strong>Neophodni</strong> Potrebni za prijavu i bezbednost. Uvek uključeni.",
+    "analytics": "<strong>Analitički</strong> Pomažu nam da shvatimo koje su stranice korisne.",
+    "save": "Sačuvaj izbor",
+    "preferences": "Podešavanja",
+    "reject": "Odbij neobavezne",
+    "accept": "Prihvati sve"
+  },
+  "footer": {
+    "product": {
+      "title": "Proizvod",
+      "employees": "AI zaposleni",
+      "teamwork": "Timski rad",
+      "people": "Vaši ljudi",
+      "control": "Kontrola",
+      "pricing": "Cene",
+      "android": "Android aplikacija"
+    },
+    "solutions": {
+      "title": "Rešenja",
+      "sales": "Prodajno odeljenje",
+      "crm": "CRM i kanali sa kupcima",
+      "employees": "Digitalni zaposleni",
+      "browsers": "Agenti sa pregledačima",
+      "industries": "Delatnosti"
+    },
+    "documentation": {
+      "title": "Dokumentacija",
+      "installation": "Instalacija",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Udaljeni executori"
+    },
+    "why": {
+      "title": "Zašto Nessie",
+      "eu": "Napravljeno u EU i lokacija podataka",
+      "contact": "Kontakt"
+    },
+    "privacy": "Privatnost",
+    "terms": "Uslovi",
+    "cookiePreferences": "Podešavanja kolačića",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentacija"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Prodajno odeljenje",
+      "title": "Vaše prodajno odeljenje, sa agentima koji obavljaju pripremni posao",
+      "summary": "Agenti pripremaju liste kontakata, prvi kontakt i svako praćenje. Vaši prodavci razgovaraju sa toplim kontaktima."
+    },
+    "crm": {
+      "navLabel": "CRM i kanali sa kupcima",
+      "title": "CRM, telefonski brojevi i svi kanali sa kupcima",
+      "summary": "Jedan CRM za ljude i agente, sa telefonskim brojevima, WhatsApp-om, SMS-om, zajedničkim poštanskim sandučadima, newsletterima i društvenim mrežama."
+    },
+    "employees": {
+      "navLabel": "Digitalni zaposleni",
+      "title": "Digitalni zaposleni, unutar vašeg sopstvenog softvera",
+      "summary": "Jedan isečak koda stavlja Nessie agenta unutar veb aplikacije ili administratorskog panela koji vaš tim već koristi."
+    },
+    "browsers": {
+      "navLabel": "Agenti sa pregledačima",
+      "title": "Agenti koji koriste pregledač kao i svako drugi",
+      "summary": "Jednom prijavite nalog, a agenti rade na svakom sajtu koji vaša firma koristi, bilo da ima konektor ili ne."
+    },
+    "siteAgents": {
+      "navLabel": "Podešavanje agenta za sajt",
+      "title": "Site Agent Toolbox",
+      "summary": "Kako se instalira digitalni zaposleni: dozvoljeni domen, skripta, šta sme da radi i ko plaća njegovu upotrebu AI-ja."
+    },
+    "installation": {
+      "navLabel": "Instalacija",
+      "title": "Instaliranje Nessie-ja",
+      "summary": "Pokrenite Nessie na infrastrukturi koju birate, od jedne mašine do upravljanog oblaka."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API iza svakog Nessie klijenta i način na koji se autentifikujete prema njemu."
+    },
+    "connect": {
+      "navLabel": "Povežite ChatGPT i Claude",
+      "title": "Povežite ChatGPT, Claude i druge AI aplikacije",
+      "summary": "Dodajte Nessie u ChatGPT, Claude, Claude Code ili bilo koji MCP klijent i izaberite šta sme da radi u vaše ime."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP i povezani alati",
+      "summary": "Povežite Nessie sa MCP serverima i uparite spoljašnjeg agenta da radi u Nessie-ju u vaše ime."
+    },
+    "executors": {
+      "navLabel": "Udaljeni executori",
+      "title": "Udaljeni executori",
+      "summary": "Dajte agentu pravi računar na kome će raditi — na Linuxu, macOS-u ili Windowsu."
+    },
+    "executorSetup": {
+      "navLabel": "Instalirajte executor",
+      "title": "Postavite udaljeni executor",
+      "summary": "Instalirajte, uparite i upravljajte računarom koji radi sa Nessie agentima."
+    },
+    "eu": {
+      "navLabel": "Napravljeno u EU i lokacija podataka",
+      "title": "Napravljeno u EU, i gde se nalaze vaši podaci",
+      "summary": "Gde se Nessie pravi, gde se nalaze vaši podaci i šta kontrolišete kada ga hostujete sami."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Kontaktirajte nas",
+      "summary": "Pitajte nas sve o Nessie-ju, od prvog pogleda do njegovog pokretanja za celu vašu kompaniju."
+    },
+    "terms": {
+      "navLabel": "Uslovi",
+      "title": "Opšti uslovi",
+      "summary": "Uslovi koje prihvatate kada koristite Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatnost",
+      "title": "Politika privatnosti",
+      "summary": "Koje lične podatke Nessie obrađuje, zašto, i šta nam možete tražiti da s njima uradimo."
+    }
+  },
+  "legal": {
+    "translationNotice": "Ova stranica je prevod, dat da biste je mogli čitati na svom jeziku. Ako se razlikuje od engleske verzije, važi engleska verzija."
+  },
+  "notFound": {
+    "title": "Te stranice ovde nema.",
+    "lede": "Adresa je možda promenjena ili nikada nije ni postojala. Ovo su stranice koje postoje.",
+    "home": "Početna stranica"
+  }
+}

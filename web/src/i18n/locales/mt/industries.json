@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Industrija · {{label}}",
+    "cta": "Itlob stedina",
+    "intro": "Is-sitwazzjoni",
+    "day": "Ix-xogħol ta’ kuljum",
+    "tabs": "Oqsma ta’ xogħol",
+    "next": {
+      "kicker": "Waħdu",
+      "title": "Dak li jagħmel wara, mingħajr ma jintalab.",
+      "text": "Kull karta turi mill-ġdid ħaġa waħda li l-aġenti jagħmlu minn rajhom f’dan il-qasam. Il-kliem huwa dak tal-qasam; il-mekkaniżmu huwa l-istess li għandu kull tim ta’ Nessie."
+    },
+    "together": {
+      "kicker": "Għadha pjattaforma ta’ komunikazzjoni",
+      "text": "Nessie hija pjattaforma ta’ chat qabel kollox: kanali, thread, messaġġi diretti u sejħiet. In-nies tiegħek u l-aġenti tiegħek jippjanaw fl-istess kmamar, jiddeċiedu l-istrateġija flimkien, u jaraw ix-xogħol ta’ xulxin. Ħadd ma jibqa’ barra mill-proċess."
+    },
+    "suite": {
+      "title": "Fuq xiex hi mibnija din il-paġna",
+      "text": "Il-partijiet ta’ Nessie li fuqhom tistrieħ din il-paġna, kull wieħed spjegat f’paġna tiegħu stess."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Il-problema tal-bejgħ ta’ birreria mhix fil-birra; hija fix-xogħol ta’ kuljum. Hemm eluf ta’ pubs, kull wieħed jeħtieġ l-ewwel messaġġ, segwitu, kampjun u telefonata, u dawk li għandhom jservu l-birra fid-degustazzjonijiet qed jiktbu emails li ħadd ma jwieġeb.",
+        "L-aġenti ta’ Nessie janalizzaw kull pub tal-birra artiġjanali fil-pajjiż, jaraw liema jaqblu, u jiftħu l-konverżazzjoni kif iħallu lill-bejjiegħa tiegħek jagħżlu: l-ewwel bil-messaġġ, imbagħad bl-email bl-offerta meta l-pub jwieġeb. Kull segwitu jseħħ fil-ħin. Qabel ma tintbagħat kwalunkwe offerta, l-aġent jiċċekkja l-istokk tiegħek, biex qatt ma jwiegħed fust li m’għadux għandek."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Insib il-pubs",
+          "title": "Kull pub fil-pajjiż, f’lista sat-Tnejn.",
+          "summary": "L-aġent jaqra d-diretti, il-mapep u s-siti u l-paġni soċjali tal-pubs stess, u jibni l-lista bil-birer li kull pub diġà jservi.",
+          "stages": [
+            "Ir-reġjun magħżul",
+            "Janalizza l-pubs",
+            "Jevalwa min jaqbel",
+            "Fis-CRM",
+            "Il-lista lesta"
+          ]
+        },
+        "outreach": {
+          "label": "Kuntatt",
+          "title": "L-ewwel messaġġ, imbagħad l-offerta, imbagħad is-segwitu. Qatt ma jintesa.",
+          "summary": "Il-bejjiegħ tiegħek japprova l-istrateġija darba. L-aġent jibgħat l-ewwel messaġġ, u meta l-maniġer tal-pub iwieġeb “Iva, ibgħatha”, jiġi l-email bl-offerta.",
+          "stages": [
+            "L-istrateġija approvata",
+            "Jibgħat il-messaġġ",
+            "Il-maniġer iwieġeb",
+            "Jibgħat l-offerta bl-email",
+            "Is-segwitu ppjanat"
+          ]
+        },
+        "stock": {
+          "label": "Stokk",
+          "title": "Joffri biss dak li hu fil-kamra tal-friġġ.",
+          "summary": "Qabel kull offerta l-aġent jaqra l-istokk. L-IPA li nbiegħet il-ġimgħa l-oħra mhijiex fuq il-lista; il-pale ale ġdida li waslet ilbieraħ hi.",
+          "stages": [
+            "Tintalab offerta",
+            "Jaqra l-istokk",
+            "Jibni l-offerta",
+            "Skont ir-regoli tiegħek",
+            "Mibgħuta, preċiża"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Jibni l-lista waqt li tkun qed tagħmel il-birra",
+          "text": "Kull ġimgħa jsir tfittxija fir-reġjun li għażilt. Pubs ġodda u sidien ġodda jidhru fil-lista bil-birer li jservu.",
+          "demo": {
+            "source": "Pubs · Yorkshire",
+            "query": "pubs tal-birra artiġjanali",
+            "found": [
+              "The Grey Horse, Leeds · 8 pompi tal-birra artiġjanali",
+              "Alternattiva għal Brewdog: Northern Monk Refectory",
+              "The Fox, Harrogate · sid ġdid"
+            ],
+            "chip": "142 pubs fil-lista · 19 ġodda din il-ġimgħa"
+          }
+        },
+        {
+          "title": "Jibda b’messaġġ, kif ftehemtu",
+          "text": "L-ewwel messaġġ qasir u jintbagħat permezz ta’ SMS. Il-bejjiegħa tiegħek japprova l-grupp fi #bejgħ; tweġiba tgħaddi l-konverżazzjoni għall-email, fejn tinsab l-offerta.",
+          "demo": {
+            "channel": "bejgħ",
+            "members": "2 persuni · 1 aġent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "Grupp 3 jidher tajjeb — ibgħat il-messaġġi.",
+            "reply": "Intbagħtu 40 messaġġ. 11 qalu iva; l-offerti tagħhom intbagħtu bl-email u s-segwiti ġew ippjanati.",
+            "chip": "11 lead sħan mgħoddija lil Priya"
+          }
+        },
+        {
+          "title": "Jiċċekkja l-istokk qabel ma jwiegħed",
+          "text": "L-offerta li l-pub jirċievi taqbel mal-kamra tal-friġġ. Jekk birra qed tispiċċa, l-aġent jibdilha b’waħda li għandek.",
+          "demo": {
+            "system": "Stokk · Kamra tal-friġġ",
+            "ask": "L-IPA baqgħalha 4 kegs — nofferu l-pale ale minflok?",
+            "chip": "L-offerta nbagħtet bil-pale ale · l-IPA miżmuma lura",
+            "items": [
+              "Pale ale (fust)",
+              "IPA (keg)",
+              "Stout (fust)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Il-bejjiegħa jiddeċiedu l-istrateġija; l-aġenti jagħmlu l-ħidma",
+        "text": "L-istrateġija — l-ewwel SMS, min għandu jiġi kkuntattjat u x’għandu jiġi offrut — tiġi maqbula bejn il-bejjiegħa tiegħek u l-aġenti f’#bejgħ, u kull grupp jitlaq biss meta persuna tapprovah. Meta pub jgħid iva, l-aġent jagħti lill-bejjiegħ tiegħek il-konverżazzjoni kollha. It-tim tiegħek iqatta’ l-ġurnata fuq il-leads sħan u fuq il-kampjuni, mhux fuq l-ewwel messaġġi.",
+        "points": [
+          "Bejjiegħ japprova kull grupp ta’ kuntatti u kull offerta.",
+          "Tweġiba pożittiva tingħata lil persuna, flimkien mal-istorja kollha.",
+          "L-istokk jinqara f’ħin reali; l-aġent qatt ma jwiegħed iktar milli hemm."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Venue żgħir jgħix mill-prenotazzjonijiet. Il-formola tal-kuntatt timtela bil-lejl, il-kalendarju tal-prenotazzjonijiet għandu toqob li ħadd m’għandu l-ħin jimla, u n-newsletter joħroġ meta xi ħadd finalment jiħu ħsiebu. Turisti jikitbu bil-Ġappuniż, bl-Ispanjol u bil-Ġermaniż, u t-tweġiba li jirċievu tkun tard jew bil-lingwa ħażina.",
+        "Bi Nessie, l-aġenti tal-post jaqraw kull formola u kull email, iwieġbu b’dak li għidthom dwar il-kmamar tiegħek, iżommu l-kalendarju, u jibagħtu n-newsletter lil kull persuna bil-lingwa li kitbet biha. Meta kamra tiġi mgħarrqa u s-Sibt irid jiċċaqlaq, l-aġent isib lil kulħadd li għandu prenotazzjoni u jgħidilhom qabel ma joħorġu mid-dar."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Prenotazzjonijiet",
+          "title": "Kull mistoqsija issir prenotazzjoni jew tweġiba ċara.",
+          "summary": "Familja Ġappuniża tistaqsi dwar is-Sibt f’nofsillejl. Meta tqum, ikunu diġà prenotati u jkollhom id-direzzjonijiet.",
+          "stages": [
+            "Formola f’nofsillejl",
+            "Jaqra bil-Ġappuniż",
+            "Jiċċekkja l-kalendarju",
+            "Skont ir-regoli tiegħek",
+            "Prenotat u kkonfermat"
+          ]
+        },
+        "incident": {
+          "label": "Inċident",
+          "title": "Meta s-Sibt jiċċaqlaq, kulħadd jisma’ qabel joħroġ mid-dar.",
+          "summary": "Messaġġ wieħed minnek: “Il-kamra Pharaoh hija magħluqa dan il-weekend.” L-aġent isib kull prenotazzjoni, jabbozza l-offerta tar-reprenotazzjoni, u jibgħatha meta tgħid.",
+          "stages": [
+            "Irrapportat",
+            "Isib il-prenotazzjonijiet",
+            "Jabbozza l-offerti",
+            "Approvat",
+            "Kulħadd infurmat"
+          ]
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "title": "Newsletter wieħed, miktub darba, jinqara f’tnax-il lingwa.",
+          "summary": "L-aħbarijiet dwar il-kamra l-ġdida jinkitbu minnek. Kull abbonat jirċievih bil-lingwa li fiha ssieħeb, u l-aġent isegwi mal-persuni li fetħuh.",
+          "stages": [
+            "L-aħbarijiet miktubin",
+            "Jittraduċi għal kull qarrej",
+            "Approvat",
+            "Jibgħat lill-lista",
+            "Isegwi lil min fetaħ"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Iwieġeb il-formola qabel ma tqum",
+          "text": "Kull formola tal-kuntatt tinqara, titwieġeb skont in-noti tiegħek dwar il-kmamar, u tiġi kkonfermata jekk il-viżitatur jitlob slot.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Sib 13:00",
+              "Sib 14:30",
+              "Sib 16:00",
+              "Sib 17:30"
+            ],
+            "chip": "Prenotat Sib 16:00 · ikkonfermat bil-Ġappuniż"
+          }
+        },
+        {
+          "title": "Jgħid lill-viżitaturi prenotati dwar bidla",
+          "text": "Inċident, għeluq jew ftuħ tard: l-aġent isib min huwa affettwat u jibgħat lil kull wieħed messaġġ wieħed bil-lingwa tiegħu.",
+          "demo": {
+            "channel": "Email · 14 prenotazzjoni dan is-Sibt",
+            "message": "Il-kamra Pharaoh tkun magħluqa fis-Sibt. Hawn żewġ ħinijiet ġodda, jew rifużjoni sħiħa.",
+            "languages": [
+              "Ġappuniż",
+              "Spanjol",
+              "Ġermaniż"
+            ],
+            "chip": "14 mibgħuta · 9 reprenotati · 2 rifużjonijiet"
+          }
+        },
+        {
+          "title": "Iżomm in-newsletter għaddej",
+          "text": "Il-lista tikber mill-formola tal-iscrizzjoni fuq is-sit tiegħek. L-aġent iħejji l-email tax-xahar; int tapprovaha, titlaq, u l-aġent jirrapporta min fetaħha.",
+          "demo": {
+            "when": "L-ewwel it-Tnejn · 09:00",
+            "chores": [
+              "Abbozza n-newsletter ta’ dan ix-xahar",
+              "Ittraduċi għal 12-il lingwa",
+              "Irrapporta min fetaħ dik tax-xahar li għadda"
+            ],
+            "chip": "Abbozz lest għall-approvazzjoni tiegħek"
+          }
+        }
+      ],
+      "together": {
+        "title": "Għadu l-post tiegħek, u l-leħen tiegħek",
+        "text": "L-aġenti jaħdmu fl-istess kanali li tuża l-istaff tiegħek. Mistoqsija dwar grupp ta’ għoxrin tqajjem fi #prenotazzjonijiet u l-persuna fuq ix-xift twieġeb; l-aġent jagħmel il-bqija. Ebda messaġġ ma jmur għand il-viżitaturi mingħajr ma tapprovah, u meta tikkoreġi tweġiba darba, ma terġax tiġri.",
+        "points": [
+          "Int tapprova kull messaġġ dwar bidla f’prenotazzjoni.",
+          "L-istaff u l-aġenti jippjanaw is-weekend fl-istess kanal.",
+          "Viżitatur li jippreferi persuna jingħata waħda: l-aġent jgħaddi l-konverżazzjoni."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Il-mistednin jistaqsu l-istess mistoqsijiet f’kull siegħa: nistgħu niddaħħlu kmieni, hemm parkeġġ, kemm hu ’l bogħod mill-istazzjon, tista’ tibgħat il-fattura. Il-persuna fir-reception twieġeb dawk li tista’, u l-bqija jistennew sa filgħodu.",
+        "L-aġenti ta’ Nessie jżommu kull ma taf dwar il-post u jwieġbu minnu, fil-lingwa tal-mistieden, fuq kull kanal użah il-mistieden. Jieħdu t-talba għal prenotazzjoni, jibagħtu d-dettalji tal-wasla, u jgħaddu kull ħaġa mhux tas-soltu lit-tim tiegħek fil-kanal fejn taħdem diġà."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Mistoqsijiet",
+          "title": "Mistoqsija fit-2 ta’ filgħodu hija prenotazzjoni sal-2:05.",
+          "summary": "Il-mistieden jikteb bil-Ġermaniż, l-aġent jiċċekkja d-disponibbiltà u r-rati tiegħek, u jwieġeb bil-Ġermaniż bil-link tal-prenotazzjoni.",
+          "stages": [
+            "Il-mistieden jikteb",
+            "Jiċċekkja d-disponibbiltà",
+            "Jikkwota r-rata tiegħek",
+            "Skont ir-regoli tiegħek",
+            "Prenotat"
+          ]
+        },
+        "arrival": {
+          "label": "Wasliet",
+          "title": "Kull mistieden għandu dak li jeħtieġ qabel jasal.",
+          "summary": "Tlett ijiem qabel, kull mistieden jirċievi d-direzzjonijiet, il-kodiċi tal-bieb u l-pariri lokali, fil-lingwa tiegħu, u l-aġent iwieġeb it-tweġibiet.",
+          "stages": [
+            "Tlett ijiem qabel",
+            "Iħejji l-merħba",
+            "Jittraduċi għal kull mistieden",
+            "Jibgħat fuq WhatsApp",
+            "Iwieġeb it-tweġibiet"
+          ]
+        },
+        "phone": {
+          "label": "It-telefon",
+          "title": "It-telefon jitwieġeb meta ħadd ma jkun fid-desk.",
+          "summary": "L-aġent jieħu s-sejħa, iwieġeb dak li jista’ mill-notes tiegħek, u jħalli sommarju għax-xift ta’ filgħodu bi kwalunkwe ħaġa li ma setax jiffissa.",
+          "stages": [
+            "It-telefon jirrinġa",
+            "L-aġent iwieġeb",
+            "Jiċċekkja n-notes tiegħek",
+            "Sommarju lil #reception",
+            "Filgħodu jsegwi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Iwieġeb lill-mistieden bil-lingwa tiegħu",
+          "text": "Il-mistieden jikteb bil-Ġermaniż; l-aġent iwieġeb bil-Ġermaniż, minn deskrizzjoni tiegħek tal-kmamar u r-regoli tad-dar.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Qed niċċekkja l-partenzi tal-Ġimgħa…",
+            "checked": "Il-kamra 4 hi vakanti mis-10:00 nhar il-Ġimgħa",
+            "agent": "Reception",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Mwieġeb bil-Ġermaniż f’2 minuti"
+          }
+        },
+        {
+          "title": "Jibgħat id-dettalji tal-wasla lil kulħadd",
+          "text": "Messaġġ wieħed ta’ merħba, miktub darba minnek, jasal għal kull mistieden li jasal fil-lingwa tiegħu tlett ijiem qabel ivvjaġġa.",
+          "demo": {
+            "channel": "WhatsApp · wasliet din il-Ġimgħa",
+            "message": "Il-kamra tiegħek hija lesta mill-15:00. Il-kodiċi tal-bieb u d-direzzjonijiet hawn taħt.",
+            "languages": [
+              "Ġermaniż",
+              "Franċiż",
+              "Taljan"
+            ],
+            "chip": "11 mibgħuta · 3 mistoqsijiet imwieġba"
+          }
+        },
+        {
+          "title": "Iqajjem dak li ma jistax jiffissa",
+          "text": "Mistieden jixtieq checkout tard f’ġurnata mimlija. L-aġent jistaqsi fi #reception, u l-persuna fuq ix-xift tiddeċiedi b’kklikk waħda.",
+          "demo": {
+            "channel": "reception",
+            "members": "3 persuni · 1 aġent",
+            "person": "Persuna tar-reception",
+            "agent": "Sam",
+            "ask": "Kamra 7 titlob checkout fit-14:00 nhar il-Ħadd — il-kamra tkun lesta fis-15:00. Nippermettulhom?",
+            "reply": "Iva, ippermettuh. Għidilhom li 14:00 hu tajjeb.",
+            "chip": "Il-mistieden infurmat f’minuta"
+          }
+        }
+      ],
+      "together": {
+        "title": "It-tim tiegħek jistabbilixxi r-regoli; l-aġenti jżommuhom",
+        "text": "Ir-regoli tad-dar, ir-rati u l-eċċezzjonijiet huma tiegħek. L-aġenti jaħdmu fi ħdan dawk u jistaqsu meta xi ħaġa tkun barra minnhom. Ir-reception, il-kura tal-kmamar u l-aġenti jaqsmu l-istess kanali, allura wasla tard jew bojler mkisser huwa thread wieħed li kulħadd jara.",
+        "points": [
+          "Ir-rati u r-rifużjonijiet jinbidlu biss b’approvazzjoni ta’ persuna.",
+          "Ilment ta’ mistieden dejjem jasal għand persuna.",
+          "Il-kura tal-kmamar tara l-lista tal-wasliet li jagħmel l-aġent fl-istess kanal."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Restorant jaħdem fuq ftit deċiżjonijiet żgħar kuljum li ħadd m’għandu l-ħin għalihom waqt is-servizz: l-ordni lill-fornitur, il-mejda li ġiet imprenotata darbtejn, ir-review li teħtieġ tweġiba, il-klijenti regolari li għandhom jisimgħu dwar l-speċjal ta’ nhar il-Ġimgħa.",
+        "L-aġenti ta’ Nessie jidħlu fis-sistema tal-istokk tiegħek, fil-ktieb tal-prenotazzjonijiet u fil-kontijiet soċjali tiegħek. Jaraw l-istokk u jinnutaw li l-patties tal-burger, il-ħut tal-qxur u xi ħxejjex se jispiċċaw qabel is-Sibt. Nhar l-Erbgħa jistaqsu: “Tixtieq li npoġġi l-ordni, biex ma nkunux neqsin fl-aħħar tal-ġimgħa?” Int tgħid iva, u jsir."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stokk",
+          "title": "L-ordni tmur fuq l-Erbgħa, mhux fil-għodu ta’ Sibt.",
+          "summary": "L-aġent jaqra s-sistema tal-istokk kuljum. Meta jara li l-weekend se jkun qasir, iħejji l-ordni tal-fornitur u jistaqsi darba.",
+          "stages": [
+            "Jaqra l-istokk",
+            "Jara n-neqsin",
+            "Iħejji l-ordni",
+            "Approvat",
+            "Mwassla nhar il-Ġimgħa"
+          ]
+        },
+        "reviews": {
+          "label": "Reviews",
+          "title": "Kull review tingħata tweġiba, bl-istil tiegħek.",
+          "summary": "Review tasal fuq Google jew Instagram. L-aġent iwieġeb kif għallimtu int; ilment jistenna persuna.",
+          "stages": [
+            "Review ippubblikat",
+            "Jaqra l-prenotazzjoni",
+            "Iħejji t-tweġiba",
+            "Skont ir-regoli tiegħek",
+            "Mwieġeb"
+          ]
+        },
+        "regulars": {
+          "label": "Klijenti regolari",
+          "title": "Il-klijenti regolari tiegħek jisimgħu dwar l-speċjal ta’ nhar il-Ġimgħa bl-SMS.",
+          "summary": "Iċ-chef jikteb l-ispeċjal fi #kċina. L-aġent iħejjih f’WhatsApp jew SMS għall-klijenti regolari li qalu li jridu jisimgħu, u jirreġistra t-tweġibiet.",
+          "stages": [
+            "Iċ-chef jippubblika l-ispeċjal",
+            "Iħejji l-messaġġ",
+            "Approvat",
+            "Mibgħut lill-klijenti regolari",
+            "Tweġibiet imdaħħlin"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Iżomm l-istokk għalik",
+          "text": "Konness mas-sistema tal-ġestjoni tal-istokk tiegħek, l-aġent jara x’qed jispiċċa u dak li jeħtieġ il-weekend tal-prenotazzjonijiet.",
+          "demo": {
+            "system": "Stokk · Kċina",
+            "ask": "Tixtieq li npoġġi l-ordni nhar l-Erbgħa, biex ma nkunux neqsin fl-aħħar tal-ġimgħa?",
+            "chip": "Ordni approvata · kunsinna nhar il-Ġimgħa 07:00",
+            "items": [
+              "Patties tal-burger",
+              "Ħut tal-qxur",
+              "Ħxejjex"
+            ]
+          }
+        },
+        {
+          "title": "Iwieġeb review kif tagħmel int",
+          "text": "Jaqra t-tweġibiet li kitbt qabel u l-prenotazzjoni li dwarha hija r-review. Ringrazzjament jintbagħat direttament; ilment jiġi abbozzat għalik.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "L-ispeċjalità tal-Ġimgħa: tagliatelle bil-faqqiegħ selvaġġ. Ibbukkja mejda fil-link.",
+            "person": "Marta Ruiz",
+            "comment": "Hija vegetarjana? Ġejja ma’ oħti nhar il-Ġimgħa!",
+            "reply": "Iva — u għandna mejda għal tnejn fid-19:30 jekk jaqbel. Nżommuhielek?",
+            "chip": "Mwieġeb f’3 minuti · mejda miżmuma"
+          }
+        },
+        {
+          "title": "Jieħu prenotazzjoni minn SMS",
+          "text": "Klijent regolari jibgħat SMS lin-numru tar-restorant. L-aġent jiċċekkja l-ktieb, joffri l-mejdiet ħielsa u jikkonferma dik li jagħżel.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Mejda għal 6 nhar is-Sibt filgħaxija?",
+            "slots": [
+              "Sib 18:00",
+              "Sib 18:30",
+              "Sib 20:00",
+              "Sib 21:00"
+            ],
+            "chip": "Prenotat Sib 20:00 · ikkonfermat b’SMS"
+          }
+        }
+      ],
+      "together": {
+        "title": "Il-kċina, is-sular u l-aġenti f’kamra waħda",
+        "text": "Iċ-chef, il-maniġer u l-aġenti jaqsmu l-istess kanali. L-ispeċjal jiġi ppubblikat fi #kċina minn persuna; l-aġent jibdlu f’SMS għall-klijenti regolari. Ordni lill-fornitur tistenna l-approvazzjoni tas-sid. Jekk l-aġent jagħti tweġiba ħażina darba, int tgħidlu, u ma jerġax jiġri.",
+        "points": [
+          "Is-sid japprova kull ordni lill-fornitur u kull rifużjoni.",
+          "Ilment qatt ma jiġi mwieġeb minn aġent waħdu.",
+          "L-istaff jara x’bagħat l-aġent u lil min, fl-istess thread."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Il-ħin ta’ kumpanija tal-kontabilità jintilef fl-ilħiq: l-istatimenti tal-bank li għadhom ma waslux, ir-riċevuti li klijent jibqa’ jinsa, id-dikjarazzjoni tal-VAT li għandha tiskadi f’disa’ ijiem u għadha ma għandhiex numri. Is-sieħeb li għandu jagħti pariri qed jibgħat emails ta’ tfakkir.",
+        "L-aġenti ta’ Nessie jafu d-dati ta’ kull klijent u x’hemm nieqes għal kull wieħed. Jisegwu b’kortesija, bl-istil tiegħek, fuq il-kanal li l-klijent iwieġeb fuqu, u jgħidlek liema klijenti għadhom lura. Klijent ġdid jitħejja mill-aġent: l-ittra tal-ingaġġ, il-kwestjonarju, l-aċċess għas-sistema tal-kontabilità. Il-persuni tiegħek jagħtu l-pariri."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Tfakkir",
+          "title": "Id-dokumenti nieqsa jiġu segwiti kull ġimgħa, bl-istil tiegħek.",
+          "summary": "L-aġent jaf x’hemm nieqes għal kull klijent u jitolbu. Meta jaslu, jiffajlhom u jagħmel tikka fuq il-lista. Int tara min għadu lura.",
+          "stages": [
+            "Kontroll tat-Tnejn",
+            "Isib x’hemm nieqes",
+            "Isegwi lil kull klijent",
+            "Iffajla dak li jasal",
+            "Tara min għadu lura"
+          ]
+        },
+        "deadlines": {
+          "label": "Skadenzi",
+          "title": "Kull dikjarazzjoni fuq il-bord bid-data tagħha.",
+          "summary": "VAT, tmiem is-sena, dikjarazzjonijiet ta’ konferma: l-aġent iżommhom fuq il-bord, iħarrikhom hekk kif jitlesta x-xogħol, u jwissi ġimagħtejn qabel.",
+          "stages": [
+            "Skadenza stabbilita",
+            "Isegwi x-xogħol",
+            "Iwissi ġimagħtejn qabel",
+            "Is-sieħeb jirrevedi",
+            "Iffajlat"
+          ]
+        },
+        "onboarding": {
+          "label": "Klijenti ġodda",
+          "title": "Klijent ġdid jitħejja qabel l-ewwel laqgħa.",
+          "summary": "L-ittra tal-ingaġġ mibgħuta, il-kwestjonarju mweġeb, l-aċċess għas-sistema tal-kontabilità mitlub: l-aġent jagħmel is-setup u jgħidlek x’tgħallem.",
+          "stages": [
+            "Il-klijent jirreġistra",
+            "Jibgħat l-ittra",
+            "Jiġbor it-tweġibiet",
+            "Is-sieħeb jikkonferma",
+            "Lest biex jagħti pariri"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Isegwi dak li hu nieqes",
+          "text": "Kull nhar ta’ Tnejn l-aġent jikteb lill-klijenti li għadhom jagħmlu d-dokumenti, bl-istil tiegħek, u jirrapporta min għadu lura.",
+          "demo": {
+            "when": "Kull nhar ta’ Tnejn · 08:00",
+            "chores": [
+              "Segwi 9 klijenti għall-istatimenti",
+              "Iffajla 4 li waslu",
+              "Irrapporta min għadu lura"
+            ],
+            "chip": "3 klijenti għadhom lura · is-sieħeb infurmat"
+          }
+        },
+        {
+          "title": "Iwieġeb il-mistoqsijiet tat-trimestru",
+          "text": "“Nista’ nitlob dan bħala spiża?” “Meta jiskadi l-VAT?” L-aġent iwieġeb mill-gwida tiegħek stess; kull ħaġa li hi parir tistenna kontabilista.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Meta jiskadi d-dikjarazzjoni tal-VAT tagħna u x’għadek teħtieġ minni?",
+            "working": "Qed niċċekkja d-dati ta’ Tom u l-lista tad-dokumenti…",
+            "checked": "Jiskadi fis-7 ta’ Frar · 2 statements tal-bank nieqsa",
+            "agent": "Ashdown",
+            "subject": "Dikjarazzjoni tal-VAT",
+            "reply": "Jiskadi fis-7 ta’ Frar. Għadna neħtieġu l-istatimenti ta’ Ottubru u Novembru.",
+            "chip": "Mwieġeb f’minuta · xejn pariri"
+          }
+        },
+        {
+          "title": "Iżomm il-bord veritier",
+          "text": "Kull skadenza hija ticket. L-aġent iħarrikha hekk kif jitwettaq ix-xogħol u jitlob li s-sieħeb jirrevedi qabel ma tiġi ffajlata.",
+          "demo": {
+            "ask": "Iffajla d-dikjarazzjoni tal-VAT għal Barker Ltd · £4,120 dovuti",
+            "chip": "Irrivedut u ffajlat minn Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "L-aġenti jsegwu; il-kontabilisti jagħtu pariri",
+        "text": "Il-kumpanija u l-aġenti tagħha jaqsmu kanal wieħed għal kull klijent. L-aġent jagħmel it-tfakkir, il-ffajljar u s-setup; sieħeb jirrevedi kull ffajljar u jagħti kull parir. L-aġent qatt ma jagħti parir, u meta ma jkunx ċert jistaqsi fil-kanal.",
+        "points": [
+          "Sieħeb jirrevedi kull ffajljar qabel ma jintbagħat.",
+          "Il-pariri jiġi minn persuna; l-aġent jwieġeb biss b’fatti mill-gwida tiegħek.",
+          "Il-klijenti jistgħu dejjem jilħqu l-kontabilist tagħhom, mhux biss l-aġent."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Għaqda karitattiva żgħira jkollha persuna waħda li tieħu ħsieb il-ġbir tal-fondi, il-komunikazzjoni u t-turni tal-volontarji, ġeneralment fl-istess ħin. L-għotjiet jintilfu għax ħadd ma rahom; id-donaturi jiġu rringraziati tard; il-volontarji jisimgħu dwar is-Sibt fil-lejl tal-Ġimgħa.",
+        "L-aġenti ta’ Nessie ifittxu l-għotjiet li tista’ tieħu, matul il-lejl, u jabbozzaw l-applikazzjonijiet mir-rapport annwali tiegħek, mill-politiki u mill-offerti li għamilt qabel. Ħamsa jkunu lesti għall-approvazzjoni tiegħek filgħodu, u l-aġent joffri li jerġa’ jfittex kull ġimagħtejn. Kull donazzjoni tirċievi ringrazzjament bil-leħen tiegħek, u l-volontarji jisimgħu dwar is-Sibt nhar it-Tnejn."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Għotjiet",
+          "title": "Kull għotja li tistħoqqlok, misjuba u abbozzata.",
+          "summary": "Fondazzjonijiet, kunsilli, fondi tal-lotterija: l-aġent jaqra l-kriterji kontra dak li tagħmel u jabbozza dawk li jaqblu, mid-dokumenti tiegħek stess.",
+          "stages": [
+            "Ifittex matul il-lejl",
+            "Jiċċekkja l-eliġibbiltà",
+            "Jabbozza mid-dokumenti tiegħek",
+            "Approvat minnek",
+            "Mibgħut"
+          ]
+        },
+        "donors": {
+          "label": "Donaturi",
+          "title": "Kull donatur jiġi rringraziat fl-istess jum.",
+          "summary": "Tasal donazzjoni; l-aġent jikteb ir-ringrazzjament kif jikteb id-direttur tiegħek, iżid id-donatur fil-lista t-tajba u jinnota x’jinteressah.",
+          "stages": [
+            "Tasal donazzjoni",
+            "Iħejji r-ringrazzjament",
+            "Skont ir-regoli tiegħek",
+            "Jiżdied fis-CRM",
+            "Irringrazzjat"
+          ]
+        },
+        "volunteers": {
+          "label": "Volontarji",
+          "title": "Is-Sibt jiġi organizzat it-Tnejn.",
+          "summary": "L-aġent jistaqsi min jista’ jiġi, jimla t-turni, jibgħat id-dettalji fuq WhatsApp bil-lingwa ta’ kull volontarju, u jgħid lill-koordinatur min huwa nieqes.",
+          "stages": [
+            "Avveniment fuq il-bord",
+            "Jistaqsi min jista’ jiġi",
+            "Jimla t-turni",
+            "Il-koordinatur jiċċekkja",
+            "Kulħadd infurmat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Isib l-għotjiet matul il-lejl",
+          "text": "Staqsi darba. Jfittex, jiċċekkja l-kriterji kontra l-karità tiegħek u jirritorna bl-għotjiet li tista’ tirbaħ.",
+          "demo": {
+            "source": "Finanzjaturi tal-għotjiet · ir-Renju Unit",
+            "query": "sport għaż-żgħażagħ, inqas minn £25k",
+            "found": [
+              "Sport England · għotjiet żgħar, 3 ġimgħat",
+              "Community Fund · Awards for All",
+              "Fondazzjoni tal-kontea · programm għaż-żgħażagħ"
+            ],
+            "chip": "5 applikazzjonijiet abbozzati għall-approvazzjoni"
+          }
+        },
+        {
+          "title": "Jistenna l-approvazzjoni tiegħek biex jibgħat",
+          "text": "Kull applikazzjoni tiġi abbozzata mid-dokumenti tiegħek u tistenna lill-persuna responsabbli biex taqrahom u tagħfas Approve.",
+          "demo": {
+            "ask": "Ibgħat l-għotja żgħira ta’ Sport England · £9,800",
+            "chip": "Approvata minn Hana · mibgħuta"
+          }
+        },
+        {
+          "title": "Jgħarraf lill-volontarji",
+          "text": "Messaġġ wieħed dwar is-Sibt jasal għal kull volontarju fit-turn, bil-lingwa tiegħu, fuq WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18-il volontarju ta’ dan is-Sibt",
+            "message": "Is-Sibt: niltaqgħu fil-pavaljun fid-09:00. Hi-vis u gwanti jiġu pprovduti; ġibu l-ilma miegħkom.",
+            "languages": [
+              "Ingliż",
+              "Urdu",
+              "Pollakk"
+            ],
+            "chip": "18 mibgħuta · 16 ikkonfermaw · 2 segwiti"
+          }
+        }
+      ],
+      "together": {
+        "title": "L-aġenti jfittxu; in-nies tiegħek jiddeċiedu x’jitolbu",
+        "text": "Id-direttur, il-ġabbar tal-fondi u l-aġenti jaħdmu fl-istess kanali. L-aġent iġib l-għotjiet u l-abbozzi; in-nies jiddeċiedu liema jsottomettu u x’se tiwiegħed il-karità. Ir-relazzjonijiet mad-donaturi jibqgħu ma’ persuni; l-aġent jiżgura li ħadd ma jintesa.",
+        "points": [
+          "Persuna tapprova kull applikazzjoni u kull messaġġ lid-donaturi.",
+          "L-aġent jispjega għalfejn għotja taqbel, u jitgħallem minn dak li tirrifjuta.",
+          "Il-volontarji u d-donaturi dejjem jistgħu jilħqu persuna."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Min jaħdem bl-appuntamenti jaf il-kost ta’ telefon li ma jirrinġax: il-prenotazzjoni li marret għand is-salon ta’ hemm qrib għax ħadd ma wieġeb, il-ħin vojt għax il-kanċellazzjoni waslet fit-8 ta’ filgħodu.",
+        "L-aġenti ta’ Nessie iwieġbu t-telefon, il-chat tas-sit, WhatsApp u l-email. Jidħlu fl-aġenda tiegħek, jibagħtu t-tfakkira jumejn qabel, u meta xi ħadd jikkanċella joffru l-ħin lill-lista tal-istennija qabel ir-reċeptjonista tkun għadha tneħħi l-ġakketta. Il-mistoqsijiet li twieġeb għoxrin darba kuljum jitwieġbu mill-notes tiegħek stess."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Prenotazzjonijiet",
+          "title": "Prenotati fuq kwalunkwe kanal użaw.",
+          "summary": "Messaġġ, telefonata, messaġġ fuq Instagram: l-aġent jaqra l-aġenda, joffri l-ħinijiet u jikkonferma dak li jagħżlu.",
+          "stages": [
+            "Il-klijent jikteb jew jċempel",
+            "Jaqra l-aġenda",
+            "Joffri ħinijiet ħielsa",
+            "Skont ir-regoli tiegħek",
+            "Prenotat u mfakkar"
+          ]
+        },
+        "cancellation": {
+          "label": "Kanċellazzjonijiet",
+          "title": "Ħin ikkanċellat jimtela qabel ma jiswiek.",
+          "summary": "Il-10:00 jitkanċella fit-08:10. Sal-08:20 l-aġent ikun offrieh lill-tlieta li qed jistennew, u l-ewwel wieħed li jgħid iva jieħdu.",
+          "stages": [
+            "Kanċellazzjoni fit-08:10",
+            "Jaqra l-lista tal-istennija",
+            "Joffri l-ħin",
+            "L-ewwel iva jirbaħ",
+            "L-aġenda mimlija mill-ġdid"
+          ]
+        },
+        "questions": {
+          "label": "Mistoqsijiet",
+          "title": "L-għoxrin mistoqsija ta’ kuljum, imwieġba mill-notes tiegħek.",
+          "summary": "Parkeġġ, prezzijiet, x’għandek tiġib, kemm idum: l-aġent iwieġeb minn dak li kitbt darba. Kull ħaġa mediċinali jew mhux tas-soltu tmur għand persuna.",
+          "stages": [
+            "Waslet mistoqsija",
+            "Jiċċekkja n-notes tiegħek",
+            "Iwieġeb b’mod ċar",
+            "Mhux tas-soltu → persuna",
+            "Imwieġba"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Jieħu prenotazzjoni minn SMS",
+          "text": "Il-klijent jibgħat SMS lin-numru tal-istudjo. L-aġent jaqra l-aġenda u joffri l-ħinijiet ħielsa; il-prenotazzjoni u t-tfakkira jsiru f’daqqa waħda.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Hemm xi possibbiltà għal taglio u kulur nhar il-Ħamis wara nofsinhar?",
+            "slots": [
+              "Ħam 13:00",
+              "Ħam 14:30",
+              "Ħam 16:00",
+              "Ġim 10:00"
+            ],
+            "chip": "Prenotat Ħam 16:00 ma’ Leah · tfakkira nhar it-Tlieta"
+          }
+        },
+        {
+          "title": "Timla kanċellazzjoni",
+          "text": "Il-ħin jitqiegħed għall-lista tal-istennija minn dak il-mument li jinfetaħ, u kull persuna tiġi kkuntattjata bil-lingwa tagħha.",
+          "demo": {
+            "channel": "SMS · lista tal-istennija, 3 persuni",
+            "message": "Ħin ta’ 10:00 infetaħ illum. Min iwieġeb l-ewwel jieħdu.",
+            "languages": [
+              "Ingliż",
+              "Rumen",
+              "Spanjol"
+            ],
+            "chip": "Mimli f’6 minuti"
+          }
+        },
+        {
+          "title": "Jibgħat it-tfakkiriet kuljum",
+          "text": "Jumejn qabel, kull appuntament jirċievi tfakkira. Tweġibiet li jeħtieġu bidla jerġgħu jiġu prenotati; il-bqija jiġi kkonfermat fl-aġenda.",
+          "demo": {
+            "when": "Kuljum · 09:00",
+            "chores": [
+              "Ifakkar 14-il klijent tal-Ħamis",
+              "Erġa’ pprenota 2 li wieġbu",
+              "Ikkonferma l-bqija fl-aġenda"
+            ],
+            "chip": "Lest · riskju ta’ nuqqas immarkat"
+          }
+        }
+      ],
+      "together": {
+        "title": "Id-desk tar-reċeptjoni tiegħek, b’ix-xogħol ripetittiv meħud minnu",
+        "text": "Ir-reċeptjonista u l-aġenti jaħdmu fl-istess kanal. L-aġent jieħu l-prenotazzjonijiet u t-tfakkiriet; ir-reċeptjonista jittratta l-klijent li jrid jitkellem, u jgħid lill-aġent darba meta xi ħaġa għandha ssir b’mod differenti. Kull ħaġa mediċinali, personali jew mhux tas-soltu tmur għand persuna.",
+        "points": [
+          "Il-prezzijiet u l-multi tal-kanċellazzjoni jinbidlu biss meta tgħid int.",
+          "Kull ħaġa mediċinali jew personali tingħata lil persuna, dejjem.",
+          "Il-persunal jara kull prenotazzjoni li għamel l-aġent, fl-aġenda u fil-kanal."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Is-siegħa fakturabbli ta’ konsulent hija dik imqattgħa ma’ kandidat xieraq għal rwol, jew ma’ klijent li għandu jqabbad. Il-bqija tal-ġurnata hija t-tfittxija għall-kandidati, l-ewwel skrining, il-messaġġi li jirrimbalzaw bejn kalendarju u ieħor, u s-segwitu li ma sarx.",
+        "L-aġenti ta’ Nessie ifittxu fuq il-bordijiet tax-xogħol u fid-database tiegħek għal kull rwol, jibagħtu l-ewwel messaġġ, imexxu l-mistoqsijiet tal-iskrining li kiteb il-konsulent tiegħek, u jibbukkjaw l-intervista fiż-żewġ kalendarji. Kull kandidat u klijent jirċievi s-segwitu fil-ħin. Il-konsulent jara lista qasira, mhux munzell."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Tfittxija",
+          "title": "Lista qasira għal kull rwol sa filgħodu.",
+          "summary": "L-aġent ifittex fuq il-bordijiet u fid-database tiegħek matul il-lejl, jiskorja kull kandidat kontra l-brief, u l-konsulent jibda l-ġurnata b’għaxar ismijiet.",
+          "stages": [
+            "Rwol miftuħ",
+            "Ifittex matul il-lejl",
+            "Jevalwa x’jaqbel",
+            "Il-konsulent jagħżel",
+            "Lista qasira ta’ 10"
+          ]
+        },
+        "screening": {
+          "label": "Skrining",
+          "title": "L-ewwel skrining jimxi waħdu, bil-mistoqsijiet tiegħek.",
+          "summary": "L-aġent jikteb lil kull kandidat, jistaqsi l-mistoqsijiet tal-konsulent, u jirreġistra t-tweġibiet fir-rekord. Il-pagi, il-perjodu ta’ avviż, id-dritt biex jaħdem: kollox magħmul qabel is-sejħa.",
+          "stages": [
+            "Jikteb lill-kandidat",
+            "Jistaqsi l-mistoqsijiet tiegħek",
+            "Jirreġistra t-tweġibiet",
+            "Skont ir-regoli tiegħek",
+            "Lest għal sejħa"
+          ]
+        },
+        "interviews": {
+          "label": "Intervisti",
+          "title": "Intervisti mibbukkjata mingħajr il-messaġġi li jirrimbalzaw.",
+          "summary": "L-aġent isib ħin li jaqbel lill-klijent u lill-kandidat, jibgħat l-inviti u n-noti ta’ tħejjija, u jsegwi r-feedback wara.",
+          "stages": [
+            "Il-klijent jgħid iva",
+            "Isib ħin",
+            "Jibgħat l-inviti",
+            "Isegwi r-feedback",
+            "Stadju tal-offerta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Ifittex matul il-lejl",
+          "text": "Il-bordijiet u d-database tiegħek jinqraw kull lejla għal kull rwol miftuħ. Dak li jaqbel jiġi skorjat u jistenna filgħodu.",
+          "demo": {
+            "source": "Bordijiet + database · 6 rwoli miftuħa",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 snin, avviż ta’ 4 ġimgħat",
+              "M. Lindqvist · QS senior, kuntratt",
+              "A. Byrne · QS, qed jimxi lejn Manchester"
+            ],
+            "chip": "10 fil-lista qasira għal Dan"
+          }
+        },
+        {
+          "title": "Jagħmel l-ewwel skrining",
+          "text": "Il-mistoqsijiet tiegħek, imsaqsija mill-aġent u mwieġba fuq ir-rekord tal-kandidat qabel ma l-konsulent jerfa’ t-telefon.",
+          "demo": {
+            "agents": [
+              "Tfittxija",
+              "Skrining",
+              "Jibbukkja"
+            ],
+            "chip": "Skrinjat u mibbukkjat · thread wieħed għal kull kandidat"
+          }
+        },
+        {
+          "title": "Jibbukkja l-intervista",
+          "text": "L-aġent isib il-ħin li jaqbel liż-żewġ naħat u jibgħat l-inviti, l-indirizz u n-noti ta’ tħejjija.",
+          "demo": {
+            "from": "Maniġer tal-assunzjonijiet, Fairbank",
+            "ask": "Nistgħu naraw lil J. Okafor din il-ġimgħa?",
+            "slots": [
+              "Tli 10:00",
+              "Erb 14:00",
+              "Ħam 11:00",
+              "Ġim 09:30"
+            ],
+            "chip": "Mibbukkjat il-Ħamis 11:00 · iż-żewġ naħat mistiedna"
+          }
+        }
+      ],
+      "together": {
+        "title": "Il-konsulenti jqiegħdu; l-aġenti jżommu l-pipeline timxi",
+        "text": "Id-desk u l-aġenti jaqsmu kanal għal kull rwol. L-aġent iġib il-lista qasira u r-raġunijiet tagħha; il-konsulent jagħżel lil min jitkellem u jgħid lill-aġent x’għandu jfittex il-ġimgħa d-dieħla. Offerti, rati u kull ħaġa li tista’ tinkwieta klijent jsiru minn persuni.",
+        "points": [
+          "Konsulent japprova kull lista qasira u kull messaġġ lill-klijent.",
+          "L-aġent jitgħallem ir-regoli tad-desk darba u jżommhom.",
+          "Kandidati u klijenti dejjem jistgħu jilħqu l-konsulent, mhux biss l-aġent."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Ix-xogħol li studjo tal-arkitettura jrid jiġi ppubblikat kuljum fi ħdan kemm hemm: il-portal tal-akkwist tal-kunsill, il-lista tat-tenders ta’ assoċjazzjoni tad-djar, komunikat stampa ta’ kumpanija kbira dwar sit ġdid. Ħadd f’studjo ta’ tmienja m’għandu s-sigħat biex jaqrahom kollha, u l-istudjo jisma’ bix-xogħol meta kompetitur jirbaħhu.",
+        "Għid lill-aġent tar-riċerka x’għandu josserva — kull kunsill fir-Renju Unit, per eżempju, u l-500 kumpanija l-akbar — u hu jibni l-lista waħdu: isib kull kunsill u l-portal tal-akkwist tiegħu, jimmappjahom skont ir-reġjun u jiċċekkjahom skont l-iskeda li tistabbilixxi. Jaqra l-avviżi tal-kumpaniji għal kull ħaġa li se teħtieġ perit. Meta xi ħaġa taqbel, l-aġent jaqra l-brief, jiċċekkjaha kontra l-portfolio tiegħek u jabbozza l-espressjoni ta’ interess. Tidħol għal erba’ proposti, taqrahom, u tapprova dawk li jistħoqqilhom offerta."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tenders",
+          "title": "Kull portal tal-kunsill li tlabt, maqra kull lejla.",
+          "summary": "Itlob kull kunsill tal-pajjiż u l-aġent isibhom kollha, jimmappja l-portal ta’ kull wieħed, jaqrahom matul il-lejl u jżomm dawk li jaqblu mal-istudjo.",
+          "stages": [
+            "Isegwi kull kunsill",
+            "Jaqra l-brief",
+            "Jiċċekkja x’jaqbel",
+            "Jabbozza l-offerta",
+            "Fuq id-desk tiegħek fit-8:00"
+          ]
+        },
+        "companies": {
+          "label": "Klijenti kbar",
+          "title": "Meta kumpanija kbira tippjana bini, int tisma’ l-ewwel.",
+          "summary": "Headquarters ġdid, estensjoni ta’ fabbrika, katina ta’ ħwienet: l-aġent jaqra l-annunzji u l-applikazzjonijiet tal-ippjanar u jabbozza l-ewwel approċċ.",
+          "stages": [
+            "Kumpanija tħabbar",
+            "Jaqra l-pjanijiet",
+            "Jabbozza l-approċċ",
+            "Approvat minnek",
+            "Laqgħa mibbukkjata"
+          ]
+        },
+        "bid": {
+          "label": "L-offerta",
+          "title": "Il-proposta tiġi abbozzata minn xogħlok ta’ qabel.",
+          "summary": "L-aġent jikteb mill-portfolio tiegħek, mill-iskali tal-ħlas u mid-dokumenti tiegħek. L-arkitetti tiegħek jeditjaw il-ħsieb tad-disinn; l-aġent jieħu ħsieb il-formoli, l-iskadenzi u s-sottomissjoni.",
+          "stages": [
+            "Int tagħżel l-offerta",
+            "Jabbozza mid-dokumenti tiegħek",
+            "L-arkitetti jeditjaw",
+            "Sieħeb japprova",
+            "Sottomessa fil-ħin"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Jaqra l-portals matul il-lejl",
+          "text": "Kull kunsill fuq il-lista li bena għalik, skont l-iskeda li tistabbilixxi. Dak li jsib jiġi ċċekkjat kontra l-portfolio tiegħek qabel ma tarah int.",
+          "demo": {
+            "source": "Portals tal-kunsill · 317 immonitorjati",
+            "query": "servizzi arkitettoniċi",
+            "found": [
+              "Kunsill ta’ Leeds · estensjoni ta’ skola primarja",
+              "Kunsill ta’ Bristol · tiġdid ta’ librerija",
+              "Kunsill ta’ Kent · qafas ta’ 40 dar"
+            ],
+            "chip": "4 proposti abbozzati għall-08:00"
+          }
+        },
+        {
+          "title": "L-offerti lesti għall-iva tiegħek",
+          "text": "Kull abbozz jistenna sieħeb. Taqrah mal-kafè u tapprovah, tibgħat lura b’noti, jew tiskartah.",
+          "demo": {
+            "ask": "Ibgħat l-offerta: it-tiġdid tal-librerija ta’ Bristol, fee ta’ £48k",
+            "chip": "Approvata minn Marek · mibgħuta 09:12"
+          }
+        },
+        {
+          "title": "Qatt ma jintesa skadenza",
+          "text": "Kull offerta ħajja tinsab fuq il-bord bl-iskadenza tagħha. L-aġent isegwi d-dokumenti li għadu jeħtieġ mit-tim tiegħek, fil-kanal.",
+          "demo": {
+            "when": "Kull filgħodu · 07:30",
+            "chores": [
+              "Bristol: 6 ijiem baqa’, 2 dokumenti nieqsa",
+              "Qafas ta’ Kent: mistoqsijiet imwieġba",
+              "Leeds: ibgħat, qed jistenna r-riżultat"
+            ],
+            "chip": "Il-bord aġġornat · 2 persuni mfakkra"
+          }
+        }
+      ],
+      "together": {
+        "title": "L-aġenti jsibu x-xogħol; l-arkitetti jiddeċiedu x’jitfittxu",
+        "text": "Liema offerti jmorru għalihom hija konverżazzjoni bejn is-sħab u l-aġenti, fi kanal, kull filgħodu. L-aġent iġib il-lista qasira u r-raġunijiet tagħha; is-sħab jagħżlu. Il-ħsieb tad-disinn jibqa’ għand l-arkitetti; il-formoli, l-iskadenzi u s-segwitu jmorru għall-aġenti.",
+        "points": [
+          "Sieħeb japprova kull offerta qabel tintbagħat.",
+          "L-arkitetti jeditjaw il-proposta fl-istess thread li fih l-aġent abbozzaha.",
+          "L-aġent jispjega għalfejn tender jidher fil-lista qasira, u jitgħallem minn dak li tiskarta."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Kumpanija tal-bini titlef xogħol f’żewġ postijiet: it-tenders li qatt ma rat, u l-kwotazzjonijiet li marru ’l barra b’ġimgħa tard għax l-istimatur kien fuq is-sit. Imbagħad titlef il-fiduċja meta l-klijent ikollu jċempel biex jistaqsi għaliex il-plastrar ma ġiex.",
+        "Għid lill-aġenti ta’ Nessie liema portals tas-sejħiet għall-offerti u liema assoċjazzjonijiet tad-djar għandhom josservaw fl-inħawi fejn taħdem; jaqraw kull enquiry li tasal fl-inbox tal-kumpanija, u jabbozzaw il-kwotazzjoni mill-ktieb tal-prezzijiet tiegħek stess. Matul ix-xogħol, jaqilbu l-messaġġ tal-maniġer tas-sit fil-kanal f’aġġornament li l-klijent jirċievi b’SMS, u jordnaw il-materjali qabel ma t-trakk ikollu jistenna."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tenders",
+          "title": "Kull xogħol pubbliku fiż-żona tiegħek, misjub fil-jum li jitpoġġa.",
+          "summary": "Kunsilli, assoċjazzjonijiet tad-djar u skejjel jippubblikaw ix-xogħol tagħhom. L-aġent jaqra kollox u jżomm ix-xogħlijiet li l-kumpanija tiegħek tista’ tagħmel.",
+          "stages": [
+            "Isegwi l-portals",
+            "Jaqra x-xogħol",
+            "Jiċċekkja l-kapaċità",
+            "Jabbozza l-offerta",
+            "Int tiddeċiedi"
+          ]
+        },
+        "quotes": {
+          "label": "Kwotazzjonijiet",
+          "title": "Il-kwotazzjoni tiġi abbozzata mill-ktieb tal-prezzijiet tiegħek fl-istess jum.",
+          "summary": "Sid dar jikteb fuq email dwar estensjoni. L-aġent jistaqsi l-mistoqsijiet li tistaqsi dejjem, jabbozza l-kwotazzjoni mir-rati tiegħek, u l-istimatur tiegħek jiċċekkjaha.",
+          "stages": [
+            "Waslet mistoqsija",
+            "Jistaqsi l-mistoqsijiet tiegħek",
+            "Jabbozza mill-ktieb tal-prezzijiet",
+            "L-istimatur japprova",
+            "Kwotazzjoni mibgħuta"
+          ]
+        },
+        "site": {
+          "label": "Fuq is-sit",
+          "title": "Il-klijent jisma’ qabel ma jkollu jistaqsi.",
+          "summary": "Il-maniġer tas-sit jikteb “Il-plastrar għall-Ħamis, mhux it-Tlieta” fil-kanal tax-xogħol. L-aġent jgħid lill-klijent b’SMS u jerġa’ jiskedula l-kunsinna.",
+          "stages": [
+            "Il-maniġer jikteb",
+            "Jgħid lill-klijent",
+            "Jerġa’ jiskedula l-kunsinna",
+            "Skont ir-regoli tiegħek",
+            "Ħadd ma jkollu jsegwi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Isib it-tenders li tista’ tirbaħ",
+          "text": "L-aġent jaqra kull portal fiż-żona tiegħek u jitfa’ dak li ma tistax tagħmel: twil wisq, kbir wisq, xogħol barra mill-kompetenza tiegħek.",
+          "demo": {
+            "source": "Tenders · sa 40 mil",
+            "query": "xogħlijiet tal-bini",
+            "found": [
+              "Assoċ. tad-djar · 12-il tiġdid ta’ kċejjen",
+              "Kunsill tal-parroċċa · saqaf tas-sala",
+              "Trust tal-akkademja · blokka tal-klassijiet"
+            ],
+            "chip": "3 jaqblu · offerti abbozzati għall-kap"
+          }
+        },
+        {
+          "title": "Iżomm il-klijent infurmat",
+          "text": "Linja waħda mill-maniġer tas-sit issir messaġġ wieħed lill-klijent, bl-istil tal-kumpanija, bid-data l-ġdida.",
+          "demo": {
+            "channel": "xogħol-17-oakfield",
+            "members": "4 persuni · 1 aġent",
+            "person": "Gary Holt",
+            "agent": "Uffiċċju",
+            "ask": "Il-plastrar huwa l-Ħamis issa, mhux it-Tlieta — ngħid lill-klijent b’SMS?",
+            "reply": "Intqal lis-Sinjura Patel b’SMS. Hija kuntenta bil-Ħamis. Il-kunsinna tal-pannelli tal-gess ġiet immovuta għall-Erbgħa.",
+            "chip": "Klijent infurmat · kunsinna mmovuta"
+          }
+        },
+        {
+          "title": "Iordna qabel ma t-trakk jistenna",
+          "text": "Konness mal-kont tal-merkant tiegħek, jara x’jeħtieġ l-istadju li ġej u jistaqsi qabel ma jpoġġi l-ordni.",
+          "demo": {
+            "system": "Merkant · xogħol Oakfield",
+            "ask": "Il-pannelli tal-gess jispiċċaw qabel il-Ħamis — nordnaw 40 folja għall-Erbgħa?",
+            "chip": "Ordni approvata minn Gary · l-Erbgħa 07:00",
+            "items": [
+              "Pannelli tal-gess",
+              "Insulazzjoni",
+              "Fissaġġi"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Is-sit imexxi x-xogħol; l-aġenti jieħdu ħsieb il-burokrazija",
+        "text": "Il-maniġer tas-sit, l-istimatur u l-aġenti jaqsmu kanal wieħed għal kull xogħol. Kwotazzjoni titlaq biss meta l-istimatur japprovaha; offerta biss meta l-kap jgħid hekk. L-aġent jitgħallem ir-rati u r-regoli tiegħek darba u jżommhom.",
+        "points": [
+          "L-istimatur japprova kull kwotazzjoni; il-kap japprova kull offerta.",
+          "L-aġġornamenti lill-klijenti joħorġu minn dak li l-maniġer tas-sit verament kiteb.",
+          "Il-materjali jiġu ordnati bl-approvazzjoni ta’ persuna, mill-kont tal-merkant tiegħek."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Ġurnata ta’ aġenzija tal-proprjetà hija mistoqsijiet: il-portal jibgħat erbgħin, it-telefon jirrinġa, kull wieħed irid viżta, u kull viżta titlob segwitu. In-negozjaturi li għandhom jagħlqu l-bejgħ iqattgħu l-pomeriġġ jerġgħu jirranġaw il-Ħamis.",
+        "L-aġenti ta’ Nessie iwieġbu kull mistoqsija mill-anunzju u min-notes tiegħek, jibbukkjaw il-viżta fil-kalendarju, jibagħtu t-tfakkira, u wara jsegwu bil-mistoqsija li int kont tistaqsi. Il-bejjiegħ jirċievi l-aġġornament ta’ kull ġimgħa mingħajr ma jkun hemm min jikteb. In-negozjaturi tiegħek jitkellmu mal-kompraturi li huma lesti."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Mistoqsijiet",
+          "title": "Erbgħin mistoqsija mill-portal jitwieġbu qabel ma l-uffiċċju jiftaħ.",
+          "summary": "Kull waħda tikseb tweġiba mill-anunzju u għażla ta’ ħinijiet tal-viżta. Dawk li jibbukkjaw ikunu fil-kalendarju sad-9.",
+          "stages": [
+            "Mistoqsija mill-portal",
+            "Jaqra l-anunzju",
+            "Joffri ħinijiet tal-viżta",
+            "Skont ir-regoli tiegħek",
+            "Viżta mibbukkjata"
+          ]
+        },
+        "followup": {
+          "label": "Segwitu",
+          "title": "Kull viżta tirċievi segwitu filgħodu wara.",
+          "summary": "L-aġent jistaqsi x’ħasbu, jirreġistra t-tweġiba fir-rekord tax-xerrej, u jgħid lin-negozjatur liema xerrejja huma sħan.",
+          "stages": [
+            "Il-viżta sseħħ",
+            "Jistaqsi filgħodu wara",
+            "Jirreġistra t-tweġiba",
+            "Is-sħan lin-negozjatur",
+            "Offerta magħmula"
+          ]
+        },
+        "vendors": {
+          "label": "Bejjiegħa",
+          "title": "L-aġġornament tal-Ġimgħa lill-bejjiegħ jinkiteb waħdu.",
+          "summary": "Viżti, feedback, viżti fuq il-portal: l-aġent iħejji l-email ta’ kull ġimgħa lil kull bejjiegħ minn dak li ġara. In-negozjatur japprovaha b’kklikk waħda.",
+          "stages": [
+            "Il-Ġimgħa 16:00",
+            "Jiġbor il-ġimgħa",
+            "Iħejji għal kull bejjiegħ",
+            "Approvat minnek",
+            "Il-bejjiegħa aġġornati"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Jibbukkja l-viżta mill-mistoqsija",
+          "text": "Il-kompratur jikteb permezz tal-portal fil-23:40. L-aġent iwieġeb mill-anunzju u joffri l-ħinijiet li n-negozjaturi tiegħek iżommu miftuħa.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "14 Elm Road għadha disponibbli? Nistgħu narawha din il-ġimgħa?",
+            "slots": [
+              "Erb 17:30",
+              "Ħam 12:00",
+              "Ħam 18:00",
+              "Sib 10:30"
+            ],
+            "chip": "Prenotat Ħam 18:00 · tfakkira mqiegħda"
+          }
+        },
+        {
+          "title": "Isegwi filgħodu wara",
+          "text": "SMS filgħodu wara, bl-istil tal-aġenzija. It-tweġiba tidħol fir-rekord tax-xerrej u n-negozjatur jara min huwa sħun.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Għoġbitna ħafna. Jaċċettaw £5k inqas mill-prezz mitlub?",
+            "working": "Qed niġbor il-feedback u niċċekkja n-noti tal-bejjiegħ…",
+            "checked": "Xerrej immarkat sħun · in-negozjatur mgħarraf",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Tajjeb li nisimgħu dan. Jo jċempillek illum dwar offerta.",
+            "chip": "Mgħoddi lil Jo bil-thread sħiħ"
+          }
+        },
+        {
+          "title": "Jikteb l-aġġornament tal-bejjiegħ",
+          "text": "Kull Ġimgħa, kull bejjiegħ jisma’ x’ġara: viżti, feedback u interess fuq il-portal, abbozzat għan-negozjatur biex japprova.",
+          "demo": {
+            "when": "Kull Ġimgħa · 16:00",
+            "chores": [
+              "14 Elm Road: 3 viżti, 1 sħun",
+              "7 Mill Lane: suġġerit li jiġi rivedut il-prezz",
+              "Flat 2, The Maltings: offerta pendenti"
+            ],
+            "chip": "18-il aġġornament lest għall-approvazzjoni"
+          }
+        }
+      ],
+      "together": {
+        "title": "In-negozjaturi jagħlqu l-bejgħ; l-aġenti jżommu l-aġenda",
+        "text": "It-tim u l-aġenti jaqsmu kanal wieħed għal kull proprjetà. L-aġent jibbukkja, ifakkar u jsegwi; in-negozjatur jagħmel is-sejħa meta xerrej ikun lest. Offerti, bidliet fil-prezz u kull ħaġa li l-bejjiegħ jista’ jinkwieta biha jmorru barra biss meta persuna tgħid hekk.",
+        "points": [
+          "In-negozjatur japprova kull aġġornament lill-bejjiegħ u kull konverżazzjoni dwar il-prezz.",
+          "Xerrej sħun jingħata lil persuna bl-istorja sħiħa.",
+          "Sidien u bejjiegħa dejjem jistgħu jitolbu persuna, u jieħdu waħda."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "L-aħjar klijenti ta’ ħanut huma dawk li diġà jixtru. Jridu jafu meta jasal l-istaġun il-ġdid, meta d-daqs tagħhom jerġa’ jkun disponibbli, meta l-ħaġa li staqsew dwarha tkun fil-ħanut. Li tgħidilhom jieħu persuna jum fil-ġimgħa, u għalhekk ma jsirx.",
+        "L-aġenti ta’ Nessie huma konnessi mas-sistema tal-istokk u mas-CRM tiegħek. Meta l-kunsinna tasal, jgħidu lill-klijenti li staqsew, permezz ta’ WhatsApp, SMS jew email, fil-lingwa tal-klijent. Iwieġbu “Fejn hi l-ordni tiegħi?” mis-sistema tal-ordnijiet, imexxu l-kampanja ta’ kull xahar li t-tim tiegħek japprova, u jwieġbu l-kummenti fuq il-postijiet soċjali tiegħek bl-istil tiegħek."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stokk ġdid",
+          "title": "Il-kunsinna tasal u l-klijenti t-tajba jisimgħu.",
+          "summary": "Erbgħin persuna staqsew dwar il-kowt tax-xitwa. Meta jkun fuq l-xkaffa, jintbagħtu erbgħin messaġġ, kull wieħed bil-lingwa tal-klijent, kull wieħed approvat minnek qabel.",
+          "stages": [
+            "Kunsinna rreġistrata",
+            "Isib min staqsa",
+            "Jabbozza l-messaġġ",
+            "Approvat minnek",
+            "Klijenti mgħarrfa"
+          ]
+        },
+        "support": {
+          "label": "Appoġġ",
+          "title": "“Fejn hi l-ordni tiegħi?” imwieġba mill-ordni nnifisha.",
+          "summary": "L-aġent jaqra l-ordni, it-tracking tal-kurrier u l-politika tar-ritorni tiegħek, u jwieġeb. Rifużjoni tistenna persuna.",
+          "stages": [
+            "Klijent jikteb",
+            "Jaqra l-ordni",
+            "Jiċċekkja l-politika tiegħek",
+            "Skont ir-regoli tiegħek",
+            "Imwieġba"
+          ]
+        },
+        "campaign": {
+          "label": "Kampanji",
+          "title": "Il-kampanja xahrija tiġi abbozzata, mhux mibża’ minnha.",
+          "summary": "L-aġent iħejji l-email u l-postijiet mill-affarijiet l-ġodda u dawk li nbiegħu. It-tim tiegħek jeditja u japprova; hu jibgħat u jirrapporta.",
+          "stages": [
+            "Jibda x-xahar",
+            "Iħejji l-email u l-postijiet",
+            "It-tim jeditja",
+            "Approvat minnek",
+            "Mibgħuta u mkejla"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Jgħid lill-klijenti regolari x’hemm",
+          "text": "Messaġġ wieħed dwar il-kunsinna, mibgħut lill-klijenti li xtaquh, kull wieħed bil-lingwa tiegħu, fuq il-kanal li jippreferi.",
+          "demo": {
+            "channel": "WhatsApp · 40 klijent li staqsew",
+            "message": "Il-kowt tas-suf reġa’ fid-daqsijiet kollha. Tixtieq li nżommlek wieħed?",
+            "languages": [
+              "Ingliż",
+              "Pollakk",
+              "Portugiż"
+            ],
+            "chip": "40 mibgħuta · 12 miżmuma · 9 nbiegħu"
+          }
+        },
+        {
+          "title": "Iwieġeb l-appoġġ mill-ordni",
+          "text": "Jaqra l-ordni u t-tracking u jgħid lill-klijent x’jara. Rifużjoni tiġi abbozzata u tistenna l-iva tiegħek.",
+          "demo": {
+            "ask": "Rifużjoni ta’ €64.00 għall-ordni #2210 (irritornat, wasal)",
+            "chip": "Approvata minn Nina · rifużjoni mibgħuta"
+          }
+        },
+        {
+          "title": "Iżomm il-kont soċjali ħaj",
+          "text": "Jippubblika dak li approvajt u jwieġeb il-kummenti taħtu, bl-istil li għallimtu.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Il-kowts tas-suf reġgħu lura. Id-daqsijiet kollha, fil-ħanut u online.",
+            "person": "Ola Nowak",
+            "comment": "Għandek dan fl-aħdar f’daqs 12?",
+            "reply": "Iva — tnejn biss fl-aħdar, daqs 12. Nżommha waħda għalik sa Sibt?",
+            "chip": "Wieġeb f’4 minuti · waħda miżmuma"
+          }
+        }
+      ],
+      "together": {
+        "title": "Il-bejgħ fil-ħanut u l-aġenti jaqsmu l-kontuar",
+        "text": "L-istaff u l-aġenti jitkellmu fl-istess kanali. Mistoqsija ta’ klijent li teħtieġ persuna tiġi mgħoddija; messaġġ lil erbgħin klijent joħroġ biss wara li xi ħadd fit-tim japprovah. Prezzijiet, rifużjonijiet u kampanji jibqgħu f’idejn in-nies.",
+        "points": [
+          "Kull messaġġ kollettiv lill-klijenti jiġi approvat minn persuna qabel.",
+          "Rifużjonijiet u bidliet fil-prezz jistennew l-iva tiegħek.",
+          "Klijent li jitlob persuna jiġi mgħoddi lil waħda, bl-istorja kollha."
+        ]
+      }
+    }
+  }
+}

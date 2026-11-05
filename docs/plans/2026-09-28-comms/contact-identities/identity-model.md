@@ -409,7 +409,7 @@ A later reconcile folds nothing and so evaluates nothing again.
 | Fact | Source | Cached |
 | --- | --- | --- |
 | Identities, sender names, handles, seen times | Local tables | — |
-| Name, company, lifecycle, email, phone of a linked contact | Live facade read under the viewer | 60 s per authority, bounded map, never an authorization input ([team model](../../../standards/team-model.md) §"Live entitlement readers") |
+| Name, company, lifecycle, email, phone of a linked contact | Live facade read under the viewer | 60 s per authority, bounded map, never an authorization input ([live entitlement readers](../../../standards/team-model/uoa-reads.md#live-entitlement-readers)) |
 | Open conversations count | `GET /api/comms/conversations/counts` where-builder ([dashboard](../dashboard.md) §5) with `contactId` | — |
 
 A CRM outage leaves the local columns intact and renders the CRM columns as

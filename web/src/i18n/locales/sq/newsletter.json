@@ -1,0 +1,14 @@
+{
+  "label": "Abonimi në buletin",
+  "title": "Merrni të rejat e Nessie",
+  "description": "Lajme dhe përditësime të produktit nga Nessie.",
+  "requiredNote": "tregon fushë të detyrueshme",
+  "emailLabel": "Adresa e emailit",
+  "submit": "Abonohuni në buletin",
+  "success": "Pothuajse mbaruam. Ju dërguam një email – ju lutemi konfirmoni adresën duke shtypur lidhjen në të.",
+  "errors": {
+    "email": "Ju lutemi shkruani një adresë emaili të vlefshme.",
+    "failed": "Diçka shkoi keq. Ju lutemi provoni përsëri.",
+    "required": "Kjo fushë është e detyrueshme."
+  }
+}

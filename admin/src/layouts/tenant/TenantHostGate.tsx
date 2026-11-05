@@ -8,6 +8,7 @@ import {
   type TenantOrganisation,
 } from '../../facades/team/tenant-host'
 import { isNativeShell, nativeShellRecoveryHref, TEAM_LANDING_PATH } from '../../lib/tenant-navigation'
+import { accessTokenTiming } from '../../lib/access-token-timing'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
@@ -22,23 +23,32 @@ import { Notice } from '../../components/primitives/Notice'
 import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
-import { prepareTenantDocumentNavigation, readTenantHandoff } from '../../lib/tenant-session-handoff'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 
 /**
  * An organisation root is its portal; /<team> selects a membership-checked
  * team. No app content mounts until the session and address agree. Sole-team
  * portals and legacy team hosts move to the stable organisation/team path.
+ *
+ * The two answers it waits on are asked together: the session's `/me` (or its
+ * snapshot, on a return visit) and the address's team (or the team this
+ * person last opened here). A return visit with both remembered mounts at
+ * once, and both reads still run behind it.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
-  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token } = useAuthSession()
+  const { incomingEntry, me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
+    = useAuthSession()
   const { signInTheme } = useTheme()
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
   const [focusGeneration, setFocusGeneration] = useState(0)
   const [addressFailed, setAddressFailed] = useState(false)
-  const [arrivingWithHandoff] = useState(() => Boolean(readTenantHandoff(window.location.href)))
+  // Read from the session provider, not the address: the handoff fragment is
+  // consumed before this gate mounts. While the entry is being redeemed the
+  // curtain shows no Sign in door; once it has failed, the door is the way in.
+  const arrivingWithHandoff = Boolean(incomingEntry?.isPending())
   const teamPrefix = currentTeamPath()
 
   useEffect(() => {
@@ -58,8 +68,11 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   // The ids only exist for a signed-in caller — the public resolver above
   // never carries them. On a team host they are that team's; on an
   // organisation's they are this person's only team there, or nothing.
+  // Asked as soon as there is a bearer worth sending, beside `/api/auth/me`
+  // rather than after it; an expired one waits for its renewal instead.
   const { data: teamData, isError: teamFailed } = useTenantTeam(
-    Boolean(token) && Boolean(data?.kind) && sessionState === 'authenticated' && Boolean(me),
+    Boolean(token && accessTokenTiming(token) !== 'expired' && data?.kind),
+    me?.user.id ?? null,
   )
   const team = teamData?.team ?? null
 

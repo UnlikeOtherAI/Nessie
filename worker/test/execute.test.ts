@@ -6,23 +6,25 @@ import {
 } from '../src/run/execute.js'
 
 test('buildMemoryContext formats retrieved memories for prompt injection', () => {
-  const context = buildMemoryContext([
+  const context = buildMemoryContext({ memories: [
     {
       content: 'Phone verification is required for KYC compliance in regulated markets.',
-      recallId: 'recall-1',
+      id: 'thought-1',
+      similarity: 0.8,
     },
     {
       content: 'The deploy pipeline uses GitHub Actions for production releases.',
-      recallId: 'recall-2',
+      id: 'thought-2',
+      similarity: 0.7,
     },
-  ])
+  ] })
 
   assert.equal(
-    context,
+    context.text,
     [
       'Relevant long-term memories:',
-      '1. Phone verification is required for KYC compliance in regulated markets.',
-      '2. The deploy pipeline uses GitHub Actions for production releases.',
+      '1. Phone verification is required for KYC compliance in regulated markets. [memory thought-1]',
+      '2. The deploy pipeline uses GitHub Actions for production releases. [memory thought-2]',
     ].join('\n'),
   )
 })

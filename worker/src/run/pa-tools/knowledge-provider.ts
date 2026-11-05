@@ -65,6 +65,11 @@ export const createWorkerKnowledgeProvider = (
   context: BuiltinToolRuntimeContext,
 ): KnowledgeProvider => {
   const native = createNativeKnowledgeProvider(context.prisma, {
+    onPackageChanged: async event => {
+      await context.realtimeTransport.publishDocumentEphemeral(event.pageId, event.organizationId, 'package.changed', {
+        pageId: event.pageId, revision: event.revision,
+      })
+    },
     readMarkdownAttachment: async (attachmentId, organizationId) => {
       const opened = await fileServiceFor(context.prisma).openStream(attachmentId, organizationId)
       return opened?.stream ?? null

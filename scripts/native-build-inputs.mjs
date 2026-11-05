@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'packages/local-inference-host/',
   'packages/runtime/', 'packages/schemas/'];
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
-  'pnpm-lock.yaml', 'turbo.json', 'tsconfig.json', 'tsconfig.base.json'];
+  'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json'];
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
   'executor/packaging/linux/', 'desktop/src-tauri/tauri.macos.conf.json',
   'desktop/src-tauri/PrivacyInfo.xcprivacy'];
@@ -13,7 +13,9 @@ const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
 // These browser contracts are consumed by web/admin and API, never by the
 // executor or desktop runtime. The regression gate checks that boundary.
 const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
-  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts'];
+  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
+  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
+  'packages/schemas/src/crm-record-watch.ts'];
 
 const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
   : value.startsWith('"') ? JSON.parse(value) : value;
@@ -161,37 +163,39 @@ function workflowBuildRecipe(text, platform) {
   return normalized(`${sharedEnvironment}\n${withoutGateSteps}`);
 }
 
-// Turbo accepts JSON with comments and trailing commas. Preserve quoted strings
-// while removing that syntax, including URLs and escaped quotes inside them.
-const parseTurboConfig = (text) => JSON.parse(text
-  .replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
-    (token) => token.startsWith('"') ? token : ' ')
-  .replace(/"(?:\\.|[^"\\])*"|,\s*(?=[}\]])/g,
-    (token) => token.startsWith('"') ? token : ''));
+// Configuration controls selected tasks; it never selects CI or native release work.
+export const isTurboConfiguration = (file) => /(?:^|\/)turbo\.jsonc?$/.test(file);
 
 export function nativeConfigurationChanged(file, before, after, platform = 'windows') {
-  if (file === 'turbo.json' && !before) before = '{}';
+  if (isTurboConfiguration(file)) return false;
   if (!before || !after) return true;
   try {
     let select = (text) => normalized(text);
     if (file.endsWith('package.json')) select = (text) => packageBuildFields(text, file, platform);
     if (file === '.github/workflows/desktop-ci.yml') select = (text) => workflowBuildRecipe(text, platform);
-    if (file === 'turbo.json') select = (text) => {
-      const config = parseTurboConfig(text);
-      return { build: config.tasks?.build, globalDependencies: config.globalDependencies, globalEnv: config.globalEnv };
-    };
     if (file === 'pnpm-workspace.yaml') select = (text) => normalized(text)
       .replace(/^packages:\n(?:[ \t].*(?:\n|$))*/m, '');
     return JSON.stringify(canonical(select(before))) !== JSON.stringify(canonical(select(after)));
   } catch { return true; }
 }
 
+// A barrel export alone does not make an excluded browser contract a native input.
+function nativeSchemaIndexChanged(before, after) {
+  if (before == null || after == null) return true;
+  const browserExports = new Set(SERVER_ADMIN_SCHEMA_FILES.map(file =>
+    `export * from './${posix.basename(file, '.ts')}.js'`));
+  const nativeLines = source => source.split(/\r?\n/).map(line => line.trim().replace(/;$/, ''))
+    .filter(line => line && !browserExports.has(line)).join('\n');
+  return nativeLines(before) !== nativeLines(after);
+}
+
 // Both CI and edge publication use this filter. A lockfile or manifest path
 // becomes a native input only when its native build meaning actually changed.
 export function filterNativeInputs(files, readBefore, readAfter, platform = 'windows', release = false) {
   return files.filter((file) => {
-    if (isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
+    if (isTurboConfiguration(file) || isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
     if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
+    if (file === 'packages/schemas/src/index.ts') return nativeSchemaIndexChanged(readBefore(file), readAfter(file));
     if (isTestInput(file) && (release || EXECUTOR_PACKAGE_INPUTS.some((prefix) => file.startsWith(prefix)))) return false;
     if (file === 'pnpm-lock.yaml') return nativeLockfileChanged(readBefore(file), readAfter(file), platform);
     if (file.endsWith('package.json') || NATIVE_CONFIG_FILES.includes(file)

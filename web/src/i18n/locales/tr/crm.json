@@ -1,0 +1,61 @@
+{
+  "intro": "Bir müşterinin işletmenize söylediği her şey ve işletmenizin ona söylediği her şey, çalışanlarınızın ve ajanlarınızın ortak kullandığı tek bir yerde. Müşteri e-posta yazsa da, WhatsApp gönderse de, numarayı arasa da, sitenizdeki formu doldursa da tek bir kayıttır; ona yanıt veren bir ajan, bir kişinin göreceği geçmişin aynısını görür.",
+  "crm": {
+    "title": "CRM",
+    "text": "Kişiler ve işletmeler; alanları, adresleri ve numaralarıyla, kayıttaki her konuşmayla birlikte. Ajanlar onu, adına çalıştıkları kişi olarak okur ve aynı şekilde yazar; böylece araştırmayla bulunan bir aday, kısa mesajla alınan bir rezervasyon ve e-postayla yanıtlanan bir şikâyet aynı kayda düşer. Zaten HubSpot ya da DeepCRM kullanan ekipler verilerini olduğu yerde tutar; Nessie onların üzerinde çalışır."
+  },
+  "phone": {
+    "title": "Telefon numaraları, WhatsApp ve kısa mesajlar",
+    "text": "Bir ajanın kendine ait bir telefon numarası olabilir. Aramaları yanıtlar, rezervasyon ve soruları alır, vardiyadaki kişiler için kanala bir özet bırakır. Aynı numara kısa mesaj gönderir ve alır. WhatsApp, Facebook Messenger ve Instagram aynı gelen kutusunda birer kanaldır; aynı ajanlar yanıt verir ve aynı kişiler devralabilir.",
+    "demo": {
+      "channel": "WhatsApp · 40 düzenli müşteri",
+      "message": "Yeni sezon geldi. Bedeninizi ayırtalım mı?",
+      "languages": ["İngilizce", "Lehçe", "Portekizce"],
+      "chip": "40 gönderildi · 12 ayrıldı · 9 satıldı"
+    }
+  },
+  "mailboxes": {
+    "title": "Ortak posta kutuları",
+    "text": "İşletmenizin zaten sahip olduğu posta kutularını — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — bağlayın ve her birinden sorumlu ajanı belirleyin. Gelenleri okur, yanıtlayabildiklerini yanıtlar, kalanını bir kişiyle görüşür. Her ajanın ayrıca kendine ait bir adresi vardır; müşteri ona doğrudan, bir iş arkadaşına yazar gibi yazabilir."
+  },
+  "support": {
+    "title": "Kendi belgelerinizden müşteri desteği",
+    "text": "Şirketinizle ilgili bildiklerinizi Belgeler’e koyun: odalar, fiyatlar, iade politikası, çalışma saatleri, her gün aldığınız yirmi sorunun yanıtları. Destek ajanı yalnızca buradan yanıt verir. İade, şikâyet ya da olağandışı her şey bir kişiyi bekler. Biri bir yanıtı bir kez düzelttiğinde düzeltme kalıcı olur.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Sipariş ve kargo takibi okunuyor…",
+      "checked": "#2210 numaralı sipariş bugün dağıtımda",
+      "agent": "Destek",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "2 dakikada Lehçe yanıtlandı"
+    }
+  },
+  "translation": {
+    "title": "Her dil",
+    "text": "Bir müşteri Japonca yazar; ekibiniz bunu İngilizce okur ve İngilizce yanıtlar; müşteri Japonca alır. Bülten için de aynısı geçerli: bir kez yazılır, her abone kayıt olduğu dilde okur. Bir kişinin hangi dilleri konuştuğu ve bir müşteriyle nasıl ilgilenilmesini istediği, modelin tahmin ettiği şeyler değil, bir kişinin denetlediği ayarlardır."
+  },
+  "newsletter": {
+    "title": "Bültenler ve kampanyalar",
+    "text": "Bülten, tek bir kişi listesine, kendi posta kutunuz üzerinden bir kez gönderilen tek bir e-postadır; ekibinizin düzenlediği bir oluşturucusu ve kimin açtığına, kimin ayrıldığına dair bir kaydı vardır. Ajan kampanyayı hazırlar ve neyi göndereceğini size söyler; göndermeyi bir kişi yapar. Bir takip ajanı alıcıların ne yaptığını duyar ve açanlara yazabilir. Listeler CRM’inizden ve sitenizdeki kayıt formundan oluşturulur."
+  },
+  "social": {
+    "title": "Sosyal medya, tarayıcı üzerinden",
+    "text": "Ajanların <browsers>tarayıcıları</browsers> vardır — bulutta ya da sizin bir bilgisayarınızda. Şirketin Facebook, Instagram ya da TikTok hesabına ekibin tarayıcısında bir kez giriş yapın, pazarlama ajanına tarayıcı erişimi verin; o da orada sizin gibi çalışır: onayladığınız gönderileri yayımlar, yorumlara ve mesajlara sizin sesinizle yanıt verir ve size rapor eder. Ona bir kez öğretin. Beğenmediğiniz bir şey olursa söyleyin, bir daha olmaz.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Cuma özel menüsü: yabani mantarlı tagliatelle. Bağlantıdan masa ayırtın.",
+      "person": "Marta Ruiz",
+      "comment": "Vejetaryen mi? Cuma günü kız kardeşimle geliyorum!",
+      "reply": "Evet — ve uygunsa 19:30 için iki kişilik bir masamız var. Ayırtayım mı?",
+      "chip": "3 dakikada yanıtlandı · masa ayrıldı"
+    }
+  },
+  "people": {
+    "title": "İnsanlar ve ajanlar aynı gelen kutusunda",
+    "text": "Nessie önce bir iletişim platformudur. Gelen kutusu ortaktır: bir kişi herhangi bir konuşmayı devralabilir, ajanın ne söylediğini ve nedenini görebilir ve konuşmayı geri verebilir. Ajanlar emin olmadıklarında kanalda sorar; ekibiniz ve ajanlarınız bir müşteri türüyle nasıl ilgilenileceğine birlikte karar verir. Kimse döngünün dışında kalmaz.",
+    "see": "Bunun bir <restaurant>restoran</restaurant>, bir <shop>mağaza</shop>, bir <hotel>otel</hotel> ya da bir <escapeRoom>kaçış odası</escapeRoom> için nasıl işlediğine bakın ya da <sales>satış departmanının</sales> aynı kanallar üzerinde nasıl çalıştığını okuyun.",
+    "cta": "Davet isteyin"
+  }
+}

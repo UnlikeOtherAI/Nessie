@@ -45,7 +45,7 @@ export const useAdminShell = () => {
   const location = useLocation();
   const navigate = useOpenRoute();
   const { logout, me, sessionState, token } = useAuthSession();
-  useExecutorRealtime(token, me?.context.organizationId);
+  useExecutorRealtime(token, me?.context.organizationId, me?.user.id);
   const { data: channels = [] } = useChannels();
   const projectsQuery = useProjects();
   const projects = projectsQuery.data ?? [];

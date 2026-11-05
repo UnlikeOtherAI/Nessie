@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Aadressile <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Ootab teie kinnitust",
+    "approve": "Kinnita",
+    "approved": "Kinnitatud",
+    "decline": "Lükka tagasi"
+  },
+  "cost": {
+    "auditLog": "Auditilogi"
+  }
+}

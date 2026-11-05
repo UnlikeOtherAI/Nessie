@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>See on mustand.</strong> See kirjeldab, kuidas Nessie praegu tegelikult töötab, kuid jurist ei ole seda üle vaadanud ja Nessie ei ole turule tulnud. Käsitage seda kavatsuse avaldusena, mitte valmis lepinguna.",
+  "parties": {
+    "heading": "1. Kellega te lepingu sõlmite",
+    "company": "Nessie on valminud <strong>UnlikeOtherAI s.r.o.</strong> ettevõttes, mis on registreeritud Tšehhi Vabariigis. Nendes tingimustes tähendavad „meie“ ja „meid“ seda ettevõtet ning „teie“ tähendab Nessie’t kasutavat isikut või organisatsiooni."
+  },
+  "cloud": {
+    "heading": "2. Nessie Cloudi kasutamine",
+    "scope": "Need tingimused hõlmavad Nessie Cloudi: meie haldame Nessie’t teie jaoks ja teie maksate meile kuutasu."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: kontod ja sisselogimine",
+    "sso": "Nessie Cloudil ei ole oma paroole. Te logite sisse <strong>UnlikeOtherAI SSO</strong> kaudu, mis on autoriteet selle osas, kes te olete, millisesse organisatsiooni te kuulute ja millistesse meeskondadesse te kuulute. Teie konto, teie profiil ja teie organisatsiooni liikmelisus luuakse ja muudetakse seal, mitte Nessie’s.",
+    "consequences": "Sellel on kolm praktilist tagajärge. Teie administraatorid UnlikeOtherAI-s otsustavad, kes pääseb teie Nessie rentnikukeskkonda (tenant). Kui keegi seal eemaldatakse, kaotab ta ka siinse juurdepääsu. Ja kui te sulgete oma UnlikeOtherAI konto, kaotate sellega koos juurdepääsu Nessie Cloudile.",
+    "responsibility": "Teie vastutate selle eest, mis toimub teie organisatsiooni kontode all. Andke meile teada aadressil <contact>{{email}}</contact>, kui arvate, et kontot on kuritarvitatud."
+  },
+  "use": {
+    "heading": "4. Lubatud kasutus",
+    "intro": "Olenemata sellest, kuidas te Nessie’t kasutate, te ei tohi:",
+    "items": [
+      "selle abil seadust rikkuda ega seda kasutada selleks, et aidata kedagi teist seadust rikkuda;",
+      "seda kasutada inimeste ahistamiseks, petmiseks, kellegi teisena esinemiseks või inimestele kahju tekitamiseks – sealhulgas selleks, et agent saadaks e-kirju, mis esinevad kellegi nimel, kes ta ei ole;",
+      "püüda pääseda ligi teise kliendi andmetele, oma rentnikukeskkonnast välja murda ega organisatsioonide vahelist eraldatust segada;",
+      "ühendada postkasti, kalendrit, MCP serverit ega muud kontot, mida teil ei ole õigust ühendada;",
+      "suunata agendi tööriistu taristule, mida te ei kontrolli, eesmärgiga seda rünnata või üle koormata;",
+      "Nessie Cloudi edasi müüa, sellele uut kaubamärki anda ega seda konkureeriva toote taustasüsteemina kasutada."
+    ],
+    "credentials": "Nessie püüab hoida volitusandmed vestlustest eemal: skanner keeldub sõnumitest, mis näivad sisaldavat saladust, ning pakub väärtuse salvestamist hoidlasse. See on ohutusvõrk, mitte garantii. Volitusandmete vestlusest eemal hoidmine on endiselt teie vastutus."
+  },
+  "fees": {
+    "heading": "5. Tasud, arveldus ja maksud",
+    "intro": "Nessie Cloudi eest arveldatakse kord kuus. Avaldatud hinnad on järgmised:",
+    "table": {
+      "columns": {
+        "what": "Mis",
+        "price": "Hind",
+        "counted": "Kuidas arvestatakse"
+      },
+      "rows": [
+        {
+          "what": "Inimesed",
+          "price": "3 € kasutaja kohta kuus",
+          "counted": "Iga teie organisatsiooni inimkasutaja kohta."
+        },
+        {
+          "what": "Salvestusruum",
+          "price": "10 € TB kohta kuus",
+          "counted": "Üks arve kogu meeskonna eest. Seda ei korrutata kunagi kasutajate arvuga."
+        },
+        {
+          "what": "AI-töötajad",
+          "price": "Kohatasu puudub",
+          "counted": "Agendid ei võta kohta, olenemata sellest, kui palju te neid loote."
+        },
+        {
+          "what": "Mudelikasutus (inference)",
+          "price": "Tokeni kohta",
+          "counted": "Tasutakse ainult siis, kui agent töötab meie pakutavatel mudelitel."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Te võite kasutada oma AI-kontosid.</strong> Kui ühendate AI-kontod, mille eest te juba maksate – sealhulgas tellimused –, töötavad teie agendid nendel ja meie ei lisa selle järeldamise eest tasu. Te maksate oma teenusepakkujale otse, tema tingimustel. Kui kasutate selle asemel meie pakutavaid mudeleid, arveldame tokeni alusel.",
+    "ledger": "Nessie salvestab iga mudelikutse tokenikulu registrisse: teenusepakkuja, mudeli, tokenite arvu ja hinnangulise kulu, jaotatuna organisatsiooni, meeskonna, projekti, kanali, agendi ja isiku järgi. Just sellel registril põhinevad kasutustasud ja te saate seda näha.",
+    "billing": "Arveldus ise toimub UnlikeOtherAI-s, mitte Nessie sees. Teie väljavõte, teie tellimus ja teie makseandmed asuvad seal ning kaardimakseid töötleb Stripe. Nessie ei hoia ühtegi kaardiandmetega seotud teavet, tellimust ega arvet."
+  },
+  "data": {
+    "heading": "6. Teie andmed ja kellele need kuuluvad",
+    "ownership": "<strong>Teie sisu jääb teie omaks.</strong> Sõnumid, failid, dokumendid, ülesanded, agentide seadistused ja kõik muu, mida te Nessie’sse sisestate, kuulub teile. Me ei nõua selle omandiõigust ega müü seda.",
+    "processing": "Me töötleme seda teenuse toimimiseks: selle salvestamiseks ja kohale toimetamiseks, mudeli pakkujale saatmiseks, millega teie keskkond on seadistatud, kui agent töötab, indekseerimiseks, et agendid ja otsing seda leiaksid, ning auditijälje ja kulureegistri pidamiseks, mille ümber toode on üles ehitatud. Mis juhtub isikuandmetega ja kes veel nendega kokku puutub, on kirjas <privacy>privaatsuspoliitikas</privacy>.",
+    "selfHosted": "Kui te majutate ise, ei hoia me sellest midagi. See asub teie taristul ja me ei näe seda kunagi."
+  },
+  "agents": {
+    "heading": "7. AI-töötajad ja teie vastutus",
+    "software": "Nessie agendid on tarkvara. Nad ei ole inimesed, töötajad ega professionaalsed nõustajad. Nad koostavad väljundi, küsides keelemudelilt, mis tähendab, et väljund võib olla vale, puudulik või väljamõeldud – ja vale viisil, mis kõlab enesekindlalt.",
+    "responsibility": "<strong>Teie vastutate selle eest, mida teie agendid teevad.</strong> Teie otsustate, millised agendid on olemas, millele neil on juurdepääs, milliseid tööriistu nad kasutavad, milliseid postkaste nad võivad kasutada ja mis käivitub ilma, et inimene seda enne üle vaataks. Nessie pakub heakskiidu kontrollpunkte (approval gates), mis hoiavad olulise mõjuga toiminguid kinni, kuni keegi need heaks kiidab, auditijälge selle kohta, mida iga agent tegi ja millest keelduti, ning agendipõhist ulatuse piiramist, et agent näeks ainult neid kanaleid, projekte ja dokumente, mille te talle andsite. Kas te need kaitsemeetmed sisse lülitate ja kuhu te piiri tõmbate, on teie otsus.",
+    "actions": "Agendid võivad saata e-kirju päris aadressilt, vastata teie ühendatud postkastis, kutsuda välisi tööriistu ja tegutseda teistes süsteemides. Kui nad seda teevad, on see teie organisatsiooni tegevus. Ärge kasutage agendi väljundit õiguslikuks, meditsiiniliseks, finantsiliseks või ohutuskriitiliseks otstarbeks ilma, et kvalifitseeritud isik seda kontrolliks."
+  },
+  "availability": {
+    "heading": "8. Kättesaadavus ja tugi",
+    "intro": "Me tahame, et Nessie Cloud oleks töökindel, ja ütleme pigem välja, mida me ei luba, kui lubame midagi, mida me ei suuda pidada.",
+    "items": [
+      "<strong>Tööaja kohustust ei ole.</strong> Me ei avalda teenusetaseme lepingut (SLA) ja me ei võlgne teenusekrediite.",
+      "Me rakendame Nessie Cloudi muudatusi pidevalt. Me võime funktsioone muuta, lisada või eemaldada ning miski, millele te tuginete, võib pärast uuendust toimida teisiti.",
+      "Osa Nessie’st sõltub teenustest, mida me ei halda – mudelipakkujad, e-posti pakkujad, brauseri- ja otsinguteenuse pakkujad, identiteet. Kui mõni neist on maas või lükkab päringu tagasi, lakkab see osa Nessie’st töötamast ja me ei saa seda teie eest parandada.",
+      "Tugi on e-posti teel aadressil <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garantiid",
+    "disclaimer": "Nessie Cloudi puhul osutame teenust mõistliku oskuse ja hoolsusega. Sellest kaugemale ja niivõrd, kuivõrd seadus lubab, me ei anna mingit garantiid: ei seda, et teenus on katkematu või veatu, ei seda, et see vastab teie nõuetele, ega seda, et miski, mida AI-mudel selle kaudu loob, on täpne."
+  },
+  "liability": {
+    "heading": "10. Vastutus",
+    "mandatory": "Mitte miski siin ei piira vastutust, mida seadusega piirata ei saa – sealhulgas vastutust hooletuse tõttu tekkinud surma või kehavigastuse eest ning pettuse eest.",
+    "exclusions": "Sellega arvestades ja niivõrd, kuivõrd seadus lubab, me ei vastuta kaudse, erakordse, juhusliku ega tuleneva kahju eest, saamata jäänud kasumi, saamata jäänud tulu ega kaotatud ärivõimaluse eest ega andmete kaotsimineku või riknemise eest, isegi kui meile öeldi, et selline kahju on võimalik."
+  },
+  "termination": {
+    "heading": "11. Lõpetamine",
+    "ending": "Te võite Nessie Cloudi kasutamise igal ajal lõpetada, öeldes oma tellimuse üles. Meie võime teie juurdepääsu peatada või lõpetada, kui te rikute neid tingimusi, kui tasud jäävad tasumata või kui seadus seda nõuab. Kui see on mõistlik, anname teile sellest enne teada ja anname võimaluse asi korda teha.",
+    "discontinuation": "Kui me lõpetame Nessie Cloudi pakkumise täielikult, anname teile sellest teada ja aja, mille jooksul oma andmed välja viia."
+  },
+  "changes": {
+    "heading": "12. Nende tingimuste muudatused",
+    "update": "Me võime neid tingimusi uuendada. Kui muudatus mõjutab oluliselt Nessie Cloudi kliente, anname sellest teada enne selle jõustumist ning uuendatud versioon avaldatakse sellel lehel koos kuupäevaga. Kui te muudatust ei nõustu vastu võtma, on teie õiguskaitsevahend Nessie Cloudi kasutamine lõpetada ja tellimus üles öelda."
+  },
+  "law": {
+    "heading": "13. Kohaldatav õigus ja jurisdiktsioon",
+    "governing": "Nende tingimuste suhtes kohaldatakse <strong>Tšehhi Vabariigi</strong> õigust ning kõigi nendest tingimustest või Nessie kasutamisest tulenevate vaidluste lahendamiseks on ainupädevad Tšehhi Vabariigi kohtud. Kui te olete tarbija, ei võta see teilt ära ühtegi kaitset, mis teil on teie elukohariigi kohustusliku õiguse alusel.",
+    "severability": "Kui mõni nende tingimuste osa osutub jõustamatuks, jääb ülejäänu jõusse."
+  },
+  "contact": {
+    "heading": "14. Kontakt",
+    "write": "Kirjutage aadressil <contact>{{email}}</contact> kõigi selle lehe teemade kohta."
+  }
+}

@@ -190,6 +190,8 @@ export const createThreadMessage = async (
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
+      ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
       ? { explicitGoalIntent: true } : {}),
@@ -277,6 +279,8 @@ export const createThreadMessage = async (
               mentions: mergedMentions,
               replyBroadcast: { rootMessageId },
               ...authorship,
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
+      ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
             } as Prisma.InputJsonValue,
           },

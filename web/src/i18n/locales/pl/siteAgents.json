@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Daj każdemu produktowi własnego agenta witryny",
+    "text": "Site Agent Toolbox łączy agenta z produktem internetowym, z którego korzysta twój zespół. W Nessie Admin tworzysz instalację dla tego produktu, konfigurujesz jego połączenie i kopiujesz jego własny fragment kodu do witryny. Możesz dodać kolejną instalację dla innego produktu bez współdzielenia jego połączenia, notatek konfiguracyjnych ani dostępu do witryny."
+  },
+  "can": {
+    "title": "Co agent potrafi",
+    "inspect": "Gdy osoba jest zalogowana w połączonej witrynie i ma uprawnienia do działania, agent może sprawdzić bieżącą stronę, wejść w widoczny link, wypełnić formularz i użyć jego kontrolek. Widzi stronę, na której jest osoba, i korzysta z istniejących uprawnień witryny. Czat pozostaje w bieżącej sesji przeglądarki. Nessie nie przechowuje transkrypcji ani historii uruchomień tego asystenta strony.",
+    "teach": "Administrator instalacji może nauczyć z poziomu czatu wielokrotnego użytku procedury dla strony. Jev sprawdza każdy proponowany wpis do pamięci. Informacje dotyczące konkretnej osoby lub zespołu są usuwane i sprawdzane ponownie, zanim procedurę będzie można zapisać. Zapisy nauki opisują kontrolki i kroki na stronie, a nie klientów ani treści zespołu."
+  },
+  "pays": {
+    "title": "Za użycie AI płaci zalogowany zespół",
+    "signIn": "Ludzie logują się przez UnlikeOtherAI w czacie Nessie i wybierają zespół, który płaci za wnioskowanie. Zużycie podlega istniejącym zasadom modeli i kredytów tego zespołu. Instalacja nie aktywuje subskrypcji ani okresu próbnego; cykliczne opłaty za instalację i okresy próbne nie są jeszcze dostępne.",
+    "frame": "Witryna otrzymuje połączenie z narzędziami strony. Ramka Nessie utrzymuje logowanie, wybór zespołu i żądania wnioskowania w origin Nessie."
+  },
+  "start": {
+    "title": "Pierwsze kroki",
+    "text": "W Nessie Admin otwórz Agentów witryn dla wybranego zespołu, zarejestruj dokładny bezpieczny origin witryny i skopiuj jej skrypt instalacyjny. Dodaj ten jeden skrypt do witryny, by pokazać czat. Nessie używa tej samej integracji w swoim panelu Pomocy, gdzie można przełączać się między pomocą na stronie a czatem.",
+    "setUp": "Skonfiguruj agenta witryny"
+  }
+}

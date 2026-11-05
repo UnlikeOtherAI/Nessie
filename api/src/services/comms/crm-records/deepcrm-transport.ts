@@ -1,6 +1,6 @@
 import type { McpToolResult } from '@nessie/mcp-client'
 import { z } from 'zod'
-import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { CrmRecordError, type CrmProviderMutation } from './provider.js'
 
 export const deepCrmPayload = (result: McpToolResult): unknown => {

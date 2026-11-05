@@ -10,8 +10,33 @@ import {
   commsInboxPath,
   type CommsInboxCriteria,
 } from '../../components/features/comms/inbox-criteria'
+import {
+  OUTREACH_HOME_PATH,
+  OUTREACH_HOME_TABS,
+  outreachHomePath,
+  type OutreachHomeTab,
+} from '../../components/features/comms/outreach/outreach-model'
 
-export type CommsMenuSection = 'dashboard' | 'inbox' | 'newsletter' | 'contacts' | 'businesses' | 'locations'
+export type CommsMenuSection =
+  | 'dashboard' | 'inbox' | 'newsletter' | 'outreach' | 'contacts' | 'businesses' | 'locations'
+
+/** Outreach's rows are its home's tabs, so the menu and the page never disagree about what is there. */
+export const COMMS_OUTREACH_ROWS = OUTREACH_HOME_TABS
+export type CommsOutreachRow = OutreachHomeTab
+export const commsOutreachPath = outreachHomePath
+
+/**
+ * An Outreach row is current when its page is on screen: Batches on the
+ * home's default tab and on every batch opened from it, any other row on its
+ * own tab and on the pages opened from it.
+ */
+export const isCommsOutreachRowActive = (row: CommsOutreachRow, pathname: string, search: string): boolean => {
+  if (pathname !== OUTREACH_HOME_PATH && !pathname.startsWith(`${OUTREACH_HOME_PATH}/`)) return false
+  if (pathname.startsWith(`${OUTREACH_HOME_PATH}/batches/`)) return row === 'batches'
+  if (pathname !== OUTREACH_HOME_PATH) return pathname.startsWith(`${OUTREACH_HOME_PATH}/${row}/`)
+  const tab = new URLSearchParams(search).get('tab')
+  return (COMMS_OUTREACH_ROWS.find((value) => value === tab) ?? 'batches') === row
+}
 
 /** Newsletter's rows: the campaigns, how they did, the signup forms that fill its lists, and its settings. */
 export const COMMS_NEWSLETTER_ROWS = ['campaigns', 'performance', 'forms', 'settings'] as const
@@ -47,6 +72,7 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
     return 'businesses'
   if (under(pathname, '/comms/dashboard')) return 'dashboard'
   if (under(pathname, '/comms/newsletter')) return 'newsletter'
+  if (under(pathname, OUTREACH_HOME_PATH)) return 'outreach'
   if (under(pathname, '/comms/inbox') || under(pathname, '/comms/conversations') || under(pathname, '/mail'))
     return 'inbox'
   if (under(pathname, '/comms/businesses') || pathname === '/comms/fields/businesses') return 'businesses'

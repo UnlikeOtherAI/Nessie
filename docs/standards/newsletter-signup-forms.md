@@ -182,8 +182,8 @@ link, or a colleague recorded consent they hold), `declined` (they left every
 newsletter, or asked not to be written to). DeepCRM keeps it in three system
 attributes of the person (`NEWSLETTER_CONSENT_DEEPCRM_ATTRIBUTES`), and
 `declined` is also its own do-not-contact entry, so every product that asks
-DeepCRM hears it; HubSpot keeps it in three contact properties Nessie defines
-the first time it writes one (`NEWSLETTER_CONSENT_HUBSPOT_PROPERTIES`).
+DeepCRM hears it. HubSpot is only an agent connector and receives no automatic
+consent writes from Nessie.
 
 - **It moves on the person's own act, at once.** Signing up, pressing the
   link, unsubscribing from everything and subscribing again each queue one
@@ -193,7 +193,7 @@ the first time it writes one (`NEWSLETTER_CONSENT_HUBSPOT_PROPERTIES`).
   record and its place on the list, through DeepCRM's subject-attested call —
   Nessie's app key and a context saying `actor: "subject"` for the one tool,
   with no person and no delegation (`subjectToolCallHeaders`,
-  `createDeepCrmSubjectToolCall`) — or HubSpot's sync token. Nothing waits for
+  `createDeepCrmSubjectToolCall`). Nothing waits for
   a colleague to open a page.
 
   | The act | The job |
@@ -209,7 +209,7 @@ the first time it writes one (`NEWSLETTER_CONSENT_HUBSPOT_PROPERTIES`).
   person looking, never from a cache (`null` when the CRM could not say). `PUT
   …/records/:recordId/consent` (`NewsletterConsentUpdateSchema`) records it in
   the CRM as them, as `manual` — DeepCRM's `crm_consent_set` under their
-  delegation, or HubSpot's properties — and `confirmed` needs where the
+  delegation — and `confirmed` needs where the
   consent came from. The audit names the state, never the reason's words.
 - **The audience leaves out `declined`**, read from the record as the sender
   reads it, and counts them in `skipped.declined`. `not_confirmed` people
@@ -377,9 +377,8 @@ chapter lands here. This is the part no request waits for, and the script.
   the sole source of the address: DeepCRM fills its email attribute as a scalar
   or array according to its schema, so Nessie does not put a scalar email in
   `create.data` for a multi-value attribute;
-  HubSpot is written with the authority's own connection — the contact found by
-  address or made for a signup, `nessie_marketing_consent`, `…_at` and
-  `…_source` made on first use, and a later act already recorded left standing.
+  historical HubSpot bindings refuse before reading credentials or making a
+  request. Their unresolved signups follow the existing retry/block lifecycle.
   A signup job acts only on the row in the state it expects: `not_confirmed`
   records the record on a `pending` row, `confirmed` adds it to the form's list
   through `addContactListMembers` (`@nessie/team-admin`, the one membership

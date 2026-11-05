@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
 import { observeProductOperation } from '../../lib/product-usage'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
@@ -122,7 +123,7 @@ export type SavePageInput = {
   // `folder` on a create is what makes an empty folder a folder. The API
   // contract accepts 'document' | 'folder'; a file node is created by the
   // upload route, never by this one.
-  kind?: Extract<KnowledgePageKind, 'document' | 'folder'>
+  kind?: Extract<KnowledgePageKind, 'document' | 'folder' | 'package'>
   labels?: string[]
   metadata?: Record<string, unknown> | null
   parentPageId?: string | null
@@ -173,12 +174,16 @@ export const useKnowledgeSpace = (spaceId?: string) => {
   })
 }
 
-export const useKnowledgePages = (spaceId?: string) => {
+export const useKnowledgePages = (spaceId?: string, sharedRootPageId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<KnowledgePageSummary[]>({
-    queryKey: knowledgeKeys.pageSummaries(spaceId),
-    queryFn: () => fetchKnowledgeSpacePages(apiClient, spaceId ?? ''),
+    queryKey: sharedRootPageId ? knowledgeKeys.sharedPageSummaries(spaceId, sharedRootPageId)
+      : knowledgeKeys.pageSummaries(spaceId),
+    queryFn: async () => sharedRootPageId
+      ? z.array(KnowledgePageSummarySchema).parse(await apiClient.get(
+        `/api/knowledge-base/spaces/${spaceId}/page-summaries?${new URLSearchParams({ sharedRootPageId })}`))
+      : fetchKnowledgeSpacePages(apiClient, spaceId ?? ''),
     enabled: Boolean(spaceId),
   })
 }

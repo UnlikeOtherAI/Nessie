@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Alamatnya",
+    "intro": "Setiap aplikasi AI terhubung ke Nessie di satu alamat:",
+    "summary": "Hanya itu yang dibutuhkan semuanya. Masuk, mendaftarkan aplikasi, dan memilih apa yang boleh dilakukannya semuanya terjadi di Nessie, di layar yang menyebut nama aplikasi dan tempat ia akan mengarahkan Anda kembali. Anda tidak pernah menyalin kunci atau token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> adalah server yang sama di alamat API-nya, yang ditampilkan Nessie di bawah Settings › Security; keduanya berfungsi. Menjalankan Nessie sendiri? Gunakan alamat API Anda sendiri dengan <code>/mcp</code> di belakangnya."
+  },
+  "chatgpt": {
+    "steps": [
+      "Buka <plugins>ChatGPT Plugins</plugins>, pilih tombol plus, lalu <strong>Add custom MCP server</strong>.",
+      "Beri nama <strong>Nessie</strong>, dan di bawah <strong>Connection</strong> masukkan <code>{{endpoint}}</code>.",
+      "Pilih OAuth untuk autentikasi. ChatGPT mendaftarkan dirinya sendiri ke Nessie; tidak ada yang perlu diisi lagi.",
+      "Konfirmasi peringatan tentang server kustom, lalu <strong>Create as a plugin</strong>.",
+      "ChatGPT membuka Nessie. Masuk jika diminta, pilih apa yang boleh dilakukannya, dan tekan <strong>Allow</strong>."
+    ],
+    "plans": "Apakah Anda dapat menambahkan server kustom bergantung pada paket ChatGPT Anda dan, di ruang kerja perusahaan, pada apa yang diizinkan admin-nya. OpenAI mengubah kontrol ini dari waktu ke waktu; jika milik Anda terlihat berbeda, ikuti <openai>langkah terkini dari OpenAI</openai> dengan alamat di atas."
+  },
+  "claude": {
+    "intro": "Di claude.ai, aplikasi desktop, atau aplikasi seluler:",
+    "steps": [
+      "Buka <strong>Customize › Connectors</strong> dan pilih <strong>Add custom connector</strong>.",
+      "Masukkan <code>{{endpoint}}</code> sebagai URL server. Biarkan OAuth client ID dan secret kosong.",
+      "Jika Claude menanyakan bagaimana ia harus mengidentifikasi dirinya, pilih <strong>Register automatically</strong>.",
+      "Pilih <strong>Connect</strong>. Claude membuka Nessie, tempat Anda memilih apa yang boleh dilakukannya dan menekan <strong>Allow</strong>."
+    ],
+    "teamPlans": "Pada paket Team atau Enterprise, Owner menambahkan connector sekali, di bawah <strong>Organization settings › Connectors</strong>, lalu setiap orang menghubungkannya dengan akun Nessie mereka sendiri. Panduan Anthropic: <anthropic>Menambahkan connector yang tidak ada di direktori</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Lalu jalankan <code>/mcp</code> dalam sesi dan pilih untuk melakukan autentikasi; Claude Code membuka browser Anda. Jangan menambahkan header <code>Authorization</code> sendiri."
+  },
+  "other": {
+    "heading": "Klien MCP lainnya",
+    "body": "Nessie menggunakan streamable HTTP dan profil otorisasi MCP: OAuth 2.1 dengan PKCE (S256), pendaftaran klien dinamis, refresh token, dan resource indicator. Klien yang mendukung server jarak jauh dengan OAuth hanya membutuhkan alamatnya. Agen baris perintah yang tidak dapat membuka browser memasangkan diri dengan kode pendek sebagai gantinya; lihat <mcp>MCP dan alat yang terhubung</mcp>."
+  },
+  "decide": {
+    "heading": "Apa yang Anda putuskan saat menghubungkan",
+    "intro": "Aplikasi bekerja di Nessie sebagai Anda, dan hanya menjangkau apa yang dapat Anda jangkau. Pada layar persetujuan, Anda memilih:",
+    "items": [
+      "<strong>Apa yang boleh dilakukannya.</strong> Membaca dan mengubah papan, membaca dokumen dan menulisnya sebagai draf, membaca Clients, bekerja di Clients, mengirim pesan ke pelanggan, dan mengoperasikan situs web tim Anda. Mengirim pesan ke pelanggan dan mengoperasikan situs web dimatikan kecuali Anda menyalakannya. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap penerbitan.",
+      "<strong>Tim mana saja.</strong> Tim tempat Anda berada, dan tim lain dalam organisasi Anda yang Anda centang. Aplikasi bekerja dalam satu tim pada satu waktu dan tidak pernah memindahkan apa pun di antara mereka."
+    ],
+    "lifetime": "Koneksi berlaku 90 hari. Setelah itu, hubungkan aplikasi lagi."
+  },
+  "can": {
+    "heading": "Yang bisa dilakukannya",
+    "items": [
+      "<strong>Tiket:</strong> menemukan proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, serta mengelola label, jenis tiket, dan checklist.",
+      "<strong>Dokumen:</strong> membaca ruang pengetahuan Anda, menyusun dan mengedit dokumen serta spreadsheet, dan meminta Anda menerbitkan salah satunya.",
+      "<strong>Clients:</strong> membaca dan mengerjakan kotak masuk pelanggan melalui email, SMS, Facebook, Instagram, dan chat situs web; menyimpan kontak dan daftar kontak; menyiapkan kampanye newsletter, yang selalu dikirim oleh seseorang; serta membaca pengiriman formulir kontak."
+    ],
+    "start": "Mulai percakapan dengan sesuatu seperti “tampilkan daftar proyek Nessie saya”."
+  },
+  "manage": {
+    "heading": "Melihat dan memutus koneksi yang Anda buat",
+    "body": "Setiap aplikasi yang terhubung tercantum di Nessie di bawah <strong>Settings › Security › Programs signed in as you</strong>, beserta apa yang boleh dilakukannya, tim mana yang dijangkaunya, dan kapan terakhir digunakan. Revoke mengakhirinya seketika. Pemilik organisasi melihat setiap koneksi dalam organisasi, dan dapat mematikan koneksi baru sepenuhnya di bawah <strong>Admin › Security › Programs signed in as people</strong>."
+  },
+  "trouble": {
+    "heading": "Jika terjadi masalah",
+    "items": [
+      "<strong>“Connect Nessie again.”</strong> Masa 90 hari sudah habis, koneksinya dicabut, atau Anda sudah keluar di semua perangkat. Hapus Nessie dari aplikasi lalu tambahkan lagi.",
+      "<strong>“This connection request has expired or was already answered.”</strong> Layar persetujuan menunggu sepuluh menit. Mulai menghubungkan lagi dari aplikasi.",
+      "<strong>A tool says a permission is missing.</strong> Anda tidak mencentangnya saat mengizinkan aplikasi. Cabut koneksi lalu hubungkan lagi, dengan mencentang izinnya.",
+      "<strong>“This connection can no longer reach the team…”</strong> Anda sudah keluar dari tim itu. Koneksi untuk tim lainnya tetap berfungsi; hubungkan lagi untuk menambahkannya kembali."
+    ]
+  },
+  "discover": {
+    "heading": "Untuk agen dan alat yang menemukan server",
+    "intro": "Nessie menerbitkan dokumen standar yang dicari agen:",
+    "catalogs": "<code>{{catalog}}</code> dan <code>{{apiCatalog}}</code> — AI Catalog, yang menunjuk ke Server Card di <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> dan <code>{{authorizationServer}}</code> — cara masuk (RFC 9728 dan RFC 8414). Panggilan tanpa autentikasi ke endpoint MCP mengarah ke yang pertama.",
+    "registry": "<code>{{registryName}}</code> di MCP Registry resmi.",
+    "llms": "<code>{{llms}}</code> — halaman ini dan sisa dokumentasinya, untuk dibaca oleh model bahasa."
+  }
+}

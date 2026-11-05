@@ -62,6 +62,7 @@ export interface ChannelConversationSurfaceProps {
   conversationsColumn: AgentDmConversations | null
   /** An agent DM's conversations as its first section, where no column holds them. */
   conversationsTab: AgentDmConversations | null
+  packageEditor?: boolean
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   /**
@@ -310,7 +311,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ChannelTabBar
+          {!props.packageEditor ? <ChannelTabBar
             showAgentTab={agentTabAvailable}
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
@@ -319,7 +320,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             showTodosTab={todosTabAvailable}
             visibleActiveTab={visibleActiveTab}
             onSelectTab={setActiveTab}
-          />
+          /> : null}
 
           <div
             className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
@@ -434,7 +435,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 && activeChannel.dmUserId === me.user.id ? <div className="px-5">
                   <AgentPersonalPlanUsage agentId={conversationAgent.id} />
                 </div> : null}
-            <ChannelComposer canSetGoal={Boolean(conversationAgent)}
+            <ChannelComposer canSetGoal={!props.packageEditor && Boolean(conversationAgent)}
+              allowAttachments={!props.packageEditor}
               attachments={composer.attachments}
               inviteErrors={composer.inviteErrors}
               invitingAgentId={composer.invitingAgentId}
@@ -455,10 +457,10 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               onInsertHashSign={() => composer.mentionRef.current?.insertHashSign()}
               onInvitePendingAgent={(agentId) => void composer.invitePendingAgent(agentId)}
               onConfirmSecretCapture={composer.confirmSecretCapture}
-              researchButton={researchButton}
-              onOpenExecutorRun={executorLauncher.open}
+              researchButton={props.packageEditor ? undefined : researchButton}
+              onOpenExecutorRun={props.packageEditor ? undefined : executorLauncher.open}
               executorLeaseIndicator={executorLauncher.leaseIndicator}
-              kelpieControl={kelpieControl}
+              kelpieControl={props.packageEditor ? undefined : kelpieControl}
               onOversizePaste={composer.setOversizePaste}
               onSubmitForm={(event) => {
                 feedScroll.pinToBottom()

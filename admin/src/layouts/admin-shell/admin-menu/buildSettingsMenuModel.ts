@@ -31,7 +31,6 @@ export const buildSettingsMenuModel = ({ pathname, t, viewer }: SettingsMenuInpu
           id: item.path,
           kind: 'row',
           label: t(`overhaul.settingsNav.${item.labelKey}`),
-          title: item.labelKey === 'hubspot' ? t(`overhaul.settingsNav.${item.labelKey}`) : undefined,
           leading: item.leading,
           selection: isSettingsNavItemActive(item, pathname) ? 'current' : undefined,
           to: item.path,

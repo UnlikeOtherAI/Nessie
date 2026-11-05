@@ -1,31 +1,18 @@
 import { faBars, faChevronDown, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCopy, useNamespaces } from '../i18n/catalog'
+import { LanguagePicker } from '../i18n/LanguagePicker'
+import { LocalLink } from '../i18n/paths'
+import { Rich } from '../i18n/rich'
 import { pagesInGroup } from '../pages/registry'
 import { useLandingTeams } from '../signed-in-teams/use-landing-teams'
-import { accountUrl, cookieCopy, navItems, signInUrl } from './content'
+import { accountUrl, navItems, signInUrl } from './content'
 import { readConsent, writeConsent, type Consent } from './cookie-consent'
 import { Button, openCookieEvent } from './ui'
 import { HangingWave } from './wave'
 
-/**
- * A homepage anchor has to work from a documentation page too, where there is
- * no `#control` to scroll to — so an in-page link becomes a link home to
- * that section. A router `Link` handles the rest.
- */
-const NavTarget = ({ children, className, href, onClick }: {
-  children: React.ReactNode
-  className?: string
-  href: string
-  onClick?: () => void
-}) => {
-  if (href.startsWith('http') || href.startsWith('mailto:')) {
-    return <a className={className} href={href} onClick={onClick}>{children}</a>
-  }
-  const to = href.startsWith('#') ? `/${href}` : href
-  return <Link className={className} onClick={onClick} to={to}>{children}</Link>
-}
+type MenuEntry = { href: string; label: string; summary: string }
 
 /**
  * A top-level item that really does open something.
@@ -36,26 +23,13 @@ const NavTarget = ({ children, className, href, onClick }: {
  * component does, and the panel it promises opens on click, on hover, and on
  * keyboard focus, and closes on Escape or a click outside.
  */
-const NavMenu = ({ item, onNavigate }: {
-  item: {
-    href: string
-    items?: { href: string; label: string; summary: string }[]
-    label: string
-    menu: 'resources' | 'solutions' | 'team' | 'why'
-  }
+const NavMenu = ({ entries, label, onNavigate }: {
+  entries: MenuEntry[]
+  label: string
   onNavigate: () => void
 }) => {
   const [open, setOpen] = useState(false)
   const holder = useRef<HTMLDivElement>(null)
-  // A menu is either a group of pages from the registry or a hand-written list
-  // of places on this page. Both render the same; only where they come from
-  // differs, because a homepage section is not a page and never will be.
-  const entries = item.items
-    ?? pagesInGroup(item.menu as 'resources' | 'solutions' | 'why').map((page) => ({
-      href: page.path,
-      label: page.navLabel ?? page.title,
-      summary: page.summary,
-    }))
 
   useEffect(() => {
     if (!open) return undefined
@@ -85,49 +59,76 @@ const NavMenu = ({ item, onNavigate }: {
         onClick={() => setOpen(!open)}
         type="button"
       >
-        {item.label}
+        {label}
         <FontAwesomeIcon className={open ? 'n-nav-chevron n-nav-chevron-up' : 'n-nav-chevron'} icon={faChevronDown} />
       </button>
       <div className={open ? 'n-nav-panel n-nav-panel-open' : 'n-nav-panel'}>
         {entries.map((entry) => (
-          <NavTarget
+          <LocalLink
             className="n-nav-panel-item"
-            href={entry.href}
             key={entry.href}
             onClick={() => { setOpen(false); onNavigate() }}
+            to={entry.href}
           >
             <strong>{entry.label}</strong>
             <span>{entry.summary}</span>
-          </NavTarget>
+          </LocalLink>
         ))}
       </div>
     </div>
   )
 }
 
+/**
+ * A menu is either a group of pages from the registry or a hand-written list
+ * of places on the homepage. Both render the same; only where they come from
+ * differs, because a homepage section is not a page and never will be.
+ */
+const useNavigation = () => {
+  const get = useNamespaces(['common'])
+  const nav = get('common').nav
+  const fromRegistry = (group: 'resources' | 'solutions' | 'why'): MenuEntry[] =>
+    pagesInGroup(group).map((page) => {
+      const copy = page.copy(get)
+      return { href: page.path, label: copy.navLabel, summary: copy.summary }
+    })
+  return navItems.map((item) => {
+    if (item.menu === 'team' || item.menu === 'solutions') {
+      const group: { label: string; items: Record<string, { label: string; summary: string }> } = nav[item.menu]
+      const entries = item.items.map((entry) => ({ href: entry.href, ...group.items[entry.key]! }))
+      return { entries, href: item.href, key: item.key, label: group.label }
+    }
+    const entries = item.menu === 'none' ? null : fromRegistry(item.menu)
+    return { entries, href: item.href, key: item.key, label: nav[item.key] }
+  })
+}
+
 export function Header() {
   const [open, setOpen] = useState(false)
   const { settled, signedIn } = useLandingTeams()
+  const copy = useCopy('common')
+  const navigation = useNavigation()
   return (
     <header className="n-header">
       <div className="n-header-inner">
-        <Link className="n-brand" to="/">
+        <LocalLink className="n-brand" to="/">
           <img alt="" src="/nessie-mark.svg" />
           nessie
-        </Link>
-        <nav aria-label="Main" className={open ? 'n-nav n-nav-open' : 'n-nav'}>
-          {navItems.map((item) => (
-            item.menu === 'none'
-              ? (
-                <NavTarget href={item.href} key={item.label} onClick={() => setOpen(false)}>
+        </LocalLink>
+        <nav aria-label={copy.nav.label} className={open ? 'n-nav n-nav-open' : 'n-nav'}>
+          {navigation.map((item) => (
+            item.entries
+              ? <NavMenu entries={item.entries} key={item.key} label={item.label} onNavigate={() => setOpen(false)} />
+              : (
+                <LocalLink key={item.key} onClick={() => setOpen(false)} to={item.href}>
                   {item.label}
-                </NavTarget>
+                </LocalLink>
               )
-              : <NavMenu item={item} key={item.label} onNavigate={() => setOpen(false)} />
           ))}
         </nav>
         <div className="n-header-actions">
-          <button aria-label="Search" className="n-icon-btn" type="button">
+          <LanguagePicker />
+          <button aria-label={copy.header.search} className="n-icon-btn" type="button">
             <FontAwesomeIcon icon={faMagnifyingGlass} />
           </button>
           {/* One door, and which door depends on who is at it. A page that has
@@ -141,10 +142,10 @@ export function Header() {
               // Primary, because for somebody already signed in this is the
               // thing they came back for — the quiet link is for the visitor
               // who has to sign in before anything else can happen.
-              ? <Button href={accountUrl}>Your account</Button>
-              : <a className="n-signin" href={signInUrl}>Sign in</a>)
+              ? <Button href={accountUrl}>{copy.header.account}</Button>
+              : <a className="n-signin" href={signInUrl}>{copy.header.signIn}</a>)
             : null}
-          <button aria-label="Menu" className="n-icon-btn n-menu" onClick={() => setOpen(!open)} type="button">
+          <button aria-label={copy.header.menu} className="n-icon-btn n-menu" onClick={() => setOpen(!open)} type="button">
             <FontAwesomeIcon icon={open ? faXmark : faBars} />
           </button>
         </div>
@@ -154,7 +155,24 @@ export function Header() {
   )
 }
 
+/** True once the page is running in a browser, after the server-rendered markup has been adopted. */
+const useMounted = () => {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  return mounted
+}
+
+/**
+ * Drawn only in the browser: the prerendered page cannot know whether this
+ * visitor has already answered, and a bar that flashed up for people who had
+ * would be worse than one that appears a moment after the page does.
+ */
 export function CookieBar() {
+  return useMounted() ? <CookieBarBody /> : null
+}
+
+function CookieBarBody() {
+  const copy = useCopy('common').cookie
   const [open, setOpen] = useState(() => readConsent() === null)
   const [prefs, setPrefs] = useState(false)
   const [analytics, setAnalytics] = useState(() => readConsent()?.analytics ?? false)
@@ -178,24 +196,20 @@ export function CookieBar() {
   }
 
   return (
-    <div aria-label="Cookie consent" className="n-cookie" role="dialog">
+    <div aria-label={copy.label} className="n-cookie" role="dialog">
       <div className="n-cookie-body">
         <p>
-          {cookieCopy.text} <Link to="/privacy">{cookieCopy.policy}</Link>
+          {copy.text} <LocalLink to="/privacy">{copy.policy}</LocalLink>
         </p>
         {prefs && (
           <div className="n-cookie-prefs">
             <label>
               <input checked disabled type="checkbox" />
-              <span>
-                <strong>Essential</strong> Needed for sign-in and security. Always on.
-              </span>
+              <span><Rich text={copy.essential} /></span>
             </label>
             <label>
               <input checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} type="checkbox" />
-              <span>
-                <strong>Analytics</strong> Helps us understand which pages are useful.
-              </span>
+              <span><Rich text={copy.analytics} /></span>
             </label>
           </div>
         )}
@@ -203,18 +217,18 @@ export function CookieBar() {
       <div className="n-cookie-actions">
         {prefs ? (
           <button className="n-btn n-btn-ghost" onClick={() => save({ analytics })} type="button">
-            Save choices
+            {copy.save}
           </button>
         ) : (
           <button className="n-btn n-btn-ghost" onClick={() => setPrefs(true)} type="button">
-            Preferences
+            {copy.preferences}
           </button>
         )}
         <button className="n-btn n-btn-ghost" onClick={() => save({ analytics: false })} type="button">
-          Reject non-essential
+          {copy.reject}
         </button>
         <button className="n-btn" onClick={() => save({ analytics: true })} type="button">
-          Accept all
+          {copy.accept}
         </button>
       </div>
     </div>

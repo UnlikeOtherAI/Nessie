@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Ez egy tervezet.</strong> Azt írja le, hogyan működik ma a Nessie valójában, de jogász még nem nézte át, és a Nessie még nem indult el. Kezeld szándéknyilatkozatként, ne kész szerződésként.",
+  "parties": {
+    "heading": "1. Kivel állapodsz meg",
+    "company": "A Nessie-t az <strong>UnlikeOtherAI s.r.o.</strong> készíti, a Cseh Köztársaságban bejegyzett társaság. Ezekben a feltételekben a „mi” és a „minket” erre a társaságra utal, a „te” pedig arra a személyre vagy szervezetre, aki a Nessie-t használja."
+  },
+  "cloud": {
+    "heading": "2. A Nessie Cloud használata",
+    "scope": "Ezek a feltételek a Nessie Cloudra vonatkoznak: mi üzemeltetjük neked a Nessie-t, te pedig havi díjat fizetsz nekünk."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: fiókok és bejelentkezés",
+    "sso": "A Nessie Cloudnak nincsenek saját jelszavai. Az <strong>UnlikeOtherAI SSO</strong>-n keresztül jelentkezel be, amely eldönti, ki vagy, melyik szervezethez tartozol, és mely csapatoknak vagy a tagja. A fiókodat, a profilodat és a szervezeted tagságát ott hozzák létre és ott módosítják, nem a Nessie-ben.",
+    "consequences": "Ennek három gyakorlati következménye van. Az UnlikeOtherAI-beli adminisztrátoraid szabályozzák, ki férhet hozzá a Nessie-bérlődhöz. Ha valakit ott eltávolítanak, itt is elveszíti a hozzáférését. És ha megszünteted az UnlikeOtherAI-fiókodat, vele együtt elveszíted a hozzáférésedet a Nessie Cloudhoz is.",
+    "responsibility": "Te felelsz mindazért, ami a szervezeted fiókjai alatt történik. Ha úgy látod, hogy valaki visszaélt egy fiókkal, jelezd nekünk a <contact>{{email}}</contact> címen."
+  },
+  "use": {
+    "heading": "4. Elfogadható használat",
+    "intro": "Bárhogyan használod a Nessie-t, ne tedd a következőket:",
+    "items": [
+      "ne szegd meg vele a jogszabályokat, és ne segíts vele másnak megszegni őket;",
+      "ne használd emberek zaklatására, megtévesztésére, megszemélyesítésére vagy bántására – ideértve azt is, ha egy ügynökkel olyan e-mailt küldetsz, amely valaki másnak adja ki magát;",
+      "ne próbálj meg hozzáférni más ügyfél adataihoz, ne lépj ki a saját bérlődből, és ne zavard a szervezetek közötti elkülönítést;",
+      "ne csatlakoztass olyan postafiókot, naptárat, MCP-szervert vagy egyéb fiókot, amelynek csatlakoztatására nem vagy jogosult;",
+      "ne irányítsd egy ügynök eszközeit olyan infrastruktúrára, amely nem a tiéd, hogy megtámadd vagy túlterheld;",
+      "ne add tovább vagy ne lásd el saját márkanévvel a Nessie Cloudot, és ne használd egy versengő termék háttérrendszereként."
+    ],
+    "credentials": "A Nessie igyekszik távol tartani a hitelesítő adatokat a beszélgetésektől: egy szűrő visszautasítja azokat az üzeneteket, amelyek titkot tartalmazni látszanak, és felajánlja, hogy az értéket inkább egy széfben tárolja. Ez biztonsági háló, nem garancia. A hitelesítő adatok chatből való távol tartása továbbra is a te felelősséged."
+  },
+  "fees": {
+    "heading": "5. Díjak, számlázás és adó",
+    "intro": "A Nessie Cloudot havonta számlázzuk. A közzétett árak:",
+    "table": {
+      "columns": {
+        "what": "Mi",
+        "price": "Ár",
+        "counted": "Hogyan számoljuk"
+      },
+      "rows": [
+        {
+          "what": "Emberek",
+          "price": "3 € felhasználónként / hó",
+          "counted": "A szervezetedben lévő minden emberi felhasználó után."
+        },
+        {
+          "what": "Tárhely",
+          "price": "10 € TB-onként / hó",
+          "counted": "Egy számla az egész csapatnak. A felhasználók számával soha nem szorozzuk."
+        },
+        {
+          "what": "AI-munkatársak",
+          "price": "Nincs helydíj",
+          "counted": "Az ügynökök nem foglalnak helyet, akárhányat hozol létre."
+        },
+        {
+          "what": "Következtetés",
+          "price": "Tokenenként",
+          "counted": "Csak akkor számolunk fel díjat, ha egy ügynök az általunk biztosított modelleken fut."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Hozhatod a saját AI-fiókjaidat.</strong> Ha olyan AI-fiókokat csatlakoztatsz, amelyekért már fizetsz – előfizetéseket is –, az ügynökeid azokon futnak, és a következtetésért nem számítunk fel semmit. A szolgáltatódnak közvetlenül, az ő feltételei szerint fizetsz. Ha inkább az általunk biztosított modelleket használod, tokenenként számlázunk.",
+    "ledger": "A Nessie minden modellhívást rögzít egy tokenköltség-főkönyvben: a szolgáltatót, a modellt, a tokenek számát és a becsült költséget, szervezet, csapat, projekt, csatorna, ügynök és személy szerinti bontásban. A használati díjak ezen a főkönyvön alapulnak, és te is láthatod.",
+    "billing": "Maga a számlázás az UnlikeOtherAI-ban van, nem a Nessie-ben. A kimutatásod, az előfizetésed és a fizetési adataid ott találhatók, a kártyás fizetéseket pedig a Stripe dolgozza fel. A Nessie nem tárol kártyaadatokat, előfizetést vagy számlát."
+  },
+  "data": {
+    "heading": "6. Az adataid, és hogy kié a tulajdonjog",
+    "ownership": "<strong>A tartalmad a tiéd marad.</strong> Az üzenetek, fájlok, dokumentumok, feladatok, az ügynökök beállításai és minden más, amit a Nessie-be teszel, hozzád tartozik. Nem tartunk igényt a tulajdonjogára, és nem adjuk el.",
+    "processing": "Azért kezeljük, hogy a szolgáltatást működtessük: hogy tároljuk és kézbesítsük, hogy egy ügynök futásakor elküldjük annak a modellszolgáltatónak, amellyel a telepítésed be van állítva, hogy indexeljük, hogy az ügynökök és a keresés megtalálhassák, valamint hogy vezessük a naplót és a költségfőkönyvet, amelyre a termék épül. Hogy mi történik a személyes adatokkal, és ki más fér hozzájuk, azt az <privacy>adatvédelmi tájékoztató</privacy> ismerteti.",
+    "selfHosted": "Ha saját üzemeltetésű megoldást használsz, ebből semmi nincs nálunk. A te infrastruktúrádon van, és mi soha nem látjuk."
+  },
+  "agents": {
+    "heading": "7. AI-munkatársak, és amiért te felelsz",
+    "software": "A Nessie ügynökei szoftverek. Nem emberek, nem munkavállalók és nem szakmai tanácsadók. Úgy állítanak elő kimenetet, hogy egy nyelvi modellt kérdeznek, ami azt jelenti, hogy a kimenet lehet téves, hiányos vagy kitalált – és téves úgy, hogy magabiztosnak hangzik.",
+    "responsibility": "<strong>Te felelsz azért, amit az ügynökeid tesznek.</strong> Te döntöd el, mely ügynökök léteznek, mihez férhetnek hozzá, milyen eszközökkel rendelkeznek, mely postafiókokat használhatják, és mi fut le anélkül, hogy előbb ember ránézne. A Nessie jóváhagyási kapukat ad, amelyek a nagy horderejű műveleteket addig tartják vissza, amíg valaki el nem fogadja őket; naplót arról, mit tett az egyes ügynök és mit utasítottak vissza; valamint ügynökönkénti hatókört, hogy az ügynök csak azokat a csatornákat, projekteket és dokumentumokat lássa, amelyeket neki adtál. Hogy bekapcsolod-e ezeket a védelmeket, és hol húzod meg a határt, az a te döntésed.",
+    "actions": "Az ügynökök küldhetnek e-mailt valódi címről, válaszolhatnak egy általad csatlakoztatott postafiókban, hívhatnak külső eszközöket, és cselekedhetnek más rendszerekben. Ha ezt teszik, az a te szervezeted cselekvése. Az ügynökök kimenetét ne használd jogi, orvosi, pénzügyi vagy biztonságkritikus célra anélkül, hogy egy szakképzett személy átnézné."
+  },
+  "availability": {
+    "heading": "8. Rendelkezésre állás és támogatás",
+    "intro": "Azt szeretnénk, hogy a Nessie Cloud megbízható legyen, és inkább megmondjuk, mit nem ígérünk, mint hogy olyat ígérjünk, amit nem tudunk betartani.",
+    "items": [
+      "<strong>Nem vállalunk rendelkezésre állási garanciát.</strong> Nem teszünk közzé SLA-t, és nem tartozunk szolgáltatási jóváírással.",
+      "A Nessie Cloudba folyamatosan telepítünk változtatásokat. Funkciókat módosíthatunk, hozzáadhatunk vagy eltávolíthatunk, és ami számodra fontos, az egy frissítés után másképp működhet.",
+      "A Nessie egyes részei olyan szolgáltatásoktól függenek, amelyeket nem mi üzemeltetünk – modellszolgáltatók, levelezési szolgáltatók, böngésző- és keresőszolgáltatók, azonosítás. Ha ezek egyike nem működik, vagy elutasít egy kérést, a Nessie ezen része leáll, és ezt nem tudjuk helyetted megjavítani.",
+      "A támogatás e-mailben érhető el a <contact>{{email}}</contact> címen."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Szavatosság",
+    "disclaimer": "A Nessie Cloudot észszerű szakértelemmel és gondossággal nyújtjuk. Ezen túl, és amennyire a jog megengedi, nem vállalunk szavatosságot: sem azért, hogy a szolgáltatás megszakítás és hiba nélkül működik, sem azért, hogy megfelel az igényeidnek, sem azért, hogy amit egy AI-modell általa előállít, az pontos."
+  },
+  "liability": {
+    "heading": "10. Felelősség",
+    "mandatory": "Semmi ebben a dokumentumban nem korlátozza azt a felelősséget, amelyet jogszabály nem enged korlátozni – ideértve a gondatlanságból okozott halálért vagy testi sérülésért, valamint a csalásért viselt felelősséget.",
+    "exclusions": "Ennek fenntartásával, és amennyire a jog megengedi, nem felelünk közvetett, különös, járulékos vagy következményi károkért, elmaradt nyereségért, bevételkiesésért vagy üzletvesztésért, illetve adatvesztésért vagy adatsérülésért, még akkor sem, ha jelezted nekünk a kár lehetőségét."
+  },
+  "termination": {
+    "heading": "11. Megszűnés",
+    "ending": "A Nessie Cloud használatát bármikor abbahagyhatod az előfizetésed lemondásával. Felfüggeszthetjük vagy megszüntethetjük a hozzáférésedet, ha megszeged ezeket a feltételeket, ha a díjak kifizetetlenek maradnak, vagy ha a jog ezt megköveteli. Ahol ez észszerű, előbb szólunk, és lehetőséget adunk a helyrehozásra.",
+    "discontinuation": "Ha a Nessie Cloud kínálását teljesen megszüntetjük, előre értesítünk, és időt hagyunk, hogy kimenthesd az adataidat."
+  },
+  "changes": {
+    "heading": "12. A feltételek módosítása",
+    "update": "Frissíthetjük ezeket a feltételeket. Ha egy módosítás lényegesen érinti a Nessie Cloud ügyfeleit, a hatálybalépés előtt szólunk, a frissített változatot pedig a dátumával együtt közzétesszük ezen az oldalon. Ha nem fogadod el a módosítást, a jogorvoslatod az, hogy abbahagyod a Nessie Cloud használatát, és lemondod az előfizetést."
+  },
+  "law": {
+    "heading": "13. Irányadó jog és joghatóság",
+    "governing": "Ezekre a feltételekre a <strong>Cseh Köztársaság</strong> joga az irányadó, és a belőlük vagy a Nessie használatából eredő vitákban kizárólag a Cseh Köztársaság bíróságai rendelkeznek joghatósággal. Ha fogyasztó vagy, ez nem szünteti meg azt a védelmet, amely a lakóhelyed szerinti ország kógens joga alapján megillet.",
+    "severability": "Ha ezeknek a feltételeknek valamelyik rendelkezése végrehajthatatlannak bizonyul, a többi hatályban marad."
+  },
+  "contact": {
+    "heading": "14. Kapcsolat",
+    "write": "Az ezen az oldalon szereplő bármilyen kérdéssel írj a <contact>{{email}}</contact> címre."
+  }
+}

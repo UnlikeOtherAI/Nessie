@@ -9,6 +9,7 @@ import {
   type PaginationDirection,
   type PaginationMeta,
   ClientsAttentionSummarySchema,
+  ExecutorFolderSyncAlertSummarySchema,
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -18,8 +19,9 @@ import {
   TeamInvitationAlertMetadataSchema,
   type UserAlertRecord,
 } from '../contracts/alerts.js'
+import { readVisibleAlertPage } from './alert-page.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
-import { consumeAlertReaderAuthority, type AlertReaderInput } from './alert-reader-authority.js'
+import { consumeAlertReaderAuthority, type AlertReader, type AlertReaderInput } from './alert-reader-authority.js'
 import type { UserAlertReaderAuthority } from '@nessie/db'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
@@ -113,7 +115,7 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
   const endpoint = alert.commsEndpoint
   if (!parsed.success || !endpoint) return null
   const { reason } = parsed.data
-  if (reason === 'channel_needs_reconnecting') {
+  if (reason === 'channel_needs_reconnecting' || reason === 'service_paused') {
     return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
   }
   return {
@@ -202,6 +204,13 @@ const mapAlertRecord = (
   ...(alert.kind === 'sms_application_decision'
     ? { smsApplicationDecision: SmsApplicationDecisionSummarySchema.safeParse(alert.metadata).data ?? null }
     : {}),
+  // The computer whose Sync tab the row opens, and what happened there.
+  ...(alert.kind === 'executor_folder_sync'
+    ? {
+        executorId: alert.executorId ?? null,
+        executorFolderSync: ExecutorFolderSyncAlertSummarySchema.safeParse(alert.metadata).data ?? null,
+      }
+    : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId ?? alert.message?.agentId ?? null,
@@ -222,6 +231,19 @@ const unreadCount = (
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
   } })
 
+type ReaderInput = AlertReaderInput & {
+  currentTeamIds?: string[]
+  /** The request's one admission (`admitAlertReader`); without it the read consumes its own. */
+  reader?: AlertReader
+}
+
+/** The reader's authority and announcement teams: the request's admission, or one consumed here. */
+const resolveReader = async (
+  prisma: PrismaClient, input: ReaderInput,
+): Promise<{ currentAuthority?: UserAlertReaderAuthority; currentTeamIds?: string[] }> =>
+  input.reader ?? { currentAuthority: await consumeAlertReaderAuthority(prisma, input),
+    currentTeamIds: input.currentTeamIds }
+
 // An announcement is the team's whose room it is in: a shared room's team is
 // its channel root's (`Project.teamId`), never its hidden system team.
 const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereInput =>
@@ -241,50 +263,47 @@ export const listUserAlerts = async (
     direction?: PaginationDirection
     limit?: number
     unreadOnly?: boolean
+    /** Count every matching record for `meta.total`. Only the full Alerts page asks; the bell does not. */
+    includeTotal?: boolean
     currentTeamIds?: string[]
+    reader?: AlertReader
     personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
-  // the cursors and the total (docs/standards/design-system.md → "a big
-  // element is one contract from the API to the pixel"). The unread count is
-  // its own fact and is served by
+  // the cursors and, when asked for, the total (docs/standards/design-system.md
+  // → "a big element is one contract from the API to the pixel"). The unread
+  // count is its own fact and is served by
   // `GET /api/alerts/summary`; returning it inside the page made this endpoint
   // the one list `usePagedList` could not read.
   data: UserAlertRecord[]
   meta: PaginationMeta
 }> => {
   const limit = resolvePageLimit(input.limit)
-  const currentAuthority = await consumeAlertReaderAuthority(prisma, input)
+  const { currentAuthority, currentTeamIds } = await resolveReader(prisma, input)
   const conditions: Prisma.UserAlertWhereInput[] = [
     visibleUserAlertWhere({ ...input, currentAuthority }),
-    announcementVisibilityWhere(input.currentTeamIds),
+    announcementVisibilityWhere(currentTeamIds),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
 
   // The total is counted against the same filters but before the cursor is
   // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
-  // after the one this page starts at.
-  const total = await prisma.userAlert.count({ where: { AND: conditions } })
+  // after the one this page starts at. It costs a second pass over the whole
+  // visibility predicate, so it is counted only when the caller asks for it.
+  const total = input.includeTotal ? await prisma.userAlert.count({ where: { AND: conditions } }) : undefined
 
   const parsed = decodeKeysetCursor(input.cursor)
-  const backwards = input.direction === 'backward'
-  if (parsed) {
-    conditions.push({ OR: [
-      { createdAt: { [backwards ? 'gt' : 'lt']: parsed.createdAt } },
-      { createdAt: parsed.createdAt, id: { [backwards ? 'gt' : 'lt']: parsed.id } },
-    ] })
-  }
-
-  const rows = await prisma.userAlert.findMany({
-    where: { AND: conditions },
-    orderBy: backwards
-      ? [{ createdAt: 'asc' }, { id: 'asc' }]
-      : [{ createdAt: 'desc' }, { id: 'desc' }],
+  const rows = await readVisibleAlertPage(prisma, {
+    recipient: { organizationId: input.organizationId, userId: input.userId,
+      ...(input.unreadOnly ? { readAt: null } : {}) },
+    visible: { AND: conditions },
+    cursor: parsed,
+    backwards: input.direction === 'backward',
     take: limit + 1,
-    include: alertInclude,
+    read: (where, orderBy) => prisma.userAlert.findMany({ where, orderBy, include: alertInclude }),
   })
 
   const page = buildPage({
@@ -337,18 +356,19 @@ const finalizeAttentionSummary = (
 
 export const getAttentionSummary = async (
   prisma: PrismaClient,
-  input: AlertReaderInput & { currentTeamIds?: string[] },
+  input: ReaderInput,
 ): Promise<{
   assignedWork: AttentionSummarySection
   knowledge: AttentionSummarySection
   unreadCount: number
 }> => {
-  const currentAuthority = await consumeAlertReaderAuthority(prisma, input)
+  const { currentAuthority, currentTeamIds } = await resolveReader(prisma, input)
+  // One pass over the visibility predicate answers both the unread count and
+  // the two surface sections: every unread visible row, by id, kind and project.
   const rows = await prisma.userAlert.findMany({
     where: {
-      AND: [visibleUserAlertWhere({ ...input, currentAuthority }), announcementVisibilityWhere(input.currentTeamIds)],
+      AND: [visibleUserAlertWhere({ ...input, currentAuthority }), announcementVisibilityWhere(currentTeamIds)],
       readAt: null,
-      kind: { in: ['task_assigned', 'knowledge_published'] },
     },
     select: { id: true, kind: true, projectId: true },
   })
@@ -359,6 +379,7 @@ export const getAttentionSummary = async (
     projects: {}, total: 0, versions: {}, alertIds: {},
   }
   for (const row of rows) {
+    if (row.kind !== 'task_assigned' && row.kind !== 'knowledge_published') continue
     const category = row.kind === 'task_assigned' ? assignedWork : knowledge
     category.total += 1
     if (!row.projectId) continue
@@ -370,7 +391,7 @@ export const getAttentionSummary = async (
   return {
     assignedWork: finalizeAttentionSummary(assignedWork),
     knowledge: finalizeAttentionSummary(knowledge),
-    unreadCount: await unreadCount(prisma, { ...input, currentAuthority }),
+    unreadCount: rows.length,
   }
 }
 

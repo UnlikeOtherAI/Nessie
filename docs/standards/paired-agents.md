@@ -28,7 +28,11 @@ connects each client is in [connecting MCP clients](../connecting-mcp-clients.md
   UnlikeOtherAI, UOA's live answer for that team's own identity, whose
   organisation and team roles replace anything stored; for a local team, the
   person's team and project membership. Leaving a team ends a connection's
-  reach into it on the next call.
+  reach into it on the next call. Both credential verification and per-tool team
+  admission use the API instance's `authorizeUoa` function, which resolves the
+  captured assurance reference through that instance's encrypted custody. A
+  successful connection or tool listing does not skip the per-tool check; missing
+  custody stays unavailable, and revoked proof stays denied.
 - **Publishing is a request, never a grant.** "Agents draft; only a human may
   publish" is enforced for in-house agents by refusing an `agent` actor
   outright (`api/src/routes/knowledge-base.ts`). A credential resolves as a
@@ -252,9 +256,21 @@ conversation note, claim and update routes and tools share
   ([`newsletter.md`](newsletter.md)). There is no tool that sends, schedules,
   unschedules, tests, resends or deletes a campaign, and none writes the
   email's blocks — that stays in the designer.
-- Linking, merging and splitting contacts, CRM schema and record writes,
-  imports, channel setup and every OAuth connection stay with a person in the
-  browser.
+- Channel services, outreach batches and message templates use the same
+  selected-team services as their UI. `clients_read` discovers channels,
+  definitions, batch reports, templates and service-request outcomes;
+  `clients_write` configures services, prepares and reviews batches, changes
+  wording and submits WhatsApp wording for provider approval. Batch Send and
+  Resume require `clients_send` and the channel's current send authority.
+  Send admits only the exact completed review revision. MCP cannot resolve a
+  human approval card. Service setup cannot grant an app, browser or calendar
+  connection; the existing writer validates each named resource.
+- CRM business/location records and structured opening hours use DeepCRM's
+  native MCP tools under the same selected UOA team. Nessie does not introduce
+  a second CRM store or substitute a generic note for typed hours. Photo
+  interpretation belongs to the model; see the [photo journey](../testing/clients-mcp-photo.md).
+- Linking, merging and splitting contacts, imports, channel setup and every
+  OAuth connection stay with a person in the browser.
 
 ## The tools
 

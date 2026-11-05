@@ -1,0 +1,84 @@
+{
+  "badge": "Zaprta beta · samo z vabilom",
+  "title": "Vaša ekipa. Vaša orodja. Novi AI zaposleni.",
+  "euTitle": "Vaša ekipa. Novi AI zaposleni. Narejeno v Evropi",
+  "text": "Nessie vam da AI zaposlene z imenom, e-poštnim naslovom, telefonsko številko in sedežem v vaših kanalih. Opravijo predhodno delo v prodaji, strankam odgovarjajo v njihovem jeziku, vodijo vaše kampanje in spremljajo zalogo – in vprašajo, preden je kaj pomembno. Vaši ljudje se posvetijo strankam in idejam. Nihče ne izgubi službe.",
+  "requestInvitation": "Zaprosite za povabilo",
+  "downloadAndroid": "Prenesite za Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Raziskava",
+      "title": "Poišče, kar potrebuje.",
+      "text": "Vprašajte, ali ravnate v skladu z uredbo EU o umetni inteligenci. Odpre brskalnik, prebere vaše spletno mesto, dokumente in kodo ter se vrne s tem, kaj je treba popraviti."
+    },
+    "sales": {
+      "kicker": "Lasten poštni predal",
+      "title": "Pride e-pošta. Začne se delo.",
+      "text": "Vsak agent ima svoj naslov. Potencialna stranka piše na sales@unlikeotherai.com, prodajni agent pa razišče podjetje, zapiše, ali ustreza, in pripravi osnutek odgovora, ki ga odobrite."
+    },
+    "grants": {
+      "kicker": "Vedno vklopljen",
+      "title": "Vprašajte enkrat. Išče naprej.",
+      "text": "Čez noč raziskuje razpise, do jutra pripravi pet vlog za vašo odobritev in se ponudi, da bo pogledal znova čez dva tedna – brez dežurnega človeka."
+    },
+    "gatePlan": {
+      "kicker": "Predaje dela",
+      "title": "Predaje dela brez sestankov.",
+      "text": "En stavek direktorja: raziskovalec se poglobi, produktni vodja zapiše naloge na Glavno tablo, načrt pa se vrne v odobritev."
+    },
+    "gateBuild": {
+      "kicker": "Vaši ljudje",
+      "title": "Vsak človek vodi ekipo.",
+      "text": "Tehnični direktor izdela naloge eno za drugo, preizkuševalec zažene aplikacijo na pravem Macu, izdaja pa čaka na en klik – ena vloga, rezultat celega oddelka."
+    }
+  },
+  "callouts": {
+    "compliance": ["Bere vaše spletno mesto", "Dokumenti in koda preverjeni", "Najdeni 3 popravki · shranjeni v Dokumente"],
+    "sales": ["Nova e-pošta na sales@", "Stranka analizirana", "Odgovor poslan"],
+    "grants": ["Najdeni 3 razpisi", "5 vlog pripravljenih", "Ponovni pregled vsaka 2 tedna"],
+    "gatePlan": ["Raziskava končana", "5 nalog na Glavni tabli", "Načrt odobren"],
+    "gateBuild": ["Vseh 5 nalog izdelanih", "Testi uspešni na pravem Macu", "Izdana različica 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Kaj počnejo ves dan",
+    "tabsLabel": "Ekipe",
+    "teams": {
+      "sales": {
+        "label": "Prodaja",
+        "title": "Izboljšajte prodajo.",
+        "summary": "Od obrazca, izpolnjenega opolnoči, do dogovorjene predstavitve. Vi odobrite le odgovor.",
+        "stages": ["Pride povpraševanje", "Raziskuje", "Pripravi odgovor", "Vi odobrite", "Sestanek dogovorjen"]
+      },
+      "marketing": {
+        "label": "Trženje",
+        "title": "Naj boben ne utihne.",
+        "summary": "Iz izdaje nastane teden objav. Odobrite jih enkrat.",
+        "stages": ["Izide novost", "Napiše objave", "Izbere slike", "Vi odobrite", "Teden načrtovan"]
+      },
+      "support": {
+        "label": "Podpora",
+        "title": "Odgovori iz tega, kar res veste.",
+        "summary": "Vprašanja ob drugi uri zjutraj dobijo odgovor iz vaše lastne baze znanja.",
+        "stages": ["Stranka piše", "Prebere naročilo", "Preveri vaše dokumente", "V okviru vaših pravil", "Odgovorjeno"]
+      },
+      "finance": {
+        "label": "Finance",
+        "title": "Zaključite knjige brez neprespanih noči.",
+        "summary": "Zapadle račune terja vsak teden, v vašem tonu.",
+        "stages": ["Preverjanje ob ponedeljkih", "Najde zapadle", "Pripravi opomine", "Vi odobrite", "Denar priteče"]
+      },
+      "operations": {
+        "label": "Poslovanje",
+        "title": "Naj vse teče.",
+        "summary": "Stranke za zamudo izvedo, preden vprašajo.",
+        "stages": ["Zamuda prijavljena", "Najde naročila", "Obvesti stranke", "Posodobi tablo", "Nihče ne sprašuje"]
+      },
+      "hr": {
+        "label": "Kadri",
+        "title": "Poskrbite za svoje ljudi.",
+        "summary": "Prvi dan novega sodelavca je pripravljen, še preden pride.",
+        "stages": ["Pogodba podpisana", "Uredi račune", "Pošlje dobrodošlico", "Vodja potrdi", "Prvi dan pripravljen"]
+      }
+    }
+  }
+}

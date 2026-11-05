@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "प्रति <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · उत्तर: {{subject}}"
+  },
+  "approval": {
+    "waiting": "आपकी मंज़ूरी का इंतज़ार",
+    "approve": "मंज़ूर करें",
+    "approved": "मंज़ूर",
+    "decline": "अस्वीकार करें"
+  },
+  "cost": {
+    "auditLog": "ऑडिट लॉग"
+  }
+}

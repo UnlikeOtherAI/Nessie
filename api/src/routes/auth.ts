@@ -29,6 +29,7 @@ export const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie =
     : config.auth.refreshTokenTtlSeconds
   const { rawToken } = await issueRefreshToken(prisma, {
     userId: params.userId,
+    ...(params.familyId ? { familyId: params.familyId } : {}),
     organizationId: params.organizationId,
     sessionId: params.sessionId,
     providerId: params.providerId,

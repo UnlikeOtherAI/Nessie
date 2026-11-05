@@ -1,8 +1,9 @@
 import { faArrowRight, faBook } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { underTheHood } from './content'
+import { useCopy } from '../i18n/catalog'
+import { LocalLink } from '../i18n/paths'
+import { stackLinks, terminalSessions, type TerminalSession } from './content'
 
 // "Under the hood": a terminal
 // that types the real commands from the docs, and the stack in a few lines,
@@ -12,11 +13,10 @@ const charMs = 22
 const outputMs = 380
 const holdMs = 4200
 
-type Session = (typeof underTheHood.sessions)[number]
-const firstSession = underTheHood.sessions[0] as Session
+const firstSession = terminalSessions[0] as TerminalSession
 
 /** How far into a session the terminal has got: whole lines, then a partial one. */
-function useTyping(session: Session, playing: boolean, onDone: () => void) {
+function useTyping(session: TerminalSession, playing: boolean, onDone: () => void) {
   const [line, setLine] = useState(0)
   const [chars, setChars] = useState(0)
   const done = useRef(onDone)
@@ -50,11 +50,12 @@ function useTyping(session: Session, playing: boolean, onDone: () => void) {
 }
 
 export function UnderTheHood() {
+  const underTheHood = useCopy('home').underTheHood
   const [tab, setTab] = useState(0)
   const [visible, setVisible] = useState(false)
   const [still, setStill] = useState(false)
   const root = useRef<HTMLElement>(null)
-  const session = underTheHood.sessions[tab] ?? firstSession
+  const session = terminalSessions[tab] ?? firstSession
 
   useEffect(() => {
     setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -67,7 +68,7 @@ export function UnderTheHood() {
     return () => observer.disconnect()
   }, [])
 
-  const next = () => setTab((t) => (t + 1) % underTheHood.sessions.length)
+  const next = () => setTab((t) => (t + 1) % terminalSessions.length)
   const typing = useTyping(session, visible && !still, next)
   const shownLines = still ? session.lines.length : typing.line
 
@@ -81,9 +82,9 @@ export function UnderTheHood() {
             <p className="n-lede">{underTheHood.text}</p>
           </div>
           <div className="n-hood-ctas">
-            <Link className="n-hood-cta" to="/docs/installation">
-              <FontAwesomeIcon icon={faBook} /> Read the docs
-            </Link>
+            <LocalLink className="n-hood-cta" to="/docs/installation">
+              <FontAwesomeIcon icon={faBook} /> {underTheHood.docs}
+            </LocalLink>
           </div>
         </div>
 
@@ -91,8 +92,8 @@ export function UnderTheHood() {
           <div className="n-term">
             <div className="n-term-bar">
               <span className="n-term-lights"><i /><i /><i /></span>
-              <div className="n-term-tabs" role="tablist" aria-label="Terminal sessions">
-                {underTheHood.sessions.map((s, i) => (
+              <div className="n-term-tabs" role="tablist" aria-label={underTheHood.terminalSessions}>
+                {terminalSessions.map((s, i) => (
                   <button
                     aria-selected={i === tab}
                     className="n-term-tab"
@@ -108,7 +109,7 @@ export function UnderTheHood() {
               <span className="n-term-host">alex@nessie</span>
             </div>
             <pre className="n-term-body" key={session.id}>
-              <span className="n-term-comment"># {session.note}</span>
+              <span className="n-term-comment"># {underTheHood.notes[session.id]}</span>
               {'\n'}
               {session.lines.map((text, i) => {
                 if (i > shownLines) return null
@@ -134,17 +135,18 @@ export function UnderTheHood() {
           </div>
 
           <dl className="n-spec">
-            {underTheHood.spec.map((row) => (
-              <div className="n-spec-row" key={row.key}>
-                <dt>{row.key}</dt>
-                <dd>
-                  {row.href.startsWith('http')
-                    ? <a href={row.href}>{row.value} <FontAwesomeIcon icon={faArrowRight} /></a>
-                    : <Link to={row.href}>{row.value} <FontAwesomeIcon icon={faArrowRight} /></Link>}
-                  <span>{row.detail}</span>
-                </dd>
-              </div>
-            ))}
+            {stackLinks.map((row) => {
+              const words = underTheHood.spec[row.id]
+              return (
+                <div className="n-spec-row" key={row.id}>
+                  <dt>{words.label}</dt>
+                  <dd>
+                    <LocalLink to={row.href}>{words.value} <FontAwesomeIcon icon={faArrowRight} /></LocalLink>
+                    <span>{words.detail}</span>
+                  </dd>
+                </div>
+              )
+            })}
           </dl>
         </div>
       </div>

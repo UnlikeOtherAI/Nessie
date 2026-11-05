@@ -62,6 +62,11 @@ export const BootstrapRequestSchema = z.object({
   password: z.string().min(8),
 })
 
+// Any string: the server validates it as a permitted handoff target before
+// reading anything from it, and a malformed one is ignored rather than
+// failing sign-in (`readHandoffTarget`).
+const BrowserHandoffTargetSchema = z.object({ targetUrl: z.string() })
+
 export const LoginRequestSchema = z.object({
   code: z.string().min(1).optional(),
   codeVerifier: z.string().min(1).optional(),
@@ -78,6 +83,10 @@ export const LoginRequestSchema = z.object({
     organizationId: z.string().trim().min(1).max(256),
     teamId: z.string().trim().min(1).max(256),
   }).optional(),
+  // Where the browser goes once signed in (docs/standards/team-hosts.md). A
+  // UOA exchange whose directory holds the team it names answers
+  // `tenantHandoff`; anything else is ignored, never refused.
+  browserHandoff: BrowserHandoffTargetSchema.optional(),
   password: z.string().min(1).optional(),
   providerId: NonEmptyStringSchema.optional(),
   redirectUri: z.string().url().optional(),
@@ -95,6 +104,8 @@ export const ChangePasswordRequestSchema = z.object({
 export const UoaTeamSwitchRequestSchema = z.object({
   organizationId: z.string().trim().min(1).max(256),
   teamId: z.string().trim().min(1).max(256),
+  // Answer the switched team's address with a handoff proof (`tenantHandoff`).
+  browserHandoff: z.boolean().optional(),
 })
 
 /**

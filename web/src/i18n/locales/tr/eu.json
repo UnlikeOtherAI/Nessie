@@ -1,0 +1,69 @@
+{
+  "builder": {
+    "title": "Onu kim geliştiriyor ve hangi hukuka tabi",
+    "company": "Nessie, <strong>Çek Cumhuriyeti</strong>’nde kayıtlı ve Çek hukukuna tabi olarak faaliyet gösteren <strong>UnlikeOtherAI s.r.o.</strong> şirketi tarafından geliştirilmektedir.",
+    "notCompliance": "Bu sayfa, yazılımın nasıl geliştirildiğini ve nerede çalıştığını anlatır. Bir uyumluluk beyanı değildir: Nessie’nin herhangi bir güvenlik sertifikası yoktur ve burada yazılanlar bu yönde okunmamalıdır. Hangi kişisel verilerin hangi dayanakla işlendiği, ayrı bir sayfa olan <privacy>gizlilik politikası</privacy>nın konusudur."
+  },
+  "hosted": {
+    "title": "Barındırılan ürün nerede çalışıyor",
+    "text": "Nessie Cloud, <strong>Avrupalı barındırma sağlayıcıları</strong> üzerinde çalışır — Scaleway, Hetzner ve diğerleri. Her sağlayıcının sunduğu en iyi hizmeti seçeriz; bu yüzden ürünün farklı parçaları farklı sağlayıcılarda çalışabilir, hepsi de Avrupa’da.",
+    "gap": "Bundan daha kesin bir bilgi — belirli bir konum, şehir veya veri merkezi — bilerek burada verilmez, çünkü kimse fark etmeden güncelliğini yitirirdi."
+  },
+  "selfHosting": {
+    "title": "Kendi sunucunuzda çalıştırmak seçimi size bırakır",
+    "setting": "<strong>Kendi sunucunuzda çalışan bir kurulumun nerede çalışacağı bir dağıtım ayarıdır, ürün ayarı değildir.</strong> Tek makineli yol, seçtiğiniz bir makineye kurduğunuz bir Docker Compose yığınıdır. Yönetilen bir bulut için hazırlanan Terraform yapısında bölge, hiçbir varsayılan değeri olmayan bir girdidir: orada tahmin edilebilecek hiçbir şey yoktur, bu yüzden hiçbir şeyin varsayılanı da yoktur; veritabanı, nesne depolama kovası ve hizmetlerin tümü belirttiğiniz bölgeyi izler.",
+    "structure": "Aynı soru için iki yapısal ayrıntı önemlidir. Kuyruk ve gerçek zamanlı iletim katmanı ikisi de PostgreSQL’dir; yolda Redis de, mesaj aracısı da yoktur, dolayısıyla konumlandırılacak üçüncü bir sistem yoktur. Nesne depolama da tek bir sağlayıcıya bağlı değil, S3 uyumludur; referans dağıtımda MinIO, kendine ait dışarıya açılan bir girişi olmayan özel bir ağda bir konteyner içinde çalışır. Bir yerde bulunması gereken parçalar veritabanı, nesne deposu ve iki Node hizmetidir; hepsi sizin koyduğunuz yerde çalışır. Bunun nasıl kurulacağı <installation>kurulum sayfasında</installation> anlatılıyor."
+  },
+  "holds": {
+    "title": "Nessie neyi tutar — ve bilerek neyi tutmaz",
+    "identity": {
+      "title": "Kimlik kopyalanmaz",
+      "provider": "UnlikeOtherAI ile oturum açıldığında <strong>kişi kimliğini kimlik sağlayıcı yönetir ve saklar</strong>: kimlik doğrulama faktörleri, profiller, kuruluş ve ekip üyeliği ve davetler. Nessie ikinci bir kimlik sistemi değil, bağlı taraftır (relying party). Bu, mimari olduğu kadar bir veri kararıdır: Nessie’nin hiç saklamadığı bir kimlik, sızdırabileceği, kaybedebileceği veya silmeyi unutabileceği bir kimlik değildir.",
+      "users": "<code>users</code> tablosunun gerçekte tuttukları şunlardır: sağlayıcının kalıcı kullanıcı tanımlayıcısı (diğer her şeyin üzerinden çözümlendiği anahtar), e-posta adresi, görünen ad ve avatarın <em>yetkili olmayan</em> bir yansıması ve ürüne özgü alanlar (tercihler, hitap zamirleri, oturumları iptal etmek için kullanılan bir belirteç sürümü). Yansıma yalnızca bir ad ve bir resim her satır için ayrı istek yapmadan gösterilebilsin diye vardır; girişte, ekip değiştirirken ve oturum yenilenirken sağlayıcının doğrulanmış bildirimlerinden yeniden eşitlenir. Hiçbir değer uydurulmaz: sağlayıcının bir ad vermediği kişi, verene kadar e-posta adresiyle görünür. Parola özeti yalnızca hiç kimlik sağlayıcısı olmayan bir kurulumun ilk sahibi için bulunur.",
+      "structure": "Aynısı yapı için de geçerlidir. Bir sağlayıcı kuruluşu bir Nessie kuruluşudur ve sağlayıcının kuruluş kimliğiyle bağlanır; üst tarafta bağlantısı olmayan bir ekip, yerel bir tahmine başvurmak yerine <code>404 TEAM_NOT_LINKED</code> yanıtı verir ve canlı bir üye listesi okuması kimlik sağlayıcıya gider ve hiçbir şey saklamaz.",
+      "mirrors": "<strong>İki yansıma henüz kaldırılmadı ve aksini ima etmek dürüst olmazdı.</strong> Kuruluş ve ekip <em>adları</em> bağlama kimlikleriyle birlikte hâlâ yerelde saklanıyor ve yerel üyelik satırları, eşitlemeler arasında olağan istekleri hâlâ yetkilendiriyor. İkisinin de kaldırılması, tamamlanmış bir iş değil, depoda izlenen açık bir iştir."
+    },
+    "commercial": {
+      "title": "Ticari hiçbir şey",
+      "text": "Ödemeleri merkezi faturalama hizmeti yönetir. Nessie, ödeme sağlayıcısına ait müşteri, abonelik, fatura, fiyat, kredi bakiyesi, yükleme politikası, ödeme onayı, ekstre veya iptal durumu saklamaz ve tarife hesaplamaz. Gösterime hazır değerleri okur ve gösterir."
+    },
+    "secrets": {
+      "title": "Gizli bilgiler",
+      "vault": "<strong>Bir gizli bilgiyi saklamak için yapılandırılmış bir kasa şarttır.</strong> Bilerek hiçbir veritabanı yedeği ve düz metin yolu yoktur: kasa olmadan bir gizli bilgiyi kaydetmek, döndürmek ve iptal etmek, daha az güvenli bir şeye düşmek yerine hata verir. Nessie’nin bir gizli bilgiye ait kendi kayıtları değer, şifreli metin, anahtar veya kasa belirteci içermez; yalnızca opak bir referans ve üst verisini tutar, kasa yolları da yalnızca yapısal tanımlayıcılardan oluşturulur, hiçbir zaman bir kuruluşun, ekibin, projenin veya kişinin adından oluşturulmaz.",
+      "sealed": "Nessie’nin bir OAuth istemcisi olarak davranmak için kendisinin tutması gereken kimlik bilgileri — bağlayıcı ve posta kutusu kimlik bilgileri, webhook gizli anahtarları, oturum yenileme malzemesi, executor yükleri — oturum imzalama gizli anahtarından ayrı bir kök olan, sürümlü bir anahtar halkası altında, amaca bağlı AES-256-GCM zarflarında mühürlenir; belgelenmiş bir anahtar döndürme prosedürü vardır.",
+      "models": "Modellerle ilgili de bir kural var: bir gizli bilginin var olduğu bilinebilir ve kullanımına yetki verilebilir, ancak gizli malzeme model bağlamına, istemlere, araç argümanlarına, araç sonuçlarına, belleğe, gömmelere, aramaya, günlüklere veya mesajlara giremez. Bir aracıya bir gizli bilgiyi <em>kullanma</em> yetkisi verilebilir. Onu açığa çıkarma yetkisi hiçbir zaman verilemez.",
+      "gap": "Altta yatan disklerin şifrelenip şifrelenmediği, dağıtımın üzerinde çalıştığı makinenin bir özelliğidir. Depo, veritabanı ve nesne depolama birimleri için birim düzeyinde şifrelemeyi kanıtlamaz; bu yüzden bu sayfa onu iddia etmez."
+    }
+  },
+  "isolation": {
+    "title": "Kiracı yalıtımı",
+    "design": "Nessie tasarım gereği çok kiracılıdır: tek bir veritabanı vardır; bunda her satır tam olarak bir kuruluşa aittir ve her alt tablo bir <code>organization_id</code> taşır. Yalıtım iki yerde uygulanır: her sorgunun taşıdığı kapsam koşulunda ve bu sütun üzerindeki gerçek yabancı anahtarlarda. Bu yabancı anahtarlar, bir iç denetim sütunun onlarca tabloda bulunduğunu ama kısıtlanmadığını saptadıktan sonra kırk iki kısıtlamayla eklendi.",
+    "suite": "Bir uygunluk test paketi bu değişmezi HTTP sınırında yerinde tutar. <em>En üst yetkili</em> bir saldırgan oluşturur — kendi kuruluşunun tam sahibi — ve başka bir kuruluşun kaynaklarına ilişkin her standart okumanın 403, 404 veya boş yanıt verdiğini, her standart değişikliğin ise diğer kuruluşun satırına dokunulmadan reddedildiğini doğrular. Kanallar, onaylar, denetim günlüğü, tetikleyiciler, aracılar ve bağlamaları, çalıştırmalar, projeler, görevler, konuşma dizileri, bağlantılar, iş akışı kurulumları, MCP örnekleri, bilgi tabanı ve uyarıları kapsar.",
+    "mechanism": "Mekanizmayı kesin biçimde söylemek gerekirse: <strong>bu, uygulama düzeyinde zorlama artı yabancı anahtarlardır; PostgreSQL satır düzeyinde güvenlik (RLS) değildir.</strong> Hiçbir RLS politikası ve veritabanı tarafında bir güvence yoktur; uygunluk test paketi de canlı bir veritabanına karşı değil, birebir bir bellek içi depoya karşı çalışır, dolayısıyla bir sunucunun yürüttüğü SQL’i değil, kodun yazdığı kapsam koşullarını kanıtlar. Depo bunu test paketinin kendi belgelerinde söyler, bu sayfa da söyler."
+  },
+  "audit": {
+    "title": "Denetim izi",
+    "recorded": "Sonuç doğuran her eylem kaydedilir: kimin ve hangi sıfatla — bir kişi, bir aracı, bir hizmet — ne yaptığı, hangi kaynağa, hangi kuruluşta, projede, ekipte veya kanalda yaptığı, başarılı olup olmadığı ya da reddedilip reddedilmediği, nedeni ve isteğin geldiği istek kimliği, adres ve kullanıcı aracısı.",
+    "chained": "Günlük tasarım gereği yalnızca eklemeye açıktır ve dışarıdan ona yazmanın bir yolu yoktur: <code>POST /api/audit-log</code> yoktur ve bu bilinçli bir tercihtir. Girdiler zincirlenir — her biri kendi standart alanlarının SHA-256 özetini ve o kuruluş için bir önceki girdinin özetini taşır — dolayısıyla değiştirilen veya silinen bir satır zinciri bozar ve fark edilir. Bir kuruluşun sahibi ya da yöneticisi bu zinciri istediği zaman yürüyebilir ve zincir bozulduysa ilk nerede bozulduğu kendisine söylenir.",
+    "qualifications": "İki dürüst çekince. Zincir günlüğü <em>kurcalamaya karşı görünür</em> kılar, kurcalamaya karşı bağışık yapmaz: arkasında veritabanı düzeyinde yazma iptali veya bir kez yazılabilir depolama yoktur, bu yüzden güvence engellemek değil, tespit etmektir. Ayrıca girdiler varsayılan olarak süresiz saklanır — silmeden önce dışa aktarmayı içeren yapılandırılabilir saklama süresi tasarlanmıştır, ancak geliştirilmemiştir. Girdilerin gizli bilgi veya tam istek gövdesi taşıması da yasaktır ve belirli bir hassas üst veri alan adları kümesi girişte maskelenir."
+  },
+  "ledger": {
+    "title": "Maliyet defteri",
+    "recorded": "Her model çağrısı kuruluşa, ayrıca geldiği kullanıcıya, ekibe, projeye, kanala, aracıya ve çalıştırmaya karşı kaydedilir; harcanan belirteçler ve hem sağlayıcının bildirdiği maliyet hem de Nessie’nin kendi tahmini yan yana tutulur. Sağlayıcının bildirmediği bir ölçü tahmin edilmez, null olarak saklanır. Raporları bir kuruluş sahibi ya da yöneticisi okuyabilir.",
+    "telemetry": "Bu defter operasyonel telemetridir — bir kuruluşun neye ve kimin adına harcadığı. Fatura değildir ve faturalama otoritesi de değildir."
+  },
+  "thirdParties": {
+    "title": "Üçüncü taraflar, barındırılan ürünü kullandığınızda",
+    "fixed": "Barındırılan bir dağıtım, küçük ve sabit bir hizmet kümesiyle konuşur. Model trafiği ve web araması sağlayıcılara doğrudan gitmez: ikisi de UnlikeOtherAI’ın işlettiği tek bir ağ geçidinden çıkar; üst akıştaki model ve arama sağlayıcıları bunun ardındadır. Oturum açma ve faturalama UnlikeOtherAI’ın kimlik doğrulayıcısına gider. Gizli bilgi kasası uygulamayla birlikte kendi başına barındırılır. Sunucuda üretilen görüntülü görüşme bağlantıları varsayılan olarak herkese açık Jitsi hizmetini kullanır.",
+    "off": "Geri kalan hemen her şey, bir işletmeci yapılandırana kadar kapalıdır ve sessizce başarısız olmak yerine bunu söyler: bağlı Google, Microsoft ve Slack hesapları; bir dağıtımın aracı olmadan kendi hesabında çalıştırdığı Amazon SES üzerinden aracı e-postası; mobil ve tarayıcı anlık bildirimleri; araştırma ve pano kaynağı bağlayıcıları; bulut tarayıcıları. İki ayrıntıyı belirtmekte fayda var, çünkü verinin nereye gideceğini değiştirirler:",
+    "mailboxes": "<strong>Bağlı posta kutuları sağlayıcınızda kalır.</strong> Posta, sağlayıcınızdan canlı olarak okunur — IMAP ve SMTP üzerinden ya da sağlayıcının kendi oturum açma yoluyla; Nessie mühürlü kimlik bilgisini saklar ve hesaba dair başka hiçbir şey saklamaz. Clients gelen kutusuna bağladığınız posta kutusu bunun istisnasıdır: konuşmalarının her müşteriyle birlikte tutulmasını istersiniz, bu yüzden kopyalanırlar.",
+    "voice": "<strong>Uygulamadaki sesli aramalar Nessie üzerinden geçmez.</strong> API bir kimlik bilgisine aracılık eder ve istemci ses bağlantısını kendisi açar. Dikte ve telefon görüşmeleri farklıdır: sesleri Nessie üzerinden geçerek onu işleyen konuşma ve model sağlayıcılarına gider.",
+    "headers": "Bir çıkarım ayrıntısı da aynı ilkeyi izler: imzalı arayan-kimliği başlıkları yalnızca yapılandırılmış sohbet sunucusuna gönderilir; böylece gömmeleri farklı bir uç noktaya yönlendirmek, metni gömülen kişi hakkında o uç noktaya hiçbir zaman bir yetki devri iddiası vermez.",
+    "providers": "Barındırılan ürün birkaç çıkarım sağlayıcısı kullanır ve maliyet ile kalite açısından aralarından seçim yapar. Bir kuruluş yakında yönetim arayüzünde ajanlarının hangi sağlayıcıları kullanabileceğini seçebilecek: yalnızca Batılı, yalnızca Avrupalı, yalnızca Çinli ya da tercih yok — her iş için en verimli sağlayıcı. Kendi sunucusunda çalışan bir kurulum kendi seçimini yapar."
+  },
+  "yourself": {
+    "title": "Kendiniz çalıştırmak bunların hepsini değiştirir",
+    "choices": "Yukarıdaki her üçüncü taraf, kendi sunucusunda çalışan bir kurulumda bir yapılandırma seçimidir. Çıkarım, kendi donanımınızdaki bir uç nokta dahil, OpenAI uyumlu herhangi bir uç noktaya yönlendirilebilir. Bağlayıcılar siz açmadıkça kapalıdır. UnlikeOtherAI ile oturum açma desteklenen yoldur ve hiç kimlik sağlayıcısı olmayan bir dağıtım, ilk sahibi olan tek bir bağlanmamış kuruluş olarak çalışır.",
+    "point": "Düzenlemenin bütün amacı budur: yazılım aynıdır; nerede çalışacağına ve nelere erişebileceğine dair kararlar onu çalıştırana aittir. Nasıl yapılacağı <installation>kurulum sayfasında</installation> anlatılıyor."
+  }
+}

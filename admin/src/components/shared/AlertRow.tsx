@@ -112,6 +112,10 @@ const describeAlert = (
         provider: translate(`alertRow.clientsProvider.${summary.provider}`),
       })
     }
+    if (summary.reason === 'service_paused') {
+      // The remedy is a manager saving the service again on the channel's page.
+      return translate('alertRow.clientsServicePaused', { channel: summary.channelLabel })
+    }
     if (summary.reason === 'agent_needs_help') {
       const agent = summary.agentName ?? translate('alertRow.clientsAnAgent')
       return summary.customerLabel
@@ -121,6 +125,15 @@ const describeAlert = (
     return summary.customerLabel
       ? translate('alertRow.clientsRepliesPaused', { customer: summary.customerLabel })
       : translate('alertRow.clientsRepliesPausedUnnamed')
+  }
+  if (alert.kind === 'executor_folder_sync') {
+    // Neither the computer nor a file is named: both are the owner's alone and
+    // the line can reach a lock screen. The row opens the computer's Sync tab.
+    const summary = alert.executorFolderSync
+    if (summary?.type === 'conflict') return translate('alertRow.folderSyncConflict')
+    return summary?.type === 'health'
+      ? translate(`alertRow.folderSyncHealth.${summary.reason}`)
+      : translate('alertRow.folderSyncAttention')
   }
   if (alert.kind === 'local_inference_health') {
     // No host label, model name or failure detail travels through the bell:

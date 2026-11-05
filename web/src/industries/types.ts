@@ -1,9 +1,41 @@
+import type { IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import type { DemoSpec } from '../demos'
-import type { Team } from '../home/teams-content'
+import type { Catalogs } from '../i18n/catalog'
+import type { Stage, Team } from '../home/teams-content'
 
-// One industry page, written as data. `UseCasePage` renders every industry
-// from this shape, so a page is a set of words and replays, never a layout
-// of its own.
+// One industry page: its structure lives in the `hospitality`, `services` and
+// `trades` modules, its words in the `industryIndex` and `industries` catalogs.
+// `copy.ts` joins the two into an `Industry`, and `UseCasePage` renders every
+// industry from that shape, so a page is a set of words and replays, never a
+// layout of its own.
+
+/** The catalog key of an industry: its slug in camel case. */
+export type IndustryKey = keyof Catalogs['industryIndex']['items']
+
+/** What a replay needs besides its words: the mechanism, and the data that is not prose. */
+export type DemoStructure =
+  | { kind: 'mail'; to: string }
+  | { kind: 'stock'; levels: [number, number, number] }
+  | { kind: Exclude<DemoSpec['kind'], 'mail' | 'stock'> }
+
+export type LineStructure = {
+  /** Names the line in the `industries` catalog. */
+  id: string
+  icon: IconDefinition
+  /** Five stages; their labels are the catalog's, in order. */
+  stages: { icon: IconDefinition; kind?: Stage['kind'] }[]
+}
+
+/** Everything about an industry page that is not a word. */
+export type IndustryStructure = {
+  /** URL slug under /industries and the icon's file name. */
+  id: string
+  key: IndustryKey
+  lines: LineStructure[]
+  next: { demo: DemoStructure }[]
+  /** The parts of the suite the page relies on, shown as links. */
+  suite: SuiteKey[]
+}
 
 /** A part of the business suite a page points at; each key is one product page or a section of one. */
 export type SuiteKey =

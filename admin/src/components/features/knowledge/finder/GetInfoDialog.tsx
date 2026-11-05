@@ -67,6 +67,7 @@ const bytes = (value: string): string => formatBytes(Number(value))
 const familyOf = (info: KnowledgeItemInfo): FileFamily => {
   if (info.kind === 'folder' || info.kind === 'space') return 'folder'
   if (info.kind === 'document') return 'document'
+  if (info.kind === 'package') return 'wireframe'
   // Never `familyForFilename`: a spreadsheet page is titled "Q3 Forecast", not
   // "Q3 Forecast.xlsx", so reading its name would file it under "File".
   if (info.kind === 'spreadsheet') return 'spreadsheet'

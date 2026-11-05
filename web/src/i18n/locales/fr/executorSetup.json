@@ -1,0 +1,47 @@
+{
+  "intro": "L’exécuteur relie à Nessie un ordinateur que vous contrôlez. Installez-le sous le compte du système d’exploitation dont il doit utiliser les fichiers et les programmes. Vous n’avez besoin ni de Node.js ni d’un clone du dépôt source.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "La CLI nécessite macOS 15 ou une version ultérieure sur Apple Silicon :",
+    "apps": "Pour l’application de bureau Nessie complète, ou l’exécuteur autonome avec sa fenêtre locale d’autorisations :",
+    "choose": "Choisissez l’interface que vous voulez utiliser. Lancez un superviseur par appairage. Dans l’application de l’exécuteur, <strong>Réglages → Ouvrir Nessie Executor lors de ma connexion</strong> contrôle le démarrage automatique."
+  },
+  "debian": {
+    "heading": "Debian et Ubuntu",
+    "intro": "Utilisez le dépôt APT signé sur Debian 12+ ou Ubuntu 22.04+ (x86_64) :"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux et AlmaLinux",
+    "intro": "Utilisez le dépôt RPM signé sur Fedora (x86_64) ou Rocky Linux / AlmaLinux 9+ :",
+    "services": "Les services Linux en arrière-plan nécessitent systemd. Les paquets incluent l’environnement d’exécution ; APT ou DNF installe Git et tmux comme dépendances."
+  },
+  "windows": {
+    "heading": "Exécuteur Windows",
+    "intro": "Installez l’exécuteur autonome signé avec WinGet :",
+    "open": "Ouvrez <strong>Nessie Executor</strong> depuis le menu Démarrer ou la zone de notification. Les nouvelles connexions d’équipe s’exécutent sous votre compte Windows connecté. L’installateur fournit aussi le superviseur indépendant du compte de service. Les programmes de terminal interactifs ne s’exécutent que dans une connexion de session utilisateur, où leurs identifiants de connexion sont disponibles."
+  },
+  "pair": {
+    "heading": "Appairer une équipe",
+    "intro": "Lancez la CLI avec votre compte habituel, sans sudo :",
+    "ownServer": "Pour votre propre serveur Nessie, remplacez <code>nessie</code> par son URL d’API HTTPS. Le bouton <strong>Ajouter une équipe</strong> de l’exécuteur de bureau lance le même parcours.",
+    "steps": [
+      "Copiez le code à huit chiffres affiché sur l’ordinateur.",
+      "Dans Nessie, ouvrez <strong>Admin › Ordinateurs › Ajouter un ordinateur</strong>. Collez le code, sélectionnez l’organisation, l’équipe et la portée d’accès, puis vérifiez l’empreinte.",
+      "Sur l’ordinateur, confirmez l’organisation et l’équipe annoncées.",
+      "Vérifiez que l’exécuteur est en ligne, examinez ses capacités dans Nessie et accordez l’accès aux agents prévus."
+    ],
+    "another": "Les codes expirent au bout de dix minutes et ne fonctionnent qu’une fois. Répétez <code>login</code> ou <strong>Ajouter une équipe</strong> pour appairer une autre équipe. Chaque connexion a sa propre clé machine, ses propres dossiers, ses propres règles de commandes et son propre service de démarrage.",
+    "permissions": "Toutes les commandes sont autorisées par défaut, sous réserve des contrôles de sécurité structurels ; la liste de refus locale l’emporte sur la liste d’autorisation. Les permissions de dossiers et de commandes ne sont stockées que sur cet ordinateur et ne peuvent pas être modifiées depuis Nessie. Nessie contrôle les personnes et les agents qui peuvent utiliser la connexion au sein de leur équipe. Arrêtez le démon local avant de modifier les permissions, puis relancez-le.",
+    "terminal": "Les agents peuvent aussi lancer Codex, Gemini, Claude, un shell ou tout autre programme installé dans un terminal interactif sur cet ordinateur, dans la limite de ces règles de commandes ; rien d’autre n’est configuré. Ces programmes doivent déjà être installés et connectés sous le même compte, et macOS comme Linux ont besoin de tmux. Un programme de terminal dispose des accès du compte du système d’exploitation, et son dossier n’est pas un bac à sable. Le <code>command.run</code> isolé exige séparément le <executors>environnement d’exécution invité</executors>."
+  },
+  "startup": {
+    "heading": "Démarrage, état et mises à jour",
+    "autostart": "Le <code>login</code> interactif active le démarrage automatique une fois que vous avez confirmé l’appairage. Sous macOS, un agent launchd démarre cette équipe à votre connexion. Sous Linux, un service utilisateur systemd et le lingering la maintiennent connectée après la déconnexion et le redémarrage.",
+    "foreground": "<code>disable</code> arrête le service sans supprimer son appairage ni ses permissions. Pour une session au premier plan, désactivez d’abord son service, puis utilisez <daemonCommand/>. Les appairages créés avec un <code>--state-dir</code> explicite utilisent une supervision au premier plan.",
+    "logs": "Les journaux de la CLI sur Mac se trouvent dans <macLog/>. Les journaux Linux sont disponibles avec <linuxLog/>.",
+    "upgrade": "Mettez à jour avec votre gestionnaire de paquets :",
+    "windowsUpgrade": "Sous Windows, utilisez <wingetUpgrade/>. Après la mise à jour, redémarrez chaque service de la CLI avec <code>disable</code> puis <code>enable</code>. Les clés d’appairage de la CLI et les permissions locales se trouvent dans <stateDir/>. Les applications de bureau conservent leur état dans le répertoire de données d’application du compte. Ces emplacements sont hors du paquet installé, si bien que les mises à jour les conservent.",
+    "remove": "Pour supprimer le logiciel, désactivez chaque service de la CLI ou désactivez le réglage de connexion de l’application puis quittez-la, puis désinstallez avec le même gestionnaire de paquets. La désinstallation conserve l’état d’appairage. <strong>Déconnectez</strong> ou <strong>supprimez</strong> l’exécuteur dans Nessie pour révoquer l’accès ; la simple suppression des fichiers locaux ne révoque pas l’enregistrement sur le serveur.",
+    "details": "Pour les détails de configuration locale, voir <executors>contrôles locaux</executors>."
+  }
+}

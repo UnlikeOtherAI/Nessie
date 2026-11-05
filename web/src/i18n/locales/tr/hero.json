@@ -1,0 +1,84 @@
+{
+  "badge": "Özel beta · yalnızca davetle",
+  "title": "Ekibiniz. Araçlarınız. Yeni yapay zekâ çalışanları.",
+  "euTitle": "Ekibiniz. Yeni yapay zekâ çalışanları. Avrupa’da yapıldı",
+  "text": "Nessie size adı, e-posta adresi, telefon numarası ve kanallarınızda yeri olan yapay zekâ çalışanları verir. Satışın ön işlerini yaparlar, müşterilerinize kendi dillerinde yanıt verirler, kampanyalarınızı yürütürler, stokunuzu izlerler — önemli bir şey olmadan önce de size sorarlar. Ekibiniz müşterilere ve fikirlere odaklanır. Kimsenin işi gitmez.",
+  "requestInvitation": "Davet isteyin",
+  "downloadAndroid": "Android için indirin",
+  "steps": {
+    "compliance": {
+      "kicker": "Araştırma",
+      "title": "İhtiyacı olanı kendi bulur.",
+      "text": "AB Yapay Zekâ Yasası’na uyup uymadığınızı sorun. Bir tarayıcı açar, web sitenizi, belgelerinizi ve kodunuzu okur, düzeltmeniz gerekenlerle döner."
+    },
+    "sales": {
+      "kicker": "Kendi gelen kutusu",
+      "title": "E-posta gelir. İş başlar.",
+      "text": "Her ajanın kendi adresi vardır. Bir potansiyel müşteri sales@unlikeotherai.com adresine yazar; satış ajanı şirketi araştırır, uyumu yazıya döker ve onayınıza sunmak üzere yanıtı hazırlar."
+    },
+    "grants": {
+      "kicker": "Hep açık",
+      "title": "Bir kez sorun. Aramayı sürdürür.",
+      "text": "Hibeleri gece boyunca araştırır, sabaha onayınıza hazır beş başvuru çıkarır ve iki haftada bir yeniden bakmayı önerir — nöbet tutan kimse olmadan."
+    },
+    "gatePlan": {
+      "kicker": "Devir teslimler",
+      "title": "Toplantısız devir teslim.",
+      "text": "CEO’dan tek cümle: araştırmacı konuya dalar, ürün yöneticisi görevleri Ana Pano’ya yazar, plan onay için geri gelir."
+    },
+    "gateBuild": {
+      "kicker": "Ekibiniz",
+      "title": "Herkes bir ekibe liderlik eder.",
+      "text": "CTO görevleri tek tek geliştirir, test uzmanı uygulamayı gerçek bir Mac’te çalıştırır, sürüm tek bir tıklamayı bekler — tek rol, koca bir departmanın çıktısı."
+    }
+  },
+  "callouts": {
+    "compliance": ["Web siteniz okunuyor", "Belgeler ve kod kontrol edildi", "3 düzeltme bulundu · Belgeler’e kaydedildi"],
+    "sales": ["sales@ adresine yeni e-posta", "Potansiyel müşteri analiz edildi", "Yanıt gönderildi"],
+    "grants": ["3 hibe bulundu", "5 başvuru hazır", "2 haftada bir yeniden kontrol eder"],
+    "gatePlan": ["Araştırma tamam", "Ana Pano’da 5 görev", "Plan onaylandı"],
+    "gateBuild": ["5 görevin hepsi geliştirildi", "Testler gerçek bir Mac’te geçti", "1.0.0 yayımlandı"]
+  },
+  "departments": {
+    "kicker": "Gün boyu ne yaparlar",
+    "tabsLabel": "Ekipler",
+    "teams": {
+      "sales": {
+        "label": "Satış",
+        "title": "Satışlarınızı artırın.",
+        "summary": "Gece yarısı doldurulan formdan planlanmış demoya. Siz yalnızca yanıtı onaylarsınız.",
+        "stages": ["Potansiyel müşteri gelir", "Araştırır", "Yanıtı taslaklar", "Siz onaylarsınız", "Toplantı ayarlanır"]
+      },
+      "marketing": {
+        "label": "Pazarlama",
+        "title": "Tempoyu düşürmeyin.",
+        "summary": "Bir sürüm, bir haftalık paylaşıma dönüşür. Bir kez onaylarsınız.",
+        "stages": ["Sürüm yayımlanır", "Paylaşımları yazar", "Görselleri seçer", "Siz onaylarsınız", "Hafta planlanır"]
+      },
+      "support": {
+        "label": "Destek",
+        "title": "Gerçekten bildiğinize dayanan yanıtlar.",
+        "summary": "Gece 2’deki sorular, kendi bilgi tabanınızdan yanıtlanır.",
+        "stages": ["Müşteri yazar", "Siparişi okur", "Belgelerinize bakar", "Kurallarınız içinde", "Yanıtlandı"]
+      },
+      "finance": {
+        "label": "Finans",
+        "title": "Defterleri uykusuz geceler olmadan kapatın.",
+        "summary": "Vadesi geçen faturalar her hafta, sizin üslubunuzla takip edilir.",
+        "stages": ["Pazartesi kontrolü", "Gecikenleri bulur", "Hatırlatmaları taslaklar", "Siz onaylarsınız", "Para gelir"]
+      },
+      "operations": {
+        "label": "Operasyon",
+        "title": "İşler akmaya devam etsin.",
+        "summary": "Müşteriler, sormak zorunda kalmadan gecikmeyi öğrenir.",
+        "stages": ["Gecikme bildirilir", "Siparişleri bulur", "Müşterilere haber verir", "Panoyu günceller", "Kimse peşine düşmez"]
+      },
+      "hr": {
+        "label": "İK",
+        "title": "Çalışanlarınıza göz kulak olun.",
+        "summary": "Yeni çalışanın ilk günü, o gelmeden hazır.",
+        "stages": ["Sözleşme imzalanır", "Hesapları kurar", "Karşılama mesajını gönderir", "Yönetici onaylar", "İlk gün hazır"]
+      }
+    }
+  }
+}

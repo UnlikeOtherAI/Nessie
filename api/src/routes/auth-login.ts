@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance } from 'fastify'
 import { MeResponseSchema, UserPreferencesSchema, type UoaSessionIdentity, type UserPreferences } from '@nessie/schemas'
@@ -37,6 +38,7 @@ import { UoaUnrecognizedRoleError } from '../services/uoa-roles.js'
 import { resolveUoaTeamContext } from '../services/team-context.js'
 import { UoaSubjectConflictError } from '../services/team-principal.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
+import { answerLoginHandoff } from './auth-browser-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -353,7 +355,6 @@ export const registerAuthLoginRoute = (
           return reply
         }
 
-
         let uoaSessionIdentity: UoaSessionIdentity | undefined
         if (uoaSession && verifiedUoaTeam?.organizationId && verifiedUoaTeam.teamId) {
           const uoaIdentity = uoaSession.identity
@@ -407,8 +408,9 @@ export const registerAuthLoginRoute = (
           organizationId: context.organizationId,
           prisma,
         })
+        const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
-          userId: sessionUser.id,
+          userId: sessionUser.id, familyId,
           organizationId: session.claims.org,
           sessionId: session.sessionId,
           providerId: session.claims.providerId,
@@ -456,6 +458,8 @@ export const registerAuthLoginRoute = (
           token: session.token,
           me,
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
+          ...await answerLoginHandoff(request, deps, { browserHandoff: body.browserHandoff,
+            claims: session.claims, familyId, sessionId: session.sessionId }),
         })
       } catch (error) {
         if (error instanceof UoaBillingError && error.statusCode !== 401) {

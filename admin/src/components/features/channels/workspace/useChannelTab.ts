@@ -19,6 +19,8 @@ import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversati
 // instead of leaving a stale panel behind.
 
 type ChannelTabInput = {
+  /** An embedded editor owns its surrounding navigation and shows only its conversation. */
+  messagesOnly?: boolean
   activeChannel: ChannelRecord | null | undefined
   boundAgents: AgentRecord[]
   /**
@@ -69,6 +71,7 @@ export type ChannelTabState = {
 }
 
 export const useChannelTab = ({
+  messagesOnly = false,
   activeChannel,
   boundAgents,
   conversationsColumnFits,
@@ -86,7 +89,7 @@ export const useChannelTab = ({
     isPersonalAssistantConversation,
     personalAssistantAgent,
   })
-  const agentDm = activeChannel?.type === 'dm' && conversationAgent !== null
+  const agentDm = !messagesOnly && activeChannel?.type === 'dm' && conversationAgent !== null
   // A group DM has no menu row that could carry a tree, so it lists its own.
   const listStyle = conversationListStyle({
     groupDm: activeChannel?.isGroupDm === true,
@@ -143,7 +146,7 @@ export const useChannelTab = ({
   // The page's width, and in an agent DM whether it holds a conversation, are
   // facts a section can wait on: before they are known a Conversations tab is
   // "not known yet", not "gone".
-  const settled = participantsSettled
+  const settled = !messagesOnly && participantsSettled
     && conversationsColumnFits !== null
     && (!agentDm || hasConversations !== null)
   // Hold the selection through the loading window rather than falling back to
@@ -184,6 +187,6 @@ export const useChannelTab = ({
     triggersTabAvailable,
     setActiveTab,
     todosTabAvailable,
-    visibleActiveTab,
+    visibleActiveTab: messagesOnly ? 'messages' : visibleActiveTab,
   }
 }

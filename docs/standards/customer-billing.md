@@ -16,6 +16,16 @@ transactionally. Historical origins and terminal failed jobs are never rewritten
 or assigned invented payers. A fresh arrival or the existing conversation Resume
 action can start newly authorized owed work while retaining the earlier failure.
 
+- The billing boundary is one implementation, `@nessie/team-admin/uoa-billing`
+  (the actor-signed client, `resolveBillingTeam`, the refusals and the SMS
+  billing). The API's billing routes use it, and so does the outreach worker,
+  for one thing only: reserving a person's own batch text with
+  `personSmsPrepaidAuthority`, on the authority their Send captured and the
+  worker re-admits. The actor it signs carries that captured session's `tv`
+  epoch, so UOA's online revocation check refuses a person who signed out or
+  lost the team since; the worker holds the same `.env` secrets as the API and
+  no other. The API's `uoa-billing-client.ts`, `uoa-billing-errors.ts` and
+  `uoa-sms-billing.ts` re-export it under their old names.
 - Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
   and Stripe
   lifecycle remain authoritative in UOA. Ledger's raw reporting endpoint is
@@ -447,7 +457,7 @@ alert saying it could not be set, until it is chosen.
    organisation's invoice billing country, whatever region it names, US
    included. Nessie sends `x-uoa-billing-region-protocol: 1.1.0` on the
    organisation-billing read and the region set (`REGION_PROTOCOL_PATHS`,
-   `api/src/services/uoa-billing-client.ts`) to receive it. A `null` (or absent)
+   `packages/team-admin/src/uoa-billing/client.ts`) to receive it. A `null` (or absent)
    source is UOA's US default with no country behind it, so it falls through. A
    new organisation has no invoice profile, so this never applies at creation.
 2. `detectedCountry` on `GET /api/auth/me`: the country of the request address,
@@ -473,7 +483,7 @@ refused set landing on Credits and billing), beside `test:e2e:billing-region`.
 ones before it). Credits stay one USD unit, 1,000 per dollar. Nessie
 sends `x-uoa-billing-credits-protocol: 2.3.0` on the credits read, a one-time
 top-up's checkout, and the setup and update of an automatic reload
-(`CREDITS_PROTOCOL_PATHS`, `api/src/services/uoa-billing-client.ts`), so a UK or
+(`CREDITS_PROTOCOL_PATHS`, `packages/team-admin/src/uoa-billing/client.ts`), so a UK or
 Europe organisation's offers and reload options come in GBP or EUR, each
 carrying UOA's live `credit_rate`. UOA reads the header on the credits read
 alone; each action picks a frozen option from that read. A GBP or EUR

@@ -852,7 +852,8 @@
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
     },
-    "checklistIncluded": "Im Zugriff auf Tickets enthalten."
+    "checklistIncluded": "Im Zugriff auf Tickets enthalten.",
+    "channelServiceGranted": "Vom Kanal vergeben: Seine Verwalter wählen die Dienste auf der Seite des Kanals."
   },
   "deepCrm": {
     "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",
@@ -872,11 +873,11 @@
     "documents": "Dokumente",
     "memories": "Erinnerungen",
     "title": "Erinnerungen",
-    "description": "Was dieser Agent gelernt hat, aufbewahrt vom Gedächtnisdienst. Du siehst nur Erinnerungen aus Orten, die du öffnen kannst.",
+    "description": "Was dieser Agent gelernt hat. Du siehst nur Erinnerungen aus Bereichen, die du öffnen kannst.",
     "switchLabel": "Erinnerungen für diesen Agenten behalten",
     "switchOn": "An",
     "switchOff": "Aus",
-    "switchDescription": "Wenn an, behält dieser Agent, was er lernt. Ausgeschaltet behält er nichts Neues; was schon aufbewahrt ist, bleibt hier zum Lesen und Vergessen.",
+    "switchDescription": "Wenn eingeschaltet, lernt dieser Agent wiederverwendbare Abläufe und nutzt den Gedächtnisdienst. Ausschalten stoppt beides. Gespeicherte Erinnerungen bleiben zum Lesen und Vergessen verfügbar.",
     "notConfigured": "Der Gedächtnisdienst ist auf diesem Nessie noch nicht verbunden.",
     "identityRequired": "Melde dich in diesem Team mit UnlikeOtherAI an, um Erinnerungen zu sehen.",
     "openSettings": "Gedächtnis-Einstellungen öffnen",
@@ -905,6 +906,7 @@
     "forget": "Vergessen",
     "editTitle": "Diese Erinnerung korrigieren",
     "editGuidance": "Deine Korrektur wird als Entwurf gespeichert. Die verwendete Version bleibt in Gebrauch.",
+    "localCandidateEditGuidance": "Deine Korrektur ersetzt diese Erinnerung durch eine ungeprüfte Version. Prüfe die korrigierten Schritte, bevor du dich darauf verlässt.",
     "editLabel": "Text der Erinnerung",
     "cancel": "Abbrechen",
     "saved": "Als Entwurf gespeichert.",
@@ -958,11 +960,35 @@
       "MEMORY_UNCHANGED": "Es wurde nichts geändert.",
       "generic": "Etwas ist schiefgelaufen. Versuch es erneut."
     },
-    "savedPreferences": "Gespeicherte Vorlieben",
-    "localAvailable": "Vorlieben, die dieser Agent auf Ihre Bitte speichert, bleiben auch bei ausgeschaltetem oder getrenntem Lerngedächtnis verfügbar.",
+    "savedPreferences": "Gespeicherte Erinnerungen",
+    "localAvailable": "Erinnerungen, um deren Speicherung du diesen Agenten bittest, bleiben verfügbar, wenn das automatische Lernen ausgeschaltet oder nicht verbunden ist.",
     "personalEditGuidance": "Ändern Sie, was sich der Agent für Sie merken soll. Die vorherige Version wird nicht mehr verwendet.",
-    "corrected": "Ihre gespeicherte Vorliebe wurde aktualisiert.",
+    "corrected": "Deine gespeicherte Erinnerung wurde aktualisiert.",
     "proposeCorrection": "Korrektur vorschlagen",
-    "updatePreference": "Präferenz aktualisieren"
+    "updatePreference": "Erinnerung aktualisieren",
+    "procedures": "Gelernte Verfahren",
+    "reliable": "Zuverlässig",
+    "unverifiedProcedure": "Ungeprüfter Ablauf. Prüfen Sie vor der Nutzung, ob er passt und die Schritte stimmen.",
+    "lastSuccessfulRun": "Letzter erfolgreicher Lauf",
+    "learningStates": {
+      "candidate": "Kandidat",
+      "suspended": "Ausgesetzt"
+    },
+    "reliableHelp": "Markieren Sie ein Verfahren nach Prüfung seiner Schritte und Voraussetzungen als zuverlässig. Offline kann das nur eine Person tun.",
+    "evidence": "Nutzungen: {{applied}} · Erfolge: {{passed}} · Fehlschläge: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "In späteren Ausführungen bestätigt",
+      "failed_in_run": "Bei einer Ausführung fehlgeschlagen",
+      "failed_trial": "Prüfung fehlgeschlagen",
+      "marked_reliable": "Von einer Person als zuverlässig markiert",
+      "marked_unreliable": "Von einer Person als unzuverlässig markiert",
+      "corrected": "Korrigiert; erneute Prüfung erforderlich",
+      "forgotten": "Vergessen"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Dieses Verfahren muss unabhängig geprüft werden, bevor es als zuverlässig markiert werden kann.",
+      "write_denied": "Sie benötigen die Berechtigung, diesen Agenten zu ändern.",
+      "retired": "Diese Version wurde außer Betrieb genommen."
+    }
   }
 }

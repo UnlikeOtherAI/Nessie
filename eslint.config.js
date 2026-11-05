@@ -460,7 +460,7 @@ export default [
       'packages/comms-slack/src/types.ts', // (c) `FetchLike = typeof fetch` DI-seam type for the Slack client.
       'packages/team-admin/src/ledger-agent-model-catalog.ts', // (b)+(c) catalog fetch default targets the fixed Ledger endpoint.
       'api/src/services/github.ts', // (b) fixed api.github.com host, path built from a validated owner/repo.
-      'api/src/services/uoa-billing-client.ts', // (c) `fetchImpl?: PinnedFetch` type position; values are already pinned.
+      'packages/team-admin/src/uoa-billing/client.ts', // (c) `fetchImpl?: PinnedFetch` type position; values are already pinned.
       'api/src/services/uoa-avatar.ts', // (c) `fetchImpl?: PinnedFetch` type position; the dial itself goes through safeFetch.
       'api/src/realtime/hub.ts', // (c) `import type { ServerResponse } from 'node:http'` — Fastify reply internals, not a request client.
       'executor/src/api-client.ts', // (b) executor daemon → our own configured API base URL only.

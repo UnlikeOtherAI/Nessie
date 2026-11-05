@@ -1,0 +1,14 @@
+{
+  "label": "Pierakstīšanās jaunumu vēstulei",
+  "title": "Saņemiet Nessie jaunumus",
+  "description": "Produkta jaunumi un atjauninājumi no Nessie.",
+  "requiredNote": "norāda obligātu lauku",
+  "emailLabel": "E-pasta adrese",
+  "submit": "Abonēt jaunumu vēstuli",
+  "success": "Gandrīz gatavs. Mēs nosūtījām jums e-pastu — lūdzu, apstipriniet savu adresi, nospiežot tajā esošo saiti.",
+  "errors": {
+    "email": "Lūdzu, ievadiet derīgu e-pasta adresi.",
+    "failed": "Kaut kas nogāja greizi. Lūdzu, mēģiniet vēlreiz.",
+    "required": "Šis lauks ir obligāts."
+  }
+}

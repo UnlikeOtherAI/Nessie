@@ -1,5 +1,6 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { admitCreationSpace } from './native-create-space.js'
+import { assertPackageContent } from './document-package.js'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
@@ -11,6 +12,7 @@ import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './v
 import { fetchPage } from './native-page-read.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
+import { knowledgeChangeAuthor, recordKnowledgeChange } from './change-journal.js'
 import type { CreatePageInput, KnowledgePageRecord } from './types.js'
 
 const assertTaskBelongsToSpaceProject = async (
@@ -38,6 +40,7 @@ export const createPageInTransaction = async (
   // than dropping it keeps the caller honest — a folder that silently swallowed
   // a body would lose it with no way to notice.
   const isFolder = input.kind === 'folder'
+  assertPackageContent(input.kind ?? 'document', input, true)
   try { assertFolderHasNoContent(input.kind ?? 'document', input) } catch (error) {
     throw new KnowledgeConflictError((error as Error).message)
   }
@@ -75,7 +78,7 @@ export const createPageInTransaction = async (
       kind: input.kind ?? 'document',
       // Folders have no publish step; spreadsheets are live workbooks whose
       // snapshots are recovery versions, not drafts awaiting publication.
-      ...(isFolder || input.kind === 'spreadsheet' ? { status: 'published' as const } : {}),
+      ...(isFolder || input.kind === 'spreadsheet' || input.kind === 'package' ? { status: 'published' as const } : {}),
       spaceId: input.spaceId,
       parentPageId: input.parentPageId ?? null,
       position,
@@ -100,6 +103,7 @@ export const createPageInTransaction = async (
   // Labels before the version is announced: a label-filtered watcher reads
   // the page as this save leaves it.
   await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
+  let versionId: string | null = null
   if (!isFolder) {
     await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
     const version = await tx.knowledgePageVersion.create({
@@ -125,7 +129,14 @@ export const createPageInTransaction = async (
     })
     await indexVersionChunks(tx, options, page, version)
     await announceVersionCreated(tx, options, page, version)
+    versionId = version.id
   }
+  // Last: the journal lock is the transaction's final one.
+  await recordKnowledgeChange(tx, {
+    organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_created', pageId: page.id,
+    versionId, revision: page.revision, parentPageId: page.parentPageId, title: page.title,
+    actor: knowledgeChangeAuthor(input.authorType, input.authorId, input.actorExecutorId),
+  })
   const created = await fetchPage(tx, input.organizationId, page.id)
   if (!created) throw new Error('Created page could not be loaded')
   return created

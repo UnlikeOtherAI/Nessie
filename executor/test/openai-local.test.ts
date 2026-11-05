@@ -7,6 +7,7 @@ import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { localOpenAiBaseUrl, localOpenAiManifestDigest, parseLocalOpenAiConfig } from '../src/openai-local-config.js'
 import { createLocalOpenAiBackend, observeLocalOpenAiModels, type LocalOpenAiFetch } from '../src/openai-local-observed.js'
 import { messageForLocalOpenAi, streamLocalOpenAiChat } from '../src/openai-local-chat.js'
+import { knownCapabilities, capabilityFor } from '../src/local-inference-host-model.js'
 import { apiFor, attempt, coordinatorFixture, HOST_ID, ORG_ID, machineKeys, receiptJournal } from './fixtures/local-inference-host.js'
 
 const config = () => parseLocalOpenAiConfig({
@@ -102,6 +103,46 @@ test('chat preserves assistant/tool IDs and accumulates content, reasoning and t
   assert.deepEqual(events.at(-1), { done: true, finishReason: 'stop', inputTokens: 12, outputTokens: 3 })
   assert.deepEqual(messageForLocalOpenAi({ role: 'tool', content: 'result', toolCallId: 'invocation:openai-1' }),
     { role: 'tool', content: 'result', tool_call_id: 'invocation:openai-1' })
+})
+
+test('image bytes require an explicit vision declaration, survive the host, and never fetch a new URL', async () => {
+  const c = config()
+  const originalDigest = localOpenAiManifestDigest(c, c.models[0]!)
+  c.models[0]!.vision = true
+  assert.notEqual(localOpenAiManifestDigest(c, c.models[0]!), originalDigest)
+  assert.throws(() => parseLocalOpenAiConfig({ ...c, models: [{ ...c.models[0], vision: 'yes' }] }))
+  const observed = (await observeLocalOpenAiModels(c, async () =>
+    new Response(JSON.stringify({ data: [{ id: 'local:latest' }] }))))[0]!
+  assert(knownCapabilities(observed).includes('vision'))
+  assert(capabilityFor(attempt(), observed, new Date()).supportsVision)
+  assert(!knownCapabilities({ ...observed, identitySource: undefined }).includes('vision'))
+  const request = attempt()
+  request.modelDigest = localOpenAiManifestDigest(c, c.models[0]!)
+  request.messages = [{ role: 'user', content: [
+    { type: 'text', text: 'Read the hours' }, { type: 'image', imageUrl: 'data:image/jpeg;base64,YWJj' },
+  ] }]
+  let posts = 0
+  const backend = createLocalOpenAiBackend(async () => c, async (_url, init) => {
+    posts++
+    const body = JSON.parse(String(init.body)) as { messages: unknown[] }
+    assert.deepEqual(body.messages, [{ role: 'user', content: [
+      { type: 'text', text: 'Read the hours' },
+      { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,YWJj' } },
+    ] }])
+    return sse([delta('09:00'), terminal])
+  })
+  const events = await collect(backend.stream({ ...input(), attempt: request }))
+  assert.equal(events[0]?.text, '09:00')
+  assert.equal(posts, 1)
+  await assert.rejects(collect(createLocalOpenAiBackend(async () => config(), async () => {
+    throw new Error('Text-only selection must not invoke the endpoint')
+  }).stream({ ...input(), attempt: { ...request, modelDigest: originalDigest } })), /unsupported_capability/)
+  assert.throws(() => messageForLocalOpenAi(request.messages[0]!), /unsupported_capability/)
+  for (const imageUrl of ['https://example.com/image.jpg', 'http://127.0.0.1/private',
+    'file:///C:/private.jpg', 'data:text/plain;base64,YWJj', 'data:image/png;base64,invalid!']) {
+    assert.throws(() => messageForLocalOpenAi({ role: 'user', content: [{ type: 'image', imageUrl }] }, true),
+      /unsupported_capability/)
+  }
 })
 
 test('tool-call fragments are bounded and remapped to invocation-scoped IDs', async () => {

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { CommsEndpointProviderSchema } from './customer-comms.js'
+import { FolderSyncHealthReasonSchema } from './executor-folder-sync.js'
 import { TimestampSchema } from './schema-primitives.js'
 
 /**
@@ -89,6 +90,11 @@ export const UserAlertKindSchema = z.enum([
   // (`sms-application-decision:<application>:<status>`). Written in the deploy
   // that adds it: no realtime frame carries it, only the recipient's next bell read.
   'sms_application_decision',
+  // Folder sync on a private computer, for its owner: a health transition
+  // (`folder-sync-health:<executor>:<revision>`) or a reported conflict row
+  // (`folder-sync-conflict:<row>`). The bell surfaces it to that owner while
+  // the computer still syncs and the cause stands, and opens its Sync tab.
+  'executor_folder_sync',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -122,7 +128,7 @@ export type BudgetAlertSummary = z.infer<typeof BudgetAlertSummarySchema>
  * channel or customer reads by its current name.
  */
 export const ClientsAttentionSummarySchema = z.object({
-  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused']),
+  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused', 'service_paused']),
   provider: CommsEndpointProviderSchema,
   channelLabel: z.string(),
   /** Null for a channel alert. */
@@ -139,6 +145,18 @@ export const SmsApplicationDecisionSummarySchema = z.object({
   status: z.enum(['approved', 'rejected', 'expired']),
 })
 export type SmsApplicationDecisionSummary = z.infer<typeof SmsApplicationDecisionSummarySchema>
+
+/**
+ * What an `executor_folder_sync` row says, from its own metadata: a health
+ * transition with its reason, or a conflict a person must decide. Neither the
+ * computer's name nor a file name travels: the bell can reach a lock screen,
+ * and both belong on the computer's owner-only Sync tab, which the row opens.
+ */
+export const ExecutorFolderSyncAlertSummarySchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('health'), reason: FolderSyncHealthReasonSchema }),
+  z.object({ type: z.literal('conflict') }),
+])
+export type ExecutorFolderSyncAlertSummary = z.infer<typeof ExecutorFolderSyncAlertSummarySchema>
 
 /** Why an `agent_store` row was written. Also the last segment of its `eventKey`. */
 export const AGENT_STORE_ALERT_REASONS = ['submitted', 'approved', 'changes_requested', 'rejected', 'removed'] as const
@@ -228,6 +246,10 @@ export const UserAlertRecordSchema = z.object({
   agentStore: AgentStoreAlertSummarySchema.nullable().optional(),
   // Present only on an `sms_application_decision` row; optional for the same reason.
   smsApplicationDecision: SmsApplicationDecisionSummarySchema.nullable().optional(),
+  // Present only on an `executor_folder_sync` row: the computer it opens and
+  // what happened. Optional so the previous build's rows still parse.
+  executorId: z.string().uuid().nullable().optional(),
+  executorFolderSync: ExecutorFolderSyncAlertSummarySchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

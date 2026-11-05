@@ -43,6 +43,7 @@ import {
 } from './pa-tools.js'
 import { wrapTool } from './tool-util.js'
 import { runEmailAccountClientsAccessTool } from './pa-tools/email-account-clients-access.js'
+import { runClientsServiceConfigureTool } from './pa-tools/clients-service-configure.js'
 import { runEmailAccountSyncSettingsTool } from './pa-tools/email-account-sync-settings.js'
 import { runEmailAccountActionsTool } from './pa-tools/email-account-actions.js'
 import { runEmailTriggerReplyPermissionTool, runEmailTriggerReplyTool } from './pa-tools/email-trigger-replies.js'
@@ -85,6 +86,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runEmailAccountSyncSettingsTool(context, args))
     case 'email_account_clients_access':
       return wrapTool(inputSummary, () => runEmailAccountClientsAccessTool(context, args))
+    case 'clients_service_configure':
+      return wrapTool(inputSummary, () => runClientsServiceConfigureTool(context, args))
     case 'email_account_actions_read':
       return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, false))
     case 'email_account_actions_set':

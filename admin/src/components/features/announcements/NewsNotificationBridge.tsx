@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useNews } from '../../../facades/announcements/hooks'
+import { useAfterIdle } from '../../../hooks/useAfterIdle'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 
@@ -11,7 +12,9 @@ import { useToasts } from '../../../providers/ToastProvider'
 // own read marker. No per-organisation alert fan-out or duplicate DM is made.
 export const NewsNotificationBridge = () => {
   const { t } = useTranslation('announcements')
-  const news = useNews().data
+  // The first answer only sets the baseline, so it can wait for idle like the
+  // account badge reading the same query.
+  const news = useNews({ enabled: useAfterIdle() }).data
   const { me } = useAuthSession()
   const { pathname } = useLocation()
   const navigate = useOpenRoute()

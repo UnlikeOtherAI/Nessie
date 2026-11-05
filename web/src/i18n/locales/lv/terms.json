@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Šis ir melnraksts.</strong> Tas apraksta, kā Nessie patiesībā darbojas šobrīd, taču to nav pārskatījis jurists un Nessie vēl nav laists klajā. Uztveriet to kā nodomu izklāstu, nevis kā gatavu līgumu.",
+  "parties": {
+    "heading": "1. Ar ko jūs slēdzat vienošanos",
+    "company": "Nessie izstrādā <strong>UnlikeOtherAI s.r.o.</strong>, uzņēmums, kas reģistrēts Čehijā. Šajos noteikumos „mēs” un „mūs” nozīmē šo uzņēmumu, bet „jūs” nozīmē personu vai organizāciju, kas lieto Nessie."
+  },
+  "cloud": {
+    "heading": "2. Nessie Cloud lietošana",
+    "scope": "Šie noteikumi attiecas uz Nessie Cloud: mēs darbinām Nessie jūsu vietā, bet jūs maksājat mums ikmēneša maksu."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: konti un pieteikšanās",
+    "sso": "Nessie Cloud nav savu paroļu. Jūs pieteicaties, izmantojot <strong>UnlikeOtherAI SSO</strong>, kas ir autoritatīvs avots par to, kas jūs esat, kurai organizācijai piederat un kurās komandās darbojaties. Jūsu konts, jūsu profils un jūsu piederība organizācijai tiek izveidoti un mainīti tur, nevis Nessie.",
+    "consequences": "Tam ir trīs praktiskas sekas. Jūsu administratori UnlikeOtherAI kontrolē, kam ir piekļuve jūsu Nessie nomniekam. Kāda cilvēka noņemšana tur noņem viņa piekļuvi arī šeit. Un, ja jūs aizverat savu UnlikeOtherAI kontu, jūs zaudējat arī piekļuvi Nessie Cloud.",
+    "responsibility": "Jūs esat atbildīgi par visu, kas notiek jūsu organizācijas kontos. Ja uzskatāt, ka konts ir ticis ļaunprātīgi izmantots, paziņojiet mums uz <contact>{{email}}</contact>."
+  },
+  "use": {
+    "heading": "4. Pieļaujamā lietošana",
+    "intro": "Neatkarīgi no tā, kā jūs lietojat Nessie, nedrīkst:",
+    "items": [
+      "ar tā palīdzību pārkāpt likumu vai palīdzēt to darīt kādam citam;",
+      "izmantot to, lai uzmāktos, krāptu, uzdotos par citu vai kaitētu cilvēkiem, tostarp liekot aģentam sūtīt e-pastu, kas izliekas par kādu, kas tas nav;",
+      "mēģināt piekļūt cita klienta datiem, izkļūt ārpus sava nomnieka vai traucēt organizāciju savstarpējo nošķirtību;",
+      "pievienot pastkasti, kalendāru, MCP serveri vai jebkuru citu kontu, kuru jums nav tiesību pievienot;",
+      "vērst aģenta rīkus pret infrastruktūru, kuru jūs nekontrolējat, lai tai uzbruktu vai to pārslogotu;",
+      "tālāk pārdot vai pārmarķēt Nessie Cloud vai izmantot to kā konkurējoša produkta aizmugursistēmu."
+    ],
+    "credentials": "Nessie cenšas nepieļaut piekļuves datu nonākšanu sarunās: skeneris noraida ziņojumus, kas izskatās pēc noslēpuma, un piedāvā vērtību tā vietā saglabāt glabātuvē. Tas ir drošības tīkls, nevis garantija. Piekļuves datu neievietošana sarunās joprojām ir jūsu atbildība."
+  },
+  "fees": {
+    "heading": "5. Maksa, norēķini un nodokļi",
+    "intro": "Nessie Cloud tiek rēķināts ik mēnesi. Publicētās cenas ir šādas:",
+    "table": {
+      "columns": {
+        "what": "Kas",
+        "price": "Cena",
+        "counted": "Kā tiek skaitīts"
+      },
+      "rows": [
+        {
+          "what": "Cilvēki",
+          "price": "3 € par lietotāju mēnesī",
+          "counted": "Par katru cilvēku lietotāju jūsu organizācijā."
+        },
+        {
+          "what": "Krātuve",
+          "price": "10 € par TB mēnesī",
+          "counted": "Viens rēķins visai komandai. Tas nekad netiek reizināts ar lietotāju skaitu."
+        },
+        {
+          "what": "MI darbinieki",
+          "price": "Bez maksas par vietu",
+          "counted": "Aģenti neaizņem vietu, lai cik daudz jūs to izveidotu."
+        },
+        {
+          "what": "Inference",
+          "price": "Par tokenu",
+          "counted": "Tiek rēķināta tikai tad, kad aģents darbojas ar mūsu nodrošinātajiem modeļiem."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Varat izmantot savus MI kontus.</strong> Ja pievienojat MI kontus, par kuriem jau maksājat, tostarp abonementus, jūsu aģenti darbojas ar tiem, un par šo inferenci mēs nekādu maksu nepieskaitām. Jūs maksājat savam pakalpojumu sniedzējam tieši, saskaņā ar viņa noteikumiem. Ja tā vietā izmantojat mūsu nodrošinātos modeļus, mēs rēķinām par tokenu.",
+    "ledger": "Nessie reģistrē katru modeļa izsaukumu tokenu izmaksu virsgrāmatā: pakalpojumu sniedzēju, modeli, tokenu skaitu un aptuvenās izmaksas, sadalot pa organizācijām, komandām, projektiem, kanāliem, aģentiem un personām. Uz šīs virsgrāmatas pamata tiek aprēķinātas maksas par lietojumu, un jūs to varat apskatīt.",
+    "billing": "Pati norēķinu sistēma atrodas UnlikeOtherAI, nevis Nessie iekšienē. Jūsu izraksts, jūsu abonements un jūsu maksājumu dati glabājas tur, un karšu maksājumus apstrādā Stripe. Nessie neglabā ne kartes datus, ne abonementu, ne savus rēķinus."
+  },
+  "data": {
+    "heading": "6. Jūsu dati un kam tie pieder",
+    "ownership": "<strong>Jūsu saturs paliek jūsu.</strong> Ziņojumi, faili, dokumenti, uzdevumi, aģentu konfigurācija un viss pārējais, ko ievietojat Nessie, pieder jums. Mēs nepretendējam uz tā īpašumtiesībām un to nepārdodam.",
+    "processing": "Mēs to apstrādājam, lai nodrošinātu pakalpojumu: lai to glabātu un piegādātu, lai nosūtītu modeļa nodrošinātājam, kuram konfigurēta jūsu izvietošana, kad aģents darbojas, lai to indeksētu, lai aģenti un meklēšana to varētu atrast, un lai uzturētu revīzijas pēdas un izmaksu virsgrāmatu, uz kurām produkts ir balstīts. Kas notiek ar personas datiem un kas vēl ar tiem saskaras, ir aprakstīts <privacy>privātuma politikā</privacy>.",
+    "selfHosted": "Ja uzstādāt paši, mēs neglabājam neko no tā. Tas atrodas jūsu infrastruktūrā, un mēs to nekad neredzam."
+  },
+  "agents": {
+    "heading": "7. MI darbinieki un par ko esat atbildīgi jūs",
+    "software": "Nessie aģenti ir programmatūra. Tie nav cilvēki, nav darbinieki un nav profesionāli konsultanti. Tie rada rezultātu, vēršoties pie valodas modeļa, kas nozīmē, ka rezultāts var būt kļūdains, nepilnīgs vai izdomāts, turklāt kļūdains tā, ka izklausās pārliecinoši.",
+    "responsibility": "<strong>Jūs esat atbildīgi par to, ko dara jūsu aģenti.</strong> Jūs izlemjat, kādi aģenti pastāv, kam tie var piekļūt, kādi rīki tiem ir, kuras pastkastes tie var izmantot un kas tiek veikts bez cilvēka iepriekšējas pārbaudes. Nessie nodrošina apstiprināšanas vārtus, kas aiztur būtiskas darbības, līdz kāds tās apstiprina, revīzijas pēdas par to, ko katrs aģents darījis un kas tika noraidīts, kā arī katra aģenta piekļuves ierobežojumus, lai aģents redzētu tikai tos kanālus, projektus un dokumentus, kurus jūs tam devāt. Tas, vai šīs aizsardzības ieslēdzat un kur novelkat robežu, ir jūsu lēmums.",
+    "actions": "Aģenti var sūtīt e-pastu no īstas adreses, atbildēt pastkastē, kuru pievienojāt, izsaukt ārējus rīkus un darboties citās sistēmās. Kad tie to dara, tā ir jūsu organizācijas rīcība. Neizmantojiet aģenta rezultātu nekam juridiskam, medicīniskam, finansiālam vai drošībai kritiskam bez kvalificētas personas pārbaudes."
+  },
+  "availability": {
+    "heading": "8. Pieejamība un atbalsts",
+    "intro": "Mēs vēlamies, lai Nessie Cloud būtu uzticams, un labāk pateiksim, ko mēs nesološam, nekā sološim to, ko nevaram izpildīt.",
+    "items": [
+      "<strong>Darbspējas laika saistību nav.</strong> Mēs nepublicējam pakalpojuma līmeņa līgumu (SLA) un neesam parādā pakalpojumu kredītus.",
+      "Mēs izvietojam izmaiņas Nessie Cloud nepārtraukti. Mēs varam mainīt, pievienot vai noņemt funkcijas, un kaut kas, uz ko paļaujaties, pēc atjauninājuma var darboties citādi.",
+      "Daļa Nessie ir atkarīga no pakalpojumiem, kurus mēs nedarbinām, — modeļu nodrošinātājiem, pasta nodrošinātājiem, pārlūka un meklēšanas nodrošinātājiem, identitātes pakalpojuma. Kad kāds no tiem nedarbojas vai noraida pieprasījumu, attiecīgā Nessie daļa pārstāj darboties, un mēs to jūsu vietā salabot nevaram.",
+      "Atbalsts tiek sniegts pa e-pastu uz <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garantijas",
+    "disclaimer": "Attiecībā uz Nessie Cloud mēs sniedzam pakalpojumu ar saprātīgu prasmi un rūpību. Papildus tam un tiktāl, cik to pieļauj tiesību akti, mēs nesniedzam nekādu garantiju: ne to, ka pakalpojums darbosies bez pārtraukumiem vai kļūdām, ne to, ka tas atbildīs jūsu prasībām, ne to, ka jebkas, ko MI modelis ar tā palīdzību rada, būs precīzs."
+  },
+  "liability": {
+    "heading": "10. Atbildība",
+    "mandatory": "Nekas šeit neierobežo atbildību, kuru saskaņā ar tiesību aktiem nav iespējams ierobežot, tostarp atbildību par nāvi vai miesas bojājumiem, kas radušies nolaidības dēļ, un par krāpšanu.",
+    "exclusions": "Ievērojot minēto un tiktāl, cik to pieļauj tiesību akti, mēs neatbildam par netiešiem, īpašiem, nejaušiem vai izrietošiem zaudējumiem, par zaudēto peļņu, ieņēmumiem vai darījumiem, kā arī par datu zudumu vai bojājumu, pat ja mums tika paziņots, ka šādi zaudējumi ir iespējami."
+  },
+  "termination": {
+    "heading": "11. Izbeigšana",
+    "ending": "Jūs varat pārtraukt lietot Nessie Cloud jebkurā laikā, atceļot savu abonementu. Mēs varam apturēt vai izbeigt jūsu piekļuvi, ja jūs pārkāpjat šos noteikumus, ja maksa netiek samaksāta vai ja to prasa tiesību akti. Ja tas ir saprātīgi, mēs jūs par to iepriekš brīdināsim un dosim iespēju situāciju labot.",
+    "discontinuation": "Ja mēs pārtrauksim piedāvāt Nessie Cloud pavisam, mēs jūs par to paziņosim un dosim laiku, lai paņemtu savus datus."
+  },
+  "changes": {
+    "heading": "12. Šo noteikumu izmaiņas",
+    "update": "Mēs varam atjaunināt šos noteikumus. Ja izmaiņas būtiski ietekmē Nessie Cloud klientus, mēs par tām paziņosim pirms to stāšanās spēkā, un atjauninātā versija tiks publicēta šajā lapā ar tās datumu. Ja jūs izmaiņām nepiekrītat, jums atliek pārtraukt lietot Nessie Cloud un atcelt abonementu."
+  },
+  "law": {
+    "heading": "13. Piemērojamie tiesību akti un jurisdikcija",
+    "governing": "Šos noteikumus regulē <strong>Čehijas Republikas</strong> tiesību akti, un Čehijas Republikas tiesām ir ekskluzīva jurisdikcija attiecībā uz jebkuru strīdu, kas izriet no tiem vai no jūsu Nessie lietošanas. Ja esat patērētājs, tas neatņem nevienu aizsardzību, kas jums pienākas saskaņā ar jūsu dzīvesvietas valsts obligātajām tiesību normām.",
+    "severability": "Ja kāda šo noteikumu daļa tiek atzīta par nepiespiežamu, pārējā daļa paliek spēkā."
+  },
+  "contact": {
+    "heading": "14. Kontakti",
+    "write": "Rakstiet uz <contact>{{email}}</contact> par jebko, kas ir šajā lapā."
+  }
+}
