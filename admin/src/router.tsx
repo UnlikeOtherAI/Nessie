@@ -58,6 +58,8 @@ import {
   HubSpotSyncPage,
   DocumentWindowPage,
   ComputerDetailPage,
+  DevHomePage,
+  DevSessionPage,
   ExecutorSessionPage,
   ExecutorSessionsPage,
   FeedbackPage,
@@ -280,6 +282,10 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         path: '/projects',
         element: lazyElement(ProjectsIndexPage, 'list'),
       },
+      // Dev: the coding work running on the computers the reader can reach.
+      // The column beside these two screens is the section (DevSidebarNav).
+      { path: '/dev', element: lazyElement(DevHomePage, 'list') },
+      { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       {
         path: '/projects/directory',
         element: lazyElement(ProjectDirectoryPage, 'list'),

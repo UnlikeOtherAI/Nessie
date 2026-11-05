@@ -978,3 +978,9 @@ No admin rendering or native inputs change in this backend gate.
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility
 team fields, worker completion, edits and snapshots, and foreign-team refusal.
+
+Dev — the coding work running on a reader's computers: `pnpm --filter @nessie/admin test:e2e:dev`. A local-only design suite over
+mock data with no server reads; it draws every state at 1280 and 390 px into
+`e2e/screenshots/dev` and pins that live work is listed while parked work stays
+folded, and that the watch screen offers no way to type into a session. See
+[the Dev section](../standards/dev-section.md).

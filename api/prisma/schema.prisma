@@ -7513,6 +7513,17 @@ model Executor {
   /// server. Nothing may collapse the two.
   localMcp               Json?                           @map("local_mcp")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
+  /// How hard the machine itself was working when it last said: processor,
+  /// memory, graphics (packages/schemas → ExecutorMachineStatsSchema). It
+  /// rides the heartbeat beside localMcp and is stored the same way, with the
+  /// control plane's own clock beside it so a reader can tell a live figure
+  /// from the last one a machine left behind before it went offline.
+  ///
+  /// SQL NULL means this executor has never reported its own load — a daemon
+  /// too old to sample, or a platform that answered nothing. It is never read
+  /// as idle.
+  machineStats           Json?                           @map("machine_stats")
+  machineStatsObservedAt DateTime?                       @map("machine_stats_observed_at")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
   status                 ExecutorStatus                  @default(pending_pairing)

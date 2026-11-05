@@ -24,6 +24,7 @@ import { createExecutorCommandRecoveryStore } from './command-recovery.js'
 import { acquireExecutorDaemonLease } from './daemon-lease.js'
 import { stopKelpieDescribes } from './kelpie-detect.js'
 import { createLocalMcpReporter } from './local-mcp-report.js'
+import { createMachineStatsReader } from './machine-stats.js'
 import { startExecutorLocalInferenceSupervisor } from './local-inference-supervisor.js'
 import { createExecutorMcpSessionManager } from './mcp-session-manager.js'
 import type { ExecutorLocalState } from './state-store.js'
@@ -68,6 +69,9 @@ export const serveExecutor = async (
       sessions: mcpSessions,
     })
     const localMcp = createLocalMcpReporter(namedMcpServers, mcpSessions, { codingSessions: codingBridge.report })
+    // One reader for the daemon's whole life: processor load is a difference
+    // between two samples, and the graphics probe keeps its own slow clock.
+    const readMachineStats = createMachineStatsReader(stateDir)
     const relayScreens = createSessionViewRelay(codingBridge)
     const screenPoll = createNonOverlappingExecutorTask(() => relayScreens(live).catch(() => undefined))
     void localMcp.refresh().catch(() => undefined)
@@ -101,7 +105,13 @@ export const serveExecutor = async (
       try {
         // Closing never delays the next heartbeat: it runs beside it, serialised on its own,
         // and every heartbeat retries whatever an earlier one could not carry out.
-        const close = await heartbeatExecutor(live, localMcp.current(), codingBridge.connectionHealthy)
+        // What the machine is doing with itself rides this heartbeat beside
+        // the local-app report. A reading that cannot be taken is simply
+        // absent, so a machine that answers nothing still beats normally.
+        const machineStats = await readMachineStats().catch(() => undefined)
+        const close = await heartbeatExecutor(
+          live, localMcp.current(), codingBridge.connectionHealthy, machineStats,
+        )
         void codingBridge.close(close).catch(() => undefined)
       } catch (error) {
         await browserSessions.stopAll()

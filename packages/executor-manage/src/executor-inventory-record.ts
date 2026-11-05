@@ -1,5 +1,7 @@
-import { ExecutorScopeSchema, ExecutorPlatformFactsSchema } from '@nessie/schemas'
-import type { ExecutorPlatformFacts, ExecutorProfile, ExecutorScope } from '@nessie/schemas'
+import { ExecutorScopeSchema, ExecutorMachineStatsSchema, ExecutorPlatformFactsSchema } from '@nessie/schemas'
+import type {
+  ExecutorMachineStatsView, ExecutorPlatformFacts, ExecutorProfile, ExecutorScope,
+} from '@nessie/schemas'
 
 type ExecutorRow = {
   teamAccess?: { everyone: boolean } | null
@@ -12,6 +14,8 @@ type ExecutorRow = {
   label: string
   profiles: ExecutorProfile[]
   platformFacts: unknown
+  machineStats?: unknown
+  machineStatsObservedAt?: Date | null
   machineKeyFingerprint: string | null
   status: 'pending_pairing' | 'online' | 'offline' | 'paused' | 'draining' | 'revoked' | 'error'
   authorizationRevision: number
@@ -35,6 +39,12 @@ export type ExecutorRecord = {
   profiles: ExecutorProfile[]
   /** Read-only host facts the daemon stated under its own signature. */
   platformFacts?: ExecutorPlatformFacts
+  /**
+   * How hard the machine was working when it last said. Anyone who may see
+   * the computer sees this: it is the one fact that answers "can I send work
+   * there now", and it names nothing running on it.
+   */
+  machineStats?: ExecutorMachineStatsView
   machineKeyFingerprint?: string
   status: ExecutorRow['status']
   authorizationRevision: number
@@ -52,6 +62,19 @@ const platformFactsFor = (stored: unknown): { platformFacts?: ExecutorPlatformFa
   return parsed.success ? { platformFacts: parsed.data } : {}
 }
 
+/**
+ * A reading from a daemon older than a field, or one a platform answered
+ * oddly, is dropped whole rather than half-shown: a half-parsed load is a
+ * number a person would act on.
+ */
+const machineStatsFor = (
+  stored: unknown, observedAt: Date | null | undefined,
+): { machineStats?: ExecutorMachineStatsView } => {
+  if (!observedAt) return {}
+  const parsed = ExecutorMachineStatsSchema.safeParse(stored)
+  return parsed.success ? { machineStats: { observedAt: observedAt.toISOString(), stats: parsed.data } } : {}
+}
+
 export const recordFromRow = (row: ExecutorRow, viewerUserId?: string): ExecutorRecord => ({
   id: row.id,
   sharedWithTeam: Boolean(row.teamAccess?.everyone || row._count?.projectAccess),
@@ -62,6 +85,7 @@ export const recordFromRow = (row: ExecutorRow, viewerUserId?: string): Executor
   label: row.label,
   profiles: row.profiles,
   ...platformFactsFor(row.platformFacts),
+  ...machineStatsFor(row.machineStats, row.machineStatsObservedAt),
   ...(row.machineKeyFingerprint ? { machineKeyFingerprint: row.machineKeyFingerprint } : {}),
   status: row.status,
   authorizationRevision: row.authorizationRevision,

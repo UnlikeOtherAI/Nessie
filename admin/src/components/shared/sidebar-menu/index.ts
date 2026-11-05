@@ -6,6 +6,7 @@ export {
   type SidebarBranchAdapter,
   type SidebarMenuAction,
   type SidebarMenuChildren,
+  type SidebarMenuCount,
   type SidebarMenuExpansion,
   type SidebarMenuExpansionController,
   type SidebarMenuGroup,
