@@ -6,13 +6,15 @@ it does not claim that a release or installed update has been verified.
 The public snapshot is on `codex/public-executor-20261105` in
 [`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
 Its standalone CI, including native Windows/macOS/Linux checks, passed at
-`a80c2f75aa8a2cabb6687dabf84198959557ee40`. Nessie's integration branch is
+`28df3e73f85f9058b1dc314e426224d3042b205d`. Nessie's integration branch is
 `codex/executor-public-20261105`; neither migration PR has merged. Schema and
 runtime typechecks passed on Maxis. Integration checks and installed journeys
 are still outstanding. The new repository's Windows release signing setup
-uses the existing UnlikeOtherAI Artifact Signing identity on Minis. Its signing
-session requires renewal for `https://codesigning.azure.net/.default`; no new
-publisher identity, certificate or Microsoft Graph grant is needed for this path.
+uses the existing UnlikeOtherAI Artifact Signing identity on Minis. Signing
+the native helper in its active desktop session passed Authenticode and
+SignTool verification, including the publisher-specific EKU and timestamp.
+SSH could not use the Windows broker token directly. No new identity or
+sign-in was required, and no credential was copied.
 
 Signed catalogue verification and durable local update-policy primitives are
 being prepared. Automatic installation, its native helper, settings, popup,

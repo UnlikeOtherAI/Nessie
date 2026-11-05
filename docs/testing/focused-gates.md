@@ -1,13 +1,6 @@
 # Focused verification gates
 
-Public executor extraction: `node --test scripts/executor-source.test.mjs
-scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs`
-checks source-pin expansion and native scope. Run `pnpm verify` in an isolated
-public executor checkout, and private `turbo run typecheck
---filter=@nessie/schemas --filter=@nessie/runtime --concurrency=1` for consumers.
-These checks do not establish installed upgrade or credential-custody coverage;
-the [migration plan](../plans/2026-11-05-executor-public-repository.md) records
-those separate gates.
+Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
