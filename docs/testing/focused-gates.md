@@ -614,11 +614,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
-and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
-with selected phone, split, cold-link, retained-layer and Knowledge cases;
-blocked exit 2 is never a pass. The state contract is
-[Knowledge selection](../standards/admin/knowledge-selection.md).
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,

@@ -35,7 +35,7 @@ export const buildAdminMenuModel = ({
       if (!home) return []
       const active = group.items.some((item) => isAdminNavItemActive(item, pathname))
       return [{
-        badge: group.id === 'agents'
+        badge: group.id === 'workflows'
           ? {
             count: failedWorkflowRuns,
             label: t('adminNav.failedWorkflowRuns', { total: failedWorkflowRuns }),
@@ -47,7 +47,7 @@ export const buildAdminMenuModel = ({
         label: t(adminNavGroupTranslationKey(group.id)),
         leading: group.leading,
         selection: active ? 'current' as const : undefined,
-        to: home.path,
+        to: `${home.path}${group.homeSearch ?? ''}`,
       }]
     })
 

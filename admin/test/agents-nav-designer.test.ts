@@ -19,9 +19,12 @@ test('Agents and Agent Store keep their content home, with no Designer item', ()
       ['/admin/agents', 'Agents'],
       ['/admin/site-agents', 'Site agents'],
       ['/admin/agent-store', 'Agent Store'],
-      ['/admin/automations', 'Automations'],
     ],
   )
+  assert.equal(agentsGroup.navigationMode, 'tabs')
+  assert.deepEqual(ADMIN_NAV.slice(0, 3).map((group) => group.id), ['agents', 'workflows', 'computers'])
+  assert.deepEqual(ADMIN_NAV.find((group) => group.id === 'workflows')?.items
+    .map((item) => [item.path, item.label]), [['/admin/automations', 'Automations']])
   assert.deepEqual(
     ADMIN_NAV.find((group) => group.id === 'connections')?.items
       .filter((item) => item.path === '/admin/apps')
