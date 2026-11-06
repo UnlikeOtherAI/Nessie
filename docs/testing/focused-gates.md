@@ -996,6 +996,4 @@ employment-link policy, local browser journey and manual follow-up checks.
 
 Streaming media previews: local headless `@nessie/admin test:e2e:audio-preview` and runtime `test:document-recovery` through Turbo; see [attachment viewers](attachment-viewer.md#streaming-audio-and-video).
 
-## Board connected sources settings
-
-See [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
+Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
