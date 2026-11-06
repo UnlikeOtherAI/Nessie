@@ -90,7 +90,8 @@ remain independent. A 500/transient read keeps successful data and normal rollba
   baseline/final bundles, closes each browser process, then holds the session,
   channels, agents, people and favourites responses during restart. Desktop
   and phone screenshots compare saved Starred and project-channel navigation;
-  the final journey opens a saved person and exercises a live directory refusal.
+  the final journey opens a saved person, exercises a live directory refusal
+  and switches account while the replacement directory reads remain held.
   This is controlled fixture evidence, separate from physical-device timings.
 - Review phase `5300a76e3` passed both widths: actually scrolled directory final
   row and viewport-visible Retry, create draft reopen, first-layout live-title

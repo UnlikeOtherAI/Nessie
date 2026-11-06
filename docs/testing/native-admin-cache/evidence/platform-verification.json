@@ -26,7 +26,7 @@
     "cachedEntries": 406,
     "offlineProcessRestart": {
       "networkIsolation": "new user/network namespace with no routes",
-      "rendered": "Opening your team…",
+      "rendered": "Opening your team\u2026",
       "authenticationAvailableOffline": false
     },
     "onlineReturn": "normal sign-in with the same selected release",
@@ -75,13 +75,37 @@
     "installedAsUpdate": true,
     "existingAppDataPreserved": true,
     "previousApkPreserved": true,
-    "launch": "am start returned success and a running process was observed",
-    "runtimeBlocker": "tablet remains locked; existing AppReveal emulator shell requests time out",
-    "visibleStartupVerified": false,
-    "restartCachePersistenceVerified": false,
+    "launch": "Signed-in production UI rendered on the unlocked T30S; five cold restarts preserved the account and team",
+    "runtimeBlocker": null,
+    "visibleStartupVerified": true,
+    "restartCachePersistenceVerified": true,
     "updateCancelVerified": false,
     "matchedLatencyMeasured": false,
-    "sharedAdbServerOrDevicesReset": false
+    "sharedAdbServerOrDevicesReset": false,
+    "offlineRestart": {
+      "activeDefaultNetwork": "none",
+      "rendered": "Cached web shell and saved projects",
+      "navigationGap": "Project-channel labels and Starred were incomplete until live reads returned",
+      "wifiRestored": true,
+      "appDataCleared": false
+    },
+    "ordinaryRestartRequests": {
+      "coldRestarts": 5,
+      "adminBundlePayloadBytes": 0,
+      "versionPointerBodyBytesPerRestart": 173,
+      "source": "Production admin Nginx access log; response body bytes exclude transport headers"
+    },
+    "returningNavigationBaseline": {
+      "samples": 5,
+      "medianObservedMs": 6553.642541053705,
+      "rangeObservedMs": [
+        6031.652875011787,
+        6692.397375009023
+      ],
+      "clock": "Host monotonic launch request to screenshot observation, including USB overhead",
+      "priorActivitySnapshotsExcluded": true,
+      "matchedFinalSamplesPending": true
+    }
   },
   "nativeReleaseInstallerPublished": false,
   "goalComplete": false

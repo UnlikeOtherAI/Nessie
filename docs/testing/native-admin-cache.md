@@ -140,11 +140,21 @@ Nessie signing certificate and has SHA-256
 `3985fbd9cf3b57cb13d733025b8798b5e305b5460974edf00eaa05bb69776612`.
 It installed successfully as an update on the connected T30S tablet, preserving
 existing app data and the previous APK. The tablet uses Android WebView
-156.0.8078.47. Launch returned success and a running process was observed, but
-the device remains locked. Visible startup, restart persistence, Update/Cancel
-and matched Android process measurements remain unverified. The existing
-AppReveal emulator does not answer shell requests; no shared ADB server or
-device was reset. This APK is not a published universal installer.
+156.0.8078.47. After unlocking, signed-in production startup and five cold
+restarts passed without clearing app data. Each restart requested only the
+173-byte version pointer in the admin access log, with zero bundle payload.
+An offline cold restart with no active default network rendered the cached web
+shell and projects; Wi-Fi was restored afterward.
+
+The tablet also reproduced incomplete saved navigation: project-channel labels
+and Starred still waited for live reads. The five baseline recordings show the
+target project-channel rows after 6.03–6.69 seconds (6.55-second median), measured
+from the host launch request to screenshot observation, including USB overhead.
+Android launch-animation images of the previous activity are excluded. The
+scoped navigation follow-up still needs final matched samples and physical
+Update/Cancel verification; these baseline timings do not claim an improvement.
+The existing AppReveal emulator does not answer shell requests; no shared ADB
+server or device was reset. This APK is not a published universal installer.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
 Matched Linux native runtime measurement remains unclaimed. The Fedora binary builds

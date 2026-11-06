@@ -103,6 +103,14 @@ for (const [variant, directory] of Object.entries({
           !key.endsWith(':nessie.read-cache.v2') || !JSON.parse(localStorage.getItem(key)).entries
             .some((entry) => entry.key[0] === 'users' && entry.key[1] === 'navigation')))
         results.push({ variant, device, scenario: 'live directory refusal retires the saved person', passed: true })
+        fixture.resetRequests(); fixture.fixture().switchUser(); fixture.fixture().hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await until(() => fixture.requests.some((request) => request.path === '/api/auth/me' && request.finishedAt))
+        for (const name of names) await label(name).waitFor({ state: 'hidden' })
+        assert(fixture.fixture().pending.includes('/api/channels'),
+          'the replacement account has no live channel rows yet')
+        results.push({ variant, device,
+          scenario: 'account switch clears saved navigation before new reads answer', passed: true })
       }
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.fixture().unexpected, [])
