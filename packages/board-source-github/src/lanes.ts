@@ -27,12 +27,13 @@ import {
  * Linear's state machine, over GitHub's REST pages.
  */
 
-export const GITHUB_ISSUE_PAGE_SIZE = 100
+/** GitHub includes large PR bodies in this endpoint; keep each response below the transport cap. */
+export const GITHUB_ISSUE_PAGE_SIZE = 10
 /**
- * Half the issue page: a comment body may be 64 KiB, and the envelope's 1 MiB
- * response cap would otherwise stall the lane on the same page forever.
+ * A comment body may be 64 KiB; use small pages so large threads do not
+ * stall at the transport's 1 MiB response cap.
  */
-export const GITHUB_COMMENT_PAGE_SIZE = 50
+export const GITHUB_COMMENT_PAGE_SIZE = 10
 
 /** Where the initial comment walk starts: every comment the mirrored issues have. */
 const COMMENTS_EPOCH = '1970-01-01T00:00:00.000Z'
@@ -54,15 +55,15 @@ export const fetchIssuesLane = async (
   const since =
     checkpoint.since ??
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
-  // Rescue old open work once, including for existing sources. REST cannot
-  // express open OR updated-since, so this walk precedes the bounded history.
-  const backfillOpen = !checkpoint.openIssuesBackfilled
-  const page = backfillOpen
-    ? Number(checkpoint.cursor?.startsWith('open:') ? checkpoint.cursor.slice(5) : '1')
+  // Import every repository issue once, including old closed history and
+  // existing sources. Later polls resume from the saved update clock.
+  const backfillHistory = !checkpoint.repositoryHistoryBackfilled
+  const page = backfillHistory
+    ? Number(checkpoint.cursor?.startsWith('history:') ? checkpoint.cursor.slice(8) : '1')
     : Number(checkpoint.cursor ?? '1')
   const url = new URL(`${repoApi(container)}/issues`)
-  url.searchParams.set('state', backfillOpen ? 'open' : 'all')
-  if (!backfillOpen) url.searchParams.set('since', since)
+  url.searchParams.set('state', 'all')
+  if (!backfillHistory) url.searchParams.set('since', since)
   url.searchParams.set('sort', 'updated')
   url.searchParams.set('direction', 'asc')
   url.searchParams.set('per_page', String(GITHUB_ISSUE_PAGE_SIZE))
@@ -85,19 +86,19 @@ export const fetchIssuesLane = async (
         phase: checkpoint.phase,
         since,
         lane: 'items',
-        cursor: backfillOpen ? `open:${page + 1}` : String(page + 1),
+        cursor: backfillHistory ? `history:${page + 1}` : String(page + 1),
         ...commentClock,
-        ...(backfillOpen ? {} : { openIssuesBackfilled: true }),
+        ...(backfillHistory ? {} : { repositoryHistoryBackfilled: true }),
       },
     }
   }
-  if (backfillOpen) {
+  if (backfillHistory) {
     return {
       items,
       hasMore: true,
       checkpoint: {
         phase: checkpoint.phase, since, lane: 'items', ...commentClock,
-        openIssuesBackfilled: true,
+        repositoryHistoryBackfilled: true,
       },
     }
   }
@@ -111,7 +112,7 @@ export const fetchIssuesLane = async (
       since: overlapFrom(newest(items.map((item) => item.updatedAt)), since),
       lane: 'comments',
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
-      openIssuesBackfilled: true,
+      repositoryHistoryBackfilled: true,
     },
   }
 }
@@ -191,7 +192,7 @@ export const fetchCommentsLane = async (
   })
   const base = {
     phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}),
-    ...(checkpoint.openIssuesBackfilled ? { openIssuesBackfilled: true } : {}),
+    ...(checkpoint.repositoryHistoryBackfilled ? { repositoryHistoryBackfilled: true } : {}),
   }
 
   if (rows.length === GITHUB_COMMENT_PAGE_SIZE) {

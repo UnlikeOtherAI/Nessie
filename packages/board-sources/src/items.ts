@@ -112,6 +112,8 @@ export type SyncCheckpoint = {
   commentsSince?: string
   /** The provider's old-open rescue also runs once for existing source checkpoints. */
   openIssuesBackfilled?: boolean
+  /** GitHub repository history is complete, including closed issues of every age. */
+  repositoryHistoryBackfilled?: boolean
 }
 
 export type SyncPage = {
