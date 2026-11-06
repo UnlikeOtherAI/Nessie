@@ -2,29 +2,29 @@ import type { TFunction } from 'i18next'
 import type { ExecutorCodingAgentName } from '@nessie/schemas'
 
 import type { IconName } from '../../primitives/icons'
-import type {
-  SidebarMenuCount, SidebarMenuGroup, SidebarMenuItem, SidebarMenuModel,
+import {
+  groupExpansionId,
+  type SidebarMenuChildren, type SidebarMenuCount, type SidebarMenuGroup, type SidebarMenuItem,
+  type SidebarMenuModel,
 } from '../../shared/sidebar-menu'
 import { EXECUTOR_CODING_AGENT_LABELS } from '../executors/executor-presentation'
 import { devTaskPath, type DevComputer, type DevStage, type DevTask } from '../../../lib/dev-work'
 
-/** Computers and sessions share the canonical sidebar menu renderer. */
-
-export const DEV_ROOT_FOLD = 'group:dev-work'
-export const DEV_COMPUTERS_FOLD = 'dev-computers'
-export const DEV_SESSIONS_FOLD = 'dev-sessions'
-export const DEV_IDLE_FOLD = 'dev-idle'
-export const DEV_FINISHED_FOLD = 'dev-finished'
 /**
- * Everything the reader folds. Computers and Sessions are the section's two
- * halves and both start open; the Idle and Finished shelves inside Sessions
- * start closed, which is what keeps a hundred saved conversations from
- * burying the two tasks that are running.
+ * Dev's column is four sections at one level, as Channels lists Projects,
+ * Shared channels and Direct messages: the computers, then the sessions on
+ * them by how alive they are. Active and Computers start open; Idle and
+ * Finished start closed with their counts showing, which is what keeps a
+ * hundred saved conversations from burying the two tasks that are running.
  */
+export const DEV_COMPUTERS_GROUP = 'dev-computers'
+export const DEV_ACTIVE_GROUP = 'dev-active'
+export const DEV_IDLE_GROUP = 'dev-idle'
+export const DEV_FINISHED_GROUP = 'dev-finished'
 export const DEV_FOLDS = [
-  DEV_ROOT_FOLD, DEV_COMPUTERS_FOLD, DEV_SESSIONS_FOLD, DEV_IDLE_FOLD, DEV_FINISHED_FOLD,
-] as const
-export const DEV_FOLDS_CLOSED_AT_FIRST: readonly string[] = [DEV_IDLE_FOLD, DEV_FINISHED_FOLD]
+  DEV_COMPUTERS_GROUP, DEV_ACTIVE_GROUP, DEV_IDLE_GROUP, DEV_FINISHED_GROUP,
+].map(groupExpansionId)
+export const DEV_FOLDS_CLOSED_AT_FIRST: readonly string[] = [DEV_IDLE_GROUP, DEV_FINISHED_GROUP].map(groupExpansionId)
 
 const AGENT_ICONS: Record<ExecutorCodingAgentName, IconName> = {
   claude: 'sparkles',
@@ -90,40 +90,53 @@ const countOf = (rows: readonly DevTask[], input: DevMenuInput, stage: DevStage)
   text: String(rows.length),
 })
 
-/** A shelf: folded until asked for, and saying how much is behind it. */
-const shelf = (stage: 'idle' | 'finished', input: DevMenuInput): SidebarMenuItem[] => {
-  const rows = input.tasks[stage]
-  if (!rows.length && !input.more) return []
+/** What needs the reader first, then what is running. */
+const activeItems = (input: DevMenuInput): SidebarMenuItem[] => {
+  const rows = [...input.tasks.attention, ...input.tasks.running].map((task) => taskRow(task, input))
+  if (rows.length) return rows
+  const parked = input.tasks.idle.length + input.tasks.finished.length
   return [{
-    children: { items: rows.length ? rows.map((task) => taskRow(task, input))
-      : [{ id: `more-${stage}`, kind: 'note', text: input.t('list.older'), tone: 'quiet' }], status: 'ready' },
-    count: input.more ? undefined : countOf(rows, input, stage),
-    id: stage === 'idle' ? DEV_IDLE_FOLD : DEV_FINISHED_FOLD,
-    kind: 'fold',
-    label: input.t(`stage.${stage}`),
-    startsOpen: false,
-    testId: `dev-shelf-${stage}`,
+    id: 'dev-nothing-live',
+    kind: 'note',
+    text: input.t(parked ? 'empty.nothingLive' : 'empty.nothing'),
+    tone: 'quiet',
   }]
 }
 
-/** The live half of the column: what needs the reader, then what is running. */
-const liveItems = (input: DevMenuInput): SidebarMenuItem[] => {
-  const items: SidebarMenuItem[] = []
-  for (const stage of ['attention', 'running'] as const) {
-    const rows = input.tasks[stage]
-    if (!rows.length) continue
-    items.push(...rows.map((task) => taskRow(task, input)))
+/** The session list as it stands: the same rows, still loading, or failed. */
+const sessionChildren = (
+  input: DevMenuInput, items: () => SidebarMenuItem[], more?: DevMenuInput['more'],
+): SidebarMenuChildren => {
+  if (input.state.status === 'loading') return { label: input.state.label, status: 'loading' }
+  if (input.state.status === 'error') {
+    return {
+      message: input.state.message,
+      onRetry: input.state.onRetry,
+      retryLabel: input.state.retryLabel,
+      status: 'error',
+    }
   }
-  if (!items.length) {
-    const parked = input.tasks.idle.length + input.tasks.finished.length
-    items.push({
-      id: 'dev-nothing-live',
-      kind: 'note',
-      text: input.t(parked ? 'empty.nothingLive' : 'empty.nothing'),
-      tone: 'quiet',
-    })
-  }
-  return [...items, ...shelf('idle', input), ...shelf('finished', input)]
+  return { items: items(), more, status: 'ready' }
+}
+
+/**
+ * Idle or Finished: a section of its own, closed until asked for and saying
+ * how much is behind it. It is left out while it is empty, unless older work
+ * may still be behind the page that was read — that is always Finished.
+ */
+const parkedGroup = (stage: 'idle' | 'finished', input: DevMenuInput): SidebarMenuGroup[] => {
+  const rows = input.tasks[stage]
+  const more = stage === 'finished' ? input.more : undefined
+  if (input.state.status === 'ready' && !rows.length && !more) return []
+  return [{
+    header: {
+      count: input.state.status === 'ready' && !more ? countOf(rows, input, stage) : undefined,
+      label: input.t(`sections.${stage}`),
+      startsCollapsed: true,
+    },
+    id: stage === 'idle' ? DEV_IDLE_GROUP : DEV_FINISHED_GROUP,
+    items: sessionChildren(input, () => rows.map((task) => taskRow(task, input)), more),
+  }]
 }
 
 /**
@@ -165,44 +178,25 @@ const computerItems = (input: DevMenuInput): SidebarMenuItem[] => {
   return input.computers.map((computer) => computerRow(computer, input))
 }
 
-export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => {
-  const sessions: SidebarMenuItem = {
-    children: input.state.status === 'ready'
-      ? { items: liveItems(input), more: input.more, status: 'ready' }
-      : input.state.status === 'loading'
-        ? { label: input.state.label, status: 'loading' }
-        : {
-          message: input.state.message,
-          onRetry: input.state.onRetry,
-          retryLabel: input.state.retryLabel,
-          status: 'error',
-        },
-    id: DEV_SESSIONS_FOLD,
-    kind: 'fold',
-    label: input.t('sections.sessions'),
-    startsOpen: true,
-    testId: 'dev-sessions',
-  }
-  const computers: SidebarMenuItem = {
-    children: input.computersState.status === 'loading'
-      ? { label: input.computersState.label, status: 'loading' }
-      : { items: computerItems(input), status: 'ready' },
-    id: DEV_COMPUTERS_FOLD,
-    kind: 'fold',
-    label: input.t('sections.computers'),
-    startsOpen: true,
-    testId: 'dev-computers',
-  }
-  const work: SidebarMenuGroup = {
-    header: { collapsible: true, label: input.t('title') },
-    id: 'dev-work',
-    items: { items: [computers, sessions], status: 'ready' },
-  }
-  return {
-    frame: 'aside',
-    groups: [work],
-    id: 'dev',
-    label: input.t('title'),
-    scrollKey: 'dev',
-  }
-}
+export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => ({
+  frame: 'aside',
+  groups: [
+    {
+      header: { label: input.t('sections.computers') },
+      id: DEV_COMPUTERS_GROUP,
+      items: input.computersState.status === 'loading'
+        ? { label: input.computersState.label, status: 'loading' }
+        : { items: computerItems(input), status: 'ready' },
+    },
+    {
+      header: { label: input.t('sections.active') },
+      id: DEV_ACTIVE_GROUP,
+      items: sessionChildren(input, () => activeItems(input)),
+    },
+    ...parkedGroup('idle', input),
+    ...parkedGroup('finished', input),
+  ],
+  id: 'dev',
+  label: input.t('title'),
+  scrollKey: 'dev',
+})

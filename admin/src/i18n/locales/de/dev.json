@@ -1,5 +1,5 @@
 {
-  "title": "Computer",
+  "title": "Dev",
   "stage": {
     "attention": "Wartet auf Sie",
     "running": "Läuft",
@@ -25,8 +25,7 @@
   "list": {
     "loading": "Ihre Computer werden gelesen…",
     "error": "Ihre Computer konnten nicht gelesen werden.",
-    "more": "Weitere Sitzungen laden",
-    "older": "Laden Sie weitere Sitzungen, um ältere Arbeit zu sehen."
+    "more": "Weitere Sitzungen laden"
   },
   "home": {
     "loading": "Ihre Computer werden gelesen…",
@@ -41,7 +40,7 @@
     "connectBody": "Sehen Sie Claude-Code-, Codex- und Terminalarbeit auf einem verbundenen Computer."
   },
   "watch": {
-    "back": "Zurück zu Computer",
+    "back": "Zurück zu Dev",
     "facts": "{{program}} im Ordner {{folder}}",
     "existing": "außerhalb von Nessie gestartet",
     "turns_one": "{{count}} Zug",
@@ -53,7 +52,9 @@
   },
   "sections": {
     "computers": "Computer",
-    "sessions": "Sitzungen"
+    "active": "Aktive Sitzungen",
+    "idle": "Ruhende Sitzungen",
+    "finished": "Abgeschlossene Sitzungen"
   },
   "presence": {
     "offline": "Antwortet nicht",
