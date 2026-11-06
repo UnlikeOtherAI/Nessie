@@ -13,7 +13,10 @@ import type { createNativeWebviewActions } from '../lib/native-webview-actions'
 import { useNativeFocusChrome } from '../lib/use-native-focus-chrome'
 import { statusBarStyleForNativeBackdrop } from '../lib/status-bar'
 import { isDark } from '../lib/webview-inject'
-import { withOpacity } from '../lib/ipad-native-chrome'
+import {
+  createIpadNativeChromeTheme, getIpadChromeTop, getIpadWindowedLeadingControlsClearance,
+  isIpadWindowed, withOpacity,
+} from '../lib/ipad-native-chrome'
 import { androidDockContentClearance, androidDockGeometry, androidDockShowing } from '../lib/android-tablet-dock'
 import { NATIVE_CREATION_LANE_CLEARANCE, nativeCreationSheetPalette } from '../lib/native-creation-menu'
 import { nativeAndroidDockClearanceScript, nativeListColumnClearanceScript,
@@ -24,6 +27,7 @@ import {
   shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
 } from '../lib/native-shell-layout'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
+import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { NativeScreenBar } from './NativeScreenBar'
@@ -56,7 +60,7 @@ export const NativeShellFrame = ({
   presentation, runScript, screenBarState,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
-    largePhoneLandscape, tablet, windowWidth } = display
+    largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
   // Focus mode is monochrome, and the native header and tab bar are chrome the
   // page no longer draws, so they take that palette here rather than reading
   // it back out of the document -- travelling to it on the page's own 300ms
@@ -88,12 +92,12 @@ export const NativeShellFrame = ({
   const pastAuthGate = !connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath)
   const showBar = pastAuthGate && !isFullScreenTaskRoute(currentPath)
   const isTabRoot = lastKnownScreen.type === 'root'
-  const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: tablet, pastAuthGate })
+  const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
   const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
-    bandShowing: showNativeScreenBar, isTabRoot,
+    bandShowing: showNativeScreenBar && !tablet, isTabRoot,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
     suspended: focusedPresentation.creationSuspended,
@@ -128,9 +132,19 @@ export const NativeShellFrame = ({
   // The native frame owns all unsafe edges. In particular, a phone tab root is
   // not always a direct aside/main child in the web DOM, so relying on injected
   // CSS can leave its first row beneath the status bar.
+  const ipadChromeTop = getIpadChromeTop(insets.top)
+  const ipadLeadingControlsClearance = getIpadWindowedLeadingControlsClearance(
+    IS_IPAD && isIpadWindowed({
+      screenHeight: screenDimensions.height, screenWidth: screenDimensions.width, windowHeight, windowWidth,
+    }),
+  )
+  const tabletChromeTheme = createIpadNativeChromeTheme({
+    activeForegroundColor: phoneOnAccent, activeTintColor: accent, dark: isDark(bg),
+    inactiveTintColor: inactive, surfaceColor: ipadChromeSurface,
+  })
   const webviewInsets = getNativeWebviewFrameInsets({
-    ipadChromeTop: 0,
-    isIpad: false,
+    ipadChromeTop,
+    isIpad: IS_IPAD,
     platform: Platform.OS,
     safeArea: insets,
     nativePhoneHeaderHeight: getNativePhoneHeaderHeight(largePhoneLandscape),
@@ -145,7 +159,7 @@ export const NativeShellFrame = ({
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
   const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs)
-  const hasNativeStatusBackdrop = showNativeScreenBar
+  const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
@@ -201,7 +215,7 @@ export const NativeShellFrame = ({
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
-          safeTop={insets.top} split={splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
+          safeTop={insets.top} split={tablet || splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
           teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
 
@@ -214,6 +228,16 @@ export const NativeShellFrame = ({
           onAccentColor={phoneOnAccent} onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
+      ) : null}
+
+      {showBar && IS_IPAD ? (
+        <IpadNativeChrome account={nativeAccount} bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
+          onAction={nativeActions.runScreenBarAction} onMenu={nativeActions.openScreenBarMenu}
+          onBack={nativeActions.runScreenBarBack} dark={isDark(ipadChromeSurface)}
+          insetLeft={insets.left} insetRight={insets.right} leadingReservedWidth={ipadLeadingControlsClearance}
+          theme={tabletChromeTheme} top={ipadChromeTop} windowWidth={windowWidth}
+          teamAvatarUrl={nativeTeamAvatarUrl} teamName={ipadTeamName}
+          showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
 
       {nativeCreationColumn ? (
