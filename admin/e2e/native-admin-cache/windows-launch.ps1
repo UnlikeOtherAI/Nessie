@@ -17,7 +17,8 @@ if($Action -eq 'Start') {
 `$p.WaitForExit()
 "@ | Set-Content $launch
   Remove-Item $record -ErrorAction SilentlyContinue
-  $principal=New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+  $owner=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  $principal=New-ScheduledTaskPrincipal -UserId $owner -LogonType Interactive -RunLevel Limited
   $command=New-ScheduledTaskAction -Execute (Get-Command pwsh.exe).Source -Argument "-NoProfile -File `"$launch`""
   $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
   Register-ScheduledTask -TaskName $taskName -Action $command -Principal $principal -Settings $settings -Force | Out-Null
