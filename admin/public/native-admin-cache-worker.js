@@ -134,6 +134,7 @@
             await cache.put(file.url, new Response(bytes, { status: 200, headers }))
           }
         }))
+        if (!await caches.has(cacheName)) throw new Error('Admin download was retired before completion')
         const release = { version, cacheName, files: manifest.files.map((file) => file.url) }
         await write(`release:${version}`, release)
         return release
@@ -155,6 +156,7 @@
     return version
   }
   const cleanup = async () => {
+    if (pendingStages.size) return
     const current = await state()
     const keep = new Set([current.active, current.previous])
     for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
@@ -179,6 +181,7 @@
           const current = await state()
           if (HEX.test(message.version) && await read(`release:${message.version}`)) await pin(event.source.id, message.version)
           port.postMessage({ ok: true, ...current })
+          await cleanup()
         } else if (message.action === 'seed' || message.action === 'accept') {
           const release = await stage(message.version, message.manifestSha256)
           const current = await updateState((old) => {

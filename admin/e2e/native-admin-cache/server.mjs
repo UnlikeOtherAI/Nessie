@@ -22,6 +22,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       const path = url.pathname
       const record = { path, at: Date.now(), status: 200, bytes: 0, api: path.startsWith('/api/') }
       requests.push(record)
+      response.once('finish', () => { record.finishedAt = Date.now() })
       if (offline && !record.api) {
         record.status = 503; response.writeHead(503).end(); return
       }
@@ -59,7 +60,6 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
         record.status = 304; response.writeHead(304, { 'Last-Modified': modified }).end(); return
       }
       if (path === corrupt) bytes = Buffer.concat([bytes, Buffer.from('corrupt')])
-      record.bytes = bytes.length
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
         'Content-Length': bytes.length, 'Last-Modified': modified,
@@ -68,6 +68,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       const size = 64 * 1024
       for (let offset = 0; offset < bytes.length && !response.destroyed; offset += size) {
         response.write(bytes.subarray(offset, offset + size))
+        record.bytes += Math.min(size, bytes.length - offset)
         if (offset + size < bytes.length) await delay(size / bytesPerSecond * 1000)
       }
       response.end()
