@@ -45,6 +45,7 @@ const launch = async () => {
 
 try {
   for (let run = 0; run <= runs; run++) {
+    fixture.resetRequests()
     if (run > 0) { fixture.holdSession(); fixture.fixture().hold(true) }
     const processStarted = performance.now()
     const context = await launch()
@@ -52,7 +53,6 @@ try {
     const launchMs = performance.now() - processStarted
     const page = context.pages()[0] ?? await context.newPage()
     page.setDefaultTimeout(60_000)
-    fixture.resetRequests()
     const started = performance.now()
     await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
     await page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
