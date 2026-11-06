@@ -14,6 +14,7 @@ const read = async path => load(await readFile(resolve(source, path), 'utf8'))
 const sitemap = await read('sitemap.yaml')
 const pages = {}
 const hashes = {}
+const navigation = { owners: {}, restricted: [] }
 const assets = Object.fromEntries(await Promise.all((await readdir(resolve(source, 'assets'))).map(async name =>
   [name, `data:image/svg+xml;base64,${(await readFile(resolve(source, 'assets', name))).toString('base64')}`])))
 const resolveAssets = value => {
@@ -33,6 +34,11 @@ for (const file of (await readdir(resolve(source, 'pages'))).sort()) {
     .flatMap(item => item.content)
   pages[id] = { id, content, overlays, context }
   resolveAssets(pages[id])
+  if (!id.startsWith('m_')) {
+    const menu = injectables.find(item => item.injectableId === 'finance_navigation')?.content[0]?.props?.items ?? []
+    navigation.owners[id] = menu.find(item => item.active && item.route)?.route ?? null
+    if (document.page.template === 'restricted_desktop') navigation.restricted.push(id)
+  }
   hashes[id] = createHash('sha256').update(bytes).digest('hex')
 }
 const routes = Object.fromEntries(sitemap.routes.map(route => [route.id, route.page]))
@@ -57,7 +63,7 @@ const titles = Object.fromEntries(Object.entries(desktop).map(([id, page]) => {
   const heading = page.content[0]?.children?.find(node => node.component === 'heading')
   return [id, heading?.props?.text ?? id]
 }))
-const documents = { desktop, mobile, manifest: { hashes, routes, titles,
+const documents = { desktop, mobile, navigation, manifest: { hashes, routes, titles,
   components: [...components].sort(), interactions: [...interactions].sort(), defaults: sitemap.appState } }
 await mkdir(output, { recursive: true })
 for (const [name, document] of Object.entries(documents)) {
