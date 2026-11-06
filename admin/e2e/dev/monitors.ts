@@ -1,9 +1,14 @@
-import type { ComputerMonitorSnapshot } from '../../src/components/features/dev/computer-monitor'
+import type { ExecutorMonitorSnapshot } from '@nessie/schemas'
+
+type Preview = { os: 'macos' | 'windows' | 'linux'; processor: string; cpu: number; gpu: number | null;
+  cpuHistory: number[]; gpuHistory: number[]; memoryUsedGb: number; memoryTotalGb: number;
+  diskUsedGb: number; diskTotalGb: number; uptimeHours: number;
+  processes: {pid: number; name: string; cpu: number; memoryGb: number}[] }
 
 const history = (values: number[]) => Array.from({ length: 60 }, (_, index) => values[index % values.length]!)
 
 /** Each preview computer owns a distinct snapshot; no sample values ship in the product. */
-export const MONITORS: Record<string, ComputerMonitorSnapshot> = {
+const PREVIEWS: Record<string, Preview> = {
   '11111111-0000-4000-8000-000000000001': {
     os: 'macos', processor: 'Apple M4 · 10 cores', cpu: 34, gpu: 12,
     cpuHistory: history([22, 28, 39, 48, 41, 34]), gpuHistory: history([4, 7, 19, 25, 16, 12]),
@@ -25,3 +30,26 @@ export const MONITORS: Record<string, ComputerMonitorSnapshot> = {
     ],
   },
 }
+
+export const MONITORS: Record<string, ExecutorMonitorSnapshot> = Object.fromEntries(
+  Object.entries(PREVIEWS).map(([id, sample]) => [id, {
+    os: sample.os, processor: sample.processor, cpu: sample.cpu, gpu: sample.gpu,
+    capturedAt: new Date().toISOString(),
+    history: sample.cpuHistory.slice(-20).map((cpu, i) => ({
+      at: new Date(Date.now() - (19 - i) * 3000).toISOString(), cpu, gpu: sample.gpuHistory[i] ?? null,
+    })),
+    memoryUsedBytes: sample.memoryUsedGb * 1024 ** 3, memoryTotalBytes: sample.memoryTotalGb * 1024 ** 3,
+    diskUsedBytes: sample.diskUsedGb * 1024 ** 3, diskTotalBytes: sample.diskTotalGb * 1024 ** 3,
+    uptimeSeconds: sample.uptimeHours * 3600,
+    processes: sample.processes.map(({ memoryGb, ...row }) => ({ ...row, memoryBytes: memoryGb * 1024 ** 3 })),
+    subscriptions: [{ provider: 'claude', account: 'owner@example.test', plan: 'Claude Ultra',
+      status: 'ready', checkedAt: new Date().toISOString(), windows: [
+        { id: 'five_hour', kind: 'session', remainingPercent: 55, resetsAt: '2026-11-07T01:00:00.000Z', durationMinutes: 300 },
+        { id: 'seven_day', kind: 'weekly', remainingPercent: 14, resetsAt: '2026-11-08T15:00:00.000Z' },
+      ] }, { provider: 'codex', account: 'owner@example.test', plan: 'Pro',
+      status: 'ready', checkedAt: new Date().toISOString(), windows: [
+        { id: 'codex:primary', kind: 'session', remainingPercent: 72, resetsAt: '2026-11-07T01:00:00.000Z' },
+        { id: 'codex:secondary', kind: 'weekly', remainingPercent: 38, resetsAt: '2026-11-11T01:00:00.000Z' },
+      ] }],
+  }]),
+)

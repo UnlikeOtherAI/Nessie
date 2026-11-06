@@ -7,7 +7,6 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
-import { ComputerMonitorPreviewContext } from '../../src/components/features/dev/computer-monitor'
 import { MONITORS } from './monitors'
 import { DevHomePage } from '../../src/pages/DevHomePage'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
@@ -93,45 +92,91 @@ const SCREEN = [
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'some'
-const watched = ALL[0]!
+const native = ['queue', 'push', 'unsupported'].includes(params.get('conversation') ?? '')
+const watched = { ...ALL[0]!, ...(params.get('conversation') === 'queue' ? { agent: 'codex' } : {}),
+  ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
+    status: params.get('conversation') === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
 const entry = params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
-const tasks = state === 'first' ? [] : state === 'one' ? ALL.slice(0, 1) : ALL
+const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
+const tasks = state === 'first' ? [] : state === 'one' ? listed.slice(0, 1) : listed
 
 /**
  * One stubbed answer per read the section makes. Anything else is refused
  * loudly rather than silently returning nothing, so a missing stub shows up
  * in the picture instead of reading as "there is none".
  */
-const answer = (url: string): unknown => {
+const delivered: { id: string; kind: string; message?: string }[] = []
+const answer = (url: string, init?: RequestInit): unknown => {
+  if (url.includes('/actions')) {
+    const body = init?.body ? JSON.parse(String(init.body)) as { id: string; kind: string; message?: string } : null
+    if (body) { if (!delivered.some((item) => item.id === body.id)) delivered.push(body)
+      return { data: { id: body.id, state: 'pending', code: null } } }
+    return { data: { id: url.split('/').at(-1), state: params.get('delivery') ?? 'accepted', code: 'input_queued' } }
+  }
   // `/api/executor-sessions` is not `/api/executors`: check the longer one first.
   if (url.startsWith('/api/executor-sessions')) {
-    return { data: tasks, meta: { hasMore: state === 'some', nextCursor: null, prevCursor: null, total: tasks.length } }
+    const more = params.get('pages') === '2' && !url.includes('cursor=')
+    return { data: params.get('pages') === '2' ? more ? tasks.slice(0, 3) : tasks.slice(3) : tasks,
+      meta: { hasMore: more, nextCursor: more ? 'saved' : null, prevCursor: null, total: tasks.length } }
   }
-  if (url.includes('/coding-sessions/') && url.endsWith('/view')) {
+  if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
     return { data: {
-      canShare: true,
+      executorLabel: 'Studio Mac', canShare: !native && params.get('conversation') !== 'readonly', canInteract: params.get('conversation') !== 'readonly',
+      conversation: params.get('conversation') && params.get('conversation') !== 'none' ? {
+        capturedAt: new Date().toISOString(), truncated: params.get('history') === 'truncated',
+        sendMode: params.get('conversation') === 'readonly' || params.get('conversation') === 'unsupported'
+          ? null : params.get('conversation'), canInterrupt: params.get('conversation') === 'managed' && params.get('working') === '1',
+        messages: [{ id: 'm1', role: 'user', at: null, parts: [{ kind: 'text', text: 'Rename the board column menu.' }] },
+          { id: 'm2', role: 'assistant', at: null, parts: [{ kind: 'text',
+            text: 'I changed the menu label to **Rename column**. The focused checks pass.' },
+            { kind: 'tool_call', name: 'Edit', text: 'BoardColumnMenu.tsx' }] }],
+      } : null,
       online: params.get('offline') !== '1',
       screen: params.get('screen') === 'none' ? null
         : { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
-      session: { agent: watched.agent, root: watched.root, sessionId: watched.sessionId, status: watched.status,
+      session: { ...(native ? { origin: 'external' } : {}), agent: watched.agent, root: watched.root, sessionId: watched.sessionId, status: params.get('working') === '1' ? 'working' : watched.status,
         title: watched.title, totalCostUsd: watched.totalCostUsd, turn: watched.turn,
         updatedAt: watched.updatedAt },
     } }
   }
-  if (url.startsWith('/api/executors')) return { data: state === 'first' ? [] : COMPUTERS }
+  if (url.includes('/monitor')) {
+    const id = url.split('/')[3] ?? ''
+    const snapshot = MONITORS[id] ? structuredClone(MONITORS[id]!) : null
+    if (snapshot && params.get('accounts') === 'missing') snapshot.subscriptions = [
+      { provider: 'claude', status: 'signed_out', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },
+      { provider: 'codex', status: 'not_installed', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },
+    ]
+    if (snapshot && params.get('accounts') === 'unavailable') snapshot.subscriptions = [
+      { provider: 'claude', status: 'unavailable', account: 'owner@example.test', plan: 'Claude Ultra',
+        checkedAt: new Date().toISOString(), windows: [] },
+      { provider: 'codex', status: 'unsupported', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },
+    ]
+    if (snapshot && params.get('readings') === 'stale') {
+      snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
+      snapshot.history = snapshot.history.map((entry) => ({
+        ...entry, at: new Date(Date.parse(entry.at) - 120_000).toISOString(),
+      }))
+      snapshot.gpu = null
+    }
+    return { data: { online: id !== THINKPAD, stale: id === THINKPAD || params.get('readings') === 'stale',
+      subscriptionsVisible: params.get('accounts') !== 'readonly',
+      snapshot: params.get('readings') === 'none' ? null : snapshot } }
+  }
   if (url.includes('/access')) return { data: { canManage: false, executorId: STUDIO } }
+  if (url.startsWith('/api/executors')) return { data: state === 'first' ? [] : COMPUTERS.map((computer) =>
+    computer.id === STUDIO && params.get('offline') === '1' ? { ...computer, status: 'offline' } : computer) }
   throw new Error(`Dev fixture has no answer for ${url}`)
 }
 
-window.fetch = ((input: RequestInfo | URL) => {
+window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // The client may resolve a relative path against the page's own origin, so
   // match on the address alone rather than on whatever form it arrives in.
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
-  return Promise.resolve(new Response(JSON.stringify(answer(pathname + search)), {
+  return Promise.resolve(new Response(JSON.stringify(answer(pathname + search, init)), {
     headers: { 'content-type': 'application/json' }, status: 200,
   }))
 }) as typeof window.fetch
@@ -140,7 +185,7 @@ const noAction = () => undefined
 const Fixture = () => {
   // The column is told where the section is standing, exactly as the shell
   // tells it; inside the fixture that is the memory router's own location.
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   // A phone shows one of the two, as the real shell does: the column is the
   // section's root screen there, and a watched task is pushed over it.
   const watching = pathname !== '/dev'
@@ -149,7 +194,7 @@ const Fixture = () => {
       <div className={`${watching ? 'hidden md:block' : 'block'} w-full shrink-0 md:w-72 md:min-h-screen md:self-stretch`}>
         <DevSidebarNav pathname={pathname} />
       </div>
-      <main className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
+      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<DevComputerPage />} path="/dev/computers/:executorId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />
@@ -169,7 +214,6 @@ void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={client}>
-        <ComputerMonitorPreviewContext.Provider value={params.get('readings') === 'none' ? {} : MONITORS}>
         <MemoryRouter initialEntries={[entry]}>
           <LocalBackProvider><ShellStateProvider value={{
             openDrawer: noAction, onLogout: noAction, onCreateAgent: noAction,
@@ -182,7 +226,6 @@ void initializeLocalization().then(() => {
           </Routes>
           </PhoneNavigationProvider></ShellStateProvider></LocalBackProvider>
         </MemoryRouter>
-        </ComputerMonitorPreviewContext.Provider>
       </ApiClientProvider>
     </QueryClientProvider>,
   )

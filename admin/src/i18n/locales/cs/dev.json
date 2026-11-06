@@ -11,7 +11,8 @@
   },
   "row": {
     "label": "{{title}} — {{program}} na počítači {{computer}}",
-    "title": "{{program}} ve složce {{folder}}"
+    "title": "{{program}} ve složce {{folder}}",
+    "waiting": "Čeká na zadání"
   },
   "filter": {
     "label": "Zúžit seznam",
@@ -24,7 +25,9 @@
   },
   "list": {
     "loading": "Načítají se vaše počítače…",
-    "error": "Vaše počítače se nepodařilo načíst."
+    "error": "Vaše počítače se nepodařilo načíst.",
+    "more": "Načíst další relace",
+    "older": "Načtěte další relace a zobrazte starší práci."
   },
   "home": {
     "loading": "Načítají se vaše počítače…",
@@ -34,7 +37,10 @@
     "pickBody": "Vyberte jednu v seznamu a sledujte ji naživo.",
     "nothing": "Právě teď nic neběží",
     "nothingBody": "Práce se tu objeví, jakmile agent spustí Claude Code, Codex nebo příkazové okno na počítači, ke kterému máte přístup — a stejně tak práce, kterou na něm spustíte vy.",
-    "readOnly": "Tady se jen dívíte. Píše pouze agent."
+    "browse": "Vyberte relaci",
+    "connect": "Připojit počítač",
+    "connectTitle": "Připojit počítač",
+    "connectBody": "Sledujte práci v Claude Code, Codexu a terminálu na připojeném počítači."
   },
   "watch": {
     "back": "Zpět na Počítače",
@@ -76,13 +82,87 @@
     "history": "Posledních 60 sekund",
     "cpuHistory": "Využití CPU za 60 sekund",
     "gpuHistory": "Využití GPU za 60 sekund",
-    "capacity": "Využito {{used}} z {{total}} GB",
+    "capacity": "Využito {{used}} z {{total}} GiB",
     "uptime": "Doba běhu: {{count}} hodin",
-    "unavailable": "Systémové údaje zatím nejsou k dispozici.",
-    "offline": "Offline. Aktuální systémové údaje nejsou k dispozici.",
+    "unavailable": "Tento počítač zatím neposílá systémové údaje.",
+    "offline": "Neodpovídá. Údaje se zobrazí, až se počítač znovu připojí.",
     "online": "Online",
-    "preview": "Ukázkové údaje — živé systémové údaje zatím nejsou k dispozici.",
     "notFound": "Tento počítač není k dispozici.",
-    "retry": "Zkusit znovu"
+    "retry": "Zkusit znovu",
+    "stale": "Poslední údaje: {{time}}. Čeká se na další hlášení počítače.",
+    "historyStale": "60 sekund před posledním měřením",
+    "noGpu": "Údaj o GPU není k dispozici.",
+    "noReading": "Údaj není k dispozici."
+  },
+  "subscriptions": {
+    "title": "Předplatná",
+    "waiting": "Čeká se na údaje o účtech z tohoto počítače.",
+    "remaining": "Zbývá {{value}} %",
+    "resets": "Obnoví se {{time}}",
+    "window": {
+      "session": "Aktuální období",
+      "weekly": "Týdenní",
+      "monthly": "Měsíční",
+      "other": "Další limit"
+    },
+    "status": {
+      "not_installed": "Na počítači {{computer}} není nainstalován {{program}}.",
+      "signed_out": "Na počítači {{computer}} není přihlášení do {{program}}. Přihlaste se tam a zobrazte limity.",
+      "unavailable": "Program {{program}} neoznámil limity využití pro tento účet.",
+      "unsupported": "Program {{program}} neoznamuje limity předplatného pro tento typ účtu."
+    },
+    "hint": "Přihlášení do Claude Code a Codexu na tomto počítači.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
+  },
+  "chat": {
+    "title": "Konverzace",
+    "recent": "Zobrazují se nedávné zprávy. Starší historie zůstává na počítači {{computer}}.",
+    "empty": "Zatím nebyla zaznamenána žádná konverzace.",
+    "message": "Zpráva",
+    "interrupt": "Přerušit",
+    "error": "Požadavek se nepodařilo potvrdit. Opakování ověří stejný požadavek bez dvojího odeslání.",
+    "retry": "Zkusit znovu",
+    "statusError": "Stav doručení se nepodařilo načíst.",
+    "unavailable": "Z Nessie nelze do této relace odesílat zprávy. Pokračujte v původním klientovi na počítači {{computer}}.",
+    "readOnly": "Pouze pro čtení. Vstup může odesílat jen člověk, který připojil počítač {{computer}}.",
+    "role": {
+      "user": "Zadání",
+      "assistant": "Asistent",
+      "tool": "Nástroj",
+      "system": "Systém"
+    },
+    "part": {
+      "thinking": "Přemýšlení",
+      "tool_call": "Volání nástroje",
+      "tool_result": "Výsledek nástroje"
+    },
+    "send": {
+      "managed": "Odeslat",
+      "queue": "Do fronty Codexu (experimentální)",
+      "push": "Odeslat do Claude (experimentální)"
+    },
+    "hint": {
+      "managed": "Odešle zprávu kódovacímu agentovi. Jeho oprávnění se nemění.",
+      "queue": "Přidá zprávu do fronty původního klienta Codex. Nessie nedokáže potvrdit, kdy bude přečtena.",
+      "push": "Odešle experimentální zprávu do spuštěné relace Claude Code. Nessie nedokáže potvrdit přečtení."
+    },
+    "delivery": {
+      "pending": "Čeká se na potvrzení doručení počítačem {{computer}}…",
+      "accepted": "Počítač {{computer}} požadavek přijal. To nepotvrzuje, že jej agent přečetl.",
+      "failed": "Počítač {{computer}} požadavek odmítl. Nebyl doručen.",
+      "outcome_unknown": "Nessie nedokázala potvrdit doručení a požadavek znovu neodešle. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}.",
+      "expired": "Platnost požadavku vypršela před potvrzením doručení. Před dalším odesláním zkontrolujte relaci na počítači {{computer}}."
+    },
+    "share": "Sdílet",
+    "tool": "Nástroj: {{name}}",
+    "offlineHint": "Odesílat můžete, až se počítač {{computer}} znovu připojí.",
+    "restore": "Upravit zprávu",
+    "remoteComputer": "vzdálený počítač",
+    "connected": "Připojeno k počítači {{computer}}",
+    "disconnected": "Počítač {{computer}} neodpovídá. Odesílat můžete, až se znovu připojí.",
+    "interruptRequested": "Na počítači {{computer}} bylo vyžádáno přerušení."
   }
 }
