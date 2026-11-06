@@ -10,7 +10,7 @@
   const hash = async (bytes) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
     (byte) => byte.toString(16).padStart(2, '0')).join('')
   const bytesWithinLimit = async (response, limit) => {
-    if (Number(response.headers.get('content-length')) > limit) throw new Error('Bundle file exceeds size limit')
+    // Content-Length counts encoded wire bytes; the manifest limits decoded bytes.
     const reader = response.body.getReader()
     const chunks = []
     let size = 0

@@ -90,6 +90,16 @@ Daily Nessie profiles were preserved.
 
 ## Checks and remaining platform limits
 
+The production check on Fedora 44, Linux 7.2.9 and WebKitGTK 2.54.1 found a
+compression defect after the desktop fixture comparisons. Its 2,125-byte favicon
+arrived with `Content-Encoding: gzip` and `Content-Length: 2150`. The old worker
+mistook encoded length for decoded size, left preparation incomplete and showed
+recovery after restart. The worker now limits the decoded stream, and archived
+icons forbid edge transformations so the old worker can repair itself too.
+The real-worker journeys include a deterministic incompressible icon and actual
+gzip HTTP responses whose encoded size exceeds the inventory size. Production
+recovery on that unchanged Linux profile remains pending deployment of this fix.
+
 On Maxis, repository lint, the focused cache tests, admin/mobile typecheck and
 lint, admin production build, all nine worker journeys, both rendered admin journeys and
 the ten-pair Chromium comparison pass. On macOS, the 13 focused Rust shell
@@ -97,13 +107,18 @@ tests pass with the verification configuration, and native app builds pass.
 Windows native compilation and its real application journey pass on Maxis.
 Browser/native UI tests remain outside CI.
 
-iOS/iPadOS and Android native builds and process measurements are unclaimed:
-the existing Firebase client files are not available in this recovery worktree.
+The existing Firebase client files have been retrieved from the existing Nessie
+project. A standalone Release iOS simulator build passes on macOS; its compiled
+Info.plist contains the expected App-Bound domain. It has not been installed or
+exercised on iOS. Android release packaging and native process measurements
+remain unclaimed while Windows signing/build-path setup is being verified.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
 Installed iOS authentication return and external-link behavior remain untested.
-Linux native runtime measurement is also unclaimed; the Ubuntu host was
-unreachable. Chromium phone rendering is not Android or iOS engine proof.
+Linux native runtime measurement remains unclaimed. The Fedora binary builds
+from the same native source tree and exercises production in an isolated X11
+display/profile, but its cache preparation needs the compression repair above.
+Chromium phone rendering is not Android or iOS engine proof.
 
 Astra at xhigh supplied the audit/plan and reviewed the first implementation.
 Its ten findings were addressed with the release archive, durable lifecycle

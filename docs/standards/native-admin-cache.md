@@ -25,6 +25,12 @@ downloads into a unique staging cache and verifies every file before recording
 a complete release. One IndexedDB transaction changes the accepted pointer.
 Partial downloads never become active. Files come only from the current admin
 origin, without credentials or redirects. API responses are never saved there.
+Byte limits and hashes apply to the decoded response stream. HTTP
+`Content-Length` measures the encoded representation and can exceed a valid
+file's decoded length; it is not an inventory-size check. Archived icons carry
+`Cache-Control: no-transform` because gzip can enlarge them. This also lets
+already-installed workers repair their selected release before their next
+worker-script update, without clearing state or accepting a newer release.
 The previous release and releases pinned by open desktop windows remain
 available. Public filenames such as `boot-theme.js` come from the window's
 release, just like hashed chunks; an active-pointer change cannot mix them.
