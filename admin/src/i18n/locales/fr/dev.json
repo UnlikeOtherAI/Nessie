@@ -1,5 +1,5 @@
 {
-  "title": "Ordinateurs",
+  "title": "Dev",
   "stage": {
     "attention": "Vous attend",
     "running": "En cours",
@@ -25,8 +25,7 @@
   "list": {
     "loading": "Lecture de vos ordinateurs…",
     "error": "Vos ordinateurs n'ont pas pu être lus.",
-    "more": "Charger plus de sessions",
-    "older": "Chargez d’autres sessions pour voir le travail antérieur."
+    "more": "Charger plus de sessions"
   },
   "home": {
     "loading": "Lecture de vos ordinateurs…",
@@ -41,7 +40,7 @@
     "connectBody": "Consultez le travail de Claude Code, Codex et du terminal sur un ordinateur connecté."
   },
   "watch": {
-    "back": "Retour aux ordinateurs",
+    "back": "Retour à Dev",
     "facts": "{{program}} dans {{folder}}",
     "existing": "lancé en dehors de Nessie",
     "turns_one": "{{count}} tour",
@@ -53,7 +52,9 @@
   },
   "sections": {
     "computers": "Ordinateurs",
-    "sessions": "Sessions"
+    "active": "Sessions actives",
+    "idle": "Sessions en veille",
+    "finished": "Sessions terminées"
   },
   "presence": {
     "offline": "Ne répond pas",
