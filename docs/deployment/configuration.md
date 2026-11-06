@@ -615,17 +615,24 @@ should be exposed through remote MCP runners instead of direct cloud callbacks.
 
 A project's boards can mirror work from another system
 ([the design](../plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md)).
-Each provider needs an app registered with the vendor **once per deployment**;
-a person then connects their own account to it.
+People connect their own accounts inside Board settings → Connected sources.
+Linear and GitHub accept personal tokens without a deployment OAuth app.
 
 **Linear needs nothing here.** Its adapter offers a personal API key, which a
-person creates in their own Linear account and pastes into a project's
-Settings → Sources, so it is registered on every deployment. Setting
+person creates in their own Linear account and pastes into Board settings → Connected sources, so it is registered on every deployment. Setting
 `NESSIE_BOARD_LINEAR_CLIENT_ID` / `_SECRET` adds *sign in with Linear* beside
 the key; it does not gate Linear being available.
 
+**GitHub also needs no deployment app.** The dialog accepts a personal access
+token, verifies it using `GET https://api.github.com/user`, and stores it through
+the existing encrypted connection path. A classic token can use `repo`,
+`read:project` and `read:org`; repository hooks additionally need `admin:repo_hook`.
+Without hook permission the existing periodic sync remains available. Token
+scopes are not inferred from the account response; provider operations enforce
+the actual grants. See [GitHub authentication](https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api).
+
 **A provider that can only be signed in to, and has no credentials here, is not
-registered.** Jira, GitHub and Trello are absent from the connect picker rather
+registered.** Jira and Trello are absent from the connect picker rather
 than offered and broken, and any queued job naming one parks with
 `PROVIDER_NOT_CONFIGURED` instead of failing in a way that reads like an outage.
 Configuring one is the only thing that turns it on — there is no
@@ -637,7 +644,7 @@ an app is refused by name, `PROVIDER_OAUTH_NOT_CONFIGURED`.
 | `NESSIE_BOARD_LINEAR_CLIENT_ID` / `_SECRET` | Linear | **Optional.** An OAuth application in Linear's workspace settings, to offer *sign in with Linear* as well as the API key. Redirect URI: `<NESSIE_API_PUBLIC_URL>/api/board-sources/connections/linear/callback` |
 | `NESSIE_BOARD_LINEAR_WEBHOOK_SECRET` | Linear | **Optional, and rarely needed.** The signing secret of an *app-level* webhook, for a deployment that configured one on its OAuth app. A source registers its own webhook first (below), which needs nothing here. |
 | `NESSIE_BOARD_JIRA_CLIENT_ID` / `_SECRET` | Jira Cloud | An OAuth 2.0 (3LO) app in the Atlassian developer console, with `read:jira-work write:jira-work read:jira-user offline_access`. Same callback path with `/jira/`. |
-| `NESSIE_BOARD_GITHUB_CLIENT_ID` / `_SECRET` | GitHub | An OAuth app or GitHub App. Scopes `repo read:project read:org`. Same callback path with `/github/`. |
+| `NESSIE_BOARD_GITHUB_CLIENT_ID` / `_SECRET` | GitHub | **Optional.** Adds OAuth alongside personal token entry. An OAuth app or GitHub App. Scopes `repo read:project read:org`. Same callback path with `/github/`. |
 | `NESSIE_BOARD_GITHUB_WEBHOOK_SECRET` | GitHub | **Optional.** An App-level webhook secret, for `X-Hub-Signature-256`. A repository source registers its own hook with a secret this deployment mints, so this is only for a Projects v2 board or an App webhook you already run. |
 | `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. Trello has no authorization-code flow: the person's token arrives in a URL fragment and is submitted once to `/api/board-sources/connections/trello/complete`, then encrypted. |
 

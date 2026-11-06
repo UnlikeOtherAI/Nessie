@@ -51,17 +51,15 @@ export const registerBoardSourceAdaptersFromEnv = (
 
   const githubClientId = env.NESSIE_BOARD_GITHUB_CLIENT_ID
   const githubClientSecret = env.NESSIE_BOARD_GITHUB_CLIENT_SECRET
-  if (githubClientId && githubClientSecret) {
-    registerBoardSourceAdapter('github', () =>
+  registerBoardSourceAdapter('github', () =>
       createGitHubAdapter({
-        clientId: githubClientId,
-        clientSecret: githubClientSecret,
+        ...(githubClientId ? { clientId: githubClientId } : {}),
+        ...(githubClientSecret ? { clientSecret: githubClientSecret } : {}),
         ...(env.NESSIE_BOARD_GITHUB_WEBHOOK_SECRET
           ? { webhookSecret: env.NESSIE_BOARD_GITHUB_WEBHOOK_SECRET }
           : {}),
       }),
-    )
-  }
+  )
 
   // Trello's key and secret are a Power-Up's, not an OAuth client's — the
   // person's token arrives in a URL fragment rather than a code exchange.

@@ -22,6 +22,9 @@ import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { projectSettingsPath } from '../../navigation/project-sections'
+import { useConsumedIntents } from '../../navigation/intent'
+import { SourcesSettingsSection } from './settings/SourcesSettingsSection'
+import type { BoardSourceProvider } from '../../facades/board-sources/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { ArchivedBoardSection } from './settings/ArchivedBoardSection'
 import { BoardRemovalSection } from './settings/BoardRemovalSection'
@@ -32,7 +35,8 @@ import { TypesSettingsSection } from './settings/TypesSettingsSection'
 import { BoardProjectManager } from './settings/BoardProjectManager'
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
-const TABS = ['general', 'columns', 'watchers', 'labels', 'types'] as const
+const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources'] as const
+const BOARD_SETTINGS_INTENTS = ['connect'] as const
 
 type SaveState = { message?: string; status: 'error' | 'idle' | 'success' }
 
@@ -139,12 +143,15 @@ const BoardGeneralSettings = ({
 export const BoardSettingsPage = () => {
   const { t } = useTranslation('projects')
   const { boardId, projectId } = useParams<{ boardId: string; projectId: string }>()
+  const intents = useConsumedIntents(BOARD_SETTINGS_INTENTS)
+  const provider = ['github', 'linear', 'jira', 'trello'].includes(intents.values.connect ?? '')
+    ? intents.values.connect as BoardSourceProvider : undefined
   const navigation = usePhoneNavigation()
   const { data: projects = [] } = useProjects()
   const boardsQuery = useProjectBoards(projectId)
   const archivedBoardsQuery = useProjectBoards(projectId, true)
   const canAdminister = useCanModifyProject(projectId ?? '')
-  const [tab, selectTab] = useTabParam('tab', TABS, 'general')
+  const [tab, selectTab] = useTabParam('tab', TABS, 'general', { clears: ['source'] })
   const sourcesQuery = useProjectSources(
     canAdminister && tab === 'columns' ? projectId : undefined,
   )
@@ -214,6 +221,7 @@ export const BoardSettingsPage = () => {
               { label: t('boardSettings.watchers'), value: 'watchers' },
               { label: t('taskLabels.title'), value: 'labels' },
               { label: t('taskTypes.title'), value: 'types' },
+              { label: t('projectSettings.sectionLabels.sources'), value: 'sources' },
             ]}
             onChange={selectTab}
             role="tablist"
@@ -270,6 +278,18 @@ export const BoardSettingsPage = () => {
                   </Section>
                 )}
               </QueryState>
+            ) : null}
+            {tab === 'sources' ? (
+              <SourcesSettingsSection
+                key={board.id + ':' + intents.serial}
+                boardId={board.id}
+                canAdminister={canAdminister}
+                onSaveError={(message) => setSaveState({ message, status: 'error' })}
+                onSaved={() => setSaveState({ status: 'success' })}
+                projectId={projectId}
+                provider={provider}
+                startWithConnect={canAdminister && Boolean(intents.values.connect)}
+              />
             ) : null}
             {canAdminister && tab === 'watchers' ? (
               <BoardWatchersEditor

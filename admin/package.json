@@ -175,6 +175,7 @@
     "test:e2e:workflow-classifier": "node e2e/workflow-classifier/run.mjs",
     "test:e2e:board-list": "node e2e/board-list/run.mjs",
     "test:e2e:board-removal": "node e2e/board-removal/run.mjs",
+    "test:e2e:board-source-settings": "node e2e/connected-board-sources/connect.mjs",
     "test:e2e:connected-board-sources": "node e2e/connected-board-sources/run.mjs",
     "test:e2e:agent-suggestions": "node --import tsx e2e/agent-conversations/suggestions.mjs",
     "test:e2e:agent-conversations": "node --import tsx e2e/agent-conversations/run.mjs",
