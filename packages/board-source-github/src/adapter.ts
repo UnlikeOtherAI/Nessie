@@ -58,8 +58,8 @@ import { parseGitHubWebhook } from './webhook-parse.js'
 export { GITHUB_ALLOWED_HOSTS, GITHUB_API_HOST, GITHUB_WEB_HOST } from './http.js'
 
 export type GitHubAdapterConfig = {
-  clientId: string
-  clientSecret: string
+  clientId?: string
+  clientSecret?: string
   webhookSecret?: string
   /** Recorded answers in tests; production never sets it. */
   transport?: Partial<GitHubTransport>
