@@ -1,6 +1,6 @@
 import { applyPackageDelta, ChannelDirectoryEntrySchema, parseDocumentPackage, starterWireframe } from '@nessie/schemas'
 import { installPresenceFixture, documentId, feed } from '../collab-presence/fixture.mjs'
-import { spaceId } from '../document-reader/fixtures.mjs'
+import { documentListing, projectId, spaceId } from '../document-reader/fixtures.mjs'
 
 export { documentId, spaceId }
 const stamp = '2026-11-04T12:00:00.000Z'
@@ -54,6 +54,11 @@ export const installWireframeFixture = async (context, state,
       return json(state.page)
     }
     if (path === `/api/knowledge-base/pages/${documentId}`) return json(state.page)
+    if (path === `/api/knowledge-base/directory/pages/${documentId}`) return json({
+      page: documentListing([state.page])[0], listInSpace: true, shared: null,
+      home: { spaceId, spaceName: 'My Documents', rootKind: 'project', projectId,
+        projectName: 'Hotel operations', ownerAgentId: null, parentPath: [] },
+    })
     if (path === `/api/knowledge-base/pages/${documentId}/package` && request.method() === 'PATCH') {
       const delta = request.postDataJSON()
       if (state.conflictNext || delta.revision !== state.page.revision) {
