@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { openNativeCacheContext } from './browser.mjs'
+import { openNativeCacheContext, waitForNativeCache } from './browser.mjs'
 import { serveAdminCache } from './server.mjs'
 
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
@@ -48,16 +48,8 @@ try {
   let page = context.pages()[0]
   await page.goto(`${fixture.origin}/channels`)
   await page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
-  await page.waitForFunction(async () => new Promise((done) => {
-    if (!navigator.serviceWorker.controller) { done(false); return }
-    const channel = new MessageChannel()
-    const timer = setTimeout(() => { channel.port1.close(); done(false) }, 1000)
-    channel.port1.onmessage = ({ data }) => {
-      clearTimeout(timer); channel.port1.close()
-      done(data.active === document.querySelector('meta[name="nessie-admin-release"]').content)
-    }
-    navigator.serviceWorker.controller.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2])
-  }), null, { timeout: 180_000 })
+  const version = await page.locator('meta[name="nessie-admin-release"]').getAttribute('content')
+  await waitForNativeCache(page, version)
   await save('cold-complete', page)
   await context.close()
   fixture.resetRequests()

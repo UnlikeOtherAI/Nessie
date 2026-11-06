@@ -93,11 +93,14 @@ The complete admin benchmark holds live session and conversation-summary
 responses and preserves the real browser profile between process exits. The
 fixture validates both session and preference responses against the current
 schema and returns unavailable provider checks promptly, avoiding an artificial
-HTTP/1.1 connection-pool deadlock. Ten final restart samples expose a blocker:
-the first restart downloads immutable release objects again and takes 20,004 ms
-to reach the saved row. Restarts two through ten take 537–586 ms with only the
-173-byte version descriptor transferred. This does not satisfy ordinary restart
-reuse or establish a tail-latency improvement; the first restart must be fixed.
+HTTP/1.1 connection-pool deadlock. The first benchmark incorrectly used an async
+`waitForFunction` predicate: Playwright accepts the Promise as truthy before its
+resolved value. Its purportedly complete cold snapshot instead showed an empty
+staging cache, an active pointer of null and a preparing operation. Both stores
+survived the process exit; the next navigation correctly prepared that unfinished
+release. This explains the 20,004 ms first restart in that invalid comparison.
+Protocol readiness now uses explicit awaited polling. Correctly primed restart
+comparisons are still required before making a performance claim.
 
 A separate Developer ID signed build of the actual macOS Tauri shell has been
 used through its normal one-off-code sign-in and conversation menu. Saved rows
