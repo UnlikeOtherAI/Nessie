@@ -120,7 +120,8 @@ try {
           await workflows.waitFor()
           if (width === 390 && role === 'owner') await capture('admin-menu')
           await workflows.click()
-          await page.getByRole('tab', { exact: true, name: 'Workflows' }).waitFor()
+          if (width === 1280) await page.getByRole('tab', { exact: true, name: 'Workflows' }).waitFor()
+          else await page.getByText('No workflows yet. Build one on a tablet or a computer.', { exact: true }).waitFor()
           assert.equal(new URL(page.url()).searchParams.get('tab'), 'workflows')
           if (role === 'owner' && width === 1280) {
             await page.getByRole('button', { exact: true, name: 'New workflow' }).click()

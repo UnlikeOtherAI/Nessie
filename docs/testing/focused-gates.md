@@ -614,20 +614,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
-and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
-with selected phone, split, cold-link, retained-layer and Knowledge cases;
-blocked exit 2 is never a pass. The state contract is
-[Knowledge selection](../standards/admin/knowledge-selection.md).
-
-Admin's Agents tabs and Workflows menu use the focused Turbo
-`test:admin-homes` gate on `@nessie/admin` with `DATABASE_URL` exported. The local,
-headless `test:e2e:admin-homes` journey runs the actual SPA with controlled HTTP
-on desktop and phone, for owners and members: shared tabs, permission hiding,
-list scope and store-view reloads, Workflows entry and desktop designer entry.
-Set `ADMIN_HOMES_EVIDENCE_DIR` outside the checkout; use
-`ADMIN_HOMES_PHASE=before` against the base for paired screenshots. This
-navigation fixture needs no database and never runs in CI.
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,
