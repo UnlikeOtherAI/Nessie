@@ -82,6 +82,16 @@ remain independent. A 500/transient read keeps successful data and normal rollba
   with DATABASE_URL exported. UI tests remain local, never CI.
 - Local headless `test:e2e:read-cache` uses strict synthetic HTTP contracts and
   does not establish production latency or server entitlement behavior.
+- The compiled native-wrapper navigation journey runs locally with
+  `node admin/e2e/native-admin-cache/navigation-journeys.mjs`. Set
+  `NATIVE_ADMIN_CACHE_BASELINE_DIST`, `NATIVE_ADMIN_CACHE_DIST`,
+  `NATIVE_ADMIN_CACHE_EVIDENCE`, `CHROMIUM_PATH` and this worktree's
+  `NESSIE_ADMIN_PORT`. It primes separate real browser profiles at the exact
+  baseline/final bundles, closes each browser process, then holds the session,
+  channels, agents, people and favourites responses during restart. Desktop
+  and phone screenshots compare saved Starred and project-channel navigation;
+  the final journey opens a saved person and exercises a live directory refusal.
+  This is controlled fixture evidence, separate from physical-device timings.
 - Review phase `5300a76e3` passed both widths: actually scrolled directory final
   row and viewport-visible Retry, create draft reopen, first-layout live-title
   blur, changed same-ID canonical title consumption with local edit continuity,

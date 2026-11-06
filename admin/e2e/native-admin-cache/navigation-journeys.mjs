@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+import { agents, channels } from '../read-cache/menu-fixture.mjs'
+import { sidebar } from '../read-cache/fixtures.mjs'
+import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
+import { openNativeCacheContext, waitForNativeCache } from './browser.mjs'
+import { serveAdminCache } from './server.mjs'
+
+const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
+const results = []
+const names = ['CTO', 'Jakub Rafaj', 'General', 'Planning']
+const boundaries = ['/api/auth/me', '/api/channels', '/api/agents', '/api/agents/all', '/api/users', '/api/favorites']
+const until = async (condition) => {
+  const deadline = Date.now() + 10_000
+  while (!condition() && Date.now() < deadline) await delay(10)
+  assert(condition(), 'the expected live HTTP requests reached their held boundaries')
+}
+await mkdir(output, { recursive: true })
+for (const [variant, directory] of Object.entries({
+  baseline: process.env.NATIVE_ADMIN_CACHE_BASELINE_DIST,
+  final: process.env.NATIVE_ADMIN_CACHE_DIST,
+})) {
+  assert(directory, `missing ${variant} compiled bundle`)
+  for (const [device, options] of Object.entries({
+    desktop: { viewport: { width: 1280, height: 800 }, formFactor: 'ipad' },
+    phone: { viewport: { width: 390, height: 844 }, formFactor: 'phone' },
+  })) {
+    const fixture = await serveAdminCache({ directory, port: resolveAdminPort(), latencyMs: 0 })
+    fixture.fixture().setFavorites([
+      { targetId: agents[0].id, targetType: 'agent', createdAt: '2026-11-06T00:00:00.000Z' },
+      { targetId: sidebar.personId, targetType: 'user', createdAt: '2026-11-06T00:00:00.000Z' },
+      { targetId: channels[0].id, targetType: 'channel', createdAt: '2026-11-06T00:00:00.000Z' },
+    ])
+    const profile = resolve(output, `${variant}-${device}-profile`)
+    let context
+    let page
+    const errors = []
+    const launch = async () => {
+      context = await openNativeCacheContext(profile, options)
+      await context.addInitScript((agentIds) => {
+        document.cookie = 'nessie.admin.projectsCollapsed=0;path=/'
+        document.cookie = 'nessie.admin.starredCollapsed=0;path=/'
+        localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
+          JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, false]))))
+      }, agents.map((agent) => agent.id))
+      page = context.pages()[0]
+      page.setDefaultTimeout(20_000)
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (message.type() === 'error' && message.text().includes('React Router caught')) errors.push(message.text())
+      })
+    }
+    const label = (name) => page.getByText(name, { exact: true }).filter({ visible: true }).first()
+    const snapshot = () => page.evaluate((expected) => Object.fromEntries(expected.map((name) => [name,
+      [...document.querySelectorAll('a,button,span')].some((node) => node.textContent === name
+        && node.getClientRects().length > 0)])), names)
+    try {
+      await launch()
+      await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded' })
+      for (const name of names) await label(name).waitFor()
+      const release = await page.locator('meta[name="nessie-admin-release"]').getAttribute('content')
+      await waitForNativeCache(page, release)
+      await page.waitForFunction(() => Object.keys(localStorage).some((key) =>
+        key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key).includes('"favorites"')))
+      await context.close(); context = undefined
+
+      fixture.resetRequests(); fixture.holdSession(); fixture.fixture().hold()
+      const started = performance.now()
+      await launch()
+      await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded' })
+      await label('Delivery').waitFor()
+      if (variant === 'final') for (const name of names) await label(name).waitFor()
+      const launchToNavigationMs = performance.now() - started
+      await until(() => boundaries.every((path) => fixture.requests.some((request) => request.path === path)))
+      const restored = await snapshot()
+      const held = fixture.requests.filter((request) => boundaries.includes(request.path) && !request.finishedAt)
+      assert(boundaries.every((path) => held.some((request) => request.path === path)), 'all live sources remain held')
+      if (variant === 'final') assert(Object.values(restored).every(Boolean), JSON.stringify(restored))
+      else assert(!restored.General && !restored.Planning && !restored['Jakub Rafaj'], JSON.stringify(restored))
+      await page.screenshot({ path: resolve(output, `${device}-${variant}-held.png`) })
+      results.push({ variant, device, release, engine: context.browser().version(), launchToNavigationMs,
+        restored, held, staticRequests: fixture.requests.filter((request) => !request.api) })
+
+      if (variant === 'final') {
+        await label('Jakub Rafaj').click()
+        await page.waitForURL(`**/channels/${sidebar.personDmId}`)
+        assert(!fixture.requests.some((request) => request.path === '/api/users' && request.finishedAt),
+          'the saved entry opens its ordinary destination before the live directory returns')
+      }
+      fixture.releaseSession(); fixture.fixture().release()
+      await until(() => boundaries.every((path) => fixture.requests.some((request) =>
+        request.path === path && request.finishedAt)))
+      if (variant === 'final') {
+        fixture.fixture().refuseUsers()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await until(() => fixture.requests.some((request) => request.path === '/api/users' && request.status === 403))
+        await label('Jakub Rafaj').waitFor({ state: 'hidden' })
+        await page.waitForFunction(() => Object.keys(localStorage).every((key) =>
+          !key.endsWith(':nessie.read-cache.v2') || !localStorage.getItem(key).includes('Jakub Rafaj')))
+        results.push({ variant, device, scenario: 'live directory refusal retires the saved person', passed: true })
+      }
+      assert.deepEqual(errors, [])
+      assert.deepEqual(fixture.fixture().unexpected, [])
+      await writeFile(resolve(output, 'navigation-results.json'), JSON.stringify(results, null, 2))
+      process.stdout.write(`${JSON.stringify({ variant, device, restored, launchToNavigationMs })}\n`)
+    } catch (error) {
+      await page?.screenshot({ path: resolve(output, `${variant}-${device}-failure.png`) }).catch(() => undefined)
+      await writeFile(resolve(output, `${variant}-${device}-failure.json`), JSON.stringify({ error: String(error),
+        requests: fixture.requests, unexpected: fixture.fixture().unexpected,
+        text: await page?.locator('body').innerText().catch(() => ''), errors }, null, 2))
+      throw error
+    } finally {
+      fixture.releaseSession(); fixture.fixture().release()
+      await context?.close(); await fixture.close()
+    }
+  }
+}
