@@ -79,7 +79,9 @@ for (const [variant, directory] of Object.entries({
       await until(() => boundaries.every((path) => fixture.requests.some((request) => request.path === path))
         && ['visible', 'all'].every((scope) => fixture.requests.some((request) => request.scope === scope)))
       const restored = await snapshot()
+      const capturedAt = Date.now()
       const held = fixture.requests.filter((request) => boundaries.includes(request.path) && !request.finishedAt)
+        .map((request) => ({ ...request }))
       assert(boundaries.every((path) => held.some((request) => request.path === path)), 'all live sources remain held')
       assert(['visible', 'all'].every((scope) => held.some((request) => request.scope === scope)),
         'both canonical agent lists remain held')
@@ -87,7 +89,8 @@ for (const [variant, directory] of Object.entries({
       else assert(!restored.General && !restored.Planning && !restored['Jakub Rafaj'], JSON.stringify(restored))
       await page.screenshot({ path: resolve(output, `${device}-${variant}-held.png`) })
       results.push({ variant, device, release, engine: context.browser().version(), launchToNavigationMs,
-        restored, held, staticRequests: fixture.requests.filter((request) => !request.api) })
+        restored, capturedAt, held,
+        staticRequests: fixture.requests.filter((request) => !request.api).map((request) => ({ ...request })) })
 
       if (variant === 'final') {
         // The six held HTTP/1 reads fill Chromium's per-origin connection pool.
@@ -125,6 +128,8 @@ for (const [variant, directory] of Object.entries({
       }
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.fixture().unexpected, [])
+      assert(held.every((request) => !request.finishedAt && request.bytes === 0),
+        'captured held-request evidence stays unchanged after live responses and account changes')
       await writeFile(resolve(output, 'navigation-results.json'), JSON.stringify(results, null, 2))
       process.stdout.write(`${JSON.stringify({ variant, device, restored, launchToNavigationMs })}\n`)
     } catch (error) {
