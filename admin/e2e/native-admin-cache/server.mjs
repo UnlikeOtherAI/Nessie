@@ -33,6 +33,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       await delay(latencyMs)
       if (record.api) {
+        if (path === '/api/hosts/resolve') {
+          const payload = JSON.stringify({ data: { kind: null } })
+          record.bytes = Buffer.byteLength(payload)
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(payload)
+          return
+        }
         if (path === '/api/auth/me') {
           if (heldSession) await heldSession
           if (refusedSession) {
