@@ -1,3 +1,4 @@
+import { refreshBoardSourceWorkflow } from './board-source-workflow.js'
 import { handleSyncFailure, failSource } from './board-source-sync-health.js'
 import { mutateCurrentBoardSourceEpoch } from './board-source-attempt-state.js'
 import { BoardSourceAuthorityError, consumeBoardSourceResultAuthority } from '@nessie/team-admin'
@@ -37,9 +38,8 @@ import {
   loadBoardSourceConnectionContext,
   loadIdentityLinks,
   parseFieldMappings,
-  parseStateMapping,
-  refreshLinearSourceSchema,
   readLinearSourceAuthority,
+  parseStateMapping,
 } from '@nessie/team-admin'
 
 import { claimHealthTransition, clearHealth } from './board-source-health.js'
@@ -280,11 +280,7 @@ export const executeBoardSourceSync = async (
   let labelsRefreshed = false
 
   try {
-    if (parseLinearBoardConfig(source.linearBoardConfig)) {
-      // The provider owns exact workflow IDs/names/order even when no issue changed on this poll.
-      await refreshLinearSourceSchema(prisma, source.id, await adapter.describeContainer(context, container),
-        { originalAuthority: boardSourceResultAuthorityFor(context) })
-    }
+    applyContext.stateMapping = await refreshBoardSourceWorkflow(prisma, source, adapter, context)
     // Every initial sync re-describes, so labels nobody has used on an issue
     // yet — and their colours — are there to choose from on the first day.
     if (initialSync) {

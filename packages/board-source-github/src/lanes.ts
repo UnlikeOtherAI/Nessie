@@ -1,3 +1,4 @@
+import { GITHUB_REPOSITORY_IMPORT_VERSION } from './issue-workflow.js'
 import type {
   ConnectionContext,
   NormalisedComment,
@@ -29,6 +30,7 @@ import {
 
 /** GitHub includes large PR bodies in this endpoint; keep each response below the transport cap. */
 export const GITHUB_ISSUE_PAGE_SIZE = 10
+export { GITHUB_REPOSITORY_IMPORT_VERSION } from './issue-workflow.js'
 /**
  * A comment body may be 64 KiB; use small pages so large threads do not
  * stall at the transport's 1 MiB response cap.
@@ -57,9 +59,9 @@ export const fetchIssuesLane = async (
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
   // Import every repository issue once, including old closed history and
   // existing sources. Later polls resume from the saved update clock.
-  const backfillHistory = !checkpoint.repositoryHistoryBackfilled || !checkpoint.githubClosedStatesBackfilled
+  const backfillHistory = checkpoint.githubRepositoryImportVersion !== GITHUB_REPOSITORY_IMPORT_VERSION
   const page = backfillHistory
-    ? Number(checkpoint.cursor?.startsWith('history-v2:') ? checkpoint.cursor.slice(11) : '1')
+    ? Number(checkpoint.cursor?.startsWith('history-v3:') ? checkpoint.cursor.slice(11) : '1')
     : Number(checkpoint.cursor ?? '1')
   const url = new URL(`${repoApi(container)}/issues`)
   url.searchParams.set('state', 'all')
@@ -89,9 +91,9 @@ export const fetchIssuesLane = async (
         phase: checkpoint.phase,
         since,
         lane: 'items',
-        cursor: backfillHistory ? `history-v2:${page + 1}` : String(page + 1),
+        cursor: backfillHistory ? `history-v3:${page + 1}` : String(page + 1),
         ...commentClock,
-        ...(backfillHistory ? {} : { repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true }),
+        ...(backfillHistory ? {} : { githubRepositoryImportVersion: GITHUB_REPOSITORY_IMPORT_VERSION }),
       },
     }
   }
@@ -101,7 +103,7 @@ export const fetchIssuesLane = async (
       hasMore: true,
       checkpoint: {
         phase: checkpoint.phase, since, lane: 'items', ...commentClock,
-        repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true,
+        githubRepositoryImportVersion: GITHUB_REPOSITORY_IMPORT_VERSION,
       },
     }
   }
@@ -116,7 +118,7 @@ export const fetchIssuesLane = async (
       lane: 'comments',
       ...(checkpoint.commentsCursor ? { commentsCursor: checkpoint.commentsCursor } : {}),
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
-      repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true,
+      githubRepositoryImportVersion: GITHUB_REPOSITORY_IMPORT_VERSION,
     },
   }
 }
@@ -196,8 +198,8 @@ export const fetchCommentsLane = async (
   })
   const base = {
     phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}),
-    ...(checkpoint.repositoryHistoryBackfilled ? { repositoryHistoryBackfilled: true } : {}),
-    ...(checkpoint.githubClosedStatesBackfilled ? { githubClosedStatesBackfilled: true } : {}),
+    ...(checkpoint.githubRepositoryImportVersion !== undefined
+      ? { githubRepositoryImportVersion: checkpoint.githubRepositoryImportVersion } : {}),
   }
 
   if (rows.length === GITHUB_COMMENT_PAGE_SIZE) {
