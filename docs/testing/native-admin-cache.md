@@ -4,7 +4,7 @@ The complete admin runs from the accepted local release on restart. The new
 Update/Cancel flow, exact-release repair and returning saved content have been
 exercised in Chromium, macOS WKWebView and Windows WebView2.
 
-Runtime source: `08d69908a857fe213e63642c15825c8a5f6aa5b6`.
+Runtime source: `214d113ad23f9798e3c1b4955e21911e297378cb`.
 Baseline admin: `f327e99fb8d2f7dc1b916f19413ac15de94970fd`.
 Later documentation and harness changes do not change the runtime inputs.
 
@@ -17,33 +17,38 @@ enabled. Each sample starts a new process with its existing profile.
 
 | Engine and host | Samples per revision | Startup to saved row, median | Document to saved row, median | Startup tail |
 | --- | --- | --- | --- | --- |
-| Chromium 156.0.8078.80, Maxis | 10, interleaved | 1,217 → 772 ms | 978 → 555 ms | 2,020 → 834 ms |
-| WKWebView, macOS 27.0 (26A5378j) | 5 | 1,666 → 1,411 ms | 835 → 639 ms | 2,039 → 1,897 ms |
-| WebView2 156.0.4314.58, Windows 11 Maxis | 5 | 2,311 → 1,301 ms | 1,568 → 533 ms | 2,364 → 1,387 ms |
+| Chromium 156.0.8078.80, Maxis | 10, interleaved | 1,594 → 807 ms | 1,356 → 583 ms | 2,058 → 911 ms |
+| WKWebView, macOS 27.0 (26A5378j) | 5 | 1,666 → 1,491 ms | 835 → 654 ms | 2,039 → 1,627 ms |
+| WebView2 156.0.4314.58, Windows 11 Maxis | 5 | 1,421 → 1,251 ms | 677 → 508 ms | 2,298 → 1,277 ms |
 
 Chromium's startup clock begins at the browser launch request. Native clocks
 use kernel process birth: `proc_pidinfo` on macOS and `Process.StartTime` on
 Windows. The native observer records a visible saved row after two animation
 frames. Tail means the maximum, also nearest-rank p95 for these sample counts.
 These are controlled fixture measurements, not a production latency guarantee.
-An earlier Windows batch measured a smaller 13% startup improvement; native
-launch variance and the small sample count limit the precision of that result.
+The final startup medians improve by 49%, 10% and 12%, respectively. Earlier
+Windows batches ranged from 13% to 46%; native launch variance and the small
+sample count limit precision. Native phases are separate batches; Chromium
+alternates before/after order. The macOS baseline was captured before the final
+implementation passes, on the same host and engine.
 
-Median FCP is 684 → 552 ms in Chromium and 795 → 604 ms in WKWebView. WebView2
+Median FCP is 1,068 → 582 ms in Chromium and 795 → 621 ms in WKWebView. WebView2
 did not return FCP entries during these runs; no value is inferred for it.
 
 | Warm transfer | Chromium | WKWebView | WebView2 |
 | --- | --- | --- | --- |
 | Entry/runtime/public bundle bytes, baseline → final | 2,500 → **0** | 2,658 → **0** | 2,658 → **0** |
 | Version pointer, final | 173 bytes | 173 bytes | 173 bytes |
-| Additional worker control traffic | 0 | about 39 KB asynchronously | 0 |
+| Additional worker control payload, final batch | 0 | 0 | 0 |
 
 Every final sample reused the accepted bundle without immutable repair-object
-downloads. WKWebView still checks its worker control scripts despite the
-registration's HTTP-cache policy. This does not block the cached entry, but
-**173 bytes is not the total native WebKit startup traffic**. The offline native
-restart also restored the accepted document and saved row with zero static
-server bytes.
+downloads. The final warm batches record only the 173-byte pointer as static
+payload; WebKit also issued zero-payload HTML validation requests. Headers and
+API traffic are outside that payload count. Earlier WKWebView runs observed
+about 39 KB of asynchronous worker control traffic; engine periodic checks can
+still occur. Protocol replacement bypasses the separate worker-script cache
+once, then restores normal cache reuse. The offline native restart also restored
+the accepted document and saved row with zero static server bytes.
 
 The [summary](native-admin-cache/evidence/summary.json) and
 [individual samples](native-admin-cache/evidence/samples.jsonl) retain timings,
@@ -52,13 +57,16 @@ process births, paint entries, navigation records and static HTTP observations.
 ## Executed flows
 
 `worker-journeys.mjs` runs the actual worker, IndexedDB and CacheStorage in a
-headless Chromium process. Eight journeys cover deployment during first
+headless Chromium process. Nine journeys cover deployment during first
 adoption, Cancel and restart, an unvisited module offline, corrupt/missing files,
 eviction and recovery, independently pinned windows, newer dismissal fencing,
-interrupted and expired operations, integrity retry and worker replacement.
+interrupted and expired operations, integrity retry, worker replacement and a
+public first visit that cannot select or seed an admin release.
 
 `app-journeys.mjs` uses the complete compiled admin at 1280×800 and 390×844.
-Both viewports pass push-only worker adoption, delayed discovery versus Cancel
+Both viewports pass push-only worker adoption, replacement of an HTTP-cached
+prior protocol with a public page opened first, public-form isolation across a
+deployment, delayed discovery versus Cancel
 and Update, Cancel followed by process restart, Update with a full document
 reload at the same route, failed download/retry, cache-loss recovery and full
 inventory restoration. The desktop popup also coexists with an existing
@@ -82,8 +90,8 @@ Daily Nessie profiles were preserved.
 
 ## Checks and remaining platform limits
 
-On Maxis, the focused cache tests, admin/mobile typecheck and lint, admin
-production build, all eight worker journeys, both rendered admin journeys and
+On Maxis, repository lint, the focused cache tests, admin/mobile typecheck and
+lint, admin production build, all nine worker journeys, both rendered admin journeys and
 the ten-pair Chromium comparison pass. On macOS, the 13 focused Rust shell
 tests pass with the verification configuration, and native app builds pass.
 Windows native compilation and its real application journey pass on Maxis.
