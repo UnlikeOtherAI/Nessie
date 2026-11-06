@@ -1,7 +1,8 @@
 param([ValidateSet('Start','Stop','Remove')][string]$Action,
   [string]$Executable,[string]$Directory,[int]$DebugPort=9333)
 $ErrorActionPreference='Stop'
-$taskName='NessieNativeCache-'+(Split-Path $Directory -Leaf)
+$scope=[Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Directory))
+$taskName='NessieNativeCache-'+[Convert]::ToHexString($scope).Substring(0,12)
 $record=Join-Path $Directory 'process.json'
 if($Action -eq 'Start') {
   $launch=Join-Path $Directory 'launch.ps1'
@@ -17,7 +18,7 @@ if($Action -eq 'Start') {
 "@ | Set-Content $launch
   Remove-Item $record -ErrorAction SilentlyContinue
   $principal=New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
-  $command=New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument "-NoProfile -File `"$launch`""
+  $command=New-ScheduledTaskAction -Execute (Get-Command pwsh.exe).Source -Argument "-NoProfile -File `"$launch`""
   $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
   Register-ScheduledTask -TaskName $taskName -Action $command -Principal $principal -Settings $settings -Force | Out-Null
   Start-ScheduledTask -TaskName $taskName
