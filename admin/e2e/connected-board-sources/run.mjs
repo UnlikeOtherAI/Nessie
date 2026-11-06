@@ -13,7 +13,7 @@ import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mj
 import { createConnectedBoardSourceFixtures, ids, sourceName } from './fixtures.mjs'
 
 const adminUrl = `http://localhost:${ADMIN_PORT}`
-const sourceSettingsPath = `/projects/${ids.project}/settings?section=sources&source=${ids.source}`
+const sourceSettingsPath = `/projects/${ids.project}/boards/${ids.board}/settings?tab=sources&source=${ids.source}`
 const watcherSettingsPath = `/projects/${ids.project}/boards/${ids.board}/settings?tab=watchers`
 const screenshotRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),

@@ -26,16 +26,13 @@ await initializeTestLocalization()
 const source = (path: string): string =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
 
-test('Settings holds six sections, in strip order, and General is the bare address', () => {
+test('Settings holds five sections, in strip order, and General is the bare address', () => {
   assert.deepEqual([...PROJECT_SETTINGS_SECTIONS], [
-    'general', 'people', 'boards', 'fields', 'sources', 'computers',
+    'general', 'people', 'boards', 'fields', 'computers',
   ])
   assert.equal(projectSettingsPath('p1'), '/projects/p1/settings')
   assert.equal(projectSettingsPath('p1', 'general'), '/projects/p1/settings')
   assert.equal(projectSettingsPath('p1', 'people'), '/projects/p1/settings?section=people')
-  // `sources` is the value the app page's hand-off already carries
-  // (`?section=sources&connect=`); its label is Connected tools.
-  assert.equal(projectSettingsPath('p1', 'sources'), '/projects/p1/settings?section=sources')
   assert.match(source('pages/project/ProjectSettingsPage.tsx'), /projectSettings\.sectionLabels\.\$\{value\}/)
 })
 
