@@ -90,8 +90,13 @@ for (const [variant, directory] of Object.entries({
         restored, held, staticRequests: fixture.requests.filter((request) => !request.api) })
 
       if (variant === 'final') {
+        // The six held HTTP/1 reads fill Chromium's per-origin connection pool.
+        // The cache proof above is complete; let favourites free one socket for
+        // the ordinary authorised DM lookup, while the people read stays held.
+        fixture.releasePath('/api/favorites')
+        await until(() => fixture.requests.some((request) => request.path === '/api/favorites' && request.finishedAt))
         await label('Jakub Rafaj').click()
-        await page.waitForURL(`**/channels/${sidebar.personDmId}`)
+        await page.waitForURL(`**/channels/${sidebar.personDmId}`, { waitUntil: 'domcontentloaded' })
         assert(!fixture.requests.some((request) => request.path === '/api/users' && request.finishedAt),
           'the saved entry opens its ordinary destination before the live directory returns')
       }
