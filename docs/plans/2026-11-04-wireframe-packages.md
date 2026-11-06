@@ -152,13 +152,17 @@ New and Upload actions alongside the wireframe creation doorway.
 
 ## File menu and reusable modules
 
-The package row expands into its logical YAML files in the shared Documents
-tree and project Docs menu. The reading pane has no page dropdown. Columns
-view and standalone windows reuse the package file list; phones open it through
+The package is labelled `<name>.wf` in Documents and Project Docs. Its row
+expands directly into named pages; YAML suffixes, configuration files and the
+reusable-components subfolder are hidden from browsing. All logical files stay
+in the editable package and in the downloaded `<name>.wf.zip`. Uploading that
+archive extracts it through the existing package importer; the ZIP is not stored
+as a document attachment. The reading pane has no page dropdown. Columns
+view and standalone windows reuse the page list; phones open it through
 the Files action. The selected file is scoped to the package in the URL, and
 wireframe links and presence links select that same file.
 
-New packages include `content/components/footer.yaml`, shown under Components.
+New packages include `content/components/footer.yaml`, kept inside the package.
 The root `components.yaml` imports it through the existing wireframes engine
 namespace format. The browser and filesystem adapters share import traversal,
 cycle detection and conflict handling. Validation checks raw YAML before imports

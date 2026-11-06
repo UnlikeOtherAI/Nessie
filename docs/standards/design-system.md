@@ -332,6 +332,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `components/primitives/FieldLabel.tsx` for title-case 13px labels; section
   headings use `SectionLabel` or `SettingsGroup` instead. Do not restyle
   editable labels per page or use uppercase micro-labels for fields.
+- **Document names and categories.** Docs uses `FilenameLabel` to truncate the
+  filename stem at its end while retaining the extension. Wireframe packages
+  display a `.wf` suffix and expand into named pages. Agents uses the same
+  peer category header as Projects and Spaces, with direct agent rows beneath it.
 - **Resizable menu columns.** The Documents tree menu uses `ColumnEdgeResizer`
   for its trailing divider, sharing the sidebar's hover/focus pill, touch reveal
   and drag feedback while retaining its own saved width and limits.
