@@ -153,6 +153,8 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
         }
       }
       const immutable = path.startsWith('/admin-assets/') || path.startsWith('/.nessie-native-admin/')
+      const nativeControl = path === '/sw.js' && url.searchParams.get('nativeCache') === '1'
+        || /^\/native-admin-cache-(store|worker|copy)\.js$/.test(path)
       const modified = exists.mtime.toUTCString()
       if (path === corrupt) bytes = Buffer.concat([bytes, Buffer.from('corrupt')])
       const etag = `"${createHash('sha256').update(bytes).digest('hex')}"`
@@ -164,7 +166,8 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
         'Content-Length': bytes.length, 'Last-Modified': modified, ETag: etag,
-        'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+        'Cache-Control': immutable ? 'public, max-age=31536000, immutable'
+          : nativeControl ? 'public, max-age=86400' : 'no-cache',
         'X-Content-Type-Options': 'nosniff',
         ...(extension === '.html' ? { 'Content-Security-Policy': csp, 'X-Frame-Options': 'DENY' } : {}),
         ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),

@@ -1,5 +1,5 @@
 import { isNativeShell } from './tenant-navigation'
-import { registerServiceWorker } from './web-push'
+import { refreshNativeServiceWorker, registerServiceWorker } from './web-push'
 
 type Release = { schema: 1; version: string; manifestSha256: string }
 type Operation = { id: string; version: string; status: string }
@@ -92,7 +92,7 @@ const currentWorker = async (): Promise<ServiceWorker> => {
         } catch {
           if (!requestedUpgrade) {
             requestedUpgrade = true
-            void value.update().catch(() => undefined)
+            void refreshNativeServiceWorker(value).catch(() => undefined)
           }
         }
       }
