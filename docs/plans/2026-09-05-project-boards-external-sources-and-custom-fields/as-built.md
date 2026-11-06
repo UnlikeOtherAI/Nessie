@@ -10,6 +10,13 @@ fact. Read this before treating any section above as a description of the code.
 
 ### Deltas
 
+- **GitHub repositories import all open issues, regardless of age.** A paged
+  open-issue walk precedes the updated-at history window once per source,
+  including existing checkpoints without the completion marker. Older open
+  timestamps cannot rewind that window. Later polls retain both issue and
+  comment clocks and do not repeat the rescue. Pull requests remain excluded.
+  See the [GitHub board-source gate](../../testing/github-board-sources.md).
+
 - **A column can carry an optional emoji.** Board → Settings → Columns offers
   the shared emoji picker both on existing columns and beside the new column
   input. `BoardColumn.iconEmoji` is nullable; omission preserves it and `null`
