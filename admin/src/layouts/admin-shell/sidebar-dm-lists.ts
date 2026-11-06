@@ -5,7 +5,8 @@ import {
   isPersonalAssistantChannel,
   isUserDmChannel,
 } from '../../facades/personal-assistant/channel-kinds'
-import type { ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client'
+import type { ChannelRecord, MeResponse } from '../../lib/api-client'
+import type { UserNavigationRecord } from '../../lib/navigation-read-projections'
 import type { AgentDmNavigationRecord, AgentMenuRecord } from '@nessie/schemas'
 import type { SidebarAgentDm, SidebarPerson } from './types'
 
@@ -90,7 +91,7 @@ export const isListedPersonDm = (
  */
 export const resolvePeopleDirectory = (
   me: MeResponse | null,
-  users: UserRecord[],
+  users: UserNavigationRecord[],
   channels: ChannelRecord[],
 ): SidebarPerson[] => {
   if (!me) return []
