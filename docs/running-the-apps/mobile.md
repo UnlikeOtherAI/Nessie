@@ -2,36 +2,25 @@
 
 Chapter of [Running the Native Apps](overview.md).
 
-The mobile app is a **WebView shell around the admin web UI** wrapped in native
-chrome, mirroring the desktop app. `mobile/App.tsx` renders **one persistent**
-`react-native-webview` that loads the admin, passing beneath a **native bottom tab
-bar** (`react-native-bottom-tabs`; iOS 26 Liquid Glass on iPhone, Material on
-Android) with six tabs — Channels · Clients · Projects · Docs · Admin · Search.
-On iPhone the bar presents Channels, Clients, Projects, Docs and a native
-**More** control. Its system action sheet opens Admin or Search through the
-same hosted navigation and Back framework; Cancel leaves the current section
-in place. Clients stays directly visible as the second destination.
-The Android dock shows icons with full accessibility names on narrow phones;
-full-size localized labels appear when the available width can hold all six.
-Agents now live **under Admin** (the Admin section's nav lists Agents/Activity/
-Designer/Workflows/Triggers/Tools), and **Search** is the trailing tab (iOS 26
-separated search role) backed by a global `/search` page. The bar is hidden on
-the login / bootstrap screens. On iPhone and Android the bar sits at the bottom;
-on iPad (iPadOS 26) `IpadNativeTabBar` renders the same destinations in a
-lightweight native **top** row. Full-screen iPad places it flush below the top
-safe area, while a Stage Manager window centres it in that window's title bar;
-`App.tsx` keeps a 12-point clearance between that chrome and the WebView's first
-row (`IS_IPAD`). The iPad deliberately does not mount `react-native-bottom-tabs`:
-its empty tab scenes can cover the sibling WKWebView with a black controller
-surface after login. The section tabs remain native. The row around them is a `shell` descriptor
-from `@nessie/screen-bar`: team leading, history Back/Forward, Recents,
-Search, Help, Alerts, Focus and account. `IpadNativeChrome` renders the same
-items as the phone bar, with its measured full/compact/icons capacity. More
-remains reachable even in icons mode. The team name gives way before the
-account avatar, and Stage Manager's window controls keep their reserved inset.
-Both account and team open the canonical web menus, preserving the same
-entitlements and session-switch behavior as desktop. The Alerts item carries
-its unread badge; Alerts remains available in the account menu too.
+Current iOS and Android tablet builds use the shared in-app sidebar and top bar,
+with no native tab strip or floating dock. Phones retain their existing tabs.
+Android uses the physical display short edge (600 dp) to identify a tablet,
+including unfolded inner displays; narrowing a window or opening the keyboard
+does not change that identity. New builds advertise `navigation: sidebar`; older
+installed builds retain their native chrome until updated.
+
+The mobile app keeps one persistent WebView around the admin. Phones draw
+native navigation tabs: Channels, Clients, Projects, Docs, Admin and Search.
+iPhone presents the first four and More, whose shared web popover opens Admin
+or Search. Android keeps its floating dock, with full accessibility names on
+narrow phones and localized labels when all six fit. Tabs remain hidden at
+login/bootstrap and on full-screen composition.
+
+Tablets use the existing SidebarRail and TopBar for destinations, creation,
+search, history, alerts, team and account controls. The native frame reserves
+the top safe area, without a second navigation strip. Older installed iPad
+builds retain their native top toolbar until updated.
+
 Selecting an existing workspace stays inside the persistent WebView: the shared
 menu calls Nessie's server-authorized UOA workspace-switch route and atomically
 replaces the session. It does not open `ASWebAuthenticationSession`. Only
@@ -41,7 +30,7 @@ WebView: every terminal browser result is retained in a bounded native queue
 until the web callback handler is ready, then the exact target is recovered and
 the original in-app route is restored. Cancellation or failure keeps the
 current session and workspace; it never sends the person through logout.
-The duplicate web header trigger is omitted on native iPad and iPhone shells.
+The duplicate web header trigger is omitted on phone shells and older iPad shells.
 Tapping **Search** opens the full `/search` page
 on iPhone and Android; on iPad it opens the native search overlay. The URL split
 lives in `mobile/src/config.ts`:
