@@ -8,7 +8,7 @@ import { createBoardSource } from '../src/board-source-structure.js'
 import { initializeGitHubRepositoryWorkflow } from '../src/github-repository-workflow.js'
 import { defaultBoardCreateData } from '../src/board-structure.js'
 import { seedBoardTaskTypes } from '../src/task-types.js'
-import { applyInboundItem } from '../src/board-source-apply.js'
+import { applyInboundItem, parseFieldMappings } from '../src/board-source-apply.js'
 import { createBoardSourceWriteBack } from '../src/board-source-writeback.js'
 import { moveProjectTaskToColumn } from '../src/project-task-move.js'
 import { seedLocalBoardSourceAuthority } from './board-source-local-authority-fixture.js'
@@ -108,7 +108,7 @@ run('real board moves mirror labels and closing/reopening; upstream close retain
   try {
     const source = await attach(p, s); assert.ok('id' in source)
     const context = { id: source.id, organizationId: s.organization.id, projectId: s.project.id, provider: 'github',
-      stateMapping: BoardSourceStateMappingsSchema.parse(source.stateMapping), fieldMappings: source.fieldMappings,
+      stateMapping: BoardSourceStateMappingsSchema.parse(source.stateMapping), fieldMappings: parseFieldMappings((await p.boardSource.findUniqueOrThrow({ where: { id: source.id } })).fieldMappings),
       identityByExternalUserId: new Map() }
     const issue = (stateId: string, progress = stateId === 'open:in_progress'): NormalisedItem => ({
       externalId: 'I_1', externalKey: '#1', url: 'https://github.com/acme/app/issues/1', title: 'Workflow test',
