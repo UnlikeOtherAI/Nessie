@@ -92,12 +92,16 @@ const SCREEN = [
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'some'
-const watched = { ...ALL[0]!, ...(params.get('conversation') === 'queue' ? { agent: 'codex' } : {}) }
+const native = ['queue', 'push', 'unsupported'].includes(params.get('conversation') ?? '')
+const watched = { ...ALL[0]!, ...(params.get('conversation') === 'queue' ? { agent: 'codex' } : {}),
+  ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
+    status: params.get('conversation') === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
 const entry = params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
-const tasks = state === 'first' ? [] : state === 'one' ? ALL.slice(0, 1) : ALL
+const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
+const tasks = state === 'first' ? [] : state === 'one' ? listed.slice(0, 1) : listed
 
 /**
  * One stubbed answer per read the section makes. Anything else is refused
@@ -120,7 +124,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
   }
   if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
     return { data: {
-      canShare: params.get('conversation') !== 'readonly', canInteract: params.get('conversation') !== 'readonly',
+      canShare: !native && params.get('conversation') !== 'readonly', canInteract: params.get('conversation') !== 'readonly',
       conversation: params.get('conversation') && params.get('conversation') !== 'none' ? {
         capturedAt: new Date().toISOString(), truncated: params.get('history') === 'truncated',
         sendMode: params.get('conversation') === 'readonly' || params.get('conversation') === 'unsupported'
@@ -133,7 +137,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
       online: params.get('offline') !== '1',
       screen: params.get('screen') === 'none' ? null
         : { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
-      session: { agent: watched.agent, root: watched.root, sessionId: watched.sessionId, status: params.get('working') === '1' ? 'working' : watched.status,
+      session: { ...(native ? { origin: 'external' } : {}), agent: watched.agent, root: watched.root, sessionId: watched.sessionId, status: params.get('working') === '1' ? 'working' : watched.status,
         title: watched.title, totalCostUsd: watched.totalCostUsd, turn: watched.turn,
         updatedAt: watched.updatedAt },
     } }
