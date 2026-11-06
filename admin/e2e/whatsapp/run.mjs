@@ -42,6 +42,7 @@ const shot = async (page, name, width) => page.screenshot({ animations: 'disable
 try {
   for (const width of [1280, 390]) {
     const api = await startApi()
+    const phoneNumbers = (await state()).phoneNumbers
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
       locale: 'en-GB', timezoneId: 'Europe/London' })
     const errors = []
@@ -82,7 +83,11 @@ try {
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
       await page.getByText('Add the country code, for example +44 7700 900123.', { exact: true }).waitFor()
       await shot(page, 'invalid-number', width)
-      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('+447700900001')
+      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill(phoneNumbers[3])
+      await page.getByRole('button', { name: 'Continue', exact: true }).click()
+      await page.getByText('This number can’t be connected here.', { exact: false }).waitFor()
+      await shot(page, 'number-in-use', width)
+      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill(phoneNumbers[0])
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
       await page.waitForURL('https://api.example.test/api/comms/whatsapp/signup')
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).waitFor()
@@ -183,7 +188,7 @@ try {
       await page.evaluate(() => window.__fixtureOpenRoute('/comms/accounts'))
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
       await page.getByTestId('add-channel-whatsapp').getByRole('button').click()
-      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('+447700900002')
+      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill(phoneNumbers[1])
       await page.getByRole('textbox', { name: 'Channel name', exact: false }).fill('Second number')
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
       await page.waitForURL('https://api.example.test/api/comms/whatsapp/signup')
@@ -195,7 +200,7 @@ try {
       await page.getByTestId('whatsapp-connection').getByRole('button', { name: 'Close', exact: true }).click()
       const start = await fetch(`${API_URL}/api/comms/whatsapp/connect`, { method: 'POST',
         headers: { origin: ADMIN_URL, 'content-type': 'application/json' }, body: JSON.stringify({
-          idempotencyKey: randomUUID(), phoneNumber: '+447700900003', displayName: 'Standalone handoff', locale: 'en-GB',
+          idempotencyKey: randomUUID(), phoneNumber: phoneNumbers[2], displayName: 'Standalone handoff', locale: 'en-GB',
         }) }).then(response => response.json())
       const external = await context.newPage()
       await external.goto(start.data.launchUrl)

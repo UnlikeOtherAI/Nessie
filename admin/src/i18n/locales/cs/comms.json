@@ -1140,7 +1140,7 @@
     "loadFailed": "Připojení se nepodařilo načíst. Zkuste to znovu.",
     "retry": "Zkusit znovu",
     "failed": "Připojení se nepodařilo dokončit. Zkuste to znovu.",
-    "numberBusy": "Pro toto číslo už probíhá připojení. Otevřete ho v seznamu připojení.",
+    "numberBusy": "Toto číslo tady nelze připojit. Zkontrolujte svá rozpracovaná připojení nebo použijte jiné číslo.",
     "notConfigured": "WhatsApp na tomto serveru Nessie zatím není nastaven.",
     "adminOnly": "WhatsApp může připojit správce týmu.",
     "pending": "Dokončit připojení čísla",

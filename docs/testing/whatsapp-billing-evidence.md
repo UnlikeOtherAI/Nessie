@@ -2,11 +2,12 @@
 
 Checked against primary provider documentation on 6 November 2026.
 
-## Direct Meta
+## Supplier decision
 
-The user's comparison with Twilio describes the customer experience and central
-Nessie billing, not a confirmed WhatsApp supplier choice. Direct Meta is being
-assessed before further Twilio-specific activation.
+On 6 November 2026 the user selected Twilio for WhatsApp, with the same managed
+setup and team-credit arrangement as Nessie's phone numbers. The direct Meta
+comparison below explains the alternative; it is not an outstanding supplier
+decision or an application Nessie is pursuing.
 
 Meta's [partner overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/overview)
 states that Tech Providers have no credit line: each client adds a payment
@@ -23,7 +24,7 @@ can affect multiple accounts belonging to that customer's business. Provider
 funding therefore needs canonical UOA custody and verified boundaries before
 attachment; an access token or successful message is not proof of billing setup.
 
-## Staged Twilio implementation
+## Twilio implementation
 
 Twilio's [pricing page](https://www.twilio.com/en-us/whatsapp/pricing) separates
 its message-handling fee from Meta's charges. The

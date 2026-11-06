@@ -4,7 +4,7 @@ Status: **Meta provider enrollment and signup configuration created;
 App Review draft not submitted; customer signup implementation in progress**.
 On 5 November 2026 the user required WhatsApp registration to happen inside
 Nessie, with the same customer experience and credit arrangement as Twilio SMS.
-That requirement does not select Twilio as the WhatsApp supplier.
+On 6 November the user explicitly selected Twilio as the WhatsApp supplier.
 The existing Meta number registration is recorded in
 [WhatsApp setup](../testing/whatsapp-setup.md); it does not establish a working
 Clients channel or customer onboarding flow.
@@ -15,9 +15,9 @@ registration and recovery. Its headless desktop/phone journey has passed against
 the real local API and PostgreSQL with synthetic provider HTTP and Facebook SDK.
 The staged Twilio implementation also has signed message intake and receipt
 recovery. Paid sending and UOA WhatsApp billing remain unfinished, and the
-provider gate remains off. On 6 November the user questioned the Twilio choice;
-direct Meta onboarding and central-billing eligibility are being checked before
-further supplier-specific activation. No Twilio support request has been sent.
+provider gate remains off. Twilio will supply messaging and Meta billing while
+Nessie manages customer onboarding and UOA manages team-credit charges.
+No Twilio support request has been sent.
 
 ## The customer flow
 
@@ -47,6 +47,9 @@ Customers use the existing UOA team-credit account. No separate customer provide
 subscription or Nessie-owned credit balance is introduced.
 
 ## Provider decision
+
+Twilio is the selected supplier. The comparison below records why the managed
+partner arrangement meets the requested billing model.
 
 Direct Meta Cloud API and Embedded Signup can provide customer onboarding,
 number registration, messaging and automatic webhook subscriptions. Twilio is
@@ -84,6 +87,11 @@ Nessie's product decisions.
   were created in the verified business portfolio, preserving the existing
   multi-use app and number. [The setup record](../testing/whatsapp-setup.md)
   distinguishes these completed steps from the outstanding review requirements.
+  The guide first requires Nessie's own company sender to use Twilio Self
+  Sign-up. App Review demonstrations may use Twilio's Content Template Builder
+  or WhatsApp Manager; they do not require paid Nessie transport to be activated.
+  Customer signup still uses the approved partner integration, not Console
+  access. Twilio creates the Partner Solution only after Meta app approval.
 - The first sender requires **Embedded Signup V4**. The current V4-specific
   instructions require an OTP even for the first Twilio SMS-capable number;
   earlier generic wording about skipping verification must not be used as
@@ -112,9 +120,12 @@ Nessie's product decisions.
   fixed connection origin with a short-lived, server-bound handoff back to the
   selected team's route; never accept arbitrary return URLs.
 - Twilio's [Self Sign-up](https://www.twilio.com/docs/whatsapp/self-sign-up)
-  is for direct customers. It is not the ISV onboarding path. Existing numbers
-  or WABAs need the documented migration/partner process; registration in one
-  provider is not registration in another.
+  is the own-company prerequisite, not the ISV customer onboarding path.
+  [Migration from direct Meta](https://www.twilio.com/docs/whatsapp/migrate-numbers-and-senders)
+  uses the same verified business portfolio, an approved source WABA with a
+  valid payment method, number-level 2FA turned off, and a new Twilio WABA.
+  Do not delete the source number or select the old non-Twilio WABA in signup.
+  The source's actual eligibility and payment state still need verification.
 
 ## Authority and recovery
 

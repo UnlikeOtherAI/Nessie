@@ -1,4 +1,5 @@
 import Fastify from 'fastify'
+import { PrismaClient } from '@prisma/client'
 import { createHmac, randomUUID } from 'node:crypto'
 import { createWhatsAppSignupVerifier } from '@nessie/comms-meta'
 import { createWhatsAppProvider, reconcileWhatsAppSender, processWhatsAppReceipt,
@@ -15,7 +16,28 @@ import { registerCommsOverviewRoutes } from '../src/routes/comms/overview.js'
 if (process.env.NESSIE_WHATSAPP_E2E_FIXTURE !== '1' || !process.env.DATABASE_URL?.includes('outbox')) {
   throw new Error('WhatsApp browser fixture requires its explicit flag and a dedicated migrated outbox database.')
 }
+const fixtureLease = new PrismaClient()
+try {
+await fixtureLease.$transaction(async lease => {
+  const [claim] = await lease.$queryRaw<Array<{ locked: boolean }>>`
+    SELECT pg_try_advisory_xact_lock(hashtext('whatsapp-browser-fiction-numbers')) AS locked`
+  if (!claim?.locked) throw new Error('Another WhatsApp browser fixture owns this database; wait for it to finish.')
 await withFixture(async f => {
+  // Interrupted runs retain their evidence. Allocate unused fictional numbers instead of deleting that work.
+  const reserved = { phoneNumber: { startsWith: '+447700900' } }
+  const used = new Set((await Promise.all([
+    f.prisma.commsWhatsAppSender.findMany({ where: reserved, select: { phoneNumber: true } }),
+    f.prisma.commsWhatsAppConnectSession.findMany({ where: { ...reserved, state: { not: 'cancelled' } },
+      select: { phoneNumber: true } }),
+  ])).flat().map(row => row.phoneNumber))
+  const phoneNumbers = Array.from({ length: 999 }, (_, index) => `+447700900${String(index + 1).padStart(3, '0')}`)
+    .filter(number => number !== '+447700900099' && !used.has(number)).slice(0, 4)
+  if (phoneNumbers.length !== 4) throw new Error('The fictional phone-number pool is occupied; preserve and inspect its runs.')
+  await f.prisma.commsWhatsAppConnectSession.create({ data: {
+    organizationId: f.organizationId, teamId: f.teamId, userId: f.outsiderId, idempotencyKey: randomUUID(),
+    phoneNumber: phoneNumbers[3]!, displayName: 'Another person’s pending connection',
+    expiresAt: new Date(Date.now() + 900_000),
+  } })
   // The generic fixture's unused email channel is not part of this first-time WhatsApp team.
   await f.prisma.commsEndpoint.delete({ where: { id: f.endpointId } })
   await f.prisma.mailboxConnection.delete({ where: { id: f.mailboxId } })
@@ -72,6 +94,7 @@ await withFixture(async f => {
   app.get('/api/sms/status', () => createApiResponse({ configured: false, quotation: 'unavailable',
     hostedIdentity: 'unavailable', geoPermissionManagement: 'console' }))
   app.get('/api/__fixture/state', async () => ({ organizationId: f.organizationId, teamId: f.teamId, userId: f.memberId,
+    phoneNumbers,
     wabaId, phoneNumberId, sessions: await f.prisma.commsWhatsAppConnectSession.findMany({
       where: { organizationId: f.organizationId }, select: { id: true, phoneNumber: true, state: true } }),
     senders: await f.prisma.commsWhatsAppSender.findMany({ where: { organizationId: f.organizationId },
@@ -137,3 +160,5 @@ await withFixture(async f => {
     await f.prisma.commsWhatsAppBusiness.deleteMany({ where: { organizationId: f.organizationId } })
   }
 })
+}, { timeout: 900_000 })
+} finally { await fixtureLease.$disconnect() }

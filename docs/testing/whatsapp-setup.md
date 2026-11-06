@@ -117,7 +117,8 @@ number verification, without another administrator approval per customer.
 
 The user requires the same managed arrangement as Twilio SMS: customers connect
 from Clients and spend UOA-managed team credits, while Nessie configures the
-provider. [Managed WhatsApp](../plans/2026-11-05-managed-whatsapp.md) records
+provider. On 6 November the user explicitly selected Twilio for WhatsApp.
+[Managed WhatsApp](../plans/2026-11-05-managed-whatsapp.md) records
 the customer flow, current provider contract, and dependencies. The
 [customer connection](managed-whatsapp-onboarding.md) now has a durable
 implementation and a synthetic desktop/phone journey. Production transport,

@@ -188,28 +188,37 @@ test('delivery readback binds the exact outgoing attempt and late reports cannot
       dispatchedAt: new Date(), deliveryState: 'dispatching',
     } })
     const callback = `/api/comms/webhooks/whatsapp/${f.senderId}/status?send=${sendKey}`
-    const sendReceipt = async (status: string) => {
+    const sendReceipt = async (status: string, url = callback) => {
       f.provider.messages.set(messageSid, { sid: messageSid, account_sid: f.provider.child.accountSid,
         from: f.to, to: f.from, direction: 'outbound-api', status, body: outgoing.body, num_media: '0',
         date_created: new Date().toUTCString(), error_code: null })
       const fields = { AccountSid: f.provider.child.accountSid, MessageSid: messageSid, MessageStatus: status }
-      assert.equal((await app.inject({ method: 'POST', url: callback,
+      assert.equal((await app.inject({ method: 'POST', url,
         payload: new URLSearchParams(fields).toString(), headers: { 'content-type': 'application/x-www-form-urlencoded',
-          'x-twilio-signature': signature(callback, fields, f.provider.child.authToken) } })).statusCode, 200)
+          'x-twilio-signature': signature(url, fields, f.provider.child.authToken) } })).statusCode, 200)
       const receipt = await f.prisma.commsWhatsAppReceipt.findFirstOrThrow({ where: { senderId: f.senderId,
-        messageSid, kind: `delivery:${status}` } })
-      await processWhatsAppReceipt(f.runtime, receipt.id)
+        messageSid, kind: `delivery:${status}`, notificationKey: url === callback ? sendKey : 'sender' } })
+      return receipt
     }
-    await sendReceipt('read')
+    const global = await sendReceipt('read', callback.split('?')[0]!)
+    await assert.rejects(processWhatsAppReceipt(f.runtime, global.id), /WHATSAPP_OUTBOUND_RECEIPT_UNMATCHED/)
+    const correlated = await sendReceipt('read')
+    assert.notEqual(correlated.id, global.id, 'both signed callback URLs retain their own evidence')
+    await processWhatsAppReceipt(f.runtime, correlated.id)
+    await processWhatsAppReceipt(f.runtime, global.id)
+    assert.equal((await sendReceipt('read')).id, correlated.id, 'each callback deduplicates independently')
+    await assert.rejects(f.prisma.commsWhatsAppReceipt.update({ where: { id: correlated.id },
+      data: { notificationKey: 'sender', sendKey: null } }), /immutable/)
     const read = await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: outgoing.id } })
     assert.equal(read.providerMessageId, messageSid)
     assert.equal(read.deliveryState, 'sent')
     assert.ok(read.readAt)
     assert.ok(read.deliveredAt)
-    await sendReceipt('queued')
-    await sendReceipt('failed')
+    await processWhatsAppReceipt(f.runtime, (await sendReceipt('queued')).id)
+    await processWhatsAppReceipt(f.runtime, (await sendReceipt('failed')).id)
     const final = await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: outgoing.id } })
     assert.equal(final.deliveryState, 'sent')
     assert.equal(final.providerDeliveryStatus, 'read')
+    assert.equal(await f.prisma.commsMessage.count({ where: { providerMessageId: messageSid } }), 1)
   } finally { await app.close() }
 }))

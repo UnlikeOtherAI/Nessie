@@ -131,6 +131,9 @@ against the exact installed HTTPS URL using that business's sealed subaccount
 Auth Token. Parent credentials, another destination, another sender and extra
 query parameters cannot enqueue a receipt. An outgoing attempt may override
 the status URL with its frozen `?send=<uuid>` correlation.
+Sender-level and attempt-specific callbacks retain separate immutable receipts
+for the same message and status. Each URL deduplicates independently, so a
+sender callback arriving first cannot block recovery of a lost send response.
 
 Signed notifications are captured atomically with queue work before a provider
 read, including arrivals before the channel exists. The worker independently
@@ -200,7 +203,7 @@ locale translation checks passed for the review fixes.
 The subsequent receipt-intake gate passed 108 tests without skips on Windows
 Maxis: 19 API, 44 provider/domain, five worker attachment, and 40 existing SMS
 Inbox cases. API, worker and team-admin type checks passed through Turbo, and
-the worker was rebuilt. The isolated database now has all 730 migrations.
+the worker was rebuilt. The isolated database now has all 731 migrations.
 These checks use synthetic external HTTP and actual PostgreSQL; browser intake
 verification and charged production checks remain outstanding.
 

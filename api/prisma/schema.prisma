@@ -14345,6 +14345,7 @@ model CommsWhatsAppReceipt {
   messageSid String @map("message_sid")
   kind String
   sendKey String? @map("send_key") @db.Uuid
+  notificationKey String @default("sender") @map("notification_key")
   fields Json
   providerMessage Json? @map("provider_message")
   messageId String? @map("message_id") @db.Uuid
@@ -14353,7 +14354,7 @@ model CommsWhatsAppReceipt {
   verifiedAt DateTime? @map("verified_at")
   processedAt DateTime? @map("processed_at")
   sender CommsWhatsAppSender @relation(fields: [organizationId, teamId, senderId], references: [organizationId, teamId, id], onDelete: Restrict)
-  @@unique([accountSid, messageSid, kind])
+  @@unique([accountSid, messageSid, kind, notificationKey], map: "comms_whatsapp_receipts_notification_key")
   @@index([senderId, processedAt], map: "comms_whatsapp_receipts_sender_processed_idx")
   @@index([processedAt, recoveryQueuedAt])
   @@map("comms_whatsapp_receipts")

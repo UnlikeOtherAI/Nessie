@@ -43,13 +43,14 @@ export const captureWhatsAppReceipt = async (runtime: WhatsAppRuntime, input: {
     throw new WhatsAppConnectError('CALLBACK_BINDING_MISMATCH', 403)
   }
   const kind = input.kind === 'inbound' ? 'inbound' : `delivery:${Delivery.parse(input.fields).MessageStatus}`
+  const notificationKey = input.sendKey?.toLowerCase() ?? 'sender'
   return runtime.prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`whatsapp:${event.AccountSid}:${event.MessageSid}`}))`
-    const existing = await tx.commsWhatsAppReceipt.findUnique({ where: { accountSid_messageSid_kind: {
-      accountSid: event.AccountSid, messageSid: event.MessageSid, kind,
+    const existing = await tx.commsWhatsAppReceipt.findUnique({ where: { accountSid_messageSid_kind_notificationKey: {
+      accountSid: event.AccountSid, messageSid: event.MessageSid, kind, notificationKey,
     } } })
     if (existing) {
-      if (existing.senderId !== sender.id || existing.sendKey !== (input.sendKey ?? null)) {
+      if (existing.senderId !== sender.id) {
         throw new WhatsAppConnectError('CALLBACK_BINDING_MISMATCH', 403)
       }
       return existing.id
@@ -57,7 +58,7 @@ export const captureWhatsAppReceipt = async (runtime: WhatsAppRuntime, input: {
     const receipt = await tx.commsWhatsAppReceipt.create({ data: {
       organizationId: sender.organizationId, teamId: sender.teamId, senderId: sender.id,
       accountSid: event.AccountSid, messageSid: event.MessageSid, kind, fields: input.fields,
-      sendKey: input.sendKey,
+      sendKey: input.sendKey, notificationKey,
     } })
     await enqueueQueueJob(tx, { topic: WHATSAPP_RECEIPT_TOPIC, payload: { receiptId: receipt.id },
       idempotencyKey: `whatsapp-receipt:${receipt.id}`, maxAttempts: 24 })

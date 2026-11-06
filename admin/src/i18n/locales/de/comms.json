@@ -1125,7 +1125,7 @@
     "loadFailed": "Die Verbindungen konnten nicht geladen werden. Versuche es erneut.",
     "retry": "Erneut versuchen",
     "failed": "Die Verbindung konnte nicht abgeschlossen werden. Versuche es erneut.",
-    "numberBusy": "Für diese Nummer läuft bereits eine Verbindung. Öffne sie in deinen Verbindungen.",
+    "numberBusy": "Diese Nummer lässt sich hier nicht verbinden. Prüfe deine begonnenen Verbindungen oder verwende eine andere Nummer.",
     "notConfigured": "WhatsApp ist auf diesem Nessie-Server noch nicht eingerichtet.",
     "adminOnly": "Ein Teamadministrator kann WhatsApp verbinden.",
     "pending": "Verbindung einer Nummer abschließen",
