@@ -946,7 +946,8 @@ Run pnpm --filter @nessie/admin test:e2e:dev locally and headlessly on this work
 ports. It exercises computer selection, desktop/390 px conversation layouts, Send,
 Queue, channel Push, Interrupt, shared read-only and offline controls. It
 also covers partial lists, the empty-home connect doorway, restoring refused
-input and preserving submitted text beside uncertain delivery results.
+input and preserving submitted text beside uncertain delivery results. Losing a
+response after dispatch shows an inline error; Retry preserves the request ID.
 Fixture data
 exists only under admin/e2e/dev. Native package/inference verification is separate;
 read-only CLI probes do not prove installed custody or successful provider inference.

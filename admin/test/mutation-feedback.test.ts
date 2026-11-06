@@ -62,6 +62,9 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/executors/ExecutorConversation.tsx':
+    'Renders action.change.isError as an inline delivery alert with Retry; status read failures have their own alert. '
+    + 'The dev browser journey loses a response after dispatch and verifies retry preserves the same request ID.',
   'layouts/admin-shell/ProjectsSidebarNav.tsx':
     'Archive and restore render archiveProject.isError beside their controls. The project-archives browser journey '
     + 'verifies both refusals and successful retries on desktop and phone.',
