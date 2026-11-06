@@ -25,11 +25,11 @@ button:disabled{opacity:.6;cursor:wait}button:focus-visible{outline:3px solid #2
   const parseEvent = (${parseWhatsAppSignupEvent.toString()});
   const parameters = new URLSearchParams(location.hash.slice(1));
   const id = parameters.get('id'), handoff = parameters.get('token');
-  const returnInHistory = parameters.get('return') === 'history';
+  const returnInHistory = parameters.get('return') === 'history' || history.state?.nessieWhatsAppReturnInHistory === true;
   const copies = ${JSON.stringify(whatsappSignupCopy).replaceAll('<', '\\u003c')};
   const initialLocale = parameters.get('locale');
   const initialCopy = Object.hasOwn(copies, initialLocale) ? copies[initialLocale] : copies['en-GB'];
-  history.replaceState(null, '', location.pathname);
+  history.replaceState({nessieWhatsAppReturnInHistory:returnInHistory}, '', location.pathname);
   const button = document.getElementById('continue'), status = document.getElementById('status');
   let copy = initialCopy, configuration, browserToken, active = false, result = null, code = null;
   let saving = false, loadSdk = null, sdkReady = false, sdkTimeout, attemptTimeout, attempt = 0;

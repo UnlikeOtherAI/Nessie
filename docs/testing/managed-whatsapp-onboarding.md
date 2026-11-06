@@ -64,6 +64,9 @@ number, business account or existing provider identities.
 
 The public `GET /api/comms/whatsapp/signup` page receives a one-use 256-bit
 capability in its fragment and removes the fragment before loading Meta's SDK.
+Only its non-secret return mode survives in the browser history entry. Reloading
+an expired same-tab handoff still offers Return to Nessie; no token, operation
+ID or provider credential is retained in that history state.
 `POST /signup/exchange` consumes its hash and returns a separate in-memory
 browser capability; `POST /signup/result` accepts only that capability and exact
 server-origin JSON. Neither route reads Nessie sign-in cookies. The browser

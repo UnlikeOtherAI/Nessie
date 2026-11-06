@@ -95,6 +95,17 @@ try {
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).waitFor()
       assert.equal(new URL(page.url()).hash, '', 'the browser capability is removed before loading the SDK')
       await shot(page, 'facebook-entry', width)
+      await page.reload()
+      await page.getByText('This page has expired. In Nessie, go to Channels › Add channel › WhatsApp to continue.',
+        { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Return to Nessie', exact: true }).waitFor()
+      assert.deepEqual(await page.evaluate(() => history.state), { nessieWhatsAppReturnInHistory: true },
+        'only the non-secret return mode survives a reload')
+      await shot(page, 'facebook-expired-return', width)
+      await page.getByRole('button', { name: 'Return to Nessie', exact: true }).click()
+      await page.getByTestId('whatsapp-connection').getByRole('button',
+        { name: 'Continue with Facebook', exact: true }).click()
+      await page.waitForURL('https://api.example.test/api/comms/whatsapp/signup')
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).click()
       await page.evaluate(() => window.__fixtureFacebookCallback({}))
       await page.getByText('Nothing was connected. Try again, or go back to Nessie to use a different number.',
@@ -183,7 +194,7 @@ try {
       assert.equal(await page.getByText('Access could not be loaded.', { exact: true }).count(), 0)
       await shot(page, 'channel-linked', width)
       if (width === 390) {
-        await page.getByRole('button', { name: 'Back', exact: true }).click()
+        await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
         await page.getByText('Not active yet', { exact: true }).waitFor()
         await shot(page, 'channel-linked-list', width)
         await page.getByRole('link', { name: 'Customer support', exact: false }).click()
