@@ -33,12 +33,12 @@ pub fn desktop_platform() -> &'static str {
 
 /// The platform literal is injected as JSON so the value can never terminate the
 /// assignment it sits in, whatever a future platform name looks like.
-pub fn desktop_init_script(platform: &str) -> String {
+pub fn desktop_init_script(platform: &str, admin_origin: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
     format!(
         "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
-        serde_json::to_string(crate::PRODUCTION_ADMIN_URL.trim_end_matches('/'))
+        serde_json::to_string(admin_origin.trim_end_matches('/'))
             .expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),
         cfg!(feature = "app-store"),
@@ -188,7 +188,7 @@ mod tests {
 
     #[test]
     fn publishes_the_platform_before_the_existing_init_scripts_run() {
-        let script = desktop_init_script("linux");
+        let script = desktop_init_script("linux", "https://app.nessie.works");
         let published = script
             .find("window.__nessieDesktopPlatform = \"linux\";")
             .expect("the platform must be published");
@@ -202,7 +202,7 @@ mod tests {
 
     #[test]
     fn publishes_direct_update_availability_before_the_admin_loads() {
-        let script = desktop_init_script("linux");
+        let script = desktop_init_script("linux", "https://app.nessie.works");
         assert!(script.contains(&format!(
             "window.__nessieDirectUpdater = {};",
             cfg!(feature = "direct-updater")
@@ -211,7 +211,7 @@ mod tests {
 
     #[test]
     fn publishes_whether_this_is_the_app_store_build_before_the_admin_loads() {
-        let script = desktop_init_script("macos");
+        let script = desktop_init_script("macos", "https://app.nessie.works");
         assert!(script.contains(&format!(
             "window.__nessieAppStore = {};",
             cfg!(feature = "app-store")
