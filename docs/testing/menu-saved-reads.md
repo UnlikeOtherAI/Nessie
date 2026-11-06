@@ -26,6 +26,8 @@ non-system portion and keeps the separate Personal Assistant/managed tier.
 Successful empty lists remove the same scope's saved rows. Transient failures
 retain the last accepted data without letting the other scope's snapshot
 replace a newer live name or home-channel destination.
+Display projections retain the canonical read's success timestamp. A failed
+refresh cannot make older metadata look newer on the next process restart.
 
 The Projects sidebar carries the canonical query state into the existing shared
 loading/error renderer. Only a successful empty read declares an empty team;

@@ -8,6 +8,10 @@ import { ApiClientProvider, createApiClient, type ApiClient } from '@nessie/clie
 import { AgentRecordSchema } from '@nessie/schemas'
 import { agentKeys } from '../src/facades/agents/keys'
 import { useAgentMenu } from '../src/facades/agents/menu-navigation'
+import { reconcileAgentMenus } from '../src/facades/agents/menu-read-reconciliation'
+import { createReadQueryCache } from '../src/lib/read-query-cache'
+import { projectCachedRead } from '../src/providers/read-cache-policy'
+import type { AgentNavigationRecord } from '../src/lib/navigation-read-projections'
 
 const id = (value: number) => `66666666-6666-4666-8666-${String(value).padStart(12, '0')}`
 const at = '2026-11-06T00:00:00.000Z'
@@ -84,6 +88,35 @@ for (const first of ['all', 'visible'] as const) for (const outcome of ['success
         outcome === 'empty' ? [] : [[expected.id, expected.name, expected.homeChannelId]])
       const systemIds = read().all.filter((row) => row.id !== id(1)).map((row) => row.id).sort()
       assert.deepEqual(systemIds, outcome === 'empty' && second === 'all' ? [] : [system.id, personal.id].sort())
+      if (outcome === 'success') {
+        const firstKey = first === 'all' ? agentKeys.allScopes : agentKeys.all
+        replies[first] = deferred()
+        let refresh: Promise<void> | undefined
+        await settle(() => { refresh = client.refetchQueries({ queryKey: firstKey, exact: true }) })
+        await settle(() => replies[first].reject(Object.assign(new Error('Later refresh failed'), { status: 503 })))
+        await refresh
+        assert.equal(read().visible[0].name, later.name, 'a failed older read cannot replace the newer live result')
+        assert.equal(client.getQueryState(agentKeys.menu(first))?.dataUpdatedAt,
+          client.getQueryState(firstKey)?.dataUpdatedAt, 'a failed refresh cannot renew an older snapshot timestamp')
+
+        const values = new Map<string, string>()
+        const storage = () => ({ getItem: (key: string) => values.get(key) ?? null,
+          setItem: (key: string, value: string) => { values.set(key, value) },
+          removeItem: (key: string) => { values.delete(key) } })
+        const cache = createReadQueryCache({ queryClient: client, storage, project: projectCachedRead })
+        cache.activate('same-admitted-person-and-team'); cache.stop()
+        const restored = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })
+        const next = createReadQueryCache({ queryClient: restored, storage, project: projectCachedRead })
+        try {
+          next.activate('same-admitted-person-and-team')
+          const saved = (scope: 'visible' | 'all') => ({
+            data: restored.getQueryData<AgentNavigationRecord[]>(agentKeys.menu(scope)), fromLive: false,
+            updatedAt: restored.getQueryState(agentKeys.menu(scope))?.dataUpdatedAt ?? 0,
+          })
+          assert.equal(reconcileAgentMenus(saved('visible'), saved('all')).visible?.[0].homeChannelId,
+            later.homeChannelId, 'process-equivalent disk restoration retains the newer successful destination')
+        } finally { next.stop(); restored.clear() }
+      }
     } finally {
       await act(async () => root.unmount())
       client.clear(); dom.window.close()
