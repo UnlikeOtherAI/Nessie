@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core'
 import { agents } from '../read-cache/menu-fixture.mjs'
 import { serveAdminCache } from './server.mjs'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
+import { setTimeout as delay } from 'node:timers/promises'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(repoRoot, '.nessie/testing/native-admin-cache'))
@@ -70,6 +71,13 @@ try {
           registration.active.postMessage({ type: 'nessie.native-admin-cache', action: 'status', version }, [channel.port2])
         })
       }, timing.release, { timeout: 180_000 })
+    }
+    const settleDeadline = Date.now() + 5_000
+    while (Date.now() < settleDeadline) {
+      const staticRequests = fixture.requests.filter((request) => !request.api)
+      if (staticRequests.every((request) => request.finishedAt)
+        && staticRequests.every((request) => Date.now() - request.at > 250)) break
+      await delay(25)
     }
     records.push({ run, usableMs, ...timing, requests: fixture.requests.map((request) => ({ ...request })) })
     await page.goto('about:blank') // pagehide flushes the actual product snapshot.

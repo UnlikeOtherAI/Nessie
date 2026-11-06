@@ -61,7 +61,7 @@ const latestRelease = async (): Promise<Release> => {
   return release as Release
 }
 
-export const checkNativeAdminUpdate = (manual = false): Promise<void> => {
+export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual): Promise<void> => {
   if (!worker || !currentVersion || snapshot.updating) return Promise.resolve()
   if (checking) return checking
   if (!manual && Date.now() - lastCheck < RECHECK_COOLDOWN) return Promise.resolve()
@@ -73,10 +73,10 @@ export const checkNativeAdminUpdate = (manual = false): Promise<void> => {
       ])
       if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
         publish({ release, updating: false, failed: false })
-      } else if (manual) window.location.reload()
+      } else if (reloadIfCurrent) window.location.reload()
     } catch {
       // Version discovery is never a rendering gate or a reason to discard an accepted bundle.
-      if (manual) window.location.reload()
+      if (reloadIfCurrent) window.location.reload()
     }
   })().finally(() => { checking = undefined })
   return checking
@@ -140,7 +140,7 @@ export const installNativeAdminCache = (): void => {
   window.addEventListener('pageshow', whenVisible)
   document.addEventListener('visibilitychange', whenVisible)
   window.addEventListener('nessie:native-app-foreground', whenVisible)
-  window.addEventListener('vite:preloadError', () => { void checkNativeAdminUpdate(true) })
+  window.addEventListener('vite:preloadError', () => { void checkNativeAdminUpdate(true, false) })
   window.addEventListener('nessie:admin-full-refresh', (event) => {
     if (requestNativeAdminRefresh()) event.preventDefault()
   })
