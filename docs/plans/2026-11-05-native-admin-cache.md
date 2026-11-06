@@ -81,8 +81,6 @@ HTTP server rather than installed with `page.route`.
 7. Capture the new popup at matching desktop and phone sizes, including Update,
    Cancel and failure/recovery states. Keep browser UI suites out of CI.
 
-## Delivery
-
 ## Current runtime evidence and remaining blockers
 
 The executable Chromium worker journey passes deployment during first adoption,
