@@ -93,6 +93,13 @@ have not been installed as unused host variables or presented as a configured
 Nessie transport. No customer onboarding code or WhatsApp billing was added by
 these dashboard changes.
 
+On 6 November, Facebook Login for Business settings were saved and reloaded
+with `https://api.nessie.works/` in both the allowed JavaScript SDK domains and
+valid OAuth redirect URIs. The original `https://nessie.works/` remains. Client
+OAuth, web OAuth, HTTPS enforcement, embedded browser OAuth, strict redirect
+matching and JavaScript SDK login were checked enabled. This admits the fixed
+signup origin; it does not publish the app or complete provider approval.
+
 ## Completing the managed connection
 
 The user identified `+447972574949` as the administrator's private number,

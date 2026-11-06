@@ -25,9 +25,10 @@ person and starts durable provider reconciliation. No administrator Facebook
 session, customer developer app, pasted token or webhook configuration is part
 of the customer journey.
 
-The fixed page must be added as an exact allowed JavaScript SDK origin in the
-Nessie Connect app. Its current operator receipt still records only
-`https://nessie.works/`; that setting does not yet admit `https://api.nessie.works`.
+The fixed page must be an exact allowed JavaScript SDK origin in the
+Nessie Connect app. On 6 November 2026, `https://api.nessie.works/` was added to
+both Allowed Domains for the JavaScript SDK and Valid OAuth Redirect URIs,
+alongside the existing `https://nessie.works/`, and checked again after reload.
 See [the setup receipt](whatsapp-setup.md) for the actual provider state.
 
 ## Contracts
@@ -143,6 +144,14 @@ connection screens, invalid input, Facebook cancellation, missing permission,
 definite refusal and explicit retry, page closure, delayed provider discovery,
 pending registration, connection, cancellation and missing configuration.
 The API timer recovered the same accepted sender without another create.
-Screenshot review and final-revision checks remain pending. Sending remains
+Revision `8924a6ac26f5cd80df98a13b9a069c0005e0ce8d` passed all 59 focused
+tests without skips, the API/admin type-check graph, scoped ESLint, translation
+and navigation gates. Its 32 successful desktop/phone images are under
+`D:\BuildArtifacts\nessie\outbox-1568\whatsapp-after`; the matching catalog
+Before images use base `0903a9025686c675424720e9350733cadf11b1b1` under
+`whatsapp-before`. Other connection states have no base equivalent. The base
+catalog uses matching synthetic directory/status DTOs; the After journey uses
+the actual API and database with synthetic external providers. Screenshot
+review remains pending. Sending remains
 outside this connection gate until the [managed WhatsApp delivery requirements](../plans/2026-11-05-managed-whatsapp.md)
 are met; SMS rates and segments cannot stand in for WhatsApp billing.
