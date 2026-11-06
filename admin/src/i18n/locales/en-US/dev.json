@@ -1,5 +1,5 @@
 {
-  "title": "Dev",
+  "title": "Computers",
   "stage": {
     "attention": "Needs you",
     "running": "Running",
@@ -19,8 +19,7 @@
   },
   "empty": {
     "nothing": "Nothing is running on the computers you can reach.",
-    "nothingLive": "Nothing is running now. Earlier work is on the shelves below.",
-    "older": "Showing the newest work. A computer's own page has the rest."
+    "nothingLive": "Nothing is running now. Earlier work is on the shelves below."
   },
   "list": {
     "loading": "Reading your computers…",
@@ -36,7 +35,7 @@
     "readOnly": "You watch here. Only the agent types."
   },
   "watch": {
-    "back": "Back to Dev",
+    "back": "Back to Computers",
     "facts": "{{program}} in {{folder}}",
     "existing": "started outside Nessie",
     "turns_one": "{{count}} turn",
@@ -62,5 +61,24 @@
     "running_one": "{{count}} running here",
     "running_other": "{{count}} running here",
     "none": "No computer is connected yet."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Memory",
+    "disk": "Disk",
+    "processes": "Top processes",
+    "process": "Process",
+    "history": "Last 60 seconds",
+    "cpuHistory": "CPU usage over 60 seconds",
+    "gpuHistory": "GPU usage over 60 seconds",
+    "capacity": "{{used}} of {{total}} GB used",
+    "uptime": "Uptime: {{count}} hours",
+    "unavailable": "System readings are not available yet.",
+    "offline": "Offline. Current system readings are unavailable.",
+    "online": "Online",
+    "preview": "Sample readings — live system readings are not available yet.",
+    "notFound": "This computer is not available.",
+    "retry": "Try again"
   }
 }

@@ -16,6 +16,11 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  */
 const output = resolve(REPO_ROOT, 'e2e/screenshots/dev')
 const SCREENS = [
+  { headline: 'Top processes', name: 'computer-studio', query: 'page=computer' },
+  { headline: 'Top processes', name: 'computer-maxis', query: 'page=computer&computer=11111111-0000-4000-8000-000000000002' },
+  { headline: 'Offline.', name: 'computer-offline', query: 'page=computer&computer=11111111-0000-4000-8000-000000000003' },
+  { headline: 'not available yet', name: 'computer-unavailable', query: 'page=computer&readings=none' },
+  { headline: 'not available.', name: 'computer-missing', query: 'page=computer&computer=missing' },
   { headline: 'Computers', name: 'list-some', query: 'state=some' },
   // Said in both places, so the wait holds at a phone width where the
   // column is the page and the empty pane beside it is not drawn.
@@ -39,11 +44,20 @@ try {
       // A phone draws one of the two halves, as the shell does, so the same
       // words exist in the other one hidden. Wait inside the half this screen
       // is about rather than on whichever copy the DOM holds first.
-      const surface = screen.query.includes('page=watch')
-        ? page.locator('main') : page.getByRole('navigation', { name: 'Dev' })
+      const surface = /page=(watch|computer)/.test(screen.query)
+        ? page.locator('main') : page.getByRole('navigation', { name: 'Computers' })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
+      if (width === 390 && screen.query.includes('page=computer')) {
+        const memory = page.locator('main table thead th').last()
+        if (await memory.count()) {
+          const box = await memory.boundingBox()
+          assert.ok(box && box.x + box.width <= width, 'process memory fits on the phone')
+        }
+        await page.locator('main').getByRole('button', { name: /Back/ }).first().click()
+        await page.getByRole('navigation', { name: 'Computers' }).waitFor()
+      }
     }
     assert.deepEqual(errors, [])
     await context.close()
@@ -58,7 +72,7 @@ try {
   // not answering says that instead — never a stale reading.
   // By its own test id: a computer's name also appears on every task row
   // that runs there, so the name alone does not name the row.
-  const nav = page.getByRole('navigation', { name: 'Dev' })
+  const nav = page.getByRole('navigation', { name: 'Computers' })
   await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').waitFor({ timeout: 30_000 })
   await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
   assert.equal(await page.getByText('Email signature merge fields').count(), 0,
@@ -83,6 +97,24 @@ try {
   await page.locator('main textarea').fill('echo typed-by-a-person')
   await page.keyboard.press('Enter')
   assert.equal(await terminal.innerText(), before, 'typing at the viewer changes nothing on screen')
+  // Computers opens the dedicated monitor and switches readings with the selected machine.
+  await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some`)
+  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').click()
+  await page.locator('main').getByText('76%', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002')
+    .getAttribute('href'), '/dev/computers/11111111-0000-4000-8000-000000000002')
+  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').click()
+  await page.locator('main').getByText('34%', { exact: true }).waitFor()
+  assert.equal(await page.locator('main').getByText('76%', { exact: true }).count(), 0)
+  assert.equal(await page.getByText('Needs you', { exact: true }).count(), 0)
+  assert.equal(await page.getByText('Showing the newest work.', { exact: false }).count(), 0)
+  const header = page.locator('.sidebar-menu-header-press').filter({ hasText: 'Computers' })
+  await header.click()
+  assert.equal(await header.getAttribute('aria-expanded'), 'false')
+  await header.click()
+  await page.getByTestId('dev-computers').getByRole('button', { name: 'Computers', exact: true }).click()
+  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').waitFor({ state: 'hidden' })
+  await page.getByTestId('dev-computers').getByRole('button', { name: 'Computers', exact: true }).click()
   await context.close()
   console.log(`Dev pictures taken: ${output}`)
 } finally {

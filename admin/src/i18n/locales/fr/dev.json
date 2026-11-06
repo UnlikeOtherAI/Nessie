@@ -1,5 +1,5 @@
 {
-  "title": "Dev",
+  "title": "Ordinateurs",
   "stage": {
     "attention": "Vous attend",
     "running": "En cours",
@@ -19,8 +19,7 @@
   },
   "empty": {
     "nothing": "Rien ne tourne sur les ordinateurs auxquels vous avez accès.",
-    "nothingLive": "Rien ne tourne en ce moment. Le travail plus ancien est dans les sections ci-dessous.",
-    "older": "Seul le travail le plus récent est affiché. La page de l'ordinateur a le reste."
+    "nothingLive": "Rien ne tourne en ce moment. Le travail plus ancien est dans les sections ci-dessous."
   },
   "list": {
     "loading": "Lecture de vos ordinateurs…",
@@ -36,7 +35,7 @@
     "readOnly": "Ici vous regardez. Seul l'agent écrit."
   },
   "watch": {
-    "back": "Retour à Dev",
+    "back": "Retour aux ordinateurs",
     "facts": "{{program}} dans {{folder}}",
     "existing": "lancé en dehors de Nessie",
     "turns_one": "{{count}} tour",
@@ -62,5 +61,24 @@
     "running_one": "{{count}} en cours ici",
     "running_other": "{{count}} en cours ici",
     "none": "Aucun ordinateur n'est encore connecté."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "processes": "Processus les plus actifs",
+    "process": "Processus",
+    "history": "60 dernières secondes",
+    "cpuHistory": "Utilisation du CPU sur 60 secondes",
+    "gpuHistory": "Utilisation du GPU sur 60 secondes",
+    "capacity": "{{used}} sur {{total}} Go utilisés",
+    "uptime": "Durée de fonctionnement : {{count}} heures",
+    "unavailable": "Les données système ne sont pas encore disponibles.",
+    "offline": "Hors ligne. Les données système actuelles sont indisponibles.",
+    "online": "En ligne",
+    "preview": "Exemples de mesures — les données système en direct ne sont pas encore disponibles.",
+    "notFound": "Cet ordinateur est indisponible.",
+    "retry": "Réessayer"
   }
 }
