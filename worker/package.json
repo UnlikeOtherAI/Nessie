@@ -164,7 +164,8 @@
     "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx src/control/crm-record-watch-feed.test.ts test/db/crm-record-watch.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/wireframe-authoring.test.ts",
     "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts",
-    "test:context-recovery": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/context-admission-recovery.test.ts src/run/agentic-loop-resume.test.ts src/run/loop-resume.test.ts"
+    "test:context-recovery": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/context-admission-recovery.test.ts src/run/agentic-loop-resume.test.ts src/run/loop-resume.test.ts",
+    "test:project-archives": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",

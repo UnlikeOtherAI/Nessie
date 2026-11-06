@@ -324,6 +324,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
         where: { id: params.id, organizationId: context.actor.organizationId },
         select: {
           id: true,
+          dashboard: { select: { project: { select: { archivedAt: true } } } },
           source: {
             select: {
               archivedAt: true,
@@ -338,6 +339,9 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
         throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
       }
       await dashboardForWidget(context, params.id)
+      if (widget.dashboard.project.archivedAt) {
+        throw new DashboardServiceError(409, 'PROJECT_ARCHIVED', 'This project is archived and read-only.')
+      }
       if (widget.source.archivedAt || widget.source.teamId !== context.membership.selectedTeamId) {
         throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
       }

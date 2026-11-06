@@ -239,7 +239,8 @@ export const PagePreview = ({
           pickerRef={attachmentPickerRef}
         />
         <div className="mt-8 border-t border-[color:var(--sep)] pt-6" id="knowledge-page-comments">
-        <CommentsSection canResolve={canWrite} composerRef={commentsComposerRef} pageId={page.id} />
+        <CommentsSection canResolve={canWrite} composerRef={commentsComposerRef}
+          pageId={page.id} projectId={page.projectId} />
         </div>
         </> : null}
         </div>

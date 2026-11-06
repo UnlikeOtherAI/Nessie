@@ -68,6 +68,7 @@ export const useProjectsMenuExpansion = ({
   starredCollapsed,
   toggleStarredCollapsed,
 }: ProjectsMenuExpansionInput) => {
+  const [archivesExpanded, setArchivesExpanded] = useState(false)
   const [expandedProjectIds, setExpandedProjectIds] = useState(() =>
     parseExpandedProjectIds(getCookie(EXPANDED_PROJECT_IDS_COOKIE)))
   const [collapsedBoardProjectIds, setCollapsedBoardProjectIds] = useState(() =>
@@ -139,6 +140,7 @@ export const useProjectsMenuExpansion = ({
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => {
       if (id === groupExpansionId('starred')) return !starredCollapsed
+      if (id === groupExpansionId('archived-projects')) return archivesExpanded
       if (id.startsWith(PROJECT)) return expandedProjectIds.has(id.slice(PROJECT.length))
       if (id.startsWith(BOARDS)) return !collapsedBoardProjectIds.has(id.slice(BOARDS.length))
       if (id.startsWith(DOCS)) return !collapsedDocsProjectIds.has(id.slice(DOCS.length))
@@ -146,7 +148,9 @@ export const useProjectsMenuExpansion = ({
       return fallback
     },
     toggle: (id) => {
-      if (id === groupExpansionId('starred')) {
+      if (id === groupExpansionId('archived-projects')) {
+        setArchivesExpanded((current) => !current)
+      } else if (id === groupExpansionId('starred')) {
         toggleStarredCollapsed()
       } else if (id.startsWith(PROJECT)) {
         setExpandedProjectIds((current) => {
@@ -171,6 +175,7 @@ export const useProjectsMenuExpansion = ({
       }
     },
   }), [
+    archivesExpanded,
     collapsedBoardProjectIds,
     collapsedDocsProjectIds,
     documents,
