@@ -11,7 +11,7 @@ export type NativeShellInfo = {
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
-  formFactor: 'ipad' | 'large-phone-landscape' | 'phone'
+  formFactor: 'ipad' | 'tablet' | 'large-phone-landscape' | 'phone'
   platform: string
   pendingPushPath: string | null
   /**
@@ -46,7 +46,7 @@ export const createNativePushSurfaceClientId = (): string => {
 export const nativeShellInfoScript = (info: NativeShellInfo): string => `
 window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}, bottomInset: ${
   JSON.stringify(info.bottomInset)
-}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
+}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
   JSON.stringify(info.voiceCall)
 }, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, linkShare: true, screenSections: ${JSON.stringify(TABS.map((tab) => tab.key))} };
 window.__nessieNativeAppForeground = true;
