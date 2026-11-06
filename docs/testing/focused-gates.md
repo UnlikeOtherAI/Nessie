@@ -96,18 +96,8 @@ native build is needed for this machine-only adapter.
 
 ## Sidebar name resizing
 
-Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
-on an isolated admin port. It drags the actual Documents, Projects, Channels,
-Clients, Admin and Your settings menus through two shrink/grow cycles, and
-resizes Finder list/column views on desktop and phone. The existing HTTP
-fixture supplies long document, folder, space and project names; no API or
-database is needed. Each label must return to its original text and width.
-Filename stems use end ellipsis while their extension remains visible. The
-admin `test:wireframe-packages` gate also covers the Docs category model,
-project Docs children and shared resize-control wiring without browser rendering.
-`SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
-capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
-regression to reproduce. This browser suite stays outside CI.
+See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
+resize-pill and headless shrink/grow checks.
 
 ## Page loading
 
