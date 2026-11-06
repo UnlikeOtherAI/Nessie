@@ -28,7 +28,7 @@ const History = ({ label, values }: { label: string; values: { at: string; value
 
 const Capacity = ({ label, used, total }: { label: string; used: number | null; total: number | null }) => {
   const { t } = useTranslation('dev')
-  if (used === null || total === null) return <Section title={label}><p>{t('monitor.unavailable')}</p></Section>
+  if (used === null || total === null) return <Section title={label}><p>{t('monitor.noReading')}</p></Section>
   return (
     <Section title={label}>
       <p className="font-mono text-2xl text-[color:var(--tx)]">{Math.round(100 * used / total)}%</p>
@@ -39,7 +39,9 @@ const Capacity = ({ label, used, total }: { label: string; used: number | null; 
 }
 
 /** SysMon's machine readings, using Nessie's page and table primitives. */
-export const ComputerMonitor = ({ snapshot }: { snapshot: ExecutorMonitorSnapshot }) => {
+export const ComputerMonitor = ({ snapshot, stale = false }: {
+  snapshot: ExecutorMonitorSnapshot; stale?: boolean
+}) => {
   const { t } = useTranslation('dev')
   return (
     <div className="grid gap-8">
@@ -50,11 +52,11 @@ export const ComputerMonitor = ({ snapshot }: { snapshot: ExecutorMonitorSnapsho
         <Section title={t('monitor.cpu')}>
           <p className="font-mono text-4xl text-[color:var(--tx)]">{snapshot.cpu === null ? '—' : `${Math.round(snapshot.cpu)}%`}</p>
           <History label={t('monitor.cpuHistory')} values={snapshot.history.map((sample) => ({ at: sample.at, value: sample.cpu }))} />
-          <p className="text-xs text-[color:var(--tx3)]">{t('monitor.history')}</p>
+          <p className="text-xs text-[color:var(--tx3)]">{t(stale ? 'monitor.historyStale' : 'monitor.history')}</p>
         </Section>
         <Section title={t('monitor.gpu')}>
           <p className="font-mono text-4xl text-[color:var(--tx)]">{snapshot.gpu === null ? '—' : `${Math.round(snapshot.gpu)}%`}</p>
-          {snapshot.gpu === null ? <p>{t('monitor.unavailable')}</p> : (
+          {snapshot.gpu === null ? <p>{t('monitor.noGpu')}</p> : (
             <>
               <History label={t('monitor.gpuHistory')} values={snapshot.history.map((sample) => ({ at: sample.at, value: sample.gpu }))} />
               <p className="text-xs text-[color:var(--tx3)]">{t('monitor.history')}</p>

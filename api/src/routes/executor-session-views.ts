@@ -87,7 +87,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       if (query.conversation === '1') return createApiResponse(ExecutorSessionViewResponseSchema.parse(view))
       const legacy = { screen: view.screen, session: view.session, online: view.online, canShare: view.canShare }
       return createApiResponse(ExecutorSessionViewResponseSchema
-        .omit({ conversation: true, canInteract: true }).parse(legacy))
+        .omit({ conversation: true, canInteract: true, executorLabel: true }).parse(legacy))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
       throw error

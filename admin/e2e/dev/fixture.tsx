@@ -124,7 +124,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
   }
   if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
     return { data: {
-      canShare: !native && params.get('conversation') !== 'readonly', canInteract: params.get('conversation') !== 'readonly',
+      executorLabel: 'Studio Mac', canShare: !native && params.get('conversation') !== 'readonly', canInteract: params.get('conversation') !== 'readonly',
       conversation: params.get('conversation') && params.get('conversation') !== 'none' ? {
         capturedAt: new Date().toISOString(), truncated: params.get('history') === 'truncated',
         sendMode: params.get('conversation') === 'readonly' || params.get('conversation') === 'unsupported'
@@ -156,6 +156,9 @@ const answer = (url: string, init?: RequestInit): unknown => {
     ]
     if (snapshot && params.get('readings') === 'stale') {
       snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
+      snapshot.history = snapshot.history.map((entry) => ({
+        ...entry, at: new Date(Date.parse(entry.at) - 120_000).toISOString(),
+      }))
       snapshot.gpu = null
     }
     return { data: { online: id !== THINKPAD, stale: id === THINKPAD || params.get('readings') === 'stale',
@@ -182,7 +185,7 @@ const noAction = () => undefined
 const Fixture = () => {
   // The column is told where the section is standing, exactly as the shell
   // tells it; inside the fixture that is the memory router's own location.
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   // A phone shows one of the two, as the real shell does: the column is the
   // section's root screen there, and a watched task is pushed over it.
   const watching = pathname !== '/dev'
@@ -191,7 +194,7 @@ const Fixture = () => {
       <div className={`${watching ? 'hidden md:block' : 'block'} w-full shrink-0 md:w-72 md:min-h-screen md:self-stretch`}>
         <DevSidebarNav pathname={pathname} />
       </div>
-      <main className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
+      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<DevComputerPage />} path="/dev/computers/:executorId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />

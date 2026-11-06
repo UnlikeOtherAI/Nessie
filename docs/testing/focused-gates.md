@@ -944,7 +944,10 @@ owner-only accounts/input, encrypted storage, expiry and revocation.
 
 Run pnpm --filter @nessie/admin test:e2e:dev locally and headlessly on this worktree's
 ports. It exercises computer selection, desktop/390 px conversation layouts, Send,
-Queue, channel Push, Interrupt, shared read-only and offline controls. Fixture data
+Queue, channel Push, Interrupt, shared read-only and offline controls. It
+also covers partial lists, the empty-home connect doorway, restoring refused
+input and preserving submitted text beside uncertain delivery results.
+Fixture data
 exists only under admin/e2e/dev. Native package/inference verification is separate;
 read-only CLI probes do not prove installed custody or successful provider inference.
 

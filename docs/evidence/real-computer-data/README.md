@@ -1,7 +1,7 @@
 # Live Computers and conversation evidence
 
 Before: actual Nessie base 520d321cd19ac19d3292aeaa1abaae38f8f12a4c.
-After: this change with public executor f8ca7bfdeeeb6ff988c295453304482ee1d3a77b.
+After: this change with public executor 964222e (including delivery clarification).
 All captures use the same en-GB default theme, 900 px height and 1280/390 px widths.
 Fixture accounts/readings are synthetic and occur only in admin/e2e/dev; normal
 product rendering uses the entitled API and signed executor observations.
@@ -56,3 +56,14 @@ legacy screen-only responses, legacy daemon offers, owner delivery readback,
 shared-input refusal, malformed query/UUID rejection and no-store monitor reads.
 The empty-home paragraph claiming that only the agent can type was removed;
 its desktop-only change has a matching base capture.
+
+A second review covered all 43 final states. Submitted input now stays visible
+beside its delivery result; definite refusals allow restoring it for editing.
+Unknown and expired receipts advise checking the original session, because
+expiry without confirmation does not prove non-delivery. Session connection,
+history and account sign-in guidance identify the remote computer. Partial
+lists avoid claiming total counts and retain Idle/Finished doorways. Waiting
+sessions keep a row-level input marker. The empty home links to the existing
+connect flow, and stale charts describe the time up to the last reading.
+Receipt copy keeps “request” because the same receipt also covers Interrupt;
+accepted Interrupt has its own acknowledgement.

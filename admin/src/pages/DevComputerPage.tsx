@@ -46,9 +46,10 @@ export const DevComputerPage = () => {
                 {t('monitor.stale', { time: formatRelativeTime(snapshot.capturedAt, locale) })}
               </Notice> : null}
               {snapshot ? <>
-                <ComputerMonitor snapshot={snapshot} />
+                <ComputerMonitor snapshot={snapshot} stale={monitor.data?.stale} />
                 {monitor.data?.subscriptionsVisible
-                  ? <ComputerSubscriptions subscriptions={snapshot.subscriptions} /> : null}
+                  ? <ComputerSubscriptions subscriptions={snapshot.subscriptions}
+                    computerLabel={computer.label} /> : null}
               </> : monitor.data?.online ? <p>{t('monitor.unavailable')}</p> : null}
             </div>
           )}

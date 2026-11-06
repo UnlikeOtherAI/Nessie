@@ -49,6 +49,7 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
     assert.equal(modern.statusCode, 200, modern.body)
     assert.equal(ExecutorSessionViewResponseSchema.parse(modern.json().data).conversation?.messages.length, 1)
     assert.equal(modern.json().data.canInteract, true)
+    assert.equal(modern.json().data.executorLabel, 'Minis')
     const body = { id: randomUUID(), kind: 'managed', message: 'Oprav to prosím' }
     const requested = await app.inject({ method: 'POST', url: base + '/actions', payload: body })
     assert.equal(requested.statusCode, 200, requested.body)

@@ -10,7 +10,8 @@
   },
   "row": {
     "label": "{{title}} — {{program}} on {{computer}}",
-    "title": "{{program}} in {{folder}}"
+    "title": "{{program}} in {{folder}}",
+    "waiting": "Waiting for input"
   },
   "filter": {
     "label": "Narrow this list",
@@ -24,7 +25,8 @@
   "list": {
     "loading": "Reading your computers…",
     "error": "Your computers could not be read.",
-    "more": "Load more sessions"
+    "more": "Load more sessions",
+    "older": "Load more sessions to see older work."
   },
   "home": {
     "loading": "Reading your computers…",
@@ -32,7 +34,11 @@
     "pick_other": "{{count}} pieces of work are running",
     "pickBody": "Pick one in the list to watch it happen.",
     "nothing": "Nothing is running right now",
-    "nothingBody": "Work appears here as soon as an agent starts Claude Code, Codex or a command window on a computer you can reach — and so does work you start yourself on one of them."
+    "nothingBody": "Work appears here as soon as an agent starts Claude Code, Codex or a command window on a computer you can reach — and so does work you start yourself on one of them.",
+    "browse": "Choose a session",
+    "connect": "Connect a computer",
+    "connectTitle": "Connect a computer",
+    "connectBody": "See Claude Code, Codex and terminal work from a computer you connect."
   },
   "watch": {
     "back": "Back to Computers",
@@ -79,7 +85,10 @@
     "online": "Online",
     "notFound": "This computer is not available.",
     "retry": "Try again",
-    "stale": "Last reading: {{time}}. Waiting for the computer to report again."
+    "stale": "Last reading: {{time}}. Waiting for the computer to report again.",
+    "historyStale": "60 seconds up to the last reading",
+    "noGpu": "No GPU reading.",
+    "noReading": "No reading."
   },
   "subscriptions": {
     "title": "Subscriptions",
@@ -93,24 +102,28 @@
       "other": "Other limit"
     },
     "status": {
-      "not_installed": "Not installed",
-      "signed_out": "Sign in on this computer to read your allowance.",
-      "unavailable": "The provider did not return usage readings.",
-      "unsupported": "This account does not report subscription limits."
+      "not_installed": "{{program}} is not installed on {{computer}}.",
+      "signed_out": "Not signed in to {{program}} on {{computer}}. Sign in there to see its limits.",
+      "unavailable": "{{program}} did not report usage limits for this account.",
+      "unsupported": "{{program}} does not report subscription limits for this account type."
     },
-    "hint": "Claude Code and Codex sign-ins on this computer."
+    "hint": "Claude Code and Codex sign-ins on this computer.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
   },
   "chat": {
     "title": "Conversation",
-    "recent": "Showing recent messages. Older history stays on this computer.",
+    "recent": "Showing recent messages. Older history stays on {{computer}}.",
     "empty": "No conversation has been recorded yet.",
     "message": "Message",
     "interrupt": "Interrupt",
     "error": "The request could not be confirmed. Retry checks the same request without sending it twice.",
     "retry": "Retry",
     "statusError": "The delivery status could not be loaded.",
-    "unavailable": "You can’t send messages to this session here. Continue in its original client on this computer.",
-    "readOnly": "Read only. Only the person who connected the computer can send messages.",
+    "unavailable": "You can’t send messages to this session from Nessie. Continue in its original client on {{computer}}.",
+    "readOnly": "Read only. Only the person who connected {{computer}} can send input.",
     "role": {
       "user": "Input",
       "assistant": "Assistant",
@@ -130,17 +143,22 @@
     "hint": {
       "managed": "Sends your message to the coding agent. It keeps its existing permissions.",
       "queue": "Adds a message to the original Codex client’s queue. Nessie can’t confirm when it is read.",
-      "push": "Claude may read this during its current turn. Nessie can’t confirm it was read."
+      "push": "Sends an experimental message to the running Claude Code session. Nessie can’t confirm it is read."
     },
     "delivery": {
-      "pending": "Waiting for the computer to confirm delivery…",
-      "accepted": "The computer accepted the request. This does not confirm that the agent has read it.",
-      "failed": "The computer refused this request. No successful delivery was confirmed.",
-      "outcome_unknown": "Delivery could not be confirmed. This request will not be sent again.",
-      "expired": "The request expired before delivery was confirmed."
+      "pending": "Waiting for {{computer}} to confirm delivery…",
+      "accepted": "{{computer}} accepted the request. This does not confirm the agent has read it.",
+      "failed": "{{computer}} refused the request. It was not delivered.",
+      "outcome_unknown": "Nessie couldn’t confirm delivery and won’t resend this request. Check the session on {{computer}} before sending it again.",
+      "expired": "This request expired before delivery was confirmed. Check the session on {{computer}} before sending it again."
     },
     "share": "Share",
     "tool": "Tool: {{name}}",
-    "offlineHint": "You can send when the computer reconnects."
+    "offlineHint": "You can send when {{computer}} reconnects.",
+    "restore": "Edit message",
+    "remoteComputer": "the remote computer",
+    "connected": "Connected to {{computer}}",
+    "disconnected": "{{computer}} is not answering. You can send when it reconnects.",
+    "interruptRequested": "Interrupt requested on {{computer}}."
   }
 }
