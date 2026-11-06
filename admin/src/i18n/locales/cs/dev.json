@@ -1,0 +1,70 @@
+{
+  "title": "Vývoj",
+  "stage": {
+    "attention": "Čeká na vás",
+    "running": "Běží",
+    "idle": "Nečinné",
+    "finished": "Dokončené",
+    "count_one": "{{count}} — {{stage}}",
+    "count_few": "{{count}} — {{stage}}",
+    "count_other": "{{count}} — {{stage}}"
+  },
+  "row": {
+    "label": "{{title}} — {{program}} na počítači {{computer}}",
+    "title": "{{program}} ve složce {{folder}}"
+  },
+  "filter": {
+    "label": "Zúžit seznam",
+    "allPrograms": "Všechny programy",
+    "allComputers": "Všechny počítače"
+  },
+  "empty": {
+    "nothing": "Na počítačích, ke kterým máte přístup, nic neběží.",
+    "nothingLive": "Teď nic neběží. Starší práce je v oddílech níže.",
+    "older": "Zobrazuje se nejnovější práce. Zbytek najdete na stránce daného počítače."
+  },
+  "list": {
+    "loading": "Načítají se vaše počítače…",
+    "error": "Vaše počítače se nepodařilo načíst."
+  },
+  "home": {
+    "loading": "Načítají se vaše počítače…",
+    "pick_one": "Běží {{count}} úloha",
+    "pick_few": "Běží {{count}} úlohy",
+    "pick_other": "Běží {{count}} úloh",
+    "pickBody": "Vyberte jednu v seznamu a sledujte ji naživo.",
+    "nothing": "Právě teď nic neběží",
+    "nothingBody": "Práce se tu objeví, jakmile agent spustí Claude Code, Codex nebo příkazové okno na počítači, ke kterému máte přístup — a stejně tak práce, kterou na něm spustíte vy.",
+    "readOnly": "Tady se jen dívíte. Píše pouze agent."
+  },
+  "watch": {
+    "back": "Zpět na Vývoj",
+    "facts": "{{program}} ve složce {{folder}}",
+    "existing": "spuštěno mimo Nessie",
+    "turns_one": "{{count}} tah",
+    "turns_few": "{{count}} tahy",
+    "turns_other": "{{count}} tahů",
+    "cost": "Zatím {{amount}} USD",
+    "close": "Ukončit",
+    "closing": "Ukončuje se…",
+    "closeFailed": "Požadavek se k počítači nedostal. Možná je offline — zkuste to za chvíli znovu."
+  },
+  "sections": {
+    "computers": "Počítače",
+    "sessions": "Relace"
+  },
+  "presence": {
+    "offline": "Neodpovídá",
+    "paused": "Vypnuto",
+    "error": "Chyba",
+    "pending_pairing": "Nedokončeno",
+    "revoked": "Odpojeno"
+  },
+  "computer": {
+    "label": "{{name}} — {{readings}}",
+    "running_one": "{{count}} běží zde",
+    "running_few": "{{count}} běží zde",
+    "running_other": "{{count}} běží zde",
+    "none": "Zatím není připojen žádný počítač."
+  }
+}

@@ -9,7 +9,8 @@ import type { IconName } from '../../primitives/icons'
  * The rules are in docs/plans/2026-09-28-sidebar-menu-component.md.
  */
 
-export type SidebarMenuId = 'channels' | 'projects' | 'admin' | 'settings' | 'clients' | 'documents'
+export type SidebarMenuId =
+  | 'channels' | 'projects' | 'dev' | 'admin' | 'settings' | 'clients' | 'documents'
 
 export type SidebarMenuAction = {
   disabled?: boolean

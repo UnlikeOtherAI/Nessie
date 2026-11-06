@@ -126,7 +126,7 @@ test('one section owns each row, and a root exists for every section in use', ()
   }
   assert.deepEqual(
     [...roots.keys()].sort(),
-    ['admin', 'channels', 'comms', 'knowledge', 'projects', 'search'],
+    ['admin', 'channels', 'comms', 'dev', 'knowledge', 'projects', 'search'],
   )
   for (const surface of SURFACES) {
     assert.ok(roots.get(surface.section)?.has(surface.root), String(surface.pattern))

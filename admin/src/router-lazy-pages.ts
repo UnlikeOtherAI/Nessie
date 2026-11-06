@@ -144,6 +144,12 @@ export const ComputersPage = lazy(() =>
 export const YourComputersPage = lazy(() =>
   import('./pages/ComputersPage').then((m) => ({ default: m.YourComputersPage })),
 )
+export const DevHomePage = lazy(() =>
+  import('./pages/DevHomePage').then((m) => ({ default: m.DevHomePage })),
+)
+export const DevSessionPage = lazy(() =>
+  import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
+)
 export const ExecutorSessionPage = lazy(() =>
   import('./pages/ExecutorSessionPage').then((m) => ({ default: m.ExecutorSessionPage })),
 )

@@ -1,0 +1,66 @@
+{
+  "title": "Dev",
+  "stage": {
+    "attention": "Vous attend",
+    "running": "En cours",
+    "idle": "En veille",
+    "finished": "Terminé",
+    "count_one": "{{count}} {{stage}}",
+    "count_other": "{{count}} {{stage}}"
+  },
+  "row": {
+    "label": "{{title}} — {{program}} sur {{computer}}",
+    "title": "{{program}} dans {{folder}}"
+  },
+  "filter": {
+    "label": "Restreindre la liste",
+    "allPrograms": "Tous les programmes",
+    "allComputers": "Tous les ordinateurs"
+  },
+  "empty": {
+    "nothing": "Rien ne tourne sur les ordinateurs auxquels vous avez accès.",
+    "nothingLive": "Rien ne tourne en ce moment. Le travail plus ancien est dans les sections ci-dessous.",
+    "older": "Seul le travail le plus récent est affiché. La page de l'ordinateur a le reste."
+  },
+  "list": {
+    "loading": "Lecture de vos ordinateurs…",
+    "error": "Vos ordinateurs n'ont pas pu être lus."
+  },
+  "home": {
+    "loading": "Lecture de vos ordinateurs…",
+    "pick_one": "{{count}} travail en cours",
+    "pick_other": "{{count}} travaux en cours",
+    "pickBody": "Choisissez-en un dans la liste pour le suivre en direct.",
+    "nothing": "Rien ne tourne pour l'instant",
+    "nothingBody": "Le travail apparaît ici dès qu'un agent lance Claude Code, Codex ou une fenêtre de commande sur un ordinateur que vous pouvez atteindre — et de même pour le travail que vous y lancez vous-même.",
+    "readOnly": "Ici vous regardez. Seul l'agent écrit."
+  },
+  "watch": {
+    "back": "Retour à Dev",
+    "facts": "{{program}} dans {{folder}}",
+    "existing": "lancé en dehors de Nessie",
+    "turns_one": "{{count}} tour",
+    "turns_other": "{{count}} tours",
+    "cost": "{{amount}} USD à ce jour",
+    "close": "Arrêter",
+    "closing": "Arrêt en cours…",
+    "closeFailed": "La demande n'a pas atteint l'ordinateur. Il est peut-être hors ligne — réessayez dans un instant."
+  },
+  "sections": {
+    "computers": "Ordinateurs",
+    "sessions": "Sessions"
+  },
+  "presence": {
+    "offline": "Ne répond pas",
+    "paused": "Éteint",
+    "error": "Erreur",
+    "pending_pairing": "Non terminé",
+    "revoked": "Déconnecté"
+  },
+  "computer": {
+    "label": "{{name}} — {{readings}}",
+    "running_one": "{{count}} en cours ici",
+    "running_other": "{{count}} en cours ici",
+    "none": "Aucun ordinateur n'est encore connecté."
+  }
+}

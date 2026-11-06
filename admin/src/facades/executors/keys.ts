@@ -18,6 +18,8 @@ export const executorKeys = {
   /** The coding sessions open on one machine, for its administrators. */
   codingSessions: (executorId: string) => ['executors', executorId, 'coding-sessions'] as const,
   sessionView: (executorId: string, sessionId: string) => ['executors', executorId, 'session-view', sessionId] as const,
+  /** Dev's cross-machine list of the coding work this reader may watch. */
+  devTasks: () => ['executors', 'dev-tasks'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
   hostSessions: (executorId?: string) => ['executors', 'host-sessions', executorId ?? 'all'] as const,
   /** Who a session's owner shared its view with. */
