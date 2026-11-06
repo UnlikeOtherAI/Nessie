@@ -109,7 +109,8 @@ await withFixture(async f => {
       select: { state: true, failureCode: true, business: { select: { state: true, failureCode: true } } } }),
     accountCreates: provider.state.accountCreates, senderCreates: provider.state.senderCreates }))
   app.post('/api/__fixture/reconcile', async () => {
-    const senders = await f.prisma.commsWhatsAppSender.findMany({ where: { organizationId: f.organizationId } })
+    const senders = await f.prisma.commsWhatsAppSender.findMany({ where: { organizationId: f.organizationId,
+      session: { userId: f.memberId } } })
     for (const sender of senders) await reconcileWhatsAppSender(runtime, sender.id)
     return { ok: true }
   })

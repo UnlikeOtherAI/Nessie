@@ -113,7 +113,8 @@ try {
       await page.waitForURL('https://api.example.test/api/comms/whatsapp/signup')
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).click()
       const pending = await state()
-      const session = pending.sessions[0]
+      const session = pending.sessions.find(candidate => candidate.phoneNumber === phoneNumbers[0])
+      assert.ok(session, 'the current person’s requested number has a saved connection')
       const postEvent = async (origin, target = page, event = 'FINISH') => target.evaluate(({ origin, wabaId, phoneNumberId, event }) => {
         const source = document.createElement('iframe')
         source.hidden = true; document.body.append(source)
