@@ -34,6 +34,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId",
   "/dev",
   "/dev/:executorId/:sessionId",
+  "/finance",
+  "/finance/:screen",
   "/knowledge-base",
   "/knowledge-base/latest",
   "/knowledge-base/shared-with-me",

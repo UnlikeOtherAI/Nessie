@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
-import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { startFinanceMockServer } from './server.mjs'
 
 const dataRoot = resolve(REPO_ROOT, 'admin/src/components/features/finance/data')
 const manifest = JSON.parse(await readFile(resolve(dataRoot, 'manifest.json'), 'utf8'))
@@ -12,7 +12,7 @@ const ids = selected ?? Object.keys(manifest.titles)
 const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside the worktree')
 await mkdir(output, { recursive: true })
-const server = await startAdmin()
+const server = await startFinanceMockServer()
 const browser = await launchBrowser()
 const results = []
 try {
@@ -49,5 +49,5 @@ try {
   console.log(`${results.length} Finance mock layouts rendered; no backend requests`)
 } finally {
   await browser.close()
-  await stopProcess(server)
+  await server.close()
 }
