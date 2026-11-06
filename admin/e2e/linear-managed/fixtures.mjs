@@ -28,7 +28,7 @@ export const createManagedFixtures = ({
   let failed = unavailable
   let rejectSave = false
   const board = { id: ids.board, projectId: ids.project, name: 'Delivery', iconEmoji: null, isDefault: false,
-    managedSourceId: ids.source, style: 'kanban', position: 1, filter: { sources: 'all' }, columns: [
+    managedSourceId: ids.source, position: 1, filter: { sources: 'all' }, columns: [
       column(ids.column, 'Triage', 0, 'triage'), column(extra.invalid, 'Other workflow', 1, 'foreign'),
       column(extra.valid, 'Ready', 2, 'ready'), column(extra.history, 'Retired', 3, 'triage', true),
     ] }

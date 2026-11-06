@@ -4,7 +4,7 @@ export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4
 const timestamp = '2026-09-26T08:00:00.000Z'
 export const board = {
   id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
-  style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
+  isDefault: true, position: 0, filter: { sources: 'all' },
   columns: [{
     id: uuid(6), boardId: ids.board, name: 'To do', iconEmoji: null, systemNameKey: null,
     category: 'todo', position: 0, stateBindings: [],

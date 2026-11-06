@@ -2,7 +2,6 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
 import { useDashboard, useDashboards } from '../../../facades/dashboards/hooks'
 import { useProjectRecentPages } from '../../../facades/knowledge/recent-pages-hooks'
@@ -13,7 +12,6 @@ import { ScaledDashboard } from '../dashboards/ScaledDashboard'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import {
   RECENT_PAGE_LIMIT,
-  backlogTaskCount,
   formatRelativeAge,
   isOpenTask,
   projectChannelRows,
@@ -43,7 +41,6 @@ type ProjectNavigationTilesProps = {
  */
 export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigationTilesProps) => {
   const { t } = useTranslation('projects')
-  const { data: boards = [] } = useProjectBoards(projectId)
   const { data: members = [] } = useProjectMembers(projectId)
   const { data: channels = [] } = useChannels()
   const { data: tasks = [] } = useTasks(projectId)
@@ -51,14 +48,12 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
   const { data: dashboards = [] } = useDashboards(projectId)
   const canManageMembers = useCanModifyProject(projectId)
 
-  const isScrum = boards.some((board) => board.style === 'scrum')
   const tiles = projectNavigationTiles({
-    backlogCount: isScrum ? backlogTaskCount(tasks) : 0,
+    backlogCount: 0,
     canManageMembers,
     channels: projectChannelRows(channels, projectId),
     dashboards,
     documentsUpdatedAge: formatRelativeAge(pages[0]?.updatedAt, Date.now(), t),
-    isScrum,
     memberCount: members.length,
     openWorkCount: tasks.filter(isOpenTask).length,
     projectId,

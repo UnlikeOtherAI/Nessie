@@ -11,9 +11,6 @@ import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol
  * which column a task renders in (`resolveBoardPlacement`).
  */
 
-export const BoardStyleSchema = z.enum(['kanban', 'scrum'])
-export type BoardStyle = z.infer<typeof BoardStyleSchema>
-
 /**
  * External states a column shows and, in `read_write`, writes back to. Empty
  * for an unbound column, which is every column until a source is attached.
@@ -98,7 +95,6 @@ export const BoardRecordSchema = z.object({
   name: NonEmptyStringSchema,
   systemNameKey: BoardSystemNameKeySchema.nullable(),
   iconEmoji: BoardIconEmojiSchema.nullable(),
-  style: BoardStyleSchema,
   isDefault: z.boolean(),
   archivedAt: TimestampSchema.nullable().optional(),
   position: z.number().int(),
@@ -114,7 +110,6 @@ export const CreateBoardBodySchema = z
     name: NonEmptyStringSchema.max(120),
     /** Absent or `null` leaves the board on the shared board icon. */
     iconEmoji: BoardIconEmojiSchema.nullable().optional(),
-    style: BoardStyleSchema.optional(),
     /** Start from this board's columns instead of the four defaults. */
     copyColumnsFromBoardId: z.string().uuid().optional(),
   })
@@ -125,7 +120,6 @@ export const UpdateBoardBodySchema = z
     name: NonEmptyStringSchema.max(120).optional(),
     /** `null` clears it, back to the shared board icon. */
     iconEmoji: BoardIconEmojiSchema.nullable().optional(),
-    style: BoardStyleSchema.optional(),
     filter: BoardFilterSchema.optional(),
     position: z.number().int().nonnegative().optional(),
     /** Only `true` is meaningful: a board is demoted by promoting another. */

@@ -4,7 +4,7 @@ export const createFixtureBoard = (BOARD: string, PROJECT: string, COLUMN_TODO: 
     { boardId: BOARD, category: 'in_progress', iconEmoji: null as string | null, id: COLUMN_DOING, name: 'In progress', position: 1, stateBindings: [], systemNameKey: null },
   ],
   filter: {}, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', position: 0,
-  projectId: PROJECT, style: 'kanban', systemNameKey: null,
+  projectId: PROJECT, systemNameKey: null,
 })
 
 /** Column create/change persistence for Board settings in the dialog harness. */
