@@ -457,7 +457,7 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   built-in/reader boundaries, and desktop/phone Documents and Instructions
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
 
-- Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
+- Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 
 Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture`/`test:documents-worker-write`/`test:documents-publication-lock` through Turbo; see [Documents recovery delivery](documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](documents-recovery-consumers.md).
 
@@ -997,3 +997,5 @@ employment-link policy, local browser journey and manual follow-up checks.
 Streaming media previews: local headless `@nessie/admin test:e2e:audio-preview` and runtime `test:document-recovery` through Turbo; see [attachment viewers](attachment-viewer.md#streaming-audio-and-video).
 
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
+
+Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
