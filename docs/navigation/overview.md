@@ -76,6 +76,9 @@ top-level Back returns to Admin, and rail/native tab selection follows Admin.
 Businesses, Locations, contact lists and merge suggestions remain Clients.
 The settings sidebar and rail derive this ownership from the same registry.
 
+The Admin sidebar starts directly with Agents, without a static Admin heading;
+its navigation landmark retains the accessible name Admin.
+
 Admin uses flat, direct content homes: Agents, Workflows, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library

@@ -99,7 +99,6 @@ export const projectSectionItems = ({
   showBoardSelection,
   t,
 }: ProjectSectionItemsInput): SidebarMenuItem[] => {
-  const isScrum = boards.some((board) => board.style === 'scrum')
   const isCurrentProject = currentProjectId === projectId
   const rowId = (name: string): string => `${listId}:${projectId}:${name}`
   // The board screen resolves an unknown or absent `?board=` to the project's
@@ -160,7 +159,7 @@ export const projectSectionItems = ({
     }
   }
 
-  return projectSections({ assignedWorkCount, isScrum, knowledgeCount, projectId }).map(
+  return projectSections({ assignedWorkCount, knowledgeCount, projectId }).map(
     (section): SidebarMenuRow => {
       const isActive = isCurrentProject && section.id === currentSectionId
       // A project section is a tab, and a tab is never a history entry

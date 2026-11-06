@@ -37,6 +37,6 @@ const SavedBoardColumnSchema = BoardRecordSchema.shape.columns.element.pick({
 }).strip().array() })
 export const SavedBoardDefinitionSchema = BoardRecordSchema.pick({
   managedSourceId: true, id: true, projectId: true, name: true, systemNameKey: true,
-  iconEmoji: true, style: true, isDefault: true, archivedAt: true, position: true,
+  iconEmoji: true, isDefault: true, archivedAt: true, position: true,
 }).extend({ filter: BoardRecordSchema.shape.filter.pick({ sources: true, field: true }),
   columns: SavedBoardColumnSchema.array() })

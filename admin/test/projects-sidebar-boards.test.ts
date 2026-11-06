@@ -159,7 +159,7 @@ test('every project section row carries a glyph, and Board is plural', () => {
   // A list where only some rows have an icon is a list whose labels do not
   // line up, so the icon is part of the section rather than of the row.
   assert.match(sections, /icon: LucideIcon/)
-  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+  for (const id of ['overview', 'board', 'docs', 'dashboards', 'settings']) {
     assert.ok(sections.includes(`id: '${id}'`), `${id} is not a section`)
     const entry = sections.slice(sections.indexOf(`id: '${id}'`) - 200, sections.indexOf(`id: '${id}'`))
     assert.match(entry, /icon: ([A-Z][A-Za-z]+|BOARD_ICON)/, `${id} has no icon`)
@@ -168,7 +168,7 @@ test('every project section row carries a glyph, and Board is plural', () => {
   assert.doesNotMatch(sections, /withCount\('Board', /)
   // The menu names each section's mark from the one icon library, and has a
   // name for every section there is.
-  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+  for (const id of ['overview', 'board', 'docs', 'dashboards', 'settings']) {
     assert.match(sectionItems, new RegExp(`\\n  ${id}: '[a-zA-Z]+',`), `${id} has no mark in the menu`)
   }
   // A board carries its own glyph rather than the section's, because a board

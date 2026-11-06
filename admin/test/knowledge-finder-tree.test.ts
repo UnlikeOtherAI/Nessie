@@ -109,7 +109,7 @@ test('agents and their documents stay in the Tree hierarchy', () => {
   const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
   const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
 
-  assert.match(tree, /const agentsOpen = activeRootRowId === 'virtual:agents'/)
+  assert.match(tree, /header: \{ label: t\('agents'\) \}/)
   assert.match(tree, /root\.agentHomes/)
   assert.match(tree, /input\.onOpenAgent\(home\)/)
   assert.match(pane, /onOpenAgent=\{onOpenAgent\}/)

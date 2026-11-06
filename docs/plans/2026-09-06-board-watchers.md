@@ -44,7 +44,7 @@ Established by reading code, not assumed.
 `admin/src/pages/project/settings/SourceMappingPanel.tsx` 275–301, with the copy
 *"Read only: Jira decides. Moving a card here that would change its stage is
 refused."* It is a property of a **source**, reachable only at
-`?section=sources&source=<id>`. A board that mixes a Linear source with native
+Board settings → Connected sources (`?tab=sources&source=<id>`). A board that mixes a Linear source with native
 tasks has no single answer to "is this board read-only", and nothing on the
 board says which it is beyond the source rows in the board's Configure menu.
 

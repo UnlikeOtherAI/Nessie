@@ -39,6 +39,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       const url = new URL(request.url, `http://${request.headers.host}`)
       const path = url.pathname
       const record = { path, at: Date.now(), status: 200, bytes: 0, api: path.startsWith('/api/') }
+      if (path === '/api/agents') record.scope = url.searchParams.get('scope') ?? 'visible'
       requests.push(record)
       response.once('finish', () => { record.finishedAt = Date.now() })
       response.once('close', () => {

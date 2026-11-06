@@ -7,17 +7,17 @@ import { clearBoardSourceAdapters, registerBoardSourceAdaptersFromEnv } from '..
 
 test('an OAuth-only provider with no credentials stays unregistered', () => {
   clearBoardSourceAdapters()
-  // Linear is always there — it needs nothing configured. The other three do.
-  assert.deepEqual(registerBoardSourceAdaptersFromEnv({}), ['linear'])
+  // Linear and GitHub accept personal tokens without deployment OAuth credentials.
+  assert.deepEqual(registerBoardSourceAdaptersFromEnv({}), ['linear', 'github'])
   assert.equal(hasBoardSourceAdapter('jira'), false)
-  assert.equal(hasBoardSourceAdapter('github'), false)
+  assert.equal(hasBoardSourceAdapter('github'), true)
   assert.equal(hasBoardSourceAdapter('trello'), false)
 })
 
 test('Linear on a deployment with no app offers the key and not the sign-in', () => {
   clearBoardSourceAdapters()
   registerBoardSourceAdaptersFromEnv({})
-  assert.deepEqual(listProviderMethods(), [
+  assert.deepEqual(listProviderMethods().filter(entry => entry.provider === 'linear'), [
     {
       provider: 'linear',
       methods: ['api_key'],
@@ -91,7 +91,7 @@ test('each provider is configured independently of the others', () => {
         NESSIE_BOARD_TRELLO_API_SECRET: 'secret',
       }),
     ].sort(),
-    ['linear', 'trello'],
+    ['github', 'linear', 'trello'],
   )
   assert.equal(hasBoardSourceAdapter('jira'), false)
   clearBoardSourceAdapters()

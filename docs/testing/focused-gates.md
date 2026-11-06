@@ -96,15 +96,8 @@ native build is needed for this machine-only adapter.
 
 ## Sidebar name resizing
 
-Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
-on an isolated admin port. It drags the actual Documents, Projects, Channels,
-Clients, Admin and Your settings menus through two shrink/grow cycles, and
-resizes Finder list/column views on desktop and phone. The existing HTTP
-fixture supplies long document, folder, space and project names; no API or
-database is needed. Each label must return to its original text and width.
-`SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
-capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
-regression to reproduce. This browser suite stays outside CI.
+See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
+resize-pill and headless shrink/grow checks.
 
 ## Page loading
 
@@ -146,6 +139,10 @@ across desktop, tall desktop, tablet and phone viewports. This browser command
 never runs in CI. See [homepage team links](home-team-links/README.md).
 
 ## Protected credential-authority promotion
+
+GitHub board sources: [deployment credentials and open-issue import gates](github-board-sources.md)
+cover atomic credential updates, rejected input, secret-free transport,
+all-age open issues, checkpoint recovery and subsequent polling.
 
 Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
 for deployment guard, launcher or cutover-stage changes. The isolated Docker and
@@ -512,6 +509,8 @@ Package coverage, simulator replay, console checks and the headless desktop/phon
 journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
 
 ## Agents, conversations and boards
+
+- Board creation, settings and project navigation: `pnpm exec turbo run test:boards-only --filter=@nessie/admin --concurrency=2`. The local headless `pnpm --filter @nessie/admin test:e2e:boards-only` journey checks desktop and phone creation, empty-name validation, failed-create retry and persisted rename against HTTP fixtures. Set `BOARDS_EVIDENCE` outside the worktree for screenshots. Database migration and API integration remain separate checks.
 
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
@@ -996,3 +995,7 @@ temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verifica
 employment-link policy, local browser journey and manual follow-up checks.
 
 Streaming media previews: local headless `@nessie/admin test:e2e:audio-preview` and runtime `test:document-recovery` through Turbo; see [attachment viewers](attachment-viewer.md#streaming-audio-and-video).
+
+## Board connected sources settings
+
+See [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.

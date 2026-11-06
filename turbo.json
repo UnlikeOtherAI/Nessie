@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/admin#test:boards-only": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:native-admin-cache": {
       "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
@@ -811,6 +812,11 @@
     "test:board-source-authority": {
       "dependsOn": ["^build"], "cache": false,
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:board-source-oauth": {
+      "dependsOn": ["@nessie/team-admin#build", "@nessie/board-sources#build"],
+      "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
     },
     "test:ticket-publication": {

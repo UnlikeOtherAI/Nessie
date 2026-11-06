@@ -439,6 +439,21 @@ jobs:
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepwater-events-secret.sh'
 
+      - name: Configure GitHub board-source credentials
+        env:
+          NESSIE_BOARD_GITHUB_CLIENT_ID: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_ID }}
+          NESSIE_BOARD_GITHUB_CLIENT_SECRET: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_SECRET }}
+        run: |
+          if [ ! -f infrastructure/compose/set-github-board-credentials.mjs ]; then
+            echo "::notice::This verified tree predates GitHub board credential installation."
+            exit 0
+          fi
+          GITHUB_BOARD_CREDENTIALS="$NESSIE_BOARD_GITHUB_CLIENT_ID"$'\n'"$NESSIE_BOARD_GITHUB_CLIENT_SECRET"
+          export GITHUB_BOARD_CREDENTIALS
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var GITHUB_BOARD_CREDENTIALS -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && node infrastructure/compose/set-github-board-credentials.mjs'
+
       - name: Configure Companies House API key
         # Optional, like the DeepWater key above: Nessie reads the UK company
         # register with it to prefill a number application's legal name and

@@ -6,7 +6,8 @@ import type { IconName } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { ProjectAvatar } from '../../../shared/ProjectAvatar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
-import { MiddleTruncate } from '../../../shared/MiddleTruncate'
+import { documentDisplayName } from '../../../../lib/document-name'
+import { FilenameLabel } from '../../../shared/FilenameLabel'
 import type {
   SidebarMenuChildren,
   SidebarMenuGroup,
@@ -148,8 +149,8 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
         emphasis: page.kind === 'folder' ? 'strong' : undefined,
         id: `page:${page.id}`,
         kind: 'row',
-        label: page.title,
-        labelNode: <MiddleTruncate text={page.title} />,
+        label: documentDisplayName(page.title, page.kind),
+        labelNode: <FilenameLabel text={documentDisplayName(page.title, page.kind)} />,
         leading: { icon: documentsTreeIcon(page) },
         onSelect: pressed(kind, () => {
           if (holds) {
@@ -287,14 +288,13 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       id: `space:${spaceId}`,
       kind: 'row',
       label,
-      labelNode: <MiddleTruncate text={label} />,
+      labelNode: <FilenameLabel text={label} />,
       leading,
       onSelect: pressed('space', open),
       selection: held(row.id === activeRootRowId),
     }
   }
 
-  const agentsOpen = activeRootRowId === 'virtual:agents'
   const agentHomes = (root.agentHomes ?? []).flatMap((home): SidebarMenuRow[] => {
     const agentId = home.ownerAgentId
     if (!agentId) return []
@@ -316,13 +316,13 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       id: `space:${home.spaceId}`,
       kind: 'row',
       label,
-      labelNode: <MiddleTruncate text={label} />,
+      labelNode: <FilenameLabel text={label} />,
+      emphasis: 'strong',
       leading: <AgentAvatar agentId={agentId} size={picture} token={token} />,
       onSelect: pressed('space', open),
       selection: held(selected),
     }]
   })
-  const agentSelected = agentHomes.some((home) => home.selection !== undefined)
 
   const groups: SidebarMenuGroup[] = [
     {
@@ -363,28 +363,16 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       },
     },
     {
+      domId: 'finder-agents',
+      header: { label: t('agents') },
       id: 'agents',
       items: {
-        items: [{
-          ...virtual({ id: 'virtual:agents', kind: 'agents' }, t('agents'), 'bot'),
-          children: {
-            items: [
-              ...agentHomes,
-              ...(root.agentHomesTruncated
-                ? [{ id: 'limit', kind: 'note' as const, text: t('agentsLimit'), tone: 'quiet' as const }]
-                : []),
-            ],
-            status: 'ready',
-          },
-          // Open on its own route: the route decides, and the chevron goes there.
-          expansion: {
-            expanded: agentsOpen,
-            labels: named(t('agents')),
-            mode: 'controlled',
-            onToggle: () => input.onOpenRoot({ id: 'virtual:agents', kind: 'agents' }),
-          },
-          selection: agentsOpen ? (agentSelected ? 'ancestor' : 'current') : undefined,
-        }],
+        items: [
+          ...agentHomes,
+          ...(root.agentHomesTruncated
+            ? [{ id: 'limit', kind: 'note' as const, text: t('agentsLimit'), tone: 'quiet' as const }]
+            : []),
+        ],
         status: 'ready',
       },
     },
@@ -484,7 +472,7 @@ export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): Sid
         id: `space:${space.id}`,
         kind: 'row',
         label: space.name,
-        labelNode: <MiddleTruncate text={space.name} />,
+        labelNode: <FilenameLabel text={space.name} />,
         leading: { icon: 'layers' },
         onSelect: pressed('space', open),
         selection: space.id === selectedSpaceId ? (selectedPageId ? 'ancestor' : 'current') : undefined,
