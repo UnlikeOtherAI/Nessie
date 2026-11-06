@@ -55,6 +55,11 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
           return
         }
         if (path === '/api/brand/logo') { record.status = 204; response.writeHead(204).end(); return }
+        if (path === '/api/statuses') {
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ data: [] }))
+          return
+        }
         if (path === '/api/__native-cache-evidence' && evidence) {
           const parts = []
           for await (const part of request) parts.push(part)
