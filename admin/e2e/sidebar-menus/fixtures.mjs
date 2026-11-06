@@ -156,7 +156,7 @@ const conversations = {
 }
 
 const board = (id, projectId, name, extra = {}) => ({
-  id, projectId, name, systemNameKey: null, iconEmoji: null, style: 'kanban', isDefault: true,
+  id, projectId, name, systemNameKey: null, iconEmoji: null, isDefault: true,
   position: 0, filter: { sources: 'all' },
   columns: [{
     id: uuid(Number(id.slice(-4)) + 500), boardId: id, name: 'To do', systemNameKey: null,

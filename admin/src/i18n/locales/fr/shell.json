@@ -177,6 +177,7 @@
       },
       "groups": {
         "agents": "Agents",
+        "workflows": "Workflows",
         "computers": "Ordinateurs",
         "billing": "Utilisation + facturation",
         "security": "Sécurité",

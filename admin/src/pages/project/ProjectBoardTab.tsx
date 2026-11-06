@@ -8,7 +8,6 @@ import { ALL_ASSIGNEES } from '../../components/features/projects/kanban/board-a
 import { ALL_TYPES } from '../../components/features/projects/kanban/board-type-filter'
 import type { BoardColumnView } from '../../components/features/projects/kanban/kanban-config'
 import type { BoardRecord } from '../../facades/boards/hooks'
-import { useIterations } from '../../facades/iterations/hooks'
 import { useProjects } from '../../facades/projects/hooks'
 import { useMoveTask } from '../../facades/tasks/hooks'
 import { useClearProjectAttention } from '../../facades/alerts/clear-project-attention'
@@ -43,11 +42,6 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   const { data: ticketWork } = useBoardTicketWork(projectId, board?.id)
   useClearProjectAttention(projectId, 'task_assigned', tasksQuery.isSuccess && !tasksQuery.isStale)
 
-  const isScrum = board?.style === 'scrum'
-  const iterationsQuery = useIterations(isScrum ? projectId : undefined)
-  const iterations = iterationsQuery.isPlaceholderData ? [] : iterationsQuery.data ?? []
-  const activeIteration = iterations.find((iteration) => iteration.status === 'active')
-
   const projectNameById = useMemo(
     () => Object.fromEntries(projects.map((project) => [project.id, project.name])),
     [projects],
@@ -64,7 +58,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   }
 
   if (!board) return null
-  if (chrome.displayLoading || (isScrum && (iterationsQuery.isLoading || iterationsQuery.isPlaceholderData))) {
+  if (chrome.displayLoading) {
     return <Skeleton variant="board" />
   }
   if (chrome.displayUnavailable) {
@@ -72,28 +66,6 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
       {() => null}
     </QueryState>
   }
-  if (isScrum && iterationsQuery.isError && !iterationsQuery.data) {
-    return <QueryState errorLabel={t('board.sprintsError')} loadingLabel={t('board.loadingSprints')} query={iterationsQuery}>
-      {() => null}
-    </QueryState>
-  }
-
-  // A scrum board is a window on the active sprint; without one there is
-  // nothing for it to show, and the remedy is planning a sprint.
-  if (isScrum && !activeIteration) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
-        <div className="text-sm text-[color:var(--tx2)]">{t('board.noActiveSprint')}</div>
-        <Link
-          className="admin-button admin-button-primary"
-          to={`/projects/${projectId}/backlog`}
-        >
-          {t('board.planSprint')}
-        </Link>
-      </div>
-    )
-  }
-
   return (
     // No bottom padding: the column tracks run to the window's bottom edge,
     // so the board reads as tracks running off the screen rather than panels
@@ -104,20 +76,6 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
           {t('board.refreshWarning')}{' '}
           <button className="underline" onClick={() => void tasksQuery.refetch()} type="button">{t('board.retry')}</button>
         </Notice>
-      ) : null}
-      {isScrum && activeIteration ? (
-        <div className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
-          <span className="font-semibold uppercase tracking-[0.16em]">
-            {activeIteration.name}
-          </span>
-          {activeIteration.goal ? <span>· {activeIteration.goal}</span> : null}
-          <span>
-            · {t('board.pointsProgress', {
-              done: activeIteration.pointsDone,
-              total: activeIteration.pointsTotal,
-            })}
-          </span>
-        </div>
       ) : null}
       <BoardEpicsProvider epics={epics}>
       <div className="min-h-0 flex-1">

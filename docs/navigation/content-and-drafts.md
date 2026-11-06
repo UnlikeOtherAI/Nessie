@@ -42,8 +42,8 @@ restore selected reads before the authenticated app mounts.
 
 `lib/read-query-cache.ts` persists the explicit product-only allowlist in
 `providers/read-cache-policy.ts`: projects, paged project directory metadata,
-board definitions, favourites, agent menu records, agent-DM navigation bindings
-and the first page of each Channels conversation summary. Shared schemas in
+board definitions, favourites, agent menu records, channel navigation, scoped
+people display records and the first page of each Channels conversation summary. Shared schemas in
 `saved-product-reads.ts` define the narrow menu and directory contracts. Full
 Agent, Channel, Personal Assistant and board-task DTOs are never hydrated from a
 partial saved record. Their complete screens continue to read the live API.
@@ -53,9 +53,16 @@ display snapshot, supplies restoration before authenticated children mount. The
 live session check still runs immediately and replaces or withdraws that display.
 The saved scope is a SHA256 digest of the API/person/team binding and its
 entitlement fingerprint; the transient fingerprint input is never written.
-Human profiles, organisation/team hierarchy, memberships and permission fields
-are excluded, including nested fields. People, team and organisation query
-families stay in memory. Their names and controls appear when live reads answer.
+Full human profiles, organisation/team administration, memberships and permission
+fields are excluded, including nested fields. Canonical people, channel, team
+and organisation query families stay live. Separate navigation projections save
+channel labels, destinations, agent home-channel addresses and people's display
+names/avatar references on the person's device, within the same scoped generation.
+These UOA-owned display hints never become a server identity store or an access
+authority. Cached channel navigation keeps posting and management disabled until
+the canonical channel read answers. A canonical refusal retires these projections
+with their source family. Starred rows and agent pictures use the saved display
+directory rather than waiting for a second live agent lookup.
 A saved project row remains a navigation doorway; the destination performs its
 normal live access check. Membership chips and people on that row wait for its
 live directory response. Privileged actions never derive from a snapshot.
@@ -79,6 +86,9 @@ its menu projection. A polled agent availability refusal clears only that
 availability read: it does not revoke the agent's independently admitted
 conversation list. Transient failures retain the last successful display and
 its original age; the Projects directory retains rows and offers Retry.
+Derived display queries inherit that canonical success timestamp, including
+after a failed refresh. Combining agent scopes gives live reads precedence over
+snapshots and lets each successful list, even an empty one, replace its scope.
 Task-transition rollback owns only its patched arrays and their exact query/data
 update receipt. A refusal, replacement or newer read prevents an older failed
 mutation from restoring its snapshots; untouched board envelopes are excluded.

@@ -1,8 +1,9 @@
+import { createGitHubTokenAuth } from './token.js'
 import type { BoardSourceAdapter, ConnectResult, CredentialBundle, OAuthExchangeInput } from '@nessie/board-sources'
 import { GITHUB_ALLOWED_HOSTS, GITHUB_API_HOST, GITHUB_WEB_HOST, type GitHubTransport } from './http.js'
 
 /** Provider OAuth exchange and refresh; source authority remains on connection operations. */
-export const createGitHubAuth = (config: { clientId: string; clientSecret: string },
+const createGitHubOAuth = (config: { clientId: string; clientSecret: string },
   http: GitHubTransport): BoardSourceAdapter['auth'] => {
   return {
     oauth: {
@@ -90,3 +91,11 @@ export const createGitHubAuth = (config: { clientId: string; clientSecret: strin
     },
   }
 }
+
+/** Token setup is available even where no OAuth application is registered. */
+export const createGitHubAuth = (config: { clientId?: string; clientSecret?: string },
+  http: GitHubTransport): BoardSourceAdapter['auth'] => ({
+  apiKey: createGitHubTokenAuth(http),
+  ...(config.clientId && config.clientSecret
+    ? createGitHubOAuth({ clientId: config.clientId, clientSecret: config.clientSecret }, http) : {}),
+})

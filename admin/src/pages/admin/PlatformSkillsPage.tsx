@@ -229,7 +229,7 @@ const PlatformSkillsWorkspace = () => {
       { id: 'archive', label: t('archive'), priority: 10, onSelect: () => setArchiveOpen(true) },
       ...actions.filter((action) => action.id === 'publish' || action.id === 'check'),
     ]}>
-    <article className="kb-reader mx-auto my-8 w-full max-w-3xl rounded-xl px-4 py-8 sm:px-8">
+    <article className="kb-reader my-8 w-full rounded-xl px-4 py-8 sm:px-8">
       <nav aria-label={t('location')} className="mb-5 flex flex-wrap gap-2 text-sm text-[color:var(--tx3)]">
         <button onClick={() => navigate(PLATFORM_SKILLS_HOME)} type="button">{t('title')}</button>
         <span>/</span><button onClick={() => navigate(skillHome)} type="button">{skill.name}</button>
@@ -251,7 +251,7 @@ const PlatformSkillsWorkspace = () => {
           : <span>{children}</span>
       }} /></div>
     </article>
-    <div className="mx-auto w-full max-w-3xl px-4"><SkillSourceFooter source={skill.source ?? null} /></div>
+    <div className="w-full px-4"><SkillSourceFooter source={skill.source ?? null} /></div>
     {history ? <SkillHistoryDialog error={error} onClose={() => go({ history: null })}
       page={page} pending={mutation.isPending}
       onRestore={(versionId) => operate({ method: 'post', path: `${skillPath(skillId!)}/pages/${page.id}/restore`,
