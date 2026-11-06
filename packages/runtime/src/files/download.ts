@@ -14,7 +14,7 @@ import type { Storage } from '../storage/index.js'
  * outlive what the platform allows — Cloud Run gives a service ten fixed
  * seconds between SIGTERM and SIGKILL.
  *
- * So above a threshold the API stops carrying the bytes and hands the client a
+ * For media and above a size threshold the API hands the client a
  * signed URL instead. What the API keeps is the part only it can do:
  * **authorisation happens first and unchanged**, and the URL is minted from the
  * row that check returned.
@@ -106,7 +106,9 @@ export const resolveAttachmentDownload = async (
   options: { minBytes: number },
 ): Promise<AttachmentDownload | null> => {
   const sign = storage.signedDownloadUrl?.bind(storage)
-  if (sign && attachment.sizeBytes >= BigInt(options.minBytes)) {
+  // Media needs browser range requests even below the ordinary download threshold.
+  const media = attachment.mime.startsWith('audio/') || attachment.mime.startsWith('video/')
+  if (sign && (media || attachment.sizeBytes >= BigInt(options.minBytes))) {
     try {
       const url = await sign(attachment.storageKey, {
         disposition: attachmentDisposition(attachment.mime),
