@@ -613,6 +613,14 @@ should be exposed through remote MCP runners instead of direct cloud callbacks.
 
 ### Project board sources (Jira, Linear, Trello, GitHub)
 
+GitHub repository issues have Open and Done lifecycle columns. Both completed
+and not-planned closures suggest Done; the closure reason remains on the source
+record. Closed issues are not archived by the provider. Existing imports reread
+repository history once after this correction, preserving their issue and comment
+clocks and the saved comment page. Explicit source mappings still decide the
+Nessie stage.
+
+
 A project's boards can mirror work from another system
 ([the design](../plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md)).
 People connect their own accounts inside Board settings → Connected sources.
