@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { financeMockPath } from '../src/components/features/finance/mock-routes'
 import { boundProps, visibleNode, type MockNode, type MockScreen } from '../src/components/features/finance/mock-types'
+import { withNativeFinanceDoorway } from '../src/components/features/finance/native-menu'
+import type { SidebarMenuModel } from '../src/components/shared/sidebar-menu/model'
 
 const root = new URL('../src/components/features/finance/data/', import.meta.url)
 const load = (name: string) => JSON.parse(readFileSync(new URL(`${name}.json`, root), 'utf8'))
@@ -14,6 +16,19 @@ test('phone Overview has an address beyond the contextual Finance menu', () => {
   assert.equal(financeMockPath('overview'), '/finance/overview')
   assert.equal(financeMockPath('m_overview'), '/finance/overview')
   assert.equal(financeMockPath('m_receipt_review'), '/finance/receipt_review')
+})
+
+test('the installed-wrapper doorway opens the same Finance home and preserves existing Clients rows', () => {
+  const original: SidebarMenuModel = { frame: 'aside', id: 'clients', label: 'Clients', groups: [] }
+  assert.equal(withNativeFinanceDoorway(original, false, 'Finance'), original)
+  const native = withNativeFinanceDoorway(original, true, 'Finance')
+  assert.equal(native.groups[0]?.id, 'native-finance')
+  assert.equal(original.groups.length, 0)
+  const items = native.groups[0]?.items
+  assert.ok(items && 'status' in items && items.status === 'ready')
+  assert.deepEqual(items.items[0], {
+    id: 'finance', kind: 'row', label: 'Finance', leading: { icon: 'credits' }, to: '/finance',
+  })
 })
 
 test('every authored layout and navigation target survives the native mock catalogue', () => {

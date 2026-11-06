@@ -5,6 +5,13 @@ Clients. Its owning home is `/finance`. Each named prototype screen has a stable
 `/finance/:screen` address, reachable through the ordinary Finance menu, its
 in-context actions, or **All mock screens**. On phones the section root is the
 shared contextual menu; Overview opens the compact overview screen.
+Installed phone wrappers expose Finance in their Clients menu because their
+native tab lists are fixed. The existing screen bridge projects Finance onto
+Clients for wrappers that do not advertise a Finance tab, preserving the exact
+Finance route, title and Back action. A shell advertising Finance receives the
+actual section. This is presentation only and adds no permission or data access.
+Unsupported Finance list-column messages retire the previous native controls so
+they cannot cover the mock menu.
 
 ## Scope and data
 

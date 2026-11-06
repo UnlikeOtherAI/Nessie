@@ -46,6 +46,14 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+The frontend-only Finance mock is reached from the native Clients menu on
+installed wrappers with fixed tabs. Its screen message uses their accepted
+Clients section while retaining the Finance path, title and Back action;
+wrappers advertising Finance receive its actual section. Browser and desktop
+navigation keep Finance immediately after Clients.
+An unsupported Finance list column retires the previous section's native
+creation controls instead of leaving them over the mock menu.
+
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic
 bridge, `nessie:screen` and `nessie:attention`, and pull-to-refresh handed to
