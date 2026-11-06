@@ -50,9 +50,12 @@ final class NativeTabletTests: XCTestCase {
     }
 
     func testCaptureBase() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
         app.launch()
         let ready = NSPredicate { [self] _, _ in account() != nil }
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
+        XCTAssertTrue(app.webViews.staticTexts["Agents"].firstMatch.waitForExistence(timeout: 10))
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
             capture(orientation == .portrait ? "tablet-before-portrait" : "tablet-before-landscape")

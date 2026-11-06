@@ -43,3 +43,14 @@ Use a loopback origin for native fixtures: Safari requires a secure context for
 HTML unmodified when using production-format bundles, so cache integrity and
 recovery remain real. The shared tablet fixture supplies the account status
 array explicitly; a generic object is not a valid statuses response.
+
+Android prebuild pins Gradle 8.14.3 with its distribution checksum through
+`with-android-gradle-version`; the current React Native Foojay plugin cannot
+run on Gradle 9. On Windows, use a short checkout path for CMake. If a drive
+alias leaves workspace package junctions outside Metro's project root, export
+the release bundle from the physical checkout with Expo `export:embed` first,
+into `android/app/build/generated/assets/createBundleReleaseJsAndAssets` and
+its corresponding generated `res` directory. Assemble the same candidate
+with only `:app:createBundleReleaseJsAndAssets` excluded; do not change
+third-party packages or ship a fixture-origin candidate. Verify the existing
+app signing certificate, then use `adb reverse` on the owned emulator.

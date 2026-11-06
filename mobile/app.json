@@ -95,6 +95,7 @@
       "react-native-bottom-tabs",
       "expo-web-browser",
       "./plugins/with-android-release-signing",
+      "./plugins/with-android-gradle-version",
       [
         "./plugins/with-light-app-icon",
         {
