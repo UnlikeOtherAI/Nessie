@@ -45,7 +45,7 @@ try {
     const errors = []
     context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
     let resultSaves = 0
-    await context.route(`${ADMIN_URL}/comms/accounts**`, async route => {
+    await context.route(`${ADMIN_URL}/comms/**`, async route => {
       if (route.request().resourceType() !== 'document') return route.continue()
       const response = await fetch(`${ADMIN_URL}/e2e/whatsapp/index.html`)
       await route.fulfill({ status: response.status, contentType: 'text/html', body: await response.text() })
@@ -165,7 +165,18 @@ try {
       assert.equal(after.accountCreates, 1)
       assert.equal(after.senderCreates, before.senderCreates, 'discovery recovers the accepted sender without another create')
       await shot(page, 'connected', width)
-      await page.getByTestId('whatsapp-connection').getByRole('button', { name: 'Close', exact: true }).click()
+      await page.getByRole('button', { name: 'Open channel', exact: true }).click()
+      await page.getByText('Your number is linked to Nessie.', { exact: false }).waitFor()
+      await shot(page, 'channel-linked', width)
+      await control('inbound')
+      await page.getByRole('button', { name: 'Inbox', exact: true }).click()
+      await page.getByText('Bonjour, can I book a table for Friday?', { exact: false }).first().waitFor()
+      assert.equal(await page.getByText('Callback text is not used as the stored message.', { exact: false }).count(), 0)
+      const incoming = page.getByText('Bonjour, can I book a table for Friday?', { exact: false }).first()
+      await incoming.click()
+      await page.getByText('Bonjour, can I book a table for Friday?', { exact: true }).first().waitFor()
+      await shot(page, 'inbound-message', width)
+      await page.evaluate(() => window.__fixtureOpenRoute('/comms/accounts'))
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
       await page.getByTestId('add-channel-whatsapp').getByRole('button').click()
       await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('+447700900002')

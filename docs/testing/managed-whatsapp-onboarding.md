@@ -16,6 +16,11 @@ other providers retain their existing entry permissions. A selected team's
 operation is restored from `?whatsapp=<session-id>` after the external browser
 returns. Changing teams cannot read or complete that operation.
 
+Open channel reaches the same Channels detail surface. A linked, read-only
+WhatsApp number shows its messaging limitation and an Inbox doorway; it does
+not offer the email handover form or an unrelated template provider. Existing
+channel access controls remain on that surface.
+
 The person enters a controlled number and internal channel name, then continues to the
 fixed API-origin signup page. Facebook's Embedded Signup runs there with the
 customer's own Meta login, business selection and number verification. Browser

@@ -1,16 +1,24 @@
 import Fastify from 'fastify'
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import { createWhatsAppSignupVerifier } from '@nessie/comms-meta'
-import { createWhatsAppProvider, reconcileWhatsAppSender, type WhatsAppRuntime } from '@nessie/team-admin'
+import { createWhatsAppProvider, reconcileWhatsAppSender, processWhatsAppReceipt,
+  createLivePersonDisplayResolver, type WhatsAppRuntime } from '@nessie/team-admin'
 import { registerWhatsAppConnectRoutes } from '../src/routes/comms/whatsapp-connect.js'
 import { createApiResponse } from '../src/lib/api.js'
 import { commsRouteDeps, withFixture } from './comms-fixture.js'
 import { whatsappProviderFixture } from '../../packages/team-admin/test/whatsapp-provider-fixture.js'
+import { registerCustomerCommsEndpointRoutes } from '../src/routes/customer-comms-endpoints.js'
+import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
+import { registerCustomerCommsSenderRoutes } from '../src/routes/customer-comms-senders.js'
+import { registerCommsOverviewRoutes } from '../src/routes/comms/overview.js'
 
 if (process.env.NESSIE_WHATSAPP_E2E_FIXTURE !== '1' || !process.env.DATABASE_URL?.includes('outbox')) {
   throw new Error('WhatsApp browser fixture requires its explicit flag and a dedicated migrated outbox database.')
 }
 await withFixture(async f => {
+  // The generic fixture's unused email channel is not part of this first-time WhatsApp team.
+  await f.prisma.commsEndpoint.delete({ where: { id: f.endpointId } })
+  await f.prisma.mailboxConnection.delete({ where: { id: f.mailboxId } })
   const app = Fastify()
   const provider = whatsappProviderFixture(createWhatsAppProvider)
   provider.state.online = false
@@ -44,13 +52,20 @@ await withFixture(async f => {
   Object.assign(deps, { parseHeaderValue: (value: string | undefined) => value,
     isJsonContentType: (request: { headers: Record<string, string> }) =>
       request.headers['content-type']?.startsWith('application/json') ?? false,
-    allowedCorsOrigins: new Set([origin]), config: { mode: 'local' } })
+    allowedCorsOrigins: new Set([origin]), personDisplays: createLivePersonDisplayResolver(),
+    config: { mode: 'local', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } } })
   app.addHook('onRequest', async request => {
     if (!configured && request.url === '/api/comms/whatsapp/status') runtime.admitNew = false
   })
   registerWhatsAppConnectRoutes(app, deps, runtime)
+  registerCustomerCommsEndpointRoutes(app, deps)
+  registerCustomerCommsConversationRoutes(app, deps, null, { stages: async () => ({ state: 'not_configured' }) })
+  registerCustomerCommsSenderRoutes(app, deps)
+  registerCommsOverviewRoutes(app, deps, async () => ({ state: 'not_configured' }))
   app.get('/health', () => ({ ok: true }))
-  app.get('/api/comms/endpoints', () => createApiResponse({ endpoints: [], availableMailboxes: [] }))
+  app.get('/api/comms/crm-authorities', () => createApiResponse({ catalogEntryId: 'synthetic-unconfigured-crm',
+    authorities: [], teams: [{ id: f.teamId, name: 'Support', canConfigure: true,
+      externalOrgId: null, externalTeamId: null }] }))
   app.get('/api/comms/newsletter/forms', () => createApiResponse({ forms: [] }))
   app.get('/api/comms/contact-forms', () => createApiResponse({ forms: [] }))
   app.get('/api/comms/meta/status', () => createApiResponse({ configured: false, humanAgentWindow: false }))
@@ -74,6 +89,30 @@ await withFixture(async f => {
   app.post('/api/__fixture/discover', async () => {
     provider.state.hideSender = false; return { ok: true }
   })
+  app.post('/api/__fixture/inbound', async () => {
+    const sender = await f.prisma.commsWhatsAppSender.findFirstOrThrow({ where: {
+      organizationId: f.organizationId, state: 'online' }, include: { business: true } })
+    const messageSid = `SM${randomUUID().replaceAll('-', '')}`
+    const fields = { AccountSid: provider.child.accountSid, MessageSid: messageSid,
+      From: 'whatsapp:+447700900099', To: `whatsapp:${sender.phoneNumber}`, NumMedia: '0',
+      Body: 'Callback text is not used as the stored message.' }
+    provider.messages.set(messageSid, { sid: messageSid, account_sid: provider.child.accountSid,
+      from: fields.From, to: fields.To, body: 'Bonjour, can I book a table for Friday?', num_media: '0',
+      direction: 'inbound', status: 'received', date_created: new Date().toUTCString(), error_code: null })
+    const path = `/api/comms/webhooks/whatsapp/${sender.id}/inbound`
+    const signature = createHmac('sha1', provider.child.authToken).update(Object.keys(fields).sort()
+      .reduce((value, key) => value + key + fields[key as keyof typeof fields], runtime.publicOrigin + path)).digest('base64')
+    for (let retry = 0; retry < 2; retry += 1) {
+      const response = await app.inject({ method: 'POST', url: path, payload: new URLSearchParams(fields).toString(),
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-twilio-signature': signature } })
+      if (response.statusCode !== 200) throw new Error(response.body)
+    }
+    const receipt = await f.prisma.commsWhatsAppReceipt.findFirstOrThrow({ where: { senderId: sender.id, messageSid } })
+    // Controlled queue drain calls the production worker's processor; external HTTP remains synthetic.
+    await processWhatsAppReceipt(runtime, receipt.id)
+    await processWhatsAppReceipt(runtime, receipt.id)
+    return { ok: true }
+  })
   app.post('/api/__fixture/refuse', async () => { provider.state.refuseSenderOnce = true; return { ok: true } })
   app.post('/api/__fixture/revoke', async () => {
     await f.prisma.organizationMember.updateMany({ where: { organizationId: f.organizationId, userId: f.memberId },
@@ -92,6 +131,7 @@ await withFixture(async f => {
   try { await finished } finally {
     await app.close()
     provider.provider.close()
+    await f.prisma.commsWhatsAppReceipt.deleteMany({ where: { organizationId: f.organizationId } })
     await f.prisma.commsWhatsAppSender.deleteMany({ where: { organizationId: f.organizationId } })
     await f.prisma.commsWhatsAppConnectSession.deleteMany({ where: { organizationId: f.organizationId } })
     await f.prisma.commsWhatsAppBusiness.deleteMany({ where: { organizationId: f.organizationId } })

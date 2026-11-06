@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { CommsAccountsPage } from '../../src/pages/CommsAccountsPage'
+import { CommsPage } from '../../src/pages/CommsPage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
@@ -32,6 +33,8 @@ createRoot(root).render(
         <BrowserRouter><ToastProvider><AssistantFixtureProvider><Routes><Route element={<NavigationFixtureFrame />}>
           <Route path="/comms/accounts" element={<CommsAccountsPage />} />
           <Route path="/comms/accounts/:id" element={<CommsAccountsPage />} />
+          <Route path="/comms/inbox" element={<CommsPage />} />
+          <Route path="/comms/conversations/:id" element={<CommsPage />} />
         </Route></Routes></AssistantFixtureProvider></ToastProvider></BrowserRouter>
       </ApiClientProvider>
     </AuthSessionContext.Provider>

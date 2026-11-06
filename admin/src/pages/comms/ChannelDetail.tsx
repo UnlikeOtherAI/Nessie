@@ -17,6 +17,7 @@ import { ChannelRepliesSection } from './ChannelRepliesSection'
 import { ChannelServicesSection } from '../../components/features/comms/services/ChannelServicesSection'
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
 import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-templates/WhatsAppTemplatesLine'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status: ReactNode }) => (
   <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
@@ -49,6 +50,23 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
         ? <ChannelAgentsSection endpoint={endpoint} /> : null}
       <ChannelServicesSection endpoint={endpoint} />
       {endpoint.status === 'read_only' && endpoint.canManage ? <ChannelActivationForm endpointId={endpoint.id} /> : null}
+    </>
+  )
+}
+
+/** A linked WhatsApp number has no email handover or mailbox-activation step. */
+const PendingWhatsAppChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
+  const { t } = useTranslation('comms')
+  const openRoute = useOpenRoute()
+  return (
+    <>
+      <ChannelHeading endpoint={endpoint} status={null} />
+      <Notice className="my-3" tone="info">{t('whatsapp.state.connected')}</Notice>
+      <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+        onClick={() => void openRoute(`/comms/inbox?view=all&endpoint=${encodeURIComponent(endpoint.id)}`)}>
+        {t('navigation.inbox')}
+      </button>
+      {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
     </>
   )
 }
@@ -122,7 +140,9 @@ export const ChannelDetail = ({ id }: { id: string }) => {
   if (endpoints.isError || !endpoint) return <p className="p-4 text-sm text-[color:var(--danger-text)]">{t('accounts.error')}</p>
   return (
     <section className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
-      {isMetaProvider(endpoint.provider) ? <MetaChannel endpoint={endpoint} /> : <EmailChannel endpoint={endpoint} />}
+      {isMetaProvider(endpoint.provider) ? <MetaChannel endpoint={endpoint} />
+        : endpoint.provider === 'whatsapp' && endpoint.status === 'read_only'
+          ? <PendingWhatsAppChannel endpoint={endpoint} /> : <EmailChannel endpoint={endpoint} />}
     </section>
   )
 }
