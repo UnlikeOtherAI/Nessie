@@ -1,4 +1,9 @@
 {
+  "adminCacheRecovery": {
+    "title": "Nessie could not open",
+    "description": "Your saved version is temporarily unavailable. Connect to the internet and try again.",
+    "retry": "Try again"
+  },
   "adminUpdate": {
     "title": "Update Nessie?",
     "description": "A new version is available. Update reloads Nessie. Cancel keeps your current version.",

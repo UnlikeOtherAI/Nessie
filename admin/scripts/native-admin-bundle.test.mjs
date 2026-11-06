@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { writeNativeAdminBundle } from './native-admin-bundle.mjs'
 
@@ -22,15 +22,22 @@ test('inventories the entire runtime and public files; regenerates the exact sam
     const first = await writeNativeAdminBundle(root)
     assert.equal(first.files, 7)
     assert.deepEqual(await writeNativeAdminBundle(root), first)
-    const descriptor = JSON.parse(await readFile(join(root, 'admin-version.json'), 'utf8'))
-    const raw = await readFile(join(root, 'native-admin-bundles', `${first.version}.json`))
+    const descriptor = JSON.parse(await readFile(join(root, '.nessie-native-admin-version.json'), 'utf8'))
+    const raw = await readFile(join(root, '.nessie-native-admin/manifests', `${first.version}.json`))
     assert.equal(createHash('sha256').update(raw).digest('hex'), descriptor.manifestSha256)
     for (const file of JSON.parse(raw).files) {
       const bytes = await readFile(join(root, file.url.slice(1)))
       assert.equal(bytes.length, file.bytes)
       assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256)
+      assert.deepEqual(await readFile(join(root, '.nessie-native-admin/objects',
+        `${file.sha256}${extname(file.url) || '.bin'}`)), bytes)
     }
     await writeFile(join(root, 'admin-assets/unvisited.js'), 'export const screen = 2')
     assert.notEqual((await writeNativeAdminBundle(root)).version, first.version)
+    const firstManifest = JSON.parse(await readFile(join(root, '.nessie-native-admin/manifests', `${first.version}.json`)))
+    for (const file of firstManifest.files) {
+      const bytes = await readFile(join(root, '.nessie-native-admin/objects', `${file.sha256}${extname(file.url) || '.bin'}`))
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, 'old releases remain repairable')
+    }
   } finally { await rm(root, { recursive: true, force: true }) }
 })

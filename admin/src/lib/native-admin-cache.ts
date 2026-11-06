@@ -2,139 +2,228 @@ import { isNativeShell } from './tenant-navigation'
 import { registerServiceWorker } from './web-push'
 
 type Release = { schema: 1; version: string; manifestSha256: string }
-type CacheStatus = { active: string | null; previous: string | null; dismissed: string | null }
+type Operation = { id: string; version: string; status: string }
+type CacheStatus = {
+  protocol: number; active: string | null; selected: string | null; dismissed: string | null
+  generation: number; maxOperationMs: number; operation?: Operation | null
+}
 type UpdateState = { release: Release | null; updating: boolean; failed: boolean }
+type Command = {
+  action: string; version?: string; manifestSha256?: string; operationId?: string
+  expectedGeneration?: number; deadline?: number
+}
+type PendingUpdate = { id: string; release: Release; epoch: number; uncertain?: boolean }
 const EMPTY: UpdateState = { release: null, updating: false, failed: false }
+const HEX = /^[a-f0-9]{64}$/
 const listeners = new Set<() => void>()
 let snapshot = EMPTY
 let installed = false
-let worker: Promise<ServiceWorker> | undefined
+let registration: Promise<ServiceWorkerRegistration> | undefined
+let readyTarget: ServiceWorker | undefined
+let readiness: Promise<ServiceWorker> | undefined
 let currentVersion: string | null = null
+let epoch = 0
 let lastCheck = -Infinity
-let checking: Promise<void> | undefined
-const HEX = /^[a-f0-9]{64}$/
-const CHECK_INTERVAL = 5 * 60 * 1000
-const RECHECK_COOLDOWN = 30_000
+let checking: { epoch: number; promise: Promise<void> } | undefined
+let pendingUpdate: PendingUpdate | undefined
+let reconciling: Promise<void> | undefined
+let seedAttempt = 0
+let seedRunning = false
 
-const publish = (next: UpdateState): void => {
-  snapshot = next
-  listeners.forEach((listener) => listener())
+class CacheError extends Error {
+  constructor(readonly code: string) { super(code) }
 }
+const publish = (next: UpdateState): void => { snapshot = next; listeners.forEach((listener) => listener()) }
 export const nativeAdminUpdateSnapshot = (): UpdateState => snapshot
 export const subscribeNativeAdminUpdate = (listener: () => void): (() => void) => {
   listeners.add(listener)
   return () => { listeners.delete(listener) }
 }
-export const hasNativeAdminCache = (): boolean => installed && worker !== undefined
+export const hasNativeAdminCache = (): boolean => installed && registration !== undefined
 
-const command = async <T>(action: string, release?: {
-  version: string; manifestSha256?: string; fromVersion?: string | null
-}): Promise<T> => {
-  const target = await worker
-  if (!target) throw new Error('Native admin caching is unavailable')
-  return new Promise<T>((resolve, reject) => {
+const post = (target: ServiceWorker, message: Command, timeoutMs: number): Promise<CacheStatus> =>
+  new Promise((resolve, reject) => {
     const channel = new MessageChannel()
     const timeout = window.setTimeout(() => {
-      channel.port1.close()
-      reject(new Error('Native admin cache operation timed out'))
-    }, action === 'seed' || action === 'accept' ? 5 * 60 * 1000 : 5_000)
-    channel.port1.onmessage = (event: MessageEvent<{ ok: boolean; error?: string } & T>) => {
-      window.clearTimeout(timeout)
-      channel.port1.close()
-      if (event.data.ok) resolve(event.data)
-      else reject(new Error(event.data.error ?? 'Native admin cache operation failed'))
+      channel.port1.close(); reject(new CacheError('transport-timeout'))
+    }, timeoutMs)
+    channel.port1.onmessage = (event: MessageEvent<CacheStatus & { ok: boolean; code?: string }>) => {
+      window.clearTimeout(timeout); channel.port1.close()
+      if (!event.data.ok || event.data.protocol !== 1) reject(new CacheError(event.data.code ?? 'unsupported-worker'))
+      else resolve(event.data)
     }
-    target.postMessage({ type: 'nessie.native-admin-cache', action, ...release }, [channel.port2])
+    target.postMessage({ type: 'nessie.native-admin-cache', ...message }, [channel.port2])
   })
-}
 
-/** Only this tiny descriptor is downloaded on a returning launch. */
+const controlChange = (value: ServiceWorkerRegistration): Promise<void> => new Promise((resolve) => {
+  const finish = () => {
+    window.clearTimeout(timer)
+    navigator.serviceWorker.removeEventListener('controllerchange', finish)
+    value.removeEventListener('updatefound', finish)
+    value.installing?.removeEventListener('statechange', finish)
+    resolve()
+  }
+  const timer = window.setTimeout(finish, 500)
+  navigator.serviceWorker.addEventListener('controllerchange', finish)
+  value.addEventListener('updatefound', finish)
+  value.installing?.addEventListener('statechange', finish)
+})
+const currentWorker = async (): Promise<ServiceWorker> => {
+  if (!registration) throw new CacheError('unavailable')
+  const value = await registration
+  const candidate = navigator.serviceWorker.controller ?? value.active
+  if (candidate && candidate === readyTarget && candidate.state !== 'redundant') return candidate
+  if (readiness) return readiness
+  const work = (async () => {
+    const deadline = Date.now() + 20_000
+    while (Date.now() < deadline) {
+      const target = navigator.serviceWorker.controller ?? value.active
+      if (target && target.state !== 'redundant') {
+        try {
+          await post(target, { action: 'status', version: currentVersion! }, 1_500)
+          if (target === (navigator.serviceWorker.controller ?? value.active) && target.state !== 'redundant') {
+            readyTarget = target; return target
+          }
+        } catch { /* An installed push-only worker must yield to the cache worker. */ }
+      }
+      await controlChange(value)
+    }
+    throw new CacheError('unavailable')
+  })()
+  readiness = work
+  try { return await work } finally { if (readiness === work) readiness = undefined }
+}
+const command = async (message: Command): Promise<CacheStatus> => post(await currentWorker(), message,
+  message.deadline ? Math.max(5_000, message.deadline - Date.now() + 10_000) : 5_000)
+
+/** Unknown completion stays busy until the durable operation is cancelled or confirmed. */
+const reconcile = (): Promise<void> => {
+  if (!pendingUpdate || reconciling) return reconciling ?? Promise.resolve()
+  const pending = pendingUpdate
+  pending.uncertain = true
+  const work = (async () => {
+    try {
+      const result = await command({ action: 'cancel', operationId: pending.id, version: pending.release.version })
+      if (pendingUpdate?.id !== pending.id) return
+      pendingUpdate = undefined
+      if (result.operation?.status === 'committed') window.location.reload()
+      else if (epoch === pending.epoch) publish({ release: pending.release, updating: false, failed: true })
+    } catch {
+      window.setTimeout(() => { if (pendingUpdate?.id === pending.id) void reconcile() }, 2_000)
+    }
+  })()
+  reconciling = work
+  return work.finally(() => { if (reconciling === work) reconciling = undefined })
+}
 const latestRelease = async (): Promise<Release> => {
-  const response = await fetch('/admin-version.json', { cache: 'no-store', credentials: 'omit', redirect: 'error',
-    signal: AbortSignal.timeout(1_000) })
-  if (!response.ok || Number(response.headers.get('content-length')) > 1024) throw new Error('Admin version unavailable')
+  const response = await fetch('/.nessie-native-admin-version.json', { cache: 'no-store', credentials: 'omit',
+    redirect: 'error', signal: AbortSignal.timeout(1_000) })
+  if (!response.ok || Number(response.headers.get('content-length')) > 1024) throw new CacheError('version-unavailable')
   const text = await response.text()
-  if (text.length > 1024) throw new Error('Invalid admin version')
+  if (text.length > 1024) throw new CacheError('invalid-version')
   const release = JSON.parse(text) as Partial<Release>
   if (release.schema !== 1 || typeof release.version !== 'string' || !HEX.test(release.version)
-    || typeof release.manifestSha256 !== 'string' || !HEX.test(release.manifestSha256)) throw new Error('Invalid admin version')
+    || typeof release.manifestSha256 !== 'string' || !HEX.test(release.manifestSha256)) throw new CacheError('invalid-version')
   return release as Release
 }
-
 export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual): Promise<void> => {
-  if (!worker || !currentVersion || snapshot.updating) return Promise.resolve()
-  if (checking) return checking
-  if (!manual && Date.now() - lastCheck < RECHECK_COOLDOWN) return Promise.resolve()
+  if (!registration || !currentVersion || snapshot.updating) return Promise.resolve()
+  if (checking?.epoch === epoch) return checking.promise
+  if (!manual && Date.now() - lastCheck < 30_000) return Promise.resolve()
   lastCheck = Date.now()
-  checking = (async () => {
+  const captured = epoch
+  const work = (async () => {
     try {
       const [release, status] = await Promise.all([
-        latestRelease(), command<CacheStatus>('status', { version: currentVersion! }),
+        latestRelease(), command({ action: 'status', version: currentVersion! }),
       ])
+      if (captured !== epoch || snapshot.updating) return
       if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
         publish({ release, updating: false, failed: false })
       } else if (reloadIfCurrent) window.location.reload()
-    } catch {
-      // Version discovery is never a rendering gate or a reason to discard an accepted bundle.
-      if (reloadIfCurrent) window.location.reload()
-    }
-  })().finally(() => { checking = undefined })
-  return checking
+    } catch { if (captured === epoch && reloadIfCurrent) window.location.reload() }
+  })()
+  const check = { epoch: captured, promise: work }
+  checking = check
+  return work.finally(() => { if (checking === check) checking = undefined })
 }
-
 export const dismissNativeAdminUpdate = async (): Promise<void> => {
   const release = snapshot.release
   if (!release || snapshot.updating) return
-  try { await command('dismiss', release); publish(EMPTY) }
-  catch { publish({ ...snapshot, failed: true }) }
+  const captured = ++epoch
+  try {
+    await command({ action: 'dismiss', version: release.version })
+    if (epoch === captured) publish(EMPTY)
+  } catch { if (epoch === captured) publish({ release, updating: false, failed: true }) }
 }
-
 export const acceptNativeAdminUpdate = async (): Promise<void> => {
   const release = snapshot.release
   if (!release || snapshot.updating) return
+  const captured = ++epoch
+  const pending: PendingUpdate = { id: crypto.randomUUID(), release, epoch: captured }
+  pendingUpdate = pending
   publish({ release, updating: true, failed: false })
   try {
-    await command('accept', { ...release, fromVersion: currentVersion })
-    // A full new document, at the exact route/query/fragment. The worker now serves
-    // only the complete accepted release, independent of the browser HTTP cache.
-    window.location.reload()
-  } catch { publish({ release, updating: false, failed: true }) }
+    const status = await command({ action: 'status', version: currentVersion! })
+    if (pendingUpdate?.id !== pending.id) return
+    const result = await command({ action: 'accept', version: release.version, manifestSha256: release.manifestSha256,
+      operationId: pending.id, expectedGeneration: status.generation,
+      deadline: Date.now() + Math.min(status.maxOperationMs, 4 * 60 * 1000) })
+    if (pendingUpdate?.id !== pending.id) return
+    pendingUpdate = undefined
+    if (result.operation?.status === 'committed') window.location.reload()
+    else publish({ release, updating: false, failed: true })
+  } catch { if (pendingUpdate?.id === pending.id) await reconcile() }
 }
-
-/** Native recovery reloads remain pinned; a deliberate Full refresh can reopen Cancel. */
+const seed = async (): Promise<void> => {
+  if (!registration || !currentVersion || seedRunning) return
+  seedRunning = true
+  try {
+    const status = await command({ action: 'status', version: currentVersion })
+    if (status.selected && status.selected !== currentVersion) { window.location.reload(); return }
+    if (status.active) return
+    await command({ action: 'seed', version: currentVersion, operationId: crypto.randomUUID(),
+      expectedGeneration: status.generation, deadline: Date.now() + Math.min(status.maxOperationMs, 4 * 60 * 1000) })
+  } catch {
+    seedAttempt += 1
+    window.setTimeout(() => { void seed() }, Math.min(60_000, 1_000 * 2 ** Math.min(seedAttempt, 6)))
+  } finally { seedRunning = false }
+}
 export const requestNativeAdminRefresh = (): boolean => {
   if (!hasNativeAdminCache()) return false
-  void checkNativeAdminUpdate(true)
+  if (snapshot.updating) window.location.reload()
+  else void checkNativeAdminUpdate(true)
   return true
 }
-
 export const installNativeAdminCache = (): void => {
   if (!import.meta.env.PROD || !isNativeShell() || installed) return
   installed = true
-  // Older installed wrappers inject their own freshness checker. Claim its shared
-  // guard before those scripts run, so they cannot silently override Cancel.
   ;(window as Window & { __nessieBuildFreshnessInstalled?: boolean }).__nessieBuildFreshnessInstalled = true
   const version = document.querySelector<HTMLMetaElement>('meta[name="nessie-admin-release"]')?.content
   if (!version || !HEX.test(version) || !('serviceWorker' in navigator)) return
   currentVersion = version
-  worker = (async () => {
-    const registration = await registerServiceWorker()
-    const ready = registration.active ? registration : await navigator.serviceWorker.ready
-    if (!ready.active) throw new Error('Native admin cache worker did not activate')
-    return ready.active
+  registration = (async () => {
+    const existing = await navigator.serviceWorker.getRegistration('/')
+    if (!existing) return registerServiceWorker()
+    void registerServiceWorker().catch(() => undefined)
+    return existing
   })()
-  void worker.then(async () => {
-    const status = await command<CacheStatus>('status', { version })
-    if (status.active && status.active !== version) { window.location.reload(); return }
-    if (!status.active) {
-      // One complete initial download. It does not hold React, auth or the first paint.
-      window.setTimeout(() => { void command('seed', { version }).catch(() => undefined) }, 1_500)
-    }
+  void currentWorker().then(() => {
+    window.setTimeout(() => { void seed() }, 1_500)
     void navigator.storage?.persist?.().catch(() => false)
-  }).catch(() => undefined)
+  }).catch(() => { window.setTimeout(() => { void seed() }, 5_000) })
   void checkNativeAdminUpdate()
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    readyTarget = undefined; readiness = undefined
+    void command({ action: 'status', version }).catch(() => undefined)
+    if (pendingUpdate) void reconcile()
+    else void seed()
+  })
   const whenVisible = () => {
-    if (document.visibilityState === 'visible') void checkNativeAdminUpdate()
+    if (document.visibilityState !== 'visible') return
+    if (pendingUpdate?.uncertain) void reconcile()
+    else if (pendingUpdate) return
+    else { void checkNativeAdminUpdate(); void seed() }
   }
   window.addEventListener('focus', whenVisible)
   window.addEventListener('pageshow', whenVisible)
@@ -144,5 +233,5 @@ export const installNativeAdminCache = (): void => {
   window.addEventListener('nessie:admin-full-refresh', (event) => {
     if (requestNativeAdminRefresh()) event.preventDefault()
   })
-  window.setInterval(whenVisible, CHECK_INTERVAL)
+  window.setInterval(whenVisible, 5 * 60 * 1000)
 }

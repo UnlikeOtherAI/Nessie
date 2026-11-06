@@ -1,4 +1,9 @@
 {
+  "adminCacheRecovery": {
+    "title": "Nessie se nepodařilo otevřít",
+    "description": "Uložená verze je dočasně nedostupná. Připojte se k internetu a zkuste to znovu.",
+    "retry": "Zkusit znovu"
+  },
   "adminUpdate": {
     "title": "Aktualizovat Nessie?",
     "description": "Je dostupná nová verze. Aktualizace znovu načte Nessie. Zrušením ponecháte současnou verzi.",

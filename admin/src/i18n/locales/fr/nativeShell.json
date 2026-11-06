@@ -1,4 +1,9 @@
 {
+  "adminCacheRecovery": {
+    "title": "Impossible d’ouvrir Nessie",
+    "description": "Votre version enregistrée est temporairement indisponible. Connectez-vous à Internet et réessayez.",
+    "retry": "Réessayer"
+  },
   "adminUpdate": {
     "title": "Mettre Nessie à jour ?",
     "description": "Une nouvelle version est disponible. La mise à jour recharge Nessie. Annuler conserve votre version actuelle.",

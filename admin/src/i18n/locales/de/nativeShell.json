@@ -1,4 +1,9 @@
 {
+  "adminCacheRecovery": {
+    "title": "Nessie konnte nicht geöffnet werden",
+    "description": "Ihre gespeicherte Version ist vorübergehend nicht verfügbar. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.",
+    "retry": "Erneut versuchen"
+  },
   "adminUpdate": {
     "title": "Nessie aktualisieren?",
     "description": "Eine neue Version ist verfügbar. Die Aktualisierung lädt Nessie neu. Mit Abbrechen behalten Sie Ihre aktuelle Version.",

@@ -1,4 +1,9 @@
 {
+  "adminCacheRecovery": {
+    "title": "Impossibile aprire Nessie",
+    "description": "La versione salvata non è temporaneamente disponibile. Connettiti a Internet e riprova.",
+    "retry": "Riprova"
+  },
   "adminUpdate": {
     "title": "Aggiornare Nessie?",
     "description": "È disponibile una nuova versione. L’aggiornamento ricarica Nessie. Annulla mantiene la versione attuale.",

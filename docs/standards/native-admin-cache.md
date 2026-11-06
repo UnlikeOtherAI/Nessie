@@ -11,8 +11,8 @@ UOA authority or selected-team admission.
 precompression. It includes the entry document, public boot scripts, all lazy
 screens, locale catalogs, fonts, images, workers and WASM. Preview fixtures,
 source maps, compressed duplicates and service-worker implementation files are
-excluded. The entry carries its release ID. `/admin-version.json` is the small
-current pointer; `/native-admin-bundles/<id>.json` contains file paths, decoded
+excluded. The entry carries its release ID. `/.nessie-native-admin-version.json` is the small
+current pointer; `/.nessie-native-admin/manifests/<id>.json` contains file paths, decoded
 byte lengths and SHA-256 hashes. The pointer is written last.
 
 `native-admin-cache-worker.js`, imported by the existing push service worker,
@@ -23,6 +23,26 @@ origin, without credentials or redirects. API responses are never saved there.
 The previous release and releases pinned by open desktop windows remain
 available. Public filenames such as `boot-theme.js` come from the window's
 release, just like hashed chunks; an active-pointer change cannot mix them.
+
+Operation IDs, worker-enforced deadlines, window pins and cache lifecycle records
+share one durable transaction owner. Garbage collection marks only unreferenced
+names as retiring inside that transaction, then deletes their bytes. An operation
+cannot activate a retiring name. Transport uncertainty is reconciled before the
+dialog allows cancellation or another attempt. Discovery results are fenced by
+the current decision generation, including during worker replacement.
+
+First adoption records the selected version before preparation completes. A
+declined update therefore cannot change that selection when the app is killed
+during its first download. Preparation retries; incomplete files remain outside
+the runnable active pointer.
+
+The nginx image publishes content-addressed objects and manifests into the
+explicit named volume `nessie-admin-release-archive`, outside every checkout.
+Objects are deduplicated by hash; an existing immutable filename is never
+overwritten. Manifests publish after their objects. Blue-green replicas share
+this archive, so the prior version remains retrievable after its container is
+retired. Native repair verifies the exact accepted version, including public
+files and entry HTML. The dot-prefixed HTTP namespace cannot be a team slug.
 
 The native startup loads the accepted entry and runtime files from the engine's
 disk cache. It independently requests the version pointer with a one-second
