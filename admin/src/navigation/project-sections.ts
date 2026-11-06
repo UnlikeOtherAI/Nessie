@@ -49,7 +49,6 @@ export const PROJECT_SETTINGS_SECTIONS = [
   'people',
   'boards',
   'fields',
-  'sources',
   'computers',
 ] as const
 

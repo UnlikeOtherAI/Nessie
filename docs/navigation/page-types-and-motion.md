@@ -127,7 +127,7 @@ shrinks.
 | a knowledge space (`KnowledgeWorkspace`) | `view` | `full` · `column` · `tree` (default: the `knowledgeViewMode` cookie) |
 | an agent's screen (`AgentScreenViewer`) | `browserTab` | one per tab the agent's cloud browser has open |
 | a project board (`ProjectView`) | `board` | one per board of the project (default: the project's default board) |
-| project settings (`ProjectSettingsPage`) | `section` | `general` · `people` · `boards` · `fields` · `sources` (Connected tools) · `computers`; a change clears `source`, which selects one connected tool inside Connected tools |
+| project settings (`ProjectSettingsPage`) | `section` | `general` · `people` · `boards` · `fields` · `computers`; connected sources live in board settings (`tab=sources`, `source` selects the connection) |
 | a conversation's Details (`useDetailsSection`) | `section` | `general` · `agents` · `notifications` · `responses` · `automations` (as the conversation offers); People is the `/info/members` route, not a value |
 | the members roster (`MembersRosterPanel`) | `tab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers; on a team's roster only for the working team, whose rules its routes read) |
 | the local roster (`LocalPeopleRoster`, an install with no sign-in provider) | `tab` | `active` · `deactivated` |

@@ -359,6 +359,9 @@ a new connection or permission card from the confined run.
   `@nessie/api test:clients-services` (the requests read, with
   `DATABASE_URL`), and the headless `test:e2e:clients-services` journey
   (local only, never in CI).
+  The conversation-request privacy test checks the exact metadata projection.
+  It covers private booking dates both distinct from and shared with activity
+  timestamps, so permitted metadata cannot be mistaken for a leaked form value.
 
 ## Verification
 
@@ -376,6 +379,6 @@ kickoff) and `test/db/clients-service-request.test.ts` /
 `test/db/clients-service-website-chat.test.ts` (refusals, limits, the one
 proposal per message, the start job, approval placement, website chat).
 
-The conversation-request privacy fixture uses fixed activity timestamps and a
-different private input date. It checks that timestamps remain visible while
-the input field and its value remain absent, without depending on today's date.
+The conversation-request privacy fixture uses fixed activity timestamps. Its
+distinct private date also receives an explicit value-absence assertion; both
+scenarios check the exact public fields without depending on today's date.
