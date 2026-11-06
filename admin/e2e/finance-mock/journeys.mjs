@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
 
 /** Continuous person-facing actions, independent of the catalogue render sweep. */
-export const verifyFinanceJourneys = async (browser, origin) => {
+export const verifyFinanceJourneys = async (browser, origin, output) => {
   const outcomes = []
   for (const width of [1280, 390]) {
     console.log(`Finance continuous journeys: ${width}px`)
@@ -52,6 +53,7 @@ export const verifyFinanceJourneys = async (browser, origin) => {
     await page.getByRole('button', { name: 'Help / chat', exact: true }).click()
     if (width === 390) {
       await page.getByRole('dialog').waitFor()
+      await page.screenshot({ path: resolve(output, `receipt_help_open-${width}.png`), animations: 'disabled' })
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({ state: 'hidden' })
     } else {
@@ -59,7 +61,8 @@ export const verifyFinanceJourneys = async (browser, origin) => {
       await page.getByRole('button', { name: 'Help / chat', exact: true }).click()
       await page.getByRole('heading', { name: 'Help', exact: true }).waitFor()
     }
-    outcomes.push({ width, flow: 'Team retirement clears edits; Help opens and closes' })
+    outcomes.push({ width, flow: 'Team retirement clears edits; Help opens and closes',
+      ...(width === 390 ? { screenshot: `receipt_help_open-${width}.png`, state: 'receipt_help_open' } : {}) })
 
     await start('upload')
     await page.locator('input[type="file"]').setInputFiles([
@@ -67,9 +70,20 @@ export const verifyFinanceJourneys = async (browser, origin) => {
       { name: 'mock-scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF mock fixture') },
     ])
     await page.getByText('mock-receipt.pdf, mock-scan.pdf', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, `upload_selected-${width}.png`), animations: 'disabled' })
     await click('Upload 2 files', 'upload_progress')
     await click('View upload result', 'upload_partial')
-    outcomes.push({ width, flow: 'Local file selection and mock partial upload' })
+    outcomes.push({ width, flow: 'Local file selection and mock partial upload',
+      screenshot: `upload_selected-${width}.png`, state: 'upload_selected' })
+
+    await start('upload')
+    await page.locator('input[type="file"]').setInputFiles({ name: 'reset.pdf', mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF mock fixture') })
+    await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
+    assert.equal(await page.locator('input[type="file"]').evaluate(input => input.files.length), 0)
+
+    await start('account')
+    assert.equal(await page.getByText('Recorded balance', { exact: true }).evaluate(node => node.parentElement.tagName), 'DIV')
 
     await start('receipt_failed')
     await click('Retry processing', 'damaged_processing')
@@ -98,6 +112,8 @@ export const verifyFinanceJourneys = async (browser, origin) => {
     outcomes.push({ width, flow: 'Resolve reconciliation difference' })
 
     await start('agent_request')
+    assert.equal(await page.getByLabel('Message', { exact: true }).inputValue(), '')
+    await page.getByLabel('Message', { exact: true }).fill('Review the sample receipts')
     await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await at('agent_received')
     await click('Receipt-category proposal for three selected receipts', 'agent_review')

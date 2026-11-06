@@ -5,7 +5,7 @@ export const MockFields = ({ node, props, runtime }: {
 }) => {
   const label = mockText(props.label)
   const id = `finance-${node.id}`
-  const value = runtime.fields[node.id] ?? mockText(props.value ?? props.placeholder)
+  const value = runtime.fields[node.id] ?? mockText(node.component === 'textarea' ? props.value : props.value ?? props.placeholder)
   const change = (next: string) => runtime.field(node.id, next)
   const classes = 'min-h-11 w-full rounded-lg border border-[color:var(--line)] bg-[color:var(--main)] px-3 py-2'
   if (node.component === 'checkbox') return (
@@ -20,6 +20,7 @@ export const MockFields = ({ node, props, runtime }: {
       onChange={event => change(event.target.value)}>
       {(props.options as unknown[]).map(option => <option key={mockText(option)}>{mockText(option)}</option>)}
     </select> : node.component === 'textarea' ? <textarea id={id} className={classes} value={value}
+      placeholder={mockText(props.placeholder)}
       rows={Number(props.rows ?? 4)} onChange={event => change(event.target.value)} />
       : node.component === 'upload' ? <input id={id} className={classes} type="file" multiple
         onChange={event => { change([...event.target.files ?? []].map(file => file.name).join(', ')) }} />

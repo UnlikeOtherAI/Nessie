@@ -78,14 +78,14 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-5">
           <div className="flex flex-wrap items-center gap-3"><MockNodes nodes={screen.context} runtime={runtime} /></div>
-          <MockNodes
+          <MockNodes key={snapshot.epoch}
           nodes={header.length ? screen.content.slice(screen.content[1]?.component === 'divider' ? 2 : 1) : screen.content}
           runtime={runtime} /></div>}
     </PageBody>
     <Sheet open={Boolean(overlayContent)} onClose={() => setOverlay(null)} title={t('help')} side="right" size="md">
       <div className="grid h-full content-start gap-4 overflow-y-auto bg-[color:var(--main)] p-5">
         <button type="button" className="min-h-11 text-right underline" onClick={() => setOverlay(null)}>{t('close')}</button>
-        <MockNodes nodes={overlayContent?.content ?? []} runtime={runtime} />
+        <MockNodes key={snapshot.epoch} nodes={overlayContent?.content ?? []} runtime={runtime} />
       </div>
     </Sheet>
   </div>

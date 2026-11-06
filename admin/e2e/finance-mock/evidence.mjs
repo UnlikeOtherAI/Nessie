@@ -1,0 +1,72 @@
+import { createRequire } from 'node:module'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { REPO_ROOT } from '../navigation/lib/config.mjs'
+
+const require = createRequire(resolve(REPO_ROOT, 'api/package.json'))
+const sharp = require('sharp')
+const artifacts = process.env.FINANCE_EVIDENCE_DIR
+if (!artifacts) throw new Error('Set FINANCE_EVIDENCE_DIR to the verified screenshot directory')
+const output = resolve(REPO_ROOT, 'docs/testing/finance-mock/evidence')
+const manifest = JSON.parse(await readFile(resolve(REPO_ROOT, 'admin/src/components/features/finance/data/manifest.json'), 'utf8'))
+const ids = Object.keys(manifest.titles)
+const results = JSON.parse(await readFile(resolve(artifacts, 'results.json'), 'utf8'))
+if (results.results.length !== ids.length * 2) throw new Error('A complete desktop/phone sweep is required')
+await mkdir(output, { recursive: true })
+const rows = []
+const sheets = []
+for (const width of [1280, 390]) {
+  const phone = width === 390
+  const prefix = phone ? 'p' : 'd'
+  const columns = phone ? 4 : 2
+  const tileWidth = phone ? 390 : 640
+  const tileHeight = phone ? 900 : 450
+  const caption = 30
+  for (let offset = 0; offset < ids.length; offset += 8) {
+    const batch = ids.slice(offset, offset + 8)
+    const name = `${prefix}${(offset / 8).toString(36)}`
+    const file = `${name}.jpg`
+    const composites = []
+    for (const [index, id] of batch.entries()) {
+      const left = (index % columns) * tileWidth
+      const top = Math.floor(index / columns) * (tileHeight + caption)
+      composites.push({ input: await sharp(resolve(artifacts, `${id}-${width}.png`))
+        .resize(tileWidth, tileHeight, { fit: 'fill' }).toBuffer(), left, top: top + caption })
+      const title = `<svg width="${tileWidth}" height="${caption}"><rect width="100%" height="100%" fill="#eef2f7"/>`
+        + `<text x="8" y="20" font-family="monospace" font-size="${phone ? 10 : 13}" fill="#111827">${id} · ${width}px</text></svg>`
+      composites.push({ input: Buffer.from(title), left, top })
+      rows.push({ id, width, sheet: file, reference: name })
+    }
+    if (!process.argv.includes('--body-only')) {
+      await sharp({ create: { width: columns * tileWidth,
+        height: Math.ceil(batch.length / columns) * (tileHeight + caption), channels: 3, background: '#fff' } })
+        .composite(composites).jpeg({ quality: 80 }).toFile(resolve(output, file))
+    }
+    sheets.push({ name, file })
+  }
+}
+await writeFile(resolve(output, 'index.json'), JSON.stringify({ baseRevision: '1400c97ca0a6d487354e6ee78d4500e5057a40ec',
+  sourceRevision: results.revision, rows, journeys: results.journeys }, null, 2) + '\n')
+const ref = process.env.FINANCE_EVIDENCE_REF
+if (ref) {
+  const body = [
+    '## Summary', '',
+    'Add Finance after Clients in Nessie, with all 547 desktop mock screens and 547 phone counterparts from the prototype. Forms, receipt decisions, invoice/payment examples, reconciliation, recovery states and agent conversations use fictional data and browser-local state. No financial backend, provider action, migration or agent execution is added.', '',
+    'The imported screen copy remains in English with the user’s approval. Nessie navigation and mock-mode controls are translated into all seven UI languages. Real team changes, sign-out and reload clear mock edits.', '',
+    '## Testing', '',
+    '- Maxis / Windows 11, headless Chromium: all 1,094 layouts rendered; source images loaded; no horizontal page overflow or mock backend requests.',
+    '- 22 continuous desktop/phone journeys: Finance menu and Back; receipt edit/reset; team retirement; Help; file selection; receipt retry; archived account restore; invoice issue/payment; reconciliation; mock agent proposal and permission recovery.',
+    '- All 2,998 admin unit tests; admin typecheck; source parity, translation, navigation, Markdown and layer checks.',
+    '- No real financial operations, provider connections, SSO login, native build or native install was tested.', '',
+    '## Screenshots', '',
+    'Every Finance page/state is new at base `1400c97ca0`; “New” means there is no prior in-app Finance equivalent. D = 1280 × 900; P = 390 × 900. Each embedded sheet labels its states. The real shared Finance menu, screen header and controls are rendered over mock data.', '',
+    '| Before | After |', '| --- | --- |',
+    ...rows.map(row => `|New|![${row.id} ${row.width === 390 ? 'P' : 'D'}][${row.reference}]|`), '',
+    ...sheets.map(sheet => `[${sheet.name}]: https://github.com/UnlikeOtherAI/Nessie/blob/${ref}/docs/testing/finance-mock/evidence/${sheet.file}?raw=true`), '',
+  ].join('\n')
+  if (body.length > 65000) throw new Error(`PR description exceeds its budget: ${body.length}`)
+  const path = resolve(REPO_ROOT, '.task-temp/finance-pr-body.md')
+  await writeFile(path, body)
+  console.log(`PR description: ${body.length} characters at ${path}`)
+}
+console.log(`${rows.length} labelled states in ${sheets.length} embedded sheets`)

@@ -40,10 +40,13 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       : props.name === 'receipt' ? 'fileText' : 'credits'} />
     case 'badge': return <span className="w-fit rounded-full border border-[color:var(--line)] px-2 py-1 text-xs">{text}</span>
     case 'alert': return <p role="status" className="rounded-lg border border-[color:var(--line)] p-4 text-sm">{text}</p>
-    case 'stat': return <button type="button" onClick={press} className="grid min-h-20 flex-1 gap-2 rounded-lg border border-[color:var(--line)] p-4 text-left">
-      <span className="text-sm text-[color:var(--tx2)]">{mockText(props.label)}</span>
-      <span className="text-xl font-semibold">{mockText(props.value)}</span>
-    </button>
+    case 'stat': {
+      const content = <><span className="text-sm text-[color:var(--tx2)]">{mockText(props.label)}</span>
+        <span className="text-xl font-semibold">{mockText(props.value)}</span></>
+      const className = 'grid min-h-20 flex-1 gap-2 rounded-lg border border-[color:var(--line)] p-4 text-left'
+      return interactive ? <button type="button" onClick={press} className={className}>{content}</button>
+        : <div className={className}>{content}</div>
+    }
     case 'section': {
       if (interactive) return <div role="button" tabIndex={0} data-finance-node={node.id}
         onClick={press} onKeyDown={event => {
