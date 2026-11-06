@@ -997,3 +997,5 @@ employment-link policy, local browser journey and manual follow-up checks.
 ## Board connected sources settings
 
 See [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
+
+Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).

@@ -19,6 +19,7 @@ import {
   useMobileLayout,
   useNativeAndroidApp,
   useNativeLargePhoneLandscapeApp,
+  useNativeTabletSidebarApp,
   useNativeIPadApp,
   useNativePhoneApp,
   useNavigationLayout,
@@ -184,8 +185,7 @@ const AuthenticatedAdminShellLayout = () => {
     attentionCountByProjectId.set(projectId, (attentionCountByProjectId.get(projectId) ?? 0) + count);
   }
   const mobileLayout = useMobileLayout();
-  // Phones get the hamburger drawer; tablets (iPad) keep the secondary sidebar
-  // pinned even though they are "mobile" (their native tab bar replaces the rail).
+  // Tablets keep the section list pinned when their window has room.
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
@@ -194,6 +194,7 @@ const AuthenticatedAdminShellLayout = () => {
   // reload leaves behind, and macOS draws its titlebar furniture in it.
   const desktopApp = isDesktopApp();
   const nativeIPadApp = useNativeIPadApp();
+  const tabletSidebar = useNativeTabletSidebarApp();
   const nativeAndroidApp = useNativeAndroidApp();
   const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp();
   const nativePhoneApp = useNativePhoneApp();
@@ -218,7 +219,8 @@ const AuthenticatedAdminShellLayout = () => {
   // native app's own tab bar on phone/iPad — drop the entire top bar. Navigation
   // lives in the bottom bar (which carries its own Search tab) and each page
   // supplies its own mobile header (hamburger + title).
-  const hideTopBar = isComposeRoute || showWebTabBar || (nativeShell && (nativePhoneApp || nativeIPadApp));
+  const hideTopBar = isComposeRoute || showWebTabBar
+    || (nativeShell && !tabletSidebar && (nativePhoneApp || nativeIPadApp));
 
   // Capture the matched route as a concrete element. The phone transition
   // keeps that element mounted while it leaves; retaining a live <Outlet>
@@ -281,7 +283,7 @@ const AuthenticatedAdminShellLayout = () => {
     onSearch: () => window.dispatchEvent(new Event('nessie:open-search-overlay')),
     onHelp: () => navigate('/feedback'),
   });
-  useScreenBar(shellBar, { active: navigationLayout === 'split' && nativeShell, layerKey: SHELL_LAYER_KEY });
+  useScreenBar(shellBar, { active: navigationLayout === 'split' && nativeShell && !tabletSidebar, layerKey: SHELL_LAYER_KEY });
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
     shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
     unreadDirectMessageCount: unreadDirectMessages.data?.length ?? 0,
@@ -388,7 +390,7 @@ const AuthenticatedAdminShellLayout = () => {
                   <AnnouncementStrip />
                   {hideTopBar ? null : (
                     <TopBar
-                      hideSearch={nativeIPadApp}
+                      hideSearch={nativeIPadApp && !tabletSidebar}
                       onLogout={shell.logoutAndRedirect}
                       showAccountMenu={mobileLayout}
                     />
@@ -420,18 +422,16 @@ const AuthenticatedAdminShellLayout = () => {
                     (ClientsIntroGate): one gate for every /comms route. Mail is a
                     person's own connected mailbox and stays open to them. */}
                 {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <ClientsIntroGate /> : null}
-                {(nativeIPadApp || nativePhoneApp) && <TeamSwitcher variant="native-bridge" />}
-                {(nativeIPadApp || nativePhoneApp) ? (
+                {(!tabletSidebar && (nativeIPadApp || nativePhoneApp)) && <TeamSwitcher variant="native-bridge" />}
+                {(!tabletSidebar && (nativeIPadApp || nativePhoneApp)) ? (
                   <UserMenuTrigger
                     nativeShellBridge
                     onLogout={shell.logoutAndRedirect}
                     placement="topbar"
                   />
                 ) : null}
-                {/* The iPad draws the same native creation control over its
-                    channels column that the phone floats over its list, so
-                    both reach the shell's create handlers through one bridge. */}
-                {nativeIPadApp || nativePhoneApp ? (
+                {/* Phone and older iPad builds reach creation through the native bridge. */}
+                {!tabletSidebar && (nativeIPadApp || nativePhoneApp) ? (
                   <NativeCreationBridge
                     onCreateAgent={shell.navigateToNewAgent}
                     onCreateChannel={shell.openCreateChannel}
