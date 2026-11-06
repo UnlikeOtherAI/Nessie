@@ -115,6 +115,14 @@ WhatsApp number. No access token appeared afterward and no WhatsApp test message
 was sent. Customer onboarding must use each customer's own Meta login and
 number verification, without another administrator approval per customer.
 
+On 6 November, the signed-in Facebook Chrome profile was reconnected through
+its native remote-debugging prompt. Twilio Console was signed out in that same
+profile and reached its own password page. The Console session is still needed
+for Nessie's own-company Self Sign-up prerequisite and account support. No
+Twilio sender was created, source number removed, SMS callback changed or
+WhatsApp test sent during that attempt. Facebook sign-in does not sign in to
+Twilio; provider API credentials are not Console login credentials.
+
 The user requires the same managed arrangement as Twilio SMS: customers connect
 from Clients and spend UOA-managed team credits, while Nessie configures the
 provider. On 6 November the user explicitly selected Twilio for WhatsApp.

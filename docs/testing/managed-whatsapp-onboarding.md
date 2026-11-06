@@ -233,6 +233,26 @@ live identity-reader check also passed: 20 API tests, no skips. API/admin/
 worker/team-admin type checks passed through Turbo. These results do not
 establish live Twilio or Meta messaging.
 
+The follow-up visual review inspected all 12 newly pictured states (linked
+channel, occupied number, and hosted failure, completion, expiry and new-tab
+entry, each at both widths). Its accuracy fixes are applied in every locale:
+the channel list says Not active yet, the number error gives a conditional
+recovery route, and hosted completion/expiry name the next step. The number
+error now belongs to the phone field and clears when that number changes;
+failure text precedes Try again, and the channel action says Open Inbox.
+The suggested no-action reassurance was not adopted: credit funding may still
+require customer action once canonical billing is connected.
+
+Revision `c64215629b02f701eca5fc9b817fbb25e9b8e436` passed both complete browser
+runs after those fixes, with 47 successful screenshots. They also prove phone
+Back to Channels and reopening the same channel, plus reloading an expired
+same-tab handoff and returning to the original connection. Only the non-secret
+return-mode boolean survives in history state. The final changed screenshots
+were visually checked at both widths. The full root lint passed all 48 package
+tasks, and the focused API/admin graph passed 84 tasks including 20 API tests.
+The matching result JSON and revision-labelled lint logs are retained under the
+artifact directory above. External providers remain synthetic in these checks.
+
 The review's suggested provider-failure causes were not adopted: this backend
 already verifies the completed Facebook proof. Recovery instead points to the
 number's status in the Meta business account. Another administrator cannot
