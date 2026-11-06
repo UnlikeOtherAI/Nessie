@@ -201,7 +201,6 @@ const seed = async (): Promise<void> => {
     if (status.selected && status.selected !== currentVersion && status.pinnedVersion !== currentVersion) {
       window.location.reload(); return
     }
-    if (status.active) return
     await command({ action: 'seed', version: currentVersion, operationId: crypto.randomUUID(),
       expectedGeneration: status.generation, deadline: Date.now() + Math.min(status.maxOperationMs, 4 * 60 * 1000) })
   } catch {

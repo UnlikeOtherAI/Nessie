@@ -154,6 +154,7 @@ for (const [name, options] of Object.entries({
     await page.getByRole('link', { name: 'Try again', exact: true }).click()
     await row().waitFor()
     assert.equal(await version(), c.version, 'recovery does not substitute an unaccepted release')
+    await waitForNativeCache(page, c.version)
     assert.equal(await page.evaluate(async () => {
       for (const name of await caches.keys()) if (name.startsWith('nessie-native-admin-')) {
         if ((await (await caches.open(name)).keys()).some((key) => new URL(key.url).pathname.startsWith('/api/'))) {
