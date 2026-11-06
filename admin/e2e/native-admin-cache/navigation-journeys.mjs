@@ -57,10 +57,8 @@ for (const [variant, directory] of Object.entries({
     }
     const label = (name) => page.locator('[data-sidebar-menu="channels"]')
       .getByText(name, { exact: true }).filter({ visible: true }).first()
-    const snapshot = () => page.evaluate((expected) => Object.fromEntries(expected.map((name) => [name,
-      [...document.querySelectorAll('[data-sidebar-menu="channels"] [data-menu-part="label"]')]
-        .some((node) => node.textContent === name
-        && node.getClientRects().length > 0)])), names)
+    const snapshot = async () => Object.fromEntries(await Promise.all(names.map(async (name) =>
+      [name, await label(name).isVisible()])))
     try {
       await launch()
       await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded' })
