@@ -287,7 +287,14 @@
     "noChannels": "Il n’y a pas encore de canaux.",
     "deleteWarning": "Cette action est irréversible.",
     "delete": "Supprimer",
-    "deleteNamed": "Supprimer le projet « {{name}} » ?"
+    "deleteNamed": "Supprimer le projet « {{name}} » ?",
+    "archived": "Projets archivés",
+    "archive": "Archiver le projet",
+    "restore": "Restaurer",
+    "archiveTitle": "Archiver {{name}} ?",
+    "archiveBody": "Vous pouvez toujours consulter tout le contenu de ce projet. Personne ne peut le modifier ni ajouter de documents, de tableaux ou de tableaux de bord. Les tableaux de bord conservent leurs données actuelles jusqu’à la restauration du projet.",
+    "archiveError": "Le projet n’a pas pu être mis à jour. Réessayez.",
+    "archiveNotice": "Ce projet est archivé. Son contenu est en lecture seule."
   },
   "projectSections": {
     "overview": "Vue d’ensemble",

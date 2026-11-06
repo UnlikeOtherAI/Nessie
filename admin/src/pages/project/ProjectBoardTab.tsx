@@ -36,6 +36,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
     assignee, setAssignee, setTypeFilter, showArchived, tasks, tasksQuery, typeFilter, view, visibleTasks,
   } = chrome
   const { data: projects = [] } = useProjects()
+  const archived = Boolean(projects.find((project) => project.id === projectId)?.archivedAt)
   const moveTask = useMoveTask()
   // Agents' ticket work on this board: badges and card dots.
   const { data: ticketWork } = useBoardTicketWork(projectId, board?.id)
@@ -124,7 +125,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
             epics={epics}
             filterKey={filterKey}
             key={board.id}
-            onAddToEpic={chrome.isRestored ? undefined : onAddToEpic}
+            onAddToEpic={chrome.isRestored || archived ? undefined : onAddToEpic}
             onOpenTask={onOpenTask}
             showArchived={showArchived}
             tasks={visibleTasks}
@@ -132,7 +133,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
           />
         ) : (
           <KanbanBoard
-            readOnly={chrome.isRestored}
+            readOnly={chrome.isRestored || archived}
             boardId={board.id}
             managedSourceId={board.managedSourceId}
             filterKey={filterKey}

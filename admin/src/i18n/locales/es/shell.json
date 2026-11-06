@@ -287,7 +287,14 @@
     "noChannels": "Todavía no hay canales.",
     "deleteWarning": "Esta acción no se puede deshacer.",
     "delete": "Eliminar",
-    "deleteNamed": "¿Eliminar el proyecto «{{name}}»?"
+    "deleteNamed": "¿Eliminar el proyecto «{{name}}»?",
+    "archived": "Proyectos archivados",
+    "archive": "Archivar proyecto",
+    "restore": "Restaurar",
+    "archiveTitle": "¿Archivar {{name}}?",
+    "archiveBody": "Puedes seguir consultando todo el contenido de este proyecto. Nadie puede editarlo ni añadir documentos, tableros o paneles. Los paneles conservarán sus datos actuales hasta que se restaure el proyecto.",
+    "archiveError": "No se ha podido actualizar el proyecto. Inténtalo de nuevo.",
+    "archiveNotice": "Este proyecto está archivado. Su contenido es de solo lectura."
   },
   "projectSections": {
     "overview": "Resumen",

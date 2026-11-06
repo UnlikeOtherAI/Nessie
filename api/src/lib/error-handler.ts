@@ -37,6 +37,12 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if ((error instanceof Prisma.PrismaClientKnownRequestError
+      || error instanceof Prisma.PrismaClientUnknownRequestError)
+      && error.message.includes('PROJECT_ARCHIVED')) {
+      sendApiError(reply, 409, 'PROJECT_ARCHIVED', 'This project is archived and read-only. Restore it before making changes.')
+      return
+    }
     if (sendPersonDisplayError(reply, error)) return
     if (error instanceof UoaSessionAdmissionError) {
       sendApiError(reply, error.reason === 'unavailable' ? 503 : 401,

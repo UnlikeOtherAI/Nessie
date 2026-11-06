@@ -47,7 +47,7 @@ test('the Projects menu lists a project the way the Channels menu lists one', ()
   // exactly as the Channels sidebar lifts a starred channel or project.
   assert.match(
     projectsMenu,
-    /const unstarredProjects = projects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
+    /const unstarredProjects = activeProjects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
   )
   assert.match(projectsMenu, /unstarredProjects\.map\(\(project\) => projectRow\(project, 'projects'\)\)/)
   assert.match(
