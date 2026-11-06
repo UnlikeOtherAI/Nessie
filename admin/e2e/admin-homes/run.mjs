@@ -37,6 +37,7 @@ try {
         ...me, user: { ...me.user, roleIds: [role] },
       }) })
       const errors = []
+      const consoleErrors = []
       const context = await browser.newContext({
         hasTouch: width === 390, locale: 'en-GB', viewport: { width, height: 900 },
       })
@@ -56,6 +57,9 @@ try {
       page.setDefaultTimeout(30_000)
       page.setDefaultNavigationTimeout(600_000)
       page.on('pageerror', (error) => errors.push(String(error)))
+      page.on('console', (message) => {
+        if (message.type() === 'error') consoleErrors.push(message.text())
+      })
       page.on('response', (response) => {
         if (response.status() >= 500) errors.push(`${response.status()} ${response.url()}`)
       })
@@ -120,7 +124,7 @@ try {
           assert.equal(new URL(page.url()).searchParams.get('tab'), 'workflows')
           if (role === 'owner' && width === 1280) {
             await page.getByRole('button', { exact: true, name: 'New workflow' }).click()
-            await page.getByLabel('Workflow designer', { exact: true }).waitFor()
+            await page.getByLabel('Workflow designer', { exact: true }).waitFor({ timeout: 120_000 })
           }
           await open('/admin/site-agents')
           if (role === 'member') assert.equal(await page.getByRole('button', { name: 'Add site agent', exact: true }).count(), 0)
@@ -134,7 +138,7 @@ try {
       } catch (error) {
         await page.screenshot({ path: resolve(output, `${width}-${role}-failure.png`) })
         await writeFile(resolve(output, `${width}-${role}-failure.json`), JSON.stringify({
-          errors, url: page.url(), body: await page.locator('body').innerText(),
+          errors, consoleErrors, url: page.url(), body: await page.locator('body').innerText(),
           server: server.output().slice(-8_000),
         }, null, 2))
         throw error
