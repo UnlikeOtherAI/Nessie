@@ -101,7 +101,15 @@ databaseTest('a reader sees each request once, at its newest status, linked to i
       assert.equal(requests[0]?.serviceName, 'Book a table')
       assert.deepEqual(requests[0]?.activity, { endpointId: fixture.facebookEndpointId, threadId: null })
       assert.deepEqual(requests[1]?.activity, { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id })
-      assert.equal(JSON.stringify(requests).includes('2026-11-06'), false, 'field values never leave the request')
+      // The input date may equal today's legitimate activity timestamp. Verify
+      // the response's fields instead of searching their serialized values.
+      for (const row of requests) {
+        assert.deepEqual(Object.keys(row).sort(), [
+          'activity', 'at', 'inboundMessageId', 'requestId', 'serviceId', 'serviceName', 'status',
+        ], 'only activity metadata leaves the request')
+        assert.equal(row.serviceName, 'Book a table')
+        assert.equal(Number.isNaN(Date.parse(String(row.at))), false)
+      }
     } finally {
       await app.close()
       await fixture.prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
