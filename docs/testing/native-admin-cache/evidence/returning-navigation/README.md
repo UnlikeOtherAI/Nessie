@@ -15,7 +15,10 @@ clear old navigation on account switch while replacement reads remain held.
 These are navigation restoration checks, not matched native latency samples or
 full message-body restoration. The raw results include individual browser-launch observations; they are not a
 latency distribution. Baseline rows never appear before the responses are
-released, so no baseline latency is reported. Physical T30S final measurements and Update/Cancel remain pending.
+released, so no fixture baseline latency is reported. The subsequent
+[physical T30S receipt](../android-final-verification.json) records Update/Cancel,
+offline returning navigation and five matched final device/method samples.
+It also retains the earlier final batch and the live-production timing limits.
 
 | Before | After |
 | --- | --- |

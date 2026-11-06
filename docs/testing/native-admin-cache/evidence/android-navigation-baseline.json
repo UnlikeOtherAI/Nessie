@@ -50,5 +50,10 @@
     }
   ],
   "medianObservedMs": 6553.642541053705,
-  "matchedFinalSamplesPending": true
+  "acceptedReleaseIndicatedBySeedLog": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3",
+  "manifestSha256": "30103ce28caa568241ffddca4cdb4c47e0bbbfea5692fc65dca7cf2eda9bc4df",
+  "seedContainerSourceRevision": "14ec1291c7cf4e4c3578145ea107aa6a4c71404a",
+  "seedManifestObservedAt": "2026-11-06T09:58:39Z",
+  "releaseEvidenceBound": "Production Nginx records the T30S fetching this manifest from the container at the stated source revision, then ordinary restarts with zero bundle payload. Selected IndexedDB state was not directly inspected because release WebView debugging is disabled.",
+  "finalReceipt": "android-final-verification.json"
 }
