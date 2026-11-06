@@ -89,7 +89,11 @@ a GnuPG keyring holding that signing key. nFPM takes the private key through
 `NESSIE_RPM_SIGNING_KEY_FILE`, outside the checkout. It signs the RPM itself;
 `build-repository.mjs` verifies that signature against the imported public
 key, signs APT and RPM metadata, exports only the public key, then signs
-`SHA256SUMS`. Each build replaces its staging snapshot; do not append stale
+`SHA256SUMS`. It also emits a detached `<package>.asc` for both DEB and RPM;
+the native updater verifies these against its embedded publisher key. Both
+signatures are required candidate files, covered by candidate hashes and
+`SHA256SUMS`, and must be published beside their exact packages. Verification
+keys remain ineligible for production publication. Each build replaces its staging snapshot; do not append stale
 packages or metadata from another version.
 
 The local SIWC installed journey builds a separate, unsigned mock-provider RPM

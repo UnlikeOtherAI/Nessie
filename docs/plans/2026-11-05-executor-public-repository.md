@@ -3,10 +3,11 @@
 Status: automatic updates are not released. This document records the approved
 scope, verified source gates and remaining installed journeys.
 
-At public revision `d90a896`, all four standalone CI jobs passed. The source
+At public revision `b6fc779`, all four standalone CI jobs passed. The source
 contains the Windows coordinator, Unix package adapters, local Settings and
-popup, CLI launch offer and native application handoffs. On the Mac, 42 native
-tests and the full App/Core Swift typecheck passed at that revision. On Maxis,
+popup, CLI launch offer, native application handoffs and protected removal intent.
+On the Mac, 42 native tests and 17 updater tests passed at that revision; the
+full App/Core Swift typecheck passed at `d90a896`. On Maxis,
 the desktop connection restart tests passed (38), and Windows native process
 tests passed (28 unit tests and five Job Object tests).
 
@@ -17,10 +18,20 @@ and revision matched; the CLI's real `--version` returned `nessie-executor 0.9.0
 The installer and its executable children had valid timestamped signatures and
 their manifest hashes matched. This candidate has **not** been installed or
 published, and no A-to-B upgrade has been verified. No update channel is active.
-The macOS Installer certificate, initial legacy-creator retirement, late Stop
-handling during restart, uninstall behavior and signed installed recovery remain
+The macOS 0.9.0 app and DMG at `b0e5c3b` passed Developer ID verification,
+notarization, stapling and Gatekeeper, without another keychain login: a temporary
+launchd job used the existing GUI session. These candidates also remain uninstalled.
+Initial Unix retirement of pre-updater creators and removal/repair behavior are
+now implemented in source. The shared Settings bootstrap message and its recovery
+passed 15 headless journeys, including matching captures and all seven locales.
+The macOS Installer certificate, installed legacy-creator retirement, late Stop
+handling during restart, uninstall/rollback acceptance and signed installed recovery remain
 delivery work. The current Maxis executor stays running while candidates are
 prepared.
+
+The pinned `76e918c` additionally binds detached DEB/RPM signatures into the
+release candidate and checksum files. All seven package-contract tests passed
+on Maxis; production-signed Linux package and installed checks remain pending.
 
 The public snapshot is reviewed in
 [`UnlikeOtherAI/nessie-executor` #1](https://github.com/UnlikeOtherAI/nessie-executor/pull/1).
