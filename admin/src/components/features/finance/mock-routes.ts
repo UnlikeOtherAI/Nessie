@@ -3,7 +3,7 @@ export const financeScreenId = (route: string): string => {
 }
 export const financeMockPath = (route: string): string => {
   const id = financeScreenId(route)
-  return id === 'overview' ? '/finance' : `/finance/${id}`
+  return `/finance/${id}`
 }
 export const FINANCE_MENU = [
   'overview', 'receipts', 'transactions', 'accounts', 'invoices', 'suppliers', 'schedules', 'reports', 'preferences',

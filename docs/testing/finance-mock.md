@@ -28,6 +28,9 @@ their prescribed sample outcomes; they do not calculate or store arbitrary
 financial records. File inputs retain filenames only. Sending, connecting,
 importing, paying, exporting and agent requests never invoke an API or provider.
 No new backend routes, migrations, storage, tools or financial authority exist.
+The existing current-page route catalogue recognises the two Finance browser
+routes. Its generic page controls operate the same mock actions; this adds no
+financial tool or provider access.
 
 Changes are in memory for the current tab and admitted team context. Navigation
 retains them; reloading, signing out or changing the selected team resets them.
