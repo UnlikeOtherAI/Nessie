@@ -46,6 +46,19 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+Tablet shells advertise `navigation: sidebar` before the hosted UI loads. They
+render no native navigation tabs, screen bar, or floating creation controls;
+the hosted admin owns the existing SidebarRail and TopBar, including search,
+team/account menus and creation actions. The native frame reserves the top safe
+area and keeps the persistent WebView. Android reports `formFactor: tablet`
+when the physical display short edge is at least 600 dp; iPad keeps `ipad`.
+Window resizing and the keyboard do not remove the sidebar. Below 600 px the
+section content uses its existing single-stack layout beside the rail. Phone
+builds advertise `navigation: tabs` and retain all existing chrome. Older
+installed builds without the navigation capability keep their existing layout.
+
+The native iPad toolbar descriptions below apply to those older builds.
+
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic
 bridge, `nessie:screen` and `nessie:attention`, and pull-to-refresh handed to

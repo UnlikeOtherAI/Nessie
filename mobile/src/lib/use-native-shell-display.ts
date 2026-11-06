@@ -27,7 +27,9 @@ export const useNativeShellDisplay = () => {
     height: windowHeight,
     width: windowWidth,
   })
+  const tablet = IS_IPAD || (IS_ANDROID && displayCanRotate)
   const nativeFormFactor: NativeShellInfo['formFactor'] = IS_IPAD ? 'ipad'
+    : tablet ? 'tablet'
     : largePhoneLandscape ? 'large-phone-landscape' : 'phone'
   // Android's own orientation question, asked of the window rather than the
   // screen so a split-screen or freeform host is answered honestly. It is a
@@ -67,7 +69,7 @@ export const useNativeShellDisplay = () => {
 
   return {
     androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
-    largePhoneLandscape, nativeFormFactor, screenDimensions, windowHeight, windowWidth,
+    largePhoneLandscape, nativeFormFactor, screenDimensions, tablet, windowHeight, windowWidth,
   }
 }
 

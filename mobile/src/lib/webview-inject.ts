@@ -81,9 +81,10 @@ export const INJECTED = `
         ].join('')
       : '';
     var nativeTopbarOwnsSafeArea = shell && shell.platform === 'android';
+    var androidDockClearance = shell && shell.navigation === 'sidebar' ? 0 : ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE};
     var androidNativeFrameCss = nativeTopbarOwnsSafeArea
       ? [
-          ':root { --nessie-native-bottom-overlay: ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE}px; }',
+          ':root { --nessie-native-bottom-overlay: ' + androidDockClearance + 'px; }',
           '[data-testid="channel-content-scroll"] { overflow-x: hidden; }',
           '.admin-message-markdown .admin-message-code-block { overflow-x: auto; overflow-y: hidden; }'
         ].join('')
