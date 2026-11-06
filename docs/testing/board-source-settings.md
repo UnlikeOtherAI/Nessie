@@ -3,7 +3,9 @@
 Run `pnpm --filter @nessie/admin test:e2e:board-source-settings` against
 the worktree’s Vite server. It uses the real router and HTTP fixtures at desktop and phone widths: no account,
 inline GitHub key entry, rejected-key recovery, repository selection and attachment
-to the current board without a destination picker. Use the same `NESSIE_ADMIN_PORT` as the dev server.
+to the current board without a destination picker. After attachment it verifies
+read/write mode and opens the board through its own doorway to check Open,
+In Progress and Closed, including the refreshed board-column cache. Use the same `NESSIE_ADMIN_PORT` as the dev server.
 Provider credentials are simulated; this does not verify a live GitHub login.
 The separate `test:e2e:connected-board-sources` journey covers source mappings
 and board watchers.
