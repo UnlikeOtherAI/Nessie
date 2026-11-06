@@ -10,14 +10,14 @@ export const waitForNativeCache = async (page, version, timeoutMs = 180_000) => 
   while (Date.now() < deadline) {
     last = await page.evaluate(async (version) => {
       const state = await new Promise((done) => {
-      const target = navigator.serviceWorker.controller
-      if (!target) { done(null); return }
-      const channel = new MessageChannel()
-      const timer = setTimeout(() => { channel.port1.close(); done(null) }, 1_000)
-      channel.port1.onmessage = ({ data }) => {
-        clearTimeout(timer); channel.port1.close(); done(data)
-      }
-      target.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2])
+        const target = navigator.serviceWorker.controller
+        if (!target) { done(null); return }
+        const channel = new MessageChannel()
+        const timer = setTimeout(() => { channel.port1.close(); done(null) }, 1_000)
+        channel.port1.onmessage = ({ data }) => {
+          clearTimeout(timer); channel.port1.close(); done(data)
+        }
+        target.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2])
       })
       if (!state?.ok || state.active !== version) return state
       const release = await new Promise((done, reject) => {
@@ -30,7 +30,7 @@ export const waitForNativeCache = async (page, version, timeoutMs = 180_000) => 
           read.onerror = () => { db.close(); reject(read.error) }
         }
       })
-      const cache = release && await caches.open(release.cacheName)
+      const cache = release && await caches.has(release.cacheName) ? await caches.open(release.cacheName) : null
       const present = new Set(cache ? (await cache.keys()).map((request) => new URL(request.url).pathname) : [])
       return { ...state, complete: Boolean(release?.files.length && release.files.every((path) => present.has(path))) }
     }, version)
