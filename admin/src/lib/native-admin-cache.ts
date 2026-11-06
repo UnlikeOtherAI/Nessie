@@ -25,7 +25,7 @@ let readiness: Promise<ServiceWorker> | undefined
 let currentVersion: string | null = null
 let epoch = 0
 let lastCheck = -Infinity
-let checking: { epoch: number; promise: Promise<void> } | undefined
+let checking: { epoch: number; manual: boolean; promise: Promise<void> } | undefined
 let pendingUpdate: PendingUpdate | undefined
 let reconciling: Promise<void> | undefined
 let seedAttempt = 0
@@ -132,7 +132,15 @@ const latestRelease = async (): Promise<Release> => {
 }
 export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual): Promise<void> => {
   if (!registration || !currentVersion || snapshot.updating) return Promise.resolve()
-  if (checking?.epoch === epoch) return checking.promise
+  if (checking?.epoch === epoch) {
+    if (!manual || checking.manual) return checking.promise
+    const previous = checking
+    return previous.promise.then(() => {
+      if (epoch !== previous.epoch) return
+      if (checking === previous) checking = undefined
+      return checkNativeAdminUpdate(true, reloadIfCurrent)
+    })
+  }
   if (!manual && Date.now() - lastCheck < 30_000) return Promise.resolve()
   lastCheck = Date.now()
   const captured = epoch
@@ -147,7 +155,7 @@ export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual)
       } else if (reloadIfCurrent) window.location.reload()
     } catch { if (captured === epoch && reloadIfCurrent) window.location.reload() }
   })()
-  const check = { epoch: captured, promise: work }
+  const check = { epoch: captured, manual, promise: work }
   checking = check
   return work.finally(() => { if (checking === check) checking = undefined })
 }
