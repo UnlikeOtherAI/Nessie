@@ -24,7 +24,8 @@
   },
   "list": {
     "loading": "Načítají se vaše počítače…",
-    "error": "Vaše počítače se nepodařilo načíst."
+    "error": "Vaše počítače se nepodařilo načíst.",
+    "more": "Načíst další relace"
   },
   "home": {
     "loading": "Načítají se vaše počítače…",
@@ -33,8 +34,7 @@
     "pick_other": "Běží {{count}} úloh",
     "pickBody": "Vyberte jednu v seznamu a sledujte ji naživo.",
     "nothing": "Právě teď nic neběží",
-    "nothingBody": "Práce se tu objeví, jakmile agent spustí Claude Code, Codex nebo příkazové okno na počítači, ke kterému máte přístup — a stejně tak práce, kterou na něm spustíte vy.",
-    "readOnly": "Tady se jen dívíte. Píše pouze agent."
+    "nothingBody": "Práce se tu objeví, jakmile agent spustí Claude Code, Codex nebo příkazové okno na počítači, ke kterému máte přístup — a stejně tak práce, kterou na něm spustíte vy."
   },
   "watch": {
     "back": "Zpět na Počítače",
@@ -76,13 +76,75 @@
     "history": "Posledních 60 sekund",
     "cpuHistory": "Využití CPU za 60 sekund",
     "gpuHistory": "Využití GPU za 60 sekund",
-    "capacity": "Využito {{used}} z {{total}} GB",
+    "capacity": "Využito {{used}} z {{total}} GiB",
     "uptime": "Doba běhu: {{count}} hodin",
-    "unavailable": "Systémové údaje zatím nejsou k dispozici.",
-    "offline": "Offline. Aktuální systémové údaje nejsou k dispozici.",
+    "unavailable": "Tento počítač zatím neposílá systémové údaje.",
+    "offline": "Neodpovídá. Údaje se zobrazí, až se počítač znovu připojí.",
     "online": "Online",
-    "preview": "Ukázkové údaje — živé systémové údaje zatím nejsou k dispozici.",
     "notFound": "Tento počítač není k dispozici.",
-    "retry": "Zkusit znovu"
+    "retry": "Zkusit znovu",
+    "stale": "Poslední údaje: {{time}}. Čeká se na další hlášení počítače."
+  },
+  "subscriptions": {
+    "title": "Předplatná",
+    "waiting": "Čeká se na údaje o účtech z tohoto počítače.",
+    "remaining": "Zbývá {{value}} %",
+    "resets": "Obnoví se {{time}}",
+    "window": {
+      "session": "Aktuální období",
+      "weekly": "Týdenní",
+      "monthly": "Měsíční",
+      "other": "Další limit"
+    },
+    "status": {
+      "not_installed": "Není nainstalováno",
+      "signed_out": "Přihlaste se na tomto počítači pro zobrazení zbývajícího limitu.",
+      "unavailable": "Poskytovatel nevrátil údaje o využití.",
+      "unsupported": "Tento účet neposkytuje limity předplatného."
+    },
+    "hint": "Přihlášení do Claude Code a Codexu na tomto počítači."
+  },
+  "chat": {
+    "title": "Konverzace",
+    "recent": "Zobrazují se nedávné zprávy. Starší historie zůstává na tomto počítači.",
+    "empty": "Zatím nebyla zaznamenána žádná konverzace.",
+    "message": "Zpráva",
+    "interrupt": "Přerušit",
+    "error": "Požadavek se nepodařilo potvrdit. Opakování ověří stejný požadavek bez dvojího odeslání.",
+    "retry": "Zkusit znovu",
+    "statusError": "Stav doručení se nepodařilo načíst.",
+    "unavailable": "Zde do této relace zprávy odesílat nelze. Pokračujte v jejím původním klientovi na tomto počítači.",
+    "readOnly": "Pouze pro čtení. Zprávy může odesílat jen člověk, který počítač připojil.",
+    "role": {
+      "user": "Zadání",
+      "assistant": "Asistent",
+      "tool": "Nástroj",
+      "system": "Systém"
+    },
+    "part": {
+      "thinking": "Přemýšlení",
+      "tool_call": "Volání nástroje",
+      "tool_result": "Výsledek nástroje"
+    },
+    "send": {
+      "managed": "Odeslat",
+      "queue": "Do fronty Codexu (experimentální)",
+      "push": "Odeslat do Claude (experimentální)"
+    },
+    "hint": {
+      "managed": "Odešle zprávu kódovacímu agentovi. Jeho oprávnění se nemění.",
+      "queue": "Přidá zprávu do fronty původního klienta Codex. Nessie nedokáže potvrdit, kdy bude přečtena.",
+      "push": "Claude ji může přečíst během aktuálního tahu. Nessie nedokáže potvrdit přečtení."
+    },
+    "delivery": {
+      "pending": "Čeká se na potvrzení doručení počítačem…",
+      "accepted": "Počítač požadavek přijal. To nepotvrzuje, že jej agent přečetl.",
+      "failed": "Počítač požadavek odmítl. Úspěšné doručení nebylo potvrzeno.",
+      "outcome_unknown": "Doručení se nepodařilo potvrdit. Požadavek se znovu neodešle.",
+      "expired": "Platnost požadavku vypršela před potvrzením doručení."
+    },
+    "share": "Sdílet",
+    "tool": "Nástroj: {{name}}",
+    "offlineHint": "Odesílat můžete, až se počítač znovu připojí."
   }
 }

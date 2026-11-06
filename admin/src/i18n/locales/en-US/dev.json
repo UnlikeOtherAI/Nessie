@@ -23,7 +23,8 @@
   },
   "list": {
     "loading": "Reading your computers…",
-    "error": "Your computers could not be read."
+    "error": "Your computers could not be read.",
+    "more": "Load more sessions"
   },
   "home": {
     "loading": "Reading your computers…",
@@ -31,8 +32,7 @@
     "pick_other": "{{count}} pieces of work are running",
     "pickBody": "Pick one in the list to watch it happen.",
     "nothing": "Nothing is running right now",
-    "nothingBody": "Work appears here as soon as an agent starts Claude Code, Codex or a command window on a computer you can reach — and so does work you start yourself on one of them.",
-    "readOnly": "You watch here. Only the agent types."
+    "nothingBody": "Work appears here as soon as an agent starts Claude Code, Codex or a command window on a computer you can reach — and so does work you start yourself on one of them."
   },
   "watch": {
     "back": "Back to Computers",
@@ -72,13 +72,75 @@
     "history": "Last 60 seconds",
     "cpuHistory": "CPU usage over 60 seconds",
     "gpuHistory": "GPU usage over 60 seconds",
-    "capacity": "{{used}} of {{total}} GB used",
+    "capacity": "{{used}} of {{total}} GiB used",
     "uptime": "Uptime: {{count}} hours",
-    "unavailable": "System readings are not available yet.",
-    "offline": "Offline. Current system readings are unavailable.",
+    "unavailable": "This computer isn’t sending system readings yet.",
+    "offline": "Not answering. Readings appear when the computer reconnects.",
     "online": "Online",
-    "preview": "Sample readings — live system readings are not available yet.",
     "notFound": "This computer is not available.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "stale": "Last reading: {{time}}. Waiting for the computer to report again."
+  },
+  "subscriptions": {
+    "title": "Subscriptions",
+    "waiting": "Waiting for account readings from this computer.",
+    "remaining": "{{value}}% left",
+    "resets": "Resets {{time}}",
+    "window": {
+      "session": "Current window",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "other": "Other limit"
+    },
+    "status": {
+      "not_installed": "Not installed",
+      "signed_out": "Sign in on this computer to read your allowance.",
+      "unavailable": "The provider did not return usage readings.",
+      "unsupported": "This account does not report subscription limits."
+    },
+    "hint": "Claude Code and Codex sign-ins on this computer."
+  },
+  "chat": {
+    "title": "Conversation",
+    "recent": "Showing recent messages. Older history stays on this computer.",
+    "empty": "No conversation has been recorded yet.",
+    "message": "Message",
+    "interrupt": "Interrupt",
+    "error": "The request could not be confirmed. Retry checks the same request without sending it twice.",
+    "retry": "Retry",
+    "statusError": "The delivery status could not be loaded.",
+    "unavailable": "You can’t send messages to this session here. Continue in its original client on this computer.",
+    "readOnly": "Read only. Only the person who connected the computer can send messages.",
+    "role": {
+      "user": "Input",
+      "assistant": "Assistant",
+      "tool": "Tool",
+      "system": "System"
+    },
+    "part": {
+      "thinking": "Thinking",
+      "tool_call": "Tool call",
+      "tool_result": "Tool result"
+    },
+    "send": {
+      "managed": "Send",
+      "queue": "Queue for Codex (experimental)",
+      "push": "Send to Claude (experimental)"
+    },
+    "hint": {
+      "managed": "Sends your message to the coding agent. It keeps its existing permissions.",
+      "queue": "Adds a message to the original Codex client’s queue. Nessie can’t confirm when it is read.",
+      "push": "Claude may read this during its current turn. Nessie can’t confirm it was read."
+    },
+    "delivery": {
+      "pending": "Waiting for the computer to confirm delivery…",
+      "accepted": "The computer accepted the request. This does not confirm that the agent has read it.",
+      "failed": "The computer refused this request. No successful delivery was confirmed.",
+      "outcome_unknown": "Delivery could not be confirmed. This request will not be sent again.",
+      "expired": "The request expired before delivery was confirmed."
+    },
+    "share": "Share",
+    "tool": "Tool: {{name}}",
+    "offlineHint": "You can send when the computer reconnects."
   }
 }

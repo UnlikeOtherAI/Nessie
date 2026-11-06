@@ -23,7 +23,8 @@
   },
   "list": {
     "loading": "Ihre Computer werden gelesen…",
-    "error": "Ihre Computer konnten nicht gelesen werden."
+    "error": "Ihre Computer konnten nicht gelesen werden.",
+    "more": "Weitere Sitzungen laden"
   },
   "home": {
     "loading": "Ihre Computer werden gelesen…",
@@ -31,8 +32,7 @@
     "pick_other": "{{count}} Arbeiten laufen",
     "pickBody": "Wählen Sie eine in der Liste, um ihr live zuzusehen.",
     "nothing": "Gerade läuft nichts",
-    "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten.",
-    "readOnly": "Hier wird zugesehen. Nur der Agent tippt."
+    "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten."
   },
   "watch": {
     "back": "Zurück zu Computer",
@@ -72,13 +72,75 @@
     "history": "Letzte 60 Sekunden",
     "cpuHistory": "CPU-Auslastung über 60 Sekunden",
     "gpuHistory": "GPU-Auslastung über 60 Sekunden",
-    "capacity": "{{used}} von {{total}} GB belegt",
+    "capacity": "{{used}} von {{total}} GiB belegt",
     "uptime": "Betriebszeit: {{count}} Stunden",
-    "unavailable": "Systemdaten sind noch nicht verfügbar.",
-    "offline": "Offline. Aktuelle Systemdaten sind nicht verfügbar.",
+    "unavailable": "Dieser Computer sendet noch keine Systemmesswerte.",
+    "offline": "Antwortet nicht. Messwerte erscheinen, wenn der Computer wieder verbunden ist.",
     "online": "Online",
-    "preview": "Beispielwerte — aktuelle Systemdaten sind noch nicht verfügbar.",
     "notFound": "Dieser Computer ist nicht verfügbar.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "stale": "Letzte Messung: {{time}}. Warten auf die nächste Meldung des Computers."
+  },
+  "subscriptions": {
+    "title": "Abonnements",
+    "waiting": "Warten auf Kontodaten von diesem Computer.",
+    "remaining": "{{value}} % übrig",
+    "resets": "Zurücksetzung: {{time}}",
+    "window": {
+      "session": "Aktuelles Zeitfenster",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich",
+      "other": "Weiteres Limit"
+    },
+    "status": {
+      "not_installed": "Nicht installiert",
+      "signed_out": "Melden Sie sich auf diesem Computer an, um Ihr Kontingent zu sehen.",
+      "unavailable": "Der Anbieter hat keine Nutzungsdaten geliefert.",
+      "unsupported": "Dieses Konto meldet keine Abonnementlimits."
+    },
+    "hint": "Claude-Code- und Codex-Anmeldungen auf diesem Computer."
+  },
+  "chat": {
+    "title": "Unterhaltung",
+    "recent": "Aktuelle Nachrichten werden angezeigt. Ältere Einträge bleiben auf diesem Computer.",
+    "empty": "Es wurde noch keine Unterhaltung aufgezeichnet.",
+    "message": "Nachricht",
+    "interrupt": "Unterbrechen",
+    "error": "Die Anfrage konnte nicht bestätigt werden. Erneutes Versuchen prüft dieselbe Anfrage ohne doppelte Zustellung.",
+    "retry": "Erneut versuchen",
+    "statusError": "Der Zustellstatus konnte nicht geladen werden.",
+    "unavailable": "Sie können hier keine Nachrichten an diese Sitzung senden. Fahren Sie im ursprünglichen Client auf diesem Computer fort.",
+    "readOnly": "Nur lesen. Nur die Person, die den Computer verbunden hat, kann Nachrichten senden.",
+    "role": {
+      "user": "Eingabe",
+      "assistant": "Assistent",
+      "tool": "Werkzeug",
+      "system": "System"
+    },
+    "part": {
+      "thinking": "Überlegungen",
+      "tool_call": "Werkzeugaufruf",
+      "tool_result": "Werkzeugergebnis"
+    },
+    "send": {
+      "managed": "Senden",
+      "queue": "Für Codex einreihen (experimentell)",
+      "push": "An Claude senden (experimentell)"
+    },
+    "hint": {
+      "managed": "Sendet Ihre Nachricht an den Programmieragenten. Seine Berechtigungen bleiben erhalten.",
+      "queue": "Fügt eine Nachricht zur Warteschlange des ursprünglichen Codex-Clients hinzu. Nessie kann nicht bestätigen, wann sie gelesen wird.",
+      "push": "Claude kann dies während des aktuellen Durchlaufs lesen. Nessie kann das Lesen nicht bestätigen."
+    },
+    "delivery": {
+      "pending": "Warten auf die Zustellbestätigung des Computers…",
+      "accepted": "Der Computer hat die Anfrage angenommen. Das bestätigt nicht, dass der Agent sie gelesen hat.",
+      "failed": "Der Computer hat die Anfrage abgelehnt. Eine erfolgreiche Zustellung wurde nicht bestätigt.",
+      "outcome_unknown": "Die Zustellung konnte nicht bestätigt werden. Diese Anfrage wird nicht erneut gesendet.",
+      "expired": "Die Anfrage ist vor Bestätigung der Zustellung abgelaufen."
+    },
+    "share": "Teilen",
+    "tool": "Werkzeug: {{name}}",
+    "offlineHint": "Sie können senden, wenn der Computer wieder verbunden ist."
   }
 }

@@ -1,6 +1,7 @@
+import type { z } from 'zod'
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { ExecutorHostSessionListSchema, MAX_PAGE_LIMIT } from '@nessie/schemas'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { ExecutorHostSessionListSchema, MAX_PAGE_LIMIT, type ApiResponse } from '@nessie/schemas'
 
 import { toDevTask, type DevTask } from '../../lib/dev-work'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -21,24 +22,25 @@ import { executorKeys } from './keys'
  */
 export const DEV_TASKS_RECHECK_MS = 10_000
 
-/**
- * The newest page is the whole column. A person watching coding work is
- * looking at what is live now, which is a handful of rows; the rest is
- * history, and a computer's own Sessions tab pages through it properly.
- * `hasMore` is carried so the column can say it is showing the newest rather
- * than pretend it is showing all.
- */
+/** The sidebar keeps each loaded page, so saved sessions remain reachable. */
 export const useDevTasks = () => {
   const apiClient = useApiClient()
-  const query = useQuery({
+  const query = useInfiniteQuery({
     gcTime: 0,
     placeholderData: undefined,
     queryKey: executorKeys.devTasks(),
-    queryFn: () => apiClient.getPage(
-      `/api/executor-sessions?limit=${MAX_PAGE_LIMIT}`, ExecutorHostSessionListSchema,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page: ApiResponse<z.infer<typeof ExecutorHostSessionListSchema>>) =>
+      page.meta?.nextCursor ?? undefined,
+    queryFn: ({ pageParam }) => apiClient.getPage(
+      `/api/executor-sessions?limit=${MAX_PAGE_LIMIT}${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ''}`,
+      ExecutorHostSessionListSchema,
     ),
     refetchInterval: DEV_TASKS_RECHECK_MS,
   })
-  const tasks = useMemo<DevTask[]>(() => (query.data?.data ?? []).map(toDevTask), [query.data])
-  return { hasMore: query.data?.meta?.hasMore ?? false, query, tasks }
+  const tasks = useMemo<DevTask[]>(() => [...new Map((query.data?.pages ?? [])
+    .flatMap((page) => page.data).map((row) => [`${row.executorId}:${row.sessionId}`, toDevTask(row)])).values()],
+  [query.data])
+  return { hasMore: query.hasNextPage, loadingMore: query.isFetchingNextPage,
+    loadMore: () => { void query.fetchNextPage() }, query, tasks }
 }

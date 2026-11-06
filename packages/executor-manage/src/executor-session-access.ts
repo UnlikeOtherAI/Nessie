@@ -15,6 +15,9 @@ export const sessionSummary = (session: ExecutorHostSession) => ExecutorCodingSe
   ...(session.ownerKey === EXISTING_CODING_SESSION_OWNER_KEY ? { origin: 'external' } : {}),
   sessionId: session.sessionId, title: session.title, agent: session.agent, root: session.root,
   status: session.status, updatedAt: session.reportedAt.toISOString(),
+  ...(session.turn === null ? {} : { turn: session.turn }),
+  ...(session.totalCostUsd === null ? {} : { totalCostUsd: session.totalCostUsd }),
+  ...(session.lastTurnEndedAt ? { lastTurnEndedAt: session.lastTurnEndedAt.toISOString() } : {}),
 })
 
 /** Sharing is a terminal-output grant, never an executor assignment or control grant. */

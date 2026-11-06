@@ -13,6 +13,7 @@ import { useExecutorAccess } from '../../../facades/executors/hooks'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
 import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
 import { ExecutorSessionSharing } from './ExecutorSessionSharing'
+import { ExecutorConversation } from './ExecutorConversation'
 import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
 
 /**
@@ -23,10 +24,7 @@ import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
  * implementation of this view would be the defect Rule zero names, so there
  * is one, parameterised by where Back goes.
  *
- * **It is a window, not a cockpit.** There is no path by which a person types
- * into a session — the viewer is read-only by design and the API exposes no
- * input route — so the only thing a person does here besides read is Close,
- * and only the person who connected the computer may do that.
+ * The pairing owner may send the input this provider advertises. Shared viewers only read.
  */
 
 type ExecutorSessionWatchProps = {
@@ -87,7 +85,7 @@ export const ExecutorSessionWatch = ({
           ...(view.data?.canShare ? [{
             id: 'share-session',
             kind: 'button' as const,
-            label: t('session.share'),
+            label: dev('chat.share'),
             onSelect: () => setSharing(true),
             priority: 80,
           }] : []),
@@ -106,7 +104,7 @@ export const ExecutorSessionWatch = ({
                 </Notice>
               ) : null}
               <div className="flex flex-wrap items-center gap-2">
-                {status ? <Pill tone={status.tone} uppercase={false}>{status.label}</Pill> : null}
+                {status && view.data.online ? <Pill tone={status.tone} uppercase={false}>{status.label}</Pill> : null}
                 <span className="text-sm text-[color:var(--tx2)]" role="status">
                   {view.data.online ? t('session.connected') : t('session.offline')}
                 </span>
@@ -134,7 +132,10 @@ export const ExecutorSessionWatch = ({
                   </Link>
                 </p>
               ) : null}
-              {view.data.screen ? <>
+              {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
+                key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
+                online={view.data.online} executorId={executorId} sessionId={sessionId}
+              /> : view.data.screen ? <>
                 <ExecutorTerminalScreen screen={view.data.screen} plainText={external} />
                 <p className="text-xs text-[color:var(--tx3)]">
                   {external ? t('session.externalHint')

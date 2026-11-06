@@ -1,9 +1,11 @@
 import type { FastifyInstance } from 'fastify'
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
+  requestExecutorSessionAction, readExecutorSessionAction,
   listExecutorSessionShares, changeExecutorSessionShare,
 } from '@nessie/executor-manage'
 import {
+  ExecutorSessionActionBodySchema, ExecutorSessionActionStatusSchema,
   ExecutorSessionViewExchangeSchema, ExecutorSessionViewOffersSchema, ExecutorSessionViewResponseSchema,
   ExecutorHostSessionListSchema, ExecutorSessionSharesSchema, PaginationParamsSchema,
 } from '@nessie/schemas'
@@ -78,9 +80,47 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const params = parseInput(ParamsSchema, request.params, reply)
     if (!params) return reply
     reply.header('Cache-Control', 'no-store')
+    const query = parseInput(z.object({ conversation: z.literal('1').optional() }).strict(), request.query, reply)
+    if (!query) return reply
     try {
-      return createApiResponse(ExecutorSessionViewResponseSchema.parse(
-        await readExecutorSessionView(deps.prisma, deps.encryptionKeyRing, actor, params),
+      const view = await readExecutorSessionView(deps.prisma, deps.encryptionKeyRing, actor, params)
+      if (query.conversation === '1') return createApiResponse(ExecutorSessionViewResponseSchema.parse(view))
+      const legacy = { screen: view.screen, session: view.session, online: view.online, canShare: view.canShare }
+      return createApiResponse(ExecutorSessionViewResponseSchema
+        .omit({ conversation: true, canInteract: true }).parse(legacy))
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
+  })
+  const actionPath = '/api/executors/:executorId/coding-sessions/:sessionId/actions'
+  app.post(actionPath, async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(ParamsSchema, request.params, reply)
+    const body = parseInput(ExecutorSessionActionBodySchema, request.body, reply)
+    if (!params || !body) return reply
+    reply.header('Cache-Control', 'no-store')
+    try {
+      return createApiResponse(ExecutorSessionActionStatusSchema.parse(
+        await requestExecutorSessionAction(deps.prisma, deps.encryptionKeyRing, actor, params, body),
+      ))
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
+  })
+  app.get(actionPath + '/:id', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(ParamsSchema.extend({ id: z.string().uuid() }), request.params, reply)
+    if (!params) return reply
+    reply.header('Cache-Control', 'no-store')
+    try {
+      return createApiResponse(ExecutorSessionActionStatusSchema.parse(
+        await readExecutorSessionAction(deps.prisma, actor, {
+          executorId: params.executorId, sessionId: params.sessionId,
+        }, params.id),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -94,7 +134,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     if (!body) return reply
     try {
       return createApiResponse(ExecutorSessionViewOffersSchema.parse(
-        await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body),
+        await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body, new Date(), deps.humanAuthority),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
