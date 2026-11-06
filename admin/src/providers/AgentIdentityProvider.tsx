@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
-import { useAgents } from '../facades/agents/hooks'
+import { useAgentMenu } from '../facades/agents/menu-navigation'
 import { usePersonalAssistant } from '../facades/personal-assistant/hooks'
 import type { AgentIdentity } from '../components/shared/agent-identity'
 
@@ -35,7 +35,7 @@ export const AgentIdentityProvider = ({ children }: { children: ReactNode }) => 
   // row, sidebar entry and participant chip needs its picture from its id
   // alone. It stays identity-only; pickers, bindings and policy surfaces keep
   // reading `useAgents()`, which still excludes system agents.
-  const { data: agents = [] } = useAgents({ scope: 'all' })
+  const agents = useAgentMenu('all') ?? []
   // Unconditional: the directory has to answer for the Personal Assistant on
   // every surface, not only the ones that happen to be showing its channel.
   const { data: personalAssistant } = usePersonalAssistant()

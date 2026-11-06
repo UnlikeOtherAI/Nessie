@@ -9,13 +9,16 @@ Future search/filter persistence needs its own review.
 Saved menu records are shared, explicit product projections. Full DTOs and live
 authority are not weakened to accommodate disk snapshots. Agent menu records
 and agent-DM channel bindings let expanded conversation names restore before
-the canonical full reads answer. The bindings contain no human labels. The
-people directory, current organisation, teams and Personal Assistant state stay
-live. Project directory rows retain their names and normal destination links;
-their people and membership labels wait for the live response.
+the canonical full reads answer. Separate client-only channel and people
+navigation projections also restore labels, destinations and avatar references.
+The canonical people directory, current organisation, teams and Personal
+Assistant state stay live. Channel navigation cannot enable posting or
+management before its canonical read. Project directory rows retain their names
+and normal destination links; membership labels wait for the live response.
 Human DMs remain single conversations, without the agent-only expandable thread
-list. Their profile labels wait for live people reads; the browser fixture proves
-that boundary separately from the five restored titles under each of five agents.
+list. Their scoped display labels can restore locally, while membership and
+permissions remain live. Starred and the shared agent identity directory consume
+the same saved navigation records; they no longer wait for the full agent list.
 
 The Projects sidebar carries the canonical query state into the existing shared
 loading/error renderer. Only a successful empty read declares an empty team;
@@ -53,6 +56,10 @@ keys/envelopes, first-page continuations, scope changes, denial, storage limits,
 mutation fencing, migration and write counts. Unchanged projection writes are
 deduplicated; a successful refresh renews the age at half the maximum lifetime.
 The UI gate covers StrictMode hydration and real generation retirement.
+The navigation regression covers process-equivalent query-client replacement,
+starred agent/channel/person resolution without canonical records, exclusion of
+permission and membership data, and canonical refusals that prevent restoration
+on the next startup.
 Task transition rollback captures only arrays it actually patches, with the
 exact query and its installed data update counter. Refusals, query replacement
 and newer successful reads outrank that receipt, including deeply equal reads
