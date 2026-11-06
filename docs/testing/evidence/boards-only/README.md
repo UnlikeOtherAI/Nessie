@@ -9,7 +9,8 @@ board style. After images use this PR's admin source without a style field.
 Each pair uses the same route, fixture data, theme and viewport.
 
 The browser journey checks empty-name validation, failed-create retry without
-losing the name, successful creation, rename and persistence after reload.
+losing the name, successful creation, rename and persistence after reload, then opening the board
+from its General settings.
 Requests are inspected to confirm no style is submitted. The affected surfaces
 are New board, Settings → Boards and board General settings. Navigation to
 these surfaces uses existing routes.

@@ -76,7 +76,7 @@ try {
       await shot('settings')
       if (phase === 'after') {
         assert.equal(await page.getByLabel('Board style').count(), 0)
-        assert.doesNotMatch(await page.locator('main').innerText(), /kanban|iterations|scrum/i)
+        assert.doesNotMatch((await page.locator('main').allTextContents()).join(' '), /kanban|iterations|scrum/i)
         await field.fill('Customer support')
         await Promise.all([page.waitForResponse((response) => response.request().method() === 'PATCH' && response.url().endsWith(`/boards/${ids.localBoard}`)), field.blur()])
         await page.reload()
@@ -84,6 +84,9 @@ try {
         assert.equal(await field.inputValue(), 'Customer support')
         assert.equal(writes.at(-1).name, 'Customer support')
         assert.ok(writes.every((write) => !('style' in write)))
+        await page.getByText('Open board', { exact: true }).first().click()
+        await page.locator('[data-kanban-board-viewport]').waitFor()
+        assert.doesNotMatch((await page.locator('main').allTextContents()).join(' '), /kanban|iterations|scrum|plan sprint/i)
       }
       assert.deepEqual(errors, [])
     } finally { await context.close() }
