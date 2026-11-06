@@ -154,11 +154,44 @@ for (const [name, options] of Object.entries({
     await page.getByRole('link', { name: 'Try again', exact: true }).click()
     await row().waitFor()
     assert.equal(await version(), c.version, 'recovery does not substitute an unaccepted release')
+    assert.equal(await page.evaluate(async () => {
+      for (const name of await caches.keys()) if (name.startsWith('nessie-native-admin-')) {
+        if ((await (await caches.open(name)).keys()).some((key) => new URL(key.url).pathname.startsWith('/api/'))) {
+          return true
+        }
+      }
+      return false
+    }), false, 'release caches contain no authenticated API responses')
+
+    const login = () => page.getByRole('heading', {
+      name: 'The European Slack alternative for an AI world', exact: true,
+    })
+    fixture.refuseSession(true)
+    const refused = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/me'
+      && response.status() === 403)
+    await page.reload(); await refused
+    await login().waitFor()
+    assert.equal(await row().count(), 0, 'canonical access refusal removes saved content')
+    await page.reload(); await login().waitFor()
+    assert.equal(await row().count(), 0, 'restart cannot revive refused saved content')
+
+    fixture.refuseSession(false)
+    await page.getByRole('button', { name: 'One-off login code', exact: true }).click()
+    await page.getByRole('textbox', { name: 'One-off login code', exact: true }).fill('a'.repeat(43))
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await row().waitFor()
+    if (name === 'phone') await page.evaluate(() => window.__nessieToggleAccountMenu())
+    else await page.getByRole('button', { name: 'Account menu', exact: true }).click()
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await login().waitFor()
+    await page.reload(); await login().waitFor()
+    assert.equal(await row().count(), 0, 'sign-out remains effective after cached-bundle restart')
     assert.deepEqual(errors, [])
     assert.deepEqual(fixture.fixture().unexpected, [])
     results.push({ viewport: name, oldVersion: a, acceptedVersion: c.version,
       flows: ['push-worker adoption', 'cancel-discovery race', 'Cancel and process restart',
-        'Update and full reload', 'busy-discovery race', 'integrity failure and retry', 'cache-loss recovery'] })
+        'Update and full reload', 'busy-discovery race', 'integrity failure and retry', 'cache-loss recovery',
+        'canonical access refusal and restart', 'normal sign-out and restart', 'API responses excluded'] })
     await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
     process.stdout.write(`PASS ${name} app update and recovery journeys\n`)
   } catch (error) {
