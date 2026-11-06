@@ -24,6 +24,8 @@ scanning; the browser visits the real application routes.
 Set `ADMIN_HOMES_EVIDENCE_DIR` outside the checkout. Run
 `ADMIN_HOMES_PHASE=before` against the base and `ADMIN_HOMES_PHASE=after` against
 the implementation for matching screenshots. Only changed pages are captured:
-Agents, Site agents, Agent Store and the phone Admin menu. Workflows and its
+Agents, Site agents (including a member's refusal), Agent Store and the phone Admin menu. Workflows and its
 designer are visited to verify the doorway, without screenshots of their
 unchanged content. Reports record the source revision and visited addresses.
+`ADMIN_HOMES_DENIED_ONLY=1` captures only the two member refusal views and writes
+`denied-report.json`, leaving the main journey report intact.

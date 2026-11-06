@@ -13,6 +13,7 @@ assert.ok(directory, 'Set ADMIN_HOMES_EVIDENCE_DIR outside the checkout')
 const output = resolve(directory, phase)
 await mkdir(output, { recursive: true })
 const before = phase === 'before'
+const deniedOnly = process.env.ADMIN_HOMES_DENIED_ONLY === '1'
 const captures = []
 const server = await startAdmin({
   reuseExisting: false,
@@ -32,7 +33,7 @@ const selectHome = async (page, name) => {
 
 try {
   for (const width of [1280, 390]) {
-    for (const role of ['owner', 'member']) {
+    for (const role of deniedOnly ? ['member'] : ['owner', 'member']) {
       const fixture = createSidebarMenuFixtures({ session: (me) => ({
         ...me, user: { ...me.user, roleIds: [role] },
       }) })
@@ -74,6 +75,14 @@ try {
       }
       try {
         console.log(`admin homes ${phase}: loading ${width}/${role}`)
+        if (deniedOnly) {
+          await open('/admin/site-agents')
+          await page.getByText('Administrators only', { exact: true }).waitFor()
+          await capture('site-agents-denied')
+          assert.deepEqual(errors, [])
+          console.log(`admin homes ${phase}: ${width}/${role} refusal passed`)
+          continue
+        }
         await open('/admin/agents?scope=shared')
         await page.getByTestId('agents-tab-note').waitFor()
         const tabHistoryLength = await page.evaluate(() => history.length)
@@ -131,8 +140,13 @@ try {
             await open('/admin/site-agents')
             await page.getByText('Administrators only', { exact: true }).waitFor()
             assert.equal(await page.getByRole('button', { name: 'Add site agent', exact: true }).count(), 0)
+            await capture('site-agents-denied')
           }
-        } else if (width === 390 && role === 'owner') {
+        } else if (role === 'member') {
+          await open('/admin/site-agents')
+          await page.getByText('Administrators only', { exact: true }).waitFor()
+          await capture('site-agents-denied')
+        } else if (width === 390) {
           await open('/admin')
           await page.getByRole('link', { name: 'Computers', exact: true }).waitFor()
           await capture('admin-menu')
@@ -149,7 +163,7 @@ try {
       } finally { await context.close() }
     }
   }
-  await writeFile(resolve(output, 'report.json'), JSON.stringify({
+  await writeFile(resolve(output, deniedOnly ? 'denied-report.json' : 'report.json'), JSON.stringify({
     phase, revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(), captures,
   }, null, 2))
 } finally {
