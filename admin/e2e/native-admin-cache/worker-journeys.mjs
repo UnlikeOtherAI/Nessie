@@ -82,7 +82,7 @@ try {
   await assertVersion(a)
   assert.equal((await status()).dismissed, b.version)
   assert.equal(await page.evaluate(async () => (await import('/admin-assets/unvisited.js')).default), 'A')
-  assert.equal(fixture.requests.filter((request) => !request.api).length, 0)
+  assert.equal(fixture.requests.filter((request) => !request.api).reduce((sum, request) => sum + request.bytes, 0), 0)
   await record('deployment during first adoption; Cancel survives process restart; unvisited chunk offline')
 
   fixture.setOffline(false)

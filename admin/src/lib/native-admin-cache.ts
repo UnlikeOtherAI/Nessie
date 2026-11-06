@@ -56,18 +56,20 @@ const post = (target: ServiceWorker, message: Command, timeoutMs: number): Promi
   })
 
 const controlChange = (value: ServiceWorkerRegistration): Promise<void> => new Promise((resolve) => {
+  const installing = value.installing
   const finish = () => {
     window.clearTimeout(timer)
     navigator.serviceWorker.removeEventListener('controllerchange', finish)
     value.removeEventListener('updatefound', finish)
-    value.installing?.removeEventListener('statechange', finish)
+    installing?.removeEventListener('statechange', finish)
     resolve()
   }
   const timer = window.setTimeout(finish, 500)
   navigator.serviceWorker.addEventListener('controllerchange', finish)
   value.addEventListener('updatefound', finish)
-  value.installing?.addEventListener('statechange', finish)
+  installing?.addEventListener('statechange', finish)
 })
+const usableWorker = (worker: ServiceWorker): boolean => worker.state !== 'redundant'
 const currentWorker = async (): Promise<ServiceWorker> => {
   if (!registration) throw new CacheError('unavailable')
   const value = await registration
@@ -81,7 +83,7 @@ const currentWorker = async (): Promise<ServiceWorker> => {
       if (target && target.state !== 'redundant') {
         try {
           await post(target, { action: 'status', version: currentVersion! }, 1_500)
-          if (target === (navigator.serviceWorker.controller ?? value.active) && target.state !== 'redundant') {
+          if (target === (navigator.serviceWorker.controller ?? value.active) && usableWorker(target)) {
             readyTarget = target; return target
           }
         } catch { /* An installed push-only worker must yield to the cache worker. */ }

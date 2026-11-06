@@ -19,7 +19,8 @@ const token = `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.str
 })).toString('base64url')}.fixture-only-signature`
 const records = []
 let activeContext
-const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({ directory, origin: fixture.origin,
+const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({
+  directory, origin: fixture.origin,
   revision: process.env.NATIVE_ADMIN_CACHE_REVISION, requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
 await mkdir(output, { recursive: true })
 
