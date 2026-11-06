@@ -71,7 +71,12 @@ portfolio. The original Nessie app and its registered number were preserved.
   responsible entity and described it as a brand-new company. The declaration
   now names that entity and Czech Republic, with no past national-security
   disclosures. Processor access is marked Yes; the processor-country inventory
-  and formal request-handling processes remain unconfirmed, not fabricated.
+  remains unconfirmed. On 6 November the user confirmed all four authority-request
+  procedures: legality review, challenging unlawful requests, minimizing
+  disclosure and documenting requests/responses. All four were selected in
+  Meta's data-handling form and checked again after a full reload. None of the
+  above and the prohibition-on-answering option remain unselected. The request
+  has not been submitted.
   The published policy is labelled draft and also still describes
   old durable identity mirrors; reconcile it with the current identity standard
   before treating it as an accurate account of the integration.
@@ -123,8 +128,10 @@ requirement was clarified. Preserve that registration. A supported migration or
 partner connection must be established before claiming it is a Twilio sender;
 do not unregister it or transfer its SMS number to make a new flow pass.
 
-Implement and verify the canonical WhatsApp transport and receipt/intake path,
-then configure its signed webhook and protected credential storage. The current
+Signed Twilio receipt capture, independent provider readback and Inbox projection
+are implemented with synthetic HTTP and actual PostgreSQL verification. Complete
+canonical funding, outgoing transport and real provider verification before
+activating the signed webhook and protected credential storage in production. The current
 `/api/comms/webhooks/meta` intake is for Facebook and Instagram; queuing an
 unsupported WhatsApp payload
 there does not deliver a WhatsApp message to the Inbox.

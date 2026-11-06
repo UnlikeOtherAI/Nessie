@@ -176,7 +176,7 @@ try {
       assert.equal(await page.getByText('Callback text is not used as the stored message.', { exact: false }).count(), 0)
       const incoming = page.getByText('Bonjour, can I book a table for Friday?', { exact: false }).first()
       await incoming.click()
-      await page.getByTestId('sender-history').getByText('Bonjour, can I book a table for Friday?',
+      await page.locator('[data-virtual-transcript]').getByText('Bonjour, can I book a table for Friday?',
         { exact: true }).waitFor()
       await shot(page, 'inbound-message', width)
       await page.evaluate(() => window.__fixtureOpenRoute('/comms/accounts'))
