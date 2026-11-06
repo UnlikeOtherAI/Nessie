@@ -51,13 +51,16 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
         }} className="flex min-h-11 cursor-pointer flex-wrap items-center gap-3 border-b border-[color:var(--line)] py-3">
         {props.title ? <h3 className="font-semibold">{mockText(props.title)}</h3> : null}{children}
       </div>
-      return props.title ? <Section title={mockText(props.title)}><div className="grid min-w-0 gap-3">{children}</div></Section>
-        : <div className="grid min-w-0 gap-3">{children}</div>
+      return props.title ? <Section title={mockText(props.title)}>
+        <div className="grid min-w-0 content-start gap-3">{children}</div></Section>
+        : <div className={node.layout?.type === 'row' ? 'flex min-w-0 flex-wrap items-center gap-3'
+          : 'grid min-w-0 content-start gap-3'}>{children}</div>
     }
     case 'row': return <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
     case 'stack': return <div className="grid min-w-0 flex-1 content-start gap-4">{children}</div>
     case 'split': return <div className={(node.children ?? []).filter(child => visibleNode(child, runtime.state)).length > 1
-      ? 'grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]' : 'grid min-w-0 gap-6'}>{children}</div>
+      ? 'grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]'
+      : 'grid min-w-0 gap-6'}>{children}</div>
     case 'grid': return <div className={Number(props.columns) > 1
       ? 'grid min-w-0 gap-5 md:grid-cols-2' : 'grid min-w-0 gap-5'}>{children}</div>
     case 'table': {

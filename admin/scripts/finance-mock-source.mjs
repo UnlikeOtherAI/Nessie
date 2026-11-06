@@ -44,6 +44,13 @@ for (const file of (await readdir(resolve(source, 'pages'))).sort()) {
 const routes = Object.fromEntries(sitemap.routes.map(route => [route.id, route.page]))
 const desktop = Object.fromEntries(Object.entries(pages).filter(([id]) => !id.startsWith('m_')))
 const mobile = Object.fromEntries(Object.entries(pages).filter(([id]) => id.startsWith('m_')))
+// Review chrome has no Finance menu control. Give both review maps a direct
+// doorway to that screen, including the otherwise unlinked desktop counterpart.
+for (const [screen, destination] of [[desktop.review_map, 'finance_menu'], [mobile.m_review_map, 'm_finance_menu']]) {
+  screen.context.push({ id: 'finance-menu-doorway', component: 'button',
+    props: { label: desktop.finance_menu.content[0].children.find(node => node.component === 'heading').props.text,
+      variant: 'secondary' }, interaction: [{ type: 'navigation', targetRoute: destination }] })
+}
 for (const id of Object.keys(desktop)) {
   if (!mobile[`m_${id}`]) throw new Error(`Missing phone screen for ${id}`)
 }
@@ -58,6 +65,11 @@ const visit = node => {
   Object.values(node).forEach(visit)
 }
 visit(pages)
+for (const type of interactions) {
+  if (!['navigation', 'toggle', 'set_state', 'open_overlay', 'close_overlay'].includes(type)) {
+    throw new Error(`Unsupported Finance mock action ${type}`)
+  }
+}
 for (const id of targets) if (!routes[id]) throw new Error(`Unresolved mock destination ${id}`)
 const titles = Object.fromEntries(Object.entries(desktop).map(([id, page]) => {
   const heading = page.content[0]?.children?.find(node => node.component === 'heading')

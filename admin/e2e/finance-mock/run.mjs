@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startFinanceMockServer } from './server.mjs'
+import { verifyFinanceJourneys } from './journeys.mjs'
 
 const dataRoot = resolve(REPO_ROOT, 'admin/src/components/features/finance/data')
 const manifest = JSON.parse(await readFile(resolve(dataRoot, 'manifest.json'), 'utf8'))
@@ -20,7 +21,8 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const page = await context.newPage()
     const errors = []
-    page.on('pageerror', error => errors.push(String(error)))
+    page.on('pageerror', error => { errors.push(String(error)); console.error(`Finance browser: ${error}`) })
+    page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
     const requests = []
     page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
     for (const id of ids) {
@@ -28,24 +30,23 @@ try {
       await page.locator(`[data-finance-screen="${id}"]`).waitFor()
       await page.getByRole('heading', { name: manifest.titles[id], exact: true }).first().waitFor()
       await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      const brokenImages = await page.locator('img').evaluateAll(async images => {
+        await Promise.all(images.map(image => image.decode().catch(() => undefined)))
+        return images.filter(image => !image.naturalWidth).map(image => image.alt)
+      })
+      assert.deepEqual(brokenImages, [], `${id}: source images must load`)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false, `${id}: overflow at ${width}`)
       await page.screenshot({ path: resolve(output, `${id}-${width}.png`), fullPage: true, animations: 'disabled' })
       results.push({ id, width, status: 'rendered' })
+      if (results.length % 50 === 0) console.log(`Finance layouts checked: ${results.length}`)
     }
     assert.deepEqual(errors, [], `Runtime errors at ${width}`)
     assert.deepEqual(requests, [], 'Finance mocks must not call the backend')
     await context.close()
   }
-  // Continuous journeys use the same routed component and in-memory mock store.
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
-  await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=receipt_review`)
-  await page.getByRole('button', { name: 'Mark ready', exact: true }).click()
-  await page.locator('[data-finance-screen="receipt_ready_unlinked"]').waitFor()
-  await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
-  await page.getByRole('button', { name: 'All mock screens', exact: true }).click()
-  await page.locator('[data-finance-screen="review_map"]').waitFor()
-  await page.close()
-  await writeFile(resolve(output, 'results.json'), JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION, results }, null, 2))
+  const journeys = await verifyFinanceJourneys(browser, ADMIN_URL)
+  await writeFile(resolve(output, 'results.json'), JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION,
+    results, journeys }, null, 2))
   console.log(`${results.length} Finance mock layouts rendered; no backend requests`)
 } finally {
   await browser.close()
