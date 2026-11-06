@@ -54,18 +54,29 @@ const settle = (page) => page.evaluate(() => new Promise((done) => {
   requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))
 }))
 
-const readLabels = (scope) => scope.locator('[data-middle-truncate], .group-dm-sidebar-label, '
-  + '[data-menu-part="label"] > .truncate').evaluateAll((elements) => elements.map((element) => ({
-  full: element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.textContent,
-  text: element.firstChild?.textContent,
-  width: Math.round(element.getBoundingClientRect().width * 100) / 100,
-})))
+const readLabels = (scope) => scope.locator('[data-filename-label]:visible, .group-dm-sidebar-label:visible, '
+  + '[data-menu-part="label"] > .truncate:visible').evaluateAll((elements) => elements.map((element) => {
+  const extension = element.querySelector('[data-filename-extension]')
+  const box = element.getBoundingClientRect()
+  const suffix = extension?.getBoundingClientRect()
+  return {
+    full: element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.textContent,
+    text: element.textContent,
+    width: Math.round(box.width * 100) / 100,
+    extensionVisible: !suffix || (suffix.width > 0 && suffix.right <= box.right + 1 && suffix.left >= box.left - 1),
+  }
+}))
 
 const dragTo = async (page, separator, width) => {
   const box = await separator.boundingBox()
   const column = await separator.locator('..').boundingBox()
   assert.ok(box && column, 'the sidebar resize handle is visible')
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  if (!baseline) {
+    const pill = await separator.locator('.column-resize-handle').elementHandle()
+    assert.ok(pill, 'the shared resize pill exists')
+    await page.waitForFunction(element => getComputedStyle(element).opacity === '1', pill)
+  }
   await page.mouse.down()
   await page.mouse.move(column.x + width, box.y + box.height / 2, { steps: 12 })
   await settle(page)
@@ -110,7 +121,7 @@ try {
         : state.tree ? page.locator('.knowledge-sidebar-tree-panel').locator('..')
           : page.locator('.resizable-sidebar').first()
       await scope.waitFor()
-      if (state.middle || state.finder) await scope.locator('[data-middle-truncate]').first().waitFor()
+      if (state.middle || state.finder) await scope.locator('[data-filename-label]').first().waitFor()
       else await scope.locator('[data-menu-part="label"]').first().waitFor()
       // The HTTP boundary can answer several reads before the final rows arrive.
       await page.waitForTimeout(500)
@@ -132,6 +143,7 @@ try {
       await page.screenshot({ path: resolve(directory, `${state.name}-1-wide.png`) })
       await resize(true)
       const narrow = await readLabels(scope)
+      assert.ok(narrow.every(label => label.extensionVisible), `${state.name}: extensions remain visible when narrowed`)
       await page.screenshot({ path: resolve(directory, `${state.name}-2-narrow.png`) })
       await resize(false)
       const restored = await readLabels(scope)
@@ -139,8 +151,8 @@ try {
       const recovered = JSON.stringify(restored) === JSON.stringify(wide)
       if (!baseline || !state.middle) assert.deepEqual(restored, wide, `${state.name}: widening restores every label`)
       if (state.middle) {
-        assert.ok(narrow.some((label, index) => label.text !== wide[index]?.text),
-          `${state.name}: narrowing actually shortens a name`)
+        assert.ok(narrow.some((label, index) => label.width < wide[index]?.width),
+          `${state.name}: narrowing reduces a filename cell`)
       }
       if (!baseline) {
         await resize(true)

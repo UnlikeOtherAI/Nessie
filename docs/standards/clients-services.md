@@ -360,8 +360,8 @@ a new connection or permission card from the confined run.
   `DATABASE_URL`), and the headless `test:e2e:clients-services` journey
   (local only, never in CI).
   The conversation-request privacy test checks the exact metadata projection.
-  Its activity timestamps deliberately share the private booking date, so a
-  permitted timestamp cannot be mistaken for a leaked form value.
+  It covers private booking dates both distinct from and shared with activity
+  timestamps, so permitted metadata cannot be mistaken for a leaked form value.
 
 ## Verification
 
@@ -378,3 +378,7 @@ open requests still block it. Defining a service grants no new connection.
 kickoff) and `test/db/clients-service-request.test.ts` /
 `test/db/clients-service-website-chat.test.ts` (refusals, limits, the one
 proposal per message, the start job, approval placement, website chat).
+
+The conversation-request privacy fixture uses fixed activity timestamps. Its
+distinct private date also receives an explicit value-absence assertion; both
+scenarios check the exact public fields without depending on today's date.
