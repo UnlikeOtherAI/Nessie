@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -33,6 +34,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       await delay(latencyMs)
       if (record.api) {
+        if (path === '/api/site-agent/pilot') {
+          const payload = JSON.stringify({ data: { enabled: false, canTeach: false } })
+          record.bytes = Buffer.byteLength(payload)
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(payload)
+          return
+        }
         if (path === '/api/hosts/resolve') {
           const payload = JSON.stringify({ data: { kind: null } })
           record.bytes = Buffer.byteLength(payload)
@@ -110,6 +117,19 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       else response.destroy(error)
     }
   })
+  // The real sidebar opens its activity socket. Keep a quiet, valid connection
+  // instead of turning the upgrade into an unhandled HTTP fixture request.
+  const sockets = new Set()
+  server.on('upgrade', (request, socket) => {
+    if (new URL(request.url, 'http://localhost').pathname !== '/api/activity') { socket.destroy(); return }
+    const accept = createHash('sha1').update(`${request.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+      .digest('base64')
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`)
+    sockets.add(socket)
+    socket.on('data', () => undefined)
+    socket.once('close', () => sockets.delete(socket))
+    socket.on('error', () => socket.destroy())
+  })
   await new Promise((done, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', done) })
   const origin = `http://app.localhost:${server.address().port}`
   return {
@@ -123,6 +143,9 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
     releaseSession: () => { heldSession = null; releaseSession?.() },
     refuseSession: (refused) => { refusedSession = refused },
     resetRequests: () => { requests.length = 0 },
-    close: () => new Promise((done) => { server.closeAllConnections(); server.close(done) }),
+    close: () => new Promise((done) => {
+      for (const socket of sockets) socket.destroy()
+      server.closeAllConnections(); server.close(done)
+    }),
   }
 }
