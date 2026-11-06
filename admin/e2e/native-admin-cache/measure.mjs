@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
-import { agents } from '../read-cache/menu-fixture.mjs'
-import { fixtureToken, serveAdminCache } from './server.mjs'
+import { openNativeCacheContext } from './browser.mjs'
+import { serveAdminCache } from './server.mjs'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -15,7 +14,6 @@ const directory = resolve(process.env.NATIVE_ADMIN_CACHE_DIST ?? resolve(repoRoo
 const runs = Number(process.env.NATIVE_ADMIN_CACHE_RUNS ?? 10)
 const profile = resolve(output, 'profile')
 const fixture = await serveAdminCache({ directory, port: resolveAdminPort() })
-const token = fixtureToken()
 const records = []
 let activeContext
 const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({
@@ -24,24 +22,7 @@ const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringif
   requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
 await mkdir(output, { recursive: true })
 
-const launch = async () => {
-  const context = await chromium.launchPersistentContext(profile, {
-    executablePath: process.env.CHROMIUM_PATH || undefined,
-    headless: true, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', locale: 'en-GB',
-    args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
-  })
-  // Structural native facts and the synthetic session are supplied before the
-  // actual app's entry runs. Its QueryClient, storage and worker are unchanged.
-  await context.addInitScript(({ token, agentIds }) => {
-    window.__nessieNativeShell = { platform: 'android', formFactor: 'ipad' }
-    window.ReactNativeWebView = { postMessage: () => undefined }
-    window.__nessieNativeAdminOrigin = location.origin
-    if (!localStorage.getItem('nessie.admin.token')) localStorage.setItem('nessie.admin.token', token)
-    localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
-      JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, true]))))
-  }, { token, agentIds: agents.map((agent) => agent.id) })
-  return context
-}
+const launch = () => openNativeCacheContext(profile)
 
 try {
   for (let run = 0; run <= runs; run++) {
