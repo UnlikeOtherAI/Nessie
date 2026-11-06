@@ -14,7 +14,22 @@ final class NativeTabletTests: XCTestCase {
         app.buttons.matching(identifier: "Account menu").allElementsBoundByIndex.first { $0.isHittable }
     }
 
+    private func orient(_ orientation: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = orientation
+        let landscape = orientation == .landscapeLeft || orientation == .landscapeRight
+        let resized = NSPredicate { [self] _, _ in (app.frame.width > app.frame.height) == landscape }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: resized, evaluatedWith: app)], timeout: 15), .completed)
+    }
+
     func testTabletUserMenu() throws {
+        try checkTabletUserMenu([.portrait])
+    }
+
+    func testTabletLandscapeMenu() throws {
+        try checkTabletUserMenu([.landscapeLeft])
+    }
+
+    private func checkTabletUserMenu(_ orientations: [UIDeviceOrientation]) throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app.launch()
@@ -22,8 +37,8 @@ final class NativeTabletTests: XCTestCase {
         if retry.waitForExistence(timeout: 5) { retry.tap() }
         let ready = NSPredicate { [self] _, _ in account() != nil }
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
-        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
-            XCUIDevice.shared.orientation = orientation
+        for orientation in orientations {
+            orient(orientation)
             let button = try XCTUnwrap(account())
             XCTAssertGreaterThan(button.frame.midX, app.frame.width * 0.7)
             XCTAssertLessThan(button.frame.midY, 140)
@@ -53,13 +68,14 @@ final class NativeTabletTests: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app.launch()
-        let ready = NSPredicate { [self] _, _ in account() != nil }
+        let baseAccount = app.descendants(matching: .any).matching(identifier: "Account menu").firstMatch
+        let ready = NSPredicate { _, _ in baseAccount.exists && baseAccount.isHittable }
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
         XCTAssertTrue(app.webViews.staticTexts["Agents"].firstMatch.waitForExistence(timeout: 10))
-        for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
-            XCUIDevice.shared.orientation = orientation
+        for orientation in [UIDeviceOrientation.portrait] {
+            orient(orientation)
             capture(orientation == .portrait ? "tablet-before-portrait" : "tablet-before-landscape")
-            try XCTUnwrap(account()).tap()
+            baseAccount.tap()
             XCTAssertTrue(app.buttons["Sign out"].waitForExistence(timeout: 10))
             capture(orientation == .portrait ? "tablet-before-menu-portrait" : "tablet-before-menu-landscape")
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
