@@ -37,9 +37,9 @@ test('Settings holds five sections, in strip order, and General is the bare addr
 })
 
 test('Computers left the project’s sections for Settings, and Boards opens the working board', () => {
-  const sections = projectSections({ isScrum: true, projectId: 'p1' })
+  const sections = projectSections({ projectId: 'p1' })
   assert.deepEqual(sections.map((section) => section.id), [
-    'overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings',
+    'overview', 'board', 'docs', 'dashboards', 'settings',
   ])
   assert.equal(sections.find((section) => section.id === 'board')?.to, '/projects/p1/board')
 })

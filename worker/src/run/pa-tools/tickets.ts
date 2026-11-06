@@ -169,7 +169,7 @@ export const runTicketBoardReadTool = async (
     ? boards
         .map((board) =>
           [
-            `Board "${board.name}" | boardId=${board.id} style=${board.style}${
+            `Board "${board.name}" | boardId=${board.id}${
               board.isDefault ? ' (default)' : ''
             } — owns its own tickets`,
             ...board.columns.map(

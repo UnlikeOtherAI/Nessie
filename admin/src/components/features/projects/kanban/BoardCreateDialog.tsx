@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BoardRecord, BoardStyle } from '../../../../facades/boards/hooks'
+import type { BoardRecord } from '../../../../facades/boards/hooks'
 import { useCreateBoard } from '../../../../facades/boards/hooks'
-import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import { Dialog } from '../../../shared/Dialog'
 import { FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
@@ -39,7 +38,6 @@ export const BoardCreateDialog = ({
   const createBoard = useCreateBoard(projectId)
   const [name, setName] = useState('')
   const [iconEmoji, setIconEmoji] = useState<string | null>(null)
-  const [style, setStyle] = useState<BoardStyle>('kanban')
   const [columnSource, setColumnSource] = useState<string>(DEFAULT_COLUMNS)
   const [error, setError] = useState<string | null>(null)
   const [attempted, setAttempted] = useState(false)
@@ -47,7 +45,6 @@ export const BoardCreateDialog = ({
   const close = () => {
     setName('')
     setIconEmoji(null)
-    setStyle('kanban')
     setColumnSource(DEFAULT_COLUMNS)
     setError(null)
     onClose()
@@ -63,7 +60,6 @@ export const BoardCreateDialog = ({
       {
         name: trimmed,
         ...(iconEmoji ? { iconEmoji } : {}),
-        style,
         ...(columnSource === DEFAULT_COLUMNS
           ? {}
           : { copyColumnsFromBoardId: columnSource }),
@@ -105,22 +101,6 @@ export const BoardCreateDialog = ({
               value={name}
             />
           </div>
-        </FormField>
-
-        <FormField
-          help={t('boards.create.styleHelp')}
-          label={t('common.style')}
-        >
-          <ChoiceGroup
-            label={t('boards.create.style')}
-            labelHidden
-            onChange={setStyle}
-            options={[
-              { label: t('boards.style.kanban'), value: 'kanban' },
-              { label: t('boards.style.scrum'), value: 'scrum' },
-            ]}
-            value={style}
-          />
         </FormField>
 
         <FormField label={t('boards.columns.title')}>

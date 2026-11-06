@@ -23,7 +23,6 @@ const BoardInput = z.object({
   // project-operator arm reaches another project than this channel's.
   projectId: z.string().uuid().optional(),
   iconEmoji: z.string().nullable().optional(),
-  style: z.enum(['kanban', 'scrum']).optional(),
 })
 
 const requesterAndProject = async (context: BuiltinToolRuntimeContext) => {

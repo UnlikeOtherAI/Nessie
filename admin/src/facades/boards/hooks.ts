@@ -5,7 +5,6 @@ import type {
   BoardColumnRecord,
   BoardFilter,
   BoardRecord,
-  BoardStyle,
   BoardTasksResponse,
   ColumnCategory,
 } from '@nessie/schemas'
@@ -22,7 +21,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * would make the switcher wait on a second round trip to draw its own tabs.
  */
 
-export type { BoardColumnRecord, BoardFilter, BoardRecord, BoardStyle, ColumnCategory }
+export type { BoardColumnRecord, BoardFilter, BoardRecord, ColumnCategory }
 export type { BoardTaskRecord, BoardTasksResponse } from '@nessie/schemas'
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
@@ -76,7 +75,6 @@ export const useCreateBoard = (projectId: string) => {
     mutationFn: (input: {
       name: string
       iconEmoji?: string | null
-      style?: BoardStyle
       copyColumnsFromBoardId?: string
     }) => apiClient.post<BoardRecord>(`/api/projects/${projectId}/boards`, input),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
@@ -94,7 +92,6 @@ export const useUpdateBoard = (projectId: string) => {
       // `null` clears it, back to the shared board icon, so `undefined` and
       // `null` have to stay distinguishable all the way to the request body.
       iconEmoji?: string | null
-      style?: BoardStyle
       filter?: BoardFilter
       position?: number
       isDefault?: true
