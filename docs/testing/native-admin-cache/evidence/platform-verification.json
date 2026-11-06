@@ -26,7 +26,7 @@
     "cachedEntries": 406,
     "offlineProcessRestart": {
       "networkIsolation": "new user/network namespace with no routes",
-      "rendered": "Opening your team\u2026",
+      "rendered": "Opening your team…",
       "authenticationAvailableOffline": false
     },
     "onlineReturn": "normal sign-in with the same selected release",
@@ -60,7 +60,9 @@
     "offlineStartupVerified": false,
     "matchedLatencyMeasured": false,
     "ios27_1": "SDK 27.1 build traps in UIKit scene-lifecycle evaluation before the WebView opens",
-    "testAppStopped": true
+    "testAppStopped": true,
+    "ipadCachePersistenceVerified": true,
+    "additionalReceipt": "ios-cache-persistence.json"
   },
   "android": {
     "device": "existing connected T30S tablet",
@@ -108,5 +110,30 @@
     }
   },
   "nativeReleaseInstallerPublished": false,
-  "goalComplete": false
+  "goalComplete": false,
+  "ipad": {
+    "verifiedAt": "2026-11-06T13:16:04.612094+00:00",
+    "device": "Existing iPad Air13M3 simulator",
+    "runtime": "iPadOS26.5",
+    "firstPid": 77093,
+    "restartPid": 80897,
+    "notificationPromptDismissed": true,
+    "renderedBeforeAndAfterRestart": "Production sign-in",
+    "initialController": "https://app.nessie.works/sw.js",
+    "selectedAndActiveMatchedDocument": true,
+    "cachedEntries": 406,
+    "apiCacheEntries": 0,
+    "underlyingFiles": 517,
+    "underlyingBytes": 26775626,
+    "identicalFilesAfterRestart": 517,
+    "normalizedInventorySha256": "481940e9064e3f85200677579ffe76f95cace9807291eedf5818c5d4aafcd9b0",
+    "restartResourceTimingVerified": false,
+    "offlineRestartVerified": false,
+    "authenticationReturnVerified": false,
+    "externalLinksVerified": false,
+    "matchedLatencyMeasured": false,
+    "appStopped": true,
+    "otherAppsPreserved": true,
+    "newSimulatorCreated": false
+  }
 }

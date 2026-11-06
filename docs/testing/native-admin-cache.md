@@ -130,8 +130,23 @@ cached entries. The 516 underlying CacheStorage files, totaling 26,775,624
 bytes, are byte-identical across restart. No API responses appear in that cache.
 The OS notification prompt remains above sign-in: simulator automation reports
 successful taps without dismissing it, and the existing Device Hub window
-returns an AppleEvent timeout. Installed authentication return, external links,
-iPad, offline startup and matched iOS latency remain unverified. The SDK 27.1
+returns an AppleEvent timeout. During the production origin outage, a new
+iPhone process reached the cached **Opening your team…** surface with zero
+static transfer bytes. No simulator network isolation was imposed, so this
+does not establish a controlled offline or signed-in startup result.
+
+On the existing iPad Air 13 M3 simulator running iPadOS 26.5, the same binary
+renders production sign-in before and after process restart. Its notification
+prompt was dismissed through the normal button. Initial read-only inspection
+confirms the selected release, active controller and all 406 cached entries,
+with no API responses. All 517 underlying files, totaling 26,775,626 bytes,
+remain byte-identical across restart. The
+[iOS cache receipt](native-admin-cache/evidence/ios-cache-persistence.json)
+records the exact binary and inventory hash. The restart resource-timing probe
+did not complete; no warm iPad transfer or latency result is inferred.
+Device Hub still times out, and native automation exposes no web controls.
+Authentication return, external links, controlled offline startup and matched
+iOS latency remain unverified. The SDK 27.1
 build traps in UIKit's scene-lifecycle evaluation on iOS 27.1 before opening
 the WebView; the successful runtime evidence is limited to iOS 26.5.
 
@@ -183,6 +198,15 @@ Its remaining P3 finding was this ledger's stale iOS/Linux and review status.
 Code approval does not establish complete cross-platform verification: the
 mobile limits above remain open, and full message-body restoration and
 all-platform production performance are not claimed.
+
+Astra at xhigh also reviewed the returning-navigation follow-up at
+`a663367ab601601d13bd0d2350df5b429d256185` and requested changes: saved
+visible-scope agents could override newer live all-scope results, and captured
+request receipts retained mutable references. The final product source
+`d6e877b2dedbdfa9fa2709209ebd501916710831` resolves both with shared
+live/saved reconciliation, accepted-read timestamps and immutable captured
+receipts. Maxis passed 136 unit tests, eight local UI tests and both compiled
+held-read journeys. No later independent approval of this follow-up is claimed.
 
 ## Reproducing the checks
 
