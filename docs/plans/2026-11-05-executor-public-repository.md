@@ -3,6 +3,25 @@
 Status: automatic updates are not released. This document records the approved
 scope, verified source gates and remaining installed journeys.
 
+At public revision `d90a896`, all four standalone CI jobs passed. The source
+contains the Windows coordinator, Unix package adapters, local Settings and
+popup, CLI launch offer and native application handoffs. On the Mac, 42 native
+tests and the full App/Core Swift typecheck passed at that revision. On Maxis,
+the desktop connection restart tests passed (38), and Windows native process
+tests passed (28 unit tests and five Job Object tests).
+
+A local Windows 0.9.0 candidate was built on Maxis at
+`c7ac37d6ff56499ca06990a039d5865d4b67dc50`, signed with the existing UnlikeOtherAI
+publisher, and extracted for verification. The native helper's compiled version
+and revision matched; the CLI's real `--version` returned `nessie-executor 0.9.0`.
+The installer and its executable children had valid timestamped signatures and
+their manifest hashes matched. This candidate has **not** been installed or
+published, and no A-to-B upgrade has been verified. No update channel is active.
+The macOS Installer certificate, initial legacy-creator retirement, late Stop
+handling during restart, uninstall behavior and signed installed recovery remain
+delivery work. The current Maxis executor stays running while candidates are
+prepared.
+
 The public snapshot is reviewed in
 [`UnlikeOtherAI/nessie-executor` #1](https://github.com/UnlikeOtherAI/nessie-executor/pull/1).
 Its standalone CI, including native Windows/macOS/Linux checks, passed at
