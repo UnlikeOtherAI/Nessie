@@ -58,6 +58,14 @@ try {
     await page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
     const usableMs = performance.now() - started
     const processToUsableMs = performance.now() - processStarted
+    // A cache hit can paint before React starts its revalidation effect.
+    // Keep the measured usable timestamp, then prove that effect is held.
+    if (run > 0) {
+      const requestedBy = Date.now() + 5_000
+      while (!fixture.requests.some((request) => request.path === '/api/auth/me') && Date.now() < requestedBy) {
+        await delay(10)
+      }
+    }
     const beforeLiveSession = run > 0 && fixture.requests.some((request) =>
       request.path === '/api/auth/me' && !request.finishedAt)
     if (run > 0) assert(beforeLiveSession, 'saved content is visible while the live session response is held')
