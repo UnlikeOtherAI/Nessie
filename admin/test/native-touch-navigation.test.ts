@@ -251,7 +251,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneBand, /getNativePhoneHeaderHeight\(landscape\)/)
   assert.match(shell, /useScreenBar\(shellBar,/)
   assert.match(
-    shell, /active: navigationLayout === 'split' && nativeShell && !tabletSidebar, layerKey: SHELL_LAYER_KEY/,
+    shell, /active: tabletToolbar \|\| \(navigationLayout === 'split' && nativeShell && !tabletSidebar\)/,
   )
   assert.doesNotMatch(shell, /NativeIPadToolbarBridge/)
   assert.match(ipadTeam, /<NativeTeamAvatar/)
@@ -402,7 +402,7 @@ test('native creation follows the pinned column on phones while sidebar tablets 
   // The control belongs to the channels column, whatever screen is beside it.
   const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
   assert.match(nativeFrame, /!tablet && splitBar && showBar && listColumn\?\.section === 'channels'/)
-  assert.doesNotMatch(nativeFrame, /<IpadNativeChrome/)
+  assert.match(nativeFrame, /showBar && IS_IPAD \? \(\s*<IpadNativeChrome/)
   assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)
   assert.match(styles, /--nessie-native-list-column-clearance, 0px/)
