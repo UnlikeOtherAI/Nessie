@@ -45,6 +45,7 @@ export const ExecutorSessionWatch = ({
   const [closeFailed, setCloseFailed] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
   const session = view.data?.session
+  const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
   // Who may close is the computer's own answer, and only its administrators
   // are given it. Asking as anybody else would be a refusal, so nobody else
   // asks — exactly as a computer's page decides it.
@@ -106,7 +107,7 @@ export const ExecutorSessionWatch = ({
               <div className="flex flex-wrap items-center gap-2">
                 {status && view.data.online ? <Pill tone={status.tone} uppercase={false}>{status.label}</Pill> : null}
                 <span className="text-sm text-[color:var(--tx2)]" role="status">
-                  {view.data.online ? t('session.connected') : t('session.offline')}
+                  {dev(view.data.online ? 'chat.connected' : 'chat.disconnected', { computer: computerLabel })}
                 </span>
               </div>
               {session ? (
@@ -135,6 +136,7 @@ export const ExecutorSessionWatch = ({
               {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
                 key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
+                computerLabel={computerLabel}
               /> : view.data.screen ? <>
                 <ExecutorTerminalScreen screen={view.data.screen} plainText={external} />
                 <p className="text-xs text-[color:var(--tx3)]">

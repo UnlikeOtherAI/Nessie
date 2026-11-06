@@ -26,7 +26,7 @@ export const readExecutorSessionView = async (
   return {
     online: row.executor.status === 'online' && Boolean(row.executor.lastSeenAt
       && now.getTime() - row.executor.lastSeenAt.getTime() < 60_000),
-    session: sessionSummary(row), canShare,
+    session: sessionSummary(row), canShare, executorLabel: row.executor.label,
     canInteract: row.executor.pairingOwnerUserId === actor.actor.actorId,
     conversation: fresh && row.conversationCiphertext
       ? ExecutorSessionConversationSchema.parse(

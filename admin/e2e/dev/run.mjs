@@ -16,7 +16,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  */
 const output = resolve(REPO_ROOT, 'e2e/screenshots/dev')
 const SCREENS = [
-  { headline: 'Nothing is running right now', name: 'home-empty', query: 'state=first', desktopOnly: true },
+  { headline: 'Connect a computer', name: 'home-empty', query: 'state=first', desktopOnly: true },
   { headline: 'Top processes', name: 'computer-studio', query: 'page=computer' },
   { headline: 'Load more sessions', name: 'list-paged', query: 'pages=2' },
   { headline: 'Last reading:', name: 'computer-stale', query: 'page=computer&readings=stale' },
@@ -53,6 +53,9 @@ try {
       const surface = screen.name === 'home-empty' || /page=(watch|computer)/.test(screen.query)
         ? page.locator('main') : page.getByRole('navigation', { name: 'Computers' })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
+      if (screen.name === 'list-paged') {
+        await surface.getByText('Waiting for input', { exact: false }).waitFor()
+      }
       await page.waitForTimeout(250)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
       if (width === 390 && screen.query.includes('page=computer')) {
@@ -70,10 +73,14 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&delivery=${state}`)
       await page.getByLabel('Message', { exact: true }).fill('Check the focused gate')
       await page.getByRole('button', { name: 'Send', exact: true }).click()
-      const notice = { pending: 'Waiting for the computer to confirm delivery', accepted: 'The computer accepted',
-        failed: 'The computer refused', outcome_unknown: 'Delivery could not be confirmed', expired: 'The request expired' }[state]
+      const notice = { pending: 'Waiting for Studio Mac to confirm delivery', accepted: 'Studio Mac accepted',
+        failed: 'Studio Mac refused', outcome_unknown: 'Nessie couldn’t confirm', expired: 'This request expired' }[state]
       await page.getByText(notice, { exact: false }).waitFor()
       await page.screenshot({ fullPage: true, path: resolve(output, `chat-delivery-${state}-${width}.png`) })
+      if (state === 'failed') {
+        await page.getByRole('button', { name: 'Edit message', exact: true }).click()
+        assert.equal(await page.getByLabel('Message', { exact: true }).inputValue(), 'Check the focused gate')
+      }
     }
     await context.close()
   }
@@ -139,16 +146,21 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=${mode}`)
     await page.getByLabel('Message', { exact: true }).fill('Oprav to prosím')
     await page.getByRole('button', { name: mode === 'managed' ? 'Send' : mode === 'queue' ? 'Queue for Codex (experimental)' : 'Send to Claude (experimental)', exact: true }).click()
-    await page.getByText('The computer accepted the request.', { exact: false }).waitFor()
+    await page.getByText('Studio Mac accepted the request.', { exact: false }).waitFor()
     assert.equal(await page.getByLabel('Message', { exact: true }).inputValue(), '')
     await page.getByText('Tool: Edit', { exact: true }).click()
     await page.getByText('BoardColumnMenu.tsx', { exact: true }).waitFor()
   }
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&working=1`)
   await page.getByRole('button', { name: 'Interrupt', exact: true }).click()
-  await page.getByText('The computer accepted the request.', { exact: false }).waitFor()
+  await page.getByText('Interrupt requested on Studio Mac.', { exact: false }).waitFor()
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&offline=1`)
   assert.equal(await page.getByLabel('Message', { exact: true }).isDisabled(), true)
+  await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=first`)
+  await page.getByRole('button', { name: 'Connect a computer', exact: true }).click()
+  await page.locator('main[data-fixture-path="/admin/computers"]').waitFor()
+  assert.equal(await page.locator('main').getAttribute('data-fixture-path'), '/admin/computers')
+  assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '?create=private')
   await context.close()
   console.log(`Dev pictures taken: ${output}`)
 } finally {

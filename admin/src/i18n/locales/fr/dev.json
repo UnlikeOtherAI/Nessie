@@ -10,7 +10,8 @@
   },
   "row": {
     "label": "{{title}} — {{program}} sur {{computer}}",
-    "title": "{{program}} dans {{folder}}"
+    "title": "{{program}} dans {{folder}}",
+    "waiting": "En attente de saisie"
   },
   "filter": {
     "label": "Restreindre la liste",
@@ -24,7 +25,8 @@
   "list": {
     "loading": "Lecture de vos ordinateurs…",
     "error": "Vos ordinateurs n'ont pas pu être lus.",
-    "more": "Charger plus de sessions"
+    "more": "Charger plus de sessions",
+    "older": "Chargez d’autres sessions pour voir le travail antérieur."
   },
   "home": {
     "loading": "Lecture de vos ordinateurs…",
@@ -32,7 +34,11 @@
     "pick_other": "{{count}} travaux en cours",
     "pickBody": "Choisissez-en un dans la liste pour le suivre en direct.",
     "nothing": "Rien ne tourne pour l'instant",
-    "nothingBody": "Le travail apparaît ici dès qu'un agent lance Claude Code, Codex ou une fenêtre de commande sur un ordinateur que vous pouvez atteindre — et de même pour le travail que vous y lancez vous-même."
+    "nothingBody": "Le travail apparaît ici dès qu'un agent lance Claude Code, Codex ou une fenêtre de commande sur un ordinateur que vous pouvez atteindre — et de même pour le travail que vous y lancez vous-même.",
+    "browse": "Choisir une session",
+    "connect": "Connecter un ordinateur",
+    "connectTitle": "Connecter un ordinateur",
+    "connectBody": "Consultez le travail de Claude Code, Codex et du terminal sur un ordinateur connecté."
   },
   "watch": {
     "back": "Retour aux ordinateurs",
@@ -79,7 +85,10 @@
     "online": "En ligne",
     "notFound": "Cet ordinateur est indisponible.",
     "retry": "Réessayer",
-    "stale": "Dernière mesure : {{time}}. En attente de nouvelles données de cet ordinateur."
+    "stale": "Dernière mesure : {{time}}. En attente de nouvelles données de cet ordinateur.",
+    "historyStale": "60 secondes jusqu’à la dernière mesure",
+    "noGpu": "Aucune mesure GPU.",
+    "noReading": "Aucune mesure."
   },
   "subscriptions": {
     "title": "Abonnements",
@@ -93,24 +102,28 @@
       "other": "Autre limite"
     },
     "status": {
-      "not_installed": "Non installé",
-      "signed_out": "Connectez-vous sur cet ordinateur pour consulter votre quota.",
-      "unavailable": "Le fournisseur n’a pas renvoyé de données d’utilisation.",
-      "unsupported": "Ce compte ne fournit pas de limites d’abonnement."
+      "not_installed": "{{program}} n’est pas installé sur {{computer}}.",
+      "signed_out": "Pas de connexion à {{program}} sur {{computer}}. Connectez-vous là-bas pour voir ses limites.",
+      "unavailable": "{{program}} n’a pas indiqué les limites d’utilisation pour ce compte.",
+      "unsupported": "{{program}} n’indique pas de limites d’abonnement pour ce type de compte."
     },
-    "hint": "Connexions à Claude Code et Codex sur cet ordinateur."
+    "hint": "Connexions à Claude Code et Codex sur cet ordinateur.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
   },
   "chat": {
     "title": "Conversation",
-    "recent": "Les messages récents sont affichés. L’historique antérieur reste sur cet ordinateur.",
+    "recent": "Les messages récents sont affichés. L’historique antérieur reste sur {{computer}}.",
     "empty": "Aucune conversation n’a encore été enregistrée.",
     "message": "Message",
     "interrupt": "Interrompre",
     "error": "La demande n’a pas pu être confirmée. Réessayer vérifie la même demande sans l’envoyer deux fois.",
     "retry": "Réessayer",
     "statusError": "Impossible de charger l’état de livraison.",
-    "unavailable": "Vous ne pouvez pas envoyer de messages à cette session ici. Continuez dans son client d’origine sur cet ordinateur.",
-    "readOnly": "Lecture seule. Seule la personne ayant connecté l’ordinateur peut envoyer des messages.",
+    "unavailable": "Vous ne pouvez pas envoyer de messages à cette session depuis Nessie. Continuez dans son client d’origine sur {{computer}}.",
+    "readOnly": "Lecture seule. Seule la personne ayant connecté {{computer}} peut envoyer une saisie.",
     "role": {
       "user": "Entrée",
       "assistant": "Assistant",
@@ -130,17 +143,22 @@
     "hint": {
       "managed": "Envoie votre message à l’agent de programmation. Il conserve ses autorisations.",
       "queue": "Ajoute un message à la file du client Codex d’origine. Nessie ne peut pas confirmer quand il sera lu.",
-      "push": "Claude peut le lire pendant le tour actuel. Nessie ne peut pas confirmer sa lecture."
+      "push": "Envoie un message expérimental à la session Claude Code en cours. Nessie ne peut pas confirmer sa lecture."
     },
     "delivery": {
-      "pending": "En attente de confirmation de livraison par l’ordinateur…",
-      "accepted": "L’ordinateur a accepté la demande. Cela ne confirme pas que l’agent l’a lue.",
-      "failed": "L’ordinateur a refusé la demande. Aucune livraison réussie n’a été confirmée.",
-      "outcome_unknown": "La livraison n’a pas pu être confirmée. Cette demande ne sera pas renvoyée.",
-      "expired": "La demande a expiré avant la confirmation de livraison."
+      "pending": "En attente de confirmation de livraison par {{computer}}…",
+      "accepted": "{{computer}} a accepté la demande. Cela ne confirme pas que l’agent l’a lue.",
+      "failed": "{{computer}} a refusé la demande. Elle n’a pas été livrée.",
+      "outcome_unknown": "Nessie n’a pas pu confirmer la livraison et ne renverra pas cette demande. Vérifiez la session sur {{computer}} avant de renvoyer.",
+      "expired": "La demande a expiré avant la confirmation de livraison. Vérifiez la session sur {{computer}} avant de renvoyer."
     },
     "share": "Partager",
     "tool": "Outil : {{name}}",
-    "offlineHint": "Vous pourrez envoyer lorsque l’ordinateur sera reconnecté."
+    "offlineHint": "Vous pourrez envoyer après la reconnexion de {{computer}}.",
+    "restore": "Modifier le message",
+    "remoteComputer": "l’ordinateur distant",
+    "connected": "Connecté à {{computer}}",
+    "disconnected": "{{computer}} ne répond pas. Vous pourrez envoyer après sa reconnexion.",
+    "interruptRequested": "Interruption demandée sur {{computer}}."
   }
 }

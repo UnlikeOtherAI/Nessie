@@ -10,7 +10,8 @@
   },
   "row": {
     "label": "{{title}} — {{program}} auf {{computer}}",
-    "title": "{{program}} im Ordner {{folder}}"
+    "title": "{{program}} im Ordner {{folder}}",
+    "waiting": "Wartet auf Eingabe"
   },
   "filter": {
     "label": "Liste eingrenzen",
@@ -24,7 +25,8 @@
   "list": {
     "loading": "Ihre Computer werden gelesen…",
     "error": "Ihre Computer konnten nicht gelesen werden.",
-    "more": "Weitere Sitzungen laden"
+    "more": "Weitere Sitzungen laden",
+    "older": "Laden Sie weitere Sitzungen, um ältere Arbeit zu sehen."
   },
   "home": {
     "loading": "Ihre Computer werden gelesen…",
@@ -32,7 +34,11 @@
     "pick_other": "{{count}} Arbeiten laufen",
     "pickBody": "Wählen Sie eine in der Liste, um ihr live zuzusehen.",
     "nothing": "Gerade läuft nichts",
-    "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten."
+    "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten.",
+    "browse": "Sitzung auswählen",
+    "connect": "Computer verbinden",
+    "connectTitle": "Computer verbinden",
+    "connectBody": "Sehen Sie Claude-Code-, Codex- und Terminalarbeit auf einem verbundenen Computer."
   },
   "watch": {
     "back": "Zurück zu Computer",
@@ -79,7 +85,10 @@
     "online": "Online",
     "notFound": "Dieser Computer ist nicht verfügbar.",
     "retry": "Erneut versuchen",
-    "stale": "Letzte Messung: {{time}}. Warten auf die nächste Meldung des Computers."
+    "stale": "Letzte Messung: {{time}}. Warten auf die nächste Meldung des Computers.",
+    "historyStale": "60 Sekunden bis zur letzten Messung",
+    "noGpu": "Kein GPU-Messwert.",
+    "noReading": "Kein Messwert."
   },
   "subscriptions": {
     "title": "Abonnements",
@@ -93,24 +102,28 @@
       "other": "Weiteres Limit"
     },
     "status": {
-      "not_installed": "Nicht installiert",
-      "signed_out": "Melden Sie sich auf diesem Computer an, um Ihr Kontingent zu sehen.",
-      "unavailable": "Der Anbieter hat keine Nutzungsdaten geliefert.",
-      "unsupported": "Dieses Konto meldet keine Abonnementlimits."
+      "not_installed": "{{program}} ist auf {{computer}} nicht installiert.",
+      "signed_out": "Bei {{program}} auf {{computer}} nicht angemeldet. Melden Sie sich dort an, um die Limits zu sehen.",
+      "unavailable": "{{program}} hat keine Nutzungslimits für dieses Konto gemeldet.",
+      "unsupported": "{{program}} meldet für diesen Kontotyp keine Abonnementlimits."
     },
-    "hint": "Claude-Code- und Codex-Anmeldungen auf diesem Computer."
+    "hint": "Claude-Code- und Codex-Anmeldungen auf diesem Computer.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
   },
   "chat": {
     "title": "Unterhaltung",
-    "recent": "Aktuelle Nachrichten werden angezeigt. Ältere Einträge bleiben auf diesem Computer.",
+    "recent": "Aktuelle Nachrichten werden angezeigt. Ältere Einträge bleiben auf {{computer}}.",
     "empty": "Es wurde noch keine Unterhaltung aufgezeichnet.",
     "message": "Nachricht",
     "interrupt": "Unterbrechen",
     "error": "Die Anfrage konnte nicht bestätigt werden. Erneutes Versuchen prüft dieselbe Anfrage ohne doppelte Zustellung.",
     "retry": "Erneut versuchen",
     "statusError": "Der Zustellstatus konnte nicht geladen werden.",
-    "unavailable": "Sie können hier keine Nachrichten an diese Sitzung senden. Fahren Sie im ursprünglichen Client auf diesem Computer fort.",
-    "readOnly": "Nur lesen. Nur die Person, die den Computer verbunden hat, kann Nachrichten senden.",
+    "unavailable": "Aus Nessie können Sie keine Nachrichten an diese Sitzung senden. Fahren Sie im ursprünglichen Client auf {{computer}} fort.",
+    "readOnly": "Nur lesen. Nur die Person, die {{computer}} verbunden hat, kann Eingaben senden.",
     "role": {
       "user": "Eingabe",
       "assistant": "Assistent",
@@ -130,17 +143,22 @@
     "hint": {
       "managed": "Sendet Ihre Nachricht an den Programmieragenten. Seine Berechtigungen bleiben erhalten.",
       "queue": "Fügt eine Nachricht zur Warteschlange des ursprünglichen Codex-Clients hinzu. Nessie kann nicht bestätigen, wann sie gelesen wird.",
-      "push": "Claude kann dies während des aktuellen Durchlaufs lesen. Nessie kann das Lesen nicht bestätigen."
+      "push": "Sendet eine experimentelle Nachricht an die laufende Claude-Code-Sitzung. Nessie kann das Lesen nicht bestätigen."
     },
     "delivery": {
-      "pending": "Warten auf die Zustellbestätigung des Computers…",
-      "accepted": "Der Computer hat die Anfrage angenommen. Das bestätigt nicht, dass der Agent sie gelesen hat.",
-      "failed": "Der Computer hat die Anfrage abgelehnt. Eine erfolgreiche Zustellung wurde nicht bestätigt.",
-      "outcome_unknown": "Die Zustellung konnte nicht bestätigt werden. Diese Anfrage wird nicht erneut gesendet.",
-      "expired": "Die Anfrage ist vor Bestätigung der Zustellung abgelaufen."
+      "pending": "Warten auf die Zustellbestätigung von {{computer}}…",
+      "accepted": "{{computer}} hat die Anfrage angenommen. Das bestätigt nicht, dass der Agent sie gelesen hat.",
+      "failed": "{{computer}} hat die Anfrage abgelehnt. Sie wurde nicht zugestellt.",
+      "outcome_unknown": "Nessie konnte die Zustellung nicht bestätigen und sendet diese Anfrage nicht erneut. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden.",
+      "expired": "Die Anfrage ist vor Bestätigung der Zustellung abgelaufen. Prüfen Sie die Sitzung auf {{computer}}, bevor Sie erneut senden."
     },
     "share": "Teilen",
     "tool": "Werkzeug: {{name}}",
-    "offlineHint": "Sie können senden, wenn der Computer wieder verbunden ist."
+    "offlineHint": "Sie können senden, wenn {{computer}} wieder verbunden ist.",
+    "restore": "Nachricht bearbeiten",
+    "remoteComputer": "der entfernte Computer",
+    "connected": "Mit {{computer}} verbunden",
+    "disconnected": "{{computer}} antwortet nicht. Sie können senden, wenn die Verbindung wiederhergestellt ist.",
+    "interruptRequested": "Unterbrechung auf {{computer}} angefordert."
   }
 }

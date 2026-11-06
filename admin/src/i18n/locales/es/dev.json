@@ -10,7 +10,8 @@
   },
   "row": {
     "label": "{{title}} — {{program}} en {{computer}}",
-    "title": "{{program}} en la carpeta {{folder}}"
+    "title": "{{program}} en la carpeta {{folder}}",
+    "waiting": "Esperando una entrada"
   },
   "filter": {
     "label": "Acotar la lista",
@@ -24,7 +25,8 @@
   "list": {
     "loading": "Leyendo tus ordenadores…",
     "error": "No se han podido leer tus ordenadores.",
-    "more": "Cargar más sesiones"
+    "more": "Cargar más sesiones",
+    "older": "Carga más sesiones para ver el trabajo anterior."
   },
   "home": {
     "loading": "Leyendo tus ordenadores…",
@@ -32,7 +34,11 @@
     "pick_other": "{{count}} trabajos en marcha",
     "pickBody": "Elige uno de la lista para verlo en directo.",
     "nothing": "Ahora mismo no hay nada en marcha",
-    "nothingBody": "El trabajo aparece aquí en cuanto un agente arranca Claude Code, Codex o una ventana de comandos en un ordenador al que llegas — y lo mismo con el que arranques tú."
+    "nothingBody": "El trabajo aparece aquí en cuanto un agente arranca Claude Code, Codex o una ventana de comandos en un ordenador al que llegas — y lo mismo con el que arranques tú.",
+    "browse": "Elige una sesión",
+    "connect": "Conectar un ordenador",
+    "connectTitle": "Conectar un ordenador",
+    "connectBody": "Consulta el trabajo de Claude Code, Codex y la terminal en un ordenador conectado."
   },
   "watch": {
     "back": "Volver a Ordenadores",
@@ -79,7 +85,10 @@
     "online": "En línea",
     "notFound": "Este ordenador no está disponible.",
     "retry": "Reintentar",
-    "stale": "Última lectura: {{time}}. Esperando nuevos datos del ordenador."
+    "stale": "Última lectura: {{time}}. Esperando nuevos datos del ordenador.",
+    "historyStale": "60 segundos hasta la última lectura",
+    "noGpu": "Sin lectura de GPU.",
+    "noReading": "Sin lectura."
   },
   "subscriptions": {
     "title": "Suscripciones",
@@ -93,24 +102,28 @@
       "other": "Otro límite"
     },
     "status": {
-      "not_installed": "No instalado",
-      "signed_out": "Inicia sesión en este ordenador para consultar tu cuota.",
-      "unavailable": "El proveedor no devolvió datos de uso.",
-      "unsupported": "Esta cuenta no proporciona límites de suscripción."
+      "not_installed": "{{program}} no está instalado en {{computer}}.",
+      "signed_out": "No se ha iniciado sesión en {{program}} en {{computer}}. Inicia sesión allí para ver sus límites.",
+      "unavailable": "{{program}} no informó de los límites de uso de esta cuenta.",
+      "unsupported": "{{program}} no informa de límites de suscripción para este tipo de cuenta."
     },
-    "hint": "Inicios de sesión de Claude Code y Codex en este ordenador."
+    "hint": "Inicios de sesión de Claude Code y Codex en este ordenador.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
   },
   "chat": {
     "title": "Conversación",
-    "recent": "Se muestran los mensajes recientes. El historial anterior permanece en este ordenador.",
+    "recent": "Se muestran los mensajes recientes. El historial anterior permanece en {{computer}}.",
     "empty": "Aún no se ha registrado ninguna conversación.",
     "message": "Mensaje",
     "interrupt": "Interrumpir",
     "error": "No se pudo confirmar la solicitud. Reintentar comprueba la misma solicitud sin enviarla dos veces.",
     "retry": "Reintentar",
     "statusError": "No se pudo cargar el estado de entrega.",
-    "unavailable": "No puedes enviar mensajes a esta sesión desde aquí. Continúa en su cliente original en este ordenador.",
-    "readOnly": "Solo lectura. Solo la persona que conectó el ordenador puede enviar mensajes.",
+    "unavailable": "No puedes enviar mensajes a esta sesión desde Nessie. Continúa en su cliente original en {{computer}}.",
+    "readOnly": "Solo lectura. Solo la persona que conectó {{computer}} puede enviar entradas.",
     "role": {
       "user": "Entrada",
       "assistant": "Asistente",
@@ -130,17 +143,22 @@
     "hint": {
       "managed": "Envía tu mensaje al agente de programación. Conserva sus permisos.",
       "queue": "Añade un mensaje a la cola del cliente Codex original. Nessie no puede confirmar cuándo se leerá.",
-      "push": "Claude puede leerlo durante el turno actual. Nessie no puede confirmar su lectura."
+      "push": "Envía un mensaje experimental a la sesión de Claude Code en ejecución. Nessie no puede confirmar su lectura."
     },
     "delivery": {
-      "pending": "Esperando a que el ordenador confirme la entrega…",
-      "accepted": "El ordenador aceptó la solicitud. Esto no confirma que el agente la haya leído.",
-      "failed": "El ordenador rechazó la solicitud. No se confirmó ninguna entrega correcta.",
-      "outcome_unknown": "No se pudo confirmar la entrega. Esta solicitud no se volverá a enviar.",
-      "expired": "La solicitud caducó antes de confirmarse la entrega."
+      "pending": "Esperando a que {{computer}} confirme la entrega…",
+      "accepted": "{{computer}} aceptó la solicitud. Esto no confirma que el agente la haya leído.",
+      "failed": "{{computer}} rechazó la solicitud. No se entregó.",
+      "outcome_unknown": "Nessie no pudo confirmar la entrega y no volverá a enviar esta solicitud. Comprueba la sesión en {{computer}} antes de enviarla otra vez.",
+      "expired": "La solicitud caducó antes de confirmarse la entrega. Comprueba la sesión en {{computer}} antes de enviarla otra vez."
     },
     "share": "Compartir",
     "tool": "Herramienta: {{name}}",
-    "offlineHint": "Podrás enviar cuando el ordenador vuelva a conectarse."
+    "offlineHint": "Podrás enviar cuando {{computer}} vuelva a conectarse.",
+    "restore": "Editar mensaje",
+    "remoteComputer": "el ordenador remoto",
+    "connected": "Conectado a {{computer}}",
+    "disconnected": "{{computer}} no responde. Podrás enviar cuando vuelva a conectarse.",
+    "interruptRequested": "Interrupción solicitada en {{computer}}."
   }
 }

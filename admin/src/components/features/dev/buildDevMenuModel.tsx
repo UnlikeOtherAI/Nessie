@@ -72,7 +72,8 @@ const taskRow = (task: DevTask, input: DevMenuInput): SidebarMenuItem => ({
     <span className="flex min-w-0 flex-1 flex-col justify-center gap-[1px] py-1">
       <span className="truncate text-[color:var(--tx)]">{task.title}</span>
       <span className="truncate text-xs font-normal text-[color:var(--tx3)]">
-        {`${task.computer} · ${task.root} · ${input.since(task.updatedAt)}`}
+        {`${task.computer} · ${task.root} · ${task.stage === 'attention'
+          ? input.t('row.waiting') : input.since(task.updatedAt)}`}
       </span>
     </span>
   ),
@@ -92,10 +93,11 @@ const countOf = (rows: readonly DevTask[], input: DevMenuInput, stage: DevStage)
 /** A shelf: folded until asked for, and saying how much is behind it. */
 const shelf = (stage: 'idle' | 'finished', input: DevMenuInput): SidebarMenuItem[] => {
   const rows = input.tasks[stage]
-  if (!rows.length) return []
+  if (!rows.length && !input.more) return []
   return [{
-    children: { items: rows.map((task) => taskRow(task, input)), status: 'ready' },
-    count: countOf(rows, input, stage),
+    children: { items: rows.length ? rows.map((task) => taskRow(task, input))
+      : [{ id: `more-${stage}`, kind: 'note', text: input.t('list.older'), tone: 'quiet' }], status: 'ready' },
+    count: input.more ? undefined : countOf(rows, input, stage),
     id: stage === 'idle' ? DEV_IDLE_FOLD : DEV_FINISHED_FOLD,
     kind: 'fold',
     label: input.t(`stage.${stage}`),
@@ -133,7 +135,8 @@ const liveItems = (input: DevMenuInput): SidebarMenuItem[] => {
 const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuItem => {
   const online = computer.status === 'online' || computer.status === 'draining'
   const line = online
-    ? input.t('computer.running', { count: computer.running })
+    ? input.more || input.state.status !== 'ready' || computer.running === 0 ? input.t('monitor.online')
+      : input.t('computer.running', { count: computer.running })
     : input.t(`presence.${computer.status}`)
   return {
     ariaLabel: input.t('computer.label', { name: computer.name, readings: line }),
