@@ -146,13 +146,16 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       const immutable = path.startsWith('/admin-assets/') || path.startsWith('/.nessie-native-admin/')
       const modified = exists.mtime.toUTCString()
-      if (request.headers['if-modified-since'] === modified && !immutable) {
-        record.status = 304; response.writeHead(304, { 'Last-Modified': modified }).end(); return
-      }
       if (path === corrupt) bytes = Buffer.concat([bytes, Buffer.from('corrupt')])
+      const etag = `"${createHash('sha256').update(bytes).digest('hex')}"`
+      const unchanged = request.headers['if-none-match']
+        ? request.headers['if-none-match'] === etag : request.headers['if-modified-since'] === modified
+      if (unchanged && !immutable) {
+        record.status = 304; response.writeHead(304, { 'Last-Modified': modified, ETag: etag }).end(); return
+      }
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
-        'Content-Length': bytes.length, 'Last-Modified': modified,
+        'Content-Length': bytes.length, 'Last-Modified': modified, ETag: etag,
         'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
         'X-Content-Type-Options': 'nosniff',
         ...(extension === '.html' ? { 'Content-Security-Policy': csp, 'X-Frame-Options': 'DENY' } : {}),
