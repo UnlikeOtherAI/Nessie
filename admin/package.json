@@ -173,7 +173,7 @@
     "test:e2e:executor-local-mcp": "node e2e/executor-local-mcp/run.mjs",
     "test:e2e:visibility-affordances": "node e2e/visibility-affordances/run.mjs",
     "test:e2e:workflow-classifier": "node e2e/workflow-classifier/run.mjs",
-    "test:boards-only": "node scripts/run-tests.mjs unit test/board-contract.test.ts test/project-overview-navigation.test.ts test/project-dashboard-data.test.ts test/project-settings.test.ts test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
+    "test:boards-only": "node scripts/run-tests.mjs unit test/board-contract.test.ts test/projects-sidebar-boards.test.ts test/project-overview-navigation.test.ts test/project-dashboard-data.test.ts test/project-settings.test.ts test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
     "test:e2e:boards-only": "node e2e/boards-only/run.mjs",
     "test:e2e:board-list": "node e2e/board-list/run.mjs",
     "test:e2e:board-removal": "node e2e/board-removal/run.mjs",
