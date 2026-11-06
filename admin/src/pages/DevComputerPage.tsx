@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 
 import { ComputerMonitor } from '../components/features/dev/ComputerMonitor'
 import { ComputerMonitorPreviewContext } from '../components/features/dev/computer-monitor'
+import { Notice } from '../components/primitives/Notice'
 import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -34,8 +35,8 @@ export const DevComputerPage = () => {
             <div className="grid gap-6">
               <p className="text-sm text-[color:var(--tx2)]">
                 {online ? t('monitor.online') : t(`presence.${computer.status}`)}
-                {snapshot ? ` · ${t('monitor.preview')}` : ''}
               </p>
+              {online && snapshot ? <Notice tone="info">{t('monitor.preview')}</Notice> : null}
               {online && snapshot ? <ComputerMonitor snapshot={snapshot} />
                 : <p>{online ? t('monitor.unavailable') : t('monitor.offline')}</p>}
             </div>

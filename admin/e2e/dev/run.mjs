@@ -49,6 +49,15 @@ try {
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
+      if (width === 390 && screen.query.includes('page=computer')) {
+        const memory = page.locator('main table thead th').last()
+        if (await memory.count()) {
+          const box = await memory.boundingBox()
+          assert.ok(box && box.x + box.width <= width, 'process memory fits on the phone')
+        }
+        await page.locator('main').getByRole('button', { name: /Back/ }).first().click()
+        await page.getByRole('navigation', { name: 'Computers' }).waitFor()
+      }
     }
     assert.deepEqual(errors, [])
     await context.close()
