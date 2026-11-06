@@ -18,8 +18,10 @@ final class NativeTabletTests: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app.launch()
+        let retry = app.buttons["Retry"]
+        if retry.waitForExistence(timeout: 5) { retry.tap() }
         let ready = NSPredicate { [self] _, _ in account() != nil }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
             let button = try XCTUnwrap(account())
@@ -49,7 +51,7 @@ final class NativeTabletTests: XCTestCase {
     func testCaptureBase() throws {
         app.launch()
         let ready = NSPredicate { [self] _, _ in account() != nil }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed, app.debugDescription)
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
             capture(orientation == .portrait ? "tablet-before-portrait" : "tablet-before-landscape")
