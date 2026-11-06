@@ -75,7 +75,7 @@ for (const [variant, directory] of Object.entries({
       await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded' })
       await label('Delivery').waitFor()
       if (variant === 'final') for (const name of names) await label(name).waitFor()
-      const launchToNavigationMs = performance.now() - started
+      const launchToNavigationMs = variant === 'final' ? performance.now() - started : null
       await until(() => boundaries.every((path) => fixture.requests.some((request) => request.path === path))
         && ['visible', 'all'].every((scope) => fixture.requests.some((request) => request.scope === scope)))
       const restored = await snapshot()
