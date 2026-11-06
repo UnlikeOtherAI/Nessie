@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, API_URL, API_PORT, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess, waitForUrl } from '../navigation/lib/servers.mjs'
@@ -74,10 +75,10 @@ try {
       await dialog.getByTestId('add-channel-whatsapp').getByRole('button').click()
       await page.getByRole('textbox', { name: 'Phone number', exact: false }).waitFor()
       await shot(page, 'number-form', width)
-      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('07863754949')
+      await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('07700900123')
       await page.getByRole('textbox', { name: 'Channel name', exact: false }).fill('Customer support')
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
-      await page.getByText('Enter a full phone number with its country code.', { exact: true }).waitFor()
+      await page.getByText('Add the country code, for example +44 7700 900123.', { exact: true }).waitFor()
       await shot(page, 'invalid-number', width)
       await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('+447700900001')
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
@@ -87,15 +88,17 @@ try {
       await shot(page, 'facebook-entry', width)
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).click()
       await page.evaluate(() => window.__fixtureFacebookCallback({}))
-      await page.getByText('Nothing was connected. You can try again.', { exact: true }).waitFor()
+      await page.getByText('Nothing was connected. Try again, or go back to Nessie to use a different number.',
+        { exact: true }).waitFor()
       await shot(page, 'facebook-cancelled', width)
-      await page.goBack()
-      await page.getByRole('button', { name: 'Back', exact: true }).click()
+      await page.getByRole('button', { name: 'Return to Nessie', exact: true }).click()
+      await page.getByTestId('whatsapp-connection').getByRole('button', { name: 'Close', exact: true }).click()
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
       await page.getByTestId('add-channel-whatsapp').getByRole('button').click()
-      await page.getByRole('combobox', { name: 'Continue a connection', exact: true }).waitFor()
+      const numbers = page.getByRole('combobox', { name: 'Finish connecting a number', exact: true })
+      await numbers.waitFor()
+      assert.ok(await numbers.inputValue(), 'the sole unfinished connection is already selected')
       await shot(page, 'continue-connection', width)
-      await page.getByRole('combobox', { name: 'Continue a connection', exact: true }).selectOption({ label: '+447700900001' })
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).waitFor()
       await shot(page, 'resume-signup', width)
@@ -104,14 +107,18 @@ try {
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).click()
       const pending = await state()
       const session = pending.sessions[0]
-      const postEvent = async origin => page.evaluate(({ origin, wabaId, phoneNumberId }) => {
+      const postEvent = async (origin, target = page, event = 'FINISH') => target.evaluate(({ origin, wabaId, phoneNumberId, event }) => {
         const source = document.createElement('iframe')
         source.hidden = true; document.body.append(source)
         window.dispatchEvent(new MessageEvent('message', { origin, source: source.contentWindow,
-          data: JSON.stringify({ type: 'WA_EMBEDDED_SIGNUP', event: 'FINISH',
+          data: JSON.stringify({ type: 'WA_EMBEDDED_SIGNUP', event,
             data: { waba_id: wabaId, phone_number_id: phoneNumberId } }) }))
         source.remove()
-      }, { origin, wabaId: pending.wabaId, phoneNumberId: pending.phoneNumberId })
+      }, { origin, wabaId: pending.wabaId, phoneNumberId: pending.phoneNumberId, event })
+      await postEvent('https://www.facebook.com', page, 'ERROR')
+      await page.getByText('The connection could not be completed. Try again.', { exact: true }).waitFor()
+      await shot(page, 'facebook-failed', width)
+      await page.getByRole('button', { name: 'Try again', exact: true }).click()
       await postEvent('https://attackerfacebook.com')
       assert.equal(resultSaves, 0)
       await postEvent('https://www.facebook.com')
@@ -119,7 +126,7 @@ try {
       await control('revoke')
       await page.evaluate(id => window.__fixtureFacebookCallback({ authResponse: { code: `synthetic-code-${id}` } }), session.id)
       await page.waitForURL(`${ADMIN_URL}/comms/accounts?whatsapp=${session.id}`)
-      await page.getByText('Your permission to finish this connection needs to be renewed.', { exact: false }).waitFor()
+      await page.getByText('Nessie couldn’t confirm you can still connect numbers for this team.', { exact: false }).waitFor()
       assert.equal((await state()).accountCreates, 0)
       await shot(page, 'authority-recovery', width)
       await control('restore')
@@ -128,10 +135,10 @@ try {
         page.waitForResponse(response => response.url().endsWith(`/${session.id}/complete`) && response.status() === 200),
         page.getByRole('button', { name: 'Finish connecting', exact: true }).click(),
       ])
-      await page.getByText('Nessie is connecting your number and setting up messages.', { exact: true }).waitFor()
+      await page.getByText('Nessie is linking your number to your team.', { exact: true }).waitFor()
       await shot(page, 'registering', width)
       await control('reconcile')
-      await page.getByText('The provider could not connect this number.', { exact: false }).waitFor()
+      await page.getByText('WhatsApp didn’t accept this number.', { exact: false }).waitFor()
       await shot(page, 'provider-refused', width)
       await control('uncertain')
       await Promise.all([
@@ -139,17 +146,17 @@ try {
         page.getByRole('button', { name: 'Try again', exact: true }).click(),
       ])
       await control('reconcile')
-      await page.getByText('Registration has not been confirmed.', { exact: false }).waitFor()
+      await page.getByText('WhatsApp hasn’t confirmed this number yet.', { exact: false }).waitFor()
       await shot(page, 'registration-unconfirmed', width)
       const savedUrl = page.url()
       await page.close()
       page = await context.newPage()
       await page.goto(savedUrl)
-      await page.getByText('Registration has not been confirmed.', { exact: false }).waitFor()
+      await page.getByText('WhatsApp hasn’t confirmed this number yet.', { exact: false }).waitFor()
       await shot(page, 'resumed-unconfirmed', width)
       const before = await state()
       await control('discover')
-      await page.getByText('Meta or Twilio is still processing this connection.', { exact: false })
+      await page.getByText('WhatsApp is still checking this number.', { exact: false })
         .waitFor({ timeout: 55_000 })
       await shot(page, 'provider-pending', width)
       await control('online')
@@ -158,7 +165,7 @@ try {
       assert.equal(after.accountCreates, 1)
       assert.equal(after.senderCreates, before.senderCreates, 'discovery recovers the accepted sender without another create')
       await shot(page, 'connected', width)
-      await page.getByRole('button', { name: 'Back', exact: true }).click()
+      await page.getByTestId('whatsapp-connection').getByRole('button', { name: 'Close', exact: true }).click()
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
       await page.getByTestId('add-channel-whatsapp').getByRole('button').click()
       await page.getByRole('textbox', { name: 'Phone number', exact: false }).fill('+447700900002')
@@ -166,15 +173,34 @@ try {
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
       await page.waitForURL('https://api.example.test/api/comms/whatsapp/signup')
       await page.getByRole('button', { name: 'Continue with Facebook', exact: true }).waitFor()
-      await page.goBack()
+      await page.getByRole('button', { name: 'Return to Nessie', exact: true }).click()
       await page.getByRole('button', { name: 'Cancel connection', exact: true }).click()
-      await page.getByText('This connection was cancelled. Your number was not connected to Nessie.', { exact: true }).waitFor()
+      await page.getByText('Your number wasn’t linked to Nessie. Close this screen to start again.', { exact: true }).waitFor()
       await shot(page, 'connection-cancelled', width)
-      await page.getByRole('button', { name: 'Back', exact: true }).click()
+      await page.getByTestId('whatsapp-connection').getByRole('button', { name: 'Close', exact: true }).click()
+      const start = await fetch(`${API_URL}/api/comms/whatsapp/connect`, { method: 'POST',
+        headers: { origin: ADMIN_URL, 'content-type': 'application/json' }, body: JSON.stringify({
+          idempotencyKey: randomUUID(), phoneNumber: '+447700900003', displayName: 'Standalone handoff', locale: 'en-GB',
+        }) }).then(response => response.json())
+      const external = await context.newPage()
+      await external.goto(start.data.launchUrl)
+      await external.getByText('You can close this tab to go back to Nessie.', { exact: true }).waitFor()
+      assert.equal(await external.getByRole('button', { name: 'Return to Nessie', exact: true }).isVisible(), false)
+      await shot(external, 'facebook-new-tab', width)
+      await external.getByRole('button', { name: 'Continue with Facebook', exact: true }).click()
+      await external.evaluate(id => window.__fixtureFacebookCallback({ authResponse: { code: `synthetic-code-${id}` } }),
+        start.data.session.id)
+      await postEvent('https://www.facebook.com', external)
+      await external.getByText('Return to Nessie to finish connecting your number.', { exact: true }).waitFor()
+      await shot(external, 'facebook-done', width)
+      await external.reload()
+      await external.getByText('This connection has expired. Return to Nessie and start again.', { exact: true }).waitFor()
+      await shot(external, 'facebook-expired', width)
+      await external.close()
       await control('unconfigured')
       await page.reload()
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
-      await page.getByText('WhatsApp setup is not complete on this server yet.', { exact: true }).waitFor()
+      await page.getByText('WhatsApp isn’t set up on this Nessie server yet.', { exact: true }).waitFor()
       await shot(page, 'not-configured', width)
       assert.deepEqual(errors, [])
       process.stdout.write(`WhatsApp desktop/phone flow passed at ${width}px\n`)

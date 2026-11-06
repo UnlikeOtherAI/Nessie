@@ -1108,12 +1108,12 @@
   },
   "whatsapp": {
     "title": "WhatsApp verbinden",
-    "lead": "Verbinde eine Nummer, die dein Unternehmen kontrolliert. Auf Facebook wählst du dein eigenes Meta-Unternehmenskonto und bestätigst die Nummer.",
+    "lead": "Du meldest dich mit Facebook an, wählst oder erstellst dort dein Unternehmen und bestätigst die Nummer mit einem Code per SMS oder Anruf.",
     "phone": "Telefonnummer",
     "phoneHelp": "Mit Landesvorwahl, beginnend mit +.",
     "name": "Kanalname",
     "nameRequired": "Gib einen Namen für diesen Kanal ein.",
-    "invalid": "Gib eine vollständige Telefonnummer mit Landesvorwahl ein.",
+    "invalid": "Füge die Landesvorwahl hinzu, zum Beispiel +44 7700 900123.",
     "continue": "Weiter",
     "continueFacebook": "Mit Facebook fortfahren",
     "opening": "Wird geöffnet…",
@@ -1126,24 +1126,27 @@
     "retry": "Erneut versuchen",
     "failed": "Die Verbindung konnte nicht abgeschlossen werden. Versuche es erneut.",
     "numberBusy": "Für diese Nummer läuft bereits eine Verbindung. Öffne sie in deinen Verbindungen.",
-    "notConfigured": "Die WhatsApp-Einrichtung auf diesem Server ist noch nicht abgeschlossen.",
+    "notConfigured": "WhatsApp ist auf diesem Nessie-Server noch nicht eingerichtet.",
     "adminOnly": "Ein Teamadministrator kann WhatsApp verbinden.",
-    "pending": "Verbindung fortsetzen",
+    "pending": "Verbindung einer Nummer abschließen",
     "chooseNumber": "Nummer auswählen",
     "anotherNumber": "Weitere Nummer verbinden",
     "loadMore": "Mehr laden",
-    "canLeave": "Du kannst diese Ansicht schließen. Nessie prüft dieselbe Verbindung weiter.",
+    "canLeave": "Du kannst dies schließen. Den Status findest du später unter Kanäle › Kanal hinzufügen › WhatsApp.",
     "state": {
       "signup": "Fahre mit Facebook fort, um dein Unternehmen auszuwählen und diese Nummer zu bestätigen.",
       "authorized": "Die Verbindung wird abgeschlossen…",
-      "registering": "Nessie verbindet deine Nummer und richtet Nachrichten ein.",
-      "pending": "Meta oder Twilio verarbeitet die Verbindung noch. Nessie prüft sie automatisch erneut.",
-      "connected": "Deine Nummer ist verbunden. Öffne den Kanal, um die Nachrichtenverfügbarkeit zu prüfen.",
-      "uncertain": "Die Registrierung ist noch nicht bestätigt. Nessie prüft die bestehende Anfrage; registriere die Nummer nicht erneut.",
-      "failed": "Der Anbieter konnte diese Nummer nicht verbinden. Prüfe vor einem neuen Versuch ihre WhatsApp-Registrierung.",
-      "cancelled": "Diese Verbindung wurde abgebrochen. Deine Nummer wurde nicht mit Nessie verbunden.",
+      "registering": "Nessie verknüpft deine Nummer mit deinem Team.",
+      "pending": "WhatsApp prüft diese Nummer noch. Nessie prüft automatisch erneut, du musst also nichts tun.",
+      "connected": "Deine Nummer ist mit Nessie verknüpft. WhatsApp-Nachrichten können hier noch nicht empfangen oder gesendet werden.",
+      "uncertain": "WhatsApp hat diese Nummer noch nicht bestätigt. Nessie prüft weiter. Du musst nichts tun und die Nummer nicht erneut verbinden.",
+      "failed": "WhatsApp hat diese Nummer nicht akzeptiert. Prüfe ihren Status in deinem Meta-Unternehmenskonto und wähle dann Erneut versuchen.",
+      "cancelled": "Deine Nummer wurde nicht mit Nessie verknüpft. Schließe dieses Fenster, um neu zu beginnen.",
       "expired": "Diese Verbindung ist abgelaufen. Gehe zurück und beginne erneut.",
-      "authority": "Deine Berechtigung zum Abschließen muss erneuert werden. Kehre mit dem Konto zurück, das die Verbindung begonnen hat."
-    }
+      "authority": "Nessie konnte nicht bestätigen, dass du noch Nummern für dieses Team verbinden darfst. Melde dich ab und wieder an und wähle dann Verbindung abschließen. Wenn du kein Teamadministrator mehr bist, bitte einen Teamadministrator, deinen Zugriff wiederherzustellen."
+    },
+    "nameHelp": "Dein Team sieht diesen Namen im Posteingang, zum Beispiel „WhatsApp-Support“.",
+    "close": "Schließen",
+    "pendingLead": "Du hast begonnen, diese Nummern zu verbinden. Wähle eine zum Abschließen aus oder verbinde eine andere Nummer."
   }
 }

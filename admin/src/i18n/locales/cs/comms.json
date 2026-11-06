@@ -1123,12 +1123,12 @@
   },
   "whatsapp": {
     "title": "Připojit WhatsApp",
-    "lead": "Připojte číslo, které vaše firma spravuje. Na Facebooku vyberete svůj firemní účet Meta a ověříte číslo.",
+    "lead": "Přihlásíte se přes Facebook, vyberete nebo vytvoříte svou firmu a potvrdíte číslo kódem ze SMS nebo hovoru.",
     "phone": "Telefonní číslo",
     "phoneHelp": "Uveďte předvolbu země začínající znakem +.",
     "name": "Název kanálu",
     "nameRequired": "Zadejte název tohoto kanálu.",
-    "invalid": "Zadejte celé telefonní číslo včetně předvolby země.",
+    "invalid": "Přidejte předvolbu země, například +44 7700 900123.",
     "continue": "Pokračovat",
     "continueFacebook": "Pokračovat přes Facebook",
     "opening": "Otevírání…",
@@ -1141,24 +1141,27 @@
     "retry": "Zkusit znovu",
     "failed": "Připojení se nepodařilo dokončit. Zkuste to znovu.",
     "numberBusy": "Pro toto číslo už probíhá připojení. Otevřete ho v seznamu připojení.",
-    "notConfigured": "Nastavení WhatsAppu na tomto serveru ještě není dokončené.",
+    "notConfigured": "WhatsApp na tomto serveru Nessie zatím není nastaven.",
     "adminOnly": "WhatsApp může připojit správce týmu.",
-    "pending": "Pokračovat v připojení",
+    "pending": "Dokončit připojení čísla",
     "chooseNumber": "Vyberte číslo",
     "anotherNumber": "Připojit další číslo",
     "loadMore": "Načíst další",
-    "canLeave": "Tuto obrazovku můžete zavřít. Nessie bude dál kontrolovat stejné připojení.",
+    "canLeave": "Toto okno můžete zavřít. Stav později najdete v Kanály › Přidat kanál › WhatsApp.",
     "state": {
       "signup": "Pokračujte přes Facebook, vyberte svou firmu a ověřte toto číslo.",
       "authorized": "Dokončuje se připojení…",
-      "registering": "Nessie připojuje vaše číslo a nastavuje zprávy.",
-      "pending": "Meta nebo Twilio stále zpracovává připojení. Nessie ho automaticky znovu zkontroluje.",
-      "connected": "Vaše číslo je připojené. Otevřete kanál a zkontrolujte dostupnost zpráv.",
-      "uncertain": "Registrace ještě není potvrzená. Nessie kontroluje původní požadavek; číslo znovu neregistrujte.",
-      "failed": "Poskytovatel nemohl číslo připojit. Před dalším pokusem zkontrolujte jeho registraci ve WhatsAppu.",
-      "cancelled": "Připojení bylo zrušeno. Vaše číslo nebylo připojeno k Nessie.",
+      "registering": "Nessie propojuje vaše číslo s týmem.",
+      "pending": "WhatsApp stále ověřuje toto číslo. Nessie stav kontroluje automaticky, takže nemusíte nic dělat.",
+      "connected": "Vaše číslo je propojeno s Nessie. Zprávy WhatsApp zde zatím nelze přijímat ani odesílat.",
+      "uncertain": "WhatsApp toto číslo zatím nepotvrdil. Nessie stav stále kontroluje. Nemusíte nic dělat ani číslo znovu připojovat.",
+      "failed": "WhatsApp toto číslo nepřijal. Zkontrolujte jeho stav ve svém firemním účtu Meta a pak zvolte Zkusit znovu.",
+      "cancelled": "Vaše číslo nebylo propojeno s Nessie. Zavřete toto okno a začněte znovu.",
       "expired": "Platnost připojení vypršela. Vraťte se a začněte znovu.",
-      "authority": "Vaše oprávnění k dokončení připojení je třeba obnovit. Vraťte se s účtem, který připojení zahájil."
-    }
+      "authority": "Nessie nemohla ověřit, zda stále smíte připojovat čísla pro tento tým. Odhlaste se, znovu se přihlaste a zvolte Dokončit připojení. Pokud už nejste správcem týmu, požádejte správce o obnovení přístupu."
+    },
+    "nameHelp": "Váš tým uvidí tento název v doručené poště, například „WhatsApp podpory“.",
+    "close": "Zavřít",
+    "pendingLead": "Tato čísla jste začali připojovat. Vyberte jedno a dokončete připojení, nebo připojte jiné číslo."
   }
 }

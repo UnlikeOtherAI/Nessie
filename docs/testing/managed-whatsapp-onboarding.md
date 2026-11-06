@@ -16,7 +16,7 @@ other providers retain their existing entry permissions. A selected team's
 operation is restored from `?whatsapp=<session-id>` after the external browser
 returns. Changing teams cannot read or complete that operation.
 
-The person enters a controlled number and business name, then continues to the
+The person enters a controlled number and internal channel name, then continues to the
 fixed API-origin signup page. Facebook's Embedded Signup runs there with the
 customer's own Meta login, business selection and number verification. Browser
 completion returns to the saved Nessie route; a native shell keeps Nessie open
@@ -152,6 +152,28 @@ Before images use base `0903a9025686c675424720e9350733cadf11b1b1` under
 `whatsapp-before`. Other connection states have no base equivalent. The base
 catalog uses matching synthetic directory/status DTOs; the After journey uses
 the actual API and database with synthetic external providers. Screenshot
-review remains pending. Sending remains
+review found misleading readiness copy, a permission-recovery dead end and a
+missing return route on the Facebook page. Those findings are fixed in all
+seven supported locales. Connected is informational and explicitly says that
+messaging is unavailable; permission recovery asks the original person to sign
+in again or have their access restored. The entry, cancellation and failure
+screens offer Return to Nessie, with a close-tab instruction when browser
+history cannot return to it. The number fixtures use the UK fictional range.
+
+The follow-up headless journey passed at both widths, covering 40 successful
+images, including hosted failure, completion and expiry. The final completion
+copy was additionally exercised with the actual generated page and a synthetic
+SDK/HTTP response at both widths: its sign-in instruction is replaced by the
+instruction to return, and Continue is hidden. A full rerun after that final
+copy adjustment was blocked because another worktree occupied admin port 5467;
+its process was left alone. API/admin type checks, scoped ESLint and all seven
+locale translation checks passed for the review fixes.
+
+The review's suggested provider-failure causes were not adopted: this backend
+already verifies the completed Facebook proof. Recovery instead points to the
+number's status in the Meta business account. Another administrator cannot
+take over an original-owner-only connection, so the instruction asks for access
+restoration. Cancel remains an explicit pre-registration action; it does not
+claim to start another connection automatically. Sending remains
 outside this connection gate until the [managed WhatsApp delivery requirements](../plans/2026-11-05-managed-whatsapp.md)
 are met; SMS rates and segments cannot stand in for WhatsApp billing.

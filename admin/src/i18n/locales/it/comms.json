@@ -1108,12 +1108,12 @@
   },
   "whatsapp": {
     "title": "Collega WhatsApp",
-    "lead": "Collega un numero controllato dalla tua azienda. Su Facebook sceglierai il tuo account aziendale Meta e verificherai il numero.",
+    "lead": "Accederai con Facebook, sceglierai o creerai la tua azienda e confermerai il numero con un codice ricevuto via SMS o chiamata.",
     "phone": "Numero di telefono",
     "phoneHelp": "Includi il prefisso internazionale, iniziando con +.",
     "name": "Nome del canale",
     "nameRequired": "Inserisci un nome per questo canale.",
-    "invalid": "Inserisci un numero completo di prefisso internazionale.",
+    "invalid": "Aggiungi il prefisso internazionale, ad esempio +44 7700 900123.",
     "continue": "Continua",
     "continueFacebook": "Continua con Facebook",
     "opening": "Apertura…",
@@ -1126,24 +1126,27 @@
     "retry": "Riprova",
     "failed": "Impossibile completare il collegamento. Riprova.",
     "numberBusy": "Per questo numero è già in corso un collegamento. Aprilo dai tuoi collegamenti.",
-    "notConfigured": "La configurazione di WhatsApp su questo server non è ancora completa.",
+    "notConfigured": "WhatsApp non è ancora configurato su questo server Nessie.",
     "adminOnly": "Un amministratore del team può collegare WhatsApp.",
-    "pending": "Riprendi un collegamento",
+    "pending": "Completa il collegamento di un numero",
     "chooseNumber": "Scegli un numero",
     "anotherNumber": "Collega un altro numero",
     "loadMore": "Carica altro",
-    "canLeave": "Puoi chiudere questa schermata. Nessie continuerà a controllare lo stesso collegamento.",
+    "canLeave": "Puoi chiudere questa finestra. Per controllare lo stato in seguito, vai a Canali › Aggiungi canale › WhatsApp.",
     "state": {
       "signup": "Continua con Facebook per scegliere la tua azienda e verificare questo numero.",
       "authorized": "Completamento del collegamento…",
-      "registering": "Nessie sta collegando il tuo numero e configurando i messaggi.",
-      "pending": "Meta o Twilio sta ancora elaborando il collegamento. Nessie lo ricontrollerà automaticamente.",
-      "connected": "Il tuo numero è collegato. Apri il canale per verificare la disponibilità dei messaggi.",
-      "uncertain": "La registrazione non è confermata. Nessie sta controllando la richiesta esistente; non registrare di nuovo il numero.",
-      "failed": "Il fornitore non ha potuto collegare questo numero. Controlla la sua registrazione WhatsApp prima di riprovare.",
-      "cancelled": "Il collegamento è stato annullato. Il tuo numero non è stato collegato a Nessie.",
+      "registering": "Nessie sta collegando il numero al tuo team.",
+      "pending": "WhatsApp sta ancora verificando questo numero. Nessie ricontrolla automaticamente, quindi non devi fare nulla.",
+      "connected": "Il tuo numero è collegato a Nessie. Qui non è ancora possibile ricevere o inviare messaggi WhatsApp.",
+      "uncertain": "WhatsApp non ha ancora confermato questo numero. Nessie continua a controllare. Non devi fare nulla né collegare di nuovo questo numero.",
+      "failed": "WhatsApp non ha accettato questo numero. Controllane lo stato nel tuo account aziendale Meta, poi scegli Riprova.",
+      "cancelled": "Il tuo numero non è stato collegato a Nessie. Chiudi questa finestra per ricominciare.",
       "expired": "Questo collegamento è scaduto. Torna indietro e ricomincia.",
-      "authority": "Il tuo permesso di completare il collegamento deve essere rinnovato. Torna con l’account che lo ha iniziato."
-    }
+      "authority": "Nessie non ha potuto confermare che puoi ancora collegare numeri per questo team. Esci, accedi di nuovo e scegli Completa il collegamento. Se non sei più amministratore del team, chiedi a un amministratore di ripristinare il tuo accesso."
+    },
+    "nameHelp": "Il tuo team vede questo nome nella posta in arrivo, ad esempio “WhatsApp assistenza”.",
+    "close": "Chiudi",
+    "pendingLead": "Hai iniziato a collegare questi numeri. Scegline uno per completare il collegamento, oppure collega un altro numero."
   }
 }

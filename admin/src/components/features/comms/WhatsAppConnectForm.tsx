@@ -43,6 +43,8 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
   }, [current, mutate])
   const pending = [...new Map((connections.data?.pages.flatMap(page => page.sessions) ?? [])
     .map(item => [item.id, item])).values()]
+  const selectedPendingId = pending.some(item => item.id === pendingId) ? pendingId
+    : pending.length === 1 ? pending[0]!.id : ''
   const errorCode = begin.error instanceof ApiClientError ? begin.error.code : null
   const error = errorCode === 'WHATSAPP_NOT_CONFIGURED' ? 'notConfigured'
     : errorCode === 'NUMBER_ALREADY_CONNECTING' ? 'numberBusy' : 'failed'
@@ -74,13 +76,12 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
     if (parsed.success) void launch(parsed.data)
   }
   const back = <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-    {t('whatsapp.back')}
+    {t(sessionId ? 'whatsapp.close' : 'whatsapp.back')}
   </button>
   if (sessionId) return <div className="space-y-4" data-testid="whatsapp-connection">
     {current ? <>
       <p className="text-base font-semibold text-[color:var(--tx)]">{current.phoneNumber}</p>
-      <Notice role="status" tone={current.state === 'connected' ? 'success'
-        : ['uncertain', 'failed'].includes(current.state) || current.failureCode || authorityRequired ? 'warning' : 'info'}>
+      <Notice role="status" tone={current.state === 'failed' || authorityRequired ? 'warning' : 'info'}>
         {t(`whatsapp.state.${authorityRequired ? 'authority' : current.state}`)}
       </Notice>
       <div className="flex flex-wrap gap-2">
@@ -93,7 +94,7 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
         {current.failureCode === 'authority_required' || current.state === 'failed' ? <button
           className="admin-button admin-button-primary" disabled={action.isPending} type="button"
           onClick={() => mutate({ id: sessionId, action: current.state === 'failed' ? 'retry' : 'resume' })}>
-          {t('whatsapp.retry')}
+          {t(current.failureCode === 'authority_required' ? 'whatsapp.finish' : 'whatsapp.retry')}
         </button> : null}
         {['signup', 'authorized'].includes(current.state) ? <button className="admin-button admin-button-secondary"
           disabled={action.isPending} onClick={() => mutate({ id: sessionId, action: 'cancel' })} type="button">
@@ -117,15 +118,16 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
     </button>{back}
   </div>
   if (pending.length && !newNumber) return <div className="space-y-4">
+    <p className="text-sm text-[color:var(--tx2)]">{t('whatsapp.pendingLead')}</p>
     <FormField label={t('whatsapp.pending')}>
-      <Select onChange={event => setPendingId(event.target.value)} value={pendingId}>
+      <Select onChange={event => setPendingId(event.target.value)} value={selectedPendingId}>
         <option value="">{t('whatsapp.chooseNumber')}</option>
         {pending.map(item => <option key={item.id} value={item.id}>{item.phoneNumber}</option>)}
       </Select>
     </FormField>
     <div className="flex flex-wrap gap-2">
-      <button className="admin-button admin-button-primary" disabled={!pendingId}
-        onClick={() => void onSession(pendingId)} type="button">{t('whatsapp.continue')}</button>
+      <button className="admin-button admin-button-primary" disabled={!selectedPendingId}
+        onClick={() => void onSession(selectedPendingId)} type="button">{t('whatsapp.continue')}</button>
       <button className="admin-button admin-button-secondary" onClick={() => setNewNumber(true)} type="button">
         {t('whatsapp.anotherNumber')}
       </button>{back}
@@ -135,14 +137,15 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
   </div>
   return <form className="space-y-4" data-testid="whatsapp-connect-form" onSubmit={submit}>
     <p className="text-sm text-[color:var(--tx2)]">{t('whatsapp.lead')}</p>
-    <FormField error={invalid.phone ? t('whatsapp.invalid') : undefined} help={t('whatsapp.phoneHelp')}
+    <FormField error={invalid.phone ? t('whatsapp.invalid') : undefined} help={invalid.phone ? undefined : t('whatsapp.phoneHelp')}
       label={t('whatsapp.phone')} required>
       <Input autoComplete="tel" disabled={busy} inputMode="tel" required onChange={event => {
         idempotencyKey.current = crypto.randomUUID(); setPhoneNumber(event.target.value); setNewNumber(true)
       }}
         placeholder="+447700900001" type="tel" value={phoneNumber} />
     </FormField>
-    <FormField error={invalid.name ? t('whatsapp.nameRequired') : undefined} label={t('whatsapp.name')} required>
+    <FormField error={invalid.name ? t('whatsapp.nameRequired') : undefined} help={t('whatsapp.nameHelp')}
+      label={t('whatsapp.name')} required>
       <Input autoComplete="organization" disabled={busy} maxLength={256} required onChange={event => {
         idempotencyKey.current = crypto.randomUUID(); setDisplayName(event.target.value); setNewNumber(true)
       }} value={displayName} />
