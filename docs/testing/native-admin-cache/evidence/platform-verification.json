@@ -12,9 +12,9 @@
     "timingSamplesIndependentlyRecomputed": 40,
     "newBuildsOrRuntimeSuitesRunByReviewer": false,
     "nonBlockingFinding": "Reconcile stale iOS/Linux evidence and review status in the verification ledger",
-    "crossPlatformVerificationComplete": false
+    "crossPlatformVerificationComplete": false,
+    "ledgerReconciled": true
   },
-  "acceptedRelease": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3",
   "linux": {
     "os": "Fedora 44, Linux 7.2.9-200.fc44.x86_64",
     "engine": "WebKitGTK 2.54.1",
@@ -33,7 +33,8 @@
     "apiResponsesInBundleCaches": false,
     "matchedLatencyMeasured": false,
     "productionTryAgainClickVerified": false,
-    "testProcessStopped": true
+    "testProcessStopped": true,
+    "acceptedRelease": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3"
   },
   "ios": {
     "device": "existing iPhone 16 Pro Max simulator",
@@ -53,14 +54,16 @@
     "inspection": "read-only public WKWebView JavaScript and read-only on-disk metadata",
     "apiResponsesInBundleCaches": false,
     "notificationPromptDismissed": false,
-    "interactionBlocker": "Simulator taps do not dismiss the prompt; existing Device Hub access returns an AppleEvent timeout",
     "authenticationReturnVerified": false,
     "externalLinksVerified": false,
-    "ipadVerified": false,
     "offlineStartupVerified": false,
     "matchedLatencyMeasured": false,
     "ios27_1": "SDK 27.1 build traps in UIKit scene-lifecycle evaluation before the WebView opens",
-    "testAppStopped": true
+    "testAppStopped": true,
+    "ipadCachePersistenceVerified": true,
+    "additionalReceipt": "ios-cache-persistence.json",
+    "acceptedRelease": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3",
+    "earlierInteractionBlocker": "Simulator taps do not dismiss the prompt; existing Device Hub access returns an AppleEvent timeout"
   },
   "android": {
     "device": "existing connected T30S tablet",
@@ -79,21 +82,15 @@
     "runtimeBlocker": null,
     "visibleStartupVerified": true,
     "restartCachePersistenceVerified": true,
-    "updateCancelVerified": false,
-    "matchedLatencyMeasured": false,
+    "updateCancelVerified": true,
+    "matchedLatencyMeasured": true,
     "sharedAdbServerOrDevicesReset": false,
-    "offlineRestart": {
-      "activeDefaultNetwork": "none",
-      "rendered": "Cached web shell and saved projects",
-      "navigationGap": "Project-channel labels and Starred were incomplete until live reads returned",
-      "wifiRestored": true,
-      "appDataCleared": false
-    },
     "ordinaryRestartRequests": {
       "coldRestarts": 5,
       "adminBundlePayloadBytes": 0,
       "versionPointerBodyBytesPerRestart": 173,
-      "source": "Production admin Nginx access log; response body bytes exclude transport headers"
+      "source": "Production admin Nginx access log; response body bytes exclude transport headers",
+      "phase": "Before returning-navigation follow-up"
     },
     "returningNavigationBaseline": {
       "samples": 5,
@@ -103,10 +100,76 @@
         6692.397375009023
       ],
       "clock": "Host monotonic launch request to screenshot observation, including USB overhead",
-      "priorActivitySnapshotsExcluded": true,
-      "matchedFinalSamplesPending": true
-    }
+      "priorActivitySnapshotsExcluded": true
+    },
+    "latencyScope": "Matched device, APK, engine, visible surface and capture method; live production load/network were uncontrolled",
+    "acceptedRelease": "01e7c6fb32a9f2f77ff52e74b64c43f79eb6b510dedf0407d9d52ca6d052861a",
+    "acceptedManifestFiles": 411,
+    "finalReceipt": "android-final-verification.json",
+    "finalOrdinaryRestartRequests": {
+      "coldRestarts": 5,
+      "adminBundlePayloadBytes": 0,
+      "versionPointerBodyBytesPerRestart": 173,
+      "immutableRepairRequests": 0,
+      "source": "Per-run production Nginx logs; excludes headers/API traffic"
+    },
+    "returningNavigationFinal": {
+      "samples": 5,
+      "medianObservedMs": 5938.38908302132,
+      "rangeObservedMs": [
+        5824.553332990035,
+        6001.066082972102
+      ],
+      "observedMedianReductionPercent": 9.387961796486127
+    },
+    "preFollowUpOfflineRestart": {
+      "activeDefaultNetwork": "none",
+      "rendered": "Cached web shell and saved projects",
+      "navigationGap": "Project-channel labels and Starred were incomplete until live reads returned",
+      "wifiRestored": true,
+      "appDataCleared": false
+    },
+    "offlineRestart": {
+      "defaultNetwork": "none",
+      "coldProcessStart": true,
+      "projectLabelsVisibleFromCache": true,
+      "interactiveEntry": "Native Channels tab, then Starred",
+      "primaryStarredRowsRestored": 5,
+      "peopleRows": 1,
+      "agentRows": 4,
+      "verification": "Visual comparison of five primary row labels in primed/offline screenshots; expanded conversation children excluded.",
+      "wifiRestored": true,
+      "defaultNetworkAfterRestore": "104"
+    },
+    "originalAccountAndTeamPreserved": true,
+    "nativeBinaryUnchangedDuringComparison": true
   },
   "nativeReleaseInstallerPublished": false,
-  "goalComplete": false
+  "ipad": {
+    "verifiedAt": "2026-11-06T13:16:04.612094+00:00",
+    "device": "Existing iPad Air13M3 simulator",
+    "runtime": "iPadOS26.5",
+    "firstPid": 77093,
+    "restartPid": 80897,
+    "notificationPromptDismissed": true,
+    "renderedBeforeAndAfterRestart": "Production sign-in",
+    "initialController": "https://app.nessie.works/sw.js",
+    "selectedAndActiveMatchedDocument": true,
+    "cachedEntries": 406,
+    "apiCacheEntries": 0,
+    "underlyingFiles": 517,
+    "underlyingBytes": 26775626,
+    "identicalFilesAfterRestart": 517,
+    "normalizedInventorySha256": "481940e9064e3f85200677579ffe76f95cace9807291eedf5818c5d4aafcd9b0",
+    "restartResourceTimingVerified": false,
+    "offlineRestartVerified": false,
+    "authenticationReturnVerified": false,
+    "externalLinksVerified": false,
+    "matchedLatencyMeasured": false,
+    "appStopped": true,
+    "otherAppsPreserved": true,
+    "newSimulatorCreated": false,
+    "acceptedRelease": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3"
+  },
+  "foundationAcceptedRelease": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3"
 }
