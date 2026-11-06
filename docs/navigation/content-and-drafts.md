@@ -86,6 +86,9 @@ its menu projection. A polled agent availability refusal clears only that
 availability read: it does not revoke the agent's independently admitted
 conversation list. Transient failures retain the last successful display and
 its original age; the Projects directory retains rows and offers Retry.
+Derived display queries inherit that canonical success timestamp, including
+after a failed refresh. Combining agent scopes gives live reads precedence over
+snapshots and lets each successful list, even an empty one, replace its scope.
 Task-transition rollback owns only its patched arrays and their exact query/data
 update receipt. A refusal, replacement or newer read prevents an older failed
 mutation from restoring its snapshots; untouched board envelopes are excluded.

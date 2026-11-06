@@ -84,8 +84,8 @@ remain independent. A 500/transient read keeps successful data and normal rollba
 
 ## Verification ledger
 
-- Returning-navigation product source `765e27c35` passed admin typecheck,
-  lint, 128 focused unit tests and two local UI lifecycle tests on Maxis,
+- Returning-navigation product source `d6e877b2d` passed admin typecheck,
+  lint, 136 focused unit tests and eight local UI lifecycle tests on Maxis,
   with zero skips. The selected admin suites contain no DB cases. The
   [compiled desktop/phone journey](native-admin-cache/evidence/returning-navigation/README.md)
   reproduces the baseline gap, restores the saved rows while their live reads

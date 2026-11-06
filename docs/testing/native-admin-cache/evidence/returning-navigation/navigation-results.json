@@ -11,66 +11,61 @@
       "General": false,
       "Planning": false
     },
+    "capturedAt": 1793966840991,
     "held": [
       {
         "path": "/api/channels",
-        "at": 1793965075926,
+        "at": 1793966840889,
         "status": 200,
-        "bytes": 4727,
-        "api": true,
-        "finishedAt": 1793965076059
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/users",
-        "at": 1793965075932,
+        "at": 1793966840896,
         "status": 200,
-        "bytes": 626,
-        "api": true,
-        "finishedAt": 1793965076059
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/agents",
-        "at": 1793965075932,
+        "at": 1793966840896,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "visible",
-        "finishedAt": 1793965076059
+        "scope": "visible"
       },
       {
         "path": "/api/agents",
-        "at": 1793965075932,
+        "at": 1793966840897,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "all",
-        "finishedAt": 1793965076059
+        "scope": "all"
       },
       {
         "path": "/api/favorites",
-        "at": 1793965075933,
+        "at": 1793966840897,
         "status": 200,
-        "bytes": 347,
-        "api": true,
-        "finishedAt": 1793965076059
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/auth/me",
-        "at": 1793965075980,
+        "at": 1793966840958,
         "status": 200,
-        "bytes": 575,
-        "api": true,
-        "finishedAt": 1793965076058
+        "bytes": 0,
+        "api": true
       }
     ],
     "staticRequests": [
       {
         "path": "/.nessie-native-admin-version.json",
-        "at": 1793965075809,
+        "at": 1793966840752,
         "status": 200,
         "bytes": 173,
         "api": false,
-        "finishedAt": 1793965075813
+        "finishedAt": 1793966840755
       }
     ]
   },
@@ -86,141 +81,131 @@
       "General": false,
       "Planning": false
     },
+    "capturedAt": 1793966857405,
     "held": [
       {
         "path": "/api/channels",
-        "at": 1793965092325,
+        "at": 1793966857315,
         "status": 200,
-        "bytes": 4727,
-        "api": true,
-        "finishedAt": 1793965092387
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/agents",
-        "at": 1793965092329,
+        "at": 1793966857322,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "all",
-        "finishedAt": 1793965092387
+        "scope": "all"
       },
       {
         "path": "/api/agents",
-        "at": 1793965092330,
+        "at": 1793966857324,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "visible",
-        "finishedAt": 1793965092387
+        "scope": "visible"
       },
       {
         "path": "/api/favorites",
-        "at": 1793965092330,
+        "at": 1793966857324,
         "status": 200,
-        "bytes": 347,
-        "api": true,
-        "finishedAt": 1793965092387
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/users",
-        "at": 1793965092330,
+        "at": 1793966857325,
         "status": 200,
-        "bytes": 626,
-        "api": true,
-        "finishedAt": 1793965092387
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/auth/me",
-        "at": 1793965092341,
+        "at": 1793966857359,
         "status": 200,
-        "bytes": 575,
-        "api": true,
-        "finishedAt": 1793965092386
+        "bytes": 0,
+        "api": true
       }
     ],
     "staticRequests": [
       {
         "path": "/.nessie-native-admin-version.json",
-        "at": 1793965092325,
+        "at": 1793966857204,
         "status": 200,
         "bytes": 173,
         "api": false,
-        "finishedAt": 1793965092327
+        "finishedAt": 1793966857207
       }
     ]
   },
   {
     "variant": "final",
     "device": "desktop",
-    "release": "cfb8705ed5db0c24707a7db098f363ad7b0f89f924da2dacbc9aaabcfb3850a6",
+    "release": "93717435e0413f2e7db5fe28754804962ea9084bacd22eaaeae81dfe3aff596c",
     "engine": "156.0.8078.80",
-    "launchToNavigationMs": 891.9923999999955,
+    "launchToNavigationMs": 975.0553999999975,
     "restored": {
       "CTO": true,
       "Jakub Rafaj": true,
       "General": true,
       "Planning": true
     },
+    "capturedAt": 1793966872684,
     "held": [
       {
         "path": "/api/channels",
-        "at": 1793965107470,
+        "at": 1793966872556,
         "status": 200,
-        "bytes": 4727,
-        "api": true,
-        "finishedAt": 1793965107740
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/users",
-        "at": 1793965107474,
+        "at": 1793966872562,
         "status": 200,
-        "bytes": 626,
-        "api": true,
-        "finishedAt": 1793965107740
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/agents",
-        "at": 1793965107474,
+        "at": 1793966872563,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "visible",
-        "finishedAt": 1793965107740
+        "scope": "visible"
       },
       {
         "path": "/api/agents",
-        "at": 1793965107474,
+        "at": 1793966872563,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "all",
-        "finishedAt": 1793965107740
+        "scope": "all"
       },
       {
         "path": "/api/favorites",
-        "at": 1793965107482,
+        "at": 1793966872564,
         "status": 200,
-        "bytes": 347,
-        "api": true,
-        "finishedAt": 1793965107607
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/auth/me",
-        "at": 1793965107508,
+        "at": 1793966872619,
         "status": 200,
-        "bytes": 575,
-        "api": true,
-        "finishedAt": 1793965107740
+        "bytes": 0,
+        "api": true
       }
     ],
     "staticRequests": [
       {
         "path": "/.nessie-native-admin-version.json",
-        "at": 1793965107470,
+        "at": 1793966872413,
         "status": 200,
         "bytes": 173,
         "api": false,
-        "finishedAt": 1793965107472
+        "finishedAt": 1793966872417
       }
     ]
   },
@@ -239,75 +224,70 @@
   {
     "variant": "final",
     "device": "phone",
-    "release": "cfb8705ed5db0c24707a7db098f363ad7b0f89f924da2dacbc9aaabcfb3850a6",
+    "release": "93717435e0413f2e7db5fe28754804962ea9084bacd22eaaeae81dfe3aff596c",
     "engine": "156.0.8078.80",
-    "launchToNavigationMs": 887.2542999999932,
+    "launchToNavigationMs": 1080.2386000000042,
     "restored": {
       "CTO": true,
       "Jakub Rafaj": true,
       "General": true,
       "Planning": true
     },
+    "capturedAt": 1793966892245,
     "held": [
       {
         "path": "/api/channels",
-        "at": 1793965125563,
+        "at": 1793966892120,
         "status": 200,
-        "bytes": 4727,
-        "api": true,
-        "finishedAt": 1793965125844
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/agents",
-        "at": 1793965125571,
+        "at": 1793966892129,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "all",
-        "finishedAt": 1793965125844
+        "scope": "visible"
       },
       {
         "path": "/api/agents",
-        "at": 1793965125573,
+        "at": 1793966892130,
         "status": 200,
-        "bytes": 1623,
+        "bytes": 0,
         "api": true,
-        "scope": "visible",
-        "finishedAt": 1793965125844
+        "scope": "all"
       },
       {
         "path": "/api/favorites",
-        "at": 1793965125573,
+        "at": 1793966892130,
         "status": 200,
-        "bytes": 347,
-        "api": true,
-        "finishedAt": 1793965125712
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/users",
-        "at": 1793965125588,
+        "at": 1793966892131,
         "status": 200,
-        "bytes": 626,
-        "api": true,
-        "finishedAt": 1793965125844
+        "bytes": 0,
+        "api": true
       },
       {
         "path": "/api/auth/me",
-        "at": 1793965125614,
+        "at": 1793966892176,
         "status": 200,
-        "bytes": 575,
-        "api": true,
-        "finishedAt": 1793965125843
+        "bytes": 0,
+        "api": true
       }
     ],
     "staticRequests": [
       {
         "path": "/.nessie-native-admin-version.json",
-        "at": 1793965125445,
+        "at": 1793966891989,
         "status": 200,
         "bytes": 173,
         "api": false,
-        "finishedAt": 1793965125449
+        "finishedAt": 1793966891994
       }
     ]
   },
