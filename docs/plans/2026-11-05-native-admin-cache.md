@@ -85,14 +85,17 @@ HTTP server rather than installed with `page.route`.
 
 The real-worker journeys, desktop and phone rendered flows, native macOS and
 Windows application journeys and matched restart measurements pass. The final
-runtime source is `08d69908a857fe213e63642c15825c8a5f6aa5b6`. Chromium median
-launch-request-to-saved-row time falls from 1,217 to 772 ms; native kernel-start
-medians fall from 1,666 to 1,411 ms on macOS and 2,311 to 1,301 ms on Windows.
+runtime source is `214d113ad23f9798e3c1b4955e21911e297378cb`. Chromium median
+launch-request-to-saved-row time falls from 1,594 to 807 ms; native kernel-start
+medians fall from 1,666 to 1,491 ms on macOS and 1,421 to 1,251 ms on Windows.
 Every final sample serves the UI bundle without network payload or immutable
 repair downloads, while live account and conversation responses remain held.
 
-WKWebView still downloads about 39 KB of background worker control code; its
-173-byte version pointer is not the total startup traffic. iOS/iPadOS, Android
+The final warm batches record 173 bytes of static payload, the version pointer.
+Earlier WKWebView runs also observed background worker control checks; periodic
+checks remain possible. The actual macOS engine exposed the need to bypass its
+separate worker-script cache during protocol replacement. Readiness negotiation
+now leaves release selection to protocol-ready private documents. iOS/iPadOS, Android
 and Linux native runtime evidence remains unclaimed for the concrete access and
 configuration limits in the [verification report](../testing/native-admin-cache.md).
 That report contains the exact environments, raw samples, methodology and
