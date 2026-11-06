@@ -1,4 +1,17 @@
 {
+  "adminCacheRecovery": {
+    "title": "No se ha podido abrir Nessie",
+    "description": "Tu versión guardada no está disponible temporalmente. Conéctate a Internet e inténtalo de nuevo.",
+    "retry": "Intentar de nuevo"
+  },
+  "adminUpdate": {
+    "title": "¿Actualizar Nessie?",
+    "description": "Hay una nueva versión disponible. La actualización vuelve a cargar Nessie. Cancelar conserva tu versión actual.",
+    "update": "Actualizar",
+    "cancel": "Cancelar",
+    "updating": "Actualizando…",
+    "failed": "No se ha podido completar la actualización. Tu versión actual sigue disponible. Inténtalo de nuevo."
+  },
   "desktopUpdate": {
     "title": "¿Actualizar Nessie?",
     "description": "La versión {{version}} está disponible (tienes la versión {{currentVersion}}).",

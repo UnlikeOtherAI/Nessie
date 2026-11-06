@@ -139,9 +139,13 @@ pub fn run() {
 
             let mut window_config = main_window.clone();
             window_config.url = desktop_webview_url(window_config.url, !cfg!(debug_assertions));
+            let admin_origin = match &window_config.url {
+                WebviewUrl::External(url) => url.origin().ascii_serialization(),
+                _ => PRODUCTION_ADMIN_URL.trim_end_matches('/').to_owned(),
+            };
 
             let window = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
-                .initialization_script(desktop_init_script(platform))
+                .initialization_script(desktop_init_script(platform, &admin_origin))
                 .build()?;
             #[cfg(windows)]
             window_icons::install(&window)?;

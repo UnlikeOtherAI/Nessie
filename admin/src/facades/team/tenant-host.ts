@@ -6,11 +6,12 @@ import { tenantHostKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useSessionQueryClient } from '../../providers/session-query-client'
 import { createSessionReadClient, renewExpiredBearer } from '../../lib/api-client'
-import { resolveTenantHost, type TenantTeam } from '../../lib/tenant-host'
+import { resolveTenantHost, type TenantHost, type TenantTeam } from '../../lib/tenant-host'
 import {
   forgetTenantTeamAnswer, readTenantTeamAnswer, rememberTenantTeamAnswer,
 } from '../../lib/tenant-team-storage'
 import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
+import { isNativeShell } from '../../lib/tenant-navigation'
 export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
@@ -38,7 +39,9 @@ const couldBeTenantHost = (hostname: string): boolean => {
 
 export const useTenantHost = () => {
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
-  const enabled = couldBeTenantHost(hostname)
+  const canonicalNative = typeof window !== 'undefined' && isNativeShell()
+    && (window as Window & { __nessieNativeAdminOrigin?: string }).__nessieNativeAdminOrigin === window.location.origin
+  const enabled = couldBeTenantHost(hostname) && !canonicalNative
   // One answer per document, read by the bootstrap, the gate and screens
   // inside a team's own client alike (session-query-client.ts).
   const queryClient = useSessionQueryClient()
@@ -46,6 +49,9 @@ export const useTenantHost = () => {
   return useQuery({
     queryKey: tenantHostKeys.resolve(hostname),
     enabled,
+    // The installed wrapper owns its canonical origin. This is routing only:
+    // selected-team access is still admitted by the API, never by this hint.
+    initialData: canonicalNative ? { kind: null } as TenantHost : undefined,
     // The answer cannot change while the page is open — the hostname is fixed
     // for the document — so never refetch it.
     staleTime: Infinity,

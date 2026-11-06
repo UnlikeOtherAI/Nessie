@@ -13,6 +13,7 @@ export const installReloadShortcut = (): void => {
     const isReload = (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'r'
     if (!isReload) return
     event.preventDefault()
+    if (!window.dispatchEvent(new Event('nessie:admin-full-refresh', { cancelable: true }))) return
     window.location.reload()
   })
 }

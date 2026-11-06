@@ -174,7 +174,7 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
   builds; keep that ordering aligned with the Windows desktop workflow.
 - Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
-  [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
+  [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md).
 
 ## Production deployment
 

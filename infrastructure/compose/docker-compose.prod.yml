@@ -359,6 +359,8 @@ services:
         VITE_SENTRY_DSN: ${NESSIE_SENTRY_DSN:-}
     image: ${NESSIE_ADMIN_IMAGE:-nessie-admin:latest}
     restart: unless-stopped
+    volumes:
+      - nessie_admin_release_archive:/usr/share/nginx/html/.nessie-native-admin
     networks:
       edge:
         aliases:
@@ -415,6 +417,8 @@ services:
       start_period: 20s
 
 volumes:
+  nessie_admin_release_archive:
+    name: nessie-admin-release-archive
   nessie_pgdata:
   nessie_miniodata:
   nessie_infisical_redisdata:
