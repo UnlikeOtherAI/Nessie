@@ -76,16 +76,22 @@ top-level Back returns to Admin, and rail/native tab selection follows Admin.
 Businesses, Locations, contact lists and merge suggestions remain Clients.
 The settings sidebar and rail derive this ownership from the same registry.
 
-Admin uses flat, direct content homes: Agents, Computers, Usage + Billing,
+Admin uses flat, direct content homes: Agents, Workflows, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Agents keeps Mine, Shared and Built-in as separate URL-backed list tabs.
+route-tab strip. Agents has shared route-backed Agents, Site agents (owners and
+admins only) and Agent Store tabs. Their existing URLs remain valid; switching
+tabs replaces the current entry, and each tab returns to Admin rather than
+another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
 Every agent row opens its Settings tab; the list has no Message action.
 Ordinary agent profiles have a Memories tab (`?tab=memories`); Documents keeps
-its own workspace without a Documents/Memories switch. Agent Store
-and Automations are header links beside New agent. Security and key scope choices retain a
+its own workspace without a Documents/Memories switch. The Agents header keeps
+New agent as its creation action. Workflows sits between Agents and Computers
+in the Admin menu, opens `/admin/automations?tab=workflows`, and carries the
+failed-workflow count. Schedules and triggers and Batch jobs remain available
+on that existing Automations surface. Security and key scope choices retain a
 labelled Personal/Organisation selector beside the page's own data tabs.
 Usage, customer billing and operational telemetry keep their existing
 separate routes, data and entitlement gates under the combined home.

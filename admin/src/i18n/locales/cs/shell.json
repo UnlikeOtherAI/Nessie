@@ -177,6 +177,7 @@
       },
       "groups": {
         "agents": "Agenti",
+        "workflows": "Workflow",
         "computers": "Počítače",
         "billing": "Využití + fakturace",
         "security": "Zabezpečení",
