@@ -55,7 +55,8 @@ An unsupported cache protocol re-registers with `updateViaCache: 'none'` so the
 engine bypasses its separate worker-script cache, including imports. Once the
 replacement is ready, registration returns to `all`. Document-level reload
 fetches do not invalidate WebKit's worker cache. Ordinary periodic worker checks
-remain enabled.
+remain enabled. Readiness probes are read-only; only a protocol-ready private
+document can establish its initial release selection.
 
 The nginx image publishes content-addressed objects and manifests into the
 explicit named volume `nessie-admin-release-archive`, outside every checkout.
