@@ -4,9 +4,12 @@ The complete admin runs from the accepted local release on restart. The new
 Update/Cancel flow, exact-release repair and returning saved content have been
 exercised in Chromium, macOS WKWebView and Windows WebView2.
 
-Runtime source: `214d113ad23f9798e3c1b4955e21911e297378cb`.
+Measured runtime source: `214d113ad23f9798e3c1b4955e21911e297378cb`.
 Baseline admin: `f327e99fb8d2f7dc1b916f19413ac15de94970fd`.
-Later documentation and harness changes do not change the runtime inputs.
+The later gzip correction is deployed and independently approved at
+`c031170a84cc7ec18c07ba5d56eb2bfc74d75c96`. It was not part of these matched
+timing batches. [Platform receipts](native-admin-cache/evidence/platform-verification.json)
+record the subsequent Linux and iOS checks and the remaining limits.
 
 ## Measured results
 
@@ -57,11 +60,13 @@ process births, paint entries, navigation records and static HTTP observations.
 ## Executed flows
 
 `worker-journeys.mjs` runs the actual worker, IndexedDB and CacheStorage in a
-headless Chromium process. Nine journeys cover deployment during first
+headless Chromium process. Ten journeys cover deployment during first
 adoption, Cancel and restart, an unvisited module offline, corrupt/missing files,
 eviction and recovery, independently pinned windows, newer dismissal fencing,
 interrupted and expired operations, integrity retry, worker replacement and a
-public first visit that cannot select or seed an admin release.
+public first visit that cannot select or seed an admin release. The tenth
+journey verifies actual gzip transport whose encoded length exceeds the
+manifest's decoded size.
 
 `app-journeys.mjs` uses the complete compiled admin at 1280×800 and 390×844.
 Both viewports pass push-only worker adoption, replacement of an HTTP-cached
@@ -98,12 +103,18 @@ recovery after restart. The worker now limits the decoded stream, and archived
 icons forbid edge transformations so the old worker can repair itself too.
 The real-worker journeys include a deterministic incompressible icon and actual
 gzip HTTP responses whose encoded size exceeds the inventory size. Production
-verification uses the unchanged failing Linux profile: follow Try again and
-confirm its selected release becomes complete before restarting. Preserve its
-IndexedDB selection throughout.
+verification preserved that failing profile and its IndexedDB selection.
+After [deployment 42182748858](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42182748858)
+promoted the correction, an ordinary process restart repaired the original
+selected release to all 406 files. No storage or update decision was cleared.
+A subsequent process started in an isolated network namespace with no routes
+rendered the cached application's **Opening your team…** admission surface.
+Returning online restored normal sign-in with the same selected release and
+no API responses in bundle caches. This production journey exercised restart
+repair; **Try again** was exercised in the separate browser journeys.
 
 On Maxis, repository lint, the focused cache tests, admin/mobile typecheck and
-lint, admin production build, all nine worker journeys, both rendered admin journeys and
+lint, admin production build, all ten worker journeys, both rendered admin journeys and
 the ten-pair Chromium comparison pass. On macOS, the 13 focused Rust shell
 tests pass with the verification configuration, and native app builds pass.
 Windows native compilation and its real application journey pass on Maxis.
@@ -111,27 +122,51 @@ Browser/native UI tests remain outside CI.
 
 The existing Firebase client files have been retrieved from the existing Nessie
 project. A standalone Release iOS simulator build passes on macOS; its compiled
-Info.plist contains the expected App-Bound domain. It has not been installed or
-exercised on iOS. The Android 0.1.3 (6) arm64 test APK also builds on Maxis,
-verifies with the existing Nessie signing certificate and has SHA-256
+Info.plist contains the expected App-Bound domain. Installed on an existing
+iPhone 16 Pro Max simulator running iOS 26.5, it renders production sign-in.
+After process restart, read-only WKWebView inspection confirms the active
+native-cache service-worker controller, the same selected release and all 406
+cached entries. The 516 underlying CacheStorage files, totaling 26,775,624
+bytes, are byte-identical across restart. No API responses appear in that cache.
+The OS notification prompt remains above sign-in: simulator automation reports
+successful taps without dismissing it, and the existing Device Hub window
+returns an AppleEvent timeout. Installed authentication return, external links,
+iPad, offline startup and matched iOS latency remain unverified. The SDK 27.1
+build traps in UIKit's scene-lifecycle evaluation on iOS 27.1 before opening
+the WebView; the successful runtime evidence is limited to iOS 26.5.
+
+The Android 0.1.3 (6) arm64 test APK builds on Maxis, verifies with the existing
+Nessie signing certificate and has SHA-256
 `3985fbd9cf3b57cb13d733025b8798b5e305b5460974edf00eaa05bb69776612`.
-It is not a published universal installer. Android native process measurements
-and installed-device verification remain unclaimed.
+It installed successfully as an update on the connected T30S tablet, preserving
+existing app data and the previous APK. The tablet uses Android WebView
+156.0.8078.47. Launch returned success and a running process was observed, but
+the device remains locked. Visible startup, restart persistence, Update/Cancel
+and matched Android process measurements remain unverified. The existing
+AppReveal emulator does not answer shell requests; no shared ADB server or
+device was reset. This APK is not a published universal installer.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
-Installed iOS authentication return and external-link behavior remain untested.
-Linux native runtime measurement remains unclaimed. The Fedora binary builds
+Matched Linux native runtime measurement remains unclaimed. The Fedora binary builds
 from the same native source tree and exercises production in an isolated X11
-display/profile. Recovery of that profile is separate from matched startup
-measurements and must use the unchanged accepted-release selection.
+display/profile. Its preserved-release repair and offline/online recovery
+evidence is separate from matched startup measurements.
 Chromium phone rendering is not Android or iOS engine proof.
 
 Astra at xhigh supplied the audit/plan and reviewed the first implementation.
 Its ten findings were addressed with the release archive, durable lifecycle
 transactions, controller negotiation, consent fencing and recovery journeys.
-A fresh independent re-review could not start: T3 could not resolve the parent
-checkout commit while the Mac's external volume stalled file opens. Do not
-describe the final revision as independently approved by Astra.
+Astra at xhigh independently approved the caching implementation at
+`c031170a84cc7ec18c07ba5d56eb2bfc74d75c96` after the external checkout became
+readable again. All ten previous blockers are resolved; no new blocking code
+defect was found. The review inspected the exact source, executable journeys,
+screenshots and runtime receipts, independently recomputed all 40 timing
+samples, and confirmed the medians, zero final bundle payload, 173 pointer
+bytes and absence of immutable repair requests. It ran no new builds or suites.
+Its remaining P3 finding was this ledger's stale iOS/Linux and review status.
+Code approval does not establish complete cross-platform verification: the
+mobile limits above remain open, and full message-body restoration and
+all-platform production performance are not claimed.
 
 ## Reproducing the checks
 
