@@ -72,7 +72,13 @@ run('an existing read-only repository gains the workflow without losing tickets 
       container: { kind: 'repository', owner: 'acme', repo: 'app' }, containerKey: 'repo:acme/app',
       createdByUserId: s.user.id, stateMapping: [{ externalStateId: 'open', externalStateName: 'Open',
         category: 'todo', isDefaultForCategory: true }] } })
+    const ticket = await p.task.create({ data: { organizationId: s.organization.id, projectId: s.project.id,
+      boardId: s.board.id, title: 'Existing mirrored issue', status: 'inbox',
+      externalLink: { create: { organizationId: s.organization.id, sourceId: source.id,
+        externalId: 'I_legacy', externalKey: '#9', externalUrl: 'https://github.com/acme/app/issues/9',
+        remoteStateId: 'open' } } } })
     await initializeGitHubRepositoryWorkflow(p, { ...source, description })
+    assert.equal((await p.task.findUniqueOrThrow({ where: { id: ticket.id } })).status, 'inbox')
     const after = await columns(p, s)
     assert.deepEqual(after.map(c => c.name), ['Open', 'In Progress', 'Closed'])
     for (const category of ['todo', 'in_progress', 'done']) {
