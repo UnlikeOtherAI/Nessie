@@ -15,6 +15,11 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
   let offline = false
   let corrupt = null
   let fixture = menuSavedReadFixture()
+  let heldSession = null
+  let releaseSession
+  let refusedSession = false
+  const nginx = await readFile(new URL('../../../infrastructure/docker/admin-nginx.conf', import.meta.url), 'utf8')
+  const csp = `${/set \$csp_base "([^"]+)";/.exec(nginx)[1]}; frame-ancestors 'none'`
   const requests = []
   const server = createServer(async (request, response) => {
     try {
@@ -28,6 +33,15 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       await delay(latencyMs)
       if (record.api) {
+        if (path === '/api/auth/me') {
+          if (heldSession) await heldSession
+          if (refusedSession) {
+            record.status = 403
+            response.writeHead(403, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+              .end(JSON.stringify({ error: { code: 'UOA_ACCESS_REVOKED', message: 'Access revoked' } }))
+            return
+          }
+        }
         const parts = []
         for await (const part of request) parts.push(part)
         const body = Buffer.concat(parts).toString('utf8')
@@ -47,14 +61,24 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       if (file !== root && !file.startsWith(`${root}${sep}`)) { response.writeHead(404).end(); return }
       let exists = await stat(file).catch(() => null)
       if (!exists?.isFile()) {
-        if (path.startsWith('/admin-assets/') || path.startsWith('/native-admin-bundles/') || extname(path)) {
+        if (path.startsWith('/admin-assets/') || path.startsWith('/.nessie-native-admin/') || extname(path)) {
           record.status = 404; response.writeHead(404).end(); return
         }
         file = resolve(root, 'index.html')
         exists = await stat(file)
       }
       let bytes = await readFile(file)
-      const immutable = path.startsWith('/admin-assets/') || path.startsWith('/native-admin-bundles/')
+      const extension = extname(file)
+      let encoding
+      if (path.startsWith('/admin-assets/') && /\.(?:m?js|css|svg|json|wasm)$/.test(file)) {
+        const accepted = request.headers['accept-encoding'] ?? ''
+        const suffix = /\bbr\b/.test(accepted) ? 'br' : /\bgzip\b/.test(accepted) ? 'gz' : null
+        if (suffix) {
+          const compressed = await readFile(`${file.slice(0, -extension.length)}.${suffix}${extension}`).catch(() => null)
+          if (compressed) { bytes = compressed; encoding = suffix === 'br' ? 'br' : 'gzip' }
+        }
+      }
+      const immutable = path.startsWith('/admin-assets/') || path.startsWith('/.nessie-native-admin/')
       const modified = exists.mtime.toUTCString()
       if (request.headers['if-modified-since'] === modified && !immutable) {
         record.status = 304; response.writeHead(304, { 'Last-Modified': modified }).end(); return
@@ -64,6 +88,9 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
         'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
         'Content-Length': bytes.length, 'Last-Modified': modified,
         'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+        ...(extension === '.html' ? { 'Content-Security-Policy': csp, 'X-Frame-Options': 'DENY' } : {}),
+        ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
       })
       const size = 64 * 1024
       for (let offset = 0; offset < bytes.length && !response.destroyed; offset += size) {
@@ -86,6 +113,9 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
     corrupt: (path) => { corrupt = path },
     resetFixture: () => { fixture = menuSavedReadFixture() },
     fixture: () => fixture,
+    holdSession: () => { heldSession = new Promise((done) => { releaseSession = done }) },
+    releaseSession: () => { heldSession = null; releaseSession?.() },
+    refuseSession: (refused) => { refusedSession = refused },
     resetRequests: () => { requests.length = 0 },
     close: () => new Promise((done) => { server.closeAllConnections(); server.close(done) }),
   }

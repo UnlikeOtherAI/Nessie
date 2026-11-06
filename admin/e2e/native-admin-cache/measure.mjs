@@ -41,7 +41,10 @@ const launch = async () => {
 
 try {
   for (let run = 0; run <= runs; run++) {
+    if (run > 0) { fixture.holdSession(); fixture.fixture().hold(true) }
+    const processStarted = performance.now()
     const context = await launch()
+    const launchMs = performance.now() - processStarted
     const page = context.pages()[0] ?? await context.newPage()
     page.setDefaultTimeout(60_000)
     fixture.resetRequests()
@@ -49,6 +52,10 @@ try {
     await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
     await page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
     const usableMs = performance.now() - started
+    const processToUsableMs = performance.now() - processStarted
+    const beforeLiveSession = run > 0 && fixture.requests.some((request) => request.path === '/api/auth/me' && !request.finishedAt)
+    if (run > 0) assert(beforeLiveSession, 'saved content is visible while the live session response is held')
+    fixture.releaseSession(); fixture.fixture().release()
     const timing = await page.evaluate(() => ({
       navigation: performance.getEntriesByType('navigation').map((entry) => entry.toJSON()),
       paints: performance.getEntriesByType('paint').map((entry) => entry.toJSON()),
@@ -79,11 +86,11 @@ try {
         && staticRequests.every((request) => Date.now() - request.at > 250)) break
       await delay(25)
     }
-    records.push({ run, usableMs, ...timing, requests: fixture.requests.map((request) => ({ ...request })) })
-    await page.goto('about:blank') // pagehide flushes the actual product snapshot.
+    records.push({ run, usableMs, processToUsableMs, launchMs, beforeLiveSession,
+      ...timing, requests: fixture.requests.map((request) => ({ ...request })) })
     await context.close() // Terminates the browser process; storageState cannot preserve HTTP/SW caches.
     assert.equal(fixture.fixture().unexpected.length, 0, 'fixture covers every real app API request')
-    process.stdout.write(`${JSON.stringify({ run, usableMs, release: timing.release,
+    process.stdout.write(`${JSON.stringify({ run, usableMs, processToUsableMs, beforeLiveSession, release: timing.release,
       staticRequests: records.at(-1).requests.filter((request) => !request.api).length })}\n`)
   }
   await writeFile(resolve(output, 'measurements.json'), JSON.stringify({ directory, origin: fixture.origin,
