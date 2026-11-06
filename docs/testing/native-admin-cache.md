@@ -76,8 +76,9 @@ release. The initial prime closes through the application's Close window button.
 Both native phases use the same native source tree
 `cc5899865a14cbb1949228437e0b8d4aeae1e198`, separate test identities/profiles and
 matching window sizes. Their configurations omit unchanged executor resources.
-They are verification artifacts, not signed/notarized distribution releases;
-the Windows debug executable is unsigned. Daily Nessie profiles were preserved.
+These are test configurations with no published installers. The macOS apps are
+Developer ID signed and not notarized; the Windows debug executable is unsigned.
+Daily Nessie profiles were preserved.
 
 ## Checks and remaining platform limits
 
