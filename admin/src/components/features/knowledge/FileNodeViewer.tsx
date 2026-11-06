@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
-import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
+import { useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
@@ -27,6 +27,7 @@ import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
 import { classifyUpload } from '@nessie/schemas'
 import { useDocumentContentController } from '../../../facades/knowledge/document-content'
+import { StreamingMediaPreview } from '../../shared/StreamingMediaPreview'
 import { ReadableFilePagination, ReadableFilePreview } from './ReadableFilePreview'
 
 // Which filenames can become a workbook is `file-icons.ts`'s answer, because
@@ -68,6 +69,7 @@ export const FileNodeViewer = ({
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: commonT } = useTranslation('common')
   const { openPageDeepLink, pages } = useKnowledge()
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
@@ -117,11 +119,9 @@ export const FileNodeViewer = ({
   // Image/PDF preview via an object URL; text/config render as plain text (a
   // <pre>, never an iframe — so the file's bytes can't run scripts). Binaries
   // stay download-only.
-  const previewUrl = useAuthedObjectUrlFromPath(
+  const preview = useAuthedObjectUrlStateFromPath(
     (previewKind === 'image' ||
-      previewKind === 'pdf' ||
-      previewKind === 'video' ||
-      previewKind === 'audio') &&
+      previewKind === 'pdf') &&
       downloadPath
       ? downloadPath
       : null,
@@ -130,13 +130,14 @@ export const FileNodeViewer = ({
     // scripts, so they keep the server's media type for correct codec selection.
     previewMime,
   )
-  const unavailablePreview = (
-    <EmptyState action={
-      <button className="admin-button admin-button-secondary admin-button-compact"
+  const previewUrl = preview.url
+  const unavailablePreview = (message = t('noInlinePreview')) => (
+    <EmptyState className="text-center" action={
+      <button className="admin-button admin-button-secondary min-h-11"
         onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)} type="button">
-        {t('downloadToView')}
+        {t('download')}
       </button>
-    }>{t('noInlinePreview')}</EmptyState>
+    }>{message}</EmptyState>
   )
   const detailActions: PageHeaderAction[] = [
     ...(htmlPreview && downloadPath
@@ -274,27 +275,16 @@ export const FileNodeViewer = ({
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
           ) : workbookFile ? workbookPreview.body : documentPreview ? (
-            <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
+            <ReadableFilePreview controller={readableFile} fallback={unavailablePreview()} />
           ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
               className="mx-auto max-h-[70vh] rounded-lg border border-[color:var(--sep)] object-contain"
               src={previewUrl}
             />
-          ) : previewKind === 'video' && previewUrl ? (
-            <video
-              className="mx-auto max-h-[70vh] w-full rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-strong)]"
-              controls
-              src={previewUrl}
-            >
-              {t('videoUnavailable')}
-            </video>
-          ) : previewKind === 'audio' && previewUrl ? (
-            <div className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--sb)] p-4">
-              <audio className="w-full" controls src={previewUrl}>
-                {t('audioUnavailable')}
-              </audio>
-            </div>
+          ) : (previewKind === 'audio' || previewKind === 'video') && downloadPath ? (
+            <StreamingMediaPreview key={downloadPath} path={downloadPath} token={token}
+              kind={previewKind} filename={page.title} fallback={unavailablePreview(commonT('textPreview.unavailable'))} />
           ) : htmlPreview && downloadPath && onSaveHtml ? (
             <HtmlFileViewer
               canWrite={canWrite}
@@ -348,18 +338,10 @@ export const FileNodeViewer = ({
             <button className="admin-button admin-button-secondary" onClick={() => setArchiveOpen(true)} type="button">
               {t('viewArchiveContents')}
             </button>
-          ) : (previewKind === 'image' ||
-              previewKind === 'pdf' ||
-              previewKind === 'video' ||
-              previewKind === 'audio') &&
-            !previewUrl ? (
-            // `useAuthedObjectUrlFromPath` has no error signal distinct from
-            // "not ready yet" (both read back as a null url), so this can't
-            // offer a Retry without conflating a real failure with a normal
-            // in-flight load — see the knowledge content-kit migration report.
+          ) : preview.error ? unavailablePreview(commonT('textPreview.unavailable')) : preview.loading ? (
             <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
           ) : (
-            unavailablePreview
+            unavailablePreview()
           )}
         </div>
 

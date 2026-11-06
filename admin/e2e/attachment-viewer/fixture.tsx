@@ -27,6 +27,7 @@ const files = [
   ['component.tsx', 'application/octet-stream'],
   ['report.pdf', 'application/pdf'],
   ['archive.zip', 'application/zip'],
+  ...(new URLSearchParams(location.search).has('media') ? [['recording.m4a', 'audio/mp4'], ['clip.webm', 'video/webm']] : []),
 ].map(([filename, mime], index) => AttachmentRecordSchema.parse({
   id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
   organizationId: '10000000-0000-4000-8000-000000000099', filename, mime,
