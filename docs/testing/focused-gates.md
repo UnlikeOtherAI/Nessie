@@ -96,15 +96,8 @@ native build is needed for this machine-only adapter.
 
 ## Sidebar name resizing
 
-Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
-on an isolated admin port. It drags the actual Documents, Projects, Channels,
-Clients, Admin and Your settings menus through two shrink/grow cycles, and
-resizes Finder list/column views on desktop and phone. The existing HTTP
-fixture supplies long document, folder, space and project names; no API or
-database is needed. Each label must return to its original text and width.
-`SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
-capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
-regression to reproduce. This browser suite stays outside CI.
+See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
+resize-pill and headless shrink/grow checks.
 
 ## Page loading
 
@@ -146,6 +139,10 @@ across desktop, tall desktop, tablet and phone viewports. This browser command
 never runs in CI. See [homepage team links](home-team-links/README.md).
 
 ## Protected credential-authority promotion
+
+GitHub board sources: [deployment credentials and open-issue import gates](github-board-sources.md)
+cover atomic credential updates, rejected input, secret-free transport,
+all-age open issues, checkpoint recovery and subsequent polling.
 
 Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
 for deployment guard, launcher or cutover-stage changes. The isolated Docker and
@@ -242,47 +239,8 @@ local and headless.
 
 ## SSO CI contracts
 
-`test:remember-protocol` on `@nessie/api` and `@nessie/memory`, with normal
-Turbo prerequisites and `DATABASE_URL`, checks signed memory transport and
-callbacks against exact encrypted original custody. Its real PostgreSQL
-fixtures retain stable UOA references without local profile or membership copies;
-a healthy later sign-in cannot replace a withdrawn callback or learning origin.
+The UOA original-authority, signed memory transport and SSO fixture gates are in [SSO CI contracts](sso-ci-contracts.md).
 
-The API's `test:sso-action-unit` and `test:sso-action-postgres` gates cover
-provider connections, recovery, triggers, retained run readers, voice and
-effect consumers against their original-authorizer contracts. Run them through
-Turbo with `DATABASE_URL` exported; the PostgreSQL gate uses real scoped rows.
-Saved actions and runs must capture their actual original source, and bound
-fixtures use encrypted custody and canonical UOA membership without local copies.
-
-Run `test:run-authority` and `typecheck` on `@nessie/schemas`, and `test`,
-`build`, and `typecheck` on `@nessie/cli` through Turbo for branded original
-authority captures and nullable stable account labels. `@nessie/worker`
-`test:deepcrm-display` checks structural receipt denials against real PostgreSQL.
-The full `test:smoke:multi` harness requires its own freshly migrated database
-and S3 bucket; its UOA fixture commits encrypted original assurance custody,
-removes copied memberships/profiles, and validates exact signed subject, scope,
-client authentication and opaque assurance reference before returning canonical
-roles and scoped roster records. Seeded runs use the production
-`enqueueRunExecution` original-authorizer capture. Failed scenario rows remain
-for diagnosis; only passing runs receive fixture cleanup. Build the API and
-worker prerequisites before starting that harness.
-
-API original-authority fixture regressions use `test:sso-admission-fixtures` for
-the local-principal/canonical-display boundary and current channel roster, plus
-`test:sso-local-contracts` and
-`test:sso-uoa-contracts` through Turbo on `@nessie/api`, with an exclusive
-migrated `*_test` database. Local fixtures identify actual unbound principals
-explicitly; bound positive proofs use encrypted original custody and current
-signed canonical responses rather than copied identity or role-only receipts.
-The UOA contract gate includes account and landing cookies, invitation/ownership
-relays, canonical hierarchy changes, exact-team avatars and stable-subject recovery;
-its real database recovery/materialization cases retain no local UOA memberships.
-The current channel roster queries canonical ACTIVE membership in batches of
-at most 100 referenced subjects and rechecks the original authority after
-remote reads. Profile availability never determines membership; local rosters
-require an active unbound principal in the selected team. The gate covers
-removal, sibling-team refusal, null profiles and withdrawal during a read.
 ## Native screen-bar ordering
 
 Run `@nessie/mobile` tests through Turbo with `DATABASE_URL` exported, plus
@@ -460,7 +418,7 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   built-in/reader boundaries, and desktop/phone Documents and Instructions
   chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
 
-- Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
+- Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md). Streaming media uses the same runtime gate and local headless `@nessie/admin test:e2e:audio-preview`; see [media previews](attachment-viewer.md#streaming-audio-and-video).
 
 Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture`/`test:documents-worker-write`/`test:documents-publication-lock` through Turbo; see [Documents recovery delivery](documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](documents-recovery-consumers.md).
 
@@ -476,34 +434,7 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
-- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
-
-- Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
-
-- Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](executor-chatgpt-backend.md).
-
-- Private automation permission controls use the local headless `@nessie/admin test:e2e:personal-automation` journey; see [personal inference verification](executor-personal-inference.md).
-
-- Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](../executor-pairing.md) and [docs/executor-protocol/management.md](../executor-protocol/management.md).
-  Executor ChatGPT source contracts and OS-user-wide credential/host admissions follow [personal executor inference](../standards/executor-personal-inference.md); account activation requires verified runtime compatibility and interactive-user context.
-  The shared macOS/Windows console, optional Windows personal-plan pairing, its local headless doorway proof and machine-only, per-team resource permissions follow [local executor controls](../executor-local-controls.md).
-  Shared browser requests and product-specific session operations follow [browser control](../standards/browser-control.md).
-  The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
-  Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
-
-- Windows service recovery fixtures use `cargo test --manifest-path
-  executor/service-windows/Cargo.toml` on Windows. Select
-  `recovery_retries_an_offline_connect` as the test-name filter for repeated
-  offline/recovery/shutdown regression runs. The fixture waits for the failed
-  connect child to be observed and its future backoff scheduled before restoring
-  connectivity; Start's initial retry timestamp alone is not that proof.
-  Phase names identify a timed-out wait. These checks do not require an installer.
-
-- Direct machine access from private agent chat and its self-reminders follows [executor sharing](../standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](../standards/agent-voice.md).
-
-Run Stop/Pause cancel dispatched executor commands through signed control checks;
-the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
-Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
+See [executor focused gates](executor-focused-gates.md) and [Computers menu and monitor checks](dev-computers.md).
 
 ## Folder sync
 
@@ -512,6 +443,8 @@ Package coverage, simulator replay, console checks and the headless desktop/phon
 journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
 
 ## Agents, conversations and boards
+
+- Board creation, settings and project navigation: `pnpm exec turbo run test:boards-only --filter=@nessie/admin --concurrency=2`. The local headless `pnpm --filter @nessie/admin test:e2e:boards-only` journey checks desktop and phone creation, empty-name validation, failed-create retry and persisted rename against HTTP fixtures. Set `BOARDS_EVIDENCE` outside the worktree for screenshots. Database migration and API integration remain separate checks.
 
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
@@ -614,11 +547,7 @@ identity-snapshot migration, in-memory entitlement retirement, route dispatch, k
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
-`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
-and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
-with selected phone, split, cold-link, retained-layer and Knowledge cases;
-blocked exit 2 is never a pass. The state contract is
-[Knowledge selection](../standards/admin/knowledge-selection.md).
+[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs and the Workflows menu.
 
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,
@@ -747,7 +676,7 @@ cover Board, Dashboard, Clients, native withdrawal and worker continuations.
 `DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
 refusal, late results after a team switch, coalesced subscribers, edits during
 an in-flight read, and team-scoped post-commit rename publication. It also checks
-targeted channel and project menu updates. `task-identity-directory.test.ts`
+targeted channel and project menu updates; [project archives](project-archives.md) covers archive and restore. `task-identity-directory.test.ts`
 verifies live board/detail/epic labels, preserved assignments and delegated
 private-worker identities, and exclusion of profile fields from saved cards. Realtime scope, revocation, single
 publication and SSE framing regressions cover the shared delivery boundary,
@@ -998,3 +927,33 @@ Saved record watch database gates and the local headless journeys, including aut
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
+
+Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
+
+Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
+
+## Live Computers and conversations
+
+For executor monitoring, local Claude/Codex quotas, recent saved history, inventory
+paging, owner input and encrypted conversation relay, export an isolated migrated
+DATABASE_URL and run pnpm exec turbo run test:computer-data
+--filter=@nessie/executor --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=2.
+The gate covers actual OS sampling, provider response projection, bounded native
+transcripts, independent observation, signed transport, selected-team access,
+owner-only accounts/input, encrypted storage, expiry and revocation.
+
+Run pnpm --filter @nessie/admin test:e2e:dev locally and headlessly on this worktree's
+ports. It exercises computer selection, desktop/390 px conversation layouts, Send,
+Queue, channel Push, Interrupt, shared read-only and offline controls. It
+also covers partial lists, the empty-home connect doorway, restoring refused
+input and preserving submitted text beside uncertain delivery results. Losing a
+response after dispatch shows an inline error; Retry preserves the request ID.
+Fixture data
+exists only under admin/e2e/dev. Native package/inference verification is separate;
+read-only CLI probes do not prove installed custody or successful provider inference.
+
+The executor's test:conversation-control gate exercises the actual bridge/host
+process flow with a scripted provider. Invoke it through Turbo (public checkout:
+//#test:conversation-control with scripts/turbo.public.json). Source Windows
+launches can be rejected by installed custody; do not bypass that refusal or
+claim installed inference from the read-only probes.

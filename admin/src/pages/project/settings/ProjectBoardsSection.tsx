@@ -102,7 +102,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
                       <span className="break-words">{projectBoardName(board, t)}</span>
                     </span>
                     <span className="text-xs text-[color:var(--tx3)]">
-                      {t(board.style === 'scrum' ? 'boardDirectory.iterations' : 'boardDirectory.kanban')} · {board.isDefault ? t('boardDirectory.default') : t('boardDirectory.notDefault')} · {t('boardDirectory.columnCount', { count: board.columns.length })}
+                      {board.isDefault ? t('boardDirectory.default') : t('boardDirectory.notDefault')} · {t('boardDirectory.columnCount', { count: board.columns.length })}
                     </span>
                   </span>
                 ),

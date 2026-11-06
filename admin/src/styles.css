@@ -3838,7 +3838,7 @@ html[data-desktop-platform='linux'] #root {
 
 .settings-panel-content {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin: 0 auto;
   padding: 12px clamp(16px, 3vw, 48px) 32px;
   container-type: inline-size;
@@ -3861,7 +3861,7 @@ html[data-desktop-platform='linux'] #root {
 .admin-content-page-stack {
   min-width: 0;
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
@@ -3869,7 +3869,7 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-content-page-body > :not(.settings-panel-content) {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
@@ -3881,7 +3881,7 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-content-screen-header > div:not([aria-hidden="true"]) {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
@@ -8683,7 +8683,7 @@ select.admin-input.admin-input-compact {
   --control-height-compact: 32px;
   --control-radius: 8px;
   --surface-radius: 14px;
-  --admin-content-max: 1120px;
+  --admin-content-max: 100%;
   --admin-content-pad: clamp(16px, 3vw, 48px);
   /* A neutral mid-grey that reads on every theme's panel; a `<select>` cannot
      take `currentColor` through a background image. */
@@ -9405,4 +9405,24 @@ select.admin-input:disabled {
 
 .todo-step-editor-remove:hover:not(:disabled) {
   color: var(--danger-text);
+}
+
+/* Computers owns a title above the shared section folds. */
+.sidebar-menu-header-press[aria-controls="sidebar-menu-dev-dev-work"] {
+  font-size: 20px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.sidebar-menu-header:has([aria-controls="sidebar-menu-dev-dev-work"]) {
+  height: 44px;
+}
+.sidebar-menu-fold:is(
+  [aria-controls="sidebar-menu-dev-dev-computers-children"],
+  [aria-controls="sidebar-menu-dev-dev-sessions-children"],
+  [aria-controls="sidebar-menu-dev-dev-idle-children"],
+  [aria-controls="sidebar-menu-dev-dev-finished-children"]
+) {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }

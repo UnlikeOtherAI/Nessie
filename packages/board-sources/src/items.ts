@@ -110,8 +110,12 @@ export type SyncCheckpoint = {
   lane?: 'items' | 'comments'
   commentsCursor?: string
   commentsSince?: string
-  /** Linear's initial old-open rescue also runs once for existing source checkpoints. */
+  /** The provider's old-open rescue also runs once for existing source checkpoints. */
   openIssuesBackfilled?: boolean
+  /** GitHub repository history is complete, including closed issues of every age. */
+  repositoryHistoryBackfilled?: boolean
+  /** GitHub repository issues refreshed after correcting closed/not-planned archival. */
+  githubClosedStatesBackfilled?: boolean
 }
 
 export type SyncPage = {

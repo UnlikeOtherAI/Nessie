@@ -41,7 +41,7 @@ before(async () => {
 const project = (id: string): ProjectRecord => ({ id, name: `Project ${id}` }) as unknown as ProjectRecord
 
 const board = (id: string, extra: Partial<BoardRecord> = {}): BoardRecord =>
-  ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, style: 'kanban', ...extra }) as unknown as BoardRecord
+  ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, ...extra }) as unknown as BoardRecord
 
 type Calls = Array<[string, ...unknown[]]>
 
@@ -111,15 +111,14 @@ const element = (node: unknown): ReactElement<Record<string, unknown>> => {
 }
 
 test('Starred is listed above Projects, and only when a project is starred', () => {
-  assert.deepEqual(build().groups.map((held) => held.id), ['projects'])
+  assert.deepEqual(build().groups.map((held) => held.id), ['projects', 'archived-projects'])
 
   const model = build({ starredProjectIds: new Set(['research']) })
-  assert.deepEqual(model.groups.map((held) => held.id), ['starred', 'projects'])
-  assert.deepEqual(model.groups.map((held) => held.domId), ['projects-nav-starred', 'projects-nav-projects'])
+  assert.deepEqual(model.groups.map((held) => held.id), ['starred', 'projects', 'archived-projects'])
+  assert.deepEqual(model.groups.map((held) => held.domId), ['projects-nav-starred', 'projects-nav-projects', undefined])
   assert.deepEqual(group(model, 'starred').header, { icon: 'star', label: 'Starred' })
-  // The projects are listed under a title that does not fold, as Channels'
-  // Projects is, so their rows keep the room Channels' rows keep.
-  assert.deepEqual(group(model, 'projects').header, { collapsible: false, label: 'Projects' })
+  // The menu already names Projects; the active list needs no second title.
+  assert.equal(group(model, 'projects').header, undefined)
   assert.equal(group(model, 'projects').separated, undefined)
   assert.equal(model.id, 'projects')
   assert.equal(model.frame, 'aside')
@@ -197,7 +196,7 @@ test('a phone opens a project on its board', () => {
   assert.equal(held.prewarm, '/projects/delivery/board')
 })
 
-test('a project’s menu opens its Settings and nothing else', () => {
+test('an active project offers Settings followed by Archive project', () => {
   const calls: Calls = []
   const model = build({ currentProjectId: 'delivery' }, calls)
   const inside = row(model, 'projects', 'projects:delivery').menu
@@ -208,6 +207,7 @@ test('a project’s menu opens its Settings and nothing else', () => {
   // destructive sits beside opening a project.
   assert.deepEqual(inside?.items.map((item) => [item.id, item.icon, item.label]), [
     ['settings', 'settings', 'Project settings'],
+    ['archive', 'archive', 'Archive project'],
   ])
   inside?.items[0]?.onPress()
   outside?.items[0]?.onPress()
@@ -286,7 +286,7 @@ const section = (held: SidebarMenuRow[], name: string): SidebarMenuRow => {
   return found
 }
 
-test('every section is a row with a mark, and Backlog and Insights belong to a project that runs sprints', () => {
+test('every section is a row with a mark, and Backlog and Insights belong to every project', () => {
   assert.deepEqual(
     sections().map((held) => [held.label, held.leading, held.to]),
     [
@@ -298,9 +298,9 @@ test('every section is a row with a mark, and Backlog and Insights belong to a p
     ],
   )
   assert.deepEqual(
-    sections({ boards: [board('main', { isDefault: true, style: 'scrum' as never })] })
+    sections({ boards: [board('main', { isDefault: true })] })
       .map((held) => held.label),
-    ['Overview', 'Boards', 'Backlog', 'Insights', 'Docs', 'Dashboards', 'Settings'],
+    ['Overview', 'Boards', 'Docs', 'Dashboards', 'Settings'],
   )
 })
 
@@ -438,4 +438,23 @@ test('Docs is the softer parent while one of its documents is on screen, and onl
   assert.equal(at({ documents: holding }), 'ancestor')
   assert.equal(at({ documents: holding, documentsExpanded: false }), 'current')
   assert.equal(at({ currentSectionId: 'board', documents: holding }), undefined)
+})
+
+
+test('archived projects leave the active and starred lists, remain browseable, and offer Restore', () => {
+  const calls: Calls = []
+  const model = build({ projects: [project('active'), { ...project('archive'), archivedAt: '2026-11-06T10:00:00Z' }],
+    starredProjectIds: new Set(['archive']), onRestoreProject: (id) => { calls.push(['restore', id]) } }, calls)
+  assert.equal(model.groups.some((held) => held.id === 'starred'), false)
+  assert.equal(group(model, 'archived-projects').header?.startsCollapsed, true)
+  assert.deepEqual(rows(itemsOf(group(model, 'projects').items)).map((held) => held.id),
+    ['projects:active', 'directory', 'new-project'])
+  const archived = row(model, 'archived-projects', 'projects:archive')
+  assert.equal(archived.to, '/projects/archive')
+  assert.equal(archived.tone, 'quiet')
+  assert.equal(archived.star, undefined)
+  assert.ok(archived.menu && 'items' in archived.menu)
+  assert.deepEqual(archived.menu.items.map((item) => item.id), ['restore'])
+  archived.menu.items[0].onPress()
+  assert.deepEqual(calls, [['restore', 'archive']])
 })

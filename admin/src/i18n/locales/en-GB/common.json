@@ -316,8 +316,12 @@
     "settings": "Settings",
     "knowledge": "Docs",
     "projects": "Projects",
+<<<<<<< HEAD
     "dev": "Dev",
     "finance": "Finance"
+=======
+    "dev": "Computers"
+>>>>>>> origin/main
   },
   "threadPanel": {
     "thread": "Thread",

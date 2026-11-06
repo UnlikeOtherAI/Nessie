@@ -6,7 +6,7 @@ describes the server and provider boundaries.
 
 ## Home and doorways
 
-Project Settings → Connected tools → the saved Linear source owns setup.
+Board → Settings → Connected sources → the saved Linear source owns setup.
 Selecting that source reveals **Linear boards** to its connection owner.
 Other readers see the owner requirement without requesting provider discovery.
 The board's Configure menu uses the source's original project anchor for sync

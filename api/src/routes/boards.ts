@@ -188,8 +188,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
   })
 
   // The board's own task list, already placed into columns by the server —
-  // the client only groups. A scrum board narrows to the active iteration,
-  // because an iteration is a project-level time box any board may ignore.
+  // the client only groups. All tickets are visible regardless of iteration.
   app.get('/api/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -208,17 +207,8 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return reply
     }
 
-    let iterationId: string | null | undefined
-    if (board.style === 'scrum' && !board.archivedAt) {
-      const active = await prisma.iteration.findFirst({
-        where: { projectId: project.id, status: 'active' },
-        select: { id: true },
-      })
-      iterationId = active?.id ?? null
-    }
     const read = await listBoardTasksForUser(prisma, board, {
       limit: BOARD_TASK_LIMIT,
-      iterationId,
     }, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

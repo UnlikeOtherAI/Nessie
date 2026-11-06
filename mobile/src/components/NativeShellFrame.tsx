@@ -60,7 +60,7 @@ export const NativeShellFrame = ({
   presentation, runScript, screenBarState,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
-    largePhoneLandscape, screenDimensions, windowHeight, windowWidth } = display
+    largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
   // Focus mode is monochrome, and the native header and tab bar are chrome the
   // page no longer draws, so they take that palette here rather than reading
   // it back out of the document -- travelling to it on the page's own 300ms
@@ -97,17 +97,14 @@ export const NativeShellFrame = ({
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
   const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
-    bandShowing: showNativeScreenBar, isTabRoot,
+    bandShowing: showNativeScreenBar && !tablet, isTabRoot,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
     suspended: focusedPresentation.creationSuspended,
   })
-  // The iPad keeps its list column pinned beside the conversation, so the same
-  // creation control belongs to that column rather than to the window. Which
-  // section the column belongs to is the column's own answer (`nessie:list-column`),
-  // not the screen's: the reader may be standing in a conversation while the
-  // channels list is still the column beside it.
-  const nativeCreationColumn = (IS_IPAD || splitBar) && showBar && listColumn?.section === 'channels'
+  // Large-phone split layouts keep creation on the pinned Channels column.
+  // Tablets use the shared rail creation menu instead.
+  const nativeCreationColumn = !tablet && splitBar && showBar && listColumn?.section === 'channels'
     ? listColumn
     : null
 
@@ -116,7 +113,7 @@ export const NativeShellFrame = ({
   // a route that draws no dock.
   const androidDockClearance = androidDockContentClearance({
     bottomInset: insets.bottom,
-    dockShowing: IS_ANDROID && androidDockShowing({
+    dockShowing: IS_ANDROID && !tablet && androidDockShowing({
       keyboardOpen: androidKeyboardOpen,
       showBar,
     }),
@@ -138,12 +135,13 @@ export const NativeShellFrame = ({
   const ipadChromeTop = getIpadChromeTop(insets.top)
   const ipadLeadingControlsClearance = getIpadWindowedLeadingControlsClearance(
     IS_IPAD && isIpadWindowed({
-      screenHeight: screenDimensions.height,
-      screenWidth: screenDimensions.width,
-      windowHeight,
-      windowWidth,
+      screenHeight: screenDimensions.height, screenWidth: screenDimensions.width, windowHeight, windowWidth,
     }),
   )
+  const tabletChromeTheme = createIpadNativeChromeTheme({
+    activeForegroundColor: phoneOnAccent, activeTintColor: accent, dark: isDark(bg),
+    inactiveTintColor: inactive, surfaceColor: ipadChromeSurface,
+  })
   const webviewInsets = getNativeWebviewFrameInsets({
     ipadChromeTop,
     isIpad: IS_IPAD,
@@ -160,15 +158,8 @@ export const NativeShellFrame = ({
     top: webviewInsets.top,
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
-  const ipadChromeTheme = createIpadNativeChromeTheme({
-    activeForegroundColor: phoneOnAccent,
-    activeTintColor: accent,
-    dark: isDark(bg),
-    inactiveTintColor: inactive,
-    surfaceColor: ipadChromeSurface,
-  })
   const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs)
-  const hasNativeStatusBackdrop = showNativeScreenBar || (IS_IPAD && showBar)
+  const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
@@ -189,7 +180,7 @@ export const NativeShellFrame = ({
       {/* After the WebView layer, not before it: the dock floats over a frame
           that now reaches the bottom of the window, and a later sibling is
           what puts it there on Android without relying on `zIndex` alone. */}
-      {showBar && IS_ANDROID ? (
+      {showBar && IS_ANDROID && !tablet ? (
         <AndroidTabletTabBar
           activeIndex={index}
           badgeCounts={attentionBadges}
@@ -224,7 +215,7 @@ export const NativeShellFrame = ({
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
-          safeTop={insets.top} split={splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
+          safeTop={insets.top} split={tablet || splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
           teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
 
@@ -240,25 +231,13 @@ export const NativeShellFrame = ({
       ) : null}
 
       {showBar && IS_IPAD ? (
-        <IpadNativeChrome
-          activeIndex={index}
-          account={nativeAccount}
-          badgeCounts={attentionBadges}
-          onIndexChange={onIndexChange}
-          bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
-          onAction={nativeActions.runScreenBarAction}
-          onMenu={nativeActions.openScreenBarMenu}
-          onBack={nativeActions.runScreenBarBack}
-          dark={isDark(ipadChromeSurface)}
-          insetLeft={insets.left}
-          insetRight={insets.right}
-          leadingReservedWidth={ipadLeadingControlsClearance}
-          theme={ipadChromeTheme}
-          top={ipadChromeTop}
-          windowWidth={windowWidth}
-          teamAvatarUrl={nativeTeamAvatarUrl}
-          teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)}
-        />
+        <IpadNativeChrome account={nativeAccount} bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
+          onAction={nativeActions.runScreenBarAction} onMenu={nativeActions.openScreenBarMenu}
+          onBack={nativeActions.runScreenBarBack} dark={isDark(ipadChromeSurface)}
+          insetLeft={insets.left} insetRight={insets.right} leadingReservedWidth={ipadLeadingControlsClearance}
+          theme={tabletChromeTheme} top={ipadChromeTop} windowWidth={windowWidth}
+          teamAvatarUrl={nativeTeamAvatarUrl} teamName={ipadTeamName}
+          showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
 
       {nativeCreationColumn ? (

@@ -1,13 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import {
   EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorSessionScreenSchema,
+  ExecutorSessionConversationSchema,
   type AuthorizedActionContext, type ExecutorSessionViewExchange,
 } from '@nessie/schemas'
 
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
 import { requireHostSession, sessionSummary, type HostSessionId } from './executor-session-access.js'
+
+import { prepareSessionActions, exchangeSessionActions } from './executor-session-actions.js'
 
 const VIEW_TTL_MS = 30_000
 
@@ -23,7 +26,12 @@ export const readExecutorSessionView = async (
   return {
     online: row.executor.status === 'online' && Boolean(row.executor.lastSeenAt
       && now.getTime() - row.executor.lastSeenAt.getTime() < 60_000),
-    session: sessionSummary(row), canShare,
+    session: sessionSummary(row), canShare, executorLabel: row.executor.label,
+    canInteract: row.executor.pairingOwnerUserId === actor.actor.actorId,
+    conversation: fresh && row.conversationCiphertext
+      ? ExecutorSessionConversationSchema.parse(
+        decryptExecutorCommandJson(encryptionSecret, row.conversationCiphertext))
+      : null,
     screen: fresh && row.screenCiphertext
       ? ExecutorSessionScreenSchema.parse(decryptExecutorCommandJson(encryptionSecret, row.screenCiphertext))
       : null,
@@ -32,23 +40,43 @@ export const readExecutorSessionView = async (
 
 /** Signed outbound relay: persistent metadata, short-lived encrypted screens and viewer demand. */
 export const exchangeExecutorSessionViews = async (
-  prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, input: ExecutorSessionViewExchange, now = new Date(),
+  prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, input: ExecutorSessionViewExchange,
+  now = new Date(), admission?: HumanAuthorityAdmission,
 ) => {
   const { signature, ...payload } = input
-  return authorizeExecutorDaemonControlCall(prisma, {
-    ...input, signature, payload, type: 'session_view',
-  }, async (tx) => {
+  const control = { ...input, signature, payload, type: 'session_view' as const }
+  // Authenticate before any external membership preparation; recheck the connection after it.
+  await authorizeExecutorDaemonControlCall(prisma, control, async () => undefined, now)
+  const actions = input.conversationVersion === 1
+    ? await prepareSessionActions(prisma, input.executorId, admission, now) : []
+  return authorizeExecutorDaemonControlCall(prisma, control, async (tx) => {
     for (const session of input.sessions ?? []) {
       const { sessionId, ownerKey, title, root, agent, status } = session
-      const metadata = { title, root, agent, status, reportedAt: new Date(session.updatedAt) }
+      const inventory = input.inventory ? { inventoryId: input.inventory.id,
+        inventoryObservedAt: new Date(input.inventory.observedAt) } : {}
+      const metadata = { title, root, agent, status, reportedAt: new Date(session.updatedAt),
+        ...(session.turn === undefined ? {} : { turn: session.turn }),
+        ...(session.totalCostUsd === undefined ? {} : { totalCostUsd: session.totalCostUsd }),
+        ...(session.lastTurnEndedAt === undefined ? {} : { lastTurnEndedAt: session.lastTurnEndedAt
+          ? new Date(session.lastTurnEndedAt) : null }),
+      }
       // A UUID's owner is immutable; an unrelated report cannot redirect an existing share.
       await tx.executorHostSession.createMany({
-        data: [{ executorId: input.executorId, sessionId, ownerKey, ...metadata, requestedUntil: new Date(0) }],
+        data: [{ executorId: input.executorId, sessionId, ownerKey, ...metadata, ...inventory,
+          requestedUntil: new Date(0) }],
         skipDuplicates: true,
       })
       await tx.executorHostSession.updateMany({
-        where: { executorId: input.executorId, sessionId, ownerKey, reportedAt: { lte: metadata.reportedAt } },
+        where: { executorId: input.executorId, sessionId, ownerKey, reportedAt: { lte: metadata.reportedAt },
+          OR: [{ inventoryObservedAt: null }, { inventoryObservedAt: {
+            lte: new Date(input.inventory?.observedAt ?? input.observedAt),
+          } }] },
         data: metadata,
+      })
+      if (input.inventory) await tx.executorHostSession.updateMany({
+        where: { executorId: input.executorId, sessionId, ownerKey, OR: [
+          { inventoryObservedAt: null }, { inventoryObservedAt: { lte: new Date(input.inventory.observedAt) } },
+        ] }, data: inventory,
       })
     }
     // While its open sessions fit under the cap, the inventory names every open one, so an open
@@ -56,11 +84,16 @@ export const exchangeExecutorSessionViews = async (
     // closed, it just disappears, so without this it counted as running forever.
     const reported = input.sessions ?? []
     const open = reported.filter((session) => EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status))
-    if (input.sessions && open.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM) {
+    if (input.inventory?.complete || (!input.inventory && input.sessions
+      && open.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM)) {
       await tx.executorHostSession.updateMany({
         where: {
           executorId: input.executorId, status: { in: [...EXECUTOR_CODING_SESSION_OPEN_STATUSES] },
-          sessionId: { notIn: reported.map((session) => session.sessionId) },
+          ...(input.inventory ? { AND: [
+            { OR: [{ inventoryId: null }, { inventoryId: { not: input.inventory.id } }] },
+            { OR: [{ inventoryObservedAt: null },
+              { inventoryObservedAt: { lte: new Date(input.inventory.observedAt) } }] },
+          ] } : { sessionId: { notIn: reported.map((session) => session.sessionId) } }),
           // A report that arrives late never ends a session a newer one already named.
           reportedAt: { lte: new Date(input.observedAt) },
         },
@@ -68,8 +101,9 @@ export const exchangeExecutorSessionViews = async (
       })
     }
     await tx.executorHostSession.updateMany({
-      where: { executorId: input.executorId, requestedUntil: { lte: now }, screenCiphertext: { not: null } },
-      data: { screenCiphertext: null, capturedAt: null },
+      where: { executorId: input.executorId, requestedUntil: { lte: now },
+        OR: [{ screenCiphertext: { not: null } }, { conversationCiphertext: { not: null } }] },
+      data: { screenCiphertext: null, conversationCiphertext: null, capturedAt: null },
     })
     for (const frame of input.frames) {
       await tx.executorHostSession.updateMany({
@@ -80,11 +114,16 @@ export const exchangeExecutorSessionViews = async (
         },
         data: {
           capturedAt: new Date(input.observedAt),
+          ...(frame.conversation === undefined ? {} : { conversationCiphertext: frame.conversation
+            ? encryptExecutorCommandJson(encryptionSecret, frame.conversation) : null }),
           screenCiphertext: frame.screen ? encryptExecutorCommandJson(encryptionSecret, frame.screen) : null,
         },
       })
     }
-    return { requests: await tx.executorHostSession.findMany({
+    const actionOffers = await exchangeSessionActions(tx, input.executorId, encryptionSecret,
+      actions, input.receipts ?? [], now)
+    return { ...(input.conversationVersion === 1 ? { actions: actionOffers } : {}),
+      requests: await tx.executorHostSession.findMany({
       where: { executorId: input.executorId, requestedUntil: { gt: now } },
       select: { ownerKey: true, sessionId: true },
       orderBy: { requestedUntil: 'desc' }, take: 8,

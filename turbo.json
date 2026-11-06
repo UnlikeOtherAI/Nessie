@@ -8,6 +8,9 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/team-admin#test:project-archives": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
+    "test:project-archives": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
+    "@nessie/admin#test:boards-only": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:native-admin-cache": {
       "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
@@ -26,6 +29,10 @@
     "test:document-extraction": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:product-usage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:navigation-motion": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:admin-homes": {
+      "dependsOn": ["@nessie/schemas#build", "@nessie/client-core#build"],
+      "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/admin#test:agent-install-draft": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:live-directory": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/worker#test:unit": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -809,6 +816,11 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:board-source-oauth": {
+      "dependsOn": ["@nessie/team-admin#build", "@nessie/board-sources#build"],
+      "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:ticket-publication": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -960,6 +972,12 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:conversation-control": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
+    },
+    "test:computer-data": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
     "test:terminal": {
       "dependsOn": ["^build"],

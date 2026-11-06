@@ -8,17 +8,9 @@ import type {
 import { EXECUTOR_CODING_AGENT_LABELS } from '../executors/executor-presentation'
 import { devTaskPath, type DevComputer, type DevStage, type DevTask } from '../../../lib/dev-work'
 
-/**
- * The Dev column: every piece of coding work this reader may watch, in the
- * four groups a person sorts it into. What it holds is this function's; how a
- * row is drawn is the one sidebar menu's, as it is for Channels and Projects.
- *
- * The live groups are always open — a person opens Dev to see what is
- * happening now. Idle and Finished are shelves folded under them, each saying
- * how much is behind it, which is what keeps a hundred saved Codex
- * conversations from burying the two tasks that are running.
- */
+/** Computers and sessions share the canonical sidebar menu renderer. */
 
+export const DEV_ROOT_FOLD = 'group:dev-work'
 export const DEV_COMPUTERS_FOLD = 'dev-computers'
 export const DEV_SESSIONS_FOLD = 'dev-sessions'
 export const DEV_IDLE_FOLD = 'dev-idle'
@@ -29,7 +21,9 @@ export const DEV_FINISHED_FOLD = 'dev-finished'
  * start closed, which is what keeps a hundred saved conversations from
  * burying the two tasks that are running.
  */
-export const DEV_FOLDS = [DEV_COMPUTERS_FOLD, DEV_SESSIONS_FOLD, DEV_IDLE_FOLD, DEV_FINISHED_FOLD] as const
+export const DEV_FOLDS = [
+  DEV_ROOT_FOLD, DEV_COMPUTERS_FOLD, DEV_SESSIONS_FOLD, DEV_IDLE_FOLD, DEV_FINISHED_FOLD,
+] as const
 export const DEV_FOLDS_CLOSED_AT_FIRST: readonly string[] = [DEV_IDLE_FOLD, DEV_FINISHED_FOLD]
 
 const AGENT_ICONS: Record<ExecutorCodingAgentName, IconName> = {
@@ -47,12 +41,12 @@ export type DevMenuInput = {
   computersState: { status: 'ready' } | { status: 'loading'; label: string }
   /** The task on screen, so its row reads as the current one. */
   currentTaskId: string | null
-  /** Older work the newest page did not reach. */
-  hasMore: boolean
+  currentComputerId: string | null
   /** How long ago the computer last reported, short and in the reader's language. */
   since: (updatedAt: string) => string
   state: { status: 'ready' } | { status: 'loading'; label: string }
     | { status: 'error'; message: string; onRetry: () => void; retryLabel: string }
+  more?: { busy: boolean; label: string; onPress: () => void }
   t: TFunction<'dev'>
   tasks: Record<DevStage, DevTask[]>
 }
@@ -78,7 +72,8 @@ const taskRow = (task: DevTask, input: DevMenuInput): SidebarMenuItem => ({
     <span className="flex min-w-0 flex-1 flex-col justify-center gap-[1px] py-1">
       <span className="truncate text-[color:var(--tx)]">{task.title}</span>
       <span className="truncate text-xs font-normal text-[color:var(--tx3)]">
-        {`${task.computer} · ${task.root} · ${input.since(task.updatedAt)}`}
+        {`${task.computer} · ${task.root} · ${task.stage === 'attention'
+          ? input.t('row.waiting') : input.since(task.updatedAt)}`}
       </span>
     </span>
   ),
@@ -98,10 +93,11 @@ const countOf = (rows: readonly DevTask[], input: DevMenuInput, stage: DevStage)
 /** A shelf: folded until asked for, and saying how much is behind it. */
 const shelf = (stage: 'idle' | 'finished', input: DevMenuInput): SidebarMenuItem[] => {
   const rows = input.tasks[stage]
-  if (!rows.length) return []
+  if (!rows.length && !input.more) return []
   return [{
-    children: { items: rows.map((task) => taskRow(task, input)), status: 'ready' },
-    count: countOf(rows, input, stage),
+    children: { items: rows.length ? rows.map((task) => taskRow(task, input))
+      : [{ id: `more-${stage}`, kind: 'note', text: input.t('list.older'), tone: 'quiet' }], status: 'ready' },
+    count: input.more ? undefined : countOf(rows, input, stage),
     id: stage === 'idle' ? DEV_IDLE_FOLD : DEV_FINISHED_FOLD,
     kind: 'fold',
     label: input.t(`stage.${stage}`),
@@ -116,7 +112,6 @@ const liveItems = (input: DevMenuInput): SidebarMenuItem[] => {
   for (const stage of ['attention', 'running'] as const) {
     const rows = input.tasks[stage]
     if (!rows.length) continue
-    items.push({ id: `dev-heading-${stage}`, kind: 'heading', label: input.t(`stage.${stage}`) })
     items.push(...rows.map((task) => taskRow(task, input)))
   }
   if (!items.length) {
@@ -140,7 +135,8 @@ const liveItems = (input: DevMenuInput): SidebarMenuItem[] => {
 const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuItem => {
   const online = computer.status === 'online' || computer.status === 'draining'
   const line = online
-    ? input.t('computer.running', { count: computer.running })
+    ? input.more || input.state.status !== 'ready' || computer.running === 0 ? input.t('monitor.online')
+      : input.t('computer.running', { count: computer.running })
     : input.t(`presence.${computer.status}`)
   return {
     ariaLabel: input.t('computer.label', { name: computer.name, readings: line }),
@@ -155,6 +151,7 @@ const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuIte
     ),
     leading: { icon: 'computer' },
     prewarm: input.computerPath(computer.id),
+    selection: input.currentComputerId === computer.id ? 'current' : undefined,
     testId: `dev-computer-${computer.id}`,
     to: input.computerPath(computer.id),
   }
@@ -171,7 +168,7 @@ const computerItems = (input: DevMenuInput): SidebarMenuItem[] => {
 export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => {
   const sessions: SidebarMenuItem = {
     children: input.state.status === 'ready'
-      ? { items: liveItems(input), status: 'ready' }
+      ? { items: liveItems(input), more: input.more, status: 'ready' }
       : input.state.status === 'loading'
         ? { label: input.state.label, status: 'loading' }
         : {
@@ -197,21 +194,13 @@ export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => {
     testId: 'dev-computers',
   }
   const work: SidebarMenuGroup = {
-    header: { collapsible: false, label: input.t('title') },
+    header: { collapsible: true, label: input.t('title') },
     id: 'dev-work',
     items: { items: [computers, sessions], status: 'ready' },
   }
-  // Said rather than hidden: the column holds the newest page, and a reader
-  // who cannot find an older task should know where the rest of it lives.
-  const older: SidebarMenuGroup[] = input.hasMore && input.state.status === 'ready' ? [{
-    id: 'dev-older',
-    items: { items: [{ id: 'dev-older-note', kind: 'note', text: input.t('empty.older'), tone: 'quiet' }],
-      status: 'ready' },
-    separated: true,
-  }] : []
   return {
     frame: 'aside',
-    groups: [work, ...older],
+    groups: [work],
     id: 'dev',
     label: input.t('title'),
     scrollKey: 'dev',

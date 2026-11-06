@@ -6,7 +6,9 @@ import { useProjectDocumentsMenu } from '../../components/features/knowledge/fin
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
 import { useProjectBoards, type BoardRecord } from '../../facades/boards/hooks'
-import { useProjects } from '../../facades/projects/hooks'
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { Notice } from '../../components/primitives/Notice'
+import { useSetProjectArchived, useProjects } from '../../facades/projects/hooks'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { projectSectionIdFromPathname, projectSettingsPath } from '../../navigation/project-sections'
@@ -54,6 +56,8 @@ export const ProjectsSidebarNav = ({
   const { data: projects = [] } = projectsQuery
   const { data: attention } = useAttentionSummary()
 
+  const archiveProject = useSetProjectArchived()
+  const [archiveTarget, setArchiveTarget] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const [boardCreateProjectId, setBoardCreateProjectId] = useState<string | null>(null)
   const currentProjectId = currentProjectIdFromPathname(pathname)
@@ -104,6 +108,8 @@ export const ProjectsSidebarNav = ({
     knowledgeByProjectId: attention?.knowledge.projects ?? {},
     onCreateBoard: setBoardCreateProjectId,
     onCreateProject: () => setCreateOpen(true),
+    onArchiveProject: (projectId) => { archiveProject.reset(); setArchiveTarget(projectId) },
+    onRestoreProject: (projectId) => archiveProject.mutate({ projectId, archived: false }),
     onOpenProjectSettings: openProjectSettings,
     onToggleStar,
     pathname,
@@ -124,7 +130,21 @@ export const ProjectsSidebarNav = ({
 
   return (
     <>
+      {archiveProject.isError && archiveTarget === null ?
+        <Notice role="alert" tone="danger">{t('projects.archiveError')}</Notice> : null}
       <SidebarMenu expansion={controller} model={model} />
+      <ConfirmDialog
+        body={<><p>{t('projects.archiveBody')}</p>{archiveProject.isError ?
+          <Notice role="alert" tone="danger">{t('projects.archiveError')}</Notice> : null}</>}
+        cancelLabel={tCommon('cancel')}
+        confirmLabel={t('projects.archive')}
+        onCancel={() => { setArchiveTarget(null); archiveProject.reset() }}
+        onConfirm={() => { if (archiveTarget) archiveProject.mutate({ projectId: archiveTarget, archived: true },
+          { onSuccess: () => setArchiveTarget(null) }) }}
+        open={archiveTarget !== null}
+        pending={archiveProject.isPending}
+        title={t('projects.archiveTitle', { name: projects.find((project) => project.id === archiveTarget)?.name })}
+      />
       <ProjectsNavDialogs
         boardCreateBoards={boardCreateBoards}
         boardCreateProjectId={boardCreateProjectId}

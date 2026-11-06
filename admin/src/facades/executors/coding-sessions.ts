@@ -31,7 +31,7 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
   return useQuery({
     queryKey: executorKeys.sessionView(executorId, sessionId),
     queryFn: () => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions/${sessionId}/view`, ExecutorSessionViewResponseSchema,
+      `/api/executors/${executorId}/coding-sessions/${sessionId}/view?conversation=1`, ExecutorSessionViewResponseSchema,
     ),
     enabled: Boolean(executorId && sessionId),
     placeholderData: undefined,

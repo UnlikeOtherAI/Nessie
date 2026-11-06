@@ -305,6 +305,7 @@ export const ThreadReplyPanel = ({
                   </div>
                 ) : null}
                 <ChannelMessageFeed key={openRootMessageId}
+                  readOnly={activeChannel.viewerCanPost === false}
                   channelAdminOnlyPosting={activeChannel.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel.viewerCanConfigureAnnouncements}
                   channelId={activeChannel.id}

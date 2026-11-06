@@ -59,8 +59,8 @@ delivery.
 
 ## Navigation — one framework
 
-Anything that moves a person between screens, opens an overlay, or handles
-Back goes through the navigation framework — read `docs/navigation/overview.md` first.
+Navigation, overlays and Back use one framework, including Admin's Agents tabs
+and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 Route composition/action and browser-prerequisite gates run with
 `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
@@ -69,6 +69,7 @@ redirects use `useRedirect`, as defined in the navigation guide.
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
+Tablet native chrome, the compatible Android Gradle pin and local-only simulator/HTTP fixture follow [tablet navigation verification](docs/testing/tablet-sidebar-navigation.md).
 
 Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
 
@@ -95,6 +96,8 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
   changing deployment automation or runtime source-revision metadata.
   Bounded GitHub metadata deadline recovery and its diagnostic limits follow
   the same guide; a request timeout never grants promotion eligibility.
+  GitHub board OAuth credentials deploy from Actions secrets through SSH stdin;
+  follow [project board sources](docs/deployment/configuration.md#project-board-sources).
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
 - **Build requests:** Install a release on the named device when the user requests that build. An unrelated server or agent change does not require building or installing an unchanged app.
 - **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS and Mac TestFlight releases use the UnlikeOtherAI Apple team and [the Apple publishing guide](docs/publishing-apple-testflight.md).
@@ -116,7 +119,11 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
+<<<<<<< HEAD
 Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
+=======
+Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md).
+>>>>>>> origin/main
 
 ## Ports
 
@@ -235,6 +242,8 @@ The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.
+
+Project archive permissions, retained datasets and focused checks follow [project archives](docs/testing/project-archives.md).
 
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
@@ -932,3 +941,5 @@ recovery and current acceptance gaps follow
 
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
 Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).
+
+Live computer readings, native history and human session input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).

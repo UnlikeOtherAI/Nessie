@@ -11,7 +11,8 @@ import { useProjects } from '../facades/projects/hooks'
 export const ProjectsIndexPage = () => {
   const { t } = useTranslation('projects')
   const projectsQuery = useProjects()
-  const first = (projectsQuery.data ?? [])[0]
+  const projects = projectsQuery.data ?? []
+  const first = projects.find((project) => !project.archivedAt) ?? projects[0]
 
   return (
     <div className="flex h-full items-center justify-center p-8">

@@ -316,8 +316,12 @@
     "settings": "Paramètres",
     "knowledge": "Documents",
     "projects": "Projets",
+<<<<<<< HEAD
     "dev": "Dev",
     "finance": "Finances"
+=======
+    "dev": "Ordinateurs"
+>>>>>>> origin/main
   },
   "threadPanel": {
     "thread": "Fil de discussion",

@@ -1,9 +1,11 @@
+import { encryptExecutorCommandJson } from './executor-command-codec.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 import { createHash, createPublicKey, verify } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
+  type ExecutorMonitorSnapshot,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
   type ExecutorSignedDescriptor,
@@ -130,6 +132,7 @@ const requireDaemonExecutor = async (
       scopeKind: true,
       id: true,
       lastSeenAt: true,
+      monitorObservedAt: true,
       machinePublicKey: true,
       status: true,
     },
@@ -248,11 +251,13 @@ export const reportExecutorHeartbeat = async (
     executorId: string
     /** The folder-sync summary (`ExecutorDaemonHeartbeatWithFolderSyncRequestSchema`); signed when present. */
     folderSync?: FolderSyncHeartbeatSummary
+    monitor?: ExecutorMonitorSnapshot
     localMcp?: ExecutorLocalMcpReport
     observedAt: string
     signature: string
   },
   now = new Date(),
+  monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<{
   existingSessionsAllowed: boolean
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
@@ -284,11 +289,17 @@ export const reportExecutorHeartbeat = async (
         // daemon too old to report still verifies the payload it always sent.
         ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
         observedAt: input.observedAt,
+        ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
       },
       input.signature,
     )) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
     }
+    const monitorAt = input.monitor ? new Date(input.monitor.capturedAt) : null
+    if (monitorAt && monitorAt.getTime() > observedAt.getTime() + 5_000) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Monitor sample is from the future.')
+    }
+    if (input.monitor && !monitorEncryption) throw new Error('Monitor encryption is not configured.')
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null
@@ -299,6 +310,11 @@ export const reportExecutorHeartbeat = async (
         lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt
           ? observedAt
           : executor.lastSeenAt,
+        ...(input.monitor && monitorAt && monitorEncryption
+          && (!executor.monitorObservedAt || monitorAt > executor.monitorObservedAt) ? {
+            monitorCiphertext: encryptExecutorCommandJson(monitorEncryption, input.monitor),
+            monitorObservedAt: monitorAt,
+          } : {}),
         // Absent leaves the stored report alone: a daemon that stops reporting
         // has not told us its servers vanished, and overwriting the last
         // observation with nothing would destroy the only thing we know.

@@ -24,6 +24,13 @@ changed selected team cannot substitute its authority. Provider verification
 precedes publication of the epoch; custody is consumed again in the publication
 transaction. A failed admission leaves the previous epoch untouched.
 
+The provider's GET callback explicitly opts into public route admission: a
+browser redirect cannot supply Nessie's bearer header. It remains globally
+rate limited and consumes a single-use, expiring OAuth state before exchange.
+This exception applies only to the callback; account listing, initiation,
+API-key submission, Trello completion, container reads and removal require
+normal bearer admission. Missing or invalid state cannot publish credentials.
+
 Refresh rotates encrypted provider material within the same epoch. Its bounded
 durable claim prevents concurrent refresh-token exchanges. Network requests run
 outside product transactions; the response is written only after consuming the

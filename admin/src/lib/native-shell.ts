@@ -10,6 +10,8 @@
  */
 
 export type NativeShellInfo = {
+  navigation?: 'sidebar' | 'tabs'
+  tabletToolbar?: boolean
   platform?: string
   formFactor?: 'ipad' | 'phone' | string
   /** Sections accepted by this installed shell's nessie:screen parser. */

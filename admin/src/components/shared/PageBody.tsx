@@ -5,7 +5,7 @@ import { useAdminContentFrame } from './AdminContentFrame'
 
 type PageBodyProps = {
   children: ReactNode
-  /** Page layout classes; Admin content uses the shared centered settings width. */
+  /** Page layout classes; Admin content uses the shared full-width settings frame. */
   className?: string
 }
 
@@ -14,7 +14,7 @@ type PageBodyProps = {
  * renders.
  *
  * Non-Admin work surfaces stay full-width with the shared page gutter. Admin
- * settings content uses a centered, responsive content width that aligns with
+ * settings content fills the available width and aligns with
  * the shared Admin header and SettingsPanel frame.
  *
  * This component owns the body and nothing above it. Page headers, their

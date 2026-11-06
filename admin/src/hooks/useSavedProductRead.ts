@@ -19,7 +19,7 @@ export const useSavedProductRead = <T>(key: QueryKey, schema: z.ZodType<T, z.Zod
     const current = client.getQueryState(sourceKey)
     if (!current || current.data !== source.data || current.error !== source.error) return
     if (denied) client.removeQueries({ queryKey: key, exact: true })
-    else if (projected !== undefined) client.setQueryData(key, projected)
+    else if (projected !== undefined) client.setQueryData(key, projected, { updatedAt: current.dataUpdatedAt })
   }, [client, denied, key, projected, source.data, source.error, sourceKey])
   return denied ? undefined : projected ?? saved
 }
