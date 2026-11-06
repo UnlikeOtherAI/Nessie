@@ -65,7 +65,7 @@ try {
       })
       const open = async (path) => {
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
-        await page.locator('h1:visible').waitFor()
+        await page.locator('h1:visible').first().waitFor()
         await page.evaluate(() => document.fonts.ready)
       }
       const capture = async (name) => {
@@ -127,8 +127,11 @@ try {
             await page.getByRole('button', { exact: true, name: 'New workflow' }).click()
             await page.getByLabel('Workflow designer', { exact: true }).waitFor({ timeout: 120_000 })
           }
-          await open('/admin/site-agents')
-          if (role === 'member') assert.equal(await page.getByRole('button', { name: 'Add site agent', exact: true }).count(), 0)
+          if (role === 'member') {
+            await open('/admin/site-agents')
+            await page.getByText('Administrators only', { exact: true }).waitFor()
+            assert.equal(await page.getByRole('button', { name: 'Add site agent', exact: true }).count(), 0)
+          }
         } else if (width === 390 && role === 'owner') {
           await open('/admin')
           await page.getByRole('link', { name: 'Computers', exact: true }).waitFor()
