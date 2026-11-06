@@ -59,6 +59,15 @@ shared and offline states. These checks verify the version display and queued
 request path with mocked browser responses; they do not verify an installed
 updater. Evidence is retained under the task's Maxis build-artifact directory.
 
+Public executor revision `489c3c30cf9a33b43b66f0e75211b8f79ab55475` adds
+the shared local Settings controls and reminder popup. On Maxis, its focused
+Turbo gates, Windows helper/common/service tests and tray compilation passed.
+The local headless console journey passed 47 cases across both native bridge
+fixtures and all seven locales, with matching base Settings screenshots at
+`0d79d55251abe59ef27cbc9fa0146ce2b3143e77`. These are renderer and native
+code checks; actual signed application installation, restart and upgrade remain
+unverified. The private repository now pins that public revision.
+
 Release acceptance requires two actual signed versions and the installed CLI
 or app on Windows, macOS and Linux: launch check, default automatic install,
 persistent opt-out and reminders, Nessie's owner-only Update action, active work,
