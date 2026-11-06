@@ -43,7 +43,7 @@ export const useShellDirectoryReads = () => {
 
 export const useShellAgentLookup = (agents: AgentNavigationRecord[], personalAssistant: AgentRecord | null) =>
   useMemo(() => {
-    const byId = new Map(agents.map((agent) => [agent.id, agent]))
+    const byId = new Map<string, AgentNavigationRecord>(agents.map((agent) => [agent.id, agent]))
     if (personalAssistant) byId.set(personalAssistant.id, personalAssistant)
     return byId
   }, [agents, personalAssistant])
