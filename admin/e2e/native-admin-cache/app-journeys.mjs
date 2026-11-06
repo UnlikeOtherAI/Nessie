@@ -64,7 +64,9 @@ for (const [name, options] of Object.entries({
     const b = await deploy('B')
     const publicPage = await context.newPage()
     let publicNavigations = 0
-    publicPage.on('framenavigated', (frame) => { if (frame === publicPage.mainFrame()) publicNavigations += 1 })
+    publicPage.on('request', (request) => {
+      if (request.isNavigationRequest() && request.frame() === publicPage.mainFrame()) publicNavigations += 1
+    })
     await publicPage.goto(`${fixture.origin}/newsletter/subscribe/${nativeCachePublicFormId}`)
     const publicStatus = await publicPage.evaluate((version) => new Promise((done) => {
       const channel = new MessageChannel()
