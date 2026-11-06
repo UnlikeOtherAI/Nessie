@@ -117,8 +117,8 @@ number verification, without another administrator approval per customer.
 
 On 6 November, the signed-in Facebook Chrome profile was reconnected through
 its native remote-debugging prompt. Twilio Console was signed out in that same
-profile and reached its own password page. The Console session is still needed
-for Nessie's own-company Self Sign-up prerequisite and account support. No
+profile and reached its own password page. That attempt still needed a Console
+session for Nessie's own-company Self Sign-up prerequisite. No
 Twilio sender was created, source number removed, SMS callback changed or
 WhatsApp test sent during that attempt. Facebook sign-in does not sign in to
 Twilio; provider API credentials are not Console login credentials.
@@ -133,9 +133,9 @@ implementation and a synthetic desktop/phone journey. Production transport,
 WhatsApp billing and provider approval remain outstanding.
 
 The number above was registered directly with Meta before the managed-provider
-requirement was clarified. Preserve that registration. A supported migration or
-partner connection must be established before claiming it is a Twilio sender;
-do not unregister it or transfer its SMS number to make a new flow pass.
+requirement was clarified. The self-service partner connection below preserves
+that phone identity and its working SMS service. It does not delete the number
+or move the physical telephone allocation.
 
 Signed Twilio receipt capture, independent provider readback and Inbox projection
 are implemented with synthetic HTTP and actual PostgreSQL verification. Complete
@@ -155,3 +155,58 @@ window; the existing template approval alone does not implement that send.
 Provider registration and runtime verification must be recorded separately
 from [the email/SMS Outbox journey](clients-outbox.md). Neither a claimed test
 number nor an enabled Publish button establishes production delivery.
+
+## Own-company Twilio connection completed
+
+On 6 November 2026, the user signed in to Twilio Console on the Mac. The
+account was classified as an ISV. Official Meta and Twilio documentation then
+established the [self-service existing-number route](whatsapp-existing-numbers.md),
+including Meta's current WhatsApp-account/Messaging-account split.
+
+Playwright completed the actual own-company signup in that same signed-in
+Chrome profile:
+
+1. Selected the existing Twilio-owned `+447863754949` in the parent account.
+2. Opened Facebook signup, retaining portfolio **Unlikeotherai** and WhatsApp
+   account **UnlikeOtherAI**. Meta created the separate Messaging account
+   **Unlikeotherai - Twilio, Inc**, ID `4777729645846561`.
+3. Confirmed the required WhatsApp account/conversation access. The optional
+   order/lead-event identification and Cloud API event-sharing boxes were
+   deselected before Finish.
+4. Independently read Senders API v2 in the owning US1 account. Sender
+   `XEeab52cc15aa0aa4a4184768d5063dffc` returned **ONLINE**, exact sender
+   `whatsapp:+447863754949`, and Messaging account `4777729645846561`.
+5. Read the physical number through IE1 and the regional-routing API. The parent
+   owner, SMS capability, POST webhook and allocation query remained unchanged.
+   `messagingRegion` remains `ie1`; the route's update date remains 14 October.
+
+The source number's settings had no Two-step verification tab. No WhatsApp
+number PIN, new ownership OTP, private administrator number, phone deletion,
+telephone transfer or support ticket was needed for this connection.
+
+The resulting sender has no inbound/status webhook configured. No WhatsApp
+message was sent. ONLINE proves Twilio registration, not paid Nessie delivery,
+Inbox intake, routing readiness or completed customer-provider approval.
+
+An earlier draft was entered only in Twilio's automated assistant. Its offer to
+create a human support ticket was not accepted. The user prohibited further
+outreach; the [provider research record](whatsapp-provider-questions.md) replaces
+that draft. Ordinary existing-number signup must not depend on contacting support.
+
+## US1 credential rotation
+
+During Console inspection on 6 November, a masked Auth Token input unexpectedly
+included its live value in the browser's accessibility output. The credential
+was revoked after installing its existing secondary as the replacement in the
+host-only `TWILIO_US1_AUTH_TOKEN` setting. The supported Deploy workflow
+[42256689344](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42256689344)
+loaded that replacement into API and worker at trusted revision
+`641ec505c901eb7d6e8156414fcae2ee1dc99d41`. Both holders were checked before
+promoting the replacement and invalidating the exposed primary.
+
+Independent API reads then confirmed that the old credential returns 401 and
+the replacement succeeds. The distinct IE1 credential and SMS routing were
+unchanged. API `/api/health` and `/api/health/ready` both returned 200 afterward.
+The private host receipt records completion and fingerprints; it retains no
+extra raw replacement token. Never dump accessibility/input values from a
+credential page. No credentials are included in this repository receipt.

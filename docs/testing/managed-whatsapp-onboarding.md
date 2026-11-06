@@ -85,6 +85,20 @@ This read-only proof follows Meta's [code exchange](https://developers.facebook.
 and [phone-number API](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers).
 Twilio still owns registration, webhook subscriptions and delivery.
 
+Under Meta's current account model, `wabaId` is the Messaging account ID;
+it is not the identity container that owns the phone. Existing API phone IDs
+and `/<wabaId>/phone_numbers` remain compatible in the current phase. Standard
+Embedded Signup can share an existing WhatsApp account without deleting its
+number and creates a Messaging account for the partner. Do not require the
+planned 2027 WAAC callback fields. The [existing-number contract](whatsapp-existing-numbers.md)
+records source eligibility, PIN differences, routing and SMS account custody.
+
+Two-way support on a shared number also needs a verified incoming-message route.
+Signup preserves existing routing. Meta offers a read-only roles API for the
+calling business, but configuring primary responders is currently UI-only.
+The implemented read-only channel must not imply that this review, funded
+traffic admission or actual inbound delivery has passed.
+
 ## Durable custody and recovery
 
 `comms_whatsapp_connect_sessions` retains product references, input and original
@@ -98,6 +112,10 @@ sealed with the deployment key ring and purpose `comms.whatsapp.credential`;
 the ordinary durable-secret rotation inventory includes it. Tokens never enter
 customer responses or browser storage. IE1 SMS routing, allocations and phone
 number ownership are not changed by this adapter.
+Consequently, the adapter does not yet onboard a Twilio telephone number still
+owned by the parent into a child-account WhatsApp sender. Twilio requires the
+physical number and sender to have the same account owner. Implement coordinated
+SMS/account custody before offering that case; do not treat it as external BYON.
 
 Row leases fence replicas. Before creation, the backend commits the attempt's
 identity. After a timeout or restart it searches for that existing account or

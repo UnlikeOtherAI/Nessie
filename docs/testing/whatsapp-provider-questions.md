@@ -1,45 +1,41 @@
-# Twilio support draft
+# WhatsApp provider research
 
-Status: prepared, not sent. No credentials are included.
+Status on 6 November 2026: no human support ticket submitted. The earlier draft
+was entered in Twilio's automated assistant; its offer to open a ticket was not
+accepted. The user has instructed Nessie not to contact anyone. This document
+is a research record, not an approved message or a pending send.
 
-Subject: Migrate our WhatsApp sender to Twilio while preserving IE1 SMS; confirm complete usage charges
+## Existing-number onboarding
 
-We are integrating Twilio WhatsApp into Nessie so customers complete Embedded
-Signup themselves and Nessie bills their usage from prepaid credits. We need
-two provider contracts confirmed before admitting production traffic.
+The Console's generic instruction to contact support is not the complete
+provider contract. Twilio documents self-service onboarding from direct Meta
+and other partners. Its current account-model documentation supports selecting
+an existing WhatsApp number through v4 signup. Meta separates the shared phone
+identity from each partner's Messaging account and billing. Deletion is not
+the ordinary API-number onboarding path.
 
-Our Twilio account is now classified as an ISV. The Console's New Sender page
-instructs us to open a support ticket to migrate a number already connected to
-the WhatsApp Business API through another provider. This is our own-company
-sender, needed before completing our Tech Provider review. Our Meta app is
-Nessie Connect, ID 1836481177503953; its review has not yet been submitted.
+The [existing-number guide](whatsapp-existing-numbers.md) records the supported
+routes, actual UnlikeOtherAI number state, UI-only routing configuration and
+the separate Twilio account-custody constraint. Both SMS and WhatsApp can use
+the same number. Twilio-account-to-Twilio-account sender transfer is a distinct
+case; do not infer that every new Meta customer needs that operation.
 
-1. What supported API provides the complete final cost for an individual
-   WhatsApp Message SID, including Twilio handling/failed-processing fees,
-   Meta template/service/AI-provider fees, free allowances, volume discounts
-   and late adjustments? Does the Message resource's `price` include every
-   applicable component? If not, how should an ISV reconcile all components
-   to individual customer dispatches? We see separate WhatsApp categories in
-   Usage Records; we cannot treat missing or aggregate-only fees as zero.
+## Complete usage charges
 
-2. Our existing Twilio number +447863754949 belongs to the parent account
-   and has working IE1 SMS. It is also registered directly with Meta under
-   WABA 2699347467168538, phone-number ID 1472699862594187. We need to connect
-   it to managed Twilio WhatsApp while preserving SMS ownership, callbacks
-   and regional routing. The ISV sender guide requires a Twilio-owned number
-   to belong to the sender's account/subaccount. What supported partner or
-   migration path handles this case? Can our own WABA use the parent account
-   while customer WABAs use dedicated subaccounts, without changing IE1 SMS?
-   How should existing Nessie SMS customers connect their purchased numbers
-   self-service without losing incoming SMS during an account transfer?
+Official cost documentation still needs to establish the complete charge proof
+that UOA should settle for each customer message. Do not assume that a Message
+resource's `price` includes all Twilio and Meta components, or treat a missing
+component as zero. Check handling and failed-processing fees, Meta categories,
+service/AI-provider fees, free allowances, volume discounts and late adjustments.
+Aggregate Usage Records alone do not establish per-message attribution.
 
-Please arrange the supported WhatsApp migration or provide the exact next
-steps. Keep the number's existing SMS account ownership, IE1 routing,
-Messaging Service and callbacks intact. If a proposed migration requires
-changing those, explain the plan before making that change.
+Sources to reconcile:
 
-References:
-
-- [WhatsApp ISV sender registration](https://www.twilio.com/docs/whatsapp/isv/register-senders)
 - [WhatsApp billing FAQ](https://www.twilio.com/docs/whatsapp/best-practices-and-faqs)
 - [Usage Records](https://www.twilio.com/docs/usage/api/usage-record)
+- [Message resource](https://www.twilio.com/docs/messaging/api/message-resource)
+- [WhatsApp pricing](https://www.twilio.com/en-us/whatsapp/pricing)
+
+The customer-facing price, reservation and settlement remain UOA-owned. This
+research does not authorize a local tariff, a second credit balance or paid
+traffic before the canonical funding contract exists.

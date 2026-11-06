@@ -17,7 +17,9 @@ The staged Twilio implementation also has signed message intake and receipt
 recovery. Paid sending and UOA WhatsApp billing remain unfinished, and the
 provider gate remains off. Twilio will supply messaging and Meta billing while
 Nessie manages customer onboarding and UOA manages team-credit charges.
-No Twilio support request has been sent.
+No human Twilio support ticket was submitted. An earlier draft reached only
+Twilio's automated assistant. The user has prohibited further outreach; follow
+the [existing-number research](../testing/whatsapp-existing-numbers.md).
 
 ## The customer flow
 
@@ -29,7 +31,9 @@ offers the same connection flow from its detail; it does not fork that flow.
    customer controls. Give the channel a name; Meta supplies the public WhatsApp
    business display name during signup.
 2. Open Meta's Embedded Signup to sign in, choose or create the customer's
-   business portfolio and WhatsApp Business Account (WABA), and grant access.
+   business portfolio and existing WhatsApp number, or create a new account,
+   and grant access. Under Meta's current account model the partner's Messaging
+   account ID is still returned in `waba_id`; the number does not need deleting.
    Show the number-verification code when needed. A Nessie SMS number's code
    arrives through its existing Inbox; do not replace its inbound webhook.
 3. Nessie finishes provider registration and configures inbound and delivery
@@ -37,6 +41,13 @@ offers the same connection flow from its detail; it does not fork that flow.
 4. Show the connected channel only after the server confirms the correct
    provider account, number and callbacks. Reuse Inbox for conversations and
    Outbox for individually reviewed messages.
+
+For an existing number with multiple responders, guide the customer through
+Meta's Conversation Routing review and verify actual inbound delivery. Meta
+preserves existing routing and exposes no public configuration API. A shared
+number and subscribed webhook alone do not prove that support replies reach
+Nessie. This review is a customer consent/configuration step, not a support
+ticket or an operator approval of each number.
 
 Customers do not create a developer app, copy a token, enter provider account
 IDs, or configure webhook URLs. Meta's business consent and required ownership
@@ -92,19 +103,24 @@ Nessie's product decisions.
   or WhatsApp Manager; they do not require paid Nessie transport to be activated.
   Customer signup still uses the approved partner integration, not Console
   access. Twilio creates the Partner Solution only after Meta app approval.
+  On 6 November, own-company Self Sign-up completed without support or phone
+  deletion: `+447863754949` is ONLINE in Twilio under Messaging account
+  `4777729645846561`, while its existing IE1 SMS configuration is unchanged.
 - The first sender requires **Embedded Signup V4**. The current V4-specific
   instructions require an OTP even for the first Twilio SMS-capable number;
   earlier generic wording about skipping verification must not be used as
   the implementation contract. Additional Twilio SMS-capable senders can use
   automatic verification through the Senders API. See
   [registering senders](https://www.twilio.com/docs/whatsapp/isv/register-senders).
-- One WABA maps to one Twilio account or subaccount. Each customer business or
+- One Messaging account (the existing WABA ID) maps to one Twilio account or
+  subaccount. Each customer business or
   brand needs its dedicated subaccount; its additional senders reuse that WABA.
   This provider relationship does not grant any cross-team visibility in Nessie.
 - A Twilio-owned number must belong to the same account that registers its
   WhatsApp sender. The existing `+447863754949` SMS allocation belongs to the
   parent account; blindly creating its sender in a new child account cannot
-  work. Its supported provider migration/account binding remains outstanding;
+  work. Nessie's own-company Self Sign-up can use its owning parent account.
+  Customer numbers need coordinated account custody for SMS and WhatsApp;
   the current adapter does not move the SMS number or alter its IE1 routing.
 - Embedded Signup uses the approved Meta application/configuration and Twilio
   Partner Solution ID. The browser returns WABA and phone-number IDs; Nessie
@@ -121,11 +137,14 @@ Nessie's product decisions.
   selected team's route; never accept arbitrary return URLs.
 - Twilio's [Self Sign-up](https://www.twilio.com/docs/whatsapp/self-sign-up)
   is the own-company prerequisite, not the ISV customer onboarding path.
-  [Migration from direct Meta](https://www.twilio.com/docs/whatsapp/migrate-numbers-and-senders)
-  uses the same verified business portfolio, an approved source WABA with a
-  valid payment method, number-level 2FA turned off, and a new Twilio WABA.
-  Do not delete the source number or select the old non-Twilio WABA in signup.
-  The source's actual eligibility and payment state still need verification.
+  Its [current account-model guide](https://www.twilio.com/docs/whatsapp/key-concepts#whatsapp-account-model-evolution-wame)
+  supports selecting an existing number in v4 signup. Meta's current model
+  shares the customer's WhatsApp account and creates the partner Messaging
+  account; disconnecting does not free the number for another account. Legacy
+  migration/PIN instructions apply only where that actual source requires them.
+  UnlikeOtherAI's number settings have no Two-step verification tab. Facebook's
+  human login challenge is separate and must never replace customer number
+  verification. See [the source-specific routes](../testing/whatsapp-existing-numbers.md).
 
 ## Authority and recovery
 
@@ -145,8 +164,9 @@ Registration runs durably with a stable operation identity. On a timeout after
 creation, reconcile provider resources before issuing another create. Recover
 from page closure, delayed provider approval and worker restart. Never delete
 a sender, number or pending operation merely to retry. Preserve existing SMS
-routing and allocation; automatically moving a number to a subaccount could
-break SMS and is not an acceptable onboarding shortcut.
+routing and allocation. A number transfer requires coordinated provider custody,
+regional configuration, dispatch credentials and financial proofs for both
+channels; moving the number alone could break SMS.
 
 Webhook intake verifies the provider signature using the owning account's
 protected credential and the canonical public callback URL. Bind inbound and
@@ -190,8 +210,9 @@ not a completed customer connection flow or paid-send admission.
   and required sending/template demonstrations. Obtain the Twilio Partner
   Solution after Meta approval and configure Embedded Signup V4 on approved
   HTTPS origins. These are one-time Nessie operator steps, not customer setup.
-- Establish the supported provider route for the already registered
-  UnlikeOtherAI number, preserving its working SMS channel.
+- The UnlikeOtherAI sender is registered ONLINE in its original parent account.
+  Complete funded Nessie transport and verify actual incoming-message routing
+  and dispatch; registration alone does not complete this gate.
 - Add the UOA-owned WhatsApp pricing and prepaid contract, then integrate it
   through Nessie's existing billing boundary.
 - Durable onboarding and protected provider bindings are implemented. Signed
