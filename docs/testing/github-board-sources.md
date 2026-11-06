@@ -31,11 +31,11 @@ on Windows or Linux. Covers atomic pair updates, rejected input, secret-free
 output, permissions and SSH transport. Credentials belong in the repository
 Actions secrets described in [deployment configuration](../deployment/configuration.md#project-board-sources).
 
-Repository issues use Open and Done: completed and not-planned closures both
-suggest Done, retain their GitHub reason, and are not provider-archived.
+Closed issues remain visible in Closed: completed and not-planned closures both
+use the Done lifecycle category, retain their GitHub reason, and are not provider-archived.
 `normalise.test.ts` covers both the import and suggested mappings.
-Existing checkpoints automatically reread repository history once after the
-closed-state correction, before resuming the saved comment page. The refresh
+Existing checkpoints automatically reread repository history after a provider
+projection version changes, before resuming the saved comment page. The refresh
 preserves both clocks, retries its own page cursor, and never changes GitHub.
 `open-issues.test.ts` covers this recovery from an already-complete history
 checkpoint and an older partial history cursor. In the live board, map both

@@ -13,7 +13,6 @@ import {
   SourceAuthError,
   SourceContainerGoneError,
   SourceHttpError,
-  SourceRejectedError,
   type SyncCheckpoint,
   type SyncPage,
   type WebhookDelivery,
