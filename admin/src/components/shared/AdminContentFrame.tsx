@@ -5,7 +5,7 @@ import { createContext, useContext, type ComponentType, type ReactNode } from 'r
  * that owns the Admin menu rather than imported from it.
  *
  * `PageBody`, `SettingsPanel` and `ScreenHeader` are shared and sit below the
- * layouts in the layer order, but the centred Admin column, the list of a
+ * layouts in the layer order, but the full-width Admin frame, the list of a
  * home's child destinations and the personal/organisation scope control are
  * all decided by the menu's table. The shell hands those decisions down
  * through this context; outside it (a fixture, a test, a page mounted without
@@ -20,7 +20,7 @@ export type AdminContentFrame = {
   useHome: (pathname: string) => { path: string } | null
   /** True on an exact Admin home, which lists its child destinations. */
   isHome: (pathname: string) => boolean
-  /** True anywhere under an Admin destination: the centred content column. */
+  /** True anywhere under an Admin destination: the full-width content frame. */
   owns: (pathname: string) => boolean
   /** The home's child destinations, as link rows. */
   SectionLinks: ComponentType<{ pathname?: string }>
