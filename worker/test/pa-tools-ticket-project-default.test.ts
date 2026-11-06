@@ -122,6 +122,7 @@ dbTest('a shared agent reads and writes its channel\'s board without naming the 
     const boards = await runTicketBoardReadTool(context, {})
     assert.equal(boards.inputSummary, `projectId=${projectId}`)
     assert.match(boards.outputPreview, new RegExp(`boardId=${board.id}`))
+    assert.doesNotMatch(boards.outputPreview, /style=|kanban|scrum/)
 
     const created = await runTicketCreateTool(context, { title: 'Wire the webhook' })
     assert.equal(created.inputSummary, `projectId=${projectId} title="Wire the webhook"`)
