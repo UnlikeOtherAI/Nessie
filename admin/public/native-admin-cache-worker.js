@@ -73,6 +73,10 @@
       || file.url === '/index.html' && !type.includes('text/html')) throw new Error('Invalid admin bundle content type')
     const headers = new Headers(response.headers)
     headers.delete('content-encoding'); headers.delete('content-length')
+    // Immutable archive objects are served under logical release paths here.
+    // Stable public filenames must never escape their document's release pin
+    // through a browser memory/HTTP cache shared by another open document.
+    headers.set('cache-control', 'no-store')
     return new Response(bytes, { status: 200, headers })
   }
   const loadFile = async (file, previous, signal) => {
