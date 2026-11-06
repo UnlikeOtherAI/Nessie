@@ -996,8 +996,4 @@ employment-link policy, local browser journey and manual follow-up checks.
 
 See [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
-Tablet sidebar navigation: `pnpm --filter @nessie/admin test:e2e:tablet-sidebar`
-checks the production router with a tablet/phone native bridge, section changes,
-portrait/landscape/narrow windows and keyboard-height resizing. Native shell
-metadata is covered by `@nessie/mobile#test`; compile the mobile TypeScript
-and run native device checks when the wrapper changes.
+Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
