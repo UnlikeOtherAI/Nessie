@@ -227,6 +227,8 @@ export type SidebarMenuGroup = {
     action?: SidebarMenuAction
     /** False: a title — Your settings, Projects. */
     collapsible?: boolean
+    /** A plain tally of the group's rows, for a group that starts folded. */
+    count?: SidebarMenuCount
     icon?: IconName
     label: string
     /**

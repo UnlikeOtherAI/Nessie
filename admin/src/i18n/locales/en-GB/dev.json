@@ -1,5 +1,5 @@
 {
-  "title": "Computers",
+  "title": "Dev",
   "stage": {
     "attention": "Needs you",
     "running": "Running",
@@ -25,8 +25,7 @@
   "list": {
     "loading": "Reading your computers…",
     "error": "Your computers could not be read.",
-    "more": "Load more sessions",
-    "older": "Load more sessions to see older work."
+    "more": "Load more sessions"
   },
   "home": {
     "loading": "Reading your computers…",
@@ -41,7 +40,7 @@
     "connectBody": "See Claude Code, Codex and terminal work from a computer you connect."
   },
   "watch": {
-    "back": "Back to Computers",
+    "back": "Back to Dev",
     "facts": "{{program}} in {{folder}}",
     "existing": "started outside Nessie",
     "turns_one": "{{count}} turn",
@@ -53,7 +52,9 @@
   },
   "sections": {
     "computers": "Computers",
-    "sessions": "Sessions"
+    "active": "Active sessions",
+    "idle": "Idle sessions",
+    "finished": "Finished sessions"
   },
   "presence": {
     "offline": "Not answering",
