@@ -54,10 +54,15 @@ export const fetchIssuesLane = async (
   const since =
     checkpoint.since ??
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
-  const page = Number(checkpoint.cursor ?? '1')
+  // Rescue old open work once, including for existing sources. REST cannot
+  // express open OR updated-since, so this walk precedes the bounded history.
+  const backfillOpen = !checkpoint.openIssuesBackfilled
+  const page = backfillOpen
+    ? Number(checkpoint.cursor?.startsWith('open:') ? checkpoint.cursor.slice(5) : '1')
+    : Number(checkpoint.cursor ?? '1')
   const url = new URL(`${repoApi(container)}/issues`)
-  url.searchParams.set('state', 'all')
-  url.searchParams.set('since', since)
+  url.searchParams.set('state', backfillOpen ? 'open' : 'all')
+  if (!backfillOpen) url.searchParams.set('since', since)
   url.searchParams.set('sort', 'updated')
   url.searchParams.set('direction', 'asc')
   url.searchParams.set('per_page', String(GITHUB_ISSUE_PAGE_SIZE))
@@ -80,8 +85,19 @@ export const fetchIssuesLane = async (
         phase: checkpoint.phase,
         since,
         lane: 'items',
-        cursor: String(page + 1),
+        cursor: backfillOpen ? `open:${page + 1}` : String(page + 1),
         ...commentClock,
+        ...(backfillOpen ? {} : { openIssuesBackfilled: true }),
+      },
+    }
+  }
+  if (backfillOpen) {
+    return {
+      items,
+      hasMore: true,
+      checkpoint: {
+        phase: checkpoint.phase, since, lane: 'items', ...commentClock,
+        openIssuesBackfilled: true,
       },
     }
   }
@@ -95,6 +111,7 @@ export const fetchIssuesLane = async (
       since: overlapFrom(newest(items.map((item) => item.updatedAt)), since),
       lane: 'comments',
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
+      openIssuesBackfilled: true,
     },
   }
 }
@@ -172,7 +189,10 @@ export const fetchCommentsLane = async (
     const issueExternalId = number === null ? undefined : nodeIds.get(number)
     return issueExternalId ? [normaliseGitHubComment(row, issueExternalId)] : []
   })
-  const base = { phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}) }
+  const base = {
+    phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}),
+    ...(checkpoint.openIssuesBackfilled ? { openIssuesBackfilled: true } : {}),
+  }
 
   if (rows.length === GITHUB_COMMENT_PAGE_SIZE) {
     return {
