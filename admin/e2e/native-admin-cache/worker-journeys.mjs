@@ -58,7 +58,7 @@ const stage = async (candidate, action = 'accept', target = page, extra = {}) =>
 const version = (target = page) => target.locator('meta[name="nessie-admin-release"]').getAttribute('content')
 const assertVersion = async (candidate, target = page) => {
   assert.equal(await version(target), candidate.version)
-  assert.equal(await target.evaluate(() => window.release), candidate.label)
+  await target.waitForFunction((label) => window.release === label, candidate.label)
 }
 const object = (candidate, path) => {
   const file = candidate.manifest.files.find((file) => file.url === path)
