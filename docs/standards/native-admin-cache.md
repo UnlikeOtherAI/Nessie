@@ -51,8 +51,11 @@ older in-flight acceptance, including one whose renderer has been replaced.
 Native startup reuses an existing registration with the matching script URL.
 The native registration uses `updateViaCache: 'all'` and its public control
 scripts have a one-day HTTP lifetime, so engine update checks can reuse them.
-An unsupported cache protocol reloads those exact control URLs before requesting
-a worker update; the engine's ordinary periodic worker checks remain enabled.
+An unsupported cache protocol re-registers with `updateViaCache: 'none'` so the
+engine bypasses its separate worker-script cache, including imports. Once the
+replacement is ready, registration returns to `all`. Document-level reload
+fetches do not invalidate WebKit's worker cache. Ordinary periodic worker checks
+remain enabled.
 
 The nginx image publishes content-addressed objects and manifests into the
 explicit named volume `nessie-admin-release-archive`, outside every checkout.

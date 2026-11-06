@@ -14,6 +14,12 @@ const until = async (condition) => {
   while (!condition() && Date.now() < deadline) await delay(10)
   assert(condition(), 'expected HTTP fixture boundary was reached')
 }
+const cacheStatus = (target, version) => target.evaluate((version) => new Promise((done, reject) => {
+  const channel = new MessageChannel()
+  const timer = setTimeout(() => { channel.port1.close(); reject(new Error('cache status timed out')) }, 5_000)
+  channel.port1.onmessage = ({ data }) => { clearTimeout(timer); channel.port1.close(); done(data) }
+  navigator.serviceWorker.controller.postMessage({ type: 'nessie.native-admin-cache', action: 'status', version }, [channel.port2])
+}), version)
 for (const [name, options] of Object.entries({
   desktop: { viewport: { width: 1280, height: 800 }, formFactor: 'ipad' },
   phone: { viewport: { width: 390, height: 844 }, formFactor: 'phone' },
@@ -44,6 +50,32 @@ for (const [name, options] of Object.entries({
     return { ...release, object: `/.nessie-native-admin/objects/${file.sha256}${extname(file.url)}` }
   }
   try {
+    // A real, HTTP-cached prior protocol: replacing its imported worker must
+    // bypass the worker cache, not just reload URLs in the document cache.
+    const workerPath = resolve(directory, 'native-admin-cache-worker.js')
+    const worker = await readFile(workerPath, 'utf8')
+    const reply = 'port.postMessage({ ok: true, protocol: 1, maxOperationMs: store.MAX_OPERATION_MS, ...result })'
+    assert(worker.includes(reply))
+    await writeFile(workerPath, worker.replace(reply, `delete result.cacheable; ${reply}`))
+    const priorContext = await openNativeCacheContext(resolve(output, name, 'prior-protocol-profile'), options)
+    try {
+      const priorPage = priorContext.pages()[0]
+      await priorPage.goto(`${fixture.origin}/native-admin-cache-store.js`)
+      await priorPage.evaluate(async () => {
+        await navigator.serviceWorker.register('/sw.js?nativeCache=1', { updateViaCache: 'all' })
+        await navigator.serviceWorker.ready
+        if (!navigator.serviceWorker.controller) await new Promise((done) => navigator.serviceWorker
+          .addEventListener('controllerchange', done, { once: true }))
+      })
+      assert.equal((await cacheStatus(priorPage)).cacheable, undefined)
+      await writeFile(workerPath, worker)
+      await priorPage.goto(`${fixture.origin}/channels`)
+      await priorPage.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
+      const version = await priorPage.locator('meta[name="nessie-admin-release"]').getAttribute('content')
+      await waitForNativeCache(priorPage, version)
+      assert.equal((await cacheStatus(priorPage, version)).cacheable, true)
+      assert.equal(await priorPage.evaluate(async () => (await navigator.serviceWorker.getRegistration('/')).updateViaCache), 'all')
+    } finally { await writeFile(workerPath, worker); await priorContext.close() }
     await launch()
     // Upgrade an already installed push-only registration through the app's
     // own bootstrap, rather than granting it a ready cache worker in advance.
@@ -68,11 +100,7 @@ for (const [name, options] of Object.entries({
       if (request.isNavigationRequest() && request.frame() === publicPage.mainFrame()) publicNavigations += 1
     })
     await publicPage.goto(`${fixture.origin}/newsletter/subscribe/${nativeCachePublicFormId}`)
-    const publicStatus = await publicPage.evaluate((version) => new Promise((done) => {
-      const channel = new MessageChannel()
-      channel.port1.onmessage = ({ data }) => { channel.port1.close(); done(data) }
-      navigator.serviceWorker.controller.postMessage({ type: 'nessie.native-admin-cache', action: 'status', version }, [channel.port2])
-    }), b.version)
+    const publicStatus = await cacheStatus(publicPage, b.version)
     assert.equal(publicStatus.cacheable, false)
     assert.equal(publicStatus.selected, a)
     // Cross the deferred first-seed boundary; a mismatched public document must
@@ -210,7 +238,8 @@ for (const [name, options] of Object.entries({
     assert.deepEqual(errors, [])
     assert.deepEqual(fixture.fixture().unexpected, [])
     results.push({ viewport: name, oldVersion: a, acceptedVersion: c.version,
-      flows: ['push-worker adoption', 'public form isolation across deployment', 'cancel-discovery race', 'Cancel and process restart',
+      flows: ['cached protocol replacement', 'push-worker adoption', 'public form isolation across deployment',
+        'cancel-discovery race', 'Cancel and process restart',
         'Update and full reload', 'busy-discovery race', 'integrity failure and retry', 'cache-loss recovery',
         'canonical access refusal and restart', 'normal sign-out and restart', 'API responses excluded'] })
     await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
