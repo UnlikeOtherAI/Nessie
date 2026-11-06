@@ -42,7 +42,7 @@ test('every page of repository history precedes incremental polling and preserve
     mirrored.push(...result.items.map((item) => item.externalId))
     checkpoint = result.checkpoint
     if (page === 0) {
-      assert.equal(checkpoint.cursor, 'history:2')
+      assert.equal(checkpoint.cursor, 'history-v2:2')
       assert.equal(checkpoint.repositoryHistoryBackfilled, undefined)
     }
     if (page === 1) {
@@ -85,7 +85,7 @@ test('an existing checkpoint starts the rescue at page one without rewinding rec
 })
 
 test('a failed rescue page can retry the same cursor without marking it complete', async () => {
-  const checkpoint: SyncCheckpoint = { phase: 'initial', cursor: 'history:2', since }
+  const checkpoint: SyncCheckpoint = { phase: 'initial', cursor: 'history-v2:2', since }
   const seenPages: string[] = []
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string }): Promise<T> => {
@@ -101,4 +101,56 @@ test('a failed rescue page can retry the same cursor without marking it complete
   assert.deepEqual(seenPages, ['2', '2'])
   assert.equal(retried.items[0]?.externalId, 'I_101')
   assert.equal(retried.checkpoint.repositoryHistoryBackfilled, true)
+})
+
+
+test('old repository mirrors refresh closed states before resuming their saved comment page', async () => {
+  const calls: URL[] = []
+  const pages = [
+    Array.from({ length: GITHUB_ISSUE_PAGE_SIZE }, (_, i) => ({
+      ...oldIssue(i + 1), state: 'closed', state_reason: 'not_planned',
+    })),
+    [], [], [], [],
+  ]
+  const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
+    json: async <T>(input: { url: string }): Promise<T> => {
+      calls.push(new URL(input.url))
+      assert.ok(pages.length, 'unexpected request')
+      return pages.shift() as T
+    },
+  } })
+  let checkpoint: SyncCheckpoint = { phase: 'incremental', since, lane: 'comments',
+    commentsSince: since, commentsCursor: '6', repositoryHistoryBackfilled: true }
+  const first = await adapter.fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
+  assert.equal(calls[0]?.pathname, '/repos/acme/app/issues')
+  assert.equal(calls[0]?.searchParams.has('since'), false)
+  assert.ok(first.items.every(item => item.stateId === 'closed:not_planned' && !item.archived))
+  assert.equal(first.checkpoint.githubClosedStatesBackfilled, undefined)
+  checkpoint = first.checkpoint
+  for (let i = 0; i < 3; i += 1) {
+    const next = await adapter.fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
+    checkpoint = next.checkpoint
+    assert.equal(checkpoint.githubClosedStatesBackfilled, true)
+    assert.equal(checkpoint.since, since)
+    assert.equal(checkpoint.commentsSince, since)
+    if (i < 2) assert.equal(checkpoint.commentsCursor, '6')
+  }
+  assert.equal(calls[1]?.searchParams.get('page'), '2')
+  assert.equal(calls[2]?.searchParams.get('since'), since)
+  assert.equal(calls[3]?.pathname, '/repos/acme/app/issues/comments')
+  assert.equal(calls[3]?.searchParams.get('page'), '6')
+  await adapter.fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
+  assert.equal(calls[4]?.searchParams.get('since'), since)
+})
+
+test('a legacy history cursor restarts the corrected state refresh at page one', async () => {
+  let request: URL | undefined
+  const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
+    json: async <T>(input: { url: string }): Promise<T> => {
+      request = new URL(input.url)
+      return [] as T
+    },
+  } })
+  await adapter.fetchPage(ctx, repo, { phase: 'initial', since, cursor: 'history:3' }, { syncWindowDays: 30 })
+  assert.equal(request?.searchParams.get('page'), '1')
 })
