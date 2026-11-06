@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { ConnectionContext, SyncCheckpoint } from '@nessie/board-sources'
 import { createGitHubAdapter } from '../src/adapter.js'
+import { GITHUB_ISSUE_PAGE_SIZE } from '../src/lanes.js'
 import type { GitHubIssue } from '../src/normalise.js'
 
 const ctx: ConnectionContext = {
@@ -20,11 +21,11 @@ const oldIssue = (number: number): GitHubIssue => ({
   updated_at: '2020-01-02T00:00:00Z',
 })
 
-test('every page of old open issues precedes bounded history and preserves both clocks', async () => {
+test('every page of repository history precedes incremental polling and preserves both clocks', async () => {
   const calls: URL[] = []
   const pages = [
-    Array.from({ length: 100 }, (_, i) => oldIssue(i + 1)),
-    [oldIssue(101), { ...oldIssue(102), pull_request: { url: 'https://github.com/acme/app/pull/102' } }],
+    Array.from({ length: GITHUB_ISSUE_PAGE_SIZE }, (_, i) => oldIssue(i + 1)),
+    [{ ...oldIssue(101), state: 'closed', state_reason: 'completed' }, { ...oldIssue(102), pull_request: { url: 'https://github.com/acme/app/pull/102' } }],
     [], [], [],
   ]
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
@@ -41,20 +42,21 @@ test('every page of old open issues precedes bounded history and preserves both 
     mirrored.push(...result.items.map((item) => item.externalId))
     checkpoint = result.checkpoint
     if (page === 0) {
-      assert.equal(checkpoint.cursor, 'open:2')
-      assert.equal(checkpoint.openIssuesBackfilled, undefined)
+      assert.equal(checkpoint.cursor, 'history:2')
+      assert.equal(checkpoint.repositoryHistoryBackfilled, undefined)
     }
     if (page === 1) {
-      assert.equal(checkpoint.openIssuesBackfilled, true)
+      assert.equal(checkpoint.repositoryHistoryBackfilled, true)
       assert.equal(checkpoint.cursor, undefined)
     }
     assert.equal(checkpoint.since, since)
     assert.equal(checkpoint.commentsSince, since)
     assert.equal(result.hasMore, page !== 3)
   }
-  assert.equal(mirrored.length, 101)
-  assert.equal(new Set(mirrored).size, 101)
-  assert.equal(calls[0]?.searchParams.get('state'), 'open')
+  assert.equal(mirrored.length, GITHUB_ISSUE_PAGE_SIZE + 1)
+  assert.equal(new Set(mirrored).size, GITHUB_ISSUE_PAGE_SIZE + 1)
+  assert.equal(calls[0]?.searchParams.get('state'), 'all')
+  assert.equal(calls[0]?.searchParams.get('per_page'), '10')
   assert.equal(calls[0]?.searchParams.has('since'), false)
   assert.equal(calls[1]?.searchParams.get('page'), '2')
   assert.equal(calls[2]?.searchParams.get('state'), 'all')
@@ -74,16 +76,16 @@ test('an existing checkpoint starts the rescue at page one without rewinding rec
     },
   } })
   const result = await adapter.fetchPage(ctx, repo,
-    { phase: 'incremental', cursor: '3', since }, { syncWindowDays: 30 })
+    { phase: 'incremental', cursor: '3', since, openIssuesBackfilled: true }, { syncWindowDays: 30 })
   assert.equal(request?.searchParams.get('page'), '1')
   assert.equal(request?.searchParams.has('since'), false)
   assert.equal(result.items[0]?.externalId, 'I_1')
   assert.equal(result.checkpoint.since, since)
-  assert.equal(result.checkpoint.openIssuesBackfilled, true)
+  assert.equal(result.checkpoint.repositoryHistoryBackfilled, true)
 })
 
 test('a failed rescue page can retry the same cursor without marking it complete', async () => {
-  const checkpoint: SyncCheckpoint = { phase: 'initial', cursor: 'open:2', since }
+  const checkpoint: SyncCheckpoint = { phase: 'initial', cursor: 'history:2', since }
   const seenPages: string[] = []
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string }): Promise<T> => {
@@ -94,9 +96,9 @@ test('a failed rescue page can retry the same cursor without marking it complete
   } })
   await assert.rejects(adapter.fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 }),
     /temporary provider failure/)
-  assert.equal(checkpoint.openIssuesBackfilled, undefined)
+  assert.equal(checkpoint.repositoryHistoryBackfilled, undefined)
   const retried = await adapter.fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
   assert.deepEqual(seenPages, ['2', '2'])
   assert.equal(retried.items[0]?.externalId, 'I_101')
-  assert.equal(retried.checkpoint.openIssuesBackfilled, true)
+  assert.equal(retried.checkpoint.repositoryHistoryBackfilled, true)
 })
