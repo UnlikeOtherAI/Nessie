@@ -101,7 +101,11 @@ databaseTest('a reader sees each request once, at its newest status, linked to i
       assert.equal(requests[0]?.serviceName, 'Book a table')
       assert.deepEqual(requests[0]?.activity, { endpointId: fixture.facebookEndpointId, threadId: null })
       assert.deepEqual(requests[1]?.activity, { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id })
-      assert.equal(JSON.stringify(requests).includes('2026-11-06'), false, 'field values never leave the request')
+      for (const request of requests) {
+        assert.deepEqual(Object.keys(request).sort(), [
+          'activity', 'at', 'inboundMessageId', 'requestId', 'serviceId', 'serviceName', 'status',
+        ], 'only request metadata is exposed; input field values stay private')
+      }
     } finally {
       await app.close()
       await fixture.prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
