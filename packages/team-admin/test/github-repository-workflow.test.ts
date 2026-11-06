@@ -107,8 +107,9 @@ run('real board moves mirror labels and closing/reopening; upstream close retain
   const p = new PrismaClient(); const s = await seed(p)
   try {
     const source = await attach(p, s); assert.ok('id' in source)
+    const storedSource = await p.boardSource.findUniqueOrThrow({ where: { id: source.id } })
     const context = { id: source.id, organizationId: s.organization.id, projectId: s.project.id, provider: 'github',
-      stateMapping: BoardSourceStateMappingsSchema.parse(source.stateMapping), fieldMappings: parseFieldMappings((await p.boardSource.findUniqueOrThrow({ where: { id: source.id } })).fieldMappings),
+      stateMapping: BoardSourceStateMappingsSchema.parse(source.stateMapping), fieldMappings: parseFieldMappings(storedSource.fieldMappings),
       identityByExternalUserId: new Map() }
     const issue = (stateId: string, progress = stateId === 'open:in_progress'): NormalisedItem => ({
       externalId: 'I_1', externalKey: '#1', url: 'https://github.com/acme/app/issues/1', title: 'Workflow test',
