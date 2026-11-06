@@ -156,6 +156,29 @@ try {
   await page.getByText('Interrupt requested on Studio Mac.', { exact: false }).waitFor()
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&offline=1`)
   assert.equal(await page.getByLabel('Message', { exact: true }).isDisabled(), true)
+  await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed`)
+  const attempts = await page.evaluateHandle(() => {
+    const original = window.fetch.bind(window)
+    const ids = []
+    window.fetch = async (input, init) => {
+      const response = await original(input, init)
+      if (String(input).includes('/actions') && init?.method === 'POST') {
+        ids.push(JSON.parse(String(init.body)).id)
+        if (ids.length === 1) throw new TypeError('Fixture lost the response after dispatch')
+      }
+      return response
+    }
+    return ids
+  })
+  await page.getByLabel('Message', { exact: true }).fill('Check delivery before retrying')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await page.getByRole('alert').getByText('The request could not be confirmed.', { exact: false }).waitFor()
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await page.getByText('Studio Mac accepted the request.', { exact: false }).waitFor()
+  const ids = await attempts.jsonValue()
+  assert.equal(ids.length, 2)
+  assert.equal(ids[0], ids[1], 'retry reconciles the dispatched request instead of creating another input')
+  await attempts.dispose()
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=first`)
   await page.getByRole('button', { name: 'Connect a computer', exact: true }).click()
   await page.locator('main[data-fixture-path="/admin/computers"]').waitFor()

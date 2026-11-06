@@ -7,7 +7,7 @@ import { executorKeys } from './keys'
 export const useExecutorMonitor = (executorId: string, enabled = true) => {
   const api = useApiClient()
   return useQuery({
-    queryKey: [...executorKeys.detail(executorId), 'monitor'],
+    queryKey: executorKeys.monitor(executorId),
     enabled: enabled && Boolean(executorId),
     placeholderData: undefined,
     queryFn: () => api.get(`/api/executors/${executorId}/monitor`, ExecutorMonitorViewSchema),

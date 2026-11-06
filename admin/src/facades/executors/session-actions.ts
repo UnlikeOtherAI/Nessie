@@ -10,7 +10,7 @@ export const useExecutorSessionAction = (executorId: string, sessionId: string, 
   const change = useMutation({ mutationFn: (body: ExecutorSessionActionBody) =>
     api.post(path, body, undefined, ExecutorSessionActionStatusSchema) })
   const status = useQuery({
-    queryKey: [...executorKeys.sessionView(executorId, sessionId), 'action', id],
+    queryKey: executorKeys.sessionAction(executorId, sessionId, id),
     queryFn: () => api.get(`${path}/${id}`, ExecutorSessionActionStatusSchema),
     enabled: Boolean(id), gcTime: 0, retry: false,
     refetchInterval: (query) => query.state.data?.state === 'pending' ? 1_000 : false,
