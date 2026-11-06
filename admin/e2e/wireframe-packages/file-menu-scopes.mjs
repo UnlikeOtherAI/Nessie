@@ -32,8 +32,8 @@ export const verifyWireframeMenuScopes = async ({ browser, output, baseline }) =
         assert.equal(new URL(page.url()).pathname, `${base}/items/${documentId}`)
         await page.reload()
         await frame.getByRole('heading', { name: 'About', exact: true }).waitFor()
-        await page.locator('[data-wireframe-file="content/components/footer.yaml"]:visible').click()
-        await frame.getByText('Shared footer', { exact: true }).waitFor()
+        assert.equal(await page.locator('[data-wireframe-folder]').count(), 0)
+        assert.equal(await page.locator('[data-wireframe-file="content/components/footer.yaml"]').count(), 0)
         if (scope === 'readonly') {
           assert.equal(await page.getByRole('radio', { name: 'Lines', exact: true }).isDisabled(), true)
           assert.equal(await page.getByRole('button', { name: 'Edit with agent', exact: true }).count(), 0)

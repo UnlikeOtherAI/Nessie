@@ -54,10 +54,10 @@ const settle = (page) => page.evaluate(() => new Promise((done) => {
   requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))
 }))
 
-const readLabels = (scope) => scope.locator('[data-middle-truncate], .group-dm-sidebar-label, '
+const readLabels = (scope) => scope.locator('[data-filename-label], .group-dm-sidebar-label, '
   + '[data-menu-part="label"] > .truncate').evaluateAll((elements) => elements.map((element) => ({
   full: element.getAttribute('aria-label') ?? element.getAttribute('title') ?? element.textContent,
-  text: element.firstChild?.textContent,
+  text: element.textContent,
   width: Math.round(element.getBoundingClientRect().width * 100) / 100,
 })))
 
@@ -110,7 +110,7 @@ try {
         : state.tree ? page.locator('.knowledge-sidebar-tree-panel').locator('..')
           : page.locator('.resizable-sidebar').first()
       await scope.waitFor()
-      if (state.middle || state.finder) await scope.locator('[data-middle-truncate]').first().waitFor()
+      if (state.middle || state.finder) await scope.locator('[data-filename-label]').first().waitFor()
       else await scope.locator('[data-menu-part="label"]').first().waitFor()
       // The HTTP boundary can answer several reads before the final rows arrive.
       await page.waitForTimeout(500)
@@ -139,8 +139,8 @@ try {
       const recovered = JSON.stringify(restored) === JSON.stringify(wide)
       if (!baseline || !state.middle) assert.deepEqual(restored, wide, `${state.name}: widening restores every label`)
       if (state.middle) {
-        assert.ok(narrow.some((label, index) => label.text !== wide[index]?.text),
-          `${state.name}: narrowing actually shortens a name`)
+        assert.ok(narrow.some((label, index) => label.width < wide[index]?.width),
+          `${state.name}: narrowing reduces a filename cell`)
       }
       if (!baseline) {
         await resize(true)

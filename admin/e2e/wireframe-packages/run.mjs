@@ -64,7 +64,7 @@ try {
     }
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
-      await page.getByRole('button', { name: /New document/ }).first().waitFor()
+      await page.getByRole('button', { name: 'New', exact: true }).first().waitFor()
       // Vite's startup preamble is inline; enforce the hosted script policy
       // after startup, before creating the iframe and loading its runtime.
       await page.evaluate(() => {
@@ -72,7 +72,8 @@ try {
         policy.httpEquiv = 'Content-Security-Policy'; policy.content = "script-src 'self'"
         document.head.append(policy)
       })
-      await page.getByRole('button', { name: 'New wireframe', exact: true }).first().click()
+      await page.getByRole('button', { name: 'New', exact: true }).first().click()
+      await page.getByRole('menuitem', { name: 'Wireframe', exact: true }).click()
       const dialog = page.getByTestId('wireframe-create-dialog')
       await dialog.getByRole('textbox').fill('Website')
       await dialog.getByRole('button', { name: 'Create', exact: true }).click()
@@ -178,44 +179,13 @@ try {
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       await page.evaluate(() => { window.__collab.down = false })
       await expectText(page, 'Recovered after reconnect')
-      await selectFile('content/components/footer.yaml')
-      await expectText(page, 'Recovered after reconnect')
-      await capture('component')
-      await openChat()
-      const componentChat = page.locator('[data-testid="workspace-drawer"]:visible')
-      await componentChat.getByRole('textbox').fill('Change this reusable component')
-      const componentSent = page.waitForResponse(response => response.url().endsWith('/messages')
-        && response.request().method() === 'POST')
-      await componentChat.getByRole('button', { name: 'Send message', exact: true }).click()
-      await componentSent
-      assert.deepEqual(state.posts.at(-1).wireframeContext,
-        { pageId: documentId, path: 'content/components/footer.yaml', shareEdits: true })
-      await componentChat.getByRole('button', { name: 'Back to wireframe', exact: true }).click()
-      // Both case-sensitive logical folders remain reachable; preview aliases
-      // must not collide with an existing dotted component id.
-      const index = JSON.parse(state.content.files['content/components.yaml'])
-      index.components['nessie_preview.leaf'] = { root: { id: 'existing', component: 'text', props: { text: 'Existing definition' } } }
-      state.content.files['content/components.yaml'] = JSON.stringify(index)
-      state.content.files['content/Components/extra.yaml'] = JSON.stringify({ documentType: 'components', id: 'extra',
-        components: { leaf: { root: { id: 'extra_text', component: 'text', props: { text: 'Extra component' } } } } })
-      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
-      await publishPackage(state)
       await openFiles()
-      await page.locator('[data-wireframe-folder="content/components"]:visible').waitFor()
-      await page.locator('[data-wireframe-folder="content/Components"]:visible').waitFor()
+      assert.equal(await page.locator('[data-wireframe-folder]').count(), 0)
+      assert.deepEqual(await page.locator('[data-wireframe-file]:visible').evaluateAll(rows =>
+        rows.map(row => row.getAttribute('data-wireframe-file')).sort()),
+      ['content/pages/about.yaml', 'content/pages/home.yaml'])
       if (width < 1024) await page.getByRole('dialog', { name: 'Files', exact: true })
         .getByRole('button', { name: 'Back to wireframe', exact: true }).click()
-      await selectFile('content/Components/extra.yaml')
-      await expectText(page, 'Extra component')
-      // A remote deletion of the selected file returns to the default page.
-      delete state.content.files['content/Components/extra.yaml']
-      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
-      await publishPackage(state)
-      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
-      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
-      await selectFile('content/templates.yaml')
-      await page.getByTestId('wireframe-source').getByText('templates', { exact: false }).waitFor()
-      await capture('source')
       await selectFile('content/pages/about.yaml')
       await openChat()
       const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
@@ -250,7 +220,7 @@ try {
       assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
         conflictRecovery: true, reconnect: true, privateChat: true, fileMenu: true,
-        componentPreview: true, presenceJump: true, reloadAndBack: true, errors })
+        pageOnlyMenu: true, presenceJump: true, reloadAndBack: true, errors })
     } catch (error) {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
