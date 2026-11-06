@@ -109,6 +109,12 @@ including after eviction/recovery.
 
 ## Delivery
 
+The later Linux production check exposed gzip expanding the favicon from
+2,125 to 2,150 wire bytes. Completion also requires decoded-stream size limits
+and an archive response policy that lets existing workers repair that release.
+Keep the failing Linux profile intact and verify ordinary Try again and restart
+against the deployed correction; do not clear its selected release or cache.
+
 Keep one implementation PR. Push all commits, complete focused checks and native
 verification, merge only after required checks are green, then remove only this
 task's disposable worktrees and branches after preserving evidence.
