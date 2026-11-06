@@ -7540,6 +7540,8 @@ model Executor {
   /// fact from an empty array: that is a daemon that reports and names no
   /// server. Nothing may collapse the two.
   localMcp               Json?                           @map("local_mcp")
+  monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
+  monitorObservedAt     DateTime?                       @map("monitor_observed_at")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
@@ -7625,8 +7627,15 @@ model ExecutorHostSession {
   requestedUntil   DateTime @map("requested_until")
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")
+  conversationCiphertext String? @map("conversation_ciphertext")
+  turn Int?
+  totalCostUsd Float? @map("total_cost_usd")
+  lastTurnEndedAt DateTime? @map("last_turn_ended_at")
+  inventoryId      String?  @map("inventory_id") @db.Uuid
+  inventoryObservedAt DateTime? @map("inventory_observed_at")
   executor         Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
   shares           ExecutorHostSessionShare[]
+  actions          ExecutorSessionAction[]
 
   @@id([executorId, sessionId])
   @@index([requestedUntil])
@@ -16427,4 +16436,26 @@ model CommsCrmWatchDelivery {
   watch CommsCrmRecordWatch @relation(fields: [watchId], references: [id], onDelete: Cascade, map: "crm_watch_delivery_watch_fk")
   @@unique([watchId, eventKey], map: "crm_record_watch_delivery_event_key")
   @@map("comms_crm_watch_deliveries")
+}
+
+/// Encrypted, short-lived human input; the executor retains delivery deduplication.
+model ExecutorSessionAction {
+  id String @id @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  origin Json
+  kind String
+  fingerprint String
+  payloadCiphertext String? @map("payload_ciphertext")
+  state String @default("pending")
+  code String?
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
+
+  @@index([executorId, state, expiresAt])
+  @@map("executor_session_actions")
 }

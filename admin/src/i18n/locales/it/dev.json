@@ -23,7 +23,8 @@
   },
   "list": {
     "loading": "Lettura dei tuoi computer…",
-    "error": "Non è stato possibile leggere i tuoi computer."
+    "error": "Non è stato possibile leggere i tuoi computer.",
+    "more": "Carica altre sessioni"
   },
   "home": {
     "loading": "Lettura dei tuoi computer…",
@@ -31,8 +32,7 @@
     "pick_other": "{{count}} lavori in corso",
     "pickBody": "Scegline uno nell'elenco per seguirlo dal vivo.",
     "nothing": "Al momento non è in corso nulla",
-    "nothingBody": "Il lavoro compare qui appena un agente avvia Claude Code, Codex o una finestra dei comandi su un computer che puoi raggiungere — e lo stesso vale per il lavoro che avvii tu.",
-    "readOnly": "Qui si guarda. Scrive solo l'agente."
+    "nothingBody": "Il lavoro compare qui appena un agente avvia Claude Code, Codex o una finestra dei comandi su un computer che puoi raggiungere — e lo stesso vale per il lavoro che avvii tu."
   },
   "watch": {
     "back": "Torna a Computer",
@@ -72,13 +72,75 @@
     "history": "Ultimi 60 secondi",
     "cpuHistory": "Utilizzo CPU negli ultimi 60 secondi",
     "gpuHistory": "Utilizzo GPU negli ultimi 60 secondi",
-    "capacity": "{{used}} di {{total}} GB utilizzati",
+    "capacity": "{{used}} di {{total}} GiB utilizzati",
     "uptime": "Tempo di attività: {{count}} ore",
-    "unavailable": "I dati di sistema non sono ancora disponibili.",
-    "offline": "Offline. I dati di sistema attuali non sono disponibili.",
+    "unavailable": "Questo computer non invia ancora misure di sistema.",
+    "offline": "Non risponde. Le misure appariranno quando il computer si riconnetterà.",
     "online": "Online",
-    "preview": "Valori di esempio — i dati di sistema in tempo reale non sono ancora disponibili.",
     "notFound": "Questo computer non è disponibile.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "stale": "Ultima lettura: {{time}}. In attesa di nuovi dati dal computer."
+  },
+  "subscriptions": {
+    "title": "Abbonamenti",
+    "waiting": "In attesa dei dati degli account di questo computer.",
+    "remaining": "{{value}}% rimanente",
+    "resets": "Si ripristina {{time}}",
+    "window": {
+      "session": "Periodo attuale",
+      "weekly": "Settimanale",
+      "monthly": "Mensile",
+      "other": "Altro limite"
+    },
+    "status": {
+      "not_installed": "Non installato",
+      "signed_out": "Accedi su questo computer per consultare la quota.",
+      "unavailable": "Il fornitore non ha restituito dati di utilizzo.",
+      "unsupported": "Questo account non fornisce limiti di abbonamento."
+    },
+    "hint": "Accessi a Claude Code e Codex su questo computer."
+  },
+  "chat": {
+    "title": "Conversazione",
+    "recent": "Sono mostrati i messaggi recenti. La cronologia precedente resta su questo computer.",
+    "empty": "Non è stata ancora registrata alcuna conversazione.",
+    "message": "Messaggio",
+    "interrupt": "Interrompi",
+    "error": "Non è stato possibile confermare la richiesta. Riprova controlla la stessa richiesta senza inviarla due volte.",
+    "retry": "Riprova",
+    "statusError": "Impossibile caricare lo stato di consegna.",
+    "unavailable": "Non puoi inviare messaggi a questa sessione da qui. Continua nel suo client originale su questo computer.",
+    "readOnly": "Sola lettura. Solo chi ha collegato il computer può inviare messaggi.",
+    "role": {
+      "user": "Input",
+      "assistant": "Assistente",
+      "tool": "Strumento",
+      "system": "Sistema"
+    },
+    "part": {
+      "thinking": "Ragionamento",
+      "tool_call": "Chiamata allo strumento",
+      "tool_result": "Risultato dello strumento"
+    },
+    "send": {
+      "managed": "Invia",
+      "queue": "Accoda per Codex (sperimentale)",
+      "push": "Invia a Claude (sperimentale)"
+    },
+    "hint": {
+      "managed": "Invia il messaggio all’agente di programmazione. Le sue autorizzazioni restano invariate.",
+      "queue": "Aggiunge un messaggio alla coda del client Codex originale. Nessie non può confermare quando verrà letto.",
+      "push": "Claude potrebbe leggerlo durante il turno attuale. Nessie non può confermare la lettura."
+    },
+    "delivery": {
+      "pending": "In attesa della conferma di consegna dal computer…",
+      "accepted": "Il computer ha accettato la richiesta. Ciò non conferma che l’agente l’abbia letta.",
+      "failed": "Il computer ha rifiutato la richiesta. Nessuna consegna riuscita è stata confermata.",
+      "outcome_unknown": "Non è stato possibile confermare la consegna. Questa richiesta non verrà inviata di nuovo.",
+      "expired": "La richiesta è scaduta prima della conferma di consegna."
+    },
+    "share": "Condividi",
+    "tool": "Strumento: {{name}}",
+    "offlineHint": "Potrai inviare quando il computer si riconnetterà."
   }
 }

@@ -46,6 +46,7 @@ export type DevMenuInput = {
   since: (updatedAt: string) => string
   state: { status: 'ready' } | { status: 'loading'; label: string }
     | { status: 'error'; message: string; onRetry: () => void; retryLabel: string }
+  more?: { busy: boolean; label: string; onPress: () => void }
   t: TFunction<'dev'>
   tasks: Record<DevStage, DevTask[]>
 }
@@ -164,7 +165,7 @@ const computerItems = (input: DevMenuInput): SidebarMenuItem[] => {
 export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => {
   const sessions: SidebarMenuItem = {
     children: input.state.status === 'ready'
-      ? { items: liveItems(input), status: 'ready' }
+      ? { items: liveItems(input), more: input.more, status: 'ready' }
       : input.state.status === 'loading'
         ? { label: input.state.label, status: 'loading' }
         : {

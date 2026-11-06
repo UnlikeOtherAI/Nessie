@@ -27,9 +27,6 @@ export const DevHomePage = () => {
           <p className="text-sm text-[color:var(--tx2)]">
             {loading ? '' : live ? t('home.pickBody') : t('home.nothingBody')}
           </p>
-          {!loading && !live ? (
-            <p className="text-sm text-[color:var(--tx3)]">{t('home.readOnly')}</p>
-          ) : null}
         </div>
       </PageBody>
     </div>
