@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -124,6 +125,7 @@ export const actor = (organizationId: string, userId: string, teamId?: string): 
 /** Route dependencies for `app.inject`: the fixture's database, signed in as `userId`. */
 export const commsRouteDeps = (fixture: CommsFixture, userId: string): RouteDeps => ({
   prisma: fixture.prisma,
+  personDisplays: createLivePersonDisplayResolver(),
   requireActorContext: () => actor(fixture.organizationId, userId),
   requireUserActor: () => true,
   // The Inbox routes build their contact service's CRM reader at registration.

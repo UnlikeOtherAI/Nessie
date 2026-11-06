@@ -243,15 +243,15 @@ export const registerCustomerCommsEndpointRoutes = (
       where: { endpointId: endpoint.id },
       orderBy: { createdAt: 'asc' },
     })
-    const users = await prisma.user.findMany({
-      where: { id: { in: grants.map((grant) => grant.userId) } },
-      select: { id: true, displayName: true },
+    const people = await deps.personDisplays.resolve(prisma, {
+      organizationId: actor.tenant.organizationId, teamId: endpoint.teamId,
+      userIds: grants.map(grant => grant.userId), identity: actor.actionContext.uoaIdentity,
     })
-    const labels = new Map(users.map((user) => [user.id, user.displayName]))
+    const labels = new Map(people.map(person => [person.userId, person.displayName]))
     return createApiResponse({
       grants: grants.map((grant) => ({
         userId: grant.userId,
-        displayName: labels.get(grant.userId) ?? 'Unknown member',
+        displayName: labels.get(grant.userId) ?? null,
         role: grant.role,
       })),
       monitorUserId: endpoint.monitorUserId,

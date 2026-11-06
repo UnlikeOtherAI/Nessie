@@ -177,6 +177,8 @@ try {
       await page.getByTestId('whatsapp-connection').waitFor({ state: 'hidden' })
       await page.getByRole('button', { name: 'Inbox', exact: true }).waitFor()
       await page.getByText('Your number is linked to Nessie.', { exact: false }).waitFor()
+      await page.getByRole('button', { name: 'Add access', exact: true }).waitFor()
+      assert.equal(await page.getByText('Access could not be loaded.', { exact: true }).count(), 0)
       await shot(page, 'channel-linked', width)
       await control('inbound')
       await page.getByRole('button', { name: 'Inbox', exact: true }).click()

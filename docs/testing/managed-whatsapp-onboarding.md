@@ -20,6 +20,10 @@ Open channel reaches the same Channels detail surface. A linked, read-only
 WhatsApp number shows its messaging limitation and an Inbox doorway; it does
 not offer the email handover form or an unrelated template provider. Existing
 channel access controls remain on that surface.
+Their names are resolved through the shared live selected-team identity
+resolver. A UOA-backed organisation never reads a stored profile as a fallback;
+an unavailable directory leaves access loading failed instead of naming people
+from an obsolete copy. Grants remain product-specific references.
 
 The person enters a controlled number and internal channel name, then continues to the
 fixed API-origin signup page. Facebook's Embedded Signup runs there with the
