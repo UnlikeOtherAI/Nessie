@@ -38,7 +38,8 @@ pub fn desktop_init_script(platform: &str) -> String {
         .expect("a platform literal must serialize as a JSON string");
     format!(
         "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
-        serde_json::to_string(crate::PRODUCTION_ADMIN_URL).expect("the admin origin must serialize"),
+        serde_json::to_string(crate::PRODUCTION_ADMIN_URL.trim_end_matches('/'))
+            .expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),
         cfg!(feature = "app-store"),
     )
@@ -195,7 +196,7 @@ mod tests {
             .find("__nessieDesktopRequestNotificationPermission")
             .expect("the notification bridge must still be included");
         assert!(published < notifications);
-        assert!(script.contains("__nessieNativeAdminOrigin"));
+        assert!(script.contains("window.__nessieNativeAdminOrigin = \"https://app.nessie.works\";"));
         assert!(!script.contains("checkForFreshBuild"));
     }
 

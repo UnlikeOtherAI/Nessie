@@ -6,7 +6,7 @@ import { tenantHostKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useSessionQueryClient } from '../../providers/session-query-client'
 import { createSessionReadClient, renewExpiredBearer } from '../../lib/api-client'
-import { resolveTenantHost, type TenantTeam } from '../../lib/tenant-host'
+import { resolveTenantHost, type TenantHost, type TenantTeam } from '../../lib/tenant-host'
 import {
   forgetTenantTeamAnswer, readTenantTeamAnswer, rememberTenantTeamAnswer,
 } from '../../lib/tenant-team-storage'

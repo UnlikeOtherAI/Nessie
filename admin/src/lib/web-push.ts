@@ -6,6 +6,7 @@
 
 import { getBaseUrl, type ApiClient } from './api-client'
 import { currentTeamPath } from './team-path'
+import { isNativeShell } from './tenant-navigation'
 
 const SERVICE_WORKER_URL = '/sw.js'
 let webPushOwnerGeneration = 0
@@ -20,7 +21,9 @@ export const serviceWorkerUrl = (): string => {
     ? `${SERVICE_WORKER_URL}?apiBase=${encodeURIComponent(apiBaseUrl)}`
     : SERVICE_WORKER_URL
   const prefix = currentTeamPath()
-  return prefix ? `${script}${apiBaseUrl ? '&' : '?'}teamPath=${encodeURIComponent(prefix)}` : script
+  const scoped = prefix ? `${script}${apiBaseUrl ? '&' : '?'}teamPath=${encodeURIComponent(prefix)}` : script
+  return import.meta.env?.PROD && isNativeShell()
+    ? `${scoped}${scoped.includes('?') ? '&' : '?'}nativeCache=1` : scoped
 }
 
 export const registerServiceWorker = (): Promise<ServiceWorkerRegistration> =>

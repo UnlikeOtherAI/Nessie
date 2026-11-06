@@ -1,5 +1,7 @@
 /* Nessie admin service worker — web push delivery + notification clicks. */
-importScripts('/native-admin-cache-worker.js')
+if (new URL(self.location.href).searchParams.get('nativeCache') === '1') {
+  importScripts('/native-admin-cache-store.js', '/native-admin-cache-copy.js', '/native-admin-cache-worker.js')
+}
 
 const CALL_PUSH_PROTOCOL_VERSION = '1'
 let activePushUserId

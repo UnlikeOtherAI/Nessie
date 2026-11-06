@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const RELEASE_META = /\s*<meta name="nessie-admin-release" content="[a-f0-9]{64}">/g
-const excluded = (path) => path === 'sw.js' || path === 'native-admin-cache-worker.js'
-  || path === 'admin-version.json' || path.startsWith('native-admin-bundles/') || path.startsWith('e2e/')
+const excluded = (path) => path === 'sw.js' || path.startsWith('native-admin-cache-') && path.endsWith('.js')
+  || path === '.nessie-native-admin-version.json' || path.startsWith('native-admin-bundles/') || path.startsWith('e2e/')
+  || path.startsWith('.nessie-native-admin/')
   || path.endsWith('.map') || /\.(?:br|gz)\.[^.]+$/.test(path)
 
 const inventory = async (root, prefix = '') => {
@@ -23,6 +24,12 @@ const inventory = async (root, prefix = '') => {
 
 /** Final-output inventory includes public files, lazy chunks, workers, fonts and WASM. */
 export const writeNativeAdminBundle = async (root) => {
+  const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+  const copies = Object.fromEntries(await Promise.all(locales.map(async (locale) => [locale,
+    JSON.parse(await readFile(new URL(`../src/i18n/locales/${locale}/nativeShell.json`, import.meta.url), 'utf8')).adminCacheRecovery,
+  ])))
+  await writeFile(join(root, 'native-admin-cache-copy.js'),
+    `self.nessieNativeAdminCacheCopy = ${JSON.stringify(copies).replaceAll('<', '\\u003c')};\n`)
   const paths = await inventory(root)
   if (!paths.includes('index.html')) throw new Error('Admin bundle has no index.html')
   const content = new Map(await Promise.all(paths.map(async (path) => [path, await readFile(join(root, path))])))
@@ -36,11 +43,19 @@ export const writeNativeAdminBundle = async (root) => {
     url: `/${path}`, bytes: content.get(path).length, sha256: digest(content.get(path)),
   })) })
   const descriptor = JSON.stringify({ schema: 1, version, manifestSha256: digest(manifest) })
-  await mkdir(join(root, 'native-admin-bundles'), { recursive: true })
+  const archive = join(root, '.nessie-native-admin')
+  await mkdir(join(archive, 'objects'), { recursive: true })
+  await mkdir(join(archive, 'manifests'), { recursive: true })
+  for (const file of JSON.parse(manifest).files) {
+    const object = `${file.sha256}${extname(file.url) || '.bin'}`
+    await writeFile(join(archive, 'objects', object), content.get(file.url.slice(1)), { flag: 'wx' }).catch((error) => {
+      if (error.code !== 'EEXIST') throw error
+    })
+  }
   await writeFile(join(root, 'index.html'), entry)
-  await writeFile(join(root, 'native-admin-bundles', `${version}.json`), manifest)
+  await writeFile(join(archive, 'manifests', `${version}.json`), manifest)
   // Written last: every file described by this pointer is already present.
-  await writeFile(join(root, 'admin-version.json'), descriptor)
+  await writeFile(join(root, '.nessie-native-admin-version.json'), descriptor)
   return { version, files: paths.length, bytes: [...content.values()].reduce((sum, bytes) => sum + bytes.length, 0) }
 }
 

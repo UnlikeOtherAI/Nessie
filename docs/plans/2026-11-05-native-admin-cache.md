@@ -45,6 +45,14 @@ probe uses a separate app identity and never reads or clears daily Nessie's data
 
 ## Acceptance and measurement
 
+The first implementation review requested changes for worker replacement,
+late discovery results, timeout reconciliation, cache-retirement races,
+first-adoption cancellation, exact-release repair and an address collision.
+The revised implementation adds durable operation/retirement records, a
+generation fence for UI decisions, a separately recorded initial selection,
+immutable deduplicated server storage and a namespace that cannot be a team
+slug. These changes still require executable verification and a fresh review.
+
 Use the same revision, route, fixture data, device profile and network conditions
 for each comparison. Keep the browser engine's ordinary HTTP cache enabled:
 Playwright request routing disables it, so API fixtures must be served by the

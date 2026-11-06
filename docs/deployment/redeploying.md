@@ -11,6 +11,13 @@ cleanup. The floor never substitutes for the reviewed migration digest.
 
 ## Runtime source revision
 
+The admin's native release archive is the explicit Docker volume
+`nessie-admin-release-archive`. Each nginx image publishes its verified immutable
+objects before its manifests at startup; blue-green replicas share the volume.
+It contains public application bytes, outlives retired containers, and must not
+be removed during worktree or image cleanup. See
+[native admin caching](../standards/native-admin-cache.md) for selection and repair.
+
 After verifying the backend image, `redeploy.sh` reads its
 `org.opencontainers.image.revision` label and supplies it to the API and worker
 as `NESSIE_SOURCE_REVISION`. Evaluation claims record that server-owned value.
