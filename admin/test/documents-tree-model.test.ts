@@ -4,7 +4,7 @@ import { isValidElement } from 'react'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import type { DocumentsTreeInput } from '../src/components/features/knowledge/finder/buildDocumentsTreeModel'
 import type { KnowledgePageRecord } from '../src/facades/knowledge/hooks'
-import { isSidebarBranch, type SidebarMenuItem } from '../src/components/shared/sidebar-menu/model'
+import { isSidebarBranch, type SidebarMenuItem, type SidebarMenuModel } from '../src/components/shared/sidebar-menu/model'
 import { ROOT, page, build, listed, rowsOf, group, named, press, type Calls } from './support/documents-tree-model'
 
 test('an agent tree uses only its loaded private space, without waiting for the disabled org root', () => {
