@@ -17,8 +17,9 @@ const port = Number(process.env.NATIVE_ADMIN_CACHE_PORT ?? 5896)
 const native = resolve(output, 'native')
 await mkdir(native, { recursive: true })
 const launcher = fileURLToPath(new URL('./windows-launch.ps1', import.meta.url))
-const launch = (action) => execFileSync('pwsh.exe', ['-NoProfile', '-File', launcher,
-  '-Action', action, '-Executable', executable, '-Directory', native], { stdio: 'pipe' })
+const launch = (action, graceful = false) => execFileSync('pwsh.exe', ['-NoProfile', '-File', launcher,
+  '-Action', action, '-Executable', executable, '-Directory', native, ...(graceful ? ['-Graceful'] : [])],
+{ stdio: 'pipe' })
 const baseline = resolve(output, 'baseline-server')
 const final = resolve(output, 'final-server')
 const releases = {
@@ -48,8 +49,8 @@ const connect = async () => {
   }
   throw error ?? new Error('Native WebView2 page not found')
 }
-const stop = async () => {
-  launch('Stop')
+const stop = async (graceful = false) => {
+  launch('Stop', graceful)
   await browser?.close().catch(() => undefined)
   browser = undefined
   const deadline = Date.now() + 10_000
@@ -74,8 +75,10 @@ try {
       await page.getByRole('button', { name: 'Expand conversations with CTO', exact: true }).click()
     }
     await row().waitFor()
+    await page.waitForFunction(() => Object.keys(localStorage).some((key) =>
+      key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key).includes('CTO conversation 1')))
     if (phase === 'final') await waitForNativeCache(page, releases.final.version)
-    await stop()
+    await stop(true)
     fixture.holdSession(); fixture.fixture().hold(true)
     for (let run = 1; run <= 5; run++) {
       observed = []; fixture.resetRequests()
