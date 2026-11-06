@@ -199,7 +199,7 @@ export const createConnectedBoardSourceFixtures = () => {
           return { externalStateId, externalStateName, category, isDefaultForCategory }
         }),
       }
-      localBoard.columns = states.filter((state, index) => index < 3).map(([externalStateId, name, category], index) => ({
+      localBoard.columns = states.slice(0, 3).map(([externalStateId, name, category], index) => ({
         boardId: localBoard.id, category, id: `${index + 1}1313131-1313-4313-8313-131313131313`,
         name, position: index, systemNameKey: null,
         stateBindings: [{ sourceId: ids.githubSource, externalStateId }],
