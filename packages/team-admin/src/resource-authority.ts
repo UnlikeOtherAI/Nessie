@@ -67,12 +67,7 @@ export const canModifyProject = async (
   viewer: ProjectViewer,
   projectId: string,
   options: { includeArchived?: boolean } = {},
-): Promise<boolean> => {
-  if (!await isProjectAccessibleToUser(prisma, viewer, projectId)) return false
-  if (options.includeArchived) return true
-  const project = await prisma.project.findFirst({ where: { id: projectId }, select: { archivedAt: true } })
-  return Boolean(project && !project.archivedAt)
-}
+): Promise<boolean> => isProjectAccessibleToUser(prisma, viewer, projectId, { activeOnly: !options.includeArchived })
 
 /**
  * Whether a person can edit a project's boards right now — the question a
@@ -178,7 +173,9 @@ export const canModifyChannel = async (
   input: ChannelModifier,
 ): Promise<{ channel: Channel } | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId)] },
+    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId), {
+      OR: [{ projectId: null }, { project: { archivedAt: null } }],
+    }] },
   })
   // A soft-deleted channel is gone for every caller: nothing renames,
   // unarchives or re-members it until a restore exists. Another team's is

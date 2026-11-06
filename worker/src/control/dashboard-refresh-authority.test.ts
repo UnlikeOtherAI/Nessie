@@ -4,6 +4,28 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import { refreshDashboardDataSource, sweepDueDashboardSources } from './dashboard-refresh.js'
 
+test('a source used only by archived projects releases its exact claim without fetching', async () => {
+  let update: unknown
+  const prisma = {
+    dashboardDataSource: {
+      findFirst: async () => ({ id: 'source', origin: 'https://example.test', path: '/data', transform: 'items',
+        claimedAt: new Date(), currentAuthorityEpochId: 'epoch', refreshAttemptId: 'attempt',
+        refreshMode: 'interval', intervalMinutes: 10 }),
+      updateMany: async (args: unknown) => { update = args; return { count: 1 } },
+    },
+    dashboardWidget: { findMany: async () => [{ dashboard: { project: { archivedAt: new Date() } } }] },
+  } as unknown as PrismaClient
+  const outcome = await refreshDashboardDataSource({ prisma, fileService: {} as FileService,
+    egressPolicy: { deniedOrigins: [] },
+    resolveCredential: async () => { throw new Error('An archive must not resolve credentials') },
+  }, { sourceId: 'source', authorityEpochId: 'epoch', attemptId: 'attempt' })
+  assert.equal(outcome, 'skipped')
+  assert.deepEqual((update as { where: unknown }).where, { id: 'source', refreshAttemptId: 'attempt',
+    currentAuthorityEpochId: 'epoch', archivedAt: null })
+  assert.equal((update as { data: { claimedAt: unknown } }).data.claimedAt, null)
+  assert.ok((update as { data: { nextRunAt: Date } }).data.nextRunAt > new Date())
+})
+
 test('a queued refresh loses authorizer access before execution and never resolves its credential', async () => {
   let decrypted = false
   let update: unknown

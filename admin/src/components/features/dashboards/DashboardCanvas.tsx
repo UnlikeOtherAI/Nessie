@@ -19,14 +19,17 @@ import { OVERLAY_LAYER } from '../../../navigation/overlay'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { DashboardGrid } from './DashboardGrid'
 import { DashboardWidgetCard } from './DashboardWidgetCard'
+import { useIsProjectArchived } from '../../../facades/projects/hooks'
 
 const DashboardWidgetSlot = ({
   compact = false,
   editable,
+  frozen,
   widget,
 }: {
   compact?: boolean
   editable: boolean
+  frozen: boolean
   widget: DashboardWidgetRecord
 }) => {
   const { t } = useTranslation('dashboards')
@@ -51,7 +54,7 @@ const DashboardWidgetSlot = ({
       ) : null}
       {projection ? (
         <DashboardWidgetCard
-          {...(!compact ? { onRetry: retry } : {})}
+          {...(!compact && !frozen ? { onRetry: retry } : {})}
           projection={projection}
           surface={compact ? 'message' : 'dashboard'}
         />
@@ -120,6 +123,7 @@ export const DashboardCanvas = ({
   widgetKinds: Map<string, DashboardWidgetKind>
 }) => {
   const { t } = useTranslation('dashboards')
+  const frozen = useIsProjectArchived(dashboard.projectId)
   const completeLayout = completeDashboardLayout(layout, dashboard.widgets, widgetKinds)
   const insights = dashboard.presentation.insights
 
@@ -152,7 +156,7 @@ export const DashboardCanvas = ({
         {dashboard.widgets.map((widget) => (
           <div key={widget.id} data-dashboard-widget-id={widget.id}
             className={changedWidgetIds?.has(widget.id) ? 'rounded-lg outline outline-2 outline-[color:var(--accent)]' : undefined}>
-            <DashboardWidgetSlot compact={compact} editable={editable} widget={widget} />
+            <DashboardWidgetSlot compact={compact} editable={editable && !frozen} frozen={frozen} widget={widget} />
           </div>
         ))}
       </DashboardGrid>

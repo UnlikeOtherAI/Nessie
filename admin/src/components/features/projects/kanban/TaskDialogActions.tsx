@@ -5,6 +5,7 @@ import { FormActions } from '../../../shared/FormActions'
 import { statusLabel } from './kanban-config'
 
 type TaskDialogActionsProps = {
+  readOnly?: boolean
   archived: boolean
   canSubmit: boolean
   canChangeStatus?: boolean
@@ -22,6 +23,7 @@ type TaskDialogActionsProps = {
  * ticket, Create task. An open ticket has nothing to submit, only its save line.
  */
 export const TaskDialogActions = ({
+  readOnly = false,
   archived,
   canSubmit,
   canChangeStatus = true,
@@ -36,7 +38,7 @@ export const TaskDialogActions = ({
   return <FormActions
     className="md:col-span-2"
     destructive={
-      task ? (
+      task && !readOnly ? (
         task.archivedAt ? (
           <button
             className="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--tx)]"

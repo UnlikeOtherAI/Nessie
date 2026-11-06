@@ -181,6 +181,7 @@ export const ThreadInboxCard = ({
       {!isLoading && !hasFailed ? (
         <>
           <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
+            readOnly={channel?.viewerCanPost === false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
@@ -234,6 +235,7 @@ export const ThreadInboxCard = ({
             </button>
           ) : null}
           <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
+            readOnly={channel?.viewerCanPost === false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}

@@ -279,12 +279,14 @@ export const ProjectDashboardPage = () => {
               </p>
               <button
                 className="admin-button admin-button-primary mt-4 mr-2"
+                disabled={archived}
                 onClick={() => navigate(`${dashboardPath}/designer`)} type="button"
               >
                 {dashboardText('designer.title')}
               </button>
               <button
                 className="admin-button admin-button-secondary mt-4"
+                disabled={archived}
                 onClick={() => {
                   arrangement.begin()
                   setShowAddWidget(true)
