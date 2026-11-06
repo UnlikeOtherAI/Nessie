@@ -813,6 +813,11 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:board-source-oauth": {
+      "dependsOn": ["@nessie/team-admin#build", "@nessie/board-sources#build"],
+      "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:ticket-publication": {
       "dependsOn": ["^build"],
       "cache": false,

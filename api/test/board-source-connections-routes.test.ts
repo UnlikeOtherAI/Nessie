@@ -6,6 +6,7 @@ import Fastify from 'fastify'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { registerBoardSourceConnectionRoutes } from '../src/routes/board-sources/connections.js'
+import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -85,4 +86,58 @@ test('no route ever echoes a credential back', async () => {
     assert.equal(body.includes(leak), false, `the list route leaked ${leak}`)
   }
   await app.close()
+})
+
+test('OAuth callbacks use state admission while every account-management route keeps bearer admission', async (t) => {
+  const app = Fastify()
+  t.after(() => app.close())
+  const authenticated: string[] = []
+  let stateClaims = 0
+  let allowed = true
+  const prisma = { $queryRaw: async () => { stateClaims += 1; return [] } } as unknown as PrismaClient
+  registerGlobalAuthHook(app, {
+    prisma, config: { api: { rateLimit: { publicRouteIp: { max: 20, windowMs: 60_000 } } } } as never,
+    rateLimiter: { guard: async () => allowed ? { allowed: true } :
+      { allowed: false, retryAfterSeconds: 60 } } as never,
+    authenticateRequest: async (request, reply) => {
+      authenticated.push(request.routeOptions.url)
+      reply.code(401).send({ error: { code: 'AUTH_REQUIRED' } })
+      return null
+    },
+  })
+  registerBoardSourceConnectionRoutes(app, {
+    prisma, config: { api: { publicUrl: 'https://api.nessie.test' } },
+    requireActorContext: () => { assert.fail('private handler must not run without bearer admission') },
+  } as unknown as RouteDeps)
+
+  for (const provider of ['github', 'linear', 'jira', 'trello']) {
+    const callback = await app.inject({ method: 'GET',
+      url: `/api/board-sources/connections/${provider}/callback` })
+    assert.equal(callback.statusCode, 200, callback.body)
+    assert.match(callback.headers['content-type'] ?? '', /text\/html/)
+    assert.match(callback.body, /The provider sent no code/)
+  }
+  assert.equal(stateClaims, 0)
+  const invalid = await app.inject({ method: 'GET',
+    url: '/api/board-sources/connections/github/callback?code=untrusted&state=unknown' })
+  assert.equal(invalid.statusCode, 200)
+  assert.match(invalid.body, /sign-in link has already been used/)
+  assert.equal(stateClaims, 1)
+  assert.deepEqual(authenticated, [])
+
+  const privateRequests = [
+    { method: 'GET' as const, url: '/api/board-sources/providers' },
+    { method: 'GET' as const, url: '/api/board-sources/connections' },
+    { method: 'POST' as const, url: '/api/board-sources/connections/github/start' },
+    { method: 'POST' as const, url: '/api/board-sources/connections/github/api-key' },
+    { method: 'POST' as const, url: '/api/board-sources/connections/trello/complete' },
+    { method: 'GET' as const, url: `/api/board-sources/connections/${connectionId}/containers` },
+    { method: 'DELETE' as const, url: `/api/board-sources/connections/${connectionId}` },
+  ]
+  for (const request of privateRequests) assert.equal((await app.inject(request)).statusCode, 401)
+  assert.equal(authenticated.length, privateRequests.length)
+  allowed = false
+  assert.equal((await app.inject({ method: 'GET',
+    url: '/api/board-sources/connections/github/callback?code=untrusted&state=unknown' })).statusCode, 429)
+  assert.equal(stateClaims, 1, 'rate-limited callbacks cannot consume state')
 })

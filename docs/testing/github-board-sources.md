@@ -5,6 +5,12 @@ Run `pnpm exec turbo run test lint typecheck --filter=@nessie/board-source-githu
 standard. These adapter tests do not access PostgreSQL. No native build or
 rendered UI change belongs to this gate.
 
+OAuth callback admission: run `pnpm exec turbo run test:board-source-oauth
+--filter=@nessie/api --concurrency=2`. The real global authentication hook must
+admit provider redirects without a bearer, reject unknown state, preserve
+rate limiting and require bearer admission for every account-management route.
+These route and callback-page tests do not access PostgreSQL.
+
 `open-issues.test.ts` exercises initial and existing source checkpoints, more
 than one page of old open issues, pull-request exclusion, bounded completed
 history, provider failure/retry and the following poll. The rescue marker must
