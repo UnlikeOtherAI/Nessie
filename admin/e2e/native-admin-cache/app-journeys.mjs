@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict'
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve, extname } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+import { openNativeCacheContext, waitForNativeCache } from './browser.mjs'
+import { serveAdminCache } from './server.mjs'
+import { writeNativeAdminBundle } from '../../scripts/native-admin-bundle.mjs'
+
+const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
+const results = []
+await mkdir(output, { recursive: true })
+const until = async (condition) => {
+  const deadline = Date.now() + 15_000
+  while (!condition() && Date.now() < deadline) await delay(10)
+  assert(condition(), 'expected HTTP fixture boundary was reached')
+}
+for (const [name, options] of Object.entries({
+  desktop: { viewport: { width: 1280, height: 800 }, formFactor: 'ipad' },
+  phone: { viewport: { width: 390, height: 844 }, formFactor: 'phone' },
+})) {
+  const directory = resolve(output, name, 'server')
+  await cp(resolve(process.env.NATIVE_ADMIN_CACHE_DIST), directory, { recursive: true })
+  const fixture = await serveAdminCache({ directory })
+  const profile = resolve(output, name, 'profile')
+  let context
+  let page
+  const errors = []
+  const launch = async () => {
+    context = await openNativeCacheContext(profile, options)
+    page = context.pages()[0]
+    page.setDefaultTimeout(30_000)
+    page.on('pageerror', (error) => errors.push(error.message))
+  }
+  const version = () => page.locator('meta[name="nessie-admin-release"]').getAttribute('content')
+  const row = () => page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first()
+  const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
+  const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
+  const deploy = async (label) => {
+    await writeFile(resolve(directory, 'native-cache-release.txt'), label)
+    const release = await writeNativeAdminBundle(directory)
+    const manifest = JSON.parse(await readFile(resolve(directory,
+      '.nessie-native-admin/manifests', `${release.version}.json`), 'utf8'))
+    const file = manifest.files.find((file) => file.url === '/native-cache-release.txt')
+    return { ...release, object: `/.nessie-native-admin/objects/${file.sha256}${extname(file.url)}` }
+  }
+  try {
+    await launch()
+    // Upgrade an already installed push-only registration through the app's
+    // own bootstrap, rather than granting it a ready cache worker in advance.
+    await page.goto(`${fixture.origin}/native-admin-cache-store.js`)
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('/sw.js?pushOnly=1')
+      await navigator.serviceWorker.ready
+    })
+    await page.goto(`${fixture.origin}/channels`)
+    await row().waitFor()
+    const a = await version()
+    await waitForNativeCache(page, a)
+    const b = await deploy('B')
+    await page.keyboard.press('Control+r')
+    await popup().waitFor()
+    assert.equal(await version(), a)
+    const cancel = () => popup().getByRole('button', { name: 'Cancel', exact: true })
+    const update = () => popup().getByRole('button', { name: 'Update', exact: true })
+    for (const button of [cancel(), update()]) {
+      const bounds = await button.boundingBox()
+      assert(bounds.height >= 44 && bounds.width >= 44, 'update choices remain usable touch targets')
+    }
+    await shot('update-available')
+
+    const pointer = '/.nessie-native-admin-version.json'
+    fixture.holdPath(pointer)
+    const beforeCancelCheck = fixture.requests.length
+    await page.keyboard.press('Control+r')
+    await until(() => fixture.requests.slice(beforeCancelCheck).some((request) => request.path === pointer))
+    await cancel().click()
+    await popup().waitFor({ state: 'hidden' })
+    fixture.releasePath(pointer)
+    await delay(300)
+    assert.equal(await popup().count(), 0, 'late discovery cannot reopen a cancelled popup')
+    await context.close()
+    fixture.holdSession(); fixture.fixture().hold(true)
+    await launch()
+    await page.goto(`${fixture.origin}/channels`)
+    await row().waitFor()
+    assert.equal(await version(), a, 'Cancel survives a genuine browser process restart')
+    assert.equal(await popup().count(), 0)
+    fixture.releaseSession(); fixture.fixture().release()
+    await page.keyboard.press('Control+r')
+    await popup().waitFor()
+    const route = page.url()
+    await update().click()
+    await page.waitForFunction((expected) => document.querySelector('meta[name="nessie-admin-release"]')
+      ?.content === expected, b.version)
+    await row().waitFor()
+    assert.equal(page.url(), route, 'Update reloads the complete document at the current route')
+    await waitForNativeCache(page, b.version)
+
+    const c = await deploy('C')
+    fixture.corrupt(c.object)
+    await page.keyboard.press('Control+r')
+    await popup().waitFor()
+    fixture.holdPath(pointer); fixture.holdPath(c.object)
+    const beforeAcceptCheck = fixture.requests.length
+    await page.keyboard.press('Control+r')
+    await until(() => fixture.requests.slice(beforeAcceptCheck).some((request) => request.path === pointer))
+    await update().click()
+    const updating = popup().getByRole('button', { name: 'Updating…', exact: true })
+    await updating.waitFor()
+    assert(await cancel().isDisabled())
+    await shot('updating')
+    fixture.releasePath(pointer)
+    await delay(300)
+    assert(await cancel().isDisabled(), 'late discovery must not re-enable Cancel during acceptance')
+    assert(await updating.isDisabled())
+    fixture.releasePath(c.object)
+    await popup().getByRole('alert').waitFor()
+    assert.equal(await version(), b.version)
+    await shot('update-failed')
+    await cancel().click()
+    await popup().waitFor({ state: 'hidden' })
+    fixture.corrupt(null)
+    await page.keyboard.press('Control+r')
+    await popup().waitFor()
+    await update().click()
+    await page.waitForFunction((expected) => document.querySelector('meta[name="nessie-admin-release"]')
+      ?.content === expected, c.version)
+    await row().waitFor()
+    await waitForNativeCache(page, c.version)
+
+    // Lose only this test profile's HTTP cache and selected bundle bytes.
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Network.clearBrowserCache'); await cdp.detach()
+    await page.evaluate(async (selected) => {
+      for (const name of await caches.keys()) if (name.startsWith(`nessie-native-admin-${selected}-`)) {
+        await caches.delete(name)
+      }
+    }, c.version)
+    fixture.setOffline(true)
+    await page.reload()
+    await page.getByRole('link', { name: 'Try again', exact: true }).waitFor()
+    await shot('cache-loss-retry')
+    fixture.setOffline(false)
+    await page.getByRole('link', { name: 'Try again', exact: true }).click()
+    await row().waitFor()
+    assert.equal(await version(), c.version, 'recovery does not substitute an unaccepted release')
+    assert.deepEqual(errors, [])
+    assert.deepEqual(fixture.fixture().unexpected, [])
+    results.push({ viewport: name, oldVersion: a, acceptedVersion: c.version,
+      flows: ['push-worker adoption', 'cancel-discovery race', 'Cancel and process restart',
+        'Update and full reload', 'busy-discovery race', 'integrity failure and retry', 'cache-loss recovery'] })
+    await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
+    process.stdout.write(`PASS ${name} app update and recovery journeys\n`)
+  } catch (error) {
+    await shot('failure').catch(() => undefined)
+    await writeFile(resolve(output, `${name}-failure.json`), JSON.stringify({ error: String(error), errors,
+      unexpected: fixture.fixture().unexpected, requests: fixture.requests }, null, 2))
+    throw error
+  } finally {
+    fixture.releaseSession(); fixture.fixture().release()
+    await context?.close(); await fixture.close()
+  }
+}

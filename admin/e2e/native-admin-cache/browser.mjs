@@ -24,20 +24,21 @@ export const waitForNativeCache = async (page, version, timeoutMs = 180_000) => 
   throw new Error(`Native cache did not become complete: ${JSON.stringify(last)}`)
 }
 
-export const openNativeCacheContext = async (profile) => {
+export const openNativeCacheContext = async (profile, { viewport = { width: 1280, height: 800 },
+  formFactor = 'ipad' } = {}) => {
   const context = await chromium.launchPersistentContext(profile, {
     executablePath: process.env.CHROMIUM_PATH || undefined,
-    headless: true, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', locale: 'en-GB',
+    headless: true, viewport, reducedMotion: 'reduce', locale: 'en-GB',
     args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
   })
-  await context.addInitScript(({ token, agentIds }) => {
-    window.__nessieNativeShell = { platform: 'android', formFactor: 'ipad' }
+  await context.addInitScript(({ token, agentIds, formFactor }) => {
+    window.__nessieNativeShell = { platform: 'android', formFactor }
     window.ReactNativeWebView = { postMessage: () => undefined }
     window.__nessieNativeAdminOrigin = location.origin
     if (!localStorage.getItem('nessie.admin.token')) localStorage.setItem('nessie.admin.token', token)
     document.cookie = 'nessie.admin.projectsCollapsed=1;path=/'
     localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
       JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, true]))))
-  }, { token: fixtureToken(), agentIds: agents.map((agent) => agent.id) })
+  }, { token: fixtureToken(), agentIds: agents.map((agent) => agent.id), formFactor })
   return context
 }
