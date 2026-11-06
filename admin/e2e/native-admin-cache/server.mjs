@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { gzipSync } from 'node:zlib'
 import { menuSavedReadFixture } from '../read-cache/menu-fixture.mjs'
 import { MeResponseSchema, NEWSLETTER_SIGNUP_PUBLIC_PATHS } from '@nessie/schemas'
 
@@ -19,7 +20,7 @@ export const fixtureToken = () => `${Buffer.from('{}').toString('base64url')}.${
 
 /** Real HTTP fixtures preserve the engine cache; Playwright routing disables it. */
 export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, bytesPerSecond = 1_250_000,
-  requireSignIn = false, evidence }) => {
+  requireSignIn = false, gzipArchive = false, evidence }) => {
   let root = resolve(directory)
   let offline = false
   let corrupt = null
@@ -150,6 +151,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
         exists = await stat(file)
       }
       let bytes = await readFile(file)
+      if (path === corrupt) bytes = Buffer.concat([bytes, Buffer.from('corrupt')])
       const extension = extname(file)
       let encoding
       if (path.startsWith('/admin-assets/') && /\.(?:m?js|css|svg|json|wasm)$/.test(file)) {
@@ -160,11 +162,15 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
           if (compressed) { bytes = compressed; encoding = suffix === 'br' ? 'br' : 'gzip' }
         }
       }
+      if (gzipArchive && path.startsWith('/.nessie-native-admin/objects/')
+        && /\bgzip\b/.test(request.headers['accept-encoding'] ?? '')) {
+        bytes = gzipSync(bytes)
+        encoding = 'gzip'
+      }
       const immutable = path.startsWith('/admin-assets/') || path.startsWith('/.nessie-native-admin/')
       const nativeControl = path === '/sw.js' && url.searchParams.get('nativeCache') === '1'
         || /^\/native-admin-cache-(store|worker|copy)\.js$/.test(path)
       const modified = exists.mtime.toUTCString()
-      if (path === corrupt) bytes = Buffer.concat([bytes, Buffer.from('corrupt')])
       const etag = `"${createHash('sha256').update(bytes).digest('hex')}"`
       const unchanged = request.headers['if-none-match']
         ? request.headers['if-none-match'] === etag : request.headers['if-modified-since'] === modified
