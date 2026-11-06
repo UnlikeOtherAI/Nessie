@@ -3838,7 +3838,7 @@ html[data-desktop-platform='linux'] #root {
 
 .settings-panel-content {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin: 0 auto;
   padding: 12px clamp(16px, 3vw, 48px) 32px;
   container-type: inline-size;
@@ -3861,7 +3861,7 @@ html[data-desktop-platform='linux'] #root {
 .admin-content-page-stack {
   min-width: 0;
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
@@ -3869,7 +3869,7 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-content-page-body > :not(.settings-panel-content) {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
@@ -3881,7 +3881,7 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-content-screen-header > div:not([aria-hidden="true"]) {
   width: 100%;
-  max-width: 1120px;
+  max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
@@ -8683,7 +8683,7 @@ select.admin-input.admin-input-compact {
   --control-height-compact: 32px;
   --control-radius: 8px;
   --surface-radius: 14px;
-  --admin-content-max: 1120px;
+  --admin-content-max: 100%;
   --admin-content-pad: clamp(16px, 3vw, 48px);
   /* A neutral mid-grey that reads on every theme's panel; a `<select>` cannot
      take `currentColor` through a background image. */
