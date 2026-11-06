@@ -1,6 +1,28 @@
 import { chromium } from 'playwright-core'
 import { agents } from '../read-cache/menu-fixture.mjs'
 import { fixtureToken } from './server.mjs'
+import { setTimeout as delay } from 'node:timers/promises'
+
+/** waitForFunction treats a Promise as truthy; protocol readiness is awaited here. */
+export const waitForNativeCache = async (page, version, timeoutMs = 180_000) => {
+  const deadline = Date.now() + timeoutMs
+  let last
+  while (Date.now() < deadline) {
+    last = await page.evaluate(() => new Promise((done) => {
+      const target = navigator.serviceWorker.controller
+      if (!target) { done(null); return }
+      const channel = new MessageChannel()
+      const timer = setTimeout(() => { channel.port1.close(); done(null) }, 1_000)
+      channel.port1.onmessage = ({ data }) => {
+        clearTimeout(timer); channel.port1.close(); done(data)
+      }
+      target.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2])
+    }))
+    if (last?.ok && last.protocol === 1 && last.active === version) return last
+    await delay(100)
+  }
+  throw new Error(`Native cache did not become complete: ${JSON.stringify(last)}`)
+}
 
 export const openNativeCacheContext = async (profile) => {
   const context = await chromium.launchPersistentContext(profile, {

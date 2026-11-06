@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { openNativeCacheContext } from './browser.mjs'
+import { openNativeCacheContext, waitForNativeCache } from './browser.mjs'
 import { serveAdminCache } from './server.mjs'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -61,18 +61,7 @@ try {
     if (run === 0) {
       await page.waitForFunction(() => Object.keys(localStorage).some((key) =>
         key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key).includes('CTO conversation 1')))
-      if (timing.release) await page.waitForFunction(async (version) => {
-        const registration = await navigator.serviceWorker.getRegistration()
-        if (!registration?.active) return false
-        return new Promise((done) => {
-          const channel = new MessageChannel()
-          const timeout = setTimeout(() => { channel.port1.close(); done(false) }, 1000)
-          channel.port1.onmessage = (event) => {
-            clearTimeout(timeout); channel.port1.close(); done(event.data.active === version)
-          }
-          registration.active.postMessage({ type: 'nessie.native-admin-cache', action: 'status', version }, [channel.port2])
-        })
-      }, timing.release, { timeout: 180_000 })
+      if (timing.release) await waitForNativeCache(page, timing.release)
     }
     const settleDeadline = Date.now() + 5_000
     while (Date.now() < settleDeadline) {
