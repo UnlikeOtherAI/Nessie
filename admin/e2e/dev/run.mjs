@@ -35,6 +35,11 @@ const SCREENS = [
   { headline: 'system readings yet', name: 'computer-unavailable', query: 'page=computer&readings=none' },
   { headline: 'not available', name: 'computer-missing', query: 'page=computer&computer=missing' },
 ]
+const openSection = async (scope, label) => {
+  const header = scope.locator('.sidebar-menu-header-press').filter({ hasText: label })
+  await header.waitFor({ timeout: 60_000 })
+  if (await header.getAttribute('aria-expanded') === 'false') await header.click()
+}
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
@@ -51,7 +56,10 @@ try {
       // words exist in the other one hidden. Wait inside the half this screen
       // is about rather than on whichever copy the DOM holds first.
       const surface = screen.name === 'home-empty' || /page=(watch|computer)/.test(screen.query)
-        ? page.locator('main') : page.getByRole('navigation', { name: 'Computers' })
+        ? page.locator('main') : page.getByRole('navigation', { name: 'Dev' })
+      // Older work is behind the page that was read, so its button closes
+      // Finished, the section that starts folded.
+      if (screen.name === 'list-paged') await openSection(surface, 'Finished sessions')
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       if (screen.name === 'list-paged') {
         await surface.getByText('Waiting for input', { exact: false }).waitFor()
@@ -65,7 +73,7 @@ try {
           assert.ok(box && box.x + box.width <= width, 'process memory fits on the phone')
         }
         await page.locator('main').getByRole('button', { name: /Back/ }).first().click()
-        await page.getByRole('navigation', { name: 'Computers' }).waitFor()
+        await page.getByRole('navigation', { name: 'Dev' }).waitFor()
       }
     }
     assert.deepEqual(errors, [])
@@ -94,12 +102,12 @@ try {
   // not answering says that instead — never a stale reading.
   // By its own test id: a computer's name also appears on every task row
   // that runs there, so the name alone does not name the row.
-  const nav = page.getByRole('navigation', { name: 'Computers' })
+  const nav = page.getByRole('navigation', { name: 'Dev' })
   await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').waitFor({ timeout: 30_000 })
   await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
   assert.equal(await page.getByText('Email signature merge fields').count(), 0,
     'finished work is folded away until it is asked for')
-  await page.getByRole('button', { name: /Finished/ }).first().click()
+  await page.getByRole('button', { name: /Finished sessions/ }).first().click()
   await page.getByText('Email signature merge fields').first().waitFor({ timeout: 30_000 })
   // The watch screen is a window, not a cockpit. Two facts, both pinned
   // here because the whole section is designed around them: there is no
@@ -120,8 +128,9 @@ try {
   await page.keyboard.press('Enter')
   assert.equal(await terminal.innerText(), before, 'typing at the viewer changes nothing on screen')
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?pages=2`)
+  await openSection(page.getByRole('navigation', { name: 'Dev' }), 'Finished sessions')
   await page.getByRole('button', { name: 'Load more sessions' }).click()
-  await page.getByTestId('dev-shelf-idle').getByRole('button').first().click()
+  await page.locator('.sidebar-menu-header-press').filter({ hasText: 'Idle sessions' }).click()
   await page.getByText('Email signature merge fields', { exact: true }).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Load more sessions' }).count(), 0)
   // Computers opens the dedicated monitor and switches readings with the selected machine.
@@ -135,13 +144,17 @@ try {
   assert.equal(await page.locator('main').getByText('76%', { exact: true }).count(), 0)
   assert.equal(await page.getByText('Needs you', { exact: true }).count(), 0)
   assert.equal(await page.getByText('Showing the newest work.', { exact: false }).count(), 0)
+  // Four sections at one level, as Channels lists its own: Computers, then
+  // the sessions by how alive they are. Each folds on its own header.
+  assert.deepEqual(await page.getByRole('navigation', { name: 'Dev' }).locator('[data-menu-item="header"]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-menu-label'))),
+  ['Computers', 'Active sessions', 'Idle sessions', 'Finished sessions'])
   const header = page.locator('.sidebar-menu-header-press').filter({ hasText: 'Computers' })
   await header.click()
   assert.equal(await header.getAttribute('aria-expanded'), 'false')
-  await header.click()
-  await page.getByTestId('dev-computers').getByRole('button', { name: 'Computers', exact: true }).click()
   await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').waitFor({ state: 'hidden' })
-  await page.getByTestId('dev-computers').getByRole('button', { name: 'Computers', exact: true }).click()
+  await header.click()
+  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').waitFor()
   for (const mode of ['managed', 'queue', 'push']) {
     await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=${mode}`)
     await page.getByLabel('Message', { exact: true }).fill('Oprav to prosím')

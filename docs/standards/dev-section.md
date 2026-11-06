@@ -34,20 +34,26 @@ sessions are owner-only and excluded from sharing precisely because they are
 somebody's own terminal — so it is made on purpose or not at all, never by
 drifting into it one control at a time.
 
-## Two halves: Computers and Sessions
+## Four sections: Computers, Active, Idle, Finished
 
-The column holds two folds, both open by default.
+The column is four sections at one level, drawn as Channels draws Projects,
+Shared channels and Direct messages — one small header each, the rows under
+it, and no title above them (`buildDevMenuModel`).
 
 **Computers** is every machine this reader can reach that is past pairing,
-busiest first, each saying what it is doing with itself: processor, memory and
-the busiest graphics card, as percentages, with the number of live tasks on it
-beside the name. A machine that is not answering says so in place of a load,
-because a reading from before it went quiet is a number a person would act on.
-A computer's row opens the computer's own page under Admin › Computers — that
-page is the machine's home, and Dev is a doorway to it rather than a second
-copy of it.
+busiest first, each saying how much of this reader's work is on it. A machine
+that is not answering says so in place of a load, because a reading from
+before it went quiet is a number a person would act on. A computer's row opens
+its monitor at `/dev/computers/:id`.
 
-**Sessions** is the work itself, in the four groups below.
+**Active sessions** is the work that is alive — what needs the reader first,
+then what is running. It starts open and says so in a sentence when nothing
+is running.
+
+**Idle sessions** and **Finished sessions** start folded, with their counts on
+the header, so a hundred saved conversations cannot bury the two tasks that
+are running. An empty one is left out. Older work behind the page that was
+read is loaded from Finished, the section the oldest work belongs to.
 
 ## What a computer says about itself — not yet
 
@@ -93,10 +99,11 @@ The watch screen reads the session view
 only when the reader administers that computer — the machine's own session list
 for the owner key a Close needs and for the ticket a task belongs to.
 
-## The four groups
+## How a status is sorted
 
-The wire has seven statuses; a person sorts the work into four, and the column's
-groups are that reading (`admin/src/lib/dev-work.ts`):
+The wire has seven statuses; a person sorts the work into four stages
+(`admin/src/lib/dev-work.ts`). Needs you and Running are listed together under
+Active sessions, Needs you first:
 
 | Group | Statuses | Why it is its own group |
 | --- | --- | --- |
@@ -107,8 +114,8 @@ groups are that reading (`admin/src/lib/dev-work.ts`):
 
 `unknown` is idle and never running. Counting it as running once filled a
 computer's "running" list with days-old Codex history, which is also why Idle
-and Finished are folded shelves below the live groups rather than rows mixed
-in among them.
+and Finished are folded sections below Active rather than rows mixed in among
+them.
 
 ## One screen, two addresses
 
