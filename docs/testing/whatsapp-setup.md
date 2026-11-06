@@ -187,6 +187,10 @@ telephone transfer or support ticket was needed for this connection.
 The resulting sender has no inbound/status webhook configured. No WhatsApp
 message was sent. ONLINE proves Twilio registration, not paid Nessie delivery,
 Inbox intake, routing readiness or completed customer-provider approval.
+The Console list initially still rendered Offline while repeated independent
+Senders API reads returned ONLINE. The later Playwright reconnection timed out,
+so a refreshed Console badge was not visually verified. Retain that distinction
+until actual delivery and routing have been exercised.
 
 An earlier draft was entered only in Twilio's automated assistant. Its offer to
 create a human support ticket was not accepted. The user prohibited further
