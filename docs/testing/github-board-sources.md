@@ -12,16 +12,19 @@ rate limiting and require bearer admission for every account-management route.
 These route and callback-page tests do not access PostgreSQL.
 
 `open-issues.test.ts` exercises initial and existing source checkpoints, more
-than one page of old open issues, pull-request exclusion, bounded completed
-history, provider failure/retry and the following poll. The rescue marker must
-survive comment pages; old issue timestamps must not move the history cutoff.
+than one page of old open and closed issues, pull-request exclusion, complete
+repository history, provider failure/retry and the following poll. The history
+marker must survive comment pages; old timestamps must not rewind the delta clock.
+Issue and comment pages contain ten rows because GitHub also includes large PR
+bodies; the transport's 1 MiB response limit remains enforced.
 
-For the live flow, connect GitHub from Admin → Apps and connections → GitHub,
-then attach a repository under Project → Settings → Connected tools with the
-destination board selected. After sync, check that an open issue older than
-the history window appears with its GitHub link. Compare all imported open
-issue IDs with the repository's open issues; a populated board alone does not
-prove completeness. Verify a subsequent poll retains the same source.
+For the live flow, open Board settings → Connected sources → Connect a source,
+select the connected GitHub account and repository, and attach it to that board.
+After sync, check that an open issue older than
+the history window appears with its GitHub link, alongside an older closed issue.
+Compare all imported issue IDs with the repository's issues in every state; a
+populated board alone does not prove completeness. Verify a subsequent poll
+retains the same source.
 
 Deployment credentials: run `node --test scripts/github-board-credentials.test.mjs`
 on Windows or Linux. Covers atomic pair updates, rejected input, secret-free
