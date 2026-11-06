@@ -32,10 +32,32 @@ existing `NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE` entry and limits dependency
 discovery to it. It uses the real page, query, POST and cache invalidation
 with mocked API responses for an available update, a failed request and retry,
 acknowledgement, active-work waiting, a shared administrator, offline and legacy
-computers at 1280 and 390 px. This browser gate does not prove native installation.
+computers and automatic updates enabled at 1280 and 390 px. This browser gate
+does not prove native installation.
+
+The required Opus screenshot review identified ambiguous queued-update labels,
+missing owner guidance, an unclear unknown-version state and absent automatic-on
+coverage. The page now keeps the target version while an update is pending,
+distinguishes waiting from installation, explains the owner restriction without
+fetching another person's profile, and labels offline policy as last reported.
+Unknown update information directs the person to the computer; it does not
+guess whether the installed client is old. The action names its target version
+and explains that active work finishes first. The browser cases cover these
+states and a failed request followed by a successful retry.
 
 With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run
 `pnpm exec turbo run test:executor-software --filter=@nessie/executor-manage`.
+
+On Maxis (Windows 11), the software UI and owner API were exercised with public
+executor revision `7565f021614db0c669579322a6abf877f9044a9b`. The focused
+API/admin/executor-manage lint and typecheck graph passed all 130 tasks. All
+three owner/epoch/signed-heartbeat tests passed against the task's separate
+PostgreSQL 16 cluster. The headless Chrome journey passed eight states at both
+1280 and 390 px, including retry and automatic updates enabled. Matching base
+screenshots use `f327e99fb8d2f7dc1b916f19413ac15de94970fd`, including the
+shared and offline states. These checks verify the version display and queued
+request path with mocked browser responses; they do not verify an installed
+updater. Evidence is retained under the task's Maxis build-artifact directory.
 
 Release acceptance requires two actual signed versions and the installed CLI
 or app on Windows, macOS and Linux: launch check, default automatic install,

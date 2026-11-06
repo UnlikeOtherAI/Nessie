@@ -15,7 +15,8 @@ export const verifySoftwareUpdates = async ({ browser, openContext, output, url,
       fixture.page.on('requestfinished', request => pending.delete(request.url()))
       fixture.page.on('requestfailed', request => pending.delete(request.url()))
       try {
-        await fixture.page.goto(`${url}/e2e/executor-detail/index.html`, { waitUntil: 'domcontentloaded' })
+        const response = await fixture.page.goto(`${url}/e2e/executor-detail/index.html`, { waitUntil: 'domcontentloaded' })
+        if (process.env.NAV_E2E_ADMIN_MODE !== 'preview') assert.ok((await response.text()).includes('@vite/client'))
         await fixture.page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor({ timeout: 90_000 })
       } catch (error) {
         console.error({ pendingRequests: [...pending].slice(0, 20), pageErrors: fixture.errors })
@@ -38,31 +39,33 @@ export const verifySoftwareUpdates = async ({ browser, openContext, output, url,
     await panel.getByText('Version 1.0.0', { exact: true }).waitFor()
     await panel.getByText('Version 1.0.1 is available.', { exact: true }).waitFor()
     await picture(main.page, 'available')
-    await panel.getByRole('button', { name: 'Update', exact: true }).click()
+    await panel.getByRole('button', { name: 'Update to 1.0.1', exact: true }).click()
     await panel.getByRole('alert').getByText("Couldn't request the update.", { exact: false }).waitFor()
     await picture(main.page, 'request-failed')
-    await panel.getByRole('button', { name: 'Update', exact: true }).click()
-    await panel.getByText('Update requested. Waiting for this computer.', { exact: true }).waitFor()
+    await panel.getByRole('button', { name: 'Update to 1.0.1', exact: true }).click()
+    await panel.getByText('Version 1.0.1 requested. Waiting for Studio Mac.', { exact: true }).waitFor()
     assert.equal(main.state.updatePosts, 2, 'retry posts one fixed request and recovers')
-    assert.equal(await panel.getByRole('button', { name: 'Updating…', exact: true }).isDisabled(), true)
+    assert.equal(await panel.getByRole('button', { name: 'Update pending', exact: true }).isDisabled(), true)
     await picture(main.page, 'requested')
     main.state.updateRequested = false
     main.state.software = { ...software, phase: 'waiting' }
     await main.page.reload()
-    await main.page.getByText('Waiting for work on this computer to finish.', { exact: true }).waitFor()
+    await main.page.getByText('Version 1.0.1 is waiting for work on Studio Mac to finish.', { exact: true }).waitFor()
     await picture(main.page, 'waiting')
     assert.deepEqual(main.errors, [])
     assert.deepEqual(main.state.unexpected, [])
     await main.context.close()
     for (const [name, options, text] of [
-      ['shared', { pairedByViewer: false }, 'Version 1.0.0'],
-      ['offline', { presence: 'offline' }, 'Last reported version. Connect this computer to check for updates.'],
-      ['legacy', { software: undefined }, 'Version not reported'],
+      ['shared', { pairedByViewer: false }, 'Only the person who connected this computer can request an update from Nessie.'],
+      ['offline', { presence: 'offline' }, 'Last reported version. Updates can be checked and installed when Studio Mac is back online.'],
+      ['legacy', { software: undefined }, 'Version unknown'],
+      ['automatic', { software: { ...software, automatic: true } }, 'Updates install automatically.'],
     ]) {
       const fixture = await open(options)
       const panel = fixture.page.locator('[data-computer-software]')
       await panel.getByText(text, { exact: true }).waitFor()
-      assert.equal(await panel.getByRole('button').count(), 0, `${name} cannot request an installed update`)
+      assert.equal(await panel.getByRole('button').count(), name === 'automatic' ? 1 : 0,
+        `${name} exposes only the owner's supported update action`)
       await picture(fixture.page, name)
       assert.deepEqual(fixture.errors, [])
       assert.deepEqual(fixture.state.unexpected, [])

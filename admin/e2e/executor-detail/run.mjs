@@ -196,8 +196,10 @@ await assertFreshServersAvailable()
 const admin = await startAdmin({ env: { NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
-  const served = await fetch(ADMIN_URL).then((r) => r.text())
-  if (process.env.NAV_E2E_ADMIN_MODE !== 'preview') assert.ok(served.includes('@vite/client'))
+  if (!softwareOnly) {
+    const served = await fetch(ADMIN_URL).then((r) => r.text())
+    if (process.env.NAV_E2E_ADMIN_MODE !== 'preview') assert.ok(served.includes('@vite/client'))
+  }
   await mkdir(output, { recursive: true })
   if (softwareOnly) {
     await verifySoftwareUpdates({ browser, openContext, output, url: ADMIN_URL,
