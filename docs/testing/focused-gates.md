@@ -1,19 +1,6 @@
 # Focused verification gates
 
-Managed WhatsApp: export an isolated `DATABASE_URL`, then run `pnpm exec turbo run
-test:whatsapp --filter=@nessie/comms-meta --filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/worker --concurrency=2`.
-Provider tests exercise
-subaccount and sender ownership, interrupted-create discovery, callback binding,
-pagination and uncertain responses, signed durable intake, provider readback,
-pre-channel arrivals, deduplication, automatic receipt recovery, delivery ordering
-and credential-free media redirects, plus the existing SMS regional-routing gates.
-After shared intake or delivery changes, also run `test:sms-inbox` for
-`@nessie/team-admin`; its real database cases protect existing SMS projection.
-Synthetic receipts do not establish Meta approval or production delivery.
-The [connection guide](managed-whatsapp-onboarding.md) records the HTTP,
-PostgreSQL, authority and recovery coverage. Run the headless desktop/phone
-`pnpm --filter @nessie/admin test:e2e:whatsapp` journey on that dedicated database
-and the worktree's fixed ports; provider HTTP and Facebook's SDK are synthetic.
+Managed WhatsApp: [focused API, provider, worker and desktop/phone gates](managed-whatsapp-onboarding.md#verification).
 
 Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
@@ -27,10 +14,7 @@ builds Nessie applications, uses a database or verifies production Finance behav
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
-Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
-`turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
---filter=@nessie/db --concurrency=1` with `DATABASE_URL` exported; only the db
-leg opens Postgres, read-only. See [request timing](../deployment/request-timing.md).
+Request timing: [`test:request-timing` and read-only database coverage](../deployment/request-timing.md).
 
 Private checklist source admission: `turbo run test:todo-source-admission
 --filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`

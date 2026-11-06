@@ -163,11 +163,15 @@ The outstanding cost-source question is recorded in
 
 With the dedicated migrated PostgreSQL `DATABASE_URL` exported, run
 `pnpm exec turbo run test:whatsapp --filter=@nessie/comms-meta --filter=@nessie/team-admin
---filter=@nessie/api --concurrency=2`. Coverage includes real database
+--filter=@nessie/api --filter=@nessie/worker --concurrency=2`. Coverage includes real database
 concurrent claims, one-use browser capabilities, ownership changes, wrong-team
 access, late provider discovery, definite refusal, original UOA assurance and
 credential custody, exact Meta WABA/number/verification proofs, plus existing
 SMS regional routing and secret rotation.
+After shared intake or delivery changes, also run `test:sms-inbox` through Turbo
+for `@nessie/team-admin` to protect existing SMS projection. The worker gate
+checks receipt-bound attachments and credential-free media redirects; the API
+gate covers independent callback deduplication and live channel-access names.
 HTTP/provider transports in these checks are synthetic. They do not establish
 Meta approval, a production sender connection or charged WhatsApp delivery.
 
@@ -209,7 +213,22 @@ Maxis: 19 API, 44 provider/domain, five worker attachment, and 40 existing SMS
 Inbox cases. API, worker and team-admin type checks passed through Turbo, and
 the worker was rebuilt. The isolated database now has all 731 migrations.
 These checks use synthetic external HTTP and actual PostgreSQL; browser intake
-verification and charged production checks remain outstanding.
+verification subsequently passed at both widths; charged production checks remain outstanding.
+
+Revision `629beaad0942b8491ff52e402070b7284ef882cb` passed the headless
+1280 × 900 and 390 × 900 journeys on Windows Maxis, using API/admin ports
+5466/5467 and the dedicated database. Both runs opened the linked channel,
+loaded its access controls, followed Inbox, and opened the independently read
+message in the actual conversation reader after duplicate signed callbacks.
+The new occupied-number case recovered by correcting the number without
+disclosing another person's operation. Interrupted fixture runs retain their
+evidence; a database lease allocates unused fictional numbers for each run.
+`result-1280.json` and `result-390.json` preserve the exercised revision and
+flows beside the screenshots. The unchanged Inbox reader is asserted without
+adding an unrelated PR screenshot. The callback-correlation regression and
+live identity-reader check also passed: 20 API tests, no skips. API/admin/
+worker/team-admin type checks passed through Turbo. These results do not
+establish live Twilio or Meta messaging.
 
 The review's suggested provider-failure causes were not adopted: this backend
 already verifies the completed Facebook proof. Recovery instead points to the

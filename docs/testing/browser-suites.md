@@ -671,7 +671,7 @@ They run locally on request, never in GitHub Actions; the rules are in
   `.env`) rather than killing the holder or verifying against its server.
   `predev` names the holder and the variable to set. Within a worktree the pair
   stays put once the servers are up; the full rule is in
-  [`AGENTS.md`](../../AGENTS.md) → "Ports".
+  [the development-server guide](../running-the-apps/development-server.md#ports).
 - **Production promotion uses the exact-SHA gate:** Deploy promotes the newest
   `main` commit CI has verified — by its own successful trusted main CI run, or
   by a successful branch run on its identical tree — the tip when it is

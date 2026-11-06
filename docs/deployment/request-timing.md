@@ -177,3 +177,10 @@ no Deploy workflow running).
 **Undo:** `ALTER SYSTEM RESET <setting>;` for each, `SELECT pg_reload_conf();`,
 and for the preload a `docker restart nessie-postgres` after
 `ALTER SYSTEM RESET shared_preload_libraries;` (drop the extension first).
+
+## Focused verification
+
+With `DATABASE_URL` exported, run `pnpm exec turbo run test:request-timing
+--filter=@nessie/api --filter=@nessie/runtime --filter=@nessie/db --concurrency=1`.
+Coverage includes `Server-Timing`, `Timing-Allow-Origin` and the slow-query log.
+Only the database leg opens PostgreSQL, read-only.
