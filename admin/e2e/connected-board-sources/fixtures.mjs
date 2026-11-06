@@ -45,7 +45,7 @@ export const createConnectedBoardSourceFixtures = () => {
     name: 'UnlikeOtherAI QA local work', position: 1, projectId: ids.project, style: 'kanban',
   }
   const source = {
-    connectionId: ids.connection, connectionOwnerDisplayName: 'Alex Example', connectionOwnerUserId: ids.user,
+    boardId: ids.board, connectionId: ids.connection, connectionOwnerDisplayName: 'Alex Example', connectionOwnerUserId: ids.user,
     container: { id: 'linear-unlikeotherai-qa', name: 'UnlikeOtherAI QA' }, containerKey: 'linear-unlikeotherai-qa',
     healthDetail: null, healthReason: null, healthState: 'active', id: ids.source, itemCount: 4,
     lastErrorCode: null, lastSyncCompletedAt: now, lastSyncStartedAt: null, name: sourceName,
