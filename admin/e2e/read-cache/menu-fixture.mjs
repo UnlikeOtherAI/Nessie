@@ -1,6 +1,6 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
-import { ChannelDirectoryEntrySchema, ConversationReminderListSchema, DocumentStreamListResponseSchema,
+import { ChannelDirectoryEntrySchema, ChannelRecordSchema, ConversationReminderListSchema, DocumentStreamListResponseSchema,
   TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
   UoaBillingCapabilitySchema } from '@nessie/schemas'
 
@@ -78,6 +78,9 @@ export const menuSavedReadFixture = () => {
     }
     const json = (data) => route.fulfill({ json: { data } })
     if (path === '/api/favorites') return json(favorites)
+    if (path === `/api/dm/${sidebar.personId}` && route.request().method() === 'POST') {
+      return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
+    }
     if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
       json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
     for (const channel of navigationChannels) {
