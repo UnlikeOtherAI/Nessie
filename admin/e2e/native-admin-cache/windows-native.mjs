@@ -50,6 +50,8 @@ const connect = async () => {
   throw error ?? new Error('Native WebView2 page not found')
 }
 const stop = async (graceful = false) => {
+  if (graceful) await page.getByRole('button', { name: 'Close window', exact: true }).click()
+    .catch((error) => { if (!page.isClosed()) throw error })
   launch('Stop', graceful)
   await browser?.close().catch(() => undefined)
   browser = undefined

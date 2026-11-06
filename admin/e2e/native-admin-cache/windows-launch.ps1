@@ -32,7 +32,6 @@ if($Action -eq 'Start') {
         throw 'Refusing to stop a different process'
       }
       if($Graceful) {
-        $null=$p.CloseMainWindow()
         if(-not $p.WaitForExit(5000)){throw 'The owned native window did not close normally'}
       } else {taskkill.exe /PID $saved.pid /T /F | Out-Null}
     }
