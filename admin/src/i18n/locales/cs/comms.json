@@ -184,7 +184,8 @@
       "title": "Weby",
       "seen": "Přihlašovací formulář · naposledy {{when}}",
       "seenContact": "Kontaktní formulář · naposledy {{when}}"
-    }
+    },
+    "whatsappWaiting": "Zatím není aktivní"
   },
   "sync": {
     "action": "Synchronizovat",
@@ -1140,7 +1141,7 @@
     "loadFailed": "Připojení se nepodařilo načíst. Zkuste to znovu.",
     "retry": "Zkusit znovu",
     "failed": "Připojení se nepodařilo dokončit. Zkuste to znovu.",
-    "numberBusy": "Toto číslo tady nelze připojit. Zkontrolujte svá rozpracovaná připojení nebo použijte jiné číslo.",
+    "numberBusy": "Toto číslo nelze připojit. Zkontrolujte, zda je správné, nebo zadejte jiné. Pokud jste ho už začali připojovat, zavřete toto okno a dokončete připojení přes Přidat kanál › WhatsApp.",
     "notConfigured": "WhatsApp na tomto serveru Nessie zatím není nastaven.",
     "adminOnly": "WhatsApp může připojit správce týmu.",
     "pending": "Dokončit připojení čísla",
@@ -1162,6 +1163,7 @@
     },
     "nameHelp": "Váš tým uvidí tento název v doručené poště, například „WhatsApp podpory“.",
     "close": "Zavřít",
-    "pendingLead": "Tato čísla jste začali připojovat. Vyberte jedno a dokončete připojení, nebo připojte jiné číslo."
+    "pendingLead": "Tato čísla jste začali připojovat. Vyberte jedno a dokončete připojení, nebo připojte jiné číslo.",
+    "openInbox": "Otevřít doručené zprávy"
   }
 }

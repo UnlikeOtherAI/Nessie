@@ -184,7 +184,8 @@
       "title": "Websites",
       "seen": "Signup form · seen {{when}}",
       "seenContact": "Contact form · seen {{when}}"
-    }
+    },
+    "whatsappWaiting": "Not active yet"
   },
   "sync": {
     "action": "Sync",
@@ -1125,7 +1126,7 @@
     "loadFailed": "Your connections could not be loaded. Try again.",
     "retry": "Try again",
     "failed": "The connection could not be completed. Try again.",
-    "numberBusy": "This number can’t be connected here. Check the connections you’ve already started, or use a different number.",
+    "numberBusy": "This number can’t be connected. Check it’s correct or enter a different number. If you started connecting it earlier, close this and open Add channel › WhatsApp to finish.",
     "notConfigured": "WhatsApp isn’t set up on this Nessie server yet.",
     "adminOnly": "A team administrator can connect WhatsApp.",
     "pending": "Finish connecting a number",
@@ -1147,6 +1148,7 @@
     },
     "nameHelp": "Your team sees this name in the Inbox, for example “Support WhatsApp”.",
     "close": "Close",
-    "pendingLead": "You started connecting these numbers. Pick one to finish, or connect a different number."
+    "pendingLead": "You started connecting these numbers. Pick one to finish, or connect a different number.",
+    "openInbox": "Open Inbox"
   }
 }

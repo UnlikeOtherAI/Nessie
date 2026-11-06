@@ -15,8 +15,8 @@ button:disabled{opacity:.6;cursor:wait}button:focus-visible{outline:3px solid #2
 #return{background:transparent;color:#202124;border:1px solid #aaa}
 #status:empty{margin:0} [hidden]{display:none!important}
 </style></head><body><main><div class="brand">Nessie</div><h1 id="title">Connect WhatsApp</h1>
-<p id="lead"></p><p id="number"></p><button id="continue" type="button" hidden></button>
-<p id="status" role="status" aria-live="polite"></p><button id="return" type="button" hidden></button>
+<p id="lead"></p><p id="number"></p><p id="status" role="status" aria-live="polite"></p>
+<button id="continue" type="button" hidden></button><button id="return" type="button" hidden></button>
 <p id="close-tab" hidden></p>
 </main><div id="fb-root"></div>
 <script nonce="${nonce}">

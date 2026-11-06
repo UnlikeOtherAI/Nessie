@@ -184,7 +184,8 @@
       "title": "Sites web",
       "seen": "Formulaire d’inscription · vu {{when}}",
       "seenContact": "Formulaire de contact · vu {{when}}"
-    }
+    },
+    "whatsappWaiting": "Pas encore actif"
   },
   "sync": {
     "action": "Synchroniser",
@@ -1125,7 +1126,7 @@
     "loadFailed": "Impossible de charger vos connexions. Réessayez.",
     "retry": "Réessayer",
     "failed": "La connexion n’a pas pu être terminée. Réessayez.",
-    "numberBusy": "Ce numéro ne peut pas être connecté ici. Vérifiez les connexions que vous avez commencées ou utilisez un autre numéro.",
+    "numberBusy": "Ce numéro ne peut pas être connecté. Vérifiez-le ou saisissez-en un autre. Si vous aviez déjà commencé à le connecter, fermez cette fenêtre et ouvrez Ajouter un canal › WhatsApp pour terminer.",
     "notConfigured": "WhatsApp n’est pas encore configuré sur ce serveur Nessie.",
     "adminOnly": "Un administrateur d’équipe peut connecter WhatsApp.",
     "pending": "Terminer la connexion d’un numéro",
@@ -1147,6 +1148,7 @@
     },
     "nameHelp": "Votre équipe voit ce nom dans la boîte de réception, par exemple « WhatsApp assistance ».",
     "close": "Fermer",
-    "pendingLead": "Vous avez commencé à connecter ces numéros. Choisissez-en un pour terminer, ou connectez un autre numéro."
+    "pendingLead": "Vous avez commencé à connecter ces numéros. Choisissez-en un pour terminer, ou connectez un autre numéro.",
+    "openInbox": "Ouvrir la boîte de réception"
   }
 }

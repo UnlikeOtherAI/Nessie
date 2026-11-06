@@ -20,6 +20,9 @@ const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       </div>
     )
   }
+  if (endpoint.provider === 'whatsapp' && endpoint.status === 'read_only') {
+    return <div className="mt-1 text-xs text-[color:var(--tx3)]">{t('accounts.whatsappWaiting')}</div>
+  }
   if (!isMetaProvider(endpoint.provider)) {
     return <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</div>
   }

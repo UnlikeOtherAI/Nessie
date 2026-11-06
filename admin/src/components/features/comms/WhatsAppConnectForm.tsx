@@ -48,6 +48,8 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
   const errorCode = begin.error instanceof ApiClientError ? begin.error.code : null
   const error = errorCode === 'WHATSAPP_NOT_CONFIGURED' ? 'notConfigured'
     : errorCode === 'NUMBER_ALREADY_CONNECTING' ? 'numberBusy' : 'failed'
+  const numberBusy = (openingError || begin.isError) && error === 'numberBusy'
+  const phoneError = invalid.phone ? t('whatsapp.invalid') : numberBusy ? t('whatsapp.numberBusy') : undefined
   const busy = begin.isPending || leaving
   const launch = async (input: WhatsAppConnectInput | { sessionId: string }) => {
     setOpeningError(false)
@@ -137,10 +139,11 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
   </div>
   return <form className="space-y-4" data-testid="whatsapp-connect-form" onSubmit={submit}>
     <p className="text-sm text-[color:var(--tx2)]">{t('whatsapp.lead')}</p>
-    <FormField error={invalid.phone ? t('whatsapp.invalid') : undefined} help={invalid.phone ? undefined : t('whatsapp.phoneHelp')}
+    <FormField error={phoneError} help={phoneError ? undefined : t('whatsapp.phoneHelp')}
       label={t('whatsapp.phone')} required>
       <Input autoComplete="tel" disabled={busy} inputMode="tel" required onChange={event => {
         idempotencyKey.current = crypto.randomUUID(); setPhoneNumber(event.target.value); setNewNumber(true)
+        begin.reset(); setOpeningError(false); setInvalid(value => ({ ...value, phone: false }))
       }}
         placeholder="+447700900001" type="tel" value={phoneNumber} />
     </FormField>
@@ -155,6 +158,7 @@ export const WhatsAppConnectForm = ({ onBack, onSession, onConnected, sessionId,
         {busy ? t('whatsapp.opening') : t('whatsapp.continue')}
       </button>{back}
     </div>
-    {openingError || begin.isError ? <Notice role="alert" tone="danger">{t(`whatsapp.${error}`)}</Notice> : null}
+    {(openingError || begin.isError) && !numberBusy
+      ? <Notice role="alert" tone="danger">{t(`whatsapp.${error}`)}</Notice> : null}
   </form>
 }

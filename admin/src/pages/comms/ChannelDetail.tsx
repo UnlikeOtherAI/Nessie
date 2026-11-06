@@ -64,7 +64,7 @@ const PendingWhatsAppChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       <Notice className="my-3" tone="info">{t('whatsapp.state.connected')}</Notice>
       <button className="admin-button admin-button-secondary admin-button-compact" type="button"
         onClick={() => void openRoute(`/comms/inbox?view=all&endpoint=${encodeURIComponent(endpoint.id)}`)}>
-        {t('navigation.inbox')}
+        {t('whatsapp.openInbox')}
       </button>
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
     </>

@@ -184,7 +184,8 @@
       "title": "Sitios web",
       "seen": "Formulario de suscripción · visto {{when}}",
       "seenContact": "Formulario de contacto · visto {{when}}"
-    }
+    },
+    "whatsappWaiting": "Aún no está activo"
   },
   "sync": {
     "action": "Sincronizar",
@@ -1125,7 +1126,7 @@
     "loadFailed": "No se pudieron cargar las conexiones. Inténtalo de nuevo.",
     "retry": "Reintentar",
     "failed": "No se pudo completar la conexión. Inténtalo de nuevo.",
-    "numberBusy": "Este número no se puede conectar aquí. Revisa las conexiones que ya has iniciado o usa otro número.",
+    "numberBusy": "No se puede conectar este número. Comprueba que sea correcto o introduce otro. Si ya habías empezado a conectarlo, cierra esta ventana y abre Añadir canal › WhatsApp para terminar.",
     "notConfigured": "WhatsApp aún no está configurado en este servidor Nessie.",
     "adminOnly": "Un administrador del equipo puede conectar WhatsApp.",
     "pending": "Terminar de conectar un número",
@@ -1147,6 +1148,7 @@
     },
     "nameHelp": "Tu equipo ve este nombre en la bandeja de entrada, por ejemplo «WhatsApp de asistencia».",
     "close": "Cerrar",
-    "pendingLead": "Has empezado a conectar estos números. Elige uno para terminar o conecta un número diferente."
+    "pendingLead": "Has empezado a conectar estos números. Elige uno para terminar o conecta un número diferente.",
+    "openInbox": "Abrir la bandeja de entrada"
   }
 }
