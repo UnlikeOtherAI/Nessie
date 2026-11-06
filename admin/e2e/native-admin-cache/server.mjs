@@ -4,6 +4,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { menuSavedReadFixture } from '../read-cache/menu-fixture.mjs'
+import { MeResponseSchema } from '@nessie/schemas'
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -64,6 +65,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
           request: () => ({ url: () => url.href, method: () => request.method,
             postDataJSON: () => JSON.parse(body) }),
           fulfill: async ({ json, body, status = 200, contentType, headers = {} }) => {
+            if (path === '/api/auth/me' && json?.data?.user) {
+              // Older menu fixtures predate the current provider enum. A
+              // startup snapshot must pass the same schema as a real /me.
+              json = { ...json, data: MeResponseSchema.parse({ ...json.data,
+                auth: { ...json.data.auth, providerType: 'local-bootstrap' } }) }
+            }
             const payload = Buffer.from(json !== undefined ? JSON.stringify(json) : body ?? '')
             record.bytes = payload.length; record.status = status
             response.writeHead(status, { 'Content-Type': contentType ?? 'application/json',
