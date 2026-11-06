@@ -117,7 +117,13 @@ try {
   assert.equal((await stage(c)).active, c.version)
   await page.reload(); await assertVersion(c)
   await assertVersion(b, older)
+  const oldWindowStatus = await rpc(older, { action: 'status', version: b.version })
+  assert.equal(oldWindowStatus.pinnedVersion, b.version, 'foreground readiness retains the old window pin')
+  assert.equal(oldWindowStatus.selected, c.version)
   const d = await release('D')
+  assert.equal((await rpc(page, { action: 'status', version: d.version })).pinnedVersion, null,
+    'a newly loaded unaccepted version cannot establish its own pin')
+  assert.equal((await stage(d, 'seed')).ok, false, 'seeding cannot accept an unselected deployment')
   assert.equal((await stage(d, 'accept', older)).active, d.version)
   await older.reload(); await assertVersion(d, older)
   await assertVersion(c)
@@ -143,6 +149,16 @@ try {
   await rpc(page, { action: 'cancel', operationId: tombstone, version: e.version })
   assert.equal((await stage(e, 'accept', page, { operationId: tombstone })).ok, false)
   await record('interrupted acceptance and cancellation tombstone prevent late activation')
+
+  fixture.holdPath(blocked)
+  const superseded = stage(e)
+  await new Promise((done) => setTimeout(done, 150))
+  await rpc(older, { action: 'dismiss', version: e.version })
+  fixture.releasePath(blocked)
+  const supersededResult = await superseded
+  assert.equal(supersededResult.operation.status, 'conflict')
+  assert.equal((await status()).active, d.version)
+  await record('newer Cancel fences an acceptance owned by another renderer')
 
   await clearHttpCache()
   fixture.corrupt(blocked)

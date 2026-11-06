@@ -36,6 +36,13 @@ declined update therefore cannot change that selection when the app is killed
 during its first download. Preparation retries; incomplete files remain outside
 the runnable active pointer.
 
+Document pins and installation selection are distinct. A window already pinned
+to an older accepted release stays there when another window accepts an update;
+foreground seeding does not reload it. A newly uncontrolled document cannot pin
+an unaccepted deployment or seed it beside the installation's selection. Every
+explicit dismissal advances the consent generation, fencing activation by an
+older in-flight acceptance, including one whose renderer has been replaced.
+
 The nginx image publishes content-addressed objects and manifests into the
 explicit named volume `nessie-admin-release-archive`, outside every checkout.
 Objects are deduplicated by hash; an existing immutable filename is never
