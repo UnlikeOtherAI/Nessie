@@ -90,7 +90,14 @@
     try {
       return await fetchResource(file.url, 'only-if-cached', signal, (response) => verifiedResponse(file, response))
     } catch { /* Only-if-cached is optional in WebKit and never issues a network request. */ }
-    return fetchResource(objectPath(file), 'force-cache', signal, (response) => verifiedResponse(file, response))
+    try {
+      return await fetchResource(objectPath(file), 'force-cache', signal, (response) => verifiedResponse(file, response))
+    } catch (error) {
+      if (signal?.aborted) throw error
+      // A failed or corrupt HTTP-cache object must not permanently poison an
+      // exact-release repair. Re-read that same immutable object from its origin.
+      return fetchResource(objectPath(file), 'reload', signal, (response) => verifiedResponse(file, response))
+    }
   }
   const prepare = async (op, manifestSha256, signal) => {
     const existing = await store.attach(op.id)
