@@ -131,8 +131,10 @@ reproduced gradual sidebar population: project channels had no saved navigation
 projection and Starred resolved agent IDs through the live directory. Returning
 content work therefore also restores scoped channel/people display metadata and
 uses saved agent identities for Starred and pictures. Canonical records retain
-authority. This follow-up needs held-response desktop/phone checks and matched
-physical-tablet restart evidence before its startup improvement is claimed.
+authority. Held-response desktop/phone checks now pass, including saved-person
+navigation, directory refusal and account retirement. Matched physical-tablet
+restart evidence and Update/Cancel remain pending before claiming its Android
+startup improvement.
 
 The Linux production check exposed gzip expanding the favicon from 2,125
 decoded bytes to 2,150 wire bytes. The correction limits the decoded stream and

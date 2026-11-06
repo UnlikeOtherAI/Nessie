@@ -1,6 +1,7 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
-import { ChannelDirectoryEntrySchema, ChannelRecordSchema, ConversationReminderListSchema, DocumentStreamListResponseSchema,
+import { ChannelDirectoryEntrySchema, ChannelRecordSchema, ConversationReminderListSchema,
+  DocumentStreamListResponseSchema,
   TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
   UoaBillingCapabilitySchema } from '@nessie/schemas'
 

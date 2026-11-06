@@ -1,0 +1,43 @@
+{
+  "baselineSource": "1400c97ca0a6d487354e6ee78d4500e5057a40ec",
+  "finalBuildSource": "765e27c35a24f310c70b50ba18ce682d5043cc55",
+  "harnessSource": "ac9980e57573a9f79de28debf018dc669b50d229",
+  "productSourceTree": "cd6ad5f19116f4d1d80884230bfba46917ba17e7",
+  "host": "Maxis Windows 11",
+  "engine": "Chromium 156.0.8078.80",
+  "method": "Separate persistent profiles primed using exact compiled releases, browser processes closed, warm restart with live session and navigation sources held. Real HTTP server without Playwright routing.",
+  "scope": "Synthetic navigation restoration; neither Android runtime latency nor full message restoration.",
+  "heldResponses": [
+    "/api/auth/me",
+    "/api/channels",
+    "/api/agents",
+    "/api/agents?scope=all",
+    "/api/users",
+    "/api/favorites"
+  ],
+  "journeys": [
+    "desktop/phone baseline gap reproduced",
+    "desktop/phone saved Starred agent/person/channel and project channel restored while all six reads held",
+    "saved person opens through live authorized POST DM lookup while people directory remains held",
+    "live people refusal retires saved people navigation",
+    "account switch retires navigation before replacement reads return"
+  ],
+  "screenshots": [
+    {
+      "file": "desktop-baseline-held.png",
+      "sha256": "9795e7c478a46d34a3fa6702c9a5e1d8978fbfe99dcebbf9180ec3aec4d3aaed"
+    },
+    {
+      "file": "desktop-final-held.png",
+      "sha256": "094586ae648aac58d346151b644e36955db228f926ef151eb13f9fe52efafc51"
+    },
+    {
+      "file": "phone-baseline-held.png",
+      "sha256": "3905473ed02458f8e20282bfec98768357a3b489359b2952e560209787ddcb92"
+    },
+    {
+      "file": "phone-final-held.png",
+      "sha256": "4468a0d4fd2e75b5a021b3f17254389fb5376b56a586f98ec89f676aa9e1ca86"
+    }
+  ]
+}
