@@ -69,6 +69,15 @@ for (const [name, options] of Object.entries({
       })
       assert.equal((await cacheStatus(priorPage)).cacheable, undefined)
       await writeFile(workerPath, worker)
+      await priorPage.goto(`${fixture.origin}/newsletter/subscribe/${nativeCachePublicFormId}`)
+      let migrated = await cacheStatus(priorPage)
+      const migrationDeadline = Date.now() + 30_000
+      while (migrated.cacheable === undefined && Date.now() < migrationDeadline) {
+        await delay(100)
+        migrated = await cacheStatus(priorPage)
+      }
+      assert.equal(migrated.cacheable, false)
+      assert.equal(migrated.selected, null, 'protocol negotiation cannot select a release from a public document')
       await priorPage.goto(`${fixture.origin}/channels`)
       await priorPage.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
       const version = await priorPage.locator('meta[name="nessie-admin-release"]').getAttribute('content')
