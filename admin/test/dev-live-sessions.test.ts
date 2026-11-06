@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { QueryClient, type InfiniteData } from '@tanstack/react-query'
+
+import { groupDevTasks, toDevTask } from '../src/lib/dev-work'
+import {
+  DEV_TASKS_FALLBACK_MS, DEV_TASKS_RECHECK_MS, type DevTaskPage, type DevTaskRow,
+} from '../src/facades/executors/dev-tasks'
+import { applySessionChange, patchSessionRow } from '../src/facades/executors/realtime'
+import { executorKeys } from '../src/facades/executors/keys'
+
+const COMPUTER = '11111111-0000-4000-8000-000000000001'
+const row = (sessionId: string, patch: Partial<DevTaskRow> = {}): DevTaskRow => ({
+  agent: 'codex', executorId: COMPUTER, executorLabel: 'Studio Mac', root: 'nessie', sessionId, shared: false,
+  status: 'working', title: sessionId, updatedAt: '2026-11-05T12:00:00.000Z', ...patch,
+})
+const approval = (since: string, answerable = true) => ({ answerable, count: 1, kind: 'approval' as const, since })
+
+test('a session waiting on its owner needs them, whatever its wire status says', () => {
+  // Codex asking for an approval is still mid-turn, and a session found open
+  // on the computer stays `unknown` until it is answered there.
+  assert.equal(toDevTask(row('a', { pending: approval('2026-11-05T11:00:00.000Z') })).stage, 'attention')
+  assert.equal(toDevTask(row('b', { status: 'unknown', pending: approval('2026-11-05T11:00:00.000Z', false) })).stage,
+    'attention')
+  // A finished session is history even if a stale summary rode along.
+  assert.equal(toDevTask(row('c', { status: 'closed', pending: approval('2026-11-05T11:00:00.000Z') })).stage,
+    'finished')
+  assert.equal(toDevTask(row('d')).stage, 'running')
+})
+
+test('work waiting on an answer is listed before work that only waits for its next message', () => {
+  const groups = groupDevTasks([
+    toDevTask(row('turn-ended', { status: 'waiting_for_input', updatedAt: '2026-11-05T12:30:00.000Z' })),
+    toDevTask(row('asked-later', { pending: approval('2026-11-05T12:10:00.000Z') })),
+    toDevTask(row('asked-first', { pending: approval('2026-11-05T12:05:00.000Z') })),
+  ])
+  assert.deepEqual(groups.attention.map((task) => task.id), ['asked-first', 'asked-later', 'turn-ended'])
+})
+
+test('the column slows to a fallback only while changes arrive live', () => {
+  assert.ok(DEV_TASKS_FALLBACK_MS > DEV_TASKS_RECHECK_MS)
+})
+
+test('a reported change patches the listed row, and an older one changes nothing', () => {
+  const listed = row('a', { pending: approval('2026-11-05T11:00:00.000Z') })
+  const settled = patchSessionRow(listed, {
+    executorId: COMPUTER, pending: null, sessionId: 'a', status: 'waiting_for_input',
+    updatedAt: '2026-11-05T12:01:00.000Z',
+  })
+  assert.equal(settled.status, 'waiting_for_input')
+  assert.equal('pending' in settled, false, 'the answered request leaves the row')
+  const stale = patchSessionRow(settled, {
+    executorId: COMPUTER, pending: approval('2026-11-05T11:00:00.000Z'), sessionId: 'a', status: 'working',
+    updatedAt: '2026-11-05T11:59:00.000Z',
+  })
+  assert.equal(stale, settled)
+})
+
+test('a change to a listed session moves its row at once; an unlisted one is read again', async () => {
+  const client = new QueryClient()
+  const page: DevTaskPage = { data: [row('a'), row('b')] } as DevTaskPage
+  client.setQueryData<InfiniteData<DevTaskPage>>(executorKeys.devTasks(), { pageParams: [undefined], pages: [page] })
+  applySessionChange(client, {
+    executorId: COMPUTER, pending: approval('2026-11-05T12:02:00.000Z'), sessionId: 'b', status: 'working',
+    updatedAt: '2026-11-05T12:02:00.000Z',
+  })
+  const after = client.getQueryData<InfiniteData<DevTaskPage>>(executorKeys.devTasks())
+  assert.deepEqual(after?.pages[0]?.data.map((entry) => entry.pending?.kind ?? null), [null, 'approval'])
+  assert.equal(client.getQueryState(executorKeys.devTasks())?.isInvalidated, false)
+  applySessionChange(client, {
+    executorId: COMPUTER, pending: null, sessionId: 'new', status: 'starting', updatedAt: '2026-11-05T12:03:00.000Z',
+  })
+  assert.equal(client.getQueryState(executorKeys.devTasks())?.isInvalidated, true)
+  client.clear()
+})

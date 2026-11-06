@@ -11,7 +11,13 @@
   "row": {
     "label": "{{title}} — {{program}} en {{computer}}",
     "title": "{{program}} en la carpeta {{folder}}",
-    "waiting": "Esperando una entrada"
+    "waiting": "Esperando una entrada",
+    "pending": {
+      "approval": "Necesita aprobación",
+      "question": "Tiene una pregunta",
+      "secret": "Pide un secreto"
+    },
+    "pendingElsewhere": "Esperando aprobación en {{program}}"
   },
   "filter": {
     "label": "Acotar la lista",

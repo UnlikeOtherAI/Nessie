@@ -52,6 +52,20 @@ export type DevMenuInput = {
 }
 
 /**
+ * What the session is waiting on its owner for, in a few words. It leads the
+ * second line, because at a sidebar's width the end of the line is the part
+ * that is cut. One Nessie cannot answer — a session open in its own client —
+ * says where it can be.
+ */
+const pendingLine = (task: DevTask, input: DevMenuInput): string | null => {
+  if (!task.pending) return null
+  if (!task.pending.answerable) {
+    return input.t('row.pendingElsewhere', { program: EXECUTOR_CODING_AGENT_LABELS[task.agent] })
+  }
+  return input.t(`row.pending.${task.pending.kind}`)
+}
+
+/**
  * Two lines, as the work itself reads: what it is, and where and when it is
  * happening. The computer is not decoration — the same task means something
  * different on a person's laptop and on the build box — and at a sidebar's
@@ -59,31 +73,40 @@ export type DevMenuInput = {
  * this row draws its own name through `labelNode` rather than taking the
  * one-line default.
  */
-const taskRow = (task: DevTask, input: DevMenuInput): SidebarMenuItem => ({
-  ariaLabel: input.t('row.label', {
-    computer: task.computer,
-    program: EXECUTOR_CODING_AGENT_LABELS[task.agent],
-    title: task.title,
-  }),
-  id: task.id,
-  kind: 'row',
-  label: task.title,
-  labelNode: (
-    <span className="flex min-w-0 flex-1 flex-col justify-center gap-[1px] py-1">
-      <span className="truncate text-[color:var(--tx)]">{task.title}</span>
-      <span className="truncate text-xs font-normal text-[color:var(--tx3)]">
-        {`${task.computer} · ${task.root} · ${task.stage === 'attention'
-          ? input.t('row.waiting') : input.since(task.updatedAt)}`}
+const taskRow = (task: DevTask, input: DevMenuInput): SidebarMenuItem => {
+  const pending = pendingLine(task, input)
+  const second = pending
+    ? `${pending} · ${task.computer} · ${task.root}`
+    : `${task.computer} · ${task.root} · ${task.stage === 'attention'
+      ? input.t('row.waiting') : input.since(task.updatedAt)}`
+  return {
+    ariaLabel: input.t('row.label', {
+      computer: task.computer,
+      program: EXECUTOR_CODING_AGENT_LABELS[task.agent],
+      title: task.title,
+    }),
+    // Only a request Nessie can answer is an alert: one waiting in another
+    // client is news, not something to do here.
+    badge: task.pending?.answerable
+      ? { count: task.pending.count, label: pending ?? undefined, testId: `dev-task-pending-${task.id}` }
+      : undefined,
+    id: task.id,
+    kind: 'row',
+    label: task.title,
+    labelNode: (
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-[1px] py-1">
+        <span className="truncate text-[color:var(--tx)]">{task.title}</span>
+        <span className="truncate text-xs font-normal text-[color:var(--tx3)]">{second}</span>
       </span>
-    </span>
-  ),
-  leading: { icon: AGENT_ICONS[task.agent] },
-  prewarm: devTaskPath(task.computerId, task.id),
-  selection: input.currentTaskId === task.id ? 'current' : undefined,
-  testId: `dev-task-${task.id}`,
-  title: input.t('row.title', { folder: task.root, program: EXECUTOR_CODING_AGENT_LABELS[task.agent] }),
-  to: devTaskPath(task.computerId, task.id),
-})
+    ),
+    leading: { icon: AGENT_ICONS[task.agent] },
+    prewarm: devTaskPath(task.computerId, task.id),
+    selection: input.currentTaskId === task.id ? 'current' : undefined,
+    testId: `dev-task-${task.id}`,
+    title: input.t('row.title', { folder: task.root, program: EXECUTOR_CODING_AGENT_LABELS[task.agent] }),
+    to: devTaskPath(task.computerId, task.id),
+  }
+}
 
 const countOf = (rows: readonly DevTask[], input: DevMenuInput, stage: DevStage): SidebarMenuCount => ({
   label: input.t('stage.count', { count: rows.length, stage: input.t(`stage.${stage}`) }),

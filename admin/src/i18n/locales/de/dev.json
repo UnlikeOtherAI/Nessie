@@ -11,7 +11,13 @@
   "row": {
     "label": "{{title}} — {{program}} auf {{computer}}",
     "title": "{{program}} im Ordner {{folder}}",
-    "waiting": "Wartet auf Eingabe"
+    "waiting": "Wartet auf Eingabe",
+    "pending": {
+      "approval": "Braucht eine Freigabe",
+      "question": "Hat eine Frage",
+      "secret": "Bittet um ein Geheimnis"
+    },
+    "pendingElsewhere": "Wartet auf Freigabe in {{program}}"
   },
   "filter": {
     "label": "Liste eingrenzen",

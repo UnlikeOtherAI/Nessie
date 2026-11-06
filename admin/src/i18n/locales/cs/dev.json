@@ -12,7 +12,13 @@
   "row": {
     "label": "{{title}} — {{program}} na počítači {{computer}}",
     "title": "{{program}} ve složce {{folder}}",
-    "waiting": "Čeká na zadání"
+    "waiting": "Čeká na zadání",
+    "pending": {
+      "approval": "Čeká na schválení",
+      "question": "Má otázku",
+      "secret": "Žádá o tajný údaj"
+    },
+    "pendingElsewhere": "Čeká na schválení v {{program}}"
   },
   "filter": {
     "label": "Zúžit seznam",

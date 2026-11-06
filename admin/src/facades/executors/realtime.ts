@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
-import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import type { PagedResponse } from '../pagination/usePagedList'
-import type { ExecutorRecordResponse, ExecutorStatusChanged } from '@nessie/schemas'
+import type { ExecutorRecordResponse, ExecutorSessionChanged, ExecutorStatusChanged } from '@nessie/schemas'
 import { subscribeAgentActivity } from '../agents/activity-socket'
+import type { DevTaskPage, DevTaskRow } from './dev-tasks'
 import { executorKeys } from './keys'
+import { setExecutorLiveUpdates } from './live-updates'
 
 export const patchExecutorStatus = (
   current: ExecutorRecordResponse, update: ExecutorStatusChanged,
@@ -15,19 +17,64 @@ export const patchExecutorStatus = (
   }
 }
 
+/** One listed session brought up to what its computer just reported, unless the list already knows better. */
+export const patchSessionRow = (row: DevTaskRow, change: ExecutorSessionChanged): DevTaskRow => {
+  if (row.executorId !== change.executorId || row.sessionId !== change.sessionId) return row
+  if (row.updatedAt > change.updatedAt) return row
+  const next: DevTaskRow = { ...row, status: change.status, updatedAt: change.updatedAt }
+  if (change.pending) next.pending = change.pending
+  else delete next.pending
+  return next
+}
+
+/**
+ * A coding session changed on its computer: its status, or what it waits on
+ * its owner for. Dev's column is patched in place so the row moves the moment
+ * it happens; a session the column has not listed yet is read again, as is
+ * the session's own page and the computer's session lists, which hold content
+ * the event does not carry.
+ */
+export const applySessionChange = (queryClient: QueryClient, change: ExecutorSessionChanged): void => {
+  let listed = false
+  queryClient.setQueryData<InfiniteData<DevTaskPage>>(executorKeys.devTasks(), (data) => data ? {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      data: page.data.map((row) => {
+        if (row.executorId !== change.executorId || row.sessionId !== change.sessionId) return row
+        listed = true
+        return patchSessionRow(row, change)
+      }),
+    })),
+  } : data)
+  if (!listed) void queryClient.invalidateQueries({ queryKey: executorKeys.devTasks() })
+  void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(change.executorId, change.sessionId) })
+  void queryClient.invalidateQueries({ queryKey: executorKeys.codingSessions(change.executorId) })
+  void queryClient.invalidateQueries({ queryKey: executorKeys.hostSessions(change.executorId) })
+  void queryClient.invalidateQueries({ queryKey: executorKeys.hostSessions() })
+  void queryClient.invalidateQueries({ queryKey: executorKeys.runningSessions })
+}
+
 /**
  * One shell subscription updates the inventory and every mounted detail view.
  * With the reader's `userId` it also hears their own computers' folder sync
  * (`executor.folder_sync`, addressed to the owner alone), which re-reads the
- * computer's Sync tab and the Documents doorway.
+ * computer's Sync tab and the Documents doorway, and every coding session they
+ * may watch changing (`executor.session.changed`).
  */
 export const subscribeExecutorRealtime = (
   queryClient: QueryClient, token: string, organizationId: string, userId?: string,
 ) =>
   subscribeAgentActivity(token, {
     scope: { channelIds: [], dashboardIds: [], organizationId, executorInventory: true, ...(userId ? { userId } : {}) },
-    onState: () => undefined,
+    // Connected, the session lists stop re-reading on a short clock: changes
+    // arrive as events instead.
+    onState: (state) => setExecutorLiveUpdates(state === 'connected'),
     onMessage: (message) => {
+      if (message.type === 'event' && message.event === 'executor.session.changed') {
+        applySessionChange(queryClient, message.data)
+        return
+      }
       if (message.type === 'event' && message.event === 'executor.folder_sync') {
         void queryClient.invalidateQueries({ queryKey: executorKeys.folderSync(message.data.executorId) })
         void queryClient.invalidateQueries({ queryKey: executorKeys.folderSyncComputers })
@@ -70,6 +117,10 @@ export const useExecutorRealtime = (
   const queryClient = useQueryClient()
   useEffect(() => {
     if (!token || !organizationId) return
-    return subscribeExecutorRealtime(queryClient, token, organizationId, userId).unsubscribe
+    const subscription = subscribeExecutorRealtime(queryClient, token, organizationId, userId)
+    return () => {
+      subscription.unsubscribe()
+      setExecutorLiveUpdates(false)
+    }
   }, [organizationId, queryClient, token, userId])
 }
