@@ -155,6 +155,12 @@ scoped navigation follow-up still needs final matched samples and physical
 Update/Cancel verification; these baseline timings do not claim an improvement.
 The existing AppReveal emulator does not answer shell requests; no shared ADB
 server or device was reset. This APK is not a published universal installer.
+The [returning-navigation journey](native-admin-cache/evidence/returning-navigation/README.md)
+now reproduces that gap at the exact baseline and restores the same rows in the
+compiled final admin while the six relevant live responses remain held, at
+desktop and phone widths. Saved-person navigation, live directory refusal and
+account retirement pass. These controlled Chromium checks do not replace the
+pending physical-tablet final measurements or native update consent checks.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
 Matched Linux native runtime measurement remains unclaimed. The Fedora binary builds
