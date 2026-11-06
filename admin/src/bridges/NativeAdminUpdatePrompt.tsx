@@ -18,9 +18,11 @@ export const NativeAdminUpdatePrompt = () => {
           {t('adminUpdate.failed')}
         </p> : null}
         <div className="flex flex-wrap justify-end gap-2">
-          <button className="admin-button admin-button-secondary min-h-11" disabled={update.updating}
+          <button className="admin-button admin-button-secondary" disabled={update.updating}
+            style={{ minHeight: 44, minWidth: 44 }}
             onClick={() => { void dismissNativeAdminUpdate() }} type="button">{t('adminUpdate.cancel')}</button>
-          <button className="admin-button admin-button-primary min-h-11" disabled={update.updating}
+          <button className="admin-button admin-button-primary" disabled={update.updating}
+            style={{ minHeight: 44, minWidth: 44 }}
             onClick={() => { void acceptNativeAdminUpdate() }} type="button">
             {update.updating ? t('adminUpdate.updating') : t('adminUpdate.update')}
           </button>
