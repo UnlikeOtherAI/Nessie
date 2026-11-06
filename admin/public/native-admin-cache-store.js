@@ -51,13 +51,6 @@
     return value
   }
   const state = async () => await read('state') ?? emptyState()
-  const establish = (version) => transaction(({ rows, put }) => {
-    const old = current(rows)
-    if (old.selected || old.active) return old
-    const selected = { ...old, selected: version, generation: old.generation + 1 }
-    put('state', selected)
-    return selected
-  })
   const begin = (input) => transaction(({ rows, put }) => {
     const now = Date.now()
     const previous = rows.get(`operation:${input.id}`)
@@ -67,6 +60,12 @@
     }
     if (!Number.isFinite(input.deadline) || input.deadline <= now || input.deadline > now + MAX_OPERATION_MS
       || !Number.isSafeInteger(input.expectedGeneration) || input.expectedGeneration < 0) throw failure('invalid-operation')
+    const selected = current(rows)
+    const pinned = rows.get(`client:${input.owner}`)
+    if (input.kind === 'seed' && (selected.selected ?? selected.active) !== input.version
+      && !(pinned?.version === input.version && rows.get(`cache:${pinned.cacheName}`)?.phase === 'complete')) {
+      throw failure('seed-version')
+    }
     const value = { ...input, status: 'preparing', startedAt: now, updatedAt: now, cacheName: null }
     put(`operation:${input.id}`, value)
     return value
@@ -127,11 +126,12 @@
     return value
   })
   const dismiss = (version) => transaction(({ rows, put }) => {
-    const value = { ...current(rows), dismissed: version }
+    const old = current(rows)
+    const value = { ...old, dismissed: version, generation: old.generation + 1 }
     put('state', value)
     return value
   })
-  const pin = (clientId, version) => transaction(({ rows, put }) => {
+  const pinRecord = ({ rows, put }, clientId, version) => {
     const old = rows.get(`client:${clientId}`)
     const release = rows.get(`release:${version}`)
     if (!release) return null
@@ -140,6 +140,20 @@
     if (rows.get(`cache:${cacheName}`)?.phase !== 'complete') return null
     put(`client:${clientId}`, { version, cacheName, touchedAt: Date.now() })
     return { ...release, cacheName }
+  }
+  const pin = (clientId, version) => transaction((context) => pinRecord(context, clientId, version))
+  const clientState = (clientId, version) => transaction((context) => {
+    const { rows, put } = context
+    let selected = current(rows)
+    if (!selected.selected && !selected.active) {
+      selected = { ...selected, selected: version, generation: selected.generation + 1 }
+      put('state', selected)
+    }
+    const previous = rows.get(`client:${clientId}`)
+    const hasPin = previous?.version === version && rows.get(`cache:${previous.cacheName}`)?.phase === 'complete'
+    const allowed = hasPin || (selected.selected ?? selected.active) === version
+    const release = allowed ? pinRecord(context, clientId, version) : null
+    return { ...selected, pinnedVersion: release?.version ?? null }
   })
   const pinNavigation = (clientId) => transaction(({ rows, put }) => {
     const selected = current(rows).selected ?? current(rows).active
@@ -188,7 +202,7 @@
   const forgetRetired = (names) => transaction(({ rows, remove }) => {
     for (const name of names) if (rows.get(`cache:${name}`)?.phase === 'retiring') remove(`cache:${name}`)
   })
-  self.nessieNativeAdminStore = { MAX_OPERATION_MS, failure, read, state, establish, begin, attach, startCache,
+  self.nessieNativeAdminStore = { MAX_OPERATION_MS, failure, read, state, clientState, begin, attach, startCache,
     completeCache, commit, stop, dismiss, pin, pinNavigation, pinnedRelease, retire, forgetRetired,
     assertPreparing: async (id) => operation(new Map([[`operation:${id}`, await read(`operation:${id}`)]]), id) }
 })()

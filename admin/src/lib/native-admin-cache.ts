@@ -6,6 +6,7 @@ type Operation = { id: string; version: string; status: string }
 type CacheStatus = {
   protocol: number; active: string | null; selected: string | null; dismissed: string | null
   generation: number; maxOperationMs: number; operation?: Operation | null
+  pinnedVersion?: string | null
 }
 type UpdateState = { release: Release | null; updating: boolean; failed: boolean }
 type Command = {
@@ -82,7 +83,8 @@ const currentWorker = async (): Promise<ServiceWorker> => {
       const target = navigator.serviceWorker.controller ?? value.active
       if (target && target.state !== 'redundant') {
         try {
-          await post(target, { action: 'status', version: currentVersion! }, 1_500)
+          const status = await post(target, { action: 'status', version: currentVersion! }, 1_500)
+          if (status.pinnedVersion === undefined) throw new CacheError('unsupported-worker')
           if (target === (navigator.serviceWorker.controller ?? value.active) && usableWorker(target)) {
             readyTarget = target; return target
           }
@@ -182,7 +184,9 @@ const seed = async (): Promise<void> => {
   seedRunning = true
   try {
     const status = await command({ action: 'status', version: currentVersion })
-    if (status.selected && status.selected !== currentVersion) { window.location.reload(); return }
+    if (status.selected && status.selected !== currentVersion && status.pinnedVersion !== currentVersion) {
+      window.location.reload(); return
+    }
     if (status.active) return
     await command({ action: 'seed', version: currentVersion, operationId: crypto.randomUUID(),
       expectedGeneration: status.generation, deadline: Date.now() + Math.min(status.maxOperationMs, 4 * 60 * 1000) })

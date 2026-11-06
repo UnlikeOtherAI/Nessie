@@ -23,7 +23,8 @@
         const channel = new MessageChannel()
         const timer = setTimeout(() => { channel.port1.close(); done(null) }, 1_000)
         channel.port1.onmessage = ({ data }) => { clearTimeout(timer); channel.port1.close(); done(data) }
-        target.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2])
+        try { target.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2]) }
+        catch { clearTimeout(timer); channel.port1.close(); done(null) }
       })
       if (state?.ok && state.protocol === 1 && state.active === version) {
         await report({ kind: 'cache-ready', atMs: Date.now(), version, state })
@@ -47,8 +48,8 @@
           usableMs: performance.now(), authAnswered, summariesAnswered, version,
           paints: performance.getEntriesByType('paint').map((entry) => entry.toJSON()),
           navigation: performance.getEntriesByType('navigation').map((entry) => entry.toJSON()),
-          controlled: Boolean(navigator.serviceWorker?.controller) })
-        void cacheReady(version)
+          controlled: Boolean(navigator.serviceWorker?.controller) }).catch(() => undefined)
+        void cacheReady(version).catch(() => undefined)
       }))
       break
     }

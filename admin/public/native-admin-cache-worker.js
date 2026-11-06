@@ -174,10 +174,9 @@
         let result
         if (message.action === 'status') {
           if (HEX.test(message.version)) {
-            await store.establish(message.version)
-            await store.pin(event.source.id, message.version)
-          }
-          result = await store.state()
+            result = await store.clientState(event.source.id, message.version)
+          } else result = { ...await store.state(),
+            pinnedVersion: (await store.read(`client:${event.source.id}`))?.version ?? null }
         } else if (message.action === 'seed' || message.action === 'accept') {
           if (!HEX.test(message.version) || !/^[a-zA-Z0-9-]{1,100}$/.test(message.operationId)
             || message.manifestSha256 !== undefined && !HEX.test(message.manifestSha256)) throw store.failure('invalid-operation')
