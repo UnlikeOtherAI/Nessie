@@ -44,8 +44,8 @@ try {
     assert.deepEqual(requests, [], 'Finance mocks must not call the backend')
     await context.close()
   }
-  const journeys = await verifyFinanceJourneys(browser, ADMIN_URL)
-  await writeFile(resolve(output, 'results.json'), JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION,
+  const journeys = await verifyFinanceJourneys(browser, ADMIN_URL, output)
+  await writeFile(resolve(output, selected ? 'focused-results.json' : 'results.json'), JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION,
     results, journeys }, null, 2))
   console.log(`${results.length} Finance mock layouts rendered; no backend requests`)
 } finally {
