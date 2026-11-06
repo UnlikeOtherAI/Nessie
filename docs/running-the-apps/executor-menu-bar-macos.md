@@ -315,21 +315,22 @@ the bundle targets — or the packaged runtime will pin a different one.
 The app now bundles the native custody helper. Runtime preparation requires
 Cargo and compiles its publisher pin from `NESSIE_DESKTOP_SIGNING_TEAM_ID`.
 Inside-out signing rewrites the helper and Node hashes before sealing the app.
-For personal ChatGPT custody, the menu bar controller selects the exact matching
-root-owned immutable release and invokes its native creator for every CLI operation
-and daemon. Without that installed release, ordinary local controls retain their
-existing runtime; personal authentication still refuses the unverified context.
+The menu bar controller selects the installed Root-owned immutable factory,
+independently of its bundled runtime version. It invokes that native creator
+for activity and personal authentication; missing or partial setup never falls
+back to bundled Node for those operations.
 
-`node executor/packaging/macos/build-custody-package.mjs <prepared-runtime> <output> <version>`
-assembles a separate root-owned custody payload and never installs it. Release
-output additionally requires a matching `NESSIE_EXECUTOR_INSTALLER_SIGNING_IDENTITY`
-of type Developer ID Installer, notarization and Gatekeeper install assessment.
-Use the finalized runtime under the built app's `Contents/Resources/executor-runtime`,
-not the intermediate pre-signing runtime. Development DMGs finalize that layout
-without signing; native publisher checks still categorically reject activation.
-The existing unsigned-development opt-in produces a conspicuously marked candidate
-that must not be installed or published. The Application and Installer certificates
-are external prerequisites for successful signed installed verification.
+The signed DMG carries the sealed runtime and an app-bundled native LaunchDaemon.
+`SMAppService` registers it, and the local Settings page opens Apple's one-time
+background-helper approval. The helper copies and validates a private readonly
+snapshot before installing the immutable runtime. Updates verify the notarized
+DMG, preserve the custody inode, drain work and atomically exchange the app.
+This route uses the existing Developer ID Application identity and needs no
+Developer ID Installer certificate or additional Apple Developer sign-in.
+The former separate PKG is a superseded prototype. The implementation and its
+remaining installed gates live in the public repository's
+[Mac helper contract](https://github.com/UnlikeOtherAI/nessie-executor/blob/codex/executor-updates-20261105/docs/macos-update-helper.md).
+Unsigned development images remain ineligible and must never be installed or published.
 
 ### In CI
 

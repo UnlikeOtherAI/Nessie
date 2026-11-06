@@ -24,7 +24,14 @@ launchd job used the existing GUI session. These candidates also remain uninstal
 Initial Unix retirement of pre-updater creators and removal/repair behavior are
 now implemented in source. The shared Settings bootstrap message and its recovery
 passed 15 headless journeys, including matching captures and all seven locales.
-The macOS Installer certificate, installed legacy-creator retirement, late Stop
+The Mac now reuses the existing Desktop Developer ID Application certificate and
+keychain identity with a signed DMG and an approved app-bundled native helper;
+no Installer certificate or Account Holder sign-in is required. The revised
+`e511bf8` 0.9.0 app and DMG passed signing, notarization, stapling and Gatekeeper.
+The verified app is installed on the Mac, and its real Settings setup action
+opens macOS background-helper approval. That manual test exposed a missing-record
+registration case, now covered in source. Approved helper startup and an actual
+upgrade remain unverified. Installed legacy-creator retirement, late Stop
 handling during restart, uninstall/rollback acceptance and signed installed recovery remain
 delivery work. The current Maxis executor stays running while candidates are
 prepared.
