@@ -9,3 +9,30 @@ and run native device checks when the wrapper changes.
 The admin unit suite (`@nessie/admin#test` through Turbo) also pins native shell
 bar publication and creation controls to phone/legacy wrappers, excluding
 tablets that advertise the web sidebar. Export DATABASE_URL for Turbo runs.
+
+Native toolbar coverage runs the same browser journey with `TABLET_NATIVE_TOOLBAR=1`.
+It requires no sidebar account trigger, publishes the native account menu on
+every tablet route, and opens its canonical web menu including Sign out. Phone
+contexts retain their existing tabs and headers.
+
+For native runtime verification, `mobile/test/tablet-native/server.mjs` serves
+the same HTTP fixtures to the actual WebView on LAN port 6517. Set
+`TABLET_NATIVE_ADMIN_DIST` to a production-format admin bundle, or use the
+worktree Vite server at `TABLET_NATIVE_VITE_URL` (default port 6515). This
+fixture uses a synthetic account and must never be published. Its diagnostic
+endpoint reports only fixture page state and request paths.
+
+Build the mobile JavaScript bundle with `EXPO_PUBLIC_ADMIN_URL` pointing at
+the fixture; reset Metro cache when changing this value and verify the built
+URL before installation. A compatible existing native simulator container can
+run that bundle when no native module inputs changed; record its provenance
+separately from the JavaScript revision. This is a test candidate, never a
+redistributable signed release.
+
+`node mobile/test/tablet-native/create-ios-project.mjs <output>` generates a
+standalone XCTest UI runner for the installed `com.unlikeotherai.nessie` app.
+Run `testTabletUserMenu` on an existing iPad simulator and `testPhoneTabs` on
+an existing iPhone simulator. It checks the single top-right native menu,
+Sign out, dismissal, portrait/landscape and retained phone tabs. Use
+`testCaptureBase` only to record matching base screenshots. Keep all of these
+UI checks local; none belong in CI.

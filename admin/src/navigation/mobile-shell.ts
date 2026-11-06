@@ -21,6 +21,11 @@ export const useNativeShellInfo = (): NativeShellInfo | null => {
   return info
 }
 
+export const useNativeTabletToolbarApp = (): boolean => {
+  const info = useNativeShellInfo()
+  return isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
+}
+
 /** Tablet builds use the shared web rail and top bar, including in narrow windows. */
 export const useNativeTabletSidebarApp = (): boolean => {
   const info = useNativeShellInfo()

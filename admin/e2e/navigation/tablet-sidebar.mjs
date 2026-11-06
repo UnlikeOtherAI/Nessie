@@ -7,6 +7,7 @@ import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 
+const nativeToolbar = process.env.TABLET_NATIVE_TOOLBAR === '1'
 const baseline = process.env.TABLET_SIDEBAR_BASELINE === '1'
 const output = join(homedir(), '.nessie', 'testing', 'tablet-sidebar')
 await mkdir(output, { recursive: true })
@@ -17,11 +18,11 @@ try {
   for (const platform of ['ios', 'android']) {
     for (const navigation of baseline ? ['sidebar'] : ['tabs', 'sidebar']) {
       const { context, page } = await createCommsPage(browser, createCommsFixtures(), 768, 1024)
-      await context.addInitScript(({ platform, navigation, baseline }) => {
-        window.__nessieNativeShell = { platform, navigation,
+      await context.addInitScript(({ platform, navigation, baseline, nativeToolbar }) => {
+        window.__nessieNativeShell = { platform, navigation, tabletToolbar: navigation === 'sidebar' && nativeToolbar,
           formFactor: platform === 'ios' ? 'ipad' : navigation === 'sidebar' && !baseline ? 'tablet' : 'phone' }
         window.ReactNativeWebView = { postMessage: () => {} }
-      }, { platform, navigation, baseline })
+      }, { platform, navigation, baseline, nativeToolbar })
       const errors = []
       page.on('pageerror', (error) => errors.push(String(error)))
       try {
@@ -36,13 +37,20 @@ try {
           if (baseline) await page.goto(`${adminUrl}/admin/agents`)
           else await rail.getByRole('link', { name: 'Admin', exact: true }).click()
           await page.waitForURL((url) => url.pathname === '/admin/agents')
+          if (nativeToolbar) {
+            assert.equal(await rail.getByRole('button', { name: 'Account menu', exact: true }).count(), 0)
+            await page.waitForFunction(() => typeof window.__nessieToggleAccountMenu === 'function')
+            await page.evaluate(() => window.__nessieToggleAccountMenu())
+            await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+            await page.keyboard.press('Escape')
+          }
           for (const [state, width, height] of [
             ['portrait', 768, 1024],
             ['landscape', 1024, 768], ['keyboard', 768, 400], ['narrow', 480, 800],
           ]) {
             await page.setViewportSize({ width, height })
             if (!baseline) await rail.waitFor({ state: 'visible' })
-            assert.equal(await page.locator('.admin-topbar').count(), baseline ? 0 : 1)
+            assert.equal(await page.locator('.admin-topbar').count(), baseline || nativeToolbar ? 0 : 1)
             await page.getByRole('heading', { name: 'Agents', exact: true }).waitFor()
             await page.screenshot({ path: join(output, `${platform}-${baseline ? 'before' : 'after'}-${state}.png`) })
           }

@@ -63,6 +63,7 @@ test('caches a cold-start push path before the WebView application mounts', () =
     bottomInset: 34,
     formFactor: 'phone',
     navigation: 'tabs',
+    tabletToolbar: false,
     platform: 'ios',
     linkShare: true,
     screenSections: TABS.map((tab) => tab.key),
@@ -94,6 +95,7 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     bottomInset: 21,
     formFactor: 'large-phone-landscape',
     navigation: 'tabs',
+    tabletToolbar: false,
     platform: 'ios',
     linkShare: true,
     screenSections: TABS.map((tab) => tab.key),
@@ -182,6 +184,8 @@ for (const formFactor of ['ipad', 'tablet'] as const) {
       pendingPushPath: null, platform: formFactor === 'ipad' ? 'ios' : 'android',
       voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
     }))
-    assert.equal((window.__nessieNativeShell as { navigation: string }).navigation, 'sidebar')
+    const shell = window.__nessieNativeShell as { navigation: string; tabletToolbar: boolean }
+    assert.equal(shell.navigation, 'sidebar')
+    assert.equal(shell.tabletToolbar, true)
   })
 }
