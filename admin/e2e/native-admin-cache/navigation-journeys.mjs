@@ -55,9 +55,11 @@ for (const [variant, directory] of Object.entries({
         if (message.type() === 'error' && message.text().includes('React Router caught')) errors.push(message.text())
       })
     }
-    const label = (name) => page.getByText(name, { exact: true }).filter({ visible: true }).first()
+    const label = (name) => page.locator('[data-sidebar-menu="channels"]')
+      .getByText(name, { exact: true }).filter({ visible: true }).first()
     const snapshot = () => page.evaluate((expected) => Object.fromEntries(expected.map((name) => [name,
-      [...document.querySelectorAll('a,button,span')].some((node) => node.textContent === name
+      [...document.querySelectorAll('[data-sidebar-menu="channels"] [data-menu-part="label"]')]
+        .some((node) => node.textContent === name
         && node.getClientRects().length > 0)])), names)
     try {
       await launch()
