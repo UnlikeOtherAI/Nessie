@@ -51,7 +51,8 @@ first-adoption cancellation, exact-release repair and an address collision.
 The revised implementation adds durable operation/retirement records, a
 generation fence for UI decisions, a separately recorded initial selection,
 immutable deduplicated server storage and a namespace that cannot be a team
-slug. These changes still require executable verification and a fresh review.
+slug. The executable journeys and independent review now pass as recorded
+below; unavailable mobile flows remain explicitly unverified.
 
 Use the same revision, route, fixture data, device profile and network conditions
 for each comparison. Keep the browser engine's ordinary HTTP cache enabled:
@@ -95,12 +96,25 @@ The final warm batches record 173 bytes of static payload, the version pointer.
 Earlier WKWebView runs also observed background worker control checks; periodic
 checks remain possible. The actual macOS engine exposed the need to bypass its
 separate worker-script cache during protocol replacement. Readiness negotiation
-now leaves release selection to protocol-ready private documents. iOS/iPadOS, Android
-and Linux native runtime evidence remains unclaimed for the concrete access and
-configuration limits in the [verification report](../testing/native-admin-cache.md).
-That report contains the exact environments, raw samples, methodology and
-review limits. No final Astra approval is claimed: the requested fresh review
-could not start while T3 could not read its parent checkout on the external disk.
+now leaves release selection to protocol-ready private documents.
+
+Subsequent production checks prove preserved-release repair and offline/online
+recovery in the actual Fedora/WebKitGTK app. An installed iOS 26.5 simulator app
+retains its worker controller and all 406 cached files across process restart.
+These checks are not matched Linux or mobile latency comparisons. The signed
+Android arm64 APK is installed with existing data preserved, but its tablet is
+locked and visible runtime behavior remains unverified. iOS authentication
+return, external links, iPad and offline checks remain open behind simulator
+interaction failures. The SDK 27.1 build traps before the WebView on iOS 27.1;
+the successful iOS runtime evidence is limited to 26.5.
+
+Astra at xhigh independently approved the caching implementation at
+`c031170a84cc7ec18c07ba5d56eb2bfc74d75c96`: all ten previous blockers are
+resolved and no new blocking code defect was found. It independently recomputed
+all 40 timing samples. Code approval does not close the remaining platform
+checks. The [verification report](../testing/native-admin-cache.md) and
+[platform receipts](../testing/native-admin-cache/evidence/platform-verification.json)
+contain the exact environments, evidence and limits.
 
 The early 20,004 ms first-restart result is excluded. Its async Playwright
 predicate returned a truthy Promise before the initial seed completed. Readiness
@@ -109,12 +123,16 @@ including after eviction/recovery.
 
 ## Delivery
 
-The later Linux production check exposed gzip expanding the favicon from
-2,125 to 2,150 wire bytes. Completion also requires decoded-stream size limits
-and an archive response policy that lets existing workers repair that release.
-Keep the failing Linux profile intact and verify ordinary Try again and restart
-against the deployed correction; do not clear its selected release or cache.
+The Linux production check exposed gzip expanding the favicon from 2,125
+decoded bytes to 2,150 wire bytes. The correction limits the decoded stream and
+prevents edge transformations of archived icons. Verified deployment
+`c031170a84cc7ec18c07ba5d56eb2bfc74d75c96` repaired the preserved original
+release to all 406 files on ordinary restart, without clearing selection or
+consent. Offline restart and return online passed with that same release.
 
-Keep one implementation PR. Push all commits, complete focused checks and native
-verification, merge only after required checks are green, then remove only this
-task's disposable worktrees and branches after preserving evidence.
+The implementation and gzip correction are merged through green PRs
+[#1577](https://github.com/UnlikeOtherAI/Nessie/pull/1577) and
+[#1578](https://github.com/UnlikeOtherAI/Nessie/pull/1578). No native release
+installer was published. Keep unresolved platform checks open; preserve their
+profiles and unique evidence outside disposable worktrees. Remove only owned,
+completed worktrees and branches after their evidence is safe.
