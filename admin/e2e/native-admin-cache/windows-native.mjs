@@ -78,7 +78,7 @@ try {
     fixture.holdSession(); fixture.fixture().hold(true)
     for (let run = 1; run <= 5; run++) {
       observed = []; fixture.resetRequests()
-      const process = await connect()
+      const nativeProcess = await connect()
       await row().waitFor()
       const deadline = Date.now() + 10_000
       while (!observed.some((sample) => sample.kind === 'usable') && Date.now() < deadline) await delay(25)
@@ -88,11 +88,11 @@ try {
       assert.equal(sample.summariesAnswered, false)
       const settle = Date.now() + 3_000
       while (Date.now() < settle && fixture.requests.some((request) => !request.api && !request.finishedAt)) await delay(25)
-      results.samples.push({ phase, run, process, sample,
-        processToUsableMs: sample.atMs - process.birthMs,
+      results.samples.push({ phase, run, process: nativeProcess, sample,
+        processToUsableMs: sample.atMs - nativeProcess.birthMs,
         requests: fixture.requests.map((request) => ({ ...request })) })
       await save()
-      process.stdout.write(`PASS ${phase} native restart ${run}: ${sample.atMs - process.birthMs} ms\n`)
+      process.stdout.write(`PASS ${phase} native restart ${run}: ${sample.atMs - nativeProcess.birthMs} ms\n`)
       await stop()
     }
   }
@@ -101,15 +101,15 @@ try {
   await writeFile(resolve(final, 'native-cache-release.txt'), 'accepted-update')
   const update = await writeNativeAdminBundle(final)
   await page.keyboard.press('Control+r')
-  const popup = page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
-  await popup.waitFor()
+  const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
+  await popup().waitFor()
   await page.screenshot({ path: resolve(output, 'windows-update-available.png') })
-  await popup.getByRole('button', { name: 'Cancel', exact: true }).click()
-  await popup.waitFor({ state: 'hidden' })
+  await popup().getByRole('button', { name: 'Cancel', exact: true }).click()
+  await popup().waitFor({ state: 'hidden' })
   await stop(); await connect(); await row().waitFor()
   assert.equal(await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'), releases.final.version)
-  await page.keyboard.press('Control+r'); await popup.waitFor()
-  await popup.getByRole('button', { name: 'Update', exact: true }).click()
+  await page.keyboard.press('Control+r'); await popup().waitFor()
+  await popup().getByRole('button', { name: 'Update', exact: true }).click()
   await page.waitForFunction((version) => document.querySelector('meta[name="nessie-admin-release"]')?.content === version,
     update.version)
   await row().waitFor()
