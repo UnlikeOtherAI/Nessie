@@ -11,7 +11,8 @@ import { serveAdminCache } from './server.mjs'
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
 const results = []
 const names = ['CTO', 'Jakub Rafaj', 'General', 'Planning']
-const boundaries = ['/api/auth/me', '/api/channels', '/api/agents', '/api/agents/all', '/api/users', '/api/favorites']
+const boundaries = ['/api/auth/me', '/api/channels', '/api/agents', '/api/users', '/api/favorites']
+const directoryPaths = boundaries.filter((path) => path !== '/api/auth/me')
 const until = async (condition) => {
   const deadline = Date.now() + 10_000
   while (!condition() && Date.now() < deadline) await delay(10)
@@ -28,6 +29,8 @@ for (const [variant, directory] of Object.entries({
     phone: { viewport: { width: 390, height: 844 }, formFactor: 'phone' },
   })) {
     const fixture = await serveAdminCache({ directory, port: resolveAdminPort(), latencyMs: 0 })
+    const holdDirectories = () => directoryPaths.forEach((path) => fixture.holdPath(path))
+    const releaseDirectories = () => directoryPaths.forEach((path) => fixture.releasePath(path))
     fixture.fixture().setFavorites([
       { targetId: agents[0].id, targetType: 'agent', createdAt: '2026-11-06T00:00:00.000Z' },
       { targetId: sidebar.personId, targetType: 'user', createdAt: '2026-11-06T00:00:00.000Z' },
@@ -66,17 +69,20 @@ for (const [variant, directory] of Object.entries({
         key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key).includes('"favorites"')))
       await context.close(); context = undefined
 
-      fixture.resetRequests(); fixture.holdSession(); fixture.fixture().hold()
+      fixture.resetRequests(); fixture.holdSession(); holdDirectories()
       const started = performance.now()
       await launch()
       await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded' })
       await label('Delivery').waitFor()
       if (variant === 'final') for (const name of names) await label(name).waitFor()
       const launchToNavigationMs = performance.now() - started
-      await until(() => boundaries.every((path) => fixture.requests.some((request) => request.path === path)))
+      await until(() => boundaries.every((path) => fixture.requests.some((request) => request.path === path))
+        && ['visible', 'all'].every((scope) => fixture.requests.some((request) => request.scope === scope)))
       const restored = await snapshot()
       const held = fixture.requests.filter((request) => boundaries.includes(request.path) && !request.finishedAt)
       assert(boundaries.every((path) => held.some((request) => request.path === path)), 'all live sources remain held')
+      assert(['visible', 'all'].every((scope) => held.some((request) => request.scope === scope)),
+        'both canonical agent lists remain held')
       if (variant === 'final') assert(Object.values(restored).every(Boolean), JSON.stringify(restored))
       else assert(!restored.General && !restored.Planning && !restored['Jakub Rafaj'], JSON.stringify(restored))
       await page.screenshot({ path: resolve(output, `${device}-${variant}-held.png`) })
@@ -89,7 +95,7 @@ for (const [variant, directory] of Object.entries({
         assert(!fixture.requests.some((request) => request.path === '/api/users' && request.finishedAt),
           'the saved entry opens its ordinary destination before the live directory returns')
       }
-      fixture.releaseSession(); fixture.fixture().release()
+      fixture.releaseSession(); releaseDirectories()
       await until(() => boundaries.every((path) => fixture.requests.some((request) =>
         request.path === path && request.finishedAt)))
       if (variant === 'final') {
@@ -103,11 +109,11 @@ for (const [variant, directory] of Object.entries({
           !key.endsWith(':nessie.read-cache.v2') || !JSON.parse(localStorage.getItem(key)).entries
             .some((entry) => entry.key[0] === 'users' && entry.key[1] === 'navigation')))
         results.push({ variant, device, scenario: 'live directory refusal retires the saved person', passed: true })
-        fixture.resetRequests(); fixture.fixture().switchUser(); fixture.fixture().hold()
+        fixture.resetRequests(); fixture.fixture().switchUser(); holdDirectories()
         await page.reload({ waitUntil: 'domcontentloaded' })
         await until(() => fixture.requests.some((request) => request.path === '/api/auth/me' && request.finishedAt))
         for (const name of names) await label(name).waitFor({ state: 'hidden' })
-        assert(fixture.fixture().pending.includes('/api/channels'),
+        assert(fixture.requests.some((request) => request.path === '/api/channels' && !request.finishedAt),
           'the replacement account has no live channel rows yet')
         results.push({ variant, device,
           scenario: 'account switch clears saved navigation before new reads answer', passed: true })
@@ -123,7 +129,7 @@ for (const [variant, directory] of Object.entries({
         text: await page?.locator('body').innerText().catch(() => ''), errors }, null, 2))
       throw error
     } finally {
-      fixture.releaseSession(); fixture.fixture().release()
+      fixture.releaseSession(); releaseDirectories()
       await context?.close(); await fixture.close()
     }
   }
