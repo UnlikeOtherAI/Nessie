@@ -27,6 +27,7 @@ const release = async (label) => {
 const a = await release('A')
 const fixture = await serveAdminCache({ directory: root, latencyMs: 20 })
 let context
+let publicContext
 let page
 const results = []
 const record = async (name) => {
@@ -191,8 +192,29 @@ try {
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller.scriptURL), oldController)
   await page.reload(); await assertVersion(e)
   await record('service worker replacement retains accepted release and protocol readiness')
+
+  publicContext = await chromium.launchPersistentContext(resolve(output, 'public-profile'), {
+    executablePath: process.env.CHROMIUM_PATH || undefined, headless: true,
+    args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
+  })
+  const publicPage = publicContext.pages()[0]
+  await publicPage.goto(`${fixture.origin}/newsletter/subscribe/example`)
+  await publicPage.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js?nativeCache=1')
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller) await new Promise((done) => navigator.serviceWorker
+      .addEventListener('controllerchange', done, { once: true }))
+  })
+  const publicStatus = await rpc(publicPage, { action: 'status', version: f.version })
+  assert.equal(publicStatus.cacheable, false)
+  assert.equal(publicStatus.selected, null, 'public first visits cannot select an admin release')
+  assert.equal((await stage(f, 'seed', publicPage)).ok, false)
+  await publicPage.goto(`${fixture.origin}/channels`)
+  assert.equal((await rpc(publicPage, { action: 'status', version: f.version })).cacheable, true)
+  assert.equal((await stage(f, 'seed', publicPage)).active, f.version)
+  await record('public first visits cannot select, pin or seed the native admin installation')
 } catch (error) {
   await page?.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
   await writeFile(resolve(output, 'failure.json'), JSON.stringify({ error: String(error), requests: fixture.requests }, null, 2))
   throw error
-} finally { await context?.close(); await fixture.close() }
+} finally { await publicContext?.close(); await context?.close(); await fixture.close() }

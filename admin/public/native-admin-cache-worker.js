@@ -173,11 +173,14 @@
       try {
         let result
         if (message.action === 'status') {
-          if (HEX.test(message.version)) {
+          const cacheable = isAppNavigation(new URL(event.source.url).pathname)
+          if (cacheable && HEX.test(message.version)) {
             result = await store.clientState(event.source.id, message.version)
           } else result = { ...await store.state(),
-            pinnedVersion: (await store.read(`client:${event.source.id}`))?.version ?? null }
+            pinnedVersion: cacheable ? (await store.read(`client:${event.source.id}`))?.version ?? null : null }
+          result = { ...result, cacheable }
         } else if (message.action === 'seed' || message.action === 'accept') {
+          if (!isAppNavigation(new URL(event.source.url).pathname)) throw store.failure('public-document')
           if (!HEX.test(message.version) || !/^[a-zA-Z0-9-]{1,100}$/.test(message.operationId)
             || message.manifestSha256 !== undefined && !HEX.test(message.manifestSha256)) throw store.failure('invalid-operation')
           result = await perform({ id: message.operationId, owner: event.source.id, kind: message.action,

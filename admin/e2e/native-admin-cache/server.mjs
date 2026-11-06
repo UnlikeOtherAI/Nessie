@@ -4,7 +4,9 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { menuSavedReadFixture } from '../read-cache/menu-fixture.mjs'
-import { MeResponseSchema } from '@nessie/schemas'
+import { MeResponseSchema, NEWSLETTER_SIGNUP_PUBLIC_PATHS } from '@nessie/schemas'
+
+export const nativeCachePublicFormId = '11111111-1111-4111-8111-000000000901'
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -48,6 +50,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       await delay(latencyMs)
       if (response.destroyed) return
       if (record.api) {
+        if (path === NEWSLETTER_SIGNUP_PUBLIC_PATHS.form(nativeCachePublicFormId)) {
+          record.status = 404
+          response.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Form not found' } }))
+          return
+        }
         if (/^\/api\/agents\/[^/]+\/availability$/.test(path)) {
           record.status = 404
           response.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })

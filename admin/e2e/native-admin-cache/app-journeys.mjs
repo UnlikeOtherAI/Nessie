@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve, extname } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { openNativeCacheContext, waitForNativeCache } from './browser.mjs'
-import { serveAdminCache } from './server.mjs'
+import { nativeCachePublicFormId, serveAdminCache } from './server.mjs'
 import { writeNativeAdminBundle } from '../../scripts/native-admin-bundle.mjs'
 
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
@@ -62,6 +62,24 @@ for (const [name, options] of Object.entries({
       await page.getByRole('dialog', { name: 'One-off login code', exact: true }).waitFor()
     }
     const b = await deploy('B')
+    const publicPage = await context.newPage()
+    let publicNavigations = 0
+    publicPage.on('framenavigated', (frame) => { if (frame === publicPage.mainFrame()) publicNavigations += 1 })
+    await publicPage.goto(`${fixture.origin}/newsletter/subscribe/${nativeCachePublicFormId}`)
+    const publicStatus = await publicPage.evaluate((version) => new Promise((done) => {
+      const channel = new MessageChannel()
+      channel.port1.onmessage = ({ data }) => { channel.port1.close(); done(data) }
+      navigator.serviceWorker.controller.postMessage({ type: 'nessie.native-admin-cache', action: 'status', version }, [channel.port2])
+    }), b.version)
+    assert.equal(publicStatus.cacheable, false)
+    assert.equal(publicStatus.selected, a)
+    // Cross the deferred first-seed boundary; a mismatched public document must
+    // neither reload itself nor offer the admin installation's update dialog.
+    await delay(2_500)
+    assert.equal(publicNavigations, 1)
+    assert.equal(await publicPage.getByRole('dialog', { name: 'Update Nessie?', exact: true }).count(), 0)
+    await publicPage.close()
+    await page.bringToFront()
     await page.keyboard.press('Control+r')
     await popup().waitFor()
     assert.equal(await version(), a)
@@ -190,7 +208,7 @@ for (const [name, options] of Object.entries({
     assert.deepEqual(errors, [])
     assert.deepEqual(fixture.fixture().unexpected, [])
     results.push({ viewport: name, oldVersion: a, acceptedVersion: c.version,
-      flows: ['push-worker adoption', 'cancel-discovery race', 'Cancel and process restart',
+      flows: ['push-worker adoption', 'public form isolation across deployment', 'cancel-discovery race', 'Cancel and process restart',
         'Update and full reload', 'busy-discovery race', 'integrity failure and retry', 'cache-loss recovery',
         'canonical access refusal and restart', 'normal sign-out and restart', 'API responses excluded'] })
     await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))

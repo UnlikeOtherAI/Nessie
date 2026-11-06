@@ -6,7 +6,7 @@ type Operation = { id: string; version: string; status: string }
 type CacheStatus = {
   protocol: number; active: string | null; selected: string | null; dismissed: string | null
   generation: number; maxOperationMs: number; operation?: Operation | null
-  pinnedVersion?: string | null
+  pinnedVersion?: string | null; cacheable?: boolean
 }
 type UpdateState = { release: Release | null; updating: boolean; failed: boolean }
 type Command = {
@@ -85,7 +85,7 @@ const currentWorker = async (): Promise<ServiceWorker> => {
       if (target && target.state !== 'redundant') {
         try {
           const status = await post(target, { action: 'status', version: currentVersion! }, 1_500)
-          if (status.pinnedVersion === undefined) throw new CacheError('unsupported-worker')
+          if (status.pinnedVersion === undefined || status.cacheable === undefined) throw new CacheError('unsupported-worker')
           if (target === (navigator.serviceWorker.controller ?? value.active) && usableWorker(target)) {
             readyTarget = target; return target
           }
@@ -156,6 +156,7 @@ export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual)
         latestRelease(), command({ action: 'status', version: currentVersion! }),
       ])
       if (captured !== epoch || snapshot.updating) return
+      if (status.cacheable === false) return
       if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
         publish({ release, updating: false, failed: false })
       } else if (reloadIfCurrent) window.location.reload()
@@ -198,6 +199,7 @@ const seed = async (): Promise<void> => {
   seedRunning = true
   try {
     const status = await command({ action: 'status', version: currentVersion })
+    if (status.cacheable === false) return
     if (status.selected && status.selected !== currentVersion && status.pinnedVersion !== currentVersion) {
       window.location.reload(); return
     }

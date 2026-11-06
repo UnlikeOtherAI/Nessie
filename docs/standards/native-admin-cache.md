@@ -5,6 +5,11 @@ device, at the hosted admin origin. Ordinary browsers retain their existing
 freshness behaviour. Native caching does not change API authentication, cookies,
 UOA authority or selected-team admission.
 
+Public site-agent, newsletter and contact pages stay outside the accepted admin
+release. The worker classifies their document URLs using the same navigation
+boundary as its fetch handler. They cannot select, pin or prepare an admin
+release, offer its update dialog or reload to enforce its accepted version.
+
 ## Release and activation
 
 `admin/scripts/native-admin-bundle.mjs` inventories the final Vite output before
