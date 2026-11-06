@@ -13,6 +13,7 @@ import { writeNativeAdminBundle } from '../../scripts/native-admin-bundle.mjs'
 assert.equal(process.platform, 'win32')
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
 const executable = resolve(process.env.NATIVE_ADMIN_CACHE_EXECUTABLE)
+const port = Number(process.env.NATIVE_ADMIN_CACHE_PORT ?? 5896)
 const native = resolve(output, 'native')
 await mkdir(native, { recursive: true })
 const launcher = fileURLToPath(new URL('./windows-launch.ps1', import.meta.url))
@@ -25,7 +26,7 @@ const releases = {
   final: await prepareNativeFixture(process.env.NATIVE_ADMIN_CACHE_DIST, final),
 }
 let observed = []
-const fixture = await serveAdminCache({ directory: baseline, port: 5896, requireSignIn: true,
+const fixture = await serveAdminCache({ directory: baseline, port, requireSignIn: true,
   evidence: async (sample) => { observed.push(sample) } })
 const results = { sourceRevision: execFileSync('git', ['rev-parse', 'HEAD']).toString().trim(),
   executable, releases, samples: [] }
@@ -39,7 +40,7 @@ const connect = async () => {
   while (Date.now() < deadline) {
     try {
       browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout: 1_000 })
-      page = browser.contexts()[0].pages().find((page) => page.url().startsWith('http://localhost:5896'))
+      page = browser.contexts()[0].pages().find((page) => page.url().startsWith(`http://localhost:${port}`))
       if (page) { page.setDefaultTimeout(30_000); return JSON.parse(await readFile(resolve(native, 'process.json'))) }
       await browser.close()
     } catch (cause) { error = cause }
