@@ -5,6 +5,22 @@ runtime, plus independent live inventory. The Linux package supplies one fixed
 native launch path; development Node, old packages and untracked processes do not
 become trusted by reporting a version or hashing their current working files.
 
+Desktop consumes the installed executor factory on Windows and Linux; the
+macOS Desktop and executor menu bar consume the fixed installed
+`/Library/Application Support/Nessie Executor/current/nessie-executor-native`
+factory, which selects and verifies its own immutable release. Their sealed
+Developer ID Info dictionary declares managed launch protocol `1`, guard `2`
+and independent runtime consumption. Native inventory reads those declarations
+through Code Signing Services and refuses missing or incompatible consumers;
+an app's older bundled runtime no longer pins an independently updated executor.
+The publisher and persistent machine admission requirements still apply.
+If an installed factory is incomplete, Desktop refuses the launch instead of
+silently running its older bundled Node. Windows uses the same protected
+release, hashes and pinned publisher as the executor service. Desktop retains
+an intentional update exit across temporary admission refusals and resumes
+the same paired connection; an explicit Stop or app shutdown cancels that
+restart intent. Ordinary crashes retain the existing behaviour.
+
 The package installs a root-owned readonly release under
 `/usr/lib/nessie-executor/releases/<manifest-sha256>`. The manifest binds Node, the
 bundled executor, the static native helper and sandbox resource manifest. The

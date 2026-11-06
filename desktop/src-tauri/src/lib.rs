@@ -115,6 +115,7 @@ pub fn run() {
             direct_updater::desktop_direct_update_remind,
         ])
         .setup(move |app| {
+            executor_companion::start_update_supervision(app.handle().clone());
             #[cfg(windows)]
             app.manage(window_icons::WindowIcons::load()?);
 

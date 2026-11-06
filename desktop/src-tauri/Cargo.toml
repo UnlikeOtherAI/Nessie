@@ -45,12 +45,14 @@ tauri-plugin-updater = { version = "2.11.0", optional = true }
 # Authenticode verification lives in nessie-windows-provenance, which owns the
 # WinTrust features that go with it.
 [target."cfg(windows)".dependencies]
+nessie-windows-common = { path = "../../executor/windows-common" }
 windows-sys = { version = "0.61.2", features = [
   "Win32_Foundation",
   "Win32_Graphics_Gdi",
   "Win32_Security_Cryptography",
   "Win32_System_LibraryLoader",
   "Win32_System_Threading",
+  "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
 

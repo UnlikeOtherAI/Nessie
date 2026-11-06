@@ -4,6 +4,7 @@ use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
 mod runtime;
+pub use runtime::start_update_supervision;
 pub mod code_pairing;
 
 use runtime::{

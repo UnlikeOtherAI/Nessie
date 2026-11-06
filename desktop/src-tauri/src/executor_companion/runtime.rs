@@ -15,8 +15,8 @@ use tauri::{AppHandle, Manager};
 pub(super) mod availability;
 pub(super) mod integrity;
 mod local_pairing;
-#[cfg(target_os = "macos")]
 mod managed_launch;
+mod update_restart;
 /// Opening the Nessie Executor menu bar app, and stepping aside while it has the
 /// daemon. It lives under `runtime` because it reads the same daemon lease.
 pub(super) mod menu_bar;
@@ -41,6 +41,7 @@ const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 pub struct ExecutorCompanionState {
     children: Mutex<BTreeMap<String, ManagedExecutorDaemon>>,
     pub(super) pairing: Mutex<()>,
+    shutting_down: std::sync::atomic::AtomicBool,
 }
 
 struct ManagedExecutorDaemon {
@@ -53,6 +54,7 @@ struct ManagedExecutorDaemon {
     // stay open until the struct drops.
     #[cfg_attr(not(windows), allow(dead_code))]
     parent_liveness: Option<ChildStdin>,
+    resume_for_update: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -147,8 +149,7 @@ pub(crate) fn executor_command(app: &AppHandle) -> Result<Command, String> {
     }
     let mut command = Command::new(node);
     command.arg(runtime.root.join("nessie-executor.cjs"));
-    #[cfg(target_os = "macos")]
-    if let Some(helper) = managed_launch::mac_helper(&runtime.root) {
+    if let Some(helper) = managed_launch::helper()? {
         command = Command::new(helper);
         command.args(["managed-runtime", "--"]);
     }
@@ -216,14 +217,19 @@ fn start_child(app: &AppHandle, state_dir: &Path) -> Result<ManagedExecutorDaemo
         .map_err(|_| "Nessie Desktop could not start the executor daemon.".to_owned())?;
     let parent_liveness = child.stdin.take()
         .ok_or_else(|| "Nessie Desktop could not supervise the executor daemon.".to_owned())?;
-    Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness) })
+    Ok(ManagedExecutorDaemon { child, parent_liveness: Some(parent_liveness), resume_for_update: false })
 }
 
 fn child_status(children: &mut BTreeMap<String, ManagedExecutorDaemon>, executor_id: &str) -> &'static str {
-    let is_running = matches!(
-        children.get_mut(executor_id).map(|daemon| daemon.child.try_wait()), Some(Ok(None)),
-    );
-    if !is_running { children.remove(executor_id); "stopped" } else { "running" }
+    let Some(daemon) = children.get_mut(executor_id) else { return "stopped"; };
+    let status = match daemon.child.try_wait() {
+        Ok(None) => return "running",
+        Err(_) => return "stopping",
+        Ok(Some(status)) => status,
+    };
+    if status.code() == Some(75) { daemon.resume_for_update = true; }
+    if !daemon.resume_for_update { children.remove(executor_id); }
+    "stopped"
 }
 
 /// What a prior daemon's lease file says. A lease that cannot be read the way a
@@ -328,7 +334,10 @@ pub(super) fn start_daemon(
     if unowned_daemon_is_stopping(&state_dir) {
         return Err("The prior local daemon is still tearing down. Wait for it to finish before starting again.".to_owned());
     }
-    children.insert(executor_id.to_owned(), start_child(app, &state_dir)?);
+    let resume = children.get(executor_id).is_some_and(|child| child.resume_for_update);
+    let mut child = start_child(app, &state_dir)?;
+    child.resume_for_update = resume;
+    children.insert(executor_id.to_owned(), child);
     Ok("running")
 }
 
@@ -381,10 +390,13 @@ pub(super) fn stop_daemon(state: &ExecutorCompanionState, executor_id: &str) -> 
 }
 
 pub fn shutdown(state: &ExecutorCompanionState) {
+    state.shutting_down.store(true, std::sync::atomic::Ordering::Release);
     let Ok(mut children) = state.children.lock() else { return; };
     for daemon in children.values_mut() { let _ = signal_stop(daemon); }
     children.clear();
 }
+
+pub fn start_update_supervision(app: AppHandle) { update_restart::start(app); }
 
 #[cfg(test)]
 mod tests {
