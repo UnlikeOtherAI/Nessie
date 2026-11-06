@@ -320,3 +320,20 @@ integration. The provider contract is documented in
 [Content API endpoints](https://www.twilio.com/docs/content/content-api-resources).
 The message-policy follow-up passed 77 focused provider/API tests without skips,
 the 79-task typecheck/test graph and all 48 root lint tasks on Windows Maxis.
+
+Twilio Content operations now share `whatsapp-template-provider.ts` with the
+dispatch approval check. Content creation, approval submission and status reads
+are separate operations: their caller must persist an attempt before each
+mutation and store the Content SID before requesting approval. Read-only
+discovery follows bounded, fixed-origin pagination and checks exact names and
+wording; ambiguous matches or incomplete pages never authorize another create.
+Lost or contradictory mutation responses remain uncertain. This adapter does
+not yet replace the AWS template submission surface or supply its durable
+operation coordinator. Authentication templates require a different content
+type and are explicitly refused by this text-template adapter.
+The final provider gate passed 62 tests without skips and all 38 typecheck/test
+tasks on Windows Maxis, with scoped ESLint also passing. A read-only request to
+the actual owning account's US1 Content v2 search returned the documented
+`contents`/`meta` response and no matching Nessie templates. Creation and
+approval mutations were tested with synthetic HTTP; no live template creation,
+approval or customer-facing lifecycle completion is claimed.

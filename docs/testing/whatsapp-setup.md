@@ -214,3 +214,22 @@ unchanged. API `/api/health` and `/api/health/ready` both returned 200 afterward
 The private host receipt records completion and fingerprints; it retains no
 extra raw replacement token. Never dump accessibility/input values from a
 credential page. No credentials are included in this repository receipt.
+
+## Meta management test and recipient verification
+
+On 6 November, the signed-in Mac Chrome session completed a Graph API Explorer
+management read for Nessie Connect. Consent was limited to the current
+**Unlikeotherai - Twilio, Inc** Messaging account (`4777729645846561`), with
+the WhatsApp management and messaging permissions. The actual v27.0
+`phone_numbers` response returned phone ID `1472699862594187`,
+`+447863754949`, verified name UnlikeOtherAI and status CONNECTED. The temporary
+Explorer tab was closed; no access token was copied into files or logs.
+
+The app's testing page provides test sender `+15551855717` under test Messaging
+account `1594509292452124`. Adding the user's authorized support number
+`+447863754949` as its recipient opened Meta's five-digit WhatsApp verification
+prompt. One resend was requested. An independent read of that exact number's
+recent incoming US1 messages returned no code. Verification remains incomplete;
+no template demonstration or actual test message delivery is claimed. The
+private administrator number was not used. App Review remains unsubmitted,
+and Twilio Console had expired its sign-in session during this later check.
