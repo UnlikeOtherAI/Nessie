@@ -11,6 +11,9 @@ is about the picture a person works in.
 
 ## Where the designer is
 
+- Admin's Workflows item sits below Agents and above Computers. It opens
+  Automations on the Workflows tab; New workflow and Open in designer lead
+  into the existing canvas. The Agents header has no Automations link.
 - The visual designer **needs a wide screen**: it exists on the two-column
   (`split`) navigation layout only. The one answer is
   `useWorkflowDesignerAvailable()`

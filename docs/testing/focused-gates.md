@@ -620,6 +620,15 @@ with selected phone, split, cold-link, retained-layer and Knowledge cases;
 blocked exit 2 is never a pass. The state contract is
 [Knowledge selection](../standards/admin/knowledge-selection.md).
 
+Admin's Agents tabs and Workflows menu use the focused Turbo
+`test:admin-homes` gate on `@nessie/admin` with `DATABASE_URL` exported. The local,
+headless `test:e2e:admin-homes` journey runs the actual SPA with controlled HTTP
+on desktop and phone, for owners and members: shared tabs, permission hiding,
+list scope and store-view reloads, Workflows entry and desktop designer entry.
+Set `ADMIN_HOMES_EVIDENCE_DIR` outside the checkout; use
+`ADMIN_HOMES_PHASE=before` against the base for paired screenshots. This
+navigation fixture needs no database and never runs in CI.
+
 `test:e2e:admin-architecture` runs the actual team settings and Ops routes with
 controlled HTTP at desktop/phone widths: parsed externally managed teams,
 reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.

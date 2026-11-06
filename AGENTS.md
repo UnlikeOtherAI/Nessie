@@ -61,6 +61,7 @@ delivery.
 
 Anything that moves a person between screens, opens an overlay, or handles
 Back goes through the navigation framework — read `docs/navigation/overview.md` first.
+That guide also owns Admin's Agents tabs and direct Workflows menu entry.
 It is the only way, and adding a second one is the defect Rule zero names.
 Route composition/action and browser-prerequisite gates run with
 `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
