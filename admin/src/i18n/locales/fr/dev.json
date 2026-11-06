@@ -11,7 +11,13 @@
   "row": {
     "label": "{{title}} — {{program}} sur {{computer}}",
     "title": "{{program}} dans {{folder}}",
-    "waiting": "En attente de saisie"
+    "waiting": "En attente de saisie",
+    "pending": {
+      "approval": "Attend une validation",
+      "question": "A une question",
+      "secret": "Demande un secret"
+    },
+    "pendingElsewhere": "Attend une validation dans {{program}}"
   },
   "filter": {
     "label": "Restreindre la liste",
