@@ -163,7 +163,7 @@ test('the issues lane hands over to the comment lane, which resolves issue numbe
   ])
   const adapter = adapterWith(transport)
   const first = await adapter.fetchPage(ctx, repo,
-    { phase: 'initial', repositoryHistoryBackfilled: true }, { syncWindowDays: 30 })
+    { phase: 'initial', repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true }, { syncWindowDays: 30 })
   assert.equal(first.hasMore, true)
   assert.equal(first.checkpoint.lane, 'comments')
   assert.equal(first.checkpoint.commentsSince, '1970-01-01T00:00:00.000Z')
@@ -190,7 +190,7 @@ test('a full comment page keeps the lane open on the next page number', async ()
   ])
   const checkpoint: SyncCheckpoint = {
     phase: 'incremental', lane: 'comments', commentsSince: '2026-09-01T00:00:00.000Z',
-    repositoryHistoryBackfilled: true,
+    repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true,
   }
   const next = await adapterWith(transport).fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
   assert.equal(next.hasMore, true)

@@ -57,9 +57,9 @@ export const fetchIssuesLane = async (
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
   // Import every repository issue once, including old closed history and
   // existing sources. Later polls resume from the saved update clock.
-  const backfillHistory = !checkpoint.repositoryHistoryBackfilled
+  const backfillHistory = !checkpoint.repositoryHistoryBackfilled || !checkpoint.githubClosedStatesBackfilled
   const page = backfillHistory
-    ? Number(checkpoint.cursor?.startsWith('history:') ? checkpoint.cursor.slice(8) : '1')
+    ? Number(checkpoint.cursor?.startsWith('history-v2:') ? checkpoint.cursor.slice(11) : '1')
     : Number(checkpoint.cursor ?? '1')
   const url = new URL(`${repoApi(container)}/issues`)
   url.searchParams.set('state', 'all')
@@ -77,7 +77,10 @@ export const fetchIssuesLane = async (
   })
   // The issues endpoint returns pull requests too; they are not board work.
   const items = rows.filter((row) => !row.pull_request).map((row) => normaliseGitHubIssue(row))
-  const commentClock = checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}
+  const commentClock = {
+    ...(checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}),
+    ...(checkpoint.commentsCursor ? { commentsCursor: checkpoint.commentsCursor } : {}),
+  }
   if (rows.length === GITHUB_ISSUE_PAGE_SIZE) {
     return {
       items,
@@ -86,9 +89,9 @@ export const fetchIssuesLane = async (
         phase: checkpoint.phase,
         since,
         lane: 'items',
-        cursor: backfillHistory ? `history:${page + 1}` : String(page + 1),
+        cursor: backfillHistory ? `history-v2:${page + 1}` : String(page + 1),
         ...commentClock,
-        ...(backfillHistory ? {} : { repositoryHistoryBackfilled: true }),
+        ...(backfillHistory ? {} : { repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true }),
       },
     }
   }
@@ -98,7 +101,7 @@ export const fetchIssuesLane = async (
       hasMore: true,
       checkpoint: {
         phase: checkpoint.phase, since, lane: 'items', ...commentClock,
-        repositoryHistoryBackfilled: true,
+        repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true,
       },
     }
   }
@@ -111,8 +114,9 @@ export const fetchIssuesLane = async (
       phase: 'incremental',
       since: overlapFrom(newest(items.map((item) => item.updatedAt)), since),
       lane: 'comments',
+      ...(checkpoint.commentsCursor ? { commentsCursor: checkpoint.commentsCursor } : {}),
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
-      repositoryHistoryBackfilled: true,
+      repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true,
     },
   }
 }
@@ -193,6 +197,7 @@ export const fetchCommentsLane = async (
   const base = {
     phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}),
     ...(checkpoint.repositoryHistoryBackfilled ? { repositoryHistoryBackfilled: true } : {}),
+    ...(checkpoint.githubClosedStatesBackfilled ? { githubClosedStatesBackfilled: true } : {}),
   }
 
   if (rows.length === GITHUB_COMMENT_PAGE_SIZE) {
