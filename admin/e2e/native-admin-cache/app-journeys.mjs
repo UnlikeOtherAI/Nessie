@@ -63,8 +63,9 @@ for (const [name, options] of Object.entries({
     const cancel = () => popup().getByRole('button', { name: 'Cancel', exact: true })
     const update = () => popup().getByRole('button', { name: 'Update', exact: true })
     for (const button of [cancel(), update()]) {
+      await button.click({ trial: true })
       const bounds = await button.boundingBox()
-      assert(bounds.height >= 44 && bounds.width >= 44, 'update choices remain usable touch targets')
+      assert(bounds.height >= 44 && bounds.width >= 44, `update touch target: ${JSON.stringify(bounds)}`)
     }
     await shot('update-available')
 
@@ -108,11 +109,11 @@ for (const [name, options] of Object.entries({
     const updating = popup().getByRole('button', { name: 'Updating…', exact: true })
     await updating.waitFor()
     assert(await cancel().isDisabled())
-    await shot('updating')
     fixture.releasePath(pointer)
     await delay(300)
     assert(await cancel().isDisabled(), 'late discovery must not re-enable Cancel during acceptance')
     assert(await updating.isDisabled())
+    await shot('updating')
     fixture.releasePath(c.object)
     await popup().getByRole('alert').waitFor()
     assert.equal(await version(), b.version)
