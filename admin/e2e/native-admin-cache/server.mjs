@@ -11,8 +11,13 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
   '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.wasm': 'application/wasm',
   '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' }
 
+export const fixtureToken = () => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  exp: Math.floor(Date.now() / 1000) + 86400,
+})).toString('base64url')}.fixture-only-signature`
+
 /** Real HTTP fixtures preserve the engine cache; Playwright routing disables it. */
-export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, bytesPerSecond = 1_250_000 }) => {
+export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, bytesPerSecond = 1_250_000,
+  requireSignIn = false, evidence }) => {
   let root = resolve(directory)
   let offline = false
   let corrupt = null
@@ -24,6 +29,8 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
   const nginx = await readFile(new URL('../../../infrastructure/docker/admin-nginx.conf', import.meta.url), 'utf8')
   const csp = `${/set \$csp_base "([^"]+)";/.exec(nginx)[1]}; frame-ancestors 'none'`
   const requests = []
+  const validMe = (me) => MeResponseSchema.parse({ ...me,
+    auth: { ...me.auth, providerType: 'local-bootstrap' } })
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, `http://${request.headers.host}`)
@@ -37,6 +44,31 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       await delay(latencyMs)
       if (record.api) {
+        if (path === '/api/__native-cache-evidence' && evidence) {
+          const parts = []
+          for await (const part of request) parts.push(part)
+          await evidence(JSON.parse(Buffer.concat(parts).toString('utf8')))
+          response.writeHead(204).end(); return
+        }
+        if (path === '/api/auth/refresh' || requireSignIn && path === '/api/auth/me'
+          && !request.headers.authorization) {
+          record.status = 401
+          response.writeHead(401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ error: { code: 'UNAUTHENTICATED', message: 'Sign in' } }))
+          return
+        }
+        if (path === '/api/auth/debug-login/redeem') {
+          let me
+          await fixture.respond({ request: () => ({ url: () => new URL('/api/auth/me', url).href,
+            method: () => 'GET' }), fulfill: async ({ json, body }) => {
+            me = validMe((json ?? JSON.parse(body)).data)
+          } })
+          const payload = JSON.stringify({ data: { token: fixtureToken(), me,
+            accountSlot: request.headers['x-nessie-account-slot'] ?? null } })
+          record.bytes = Buffer.byteLength(payload)
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(payload)
+          return
+        }
         if (path === '/api/site-agent/pilot') {
           const payload = JSON.stringify({ data: { enabled: false, canTeach: false } })
           record.bytes = Buffer.byteLength(payload)
@@ -70,8 +102,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
             if (envelope?.data?.user) {
               // Older menu fixtures predate the current provider enum. A
               // startup snapshot must pass the same schema as a real /me.
-              json = { ...envelope, data: MeResponseSchema.parse({ ...envelope.data,
-                auth: { ...envelope.data.auth, providerType: 'local-bootstrap' } }) }
+              json = { ...envelope, data: validMe(envelope.data) }
             }
             const payload = Buffer.from(json !== undefined ? JSON.stringify(json) : body ?? '')
             record.bytes = payload.length; record.status = status

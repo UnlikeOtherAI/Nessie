@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { agents } from '../read-cache/menu-fixture.mjs'
-import { serveAdminCache } from './server.mjs'
+import { fixtureToken, serveAdminCache } from './server.mjs'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -15,9 +15,7 @@ const directory = resolve(process.env.NATIVE_ADMIN_CACHE_DIST ?? resolve(repoRoo
 const runs = Number(process.env.NATIVE_ADMIN_CACHE_RUNS ?? 10)
 const profile = resolve(output, 'profile')
 const fixture = await serveAdminCache({ directory, port: resolveAdminPort() })
-const token = `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
-  exp: Math.floor(Date.now() / 1000) + 86400,
-})).toString('base64url')}.fixture-only-signature`
+const token = fixtureToken()
 const records = []
 let activeContext
 const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({
