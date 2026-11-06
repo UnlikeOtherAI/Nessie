@@ -33,7 +33,7 @@ await withFixture(async f => {
   const phoneNumbers = Array.from({ length: 999 }, (_, index) => `+447700900${String(index + 1).padStart(3, '0')}`)
     .filter(number => number !== '+447700900099' && !used.has(number)).slice(0, 4)
   if (phoneNumbers.length !== 4) throw new Error('The fictional phone-number pool is occupied; preserve and inspect its runs.')
-  await f.prisma.commsWhatsAppConnectSession.create({ data: {
+  const busySession = await f.prisma.commsWhatsAppConnectSession.create({ data: {
     organizationId: f.organizationId, teamId: f.teamId, userId: f.outsiderId, idempotencyKey: randomUUID(),
     phoneNumber: phoneNumbers[3]!, displayName: 'Another person’s pending connection',
     expiresAt: new Date(Date.now() + 900_000),
@@ -44,6 +44,14 @@ await withFixture(async f => {
   const app = Fastify()
   const provider = whatsappProviderFixture(createWhatsAppProvider)
   provider.state.online = false
+  const busyBusiness = await f.prisma.commsWhatsAppBusiness.create({ data: {
+    organizationId: f.organizationId, teamId: f.teamId, wabaId: `7${Date.now()}`,
+    parentAccountSid: provider.parent.accountSid,
+  } })
+  await f.prisma.commsWhatsAppSender.create({ data: {
+    organizationId: f.organizationId, teamId: f.teamId, businessId: busyBusiness.id,
+    sessionId: busySession.id, phoneNumber: phoneNumbers[3]!,
+  } })
   let configured = true
   let finish: () => void = () => {}
   const finished = new Promise<void>(resolve => { finish = resolve })
