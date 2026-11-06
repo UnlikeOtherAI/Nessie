@@ -64,12 +64,15 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'split': return <div className={(node.children ?? []).filter(child => visibleNode(child, runtime.state)).length > 1
       ? 'grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]'
       : 'grid min-w-0 gap-6'}>{children}</div>
-    case 'grid': return <div className={Number(props.columns) > 1
-      ? 'grid min-w-0 gap-5 md:grid-cols-2' : 'grid min-w-0 gap-5'}>{children}</div>
+    case 'grid': return <div className={Number(props.columns) > 2 ? 'grid min-w-0 gap-1'
+      : Number(props.columns) > 1 ? 'grid min-w-0 gap-5 md:grid-cols-2' : 'grid min-w-0 gap-5'}
+      style={Number(props.columns) > 2
+        ? { gridTemplateColumns: `repeat(${Number(props.columns)}, minmax(0, 1fr))` } : undefined}>{children}</div>
     case 'table': {
       const columns = props.columns as { key: string; label: string }[]
       const rows = props.rows as Record<string, unknown>[]
       return <DataTable<Record<string, unknown>> label={columns.map(column => column.label).join(' · ')} expandable={false}
+        layout="fixed"
         columns={columns.map(column => ({ key: column.key, header: column.label,
           render: row => mockText(row[column.key]) }))}
         rows={rows} rowKey={row => `${node.id}-${rows.indexOf(row)}`} />
@@ -92,8 +95,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'list': return <ol className="grid gap-4">{(props.items as { title: string; text: string }[]).map((item, index) =>
       <li key={index}><p className="font-medium">{item.title}</p><p className="text-sm text-[color:var(--tx2)]">{item.text}</p></li>)}</ol>
     case 'stepper': return <ol className="flex flex-wrap gap-3">{(props.steps as string[]).map((step, index) =>
-      <li key={step} aria-current={index === Number(props.current) ? 'step' : undefined}>
-        <span className={index === Number(props.current) ? 'font-semibold' : 'text-[color:var(--tx2)]'}>{index + 1}. {step}</span>
+      <li key={step} aria-current={index + 1 === Number(props.current) ? 'step' : undefined}>
+        <span className={index + 1 === Number(props.current) ? 'font-semibold' : 'text-[color:var(--tx2)]'}>{index + 1}. {step}</span>
       </li>)}</ol>
     case 'progress': return <label className="grid gap-2 text-sm">{mockText(props.label)}
       <progress className="w-full" max={100} value={props.indeterminate ? undefined : Number(props.value)} /></label>
