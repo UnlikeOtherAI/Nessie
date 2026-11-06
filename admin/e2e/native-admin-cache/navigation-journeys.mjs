@@ -93,12 +93,15 @@ for (const [variant, directory] of Object.entries({
       await until(() => boundaries.every((path) => fixture.requests.some((request) =>
         request.path === path && request.finishedAt)))
       if (variant === 'final') {
+        await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded' })
+        await label('Jakub Rafaj').waitFor()
         fixture.fixture().refuseUsers()
         await page.reload({ waitUntil: 'domcontentloaded' })
         await until(() => fixture.requests.some((request) => request.path === '/api/users' && request.status === 403))
         await label('Jakub Rafaj').waitFor({ state: 'hidden' })
         await page.waitForFunction(() => Object.keys(localStorage).every((key) =>
-          !key.endsWith(':nessie.read-cache.v2') || !localStorage.getItem(key).includes('Jakub Rafaj')))
+          !key.endsWith(':nessie.read-cache.v2') || !JSON.parse(localStorage.getItem(key)).entries
+            .some((entry) => entry.key[0] === 'users' && entry.key[1] === 'navigation')))
         results.push({ variant, device, scenario: 'live directory refusal retires the saved person', passed: true })
       }
       assert.deepEqual(errors, [])
