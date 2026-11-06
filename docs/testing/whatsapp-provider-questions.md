@@ -2,11 +2,17 @@
 
 Status: prepared, not sent. No credentials are included.
 
-Subject: ISV WhatsApp billing evidence and registration beside existing IE1 SMS
+Subject: Migrate our WhatsApp sender to Twilio while preserving IE1 SMS; confirm complete usage charges
 
 We are integrating Twilio WhatsApp into Nessie so customers complete Embedded
 Signup themselves and Nessie bills their usage from prepaid credits. We need
 two provider contracts confirmed before admitting production traffic.
+
+Our Twilio account is now classified as an ISV. The Console's New Sender page
+instructs us to open a support ticket to migrate a number already connected to
+the WhatsApp Business API through another provider. This is our own-company
+sender, needed before completing our Tech Provider review. Our Meta app is
+Nessie Connect, ID 1836481177503953; its review has not yet been submitted.
 
 1. What supported API provides the complete final cost for an individual
    WhatsApp Message SID, including Twilio handling/failed-processing fees,
@@ -26,6 +32,11 @@ two provider contracts confirmed before admitting production traffic.
    while customer WABAs use dedicated subaccounts, without changing IE1 SMS?
    How should existing Nessie SMS customers connect their purchased numbers
    self-service without losing incoming SMS during an account transfer?
+
+Please arrange the supported WhatsApp migration or provide the exact next
+steps. Keep the number's existing SMS account ownership, IE1 routing,
+Messaging Service and callbacks intact. If a proposed migration requires
+changing those, explain the plan before making that change.
 
 References:
 
