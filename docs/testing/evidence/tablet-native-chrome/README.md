@@ -34,7 +34,7 @@ Its executable SHA-256 is
 `f73768ae4f883b1250f1e602e686c1df308b3210f8c1a4d4f89e5b3064542b4e`.
 The current application JavaScript was exported as a release Hermes bundle,
 SHA-256 `f06f0ac994c4a2949d295b22924292140f0b41a271023346599ca415af28965e`.
-The candidate's app-bound domain permits only the local fixture for this test.
+The candidate adds the loopback fixture to its app-bound domains.
 This does not claim a fresh Xcode application build or a signed release.
 
 Android was compiled on Maxis with the pinned Gradle 8.14.3 wrapper, using a
