@@ -7,7 +7,8 @@ After application source is `7f5280da79ad9add0cb9a6e91c29b764477e8255`.
 The actual admin/router/components run with deterministic HTTP/live fixtures.
 Before captures ran from the actual detached base checkout; After captures ran
 from the implementation branch, using the same pinned dependency versions and
-HTTP/live fixtures. Reduced motion was enabled for stable captures. Both use the same theme, viewport, documents and selection.
+HTTP/live fixtures. Reduced motion was enabled for stable captures. Both use the
+same theme, viewport, documents and selection.
 
 Changed states: desktop Docs tree (resize pill, filename and Agents header),
 desktop/phone document list and columns (long filename), and desktop/phone
@@ -30,6 +31,7 @@ file map proves that the reusable component module and all other package files
 survive. This does not claim a deployed API/database or real-provider agent run.
 
 The focused admin Turbo wireframe gate passed 90 unit tests with zero skips.
-ESLint over the changed code and all seven translation catalogs passed.
+Admin type checking, ESLint over the changed code, Markdown structure and all
+seven translation catalogs passed.
 No native application source, dependency or build input changed; native apps
 were not built or installed.
