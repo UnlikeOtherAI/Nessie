@@ -9406,3 +9406,13 @@ select.admin-input:disabled {
 .todo-step-editor-remove:hover:not(:disabled) {
   color: var(--danger-text);
 }
+
+/* Computers uses the shared folds as section headings. */
+[data-testid="dev-computers"] > .sidebar-menu-fold,
+[data-testid="dev-sessions"] > .sidebar-menu-fold,
+[data-testid="dev-shelf-idle"] > .sidebar-menu-fold,
+[data-testid="dev-shelf-finished"] > .sidebar-menu-fold {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}

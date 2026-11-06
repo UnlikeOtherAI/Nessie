@@ -3,6 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
+import { DevComputerPage } from '../../src/pages/DevComputerPage'
+import { ComputerMonitorPreviewContext } from '../../src/components/features/dev/computer-monitor'
+import { MONITORS } from './monitors'
 import { DevHomePage } from '../../src/pages/DevHomePage'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
@@ -89,7 +92,8 @@ const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'some'
 const watched = ALL[0]!
 /** Which Dev address the pictures are taken at. */
-const entry = params.get('page') === 'watch'
+const entry = params.get('page') === 'computer'
+  ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
 const tasks = state === 'first' ? [] : state === 'one' ? ALL.slice(0, 1) : ALL
 
@@ -143,6 +147,7 @@ const Fixture = () => {
       </div>
       <main className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
+          <Route element={<DevComputerPage />} path="/dev/computers/:executorId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />
           <Route element={<DevHomePage />} path="*" />
         </Routes>
@@ -160,11 +165,13 @@ void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={client}>
+        <ComputerMonitorPreviewContext.Provider value={params.get('readings') === 'none' ? {} : MONITORS}>
         <MemoryRouter initialEntries={[entry]}>
           <Routes>
             <Route element={<Fixture />} path="*" />
           </Routes>
         </MemoryRouter>
+        </ComputerMonitorPreviewContext.Provider>
       </ApiClientProvider>
     </QueryClientProvider>,
   )

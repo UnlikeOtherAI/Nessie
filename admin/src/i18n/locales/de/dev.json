@@ -1,5 +1,5 @@
 {
-  "title": "Dev",
+  "title": "Computer",
   "stage": {
     "attention": "Wartet auf Sie",
     "running": "Läuft",
@@ -19,8 +19,7 @@
   },
   "empty": {
     "nothing": "Auf den Computern, die Sie erreichen, läuft nichts.",
-    "nothingLive": "Gerade läuft nichts. Ältere Arbeit steht in den Abschnitten darunter.",
-    "older": "Es wird die neueste Arbeit gezeigt. Den Rest hat die Seite des jeweiligen Computers."
+    "nothingLive": "Gerade läuft nichts. Ältere Arbeit steht in den Abschnitten darunter."
   },
   "list": {
     "loading": "Ihre Computer werden gelesen…",
@@ -36,7 +35,7 @@
     "readOnly": "Hier wird zugesehen. Nur der Agent tippt."
   },
   "watch": {
-    "back": "Zurück zu Dev",
+    "back": "Zurück zu Computer",
     "facts": "{{program}} im Ordner {{folder}}",
     "existing": "außerhalb von Nessie gestartet",
     "turns_one": "{{count}} Zug",
@@ -62,5 +61,24 @@
     "running_one": "{{count}} läuft hier",
     "running_other": "{{count}} laufen hier",
     "none": "Es ist noch kein Computer verbunden."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "processes": "Aufwendigste Prozesse",
+    "process": "Prozess",
+    "history": "Letzte 60 Sekunden",
+    "cpuHistory": "CPU-Auslastung über 60 Sekunden",
+    "gpuHistory": "GPU-Auslastung über 60 Sekunden",
+    "capacity": "{{used}} von {{total}} GB belegt",
+    "uptime": "Betriebszeit: {{count}} Stunden",
+    "unavailable": "Systemdaten sind noch nicht verfügbar.",
+    "offline": "Offline. Aktuelle Systemdaten sind nicht verfügbar.",
+    "online": "Online",
+    "preview": "Beispieldaten",
+    "notFound": "Dieser Computer ist nicht verfügbar.",
+    "retry": "Erneut versuchen"
   }
 }

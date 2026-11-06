@@ -125,3 +125,20 @@ shell composition. Automatic redirects use the existing `useRedirect` owner.
 Navigation browser runs exit 0 only after selected cases execute successfully,
 1 for a failed case, and 2 for blocked prerequisites or an empty selection.
 A blocked result must never be recorded as a passing journey.
+
+## Computer monitoring
+
+The rail entry formerly labelled Dev is Computers (the stable root remains
+`/dev`). Its large Computers heading folds the whole menu. COMPUTERS and
+SESSIONS fold independently; live sessions have no additional status headings,
+and IDLE and FINISHED remain folded shelves. There is no truncation footer.
+Computer rows open `/dev/computers/:executorId`, owned by the Computers
+section, rather than the Admin configuration page. Switching computers replaces
+the selected monitor and its readings; session addresses remain unchanged.
+
+The monitor follows SysMon's CPU/GPU history, memory, disk, uptime and top
+process readings. Distinct per-machine samples exist only in the opt-in Dev
+fixture and are labelled Mock data. The current executor API does not transport
+system readings; normal product pages show an explicit unavailable state.
+Offline computers never show sample readings as current. Admin retains its
+existing machine-configuration routes.
