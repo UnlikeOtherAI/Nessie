@@ -58,7 +58,8 @@ export const ComputerMonitor = ({ snapshot }: { snapshot: ComputerMonitorSnapsho
           { header: t('monitor.process'), key: 'name', render: (row) => row.name },
           { align: 'right', header: t('monitor.cpu'), key: 'cpu', render: (row) => `${row.cpu}%` },
           { align: 'right', header: t('monitor.memory'), key: 'memory', render: (row) => `${row.memoryGb} GB` },
-        ]} expandable={false} minWidth="100%" label={t('monitor.processes')} rows={snapshot.processes} rowKey={(row) => String(row.pid)} />
+        ]} expandable={false} layout="fixed" minWidth="100%" label={t('monitor.processes')}
+          rows={snapshot.processes} rowKey={(row) => String(row.pid)} />
       </Section>
     </div>
   )

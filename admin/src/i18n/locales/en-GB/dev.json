@@ -77,7 +77,7 @@
     "unavailable": "System readings are not available yet.",
     "offline": "Offline. Current system readings are unavailable.",
     "online": "Online",
-    "preview": "Mock data",
+    "preview": "Sample readings — live system readings are not available yet.",
     "notFound": "This computer is not available.",
     "retry": "Try again"
   }

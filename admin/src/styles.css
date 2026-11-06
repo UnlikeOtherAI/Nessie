@@ -9407,11 +9407,21 @@ select.admin-input:disabled {
   color: var(--danger-text);
 }
 
-/* Computers uses the shared folds as section headings. */
-[data-testid="dev-computers"] > .sidebar-menu-fold,
-[data-testid="dev-sessions"] > .sidebar-menu-fold,
-[data-testid="dev-shelf-idle"] > .sidebar-menu-fold,
-[data-testid="dev-shelf-finished"] > .sidebar-menu-fold {
+/* Computers owns a title above the shared section folds. */
+.sidebar-menu-header-press[aria-controls="sidebar-menu-dev-dev-work"] {
+  font-size: 20px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.sidebar-menu-header:has([aria-controls="sidebar-menu-dev-dev-work"]) {
+  height: 44px;
+}
+.sidebar-menu-fold:is(
+  [aria-controls="sidebar-menu-dev-dev-computers-children"],
+  [aria-controls="sidebar-menu-dev-dev-sessions-children"],
+  [aria-controls="sidebar-menu-dev-dev-idle-children"],
+  [aria-controls="sidebar-menu-dev-dev-finished-children"]
+) {
   text-transform: uppercase;
   font-weight: 600;
   letter-spacing: 0.04em;

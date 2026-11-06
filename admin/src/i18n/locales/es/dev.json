@@ -77,7 +77,7 @@
     "unavailable": "Los datos del sistema aún no están disponibles.",
     "offline": "Sin conexión. Los datos actuales del sistema no están disponibles.",
     "online": "En línea",
-    "preview": "Datos de ejemplo",
+    "preview": "Datos de ejemplo — los datos del sistema en directo aún no están disponibles.",
     "notFound": "Este ordenador no está disponible.",
     "retry": "Reintentar"
   }

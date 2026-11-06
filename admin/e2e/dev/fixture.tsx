@@ -3,6 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { ComputerMonitorPreviewContext } from '../../src/components/features/dev/computer-monitor'
 import { MONITORS } from './monitors'
@@ -133,6 +136,7 @@ window.fetch = ((input: RequestInfo | URL) => {
   }))
 }) as typeof window.fetch
 
+const noAction = () => undefined
 const Fixture = () => {
   // The column is told where the section is standing, exactly as the shell
   // tells it; inside the fixture that is the memory router's own location.
@@ -167,9 +171,16 @@ void initializeLocalization().then(() => {
       <ApiClientProvider client={client}>
         <ComputerMonitorPreviewContext.Provider value={params.get('readings') === 'none' ? {} : MONITORS}>
         <MemoryRouter initialEntries={[entry]}>
+          <LocalBackProvider><ShellStateProvider value={{
+            openDrawer: noAction, onLogout: noAction, onCreateAgent: noAction,
+            onCreateChannel: noAction, onSelectAgent: noAction,
+            shellItems: { items: [], handlers: {} }, rootItemsEnabled: false,
+            teamLabel: 'Fixture', controls: { team: null, account: null },
+          }}><PhoneNavigationProvider>
           <Routes>
             <Route element={<Fixture />} path="*" />
           </Routes>
+          </PhoneNavigationProvider></ShellStateProvider></LocalBackProvider>
         </MemoryRouter>
         </ComputerMonitorPreviewContext.Provider>
       </ApiClientProvider>
