@@ -40,3 +40,37 @@ preserves both clocks, retries its own page cursor, and never changes GitHub.
 `open-issues.test.ts` covers this recovery from an already-complete history
 checkpoint and an older partial history cursor. In the live board, map both
 closed reasons to Done and compare column counts and issue IDs with GitHub.
+
+
+## Repository issue workflow
+
+A dedicated repository board starts with Open, In Progress and Closed. Open
+issues with the reserved `in-progress` label are In Progress; all other open
+issues are Open. Every closed issue is Closed, regardless of its closure reason
+or any retained progress label. Moving a ticket updates GitHub first: In Progress
+adds the label (creating its repository definition on first use), Open removes it
+and reopens the issue, and Closed removes it and closes the issue. Label mutations
+use GitHub's add/remove endpoints and preserve unrelated labels. A close received
+from GitHub never removes the label. Reopening it there retains that workflow
+signal. A refused provider mutation cannot be reported as a successful move.
+
+New repository connections use read/write mode. Existing connections retain
+an explicit read-only choice; their missing workflow mapping is upgraded under
+the original connection authority. Boards containing native tickets or other
+sources retain their existing layout. Dedicated repository boards reuse the
+Open/In Progress/Closed column identities and remove only surplus columns.
+
+Run the adapter `test lint typecheck` gate above, plus `test` for
+`@nessie/board-sources`, and `test:ticket-source-work` through Turbo on
+`@nessie/team-admin` and `@nessie/worker`, with an exclusive migrated
+`DATABASE_URL`. The new database workflow suite covers automatic columns,
+existing-source recovery, mixed-board preservation, real move/write-back
+integration, mirrored labels, no extra human assignment, and upstream closure.
+Repository import versions control both history recovery and the item fingerprint
+so old projections are repaired even when GitHub content has not changed.
+
+Live acceptance: connect a repository through Board settings, check the automatic
+three columns, then move a controlled issue through Open → In Progress → Closed
+→ Open. Check its actual GitHub state and labels after every move. Close it on
+GitHub while the label remains and check that Nessie renders it in Closed without
+removing that label. Compare all visible issue IDs against the repository.

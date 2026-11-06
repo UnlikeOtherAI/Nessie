@@ -28,7 +28,7 @@ const issue = (over: Partial<GitHubIssue> = {}): GitHubIssue => ({
 
 // GitHub issues have two states and a reason, not a workflow — which is why an
 // Issues board keeps the closure reason while both closed states belong in Done.
-test('open, completed and not-planned are the three states', () => {
+test('open and both closed reasons retain their provider states', () => {
   assert.deepEqual(githubIssueState(issue()), { id: 'open', name: 'Open', category: 'todo' })
   assert.equal(
     githubIssueState(issue({ state: 'closed', state_reason: 'completed' })).category,
@@ -102,4 +102,22 @@ test('an item with no Status is reported as having none rather than guessed', ()
 // key on, so it is dropped rather than mirrored as a blank card.
 test('an item with unreadable content is skipped', () => {
   assert.equal(normaliseProjectItem(projectItem({ content: null })), null)
+})
+
+
+test('the in-progress label puts an open issue in progress without closing it', () => {
+  const active = issue({ labels: ['bug', 'in-progress'] })
+  assert.deepEqual(githubIssueState(active), {
+    id: 'open:in_progress', name: 'In Progress', category: 'in_progress',
+  })
+  assert.equal(normaliseGitHubIssue(active).archived, false)
+  assert.equal(githubIssueState(issue({ labels: [{ id: 8, name: 'IN-PROGRESS' }] })).category, 'in_progress')
+})
+
+test('closing upstream wins over the retained progress label, and removing it returns open work to Open', () => {
+  for (const reason of ['completed', 'not_planned'] as const) {
+    assert.equal(githubIssueState(issue({ state: 'closed', state_reason: reason,
+      labels: ['in-progress'] })).category, 'done')
+  }
+  assert.equal(githubIssueState(issue({ labels: ['bug'] })).category, 'todo')
 })

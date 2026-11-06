@@ -234,7 +234,7 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     // nothing — right for fields the caller then writes itself, but labels are
     // links the caller does not own. The source-owned subset is mirrored from
     // what the provider actually stored, never from what was asked for.
-    if (change.labelIds !== undefined && mapsNativeLabels(fieldMappings)) {
+    if (mapsNativeLabels(fieldMappings)) {
       await syncTaskSourceLabels(prisma, source, taskId, echo.labels, { recordEvent: false })
     }
     return { ok: true }
