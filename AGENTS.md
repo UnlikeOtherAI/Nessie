@@ -156,8 +156,6 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
 
 ## Build (production / CI)
 
-Native wrappers cache complete accepted admin releases and use one explicit Update/Cancel flow; build inventory, reload ownership and native verification follow [native admin caching](docs/standards/native-admin-cache.md).
-
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
 - macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
@@ -176,7 +174,7 @@ Native wrappers cache complete accepted admin releases and use one explicit Upda
   builds; keep that ordering aligned with the Windows desktop workflow.
 - Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
-  [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
+  [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md).
 
 ## Production deployment
 
