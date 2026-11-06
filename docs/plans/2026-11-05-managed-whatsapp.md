@@ -156,9 +156,13 @@ not a completed customer connection flow or paid-send admission.
   UnlikeOtherAI number, preserving its working SMS channel.
 - Add the UOA-owned WhatsApp pricing and prepaid contract, then integrate it
   through Nessie's existing billing boundary.
-- Implement durable onboarding, protected provider bindings, signed inbound
-  intake, actual sending, message-policy checks, templates and receipts. The
-  existing Facebook/Instagram webhook decoder cannot be used for WhatsApp.
+- Durable onboarding and protected provider bindings are implemented. Signed
+  callback capture, independently verified Inbox projection, attachment intake,
+  delivery receipt ordering and retained-work recovery now have focused
+  PostgreSQL/HTTP coverage. Fund standing incoming-message liability before
+  enabling production intake; a read-only channel still costs money to receive.
+  Complete actual sending, message-policy checks, approved templates and paid
+  receipts. The Facebook/Instagram webhook decoder is not a WhatsApp decoder.
 - Exercise first registration, additional number, cancellation, rejected or
   delayed verification, page closure/reload, uncertain registration, revoked
   access and wrong-team attempts. Verify actual inbound, a person's Send,

@@ -7,21 +7,13 @@ import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
 import type { SmsSenderAdmission } from '@nessie/team-admin'
+import { addTwilioFormParser } from '../lib/twilio-form-parser.js'
 
 /** Form parser is encapsulated to these webhook routes, never added to unrelated API inputs. */
 export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
   telephoneService: Pick<ReturnType<typeof uoaTelephoneService>, 'smsAdmission'> | null = null) => {
   app.register(async (scope) => {
-    scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
-      (_request, body, done) => {
-        const fields: Record<string, string> = Object.create(null) as Record<string, string>
-        for (const [key, value] of new URLSearchParams(String(body))) {
-          if (Object.hasOwn(fields, key)) return done(Object.assign(new Error('Repeated form field refused'),
-            { statusCode: 400 }))
-          fields[key] = value
-        }
-        done(null, fields)
-      })
+    addTwilioFormParser(scope)
     for (const kind of ['inbound', 'status', 'regulatory'] as const) {
       scope.post(`/api/comms/webhooks/sms/${kind}`, { config: { public: true } }, async (request, reply) => {
         if (!sms) return sendApiError(reply, 404, 'NOT_FOUND', 'Not found')

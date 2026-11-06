@@ -1,7 +1,7 @@
 # Managed WhatsApp customer connection
 
 Implementation is in progress. The provider adapter and durable customer signup
-are implemented; production activation, complete incoming-message intake,
+are implemented; production activation, funded incoming-message intake,
 WhatsApp pricing/prepaid settlement and message sending remain outstanding.
 Keep `NESSIE_WHATSAPP_TECH_PROVIDER_APPROVED` unset until those gates and the
 one-time Meta/Twilio provider approval have passed. A connected provider sender
@@ -120,9 +120,32 @@ Backend-only configuration uses:
 - The existing deployment at-rest key ring and human-authority service.
 
 The registered callback URLs are sender-specific under
-`/api/comms/webhooks/whatsapp/:sender-id/{inbound,status}`. Their intake and
-financial processing must be implemented and verified before admission is
-enabled. An installed callback URL is not proof of delivered Inbox messages.
+`/api/comms/webhooks/whatsapp/:senderId/{inbound,status}`. Both accept only
+bounded form requests, reject repeated fields and verify every original field
+against the exact installed HTTPS URL using that business's sealed subaccount
+Auth Token. Parent credentials, another destination, another sender and extra
+query parameters cannot enqueue a receipt. An outgoing attempt may override
+the status URL with its frozen `?send=<uuid>` correlation.
+
+Signed notifications are captured atomically with queue work before a provider
+read, including arrivals before the channel exists. The worker independently
+reads the exact account/message resource and verifies direction, addresses,
+creation time and media count. Its accepted snapshot is immutable. A provider
+outage retains the original receipt; a maintenance sweep schedules new recovery
+work without deleting receipts or editing exhausted jobs. Projection uses the
+same stream, conversation fences and attachment queue as SMS. The callback's
+body is not the Inbox message. Delivery readback must match the exact outgoing
+attempt, recipient, body and dispatch interval, and cannot reverse a read receipt.
+
+Files use the receipt's pinned endpoint and account. Credentials go only to
+Twilio's fixed origin and are stripped before following a media CDN redirect.
+No incoming phone address becomes a UOA person or agent authority. Automatic
+WhatsApp agent work remains off. Canonical prepaid funding for standing inbound
+liability and complete fee settlement are still required before production
+registration or intake is enabled; read-only UI alone does not stop provider
+charges. Synthetic receipt tests do not establish charged production delivery.
+The outstanding cost-source question is recorded in
+[billing evidence](whatsapp-billing-evidence.md).
 
 ## Verification
 
@@ -168,6 +191,13 @@ instruction to return, and Continue is hidden. A full rerun after that final
 copy adjustment was blocked because another worktree occupied admin port 5467;
 its process was left alone. API/admin type checks, scoped ESLint and all seven
 locale translation checks passed for the review fixes.
+
+The subsequent receipt-intake gate passed 108 tests without skips on Windows
+Maxis: 19 API, 44 provider/domain, five worker attachment, and 40 existing SMS
+Inbox cases. API, worker and team-admin type checks passed through Turbo, and
+the worker was rebuilt. The isolated database now has all 730 migrations.
+These checks use synthetic external HTTP and actual PostgreSQL; browser intake
+verification and charged production checks remain outstanding.
 
 The review's suggested provider-failure causes were not adopted: this backend
 already verifies the completed Facebook proof. Recovery instead points to the

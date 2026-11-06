@@ -5,12 +5,13 @@ import { WhatsAppConnectInputSchema, WhatsAppConnectViewSchema, WhatsAppConnectS
 import { beginWhatsAppConnect, cancelWhatsAppConnect, confirmWhatsAppConnect, listWhatsAppConnect,
   readWhatsAppConnect, relaunchWhatsAppConnect, recoverWhatsAppConnect,
   resolveSelectedTeamManagement, SelectedTeamManagementError,
-  sweepWhatsAppRegistrations, WhatsAppConnectError, type WhatsAppRuntime } from '@nessie/team-admin'
+  sweepWhatsAppRegistrations, sweepWhatsAppReceipts, WhatsAppConnectError, type WhatsAppRuntime } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
 import { createMaintenanceTimers } from '../../services/maintenance-timers.js'
 import { registerWhatsAppSignupRoutes } from './whatsapp-signup.js'
+import { registerWhatsAppWebhookRoutes } from './whatsapp-webhooks.js'
 
 const Params = z.object({ id: z.string().uuid() }).strict()
 const Query = z.object({ cursor: z.string().uuid().optional() }).strict()
@@ -18,6 +19,7 @@ const Empty = z.object({}).strict()
 export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteDeps,
   runtime: WhatsAppRuntime | null, options: { recovery?: boolean } = {}) => {
   registerWhatsAppSignupRoutes(app, runtime)
+  registerWhatsAppWebhookRoutes(app, runtime)
   const person = (request: FastifyRequest, reply: FastifyReply) => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
@@ -98,6 +100,9 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
     const sweep = async () => {
       try { await sweepWhatsAppRegistrations(runtime) } catch {
         app.log.warn('WhatsApp registration reconciliation will retry')
+      }
+      try { await sweepWhatsAppReceipts(runtime.prisma) } catch {
+        app.log.warn('WhatsApp receipt recovery will retry')
       }
     }
     app.addHook('onReady', async () => { timers.every(15_000, sweep) })

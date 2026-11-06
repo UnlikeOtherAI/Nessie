@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { whatsappFileSource } from './whatsapp-source.js'
 import { parseMailboxThreadToken, readMailboxMessageParts, type MailboxMessagePart } from '@nessie/agent-mail'
 import type { MetaGraphClient, MetaMessageFile } from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -184,6 +185,7 @@ export const commsFileSource = (
   const provider = stream.endpoint.provider
   if (provider === 'facebook' || provider === 'instagram') return metaSource(deps, { ...message, stream }, input.sources)
   if (provider === 'sms') return smsSource(deps, message)
+  if (provider === 'whatsapp') return whatsappFileSource(deps, message)
   if (provider === 'email') return emailSource(deps, { ...message, stream }, input.indexes)
   return async () => { throw gone() }
 }

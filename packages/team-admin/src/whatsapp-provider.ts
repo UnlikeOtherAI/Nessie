@@ -2,6 +2,7 @@ import type { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 import { SmsE164, smsSid } from './sms-provider-request.js'
 import { twilioProviderRequest, TwilioProviderError } from './twilio-provider-request.js'
+import { twilioMessageSid } from './twilio-message-media.js'
 
 const MetaId = z.string().regex(/^[1-9]\d{4,29}$/)
 const Account = z.object({
@@ -19,6 +20,17 @@ const Sender = z.object({
 })
 const SenderPage = z.object({ senders: z.array(Sender).max(50),
   meta: z.object({ next_page_url: z.string().url().nullable() }) })
+export const WhatsAppAddress = z.string().regex(/^whatsapp:\+[1-9]\d{6,14}$/)
+export const WhatsAppMessageSid = twilioMessageSid
+export const WhatsAppProviderMessage = z.object({
+  sid: WhatsAppMessageSid, account_sid: smsSid('AC'), from: WhatsAppAddress, to: WhatsAppAddress,
+  direction: z.enum(['inbound', 'outbound-api', 'outbound-reply']),
+  status: z.enum(['accepted', 'scheduled', 'queued', 'sending', 'sent', 'delivered', 'read',
+    'undelivered', 'failed', 'canceled', 'receiving', 'received']),
+  body: z.string().max(20_000), num_media: z.string().regex(/^(?:\d|10)$/),
+  date_created: z.string().refine(value => Number.isFinite(Date.parse(value))),
+  error_code: z.number().int().nullable(),
+})
 
 export type WhatsAppProviderAccount = z.infer<typeof Account>
 export type WhatsAppProviderSender = z.infer<typeof Sender>
@@ -170,6 +182,16 @@ export const createWhatsAppProvider = (input: {
         throw new TwilioProviderError('CALLBACK_BINDING_MISMATCH', true)
       }
       return sender
+    },
+    /** Provider readback, rather than a callback's body or clock, supplies the immutable message. */
+    async readMessage(credential: WhatsAppProviderCredential, messageSid: string) {
+      WhatsAppMessageSid.parse(messageSid)
+      const message = parse(WhatsAppProviderMessage, await request(credential, 'api',
+        `/2010-04-01/Accounts/${credential.accountSid}/Messages/${messageSid}.json`))
+      if (message.sid !== messageSid || message.account_sid !== credential.accountSid) {
+        throw new TwilioProviderError('MESSAGE_BINDING_MISMATCH')
+      }
+      return message
     },
   }
 }

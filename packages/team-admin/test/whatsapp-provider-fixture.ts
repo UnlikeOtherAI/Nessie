@@ -9,6 +9,7 @@ export const whatsappProviderFixture = (factory = createWhatsAppProvider) => {
   const state = { accountCreates: 0, senderCreates: 0, requests: 0, loseAccountResponse: false,
     loseSenderResponse: false, hideSender: false, online: true, unavailable: false, refuseSenderOnce: false,
     profileNames: [] as string[] }
+  const messages = new Map<string, Record<string, unknown>>()
   let account: WhatsAppProviderAccount | null = null
   let sender: WhatsAppProviderSender | null = null
   const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status })
@@ -17,6 +18,9 @@ export const whatsappProviderFixture = (factory = createWhatsAppProvider) => {
     if (state.unavailable) throw new Error('Synthetic provider outage')
     const url = new URL(String(target))
     if (url.hostname === 'api.twilio.com') {
+      const messageSid = /\/Messages\/((?:SM|MM)[a-fA-F0-9]{32})\.json$/.exec(url.pathname)?.[1]
+      if (messageSid) return messages.has(messageSid)
+        ? response(messages.get(messageSid)) : response({ code: 20404 }, 404)
       if (init?.method === 'POST') {
         state.accountCreates += 1
         account = { sid: child.accountSid, owner_account_sid: parent.accountSid, auth_token: child.authToken,
@@ -47,5 +51,5 @@ export const whatsappProviderFixture = (factory = createWhatsAppProvider) => {
     return response(url.pathname.endsWith('/Senders')
       ? { senders: current && !state.hideSender ? [current] : [], meta: { next_page_url: null } } : current)
   } })
-  return { provider, parent, child, state }
+  return { provider, parent, child, state, messages }
 }

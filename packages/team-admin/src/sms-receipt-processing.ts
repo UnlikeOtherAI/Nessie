@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { enqueueQueueJob } from '@nessie/db'
 import { commsAttachmentKindOfMime, pendingCommsAttachments } from '@nessie/schemas'
-import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
+import { storeCommsInboundMessage } from './comms-inbound-message.js'
 import { smsInboundMedia } from './sms-provider-media.js'
 import { SMS_INBOUND_FINANCIAL_TOPIC } from './sms-financial-recovery.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
@@ -97,55 +97,20 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       const identity = admissionReady ? await resolveContactIdentity(tx, allocation.endpoint,
         { provider: 'sms', number: event.From }, occurredAt)
         : null
-      const stream = await tx.commsStream.upsert({
-        where: { endpointId_externalStreamId: { endpointId, externalStreamId: event.From } },
-        update: {}, create: { endpointId, externalStreamId: event.From, customerAddress: event.From,
-          identityId: identity?.id ?? null,
-          conversations: { create: { conversation: { create: {
-            organizationId: allocation.endpoint.organizationId, topic: event.From, state: 'resolved',
-          } } } },
-        }, include: { conversations: { take: 1 } },
-      })
-      if (!stream.identityId && identity) {
-        await tx.commsStream.updateMany({ where: { id: stream.id, identityId: null },
-          data: { identityId: identity.id } })
-      }
-      const conversationId = stream.conversations[0]?.conversationId
-      if (!conversationId) throw new Error('SMS_STREAM_WITHOUT_CONVERSATION')
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
-      await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
       // An MMS's files are listed now and read by the attachment job, by the receipt's own fields.
       const attachments = pendingCommsAttachments(smsInboundMedia(receipt.fields as Record<string, unknown>, {
         accountSid: event.AccountSid, messageSid: event.MessageSid,
       }).map((media) => commsAttachmentKindOfMime(media?.contentType)))
-      const created = await tx.commsMessage.createMany({ data: [{ streamId: stream.id, conversationId,
-        kind: 'inbound', body: event.Body, providerMessageId: event.MessageSid, occurredAt,
-        ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
-      }], skipDuplicates: true })
-      if (created.count > 0) {
-        const oldest = await tx.commsMessage.findFirst({ where: { conversationId, kind: 'inbound',
-          repliedAt: null, noReplyNeededAt: null, importedAt: null }, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
-        select: { occurredAt: true } })
-        const newest = await tx.commsMessage.findFirst({ where: { conversationId },
-          orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
-        await tx.commsConversation.update({ where: { id: conversationId }, data: {
-          revision: { increment: 1 }, sendFenceRevision: { increment: 1 }, state: 'needs_reply',
-          latestMessageAt: newest?.occurredAt ?? null, oldestNeedsReplyAt: oldest?.occurredAt ?? null,
-            resolutionOutcome: null,
-        } })
-        const message = await tx.commsMessage.findUniqueOrThrow({
-          where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.MessageSid } },
-          select: { id: true },
-        })
-        if (admissionReady && !recovered) await queueCommsCrmSuggestionReview(tx, message.id)
-        if (hasPendingCommsAttachment(attachments)) {
-          await queueCommsAttachmentSync(tx, { messageId: message.id, reason: 'arrival' })
-        }
+      const stored = await storeCommsInboundMessage(tx, { endpointId,
+        organizationId: allocation.endpoint.organizationId, address: event.From, identityId: identity?.id ?? null,
+        providerMessageId: event.MessageSid, body: event.Body, occurredAt, attachments })
+      if (stored.created) {
+        if (admissionReady && !recovered) await queueCommsCrmSuggestionReview(tx, stored.messageId)
         // Queued intake remains private to its original allocation; a retired allocation never wakes a sender.
         if (admissionReady && !recovered && !event.OptOutType &&
           input.onEligibleInbound) {
           await input.onEligibleInbound(tx, { organizationId: allocation.endpoint.organizationId,
-            endpointId, streamId: stream.id, conversationId, messageId: message.id })
+            endpointId, streamId: stored.streamId, conversationId: stored.conversationId, messageId: stored.messageId })
         }
       }
       await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC, payload: { receiptId: receipt.id },

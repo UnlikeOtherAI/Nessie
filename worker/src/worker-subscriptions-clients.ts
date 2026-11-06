@@ -25,6 +25,8 @@ import { SMS_FINANCIAL_RECOVERY_TOPIC, recoverSmsFinancialOperation } from '@nes
 import { SMS_INBOUND_FINANCIAL_TOPIC, recoverSmsInboundFinancialReceipt } from '@nessie/team-admin'
 import { SMS_PREPAID_RETIRE_TOPIC, recoverSmsPrepaidRetirement } from '@nessie/team-admin'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
+import { resolveWhatsAppRuntime, WHATSAPP_RECEIPT_TOPIC, processWhatsAppReceipt,
+  publishWhatsAppReceiptRealtime } from '@nessie/team-admin'
 
 import { wakeClientsConversation, queueClientsReplyRun, prepareClientsReplyAuthority } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
@@ -84,6 +86,16 @@ export const registerWorkerClientsSubscriptions = (
   registerNewsletterConsentWriteSubscription({ ...deps, deepCrmSubjectCall })
   // Clients › Contacts › Contact forms: each submission's record, list and note to the team, and its marketing email.
   registerContactFormSubscriptions({ ...deps, deepCrmSubjectCall })
+  const whatsapp = resolveWhatsAppRuntime({ prisma, encryption: encryptionKeyRing,
+    env: process.env, warn: message => console.warn(`[worker] ${message}`) })
+  if (abortSignal.aborted) whatsapp?.provider.close()
+  else abortSignal.addEventListener('abort', () => whatsapp?.provider.close(), { once: true })
+  subscribe(WHATSAPP_RECEIPT_TOPIC, async job => {
+    const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
+    if (!whatsapp) throw new Error('WhatsApp receipt processing is not configured')
+    await processWhatsAppReceipt(whatsapp, payload.receiptId)
+    await publishWhatsAppReceiptRealtime(prisma, realtimeTransport, payload.receiptId)
+  }, { signal: abortSignal })
   subscribe(PERSONAL_SMS_REPLY_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     if (!deps.config.model.baseUrl || !isLedgerEndpoint(deps.config.model.baseUrl)) {

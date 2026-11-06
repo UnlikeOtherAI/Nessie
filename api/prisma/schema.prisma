@@ -14328,9 +14328,35 @@ model CommsWhatsAppSender {
   business CommsWhatsAppBusiness @relation(fields: [organizationId, teamId, businessId], references: [organizationId, teamId, id], onDelete: Cascade)
   session CommsWhatsAppConnectSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   endpoint CommsEndpoint? @relation(fields: [organizationId, teamId, endpointId], references: [organizationId, teamId, id], onDelete: Restrict)
+  receipts CommsWhatsAppReceipt[]
+  @@unique([organizationId, teamId, id], map: "comms_whatsapp_senders_team_id_key")
   @@unique([organizationId, teamId, endpointId])
   @@index([state, checkedAt])
   @@map("comms_whatsapp_senders")
+}
+
+/// A signed notification is retained before independent provider readback or Inbox projection.
+model CommsWhatsAppReceipt {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  senderId String @map("sender_id") @db.Uuid
+  accountSid String @map("account_sid")
+  messageSid String @map("message_sid")
+  kind String
+  sendKey String? @map("send_key") @db.Uuid
+  fields Json
+  providerMessage Json? @map("provider_message")
+  messageId String? @map("message_id") @db.Uuid
+  receivedAt DateTime @default(now()) @map("received_at")
+  recoveryQueuedAt DateTime @default(now()) @map("recovery_queued_at")
+  verifiedAt DateTime? @map("verified_at")
+  processedAt DateTime? @map("processed_at")
+  sender CommsWhatsAppSender @relation(fields: [organizationId, teamId, senderId], references: [organizationId, teamId, id], onDelete: Restrict)
+  @@unique([accountSid, messageSid, kind])
+  @@index([senderId, processedAt], map: "comms_whatsapp_receipts_sender_processed_idx")
+  @@index([processedAt, recoveryQueuedAt])
+  @@map("comms_whatsapp_receipts")
 }
 
 /// Which agent may work on which channel, and how far it may go alone.
