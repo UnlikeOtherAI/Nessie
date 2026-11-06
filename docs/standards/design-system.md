@@ -332,6 +332,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `components/primitives/FieldLabel.tsx` for title-case 13px labels; section
   headings use `SectionLabel` or `SettingsGroup` instead. Do not restyle
   editable labels per page or use uppercase micro-labels for fields.
+- **Resizable menu columns.** The Documents tree menu uses `ColumnEdgeResizer`
+  for its trailing divider, sharing the sidebar's hover/focus pill, touch reveal
+  and drag feedback while retaining its own saved width and limits.
 - **One selection strip, everywhere.** Every compact single-select strip in
   the admin — data tabs, filter segments, and inline form choices — is
   `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill with
