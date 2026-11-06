@@ -2119,6 +2119,7 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  archivedAt DateTime? @map("archived_at")
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
@@ -10740,6 +10741,7 @@ model DashboardDataSource {
 /// One immutable normalized fetch. Bytes live in an Attachment through the
 /// FileService chokepoint, so they carry storage accounting like every blob.
 model DashboardDataset {
+  archivedProjectWidgets DashboardWidget[] @relation("ArchivedProjectDataset")
   authorityEpochId String? @map("authority_epoch_id") @db.Uuid
   authorityEpoch DashboardSourceAuthorityEpoch? @relation(fields: [authorityEpochId], references: [id], onDelete: Restrict)
   id             String   @id @default(uuid()) @db.Uuid
@@ -10786,6 +10788,9 @@ model DashboardSourceMaterial {
 }
 
 model DashboardWidget {
+  archivedProjectSource Json? @map("archived_project_source")
+  archivedProjectDatasetId String? @map("archived_project_dataset_id") @db.Uuid
+  archivedProjectDataset DashboardDataset? @relation("ArchivedProjectDataset", fields: [archivedProjectDatasetId], references: [id], onDelete: Restrict)
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   dashboardId    String @map("dashboard_id") @db.Uuid

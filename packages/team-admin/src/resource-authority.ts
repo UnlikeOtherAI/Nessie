@@ -66,7 +66,13 @@ export const canModifyProject = async (
   prisma: ProjectAccessReader,
   viewer: ProjectViewer,
   projectId: string,
-): Promise<boolean> => isProjectAccessibleToUser(prisma, viewer, projectId)
+  options: { includeArchived?: boolean } = {},
+): Promise<boolean> => {
+  if (!await isProjectAccessibleToUser(prisma, viewer, projectId)) return false
+  if (options.includeArchived) return true
+  const project = await prisma.project.findFirst({ where: { id: projectId }, select: { archivedAt: true } })
+  return Boolean(project && !project.archivedAt)
+}
 
 /**
  * Whether a person can edit a project's boards right now — the question a

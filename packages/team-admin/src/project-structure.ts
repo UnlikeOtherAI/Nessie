@@ -47,6 +47,7 @@ export const projectCountsInclude = {
 } as const
 
 type ProjectWithCounts = {
+  archivedAt?: Date | null
   id: string
   name: string
   avatarEmoji: string | null
@@ -62,6 +63,7 @@ type ProjectWithCounts = {
 }
 
 export const mapProjectRecord = (project: ProjectWithCounts): ProjectRecord => ({
+  archivedAt: project.archivedAt?.toISOString() ?? null,
   id: parseProjectId(project.id),
   name: project.name,
   avatarEmoji: project.avatarEmoji,

@@ -38,6 +38,7 @@ import { ProjectSettingsPage } from './ProjectSettingsPage'
 
 export const ProjectView = () => {
   const { t } = useTranslation('projects')
+  const { t: shell } = useTranslation('shell')
   const { projectId } = useParams<{ projectId: string }>()
   const location = useLocation()
   const navigate = useOpenRoute()
@@ -338,6 +339,7 @@ export const ProjectView = () => {
       title: t('boardView.configureHelp'),
     },
     {
+      disabled: Boolean(project?.archivedAt),
       id: 'new-task',
       label: t('boardView.newTask'),
       onSelect: () => setTaskDialogOpen(true),
@@ -413,7 +415,7 @@ export const ProjectView = () => {
                 ) : null}
                 <ProjectBoardTab
                   board={board}
-                  onAddToEpic={board && !board.archivedAt && !board.managedSourceId ? setAddToEpicId : undefined}
+                  onAddToEpic={!project?.archivedAt && board && !board.archivedAt && !board.managedSourceId ? setAddToEpicId : undefined}
                   onOpenTask={openTask}
                   projectId={projectId}
                 />
@@ -422,6 +424,7 @@ export const ProjectView = () => {
           </QueryState>
         )}
       </div>
+      {project?.archivedAt ? <Notice size="sm" tone="info">{shell('projects.archiveNotice')}</Notice> : null}
       {taskUnavailable ? (
         <Notice className="m-4" role="alert" size="sm" tone="danger">
           {t('boardView.ticketUnavailable')}

@@ -224,3 +224,13 @@ export const useRemoveProjectMember = () => {
     },
   })
 }
+
+export const useSetProjectArchived = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ projectId, archived }: { projectId: string; archived: boolean }) =>
+      apiClient.post<ProjectRecord>(`/api/projects/${projectId}/${archived ? 'archive' : 'restore'}`, {}, undefined, ProjectRecordSchema),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}

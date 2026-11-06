@@ -125,6 +125,7 @@ const pruneOldDatasets = async (
       organizationId,
       id: { notIn: keepIds },
       snapshots: { none: {} },
+      archivedProjectWidgets: { none: {} },
     },
     select: { id: true, attachmentId: true },
     take: 25,
@@ -151,6 +152,17 @@ export const refreshDashboardDataSource = async (
   // A source deleted or archived between enqueue and execution: cancel quietly
   // rather than fetching on behalf of something that no longer exists.
   if (!source) return 'skipped'
+  // A shared source still refreshes for active projects; archived widgets read
+  // their retained dataset and never follow this moving cache.
+  const activeWidget = await prisma.dashboardWidget.findFirst({ where: { sourceId: source.id,
+    dashboard: { archivedAt: null, project: { archivedAt: null, deletedAt: null } } }, select: { id: true } })
+  if (!activeWidget) {
+    await prisma.dashboardDataSource.updateMany({ where: { id: source.id,
+      refreshAttemptId: payload.attemptId }, data: { claimedAt: null,
+      nextRunAt: source.refreshMode === 'interval'
+        ? new Date(Date.now() + (source.intervalMinutes ?? 60) * 60_000) : null } })
+    return 'skipped'
+  }
 
   // `kind: http` is an invariant, but the columns became nullable to model
   // self-contained static sources. Keep an old/corrupt HTTP row from turning

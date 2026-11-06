@@ -1,3 +1,4 @@
+import { useProjects } from '../../../../facades/projects/hooks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -76,6 +77,7 @@ const TaskDialogEditor = ({
   onCreated,
 }: TaskDialogProps) => {
   const { t } = useTranslation('projects')
+  const { data: projects = [] } = useProjects()
   const isEdit = Boolean(task)
   const location = useLocation()
   const pickDestination = !task && !projectId
@@ -236,7 +238,7 @@ const TaskDialogEditor = ({
 
   const archived = task ? isArchivedStatus(task.status) : false
   // The server decides; a viewer outside the project reads the ticket only.
-  const canEdit = task ? task.viewerCanEdit : true
+  const canEdit = (task ? task.viewerCanEdit : true) && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
   const canSubmit = !pending && (!pickDestination || destination.ready)

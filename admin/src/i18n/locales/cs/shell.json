@@ -286,7 +286,14 @@
     "noChannels": "Zatím tu nejsou žádné kanály.",
     "deleteWarning": "Tuto akci nelze vrátit zpět.",
     "delete": "Smazat",
-    "deleteNamed": "Smazat projekt „{{name}}“?"
+    "deleteNamed": "Smazat projekt „{{name}}“?",
+    "archived": "Archivované projekty",
+    "archive": "Archivovat projekt",
+    "restore": "Obnovit",
+    "archiveTitle": "Archivovat {{name}}?",
+    "archiveBody": "V projektu si můžete dál vše prohlížet. Nikdo jej nemůže upravovat ani přidávat dokumenty, nástěnky nebo přehledy. Přehledy si ponechají současná data, dokud projekt neobnovíte.",
+    "archiveError": "Projekt se nepodařilo aktualizovat. Zkuste to znovu.",
+    "archiveNotice": "Tento projekt je archivovaný. Jeho obsah je pouze ke čtení."
   },
   "projectSections": {
     "overview": "Přehled",

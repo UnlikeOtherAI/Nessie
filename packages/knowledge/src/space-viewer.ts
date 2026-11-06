@@ -13,7 +13,7 @@ const loadViewerTeam = async (
   const [projects, agents] = await Promise.all([
     prisma.project.findMany({
       where: { organizationId, ...teamContentProjectWhere(teamId) },
-      select: { id: true },
+      select: { id: true, archivedAt: true },
     }),
     prisma.agent.findMany({
       where: { organizationId, ...agentInTeamWhere(teamId) },
@@ -23,6 +23,7 @@ const loadViewerTeam = async (
   return {
     teamId,
     projectIds: new Set(projects.map((project) => project.id)),
+    archivedProjectIds: new Set(projects.filter((project) => project.archivedAt).map((project) => project.id)),
     agentIds: new Set(agents.map((agent) => agent.id)),
   }
 }
