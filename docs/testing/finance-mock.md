@@ -1,0 +1,57 @@
+# Finance mock workspace
+
+Finance is a mock-only section in Nessie's main navigation, immediately after
+Clients. Its owning home is `/finance`. Each named prototype screen has a stable
+`/finance/:screen` address, reachable through the ordinary Finance menu, its
+in-context actions, or **All mock screens**. On phones the section root is the
+shared contextual menu; Overview opens the compact overview screen.
+
+## Scope and data
+
+The complete Finance wireframe inventory contains 547 desktop screens and 547
+phone counterparts. The native React renderer retains every authored main-slot
+node, help overlay, interaction, visibility condition, state binding and source
+image. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
+data modules plus a manifest of screen names, routes and source hashes. Run it
+with `--check` to reject drift. Unsupported component and action kinds must fail
+verification instead of silently disappearing.
+
+The wireframe template's simulated Nessie chrome is replaced by the real Nessie
+shell, shared sidebar, screen header, navigation framework and overlay system.
+The authored mock screens use the shared table, sections, tabs and icons.
+The prototype's grouped review map remains available so every scenario can be
+opened without changing production permissions or inducing real failures.
+
+All records, organisations, teams, balances, agent replies and success/failure
+outcomes are fictional. Forms accept browser-local edits. Authored actions retain
+their prescribed sample outcomes; they do not calculate or store arbitrary
+financial records. File inputs retain filenames only. Sending, connecting,
+importing, paying, exporting and agent requests never invoke an API or provider.
+No new backend routes, migrations, storage, tools or financial authority exist.
+
+Changes are in memory for the current tab and admitted team context. Navigation
+retains them; reloading, signing out or changing the selected team resets them.
+Reset mock data restores the authored defaults. Mock team and access scenarios
+change only the fictional screen context, never UOA membership or permissions.
+
+The user explicitly approved keeping imported wireframe copy in English for
+this mock. The Nessie navigation, mock-mode controls and notices are translated
+into all seven supported languages. Production Finance remains a separate
+implementation with its own access, money and agent contracts.
+
+## Local verification
+
+Run `node admin/scripts/finance-mock-source.mjs --check` for source parity, then
+`pnpm lint:translations` and `pnpm lint:navigation-surfaces`.
+
+The headless browser journey is `pnpm --filter @nessie/admin test:e2e:finance-mock`.
+Set `FINANCE_EVIDENCE_DIR` to an artifact directory outside the worktree and
+`FINANCE_SOURCE_REVISION` to the exercised commit. It renders every screen at
+1280 and 390 pixels, checks runtime errors and horizontal overflow, records
+screenshots and asserts that the mock makes no backend requests. Continuous
+journeys verify retained receipt decisions, reset and the screen catalogue.
+`FINANCE_SCREENS` optionally limits a development run to comma-separated ids;
+that is a focused pass, not a full-inventory pass.
+
+These UI tests run locally on Maxis, never in CI. This browser-only change does
+not require building or installing an unchanged native wrapper.

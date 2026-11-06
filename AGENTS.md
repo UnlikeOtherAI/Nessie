@@ -118,6 +118,8 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
 
 ## Ports
 
+Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
+
 **Defaults: API `5454`, admin `5455`; a worktree may take its own pair with
 `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT`, resolved in one place
 ([`scripts/dev-ports.mjs`](scripts/dev-ports.mjs)), and never takes a port

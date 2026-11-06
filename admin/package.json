@@ -357,7 +357,8 @@
     "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs",
     "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs",
     "test:e2e:ticket-document-links": "node e2e/task-dialog/document-links-run.mjs",
-    "test:e2e:crm-watch-recovery": "node e2e/crm-record-watch/recovery.mjs"
+    "test:e2e:crm-watch-recovery": "node e2e/crm-record-watch/recovery.mjs",
+    "test:e2e:finance-mock": "node e2e/finance-mock/run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

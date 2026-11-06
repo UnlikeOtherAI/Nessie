@@ -1,0 +1,22 @@
+{
+  "title": "Finanze",
+  "mockNotice": "Dati di esempio · le modifiche durano fino al ricaricamento. Nessuna operazione finanziaria reale.",
+  "allScreens": "Tutte le schermate di esempio",
+  "reset": "Ripristina dati di esempio",
+  "help": "Aiuto / chat",
+  "close": "Chiudi",
+  "loading": "Caricamento della schermata di esempio…",
+  "notFound": "Questa schermata di esempio non esiste.",
+  "menu": {
+    "overview": "Panoramica",
+    "receipts": "Ricevute",
+    "transactions": "Transazioni",
+    "accounts": "Conti",
+    "invoices": "Fatture",
+    "suppliers": "Fornitori",
+    "schedules": "Registrazioni pianificate",
+    "reports": "Report",
+    "preferences": "Preferenze",
+    "review_map": "Tutte le schermate di esempio"
+  }
+}

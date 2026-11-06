@@ -316,7 +316,8 @@
     "settings": "Paramètres",
     "knowledge": "Documents",
     "projects": "Projets",
-    "dev": "Dev"
+    "dev": "Dev",
+    "finance": "Finances"
   },
   "threadPanel": {
     "thread": "Fil de discussion",

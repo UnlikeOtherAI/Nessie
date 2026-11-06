@@ -1,3 +1,4 @@
+import finance from './finance.json'
 import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
@@ -122,4 +123,5 @@ export default {
   siteAgents,
   outreachTemplates,
   dev,
+  finance,
 } satisfies Record<TranslationNamespace, unknown>
