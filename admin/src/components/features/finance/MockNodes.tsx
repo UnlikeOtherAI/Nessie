@@ -72,7 +72,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       const columns = props.columns as { key: string; label: string }[]
       const rows = props.rows as Record<string, unknown>[]
       return <DataTable<Record<string, unknown>> label={columns.map(column => column.label).join(' · ')} expandable={false}
-        layout="fixed"
+        layout={columns.length === 7 ? "fixed" : "auto"}
         columns={columns.map(column => ({ key: column.key, header: column.label,
           render: row => mockText(row[column.key]) }))}
         rows={rows} rowKey={row => `${node.id}-${rows.indexOf(row)}`} />
