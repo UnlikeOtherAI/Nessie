@@ -81,34 +81,28 @@ HTTP server rather than installed with `page.route`.
 7. Capture the new popup at matching desktop and phone sizes, including Update,
    Cancel and failure/recovery states. Keep browser UI suites out of CI.
 
-## Current runtime evidence and remaining blockers
+## Runtime evidence
 
-The executable Chromium worker journey passes deployment during first adoption,
-Cancel followed by process restart, offline unvisited code, missing/corrupt file
-repair, cache eviction and retry, independently pinned windows, cancelled and
-expired operations, integrity failure/retry and worker replacement. These use
-the actual worker, IndexedDB and CacheStorage rather than worker API mocks.
+The real-worker journeys, desktop and phone rendered flows, native macOS and
+Windows application journeys and matched restart measurements pass. The final
+runtime source is `08d69908a857fe213e63642c15825c8a5f6aa5b6`. Chromium median
+launch-request-to-saved-row time falls from 1,217 to 772 ms; native kernel-start
+medians fall from 1,666 to 1,411 ms on macOS and 2,311 to 1,301 ms on Windows.
+Every final sample serves the UI bundle without network payload or immutable
+repair downloads, while live account and conversation responses remain held.
 
-The complete admin benchmark holds live session and conversation-summary
-responses and preserves the real browser profile between process exits. The
-fixture validates both session and preference responses against the current
-schema and returns unavailable provider checks promptly, avoiding an artificial
-HTTP/1.1 connection-pool deadlock. The first benchmark incorrectly used an async
-`waitForFunction` predicate: Playwright accepts the Promise as truthy before its
-resolved value. Its purportedly complete cold snapshot instead showed an empty
-staging cache, an active pointer of null and a preparing operation. Both stores
-survived the process exit; the next navigation correctly prepared that unfinished
-release. This explains the 20,004 ms first restart in that invalid comparison.
-Protocol readiness now uses explicit awaited polling. Correctly primed restart
-comparisons are still required before making a performance claim.
+WKWebView still downloads about 39 KB of background worker control code; its
+173-byte version pointer is not the total startup traffic. iOS/iPadOS, Android
+and Linux native runtime evidence remains unclaimed for the concrete access and
+configuration limits in the [verification report](../testing/native-admin-cache.md).
+That report contains the exact environments, raw samples, methodology and
+review limits. No final Astra approval is claimed: the requested fresh review
+could not start while T3 could not read its parent checkout on the external disk.
 
-A separate Developer ID signed build of the actual macOS Tauri shell has been
-used through its normal one-off-code sign-in and conversation menu. Saved rows
-remain reachable after process exits with live session and summary responses
-held. Matched native before/after timings, popup screenshots and the remaining
-platform journeys are still pending. The read-only `process-birth.c` utility
-records macOS kernel process birth times for pairing with the fixture observer;
-UI launch-request timestamps are not substituted for process-start times.
+The early 20,004 ms first-restart result is excluded. Its async Playwright
+predicate returned a truthy Promise before the initial seed completed. Readiness
+now awaits the protocol and verifies the actual complete CacheStorage inventory,
+including after eviction/recovery.
 
 ## Delivery
 
