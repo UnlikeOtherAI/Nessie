@@ -5,6 +5,8 @@ import { JSDOM } from 'jsdom'
 import { act, createElement as h, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { ApiClientProvider } from '@nessie/client-core'
+import { createApiClient } from '../src/lib/api-client'
 import { makeMe, project } from '../e2e/live-entitlements/data'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { TeamQueryProvider } from '../src/providers/TeamQueryProvider'
@@ -26,11 +28,12 @@ test('StrictMode keeps product projections and stable favorite references; real 
   let client: QueryClient | undefined
   const Capture = () => { client = useQueryClient(); return null }
   const sessionClient = new QueryClient()
+  const api = createApiClient(null)
   const root = createRoot(dom.window.document.getElementById('root')!)
   const draw = () => root.render(h(StrictMode, null,
     h(QueryClientProvider, { client: sessionClient },
       h(AuthSessionContext.Provider, { value: { me } as AuthSessionContextValue },
-        h(TeamQueryProvider, null, h(Capture))))))
+        h(ApiClientProvider, { client: api }, h(TeamQueryProvider, null, h(Capture)))))))
   try {
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
