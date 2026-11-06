@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 import { chromium } from 'playwright-core'
 import { writeNativeAdminBundle } from '../../scripts/native-admin-bundle.mjs'
 import { serveAdminCache } from './server.mjs'
@@ -15,8 +16,11 @@ await mkdir(resolve(root, 'admin-assets'), { recursive: true })
 for (const file of ['sw.js', 'native-admin-cache-store.js', 'native-admin-cache-worker.js']) {
   await cp(resolve(repo, 'admin/public', file), resolve(root, file))
 }
+const icon = Buffer.concat(Array.from({ length: 32 }, (_, index) => createHash('sha256').update(String(index)).digest()))
+await writeFile(resolve(root, 'favicon.ico'), icon)
 const release = async (label) => {
-  await writeFile(resolve(root, 'index.html'), `<!doctype html><html><head><title>Nessie ${label}</title></head>`
+  await writeFile(resolve(root, 'index.html'), `<!doctype html><html><head><title>Nessie ${label}</title>`
+    + '<link rel="icon" href="data:,"></head>'
     + `<body><main>Release ${label}</main><script src="/admin-assets/main.js"></script></body></html>`)
   await writeFile(resolve(root, 'admin-assets/main.js'), `window.release = '${label}'`)
   await writeFile(resolve(root, 'admin-assets/unvisited.js'), `export default '${label}'`)
@@ -25,7 +29,7 @@ const release = async (label) => {
     manifest: JSON.parse(await readFile(resolve(root, '.nessie-native-admin/manifests', `${result.version}.json`), 'utf8')) }
 }
 const a = await release('A')
-const fixture = await serveAdminCache({ directory: root, latencyMs: 20 })
+const fixture = await serveAdminCache({ directory: root, latencyMs: 20, gzipArchive: true })
 let context
 let publicContext
 let page
@@ -81,7 +85,14 @@ try {
   assert.equal((await rpc(page, { action: 'status', version: a.version })).selected, a.version)
   const b = await release('B') // Mutable URLs now contain B before A's first seed.
   await rpc(page, { action: 'dismiss', version: b.version })
+  const encodedIcon = await fetch(`${fixture.origin.replace('app.localhost', '127.0.0.1')}${object(a, '/favicon.ico')}`, {
+    headers: { 'accept-encoding': 'gzip' },
+  })
+  assert.equal(encodedIcon.headers.get('content-encoding'), 'gzip')
+  assert(Number(encodedIcon.headers.get('content-length')) > icon.length)
+  assert.deepEqual(Buffer.from(await encodedIcon.arrayBuffer()), icon)
   assert.equal((await stage(a, 'seed')).active, a.version)
+  await record('complete release accepts gzip wire bytes larger than the decoded inventory size')
   await context.close()
   fixture.setOffline(true); fixture.resetRequests()
   await launch()
