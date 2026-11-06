@@ -1,0 +1,97 @@
+{
+  "runtimeRevision": "08d69908a857fe213e63642c15825c8a5f6aa5b6",
+  "baselineRevision": "f327e99fb8d2f7dc1b916f19413ac15de94970fd",
+  "nativeSourceTree": "cc5899865a14cbb1949228437e0b8d4aeae1e198",
+  "chromiumVersion": "156.0.8078.80",
+  "webView2Version": "156.0.4314.58",
+  "macOS": "27.0 (26A5378j)",
+  "delayMs": 150,
+  "bytesPerSecondPerLane": 1250000,
+  "samples": {
+    "Chromium": {
+      "baseline": {
+        "count": 10,
+        "processMedianMs": 1216.63455,
+        "processTailMs": 2019.9859999999999,
+        "documentMedianMs": 977.62315,
+        "documentTailMs": 1797.5951,
+        "fcpMedianMs": 684.0,
+        "fcpCount": 10,
+        "bundleMedianBytes": 2500.0,
+        "controlMedianBytes": 0.0,
+        "versionMedianBytes": 0.0
+      },
+      "final": {
+        "count": 10,
+        "processMedianMs": 771.5779,
+        "processTailMs": 833.8868,
+        "documentMedianMs": 554.6795500000001,
+        "documentTailMs": 609.1160000000001,
+        "fcpMedianMs": 552.0,
+        "fcpCount": 10,
+        "bundleMedianBytes": 0.0,
+        "controlMedianBytes": 0.0,
+        "versionMedianBytes": 173.0
+      }
+    },
+    "WKWebView": {
+      "baseline": {
+        "count": 5,
+        "processMedianMs": 1666.011962890625,
+        "processTailMs": 2039.299072265625,
+        "documentMedianMs": 835,
+        "documentTailMs": 846,
+        "fcpMedianMs": 795,
+        "fcpCount": 5,
+        "bundleMedianBytes": 2658,
+        "controlMedianBytes": 0,
+        "versionMedianBytes": 0
+      },
+      "final": {
+        "count": 5,
+        "processMedianMs": 1410.89697265625,
+        "processTailMs": 1896.952880859375,
+        "documentMedianMs": 639,
+        "documentTailMs": 790,
+        "fcpMedianMs": 604,
+        "fcpCount": 5,
+        "bundleMedianBytes": 0,
+        "controlMedianBytes": 38888,
+        "versionMedianBytes": 173
+      }
+    },
+    "WebView2": {
+      "baseline": {
+        "count": 5,
+        "processMedianMs": 2311,
+        "processTailMs": 2364,
+        "documentMedianMs": 1567.5999999940395,
+        "documentTailMs": 1605,
+        "fcpMedianMs": null,
+        "fcpCount": 0,
+        "bundleMedianBytes": 2658,
+        "controlMedianBytes": 0,
+        "versionMedianBytes": 0
+      },
+      "final": {
+        "count": 5,
+        "processMedianMs": 1301,
+        "processTailMs": 1387,
+        "documentMedianMs": 533.0999999940395,
+        "documentTailMs": 601.5999999940395,
+        "fcpMedianMs": null,
+        "fcpCount": 0,
+        "bundleMedianBytes": 0,
+        "controlMedianBytes": 0,
+        "versionMedianBytes": 173
+      }
+    }
+  },
+  "notes": [
+    "Chromium times start at browser launch request; native times use kernel process birth.",
+    "Tail is the maximum, also nearest-rank p95 at n=5 or n=10.",
+    "WebView2 did not supply FCP entries; none are imputed.",
+    "WKWebView performs additional asynchronous worker control checks.",
+    "Native comparison uses test identities and the real Tauri shell, with unchanged executor resources omitted."
+  ]
+}
