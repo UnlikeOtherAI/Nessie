@@ -53,6 +53,15 @@ existing publisher. Publisher, profile EKU, timestamp, SignTool and MSI updater
 protocol inspection passed. It remains uninstalled and unpublished. Automatic
 upgrades, the public release and the Computers download URLs remain pending.
 
+After explicit permission to close older work, launchd stopped the legacy CTO
+service and Nessie Desktop exited through Quit. Pairing/state files were retained.
+The Mac helper selected the immutable 0.9.0 factory at source `879a601` and cleared
+draining. Its broker and worker run, but local status requests time out, including
+a 25-second diagnostic with a verified Root peer. That live failure is preserved
+for diagnosis. The old CTO service remains unloaded with automatic relaunch
+disabled; it must not resume its pre-migration runtime. End-to-end updating and
+working local controls remain unverified.
+
 The pinned `54c6175` additionally binds detached DEB/RPM signatures into the
 release candidate and checksum files. All seven package-contract tests passed
 on Maxis. Verification-key packages installed, ran as a regular user and preserved
