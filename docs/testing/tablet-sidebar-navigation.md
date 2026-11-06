@@ -36,3 +36,10 @@ an existing iPhone simulator. It checks the single top-right native menu,
 Sign out, dismissal, portrait/landscape and retained phone tabs. Use
 `testCaptureBase` only to record matching base screenshots. Keep all of these
 UI checks local; none belong in CI.
+
+Use a loopback origin for native fixtures: Safari requires a secure context for
+`crypto.randomUUID`. Forward the fixture to the Mac with SSH `-R` and use
+`http://127.0.0.1:<port>`; Android uses `adb reverse`. Keep immutable archived
+HTML unmodified when using production-format bundles, so cache integrity and
+recovery remain real. The shared tablet fixture supplies the account status
+array explicitly; a generic object is not a valid statuses response.
