@@ -85,7 +85,7 @@ try {
   assert.equal((await rpc(page, { action: 'status', version: a.version })).selected, a.version)
   const b = await release('B') // Mutable URLs now contain B before A's first seed.
   await rpc(page, { action: 'dismiss', version: b.version })
-  const encodedIcon = await fetch(`${fixture.origin}${object(a, '/favicon.ico')}`, {
+  const encodedIcon = await fetch(`${fixture.origin.replace('app.localhost', '127.0.0.1')}${object(a, '/favicon.ico')}`, {
     headers: { 'accept-encoding': 'gzip' },
   })
   assert.equal(encodedIcon.headers.get('content-encoding'), 'gzip')

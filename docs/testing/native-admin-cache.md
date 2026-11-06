@@ -98,7 +98,9 @@ recovery after restart. The worker now limits the decoded stream, and archived
 icons forbid edge transformations so the old worker can repair itself too.
 The real-worker journeys include a deterministic incompressible icon and actual
 gzip HTTP responses whose encoded size exceeds the inventory size. Production
-recovery on that unchanged Linux profile remains pending deployment of this fix.
+verification uses the unchanged failing Linux profile: follow Try again and
+confirm its selected release becomes complete before restarting. Preserve its
+IndexedDB selection throughout.
 
 On Maxis, repository lint, the focused cache tests, admin/mobile typecheck and
 lint, admin production build, all nine worker journeys, both rendered admin journeys and
@@ -110,14 +112,18 @@ Browser/native UI tests remain outside CI.
 The existing Firebase client files have been retrieved from the existing Nessie
 project. A standalone Release iOS simulator build passes on macOS; its compiled
 Info.plist contains the expected App-Bound domain. It has not been installed or
-exercised on iOS. Android release packaging and native process measurements
-remain unclaimed while Windows signing/build-path setup is being verified.
+exercised on iOS. The Android 0.1.3 (6) arm64 test APK also builds on Maxis,
+verifies with the existing Nessie signing certificate and has SHA-256
+`3985fbd9cf3b57cb13d733025b8798b5e305b5460974edf00eaa05bb69776612`.
+It is not a published universal installer. Android native process measurements
+and installed-device verification remain unclaimed.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
 Installed iOS authentication return and external-link behavior remain untested.
 Linux native runtime measurement remains unclaimed. The Fedora binary builds
 from the same native source tree and exercises production in an isolated X11
-display/profile, but its cache preparation needs the compression repair above.
+display/profile. Recovery of that profile is separate from matched startup
+measurements and must use the unchanged accepted-release selection.
 Chromium phone rendering is not Android or iOS engine proof.
 
 Astra at xhigh supplied the audit/plan and reviewed the first implementation.
