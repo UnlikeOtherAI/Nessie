@@ -2,6 +2,29 @@
 
 Checked against primary provider documentation on 6 November 2026.
 
+## Direct Meta
+
+The user's comparison with Twilio describes the customer experience and central
+Nessie billing, not a confirmed WhatsApp supplier choice. Direct Meta is being
+assessed before further Twilio-specific activation.
+
+Meta's [partner overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/overview)
+states that Tech Providers have no credit line: each client adds a payment
+method and Meta bills that client. A Solution Partner can extend its own credit
+line and invoice clients for usage. A multi-partner solution can instead use an
+existing Solution Partner's credit line. Twilio is one possible partner.
+
+The [credit-line contract](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/share-and-revoke-credit-lines/)
+makes the Solution Partner liable for all spend on its shared line. It provides
+APIs for sharing, attachment, readback and revocation. Readback compares the
+allocation's receiving credential to the WABA's primary funding ID. A billing
+line cannot be changed after attachment to a messaging account, and revocation
+can affect multiple accounts belonging to that customer's business. Provider
+funding therefore needs canonical UOA custody and verified boundaries before
+attachment; an access token or successful message is not proof of billing setup.
+
+## Staged Twilio implementation
+
 Twilio's [pricing page](https://www.twilio.com/en-us/whatsapp/pricing) separates
 its message-handling fee from Meta's charges. The
 [current cost guide](https://help.twilio.com/articles/360037672734-How-Much-Does-it-Cost-to-Send-and-Receive-WhatsApp-Messages-with-Twilio-)

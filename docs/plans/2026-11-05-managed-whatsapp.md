@@ -3,7 +3,8 @@
 Status: **Meta provider enrollment and signup configuration created;
 App Review draft not submitted; customer signup implementation in progress**.
 On 5 November 2026 the user required WhatsApp registration to happen inside
-Nessie, with the same managed provider and credit arrangement as Twilio SMS.
+Nessie, with the same customer experience and credit arrangement as Twilio SMS.
+That requirement does not select Twilio as the WhatsApp supplier.
 The existing Meta number registration is recorded in
 [WhatsApp setup](../testing/whatsapp-setup.md); it does not establish a working
 Clients channel or customer onboarding flow.
@@ -12,9 +13,11 @@ The [customer connection contract](../testing/managed-whatsapp-onboarding.md)
 records the implemented browser handoff, selected-team custody, durable
 registration and recovery. Its headless desktop/phone journey has passed against
 the real local API and PostgreSQL with synthetic provider HTTP and Facebook SDK.
-The connection
-does not yet implement incoming-message intake, paid sending or UOA WhatsApp
-billing; its provider gate remains off.
+The staged Twilio implementation also has signed message intake and receipt
+recovery. Paid sending and UOA WhatsApp billing remain unfinished, and the
+provider gate remains off. On 6 November the user questioned the Twilio choice;
+direct Meta onboarding and central-billing eligibility are being checked before
+further supplier-specific activation. No Twilio support request has been sent.
 
 ## The customer flow
 
@@ -40,9 +43,33 @@ IDs, or configure webhook URLs. Meta's business consent and required ownership
 verification remain part of signup. Customer-specific verification, display-name
 review or account restrictions must remain visible with a supported next step.
 
-Nessie uses Twilio as the underlying provider. Customers use the existing UOA
-team-credit account. No separate customer Twilio subscription or Nessie-owned
-credit balance is introduced.
+Customers use the existing UOA team-credit account. No separate customer provider
+subscription or Nessie-owned credit balance is introduced.
+
+## Provider decision
+
+Direct Meta Cloud API and Embedded Signup can provide customer onboarding,
+number registration, messaging and automatic webhook subscriptions. Twilio is
+an optional underlying supplier, not a WhatsApp API requirement.
+
+Meta's [partner overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/overview),
+checked on 6 November 2026, distinguishes the billing arrangements:
+
+- A Tech Provider has no credit line. Its clients supply their own payment
+  method and Meta bills their WhatsApp usage directly. This alone does not meet
+  the user's central Nessie-billing requirement.
+- A Solution Partner can extend its credit line to clients and bill their
+  WhatsApp usage itself. Nessie would need this approved relationship for a
+  fully direct arrangement.
+- A Tech Provider can partner with an existing Solution Partner through a
+  multi-partner solution and use that partner's credit line. Twilio is one
+  possible supplier for this arrangement.
+
+The [Solution Partner guide](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/get-started-for-solution-partners)
+documents one app webhook, per-WABA subscription, phone registration and client
+Embedded Signup. Both direct and partner-backed signup use the customer's own
+Meta consent and number verification. Neither requires the Nessie operator to
+approve each customer's number. App Review remains a one-time platform gate.
 
 ## Verified Twilio contract
 
