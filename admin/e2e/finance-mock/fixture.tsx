@@ -1,18 +1,28 @@
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider, Route, Routes, useLocation } from 'react-router-dom'
 import { FinancePage } from '../../src/pages/FinancePage'
 import { FinanceSidebarNav } from '../../src/layouts/admin-shell/FinanceSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
-import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
+import { PhoneContextualRoot } from '../../src/layouts/admin-shell/PhoneContextualRoot'
+import { useViewport } from '../../src/hooks/useViewport'
+import { retireTeamContent } from '../../src/lib/team-content-context'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
 const screen = params.get('screen') ?? 'overview'
+Object.assign(window, { __financeFixtureRetireTeam: retireTeamContent })
 const Fixture = () => {
   const { pathname } = useLocation()
+  const phone = !useViewport().atLeast.md
+  const menuOnly = phone && pathname === '/finance'
   return <div className="flex h-screen min-h-0 bg-[color:var(--main)] text-[color:var(--tx)]">
-    <div className="hidden w-60 shrink-0 md:block"><FinanceSidebarNav /></div>
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col" data-pathname={pathname}>
+    <div className={`${menuOnly ? 'block w-full' : 'hidden w-60 md:block'} shrink-0`}>
+      {phone ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot> : <FinanceSidebarNav />}
+    </div>
+    <main className={`${menuOnly ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 flex-col`} data-pathname={pathname}>
       <Routes><Route path="/finance/:screen" element={<FinancePage />} /><Route path="*" element={<FinancePage />} /></Routes>
     </main>
   </div>
@@ -20,6 +30,12 @@ const Fixture = () => {
 document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'
 const root = document.getElementById('root')
 if (!root) throw new Error('Finance fixture root is missing')
-void initializeLocalization().then(() => createRoot(root).render(<MemoryRouter initialEntries={[
-  screen === 'overview' ? '/finance' : `/finance/${screen}`,
-]}><LocalBackProvider><Fixture /></LocalBackProvider></MemoryRouter>))
+const router = createMemoryRouter([{ element: <NavigationFixtureFrame />, children: [{ path: '*', element: <Fixture /> }] }], {
+  initialEntries: [params.get('entry') === 'menu' ? '/finance' : `/finance/${screen}`],
+})
+void initializeLocalization().then(() => createRoot(root).render(
+<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <ApiClientProvider client={createApiClient({ baseUrl: '', token: 'finance-mock-fixture' })}>
+    <RouterProvider router={router} />
+  </ApiClientProvider>
+</QueryClientProvider>))

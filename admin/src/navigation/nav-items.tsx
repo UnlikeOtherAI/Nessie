@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { matchSurface } from './surfaces';
-import { Icon } from '../components/primitives/icons';
+import { CircleDollarSign } from 'lucide-react';
 
 // Your settings — the pages about the person reading them, reached from the
 // avatar menu rather than the rail. No rail item is active there: the sidebar
@@ -58,7 +58,8 @@ const ChannelsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   </svg>
 );
 
-const FinanceIcon = ({ className }: { className?: string }) => <Icon name="credits" size="lg" className={className} />;
+const FinanceIcon = ({ className }: { className?: string }) =>
+  <CircleDollarSign className={className} size={20} strokeWidth={1.8} />;
 
 const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>

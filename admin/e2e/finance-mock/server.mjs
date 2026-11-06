@@ -6,12 +6,8 @@ import { ADMIN_PORT } from '../navigation/lib/config.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const startFinanceMockServer = async () => {
   const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'),
-    cacheDir: resolve(root, '../.finance-mock-vite-cache'),
-    optimizeDeps: { noDiscovery: true, entries: [], include: [
-      'react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react-router-dom',
-      'react-i18next', 'i18next', 'lucide-react', '@tanstack/react-query',
-      '@fortawesome/react-fontawesome', '@fortawesome/free-solid-svg-icons',
-    ] },
+    cacheDir: resolve(root, 'node_modules/.vite-finance-mock'),
+    optimizeDeps: { entries: ['e2e/finance-mock/index.html'] },
     server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
   })
   await server.listen()

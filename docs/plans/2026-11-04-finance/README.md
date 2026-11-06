@@ -1,6 +1,6 @@
 # Finance interface proposal
 
-Status: the complete prototype is being integrated into Nessie as a frontend-only mock workspace.
+Status: frontend-only mock workspace in Nessie.
 The user requested every desktop and phone screen with mock data and no backend
 functionality. See [the mock workspace contract](../../testing/finance-mock.md).
 The source wireframes remain the reference inventory; production Finance is separate.
@@ -45,10 +45,10 @@ Document status does not imply payment, ledger posting, bank matching or externa
 - UOA remains the identity authority. Finance requires an explicit enabled flag and the current installation-superuser permission for the initial rollout, plus current selected-team access. An off or unavailable flag denies access, including agent work; no local SSO identity copy is introduced.
 - Existing Clients own customers; existing Apps own provider connections. The prototype includes those doorways without proposing duplicate management surfaces.
 
-## Implementation order after review
+## Production implementation order
 
 1. Agree on receipt/transaction/invoice links, money precision and access contract.
-2. Build the UOA availability integration and native Finance navigation.
+2. Add authoritative UOA availability and access checks to the Finance navigation.
 3. Implement receipt intake/review and linked accounts/transactions with agent tools in the same tranches.
 4. Add invoices/payments, reconciliation, recurrence, imports and reports, each with agent parity.
 5. Complete seven-language copy, real browser journeys, relevant API/worker checks and migration verification before release.
@@ -59,7 +59,12 @@ Empty setup, unknown amounts, zero amounts, multi-currency totals, stale/missing
 
 ## Non-goals
 
-No production Finance code or live flag mutation before user review. No embedded upstream application, separate Finance login, copied UOA profiles, export catalogue, payroll, tax filing, invented budgets, provider subscription management or new customer CRM. Agent-generated files remain part of ordinary chat. English wireframe copy is a design artifact; production delivery requires all seven supported locales.
+Real Finance operations and live flag mutations remain outside this mock delivery.
+No embedded upstream application, separate Finance login, copied UOA profiles,
+export catalogue, payroll, tax filing, invented budgets, provider subscription
+management or new customer CRM. Real agent-generated files remain part of ordinary
+chat. The user approved English imported screen copy for the in-app mock;
+Nessie's navigation and mock-mode controls support all seven UI languages.
 
 ## Review and verification
 

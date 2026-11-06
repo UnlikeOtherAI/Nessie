@@ -15,6 +15,8 @@ image. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
 data modules plus a manifest of screen names, routes and source hashes. Run it
 with `--check` to reject drift. Unsupported component and action kinds must fail
 verification instead of silently disappearing.
+The root `lint:finance-mock-source` gate checks this data parity without rendering
+UI. Unit tests also prove that both review maps can reach every authored screen.
 
 The wireframe template's simulated Nessie chrome is replaced by the real Nessie
 shell, shared sidebar, screen header, navigation framework and overlay system.
@@ -52,7 +54,9 @@ Set `FINANCE_EVIDENCE_DIR` to an artifact directory outside the worktree and
 `FINANCE_SOURCE_REVISION` to the exercised commit. It renders every screen at
 1280 and 390 pixels, checks runtime errors and horizontal overflow, records
 screenshots and asserts that the mock makes no backend requests. Continuous
-journeys verify retained receipt decisions, reset and the screen catalogue.
+journeys verify the real Finance menu and Back controller, retained receipt edits,
+team-retirement reset, Help, local file selection, receipt retry, account restore,
+invoice issue/payment, reconciliation and mock agent proposal/permission flows.
 `FINANCE_SCREENS` optionally limits a development run to comma-separated ids;
 that is a focused pass, not a full-inventory pass.
 
