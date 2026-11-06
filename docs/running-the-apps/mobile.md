@@ -2,8 +2,8 @@
 
 Chapter of [Running the Native Apps](overview.md).
 
-Current iOS and Android tablet builds use the shared in-app sidebar and top bar,
-with no native tab strip or floating dock. Phones retain their existing tabs.
+Current iOS and Android tablet builds use the shared in-app sidebar and retain
+the native toolbar, with no native tab strip or floating dock. Phones retain their existing tabs.
 Android uses the physical display short edge (600 dp) to identify a tablet,
 including unfolded inner displays; narrowing a window or opening the keyboard
 does not change that identity. New builds advertise `navigation: sidebar`; older
@@ -16,9 +16,11 @@ or Search. Android keeps its floating dock, with full accessibility names on
 narrow phones and localized labels when all six fit. Tabs remain hidden at
 login/bootstrap and on full-screen composition.
 
-Tablets use the existing SidebarRail and TopBar for destinations, creation,
-search, history, alerts, team and account controls. The native frame reserves
-the top safe area, without a second navigation strip. Older installed iPad
+Tablets use the existing SidebarRail for destinations and creation. Their native
+toolbar retains search, history, alerts, team, Focus and the top-right user menu.
+The rail hides its duplicate identity controls, including the bottom-left user
+avatar. A `tabletToolbar` capability keeps older sidebar builds usable until
+updated. The native frame reserves the toolbar and top safe area. Older installed iPad
 builds retain their native top toolbar until updated.
 
 Selecting an existing workspace stays inside the persistent WebView: the shared

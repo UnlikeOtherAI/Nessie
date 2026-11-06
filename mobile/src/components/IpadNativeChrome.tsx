@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react'
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native'
 import { SHELL_LAYER_KEY, type ScreenBar } from '@nessie/screen-bar'
 import { type IpadNativeAccount } from './IpadNativeAccountMenu'
-import { IpadNativeTabBar } from './IpadNativeTabBar'
 import { IpadNativeTeamSwitcher } from './IpadNativeTeamSwitcher'
 import { IpadNativeChromeSurface } from './IpadNativeChromeSurface'
 import { NativeScreenBarRow } from './NativeScreenBarRow'
@@ -11,17 +10,13 @@ import {
   getIpadTopChromeLayout, getIpadTeamMenuAnchorLeft, IPAD_NATIVE_CHROME_GAP,
   type IpadNativeChromeTheme, type IpadTopChromeMode,
 } from '../lib/ipad-native-chrome'
-import type { NativeAttentionBadges } from '../lib/native-shell-layout'
 
 type Props = {
-  activeIndex: number
   account: IpadNativeAccount
   bar: ScreenBar | null
-  badgeCounts: NativeAttentionBadges
   insetLeft: number
   insetRight: number
   leadingReservedWidth: number
-  onIndexChange: (index: number) => void
   onAction: (layerKey: string, id: string, itemId?: string) => void
   onBack: (layerKey: string) => void
   onMenu: (layerKey: string, menuId: string | null, itemIds?: readonly string[]) => void
@@ -34,17 +29,17 @@ type Props = {
   showTeamName: boolean
 }
 
-/** The tab strip stays native; every other top-row control comes from bars.shell. */
+/** The native tablet toolbar keeps its controls; section navigation belongs to the web rail. */
 export const IpadNativeChrome = ({
-  activeIndex, account, bar, badgeCounts, insetLeft, insetRight, leadingReservedWidth,
-  onIndexChange, onAction, onBack, onMenu, theme, dark, top, windowWidth, teamAvatarUrl, teamName, showTeamName,
+  account, bar, insetLeft, insetRight, leadingReservedWidth,
+  onAction, onBack, onMenu, theme, dark, top, windowWidth, teamAvatarUrl, teamName, showTeamName,
 }: Props): React.JSX.Element => {
   const [measuredControls, setMeasuredControls] = useState<Partial<Record<IpadTopChromeMode, number>>>({})
   const layout = getIpadTopChromeLayout({
-    compactControlsWidth: measuredControls.compact ?? 360 + nativeTabletBarRowWidth(bar?.items ?? [], 'compact') + IPAD_NATIVE_CHROME_GAP,
-    fullControlsWidth: measuredControls.full ?? 360 + nativeTabletBarRowWidth(bar?.items ?? [], 'full') + IPAD_NATIVE_CHROME_GAP,
+    compactControlsWidth: measuredControls.compact ?? nativeTabletBarRowWidth(bar?.items ?? [], 'compact') + IPAD_NATIVE_CHROME_GAP,
+    fullControlsWidth: measuredControls.full ?? nativeTabletBarRowWidth(bar?.items ?? [], 'full') + IPAD_NATIVE_CHROME_GAP,
     hasTeam: bar?.leading?.kind === 'team',
-    iconControlsWidth: measuredControls.icons ?? 190 + nativeTabletBarRowWidth(bar?.items ?? [], 'icons') + IPAD_NATIVE_CHROME_GAP,
+    iconControlsWidth: measuredControls.icons ?? nativeTabletBarRowWidth(bar?.items ?? [], 'icons') + IPAD_NATIVE_CHROME_GAP,
     insetLeft, insetRight, leadingReservedWidth, screenWidth: windowWidth, trailingReservedWidth: 0,
   })
   const onControlsLayout = useCallback((event: LayoutChangeEvent): void => {
@@ -56,10 +51,7 @@ export const IpadNativeChrome = ({
   return (
     <>
       <View pointerEvents="box-none" style={[styles.layer, { top }]}>
-        <View onLayout={onControlsLayout} style={[styles.controls, { left: layout.controlsLeft }]}>
-          <IpadNativeTabBar activeIndex={activeIndex} badgeCounts={badgeCounts}
-            iconOnly={layout.mode === 'icons'} onIndexChange={onIndexChange}
-            showSearch={false} theme={theme} />
+        <View onLayout={onControlsLayout} style={[styles.controls, { right: insetRight + IPAD_NATIVE_CHROME_GAP }]}>
           <IpadNativeChromeSurface style={{ width: itemRowWidth }} theme={theme}>
             <NativeScreenBarRow accentColor={theme.activeTintColor} account={account} bar={bar}
               dark={dark} headerSurface={theme.backgroundColor} headerText={theme.inactiveTintColor}

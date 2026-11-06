@@ -23,6 +23,8 @@ type SidebarRailProps = {
   onCreateTicket?: () => void;
   onLogout: () => void;
   pathname: string;
+  /** Native tablet chrome owns team, Focus and account controls. */
+  showIdentityControls?: boolean;
 };
 
 export const SidebarRail = ({
@@ -33,6 +35,7 @@ export const SidebarRail = ({
   onCreateTicket,
   onLogout,
   pathname,
+  showIdentityControls = true,
 }: SidebarRailProps) => {
   const navigation = usePhoneNavigation();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
@@ -73,7 +76,7 @@ export const SidebarRail = ({
         'bg-[color:var(--rail)] px-2 pt-2',
       ].join(' ')}
     >
-      <TeamSwitcher />
+      {showIdentityControls ? <TeamSwitcher /> : null}
 
       <nav aria-label={t('navigation.main')} className="w-full shrink-0">
         {SIDEBAR_RAIL_ITEMS.map((item) => {
@@ -110,6 +113,7 @@ export const SidebarRail = ({
       <div className="flex w-full shrink-0 flex-col items-center">
         <div className="my-2 h-px w-8 bg-[color:var(--overlay)]" />
 
+        {showIdentityControls ? <>
         <FocusModeButton
           aria-describedby={focusTooltipOpen ? 'focus-mode-tooltip' : undefined}
           label={focusTooltipTitle}
@@ -133,6 +137,8 @@ export const SidebarRail = ({
           title={focusTooltipTitle}
         />
 
+        </> : null}
+
         <CreateMenuTrigger
           onCreateAgent={onCreateAgent}
           onCreateChannel={onCreateChannel}
@@ -141,7 +147,7 @@ export const SidebarRail = ({
           onCreateTicket={onCreateTicket}
         />
 
-        <UserMenuTrigger onLogout={onLogout} />
+        {showIdentityControls ? <UserMenuTrigger onLogout={onLogout} /> : null}
       </div>
     </aside>
   );

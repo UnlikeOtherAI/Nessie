@@ -1,0 +1,79 @@
+// LAN-only verification boundary for the real iOS/Android WebView shell.
+// Run beside this worktree's Vite dev server; never publish this fixture.
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { resolve, sep, extname } from 'node:path'
+import { createCommsFixtures } from '../../../admin/e2e/comms/fixtures.mjs'
+
+const fixtures = createCommsFixtures()
+const recentRequests = []
+const clientStates = []
+const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
+const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
+const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
+const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
+  + 'if(location.pathname==="/")history.replaceState(null,"","/admin/agents");'
+  + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
+  + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
+  + 'setInterval(()=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({path:location.pathname,'
+  + 'text:document.body.innerText.slice(0,200),native:window.__nessieNativeShell,'
+  + 'rail:document.querySelectorAll(".admin-sidebar-rail").length})}),2000);</script>'
+const server = createServer(async (incoming, response) => {
+  try {
+    const url = new URL(incoming.url || '/', `http://${incoming.headers.host}`)
+    if (url.pathname === '/__tablet-state') {
+      if (incoming.method === 'POST') {
+        const chunks = []
+        for await (const chunk of incoming) chunks.push(chunk)
+        clientStates.push(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+        if (clientStates.length > 20) clientStates.shift()
+      }
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify({ recentRequests, clientStates }))
+      return
+    }
+    recentRequests.push(url.pathname)
+    if (recentRequests.length > 30) recentRequests.shift()
+    if (url.pathname.startsWith('/api/')) {
+      const chunks = []
+      for await (const chunk of incoming) chunks.push(chunk)
+      const body = Buffer.concat(chunks).toString('utf8')
+      const request = { url: () => url.href, method: () => incoming.method,
+        headers: () => incoming.headers, postData: () => body,
+        postDataJSON: () => body ? JSON.parse(body) : null }
+      const route = { request: () => request, fulfill: ({ status = 200, json, body: output, contentType, headers }) => {
+        response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
+        response.end(json !== undefined ? JSON.stringify(json) : output)
+      } }
+      await fixtures.respond(route, request)
+      if (!response.writableEnded) route.fulfill({ json: { data: [] } })
+      return
+    }
+    if (staticRoot) {
+      let target = resolve(staticRoot, '.' + decodeURIComponent(url.pathname))
+      if (!target.startsWith(staticRoot + sep) && target !== staticRoot) { response.writeHead(403); response.end(); return }
+      let bytes
+      try { bytes = await readFile(target) } catch {
+        target = resolve(staticRoot, 'index.html')
+        bytes = await readFile(target)
+      }
+      const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+        '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
+      response.setHeader('content-type', types[extname(target)] || 'application/octet-stream')
+      response.end(extname(target) === '.html' ? bytes.toString('utf8').replace('</head>', bootstrap + '</head>') : bytes)
+      return
+    }
+    const upstream = await fetch(new URL(url.pathname + url.search, vite))
+    const headers = Object.fromEntries([...upstream.headers].filter(([name]) =>
+      !['content-length', 'content-encoding', 'transfer-encoding'].includes(name)))
+    response.writeHead(upstream.status, headers)
+    if (headers['content-type']?.includes('text/html')) {
+      response.end((await upstream.text()).replace('</head>', bootstrap + '</head>'))
+    } else response.end(Buffer.from(await upstream.arrayBuffer()))
+  } catch (error) {
+    console.error(error)
+    if (!response.headersSent) response.writeHead(500)
+    response.end('Native tablet fixture failed')
+  }
+})
+server.listen(port, '0.0.0.0', () => console.log(`Native tablet fixture: http://0.0.0.0:${port}`))
