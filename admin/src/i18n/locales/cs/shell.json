@@ -80,10 +80,12 @@
       "toolFeedback": "Zpětná vazba k systémovým nástrojům",
       "backContactForms": "Zpět na kontaktní formuláře",
       "backTemplates": "Zpět na šablony",
-      "backOutreach": "Zpět na Oslovení"
+      "backOutreach": "Zpět na Oslovení",
+      "backFinance": "Zpět do Financí"
     },
     "projectsRail": "Projekty",
-    "helpAndFeedback": "Nápověda a zpětná vazba"
+    "helpAndFeedback": "Nápověda a zpětná vazba",
+    "finance": "Finance"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",

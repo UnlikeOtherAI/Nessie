@@ -80,10 +80,12 @@
       "toolFeedback": "Retours sur les outils système",
       "backContactForms": "Retour aux formulaires de contact",
       "backTemplates": "Retour aux modèles",
-      "backOutreach": "Retour à Outreach"
+      "backOutreach": "Retour à Outreach",
+      "backFinance": "Retour aux Finances"
     },
     "projectsRail": "Projets",
-    "helpAndFeedback": "Aide et commentaires"
+    "helpAndFeedback": "Aide et commentaires",
+    "finance": "Finances"
   },
   "focus": {
     "turnOff": "Désactiver le mode concentration",

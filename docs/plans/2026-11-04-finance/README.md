@@ -1,6 +1,9 @@
 # Finance interface proposal
 
-Status: wireframe review. The user must review this prototype before production implementation begins.
+Status: the complete prototype is being integrated into Nessie as a frontend-only mock workspace.
+The user requested every desktop and phone screen with mock data and no backend
+functionality. See [the mock workspace contract](../../testing/finance-mock.md).
+The source wireframes remain the reference inventory; production Finance is separate.
 
 ## Problem
 
