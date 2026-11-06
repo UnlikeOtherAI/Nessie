@@ -1,11 +1,21 @@
-# Board removal and archives
+# Boards
+
+A board has a name, icon, columns and tickets. New board and General settings
+offer no style selector or style description. All boards show their owned
+tickets without requiring an active iteration. The board directory and project
+navigation do not expose iteration planning. Existing iteration records remain
+available to their separate APIs; board creation and update reject `style`.
+The `20261106160000_remove_board_style` migration drops `boards.style` and
+`BoardStyle` while preserving boards, tickets, columns and placements.
+
+## Removal and archives
 
 Boards own their tickets. Removing a board never implicitly moves work to the
 default board. The home for removal is the board's General settings, reached
 from its Configure menu or Project Settings → Boards.
 
 The removal dialog asks what happens to the entire owned ticket pool, including
-tickets hidden by a filter, iteration, render limit, or ticket archive:
+tickets hidden by a filter, render limit, or ticket archive:
 
 - **Delete all tickets:** a second confirmation names the permanent deletion.
   Delete the board, its local tickets and their dependent records, its labels
