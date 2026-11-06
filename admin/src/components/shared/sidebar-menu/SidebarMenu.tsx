@@ -69,6 +69,12 @@ const Header = ({
     <>
       {header.icon ? <Icon className="sidebar-menu-header-icon" name={header.icon} size="sm" /> : null}
       <span className="sidebar-menu-header-label" data-menu-part="label">{header.label}</span>
+      {header.count ? (
+        <span className="sidebar-menu-count sidebar-menu-header-count" data-menu-part="count" title={header.count.label}>
+          <span aria-hidden="true">{header.count.text}</span>
+          <span className="sr-only">{header.count.label}</span>
+        </span>
+      ) : null}
     </>
   )
   return (

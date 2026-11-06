@@ -24,16 +24,14 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
   const { hasMore, loadMore, loadingMore, query, tasks } = useDevTasks()
   const executors = useExecutors()
 
-  const cookieName = useCallback((id: string) => `devMenuCollapsed-${id}`, [])
+  // A cookie name cannot carry the group id's colon.
+  const cookieName = useCallback((id: string) => `devMenuCollapsed-${id.replace(/^group:/, '')}`, [])
   const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
     DEV_FOLDS, cookieName, (id) => DEV_FOLDS_CLOSED_AT_FIRST.includes(id),
   )
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
-    isExpanded: (id, fallback) => (DEV_FOLDS as readonly string[]).includes(id)
-      ? !collapsedSections[id as (typeof DEV_FOLDS)[number]] : fallback,
-    toggle: (id) => {
-      if ((DEV_FOLDS as readonly string[]).includes(id)) toggleSection(id as (typeof DEV_FOLDS)[number])
-    },
+    isExpanded: (id, fallback) => DEV_FOLDS.includes(id) ? !collapsedSections[id] : fallback,
+    toggle: (id) => { if (DEV_FOLDS.includes(id)) toggleSection(id) },
   }), [collapsedSections, toggleSection])
 
   const currentTaskId = pathname.startsWith('/dev/computers/') ? null : /^\/dev\/[^/]+\/([^/?#]+)/.exec(pathname)?.[1]
