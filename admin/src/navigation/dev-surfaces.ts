@@ -21,13 +21,23 @@ export const createDevSurfaces = (devRoot: string): Surface[] => [
   },
   {
     depth: 1,
+    identityOf: (match) => `dev-computer:${match[1]}`,
+    keyScope: () => 'dev-computer',
+    parentOf: () => ({ label: 'Back to Computers', pathname: devRoot }),
+    pattern: /^\/dev\/computers\/([^/]+)$/,
+    root: devRoot,
+    section: 'dev',
+    type: 'detail',
+  },
+  {
+    depth: 1,
     // One watched task swaps for another in place: picking a second row in the
     // list column is not a push, exactly as swapping channels is not.
     fillsViewport: true,
     identityOf: (match) => `dev-session:${match[1]}:${match[2]}`,
     keyScope: () => 'dev-session',
-    parentOf: () => ({ label: 'Back to Dev', pathname: devRoot }),
-    pattern: /^\/dev\/([^/]+)\/([^/]+)$/,
+    parentOf: () => ({ label: 'Back to Computers', pathname: devRoot }),
+    pattern: /^\/dev\/(?!computers\/)([^/]+)\/([^/]+)$/,
     root: devRoot,
     section: 'dev',
     type: 'detail',

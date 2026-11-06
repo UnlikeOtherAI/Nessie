@@ -1,5 +1,5 @@
 {
-  "title": "Dev",
+  "title": "Ordenadores",
   "stage": {
     "attention": "Te espera",
     "running": "En marcha",
@@ -19,8 +19,7 @@
   },
   "empty": {
     "nothing": "No hay nada en marcha en los ordenadores a los que llegas.",
-    "nothingLive": "Ahora mismo no hay nada en marcha. El trabajo anterior está en las secciones de abajo.",
-    "older": "Se muestra el trabajo más reciente. El resto está en la página del ordenador."
+    "nothingLive": "Ahora mismo no hay nada en marcha. El trabajo anterior está en las secciones de abajo."
   },
   "list": {
     "loading": "Leyendo tus ordenadores…",
@@ -36,7 +35,7 @@
     "readOnly": "Aquí se mira. Solo escribe el agente."
   },
   "watch": {
-    "back": "Volver a Dev",
+    "back": "Volver a Ordenadores",
     "facts": "{{program}} en la carpeta {{folder}}",
     "existing": "arrancado fuera de Nessie",
     "turns_one": "{{count}} turno",
@@ -62,5 +61,24 @@
     "running_one": "{{count}} en marcha aquí",
     "running_other": "{{count}} en marcha aquí",
     "none": "Todavía no hay ningún ordenador conectado."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "processes": "Procesos principales",
+    "process": "Proceso",
+    "history": "Últimos 60 segundos",
+    "cpuHistory": "Uso de CPU durante 60 segundos",
+    "gpuHistory": "Uso de GPU durante 60 segundos",
+    "capacity": "{{used}} de {{total}} GB usados",
+    "uptime": "Tiempo activo: {{count}} horas",
+    "unavailable": "Los datos del sistema aún no están disponibles.",
+    "offline": "Sin conexión. Los datos actuales del sistema no están disponibles.",
+    "online": "En línea",
+    "preview": "Datos de ejemplo — los datos del sistema en directo aún no están disponibles.",
+    "notFound": "Este ordenador no está disponible.",
+    "retry": "Reintentar"
   }
 }
