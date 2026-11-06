@@ -166,6 +166,8 @@ try {
       assert.equal(after.senderCreates, before.senderCreates, 'discovery recovers the accepted sender without another create')
       await shot(page, 'connected', width)
       await page.getByRole('button', { name: 'Open channel', exact: true }).click()
+      await page.getByTestId('whatsapp-connection').waitFor({ state: 'hidden' })
+      await page.getByRole('button', { name: 'Inbox', exact: true }).waitFor()
       await page.getByText('Your number is linked to Nessie.', { exact: false }).waitFor()
       await shot(page, 'channel-linked', width)
       await control('inbound')
@@ -174,7 +176,8 @@ try {
       assert.equal(await page.getByText('Callback text is not used as the stored message.', { exact: false }).count(), 0)
       const incoming = page.getByText('Bonjour, can I book a table for Friday?', { exact: false }).first()
       await incoming.click()
-      await page.getByText('Bonjour, can I book a table for Friday?', { exact: true }).first().waitFor()
+      await page.getByTestId('sender-history').getByText('Bonjour, can I book a table for Friday?',
+        { exact: true }).waitFor()
       await shot(page, 'inbound-message', width)
       await page.evaluate(() => window.__fixtureOpenRoute('/comms/accounts'))
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
