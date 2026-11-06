@@ -69,11 +69,13 @@ const seed = async (fixture: MetaFixture) => {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: inbound.id, streamId: stream.id, agentId: agent.id,
     customerAddress: stream.customerAddress, input: { Date: privateInputDate }, status: 'awaiting_approval',
+    createdAt: new Date(activityTime - 90_000),
   } })
   const running = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: later.id, streamId: stream.id, agentId: agent.id,
     customerAddress: stream.customerAddress, input: { Date: privateInputDate }, status: 'running', runId: run.id,
+    createdAt: new Date(activityTime - 80_000),
   } })
   const activity = (requestId: string, status: string, at: number) => prisma.commsActivity.create({ data: {
     organizationId, endpointId, conversationId: conversation.id, actorAgentId: agent.id, kind: 'service_request',
