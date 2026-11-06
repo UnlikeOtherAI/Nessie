@@ -1,5 +1,5 @@
 {
-  "title": "Ordenadores",
+  "title": "Dev",
   "stage": {
     "attention": "Te espera",
     "running": "En marcha",
@@ -25,8 +25,7 @@
   "list": {
     "loading": "Leyendo tus ordenadores…",
     "error": "No se han podido leer tus ordenadores.",
-    "more": "Cargar más sesiones",
-    "older": "Carga más sesiones para ver el trabajo anterior."
+    "more": "Cargar más sesiones"
   },
   "home": {
     "loading": "Leyendo tus ordenadores…",
@@ -41,7 +40,7 @@
     "connectBody": "Consulta el trabajo de Claude Code, Codex y la terminal en un ordenador conectado."
   },
   "watch": {
-    "back": "Volver a Ordenadores",
+    "back": "Volver a Dev",
     "facts": "{{program}} en la carpeta {{folder}}",
     "existing": "arrancado fuera de Nessie",
     "turns_one": "{{count}} turno",
@@ -53,7 +52,9 @@
   },
   "sections": {
     "computers": "Ordenadores",
-    "sessions": "Sesiones"
+    "active": "Sesiones activas",
+    "idle": "Sesiones inactivas",
+    "finished": "Sesiones terminadas"
   },
   "presence": {
     "offline": "No responde",

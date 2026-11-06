@@ -1,5 +1,5 @@
 {
-  "title": "Počítače",
+  "title": "Vývoj",
   "stage": {
     "attention": "Čeká na vás",
     "running": "Běží",
@@ -26,8 +26,7 @@
   "list": {
     "loading": "Načítají se vaše počítače…",
     "error": "Vaše počítače se nepodařilo načíst.",
-    "more": "Načíst další relace",
-    "older": "Načtěte další relace a zobrazte starší práci."
+    "more": "Načíst další relace"
   },
   "home": {
     "loading": "Načítají se vaše počítače…",
@@ -43,7 +42,7 @@
     "connectBody": "Sledujte práci v Claude Code, Codexu a terminálu na připojeném počítači."
   },
   "watch": {
-    "back": "Zpět na Počítače",
+    "back": "Zpět na Vývoj",
     "facts": "{{program}} ve složce {{folder}}",
     "existing": "spuštěno mimo Nessie",
     "turns_one": "{{count}} tah",
@@ -56,7 +55,9 @@
   },
   "sections": {
     "computers": "Počítače",
-    "sessions": "Relace"
+    "active": "Aktivní relace",
+    "idle": "Nečinné relace",
+    "finished": "Dokončené relace"
   },
   "presence": {
     "offline": "Neodpovídá",
