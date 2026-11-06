@@ -78,7 +78,7 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.deepEqual(model.groups.map((held) => held.id), ['admin-homes'])
   assert.equal(model.groups[0]?.header?.collapsible, false)
   assert.deepEqual(rows(group(model, 'admin-homes')).map((held) => held.label), [
-    'Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+    'Agents', 'Workflows', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
     'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
     'Clients', 'Phone numbers', 'Email addresses', 'Advanced',
   ])
@@ -147,16 +147,18 @@ test('a page stays current on everything beneath it', () => {
   assert.deepEqual(current('/admin'), [])
 })
 
-test('Agents carries the failed-workflow count on its owning home', () => {
+test('Workflows opens the workflows tab and carries its failed-run count', () => {
   const model = admin({ failedWorkflowRuns: 2 })
 
-  assert.deepEqual(row(model, 'admin-homes', '/admin/agents').badge, {
+  assert.deepEqual(row(model, 'admin-homes', '/admin/automations?tab=workflows').badge, {
     count: 2,
     label: 'Failed workflow runs: 2',
     testId: 'nav-workflows-failed-count',
   })
   const alerts = model.groups.flatMap(rows).filter((held) => held.badge).map((held) => held.id)
-  assert.deepEqual(alerts, ['admin-home-agents'])
+  assert.deepEqual(alerts, ['admin-home-workflows'])
+  assert.equal(row(admin({ pathname: '/admin/automations/workflows/designer' }),
+    'admin-homes', '/admin/automations?tab=workflows').selection, 'current')
 })
 
 test('the native shell keeps Full refresh as the last row, under a rule of its own', () => {
@@ -242,10 +244,11 @@ test('Admin route groups use vertical home doorways and preserve only true scope
     for (const section of ADMIN_NAV.filter((candidate) => isAdminNavGroupVisible(candidate, viewer))) {
       const home = getAdminNavHome(section, viewer)
       assert.ok(home, `visible ${section.id} group has no home`)
-      assert.ok(menuHomes?.includes(home.path), `menu omitted ${section.id}'s selected home`)
+      assert.ok(menuHomes?.includes(`${home.path}${section.homeSearch ?? ''}`),
+        `menu omitted ${section.id}'s selected home`)
       const links = getAdminHomeDoorways(home.path, viewer)
       assert.deepEqual(links?.destinations.map((item) => item.path) ?? [],
-        section.navigationMode === 'scope'
+        section.navigationMode
           ? []
           // A destination whose content is a section of the home itself is
           // not also a row under it.
