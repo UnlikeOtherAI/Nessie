@@ -128,6 +128,9 @@ Only that native origin skips public tenant-host discovery. Normal browsers and
 arbitrary tenant hosts retain discovery; API admission still decides access.
 Existing bearer-bound display snapshots and selected product-read snapshots
 can therefore render without the otherwise blocking hostname lookup. The
+shell also resolves Starred, project-channel rows and people from separate,
+scoped display projections. Full canonical records and their permissions remain
+live; cached navigation cannot enable posting or channel management. The
 allowlist and retirement rules remain in
 [arriving with content](../navigation/content-and-drafts.md).
 
