@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
+import { writeFile } from 'node:fs/promises'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startFinanceMockServer } from './server.mjs'
@@ -41,6 +42,8 @@ try {
     await context.close()
   }
   console.log('Real Nessie navigation reaches Finance on desktop, browser phone and installed-shell Clients menu')
+  await writeFile(resolve(output, `entry-${process.env.FINANCE_NAV_BASE === '1' ? 'base' : 'final'}-results.json`),
+    JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION, views }, null, 2))
 } finally {
   await browser.close()
   await server.close()
