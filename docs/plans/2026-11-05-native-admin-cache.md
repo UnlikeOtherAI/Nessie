@@ -83,6 +83,34 @@ HTTP server rather than installed with `page.route`.
 
 ## Delivery
 
+## Current runtime evidence and remaining blockers
+
+The executable Chromium worker journey passes deployment during first adoption,
+Cancel followed by process restart, offline unvisited code, missing/corrupt file
+repair, cache eviction and retry, independently pinned windows, cancelled and
+expired operations, integrity failure/retry and worker replacement. These use
+the actual worker, IndexedDB and CacheStorage rather than worker API mocks.
+
+The complete admin benchmark holds live session and conversation-summary
+responses and preserves the real browser profile between process exits. The
+fixture validates both session and preference responses against the current
+schema and returns unavailable provider checks promptly, avoiding an artificial
+HTTP/1.1 connection-pool deadlock. Ten final restart samples expose a blocker:
+the first restart downloads immutable release objects again and takes 20,004 ms
+to reach the saved row. Restarts two through ten take 537–586 ms with only the
+173-byte version descriptor transferred. This does not satisfy ordinary restart
+reuse or establish a tail-latency improvement; the first restart must be fixed.
+
+A separate Developer ID signed build of the actual macOS Tauri shell has been
+used through its normal one-off-code sign-in and conversation menu. Saved rows
+remain reachable after process exits with live session and summary responses
+held. Matched native before/after timings, popup screenshots and the remaining
+platform journeys are still pending. The read-only `process-birth.c` utility
+records macOS kernel process birth times for pairing with the fixture observer;
+UI launch-request timestamps are not substituted for process-start times.
+
+## Delivery
+
 Keep one implementation PR. Push all commits, complete focused checks and native
 verification, merge only after required checks are green, then remove only this
 task's disposable worktrees and branches after preserving evidence.
