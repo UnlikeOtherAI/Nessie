@@ -359,6 +359,9 @@ a new connection or permission card from the confined run.
   `@nessie/api test:clients-services` (the requests read, with
   `DATABASE_URL`), and the headless `test:e2e:clients-services` journey
   (local only, never in CI).
+  The conversation-request privacy test checks the exact metadata projection.
+  Its activity timestamps deliberately share the private booking date, so a
+  permitted timestamp cannot be mistaken for a leaked form value.
 
 ## Verification
 

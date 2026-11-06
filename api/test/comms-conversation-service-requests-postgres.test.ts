@@ -30,6 +30,8 @@ const requestsApp = (fixture: MetaFixture, userId: string) => {
 
 const seed = async (fixture: MetaFixture) => {
   const { prisma, organizationId, teamId, memberId, facebookEndpointId: endpointId } = fixture
+  // Activity metadata shares the private booking date on purpose.
+  const activityTime = Date.parse('2026-11-06T12:00:00.000Z')
   const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })
   const conversation = await prisma.commsConversation.create({ data: {
     organizationId, topic: 'Rezervace stolu', state: 'needs_reply',
@@ -66,22 +68,23 @@ const seed = async (fixture: MetaFixture) => {
   const waiting = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: inbound.id, streamId: stream.id, agentId: agent.id,
-    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'awaiting_approval',
+    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'awaiting_approval', createdAt: new Date(activityTime - 120_000),
   } })
   const running = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: later.id, streamId: stream.id, agentId: agent.id,
-    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'running', runId: run.id,
+    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'running', runId: run.id, createdAt: new Date(activityTime - 90_000),
   } })
   const activity = (requestId: string, status: string, at: number) => prisma.commsActivity.create({ data: {
     organizationId, endpointId, conversationId: conversation.id, actorAgentId: agent.id, kind: 'service_request',
-    detail: { requestId, serviceId: service.id, status }, createdAt: new Date(Date.now() - at),
+    detail: { requestId, serviceId: service.id, status }, createdAt: new Date(activityTime - at),
   } })
   await activity(waiting.id, 'proposed', 60_000)
-  await activity(waiting.id, 'awaiting_approval', 50_000)
+  const waitingActivity = await activity(waiting.id, 'awaiting_approval', 50_000)
   await activity(running.id, 'proposed', 40_000)
-  await activity(running.id, 'running', 30_000)
-  return { conversation, inbound, later, service, waiting, running, thread, channel, agent }
+  const runningActivity = await activity(running.id, 'running', 30_000)
+  return { conversation, inbound, later, service, waiting, running, thread, channel, agent,
+    waitingActivity, runningActivity }
 }
 
 databaseTest('a reader sees each request once, at its newest status, linked to its run\'s thread', async () => {
@@ -94,14 +97,22 @@ databaseTest('a reader sees each request once, at its newest status, linked to i
       })
       assert.equal(response.statusCode, 200, response.body)
       const { requests } = response.json().data as { requests: Array<Record<string, unknown>> }
-      assert.deepEqual(requests.map((row) => [row.requestId, row.status, row.inboundMessageId]), [
-        [seeded.waiting.id, 'awaiting_approval', seeded.inbound.id],
-        [seeded.running.id, 'running', seeded.later.id],
+      // Assert the whole public projection: no input fields may be returned,
+      // while a legitimate activity timestamp may contain the booking date.
+      assert.deepEqual(requests, [
+        {
+          requestId: seeded.waiting.id, serviceId: seeded.service.id, serviceName: 'Book a table',
+          inboundMessageId: seeded.inbound.id, status: 'awaiting_approval',
+          at: seeded.waitingActivity.createdAt.toISOString(),
+          activity: { endpointId: fixture.facebookEndpointId, threadId: null },
+        },
+        {
+          requestId: seeded.running.id, serviceId: seeded.service.id, serviceName: 'Book a table',
+          inboundMessageId: seeded.later.id, status: 'running',
+          at: seeded.runningActivity.createdAt.toISOString(),
+          activity: { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id },
+        },
       ])
-      assert.equal(requests[0]?.serviceName, 'Book a table')
-      assert.deepEqual(requests[0]?.activity, { endpointId: fixture.facebookEndpointId, threadId: null })
-      assert.deepEqual(requests[1]?.activity, { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id })
-      assert.equal(JSON.stringify(requests).includes('2026-11-06'), false, 'field values never leave the request')
     } finally {
       await app.close()
       await fixture.prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
