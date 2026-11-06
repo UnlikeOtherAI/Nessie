@@ -1,0 +1,257 @@
+{
+  "verifiedOn": "2026-11-06",
+  "device": "DOOGEE T30S, Android 14",
+  "webView": "156.0.8078.47",
+  "nativeSource": "214d113ad23f9798e3c1b4955e21911e297378cb",
+  "apkSha256": "3985fbd9cf3b57cb13d733025b8798b5e305b5460974edf00eaa05bb69776612",
+  "apkOrSigningChangedDuringComparison": false,
+  "appDataCleared": false,
+  "nativeInstallerPublished": false,
+  "acceptedRelease": "01e7c6fb32a9f2f77ff52e74b64c43f79eb6b510dedf0407d9d52ca6d052861a",
+  "acceptedManifestSha256": "dca2d3cb078f3cc93ac1a4e6842f3ce7a82d9a82951fe42c90597b091feff3ed",
+  "manifestFileCount": 411,
+  "cacheInventoryDirectlyInspected": false,
+  "deployment": {
+    "firstRun": 42233838782,
+    "firstMainRevision": "ca89d7aeba01778bdd964bd1516caaf34acaaf3a",
+    "laterRunDuringFirstBatch": 42236147104,
+    "laterMainRevision": "6f68bd2e55ed180008901c595ca3a6066e906d2b",
+    "stableAdminOciRevision": "7fd76d9797cc6dbd6cf74dd995116601d3c70b77",
+    "all16ScopedAdminFilesMatchTestedD6Source": true,
+    "cacheMergeAncestorVerified": true,
+    "versionPointerUnchangedAcrossBothDeployments": true
+  },
+  "method": "Host monotonic launch request to screenshot observation, including USB PNG transfer. Same PA/Channels surface, Starred collapsed. Prior-activity snapshots excluded by a preceding absent frame. Separate primed cohorts, not interleaved. Production load/network were not controlled. No FCP, kernel-birth or full-message-body timing claimed.",
+  "baseline": {
+    "receipt": "android-navigation-baseline.json",
+    "samples": 5,
+    "medianObservedMs": 6553.642541053705,
+    "rangeObservedMs": [
+      6031.652875011787,
+      6692.397375009023
+    ]
+  },
+  "stableFinal": {
+    "samples": [
+      {
+        "run": 1,
+        "firstObservedMs": 5824.553332990035,
+        "captureStartMs": 5016.925750067458,
+        "previousAbsentObservedMs": 4709.037375054322,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793978394621.106,
+        "rawDirectory": "final-stable-frames/run-1",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 881,
+        "network": {
+          "bundlePayloadBytes": 0,
+          "versionPointerBodyBytes": 173,
+          "immutableRepairRequests": 0,
+          "container": "compose-nessie-admin-965"
+        }
+      },
+      {
+        "run": 2,
+        "firstObservedMs": 5962.005415931344,
+        "captureStartMs": 5171.903290902264,
+        "previousAbsentObservedMs": 4861.57658288721,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793978407132.4229,
+        "rawDirectory": "final-stable-frames/run-2",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 860,
+        "network": {
+          "bundlePayloadBytes": 0,
+          "versionPointerBodyBytes": 173,
+          "immutableRepairRequests": 0,
+          "container": "compose-nessie-admin-965"
+        }
+      },
+      {
+        "run": 3,
+        "firstObservedMs": 6001.066082972102,
+        "captureStartMs": 5172.920666984282,
+        "previousAbsentObservedMs": 4863.688707933761,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793978419669.311,
+        "rawDirectory": "final-stable-frames/run-3",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 813,
+        "network": {
+          "bundlePayloadBytes": 0,
+          "versionPointerBodyBytes": 173,
+          "immutableRepairRequests": 0,
+          "container": "compose-nessie-admin-965"
+        }
+      },
+      {
+        "run": 4,
+        "firstObservedMs": 5937.908124993555,
+        "captureStartMs": 5052.728582988493,
+        "previousAbsentObservedMs": 4750.46204100363,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793978432306.5112,
+        "rawDirectory": "final-stable-frames/run-4",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 835,
+        "network": {
+          "bundlePayloadBytes": 0,
+          "versionPointerBodyBytes": 173,
+          "immutableRepairRequests": 0,
+          "container": "compose-nessie-admin-965"
+        }
+      },
+      {
+        "run": 5,
+        "firstObservedMs": 5938.38908302132,
+        "captureStartMs": 5156.212666071951,
+        "previousAbsentObservedMs": 4848.129166057333,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793978444913.108,
+        "rawDirectory": "final-stable-frames/run-5",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 847,
+        "network": {
+          "bundlePayloadBytes": 0,
+          "versionPointerBodyBytes": 173,
+          "immutableRepairRequests": 0,
+          "container": "compose-nessie-admin-965"
+        }
+      }
+    ],
+    "medianObservedMs": 5938.38908302132,
+    "rangeObservedMs": [
+      5824.553332990035,
+      6001.066082972102
+    ],
+    "observedMedianReductionPercent": 9.387961796486127,
+    "staticProof": "Per-run Nginx logs captured between runs, outside timed intervals. One unchanged container. Body payload excludes headers and API traffic."
+  },
+  "earlierFinalBatch": {
+    "samples": [
+      {
+        "run": 1,
+        "firstObservedMs": 5502.528583048843,
+        "captureStartMs": 4656.406624941155,
+        "previousAbsentObservedMs": 4353.251790977083,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793976434242.805,
+        "rawDirectory": "final-frames/run-1",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 1001
+      },
+      {
+        "run": 2,
+        "firstObservedMs": 5504.689958994277,
+        "captureStartMs": 4660.942334099673,
+        "previousAbsentObservedMs": 4352.623792015947,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793976445477.644,
+        "rawDirectory": "final-frames/run-2",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 879
+      },
+      {
+        "run": 3,
+        "firstObservedMs": 5920.10370909702,
+        "captureStartMs": 5125.392917077988,
+        "previousAbsentObservedMs": 4821.647500037216,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793976456764.1758,
+        "rawDirectory": "final-frames/run-3",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 835
+      },
+      {
+        "run": 4,
+        "firstObservedMs": 5904.557666974142,
+        "captureStartMs": 5125.562916975468,
+        "previousAbsentObservedMs": 4815.370833966881,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793976467302.772,
+        "rawDirectory": "final-frames/run-4",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 818
+      },
+      {
+        "run": 5,
+        "firstObservedMs": 5905.63175000716,
+        "captureStartMs": 5111.317583010532,
+        "previousAbsentObservedMs": 4802.76125005912,
+        "excludedLaunchAnimationFrames": [],
+        "launchEpochMs": 1793976477935.617,
+        "rawDirectory": "final-frames/run-5",
+        "firstPositiveFrame": "frame-004.png",
+        "nativeColdLaunch": true,
+        "nativeActivityTotalTimeMs": 822
+      }
+    ],
+    "medianObservedMs": 5904.557666974142,
+    "rangeObservedMs": [
+      5502.528583048843,
+      5920.10370909702
+    ],
+    "purpose": "Retained initial observations. A concurrent normal deployment retired its log container, so complete transfer proof was unavailable and one stable batch was repeated. No timing observations were discarded."
+  },
+  "observedEmptyChannelPlaceholders": {
+    "baselineRestarts": 3,
+    "baselineSamples": 5,
+    "stableFinalRestarts": 0,
+    "stableFinalSamples": 5,
+    "earlierFinalRestarts": 0,
+    "earlierFinalSamples": 5,
+    "bound": "Observed sampled screenshots only; brief states between screenshots can be missed."
+  },
+  "consent": {
+    "automaticStartupPrompt": true,
+    "cancelThenColdRestartWithoutPrompt": true,
+    "beforeUpdatePointerRequests": 5,
+    "beforeUpdateBundleBodyBytes": 0,
+    "beforeUpdateNewManifestRequests": 0,
+    "manualFullRefreshReofferedDeclinedRelease": true,
+    "updateAcceptedThroughPopup": true,
+    "updatingStateObserved": true,
+    "returnedToAdminWithoutError": true,
+    "sameVersionFullRefreshDidNotReoffer": true,
+    "returnedToPersonalAssistant": true,
+    "completeDocumentReload": "Acceptance uses window.location.reload. Observed busy dialog to returned Admin, then same-version refresh without a new offer. Native process remained 26176."
+  },
+  "offline": {
+    "defaultNetwork": "none",
+    "coldProcessStart": true,
+    "projectLabelsVisibleFromCache": true,
+    "interactiveEntry": "Native Channels tab, then Starred",
+    "primaryStarredRowsRestored": 5,
+    "peopleRows": 1,
+    "agentRows": 4,
+    "verification": "Visual comparison of five primary row labels in primed/offline screenshots; expanded conversation children excluded.",
+    "wifiRestored": true,
+    "defaultNetworkAfterRestore": "104"
+  },
+  "limits": [
+    "Several seconds remain on the startup surface. Coarse screenshot observations do not establish an isolated causal latency improvement or production SLA.",
+    "Release WebView debugging is disabled. Accepted-release evidence uses verified source/manifest requests, explicit UI consent and same-version refresh, not direct selected-state inspection.",
+    "Full message bodies and avatar bitmap persistence were not evaluated.",
+    "iOS authentication return, external links, controlled offline startup and latency remain unverified. SDK 27.1 runtime launch fails before the WebView.",
+    "Matched Linux latency remains unverified."
+  ],
+  "privateRawEvidence": "Task artifacts: verification/android-unlocked-20261106. Real-account screenshots excluded from Git.",
+  "rawFrameInventorySha256": "f1869dece23bd899c5a88415c03b8fc9f004993d378035b9faa3d8ed4eb1fc9e",
+  "rawFrameCount": 139,
+  "finalDeviceState": {
+    "originalPersonalAssistantScreenRestored": true,
+    "starredCollapsed": true,
+    "activeDefaultNetwork": "104",
+    "apkSha256Rechecked": true,
+    "webViewVersionRechecked": true
+  }
+}

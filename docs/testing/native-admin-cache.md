@@ -162,20 +162,63 @@ An offline cold restart with no active default network rendered the cached web
 shell and projects; Wi-Fi was restored afterward.
 
 The tablet also reproduced incomplete saved navigation: project-channel labels
-and Starred still waited for live reads. The five baseline recordings show the
-target project-channel rows after 6.03–6.69 seconds (6.55-second median), measured
-from the host launch request to screenshot observation, including USB overhead.
-Android launch-animation images of the previous activity are excluded. The
-scoped navigation follow-up still needs final matched samples and physical
-Update/Cancel verification; these baseline timings do not claim an improvement.
+and Starred still waited for live reads. The returning-navigation follow-up is
+deployed through [run 42233838782](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42233838782)
+at `ca89d7aeba01778bdd964bd1516caaf34acaaf3a`. The admin's OCI revision and
+public version pointer were checked before acceptance. All 16 scoped admin
+files match the tested final product source. The accepted release is
+`01e7c6fb32a9f2f77ff52e74b64c43f79eb6b510dedf0407d9d52ca6d052861a`,
+whose manifest contains 411 files.
+
+The physical T30S exercises the automatic startup popup, **Cancel → cold
+restart**, manual **Full refresh** re-offer, **Update**, the busy state and
+return to Admin without an error. Before Update, five pointer requests transfer
+no bundle bytes or new manifest. A further Full refresh after acceptance reloads
+without offering the same version again. The original account and team remain;
+the Personal Assistant screen and collapsed Starred state are restored. The
+APK, signing and WebView version remain unchanged throughout.
+
+| T30S production observation | Before | Stable final |
+| --- | --- | --- |
+| Cold restarts | 5 | 5 |
+| Target project-channel rows, observed median | 6.55 s | 5.94 s |
+| Observed range | 6.03–6.69 s | 5.82–6.00 s |
+| Restarts with sampled empty-channel placeholders | 3 | 0 |
+| Bundle response-body payload per restart | 0 bytes | 0 bytes |
+| Version-pointer body per restart | 173 bytes | 173 bytes |
+
+The observed median decreases by 9.4%. These are coarse host-launch-request to
+screenshot observations, including USB transfer, with preceding absent frames
+excluding Android's images of the prior activity. They use separate primed
+cohorts in live production, without controlling server load or network timing.
+Several seconds still remain on the startup surface. No isolated causal latency
+improvement, FCP, kernel-birth timing or production SLA is inferred. An earlier
+five-sample final batch observed a 5.90-second median; a concurrent deployment
+retired its log container. Those observations are retained. The stable batch
+captures each run's log immediately afterward, outside its timed interval, and
+records exactly one 173-byte pointer, zero bundle payload and no repair request
+for every restart. Payload counts exclude headers and API traffic.
+
+With Wi-Fi disabled and no active default network, a new process renders the
+saved project-channel labels. The native **Channels** tab opens the interactive
+navigation root, where Starred restores all five primary rows: one person and
+four agents. The initially visible lower navigation layer remains inert while
+the detail surface is active; its absence from that accessibility snapshot is
+not an absence of visible saved labels. Expanded conversation children, full
+message bodies and avatar bitmaps are outside this check. Wi-Fi and the active
+default network are restored afterward. The
+[Android receipt](native-admin-cache/evidence/android-final-verification.json)
+retains both final timing batches, individual observations, source/manifest
+pins, consent outcomes and the offline bounds. Real-account screenshots remain
+private in the durable task artifacts.
 The existing AppReveal emulator does not answer shell requests; no shared ADB
 server or device was reset. This APK is not a published universal installer.
 The [returning-navigation journey](native-admin-cache/evidence/returning-navigation/README.md)
 now reproduces that gap at the exact baseline and restores the same rows in the
 compiled final admin while the six relevant live responses remain held, at
 desktop and phone widths. Saved-person navigation, live directory refusal and
-account retirement pass. These controlled Chromium checks do not replace the
-pending physical-tablet final measurements or native update consent checks.
+account retirement pass. These controlled Chromium checks isolate held-response
+restoration in the browser; the tablet supplies production and engine evidence.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
 Matched Linux native runtime measurement remains unclaimed. The Fedora binary builds
