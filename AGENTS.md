@@ -1,6 +1,6 @@
 # Nessie Agent Standards
 
-Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction and update plan](docs/plans/2026-11-05-executor-public-repository.md); software reporting and owner-only Update checks follow [update verification](docs/testing/executor-updates.md).
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 

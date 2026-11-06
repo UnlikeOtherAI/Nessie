@@ -30,6 +30,7 @@ import { useCloseExecutorCodingSession } from '../facades/executors/coding-sessi
 import { usePrepareExecutorAccessChange, usePrepareExecutorWorkspacePromotion } from '../facades/executors/hooks'
 import { useEndExecutorLease } from '../facades/executors/leases'
 import { useRenameExecutor, useUpdateExecutorSharing } from '../facades/executors/sharing'
+import { useUpdateExecutorSoftware } from '../facades/executors/software'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useUsers } from '../facades/users/hooks'
 import { useTitleRename } from '../hooks/useTitleRename'
@@ -71,6 +72,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   const rename = useRenameExecutor()
   const setAgent = useSetAccountAgentAccess()
   const share = useUpdateExecutorSharing()
+  const updateSoftware = useUpdateExecutorSoftware()
   const closeSession = useCloseExecutorCodingSession(executorId)
   const endLease = useEndExecutorLease()
   const folderSync = useComputerSyncActions(executorId)
@@ -91,6 +93,11 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
     work().catch((cause: unknown) => setError(formErrorMessage(cause, failed)))
   }
   const actions: ComputerPageActions = {
+    ...(data.computer?.software?.canRequest ? {
+      onSoftwareUpdate: () => updateSoftware.mutate(executorId),
+      softwareUpdatePending: updateSoftware.isPending,
+      softwareUpdateError: updateSoftware.isError,
+    } : {}),
     onCloseSession: (sessionId) => {
       const session = data.codingSessions?.sessions.find((entry) => entry.sessionId === sessionId)
       if (session) run(() => closeSession.mutateAsync({ ownerKey: session.ownerKey, sessionId }), t('errors.close'))

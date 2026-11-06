@@ -5,6 +5,7 @@
 
 import type {
   FolderSyncConflictResolution, FolderSyncConflictRow, FolderSyncStatusResponse,
+  ExecutorSoftwareStatus,
 } from '@nessie/schemas'
 import type { ComputerAccess, ComputerOs, ComputerSummary } from './computers-home-model'
 
@@ -51,6 +52,7 @@ export type ComputerHistoryEntry = {
 }
 
 export type ComputerDetail = Omit<ComputerSummary, 'access' | 'os'> & {
+  software?: ExecutorSoftwareStatus & { canRequest: boolean; requested: boolean }
   /** How the reader reaches it; null when only its administrators could say. */
   access: ComputerAccess | null
   /** Its platform, once the computer has said; null before its first report. */
@@ -132,6 +134,9 @@ export type ComputerSharingChange =
 
 /** What the page asks for; the container does it, and the fixture ignores it. */
 export type ComputerPageActions = {
+  onSoftwareUpdate?: () => void
+  softwareUpdatePending?: boolean
+  softwareUpdateError?: boolean
   onCloseSession: (sessionId: string) => void
   onEndUse: (leaseId: string) => void
   onLifecycle: (action: ComputerLifecycleAction) => void

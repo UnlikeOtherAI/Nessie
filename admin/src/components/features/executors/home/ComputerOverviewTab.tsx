@@ -7,6 +7,7 @@ import type { ComputerTab } from './ComputerPage'
 import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
 import { useComputerStatus } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
+import { ComputerSoftware } from './ComputerSoftware'
 
 type ComputerOverviewTabProps = {
   actions: ComputerPageActions
@@ -91,6 +92,7 @@ export const ComputerOverviewTab = ({
             <button className={LINK} onClick={actions.onOpenDevice} type="button">{t('overview.onThisDevice')}</button>
           ) : null}
         </Section>
+        <ComputerSoftware actions={actions} computer={computer} />
         <Section
           description={canManage ? t('overview.setHereDescription') : t('overview.setHereReadOnly')}
           title={t('overview.setHere')}

@@ -1,4 +1,28 @@
 {
+  "software": {
+    "title": "Nessie Computer",
+    "version": "Version {{version}}",
+    "unknown": "Version non communiquée",
+    "automaticOn": "Mises à jour automatiques activées",
+    "automaticOff": "Mises à jour automatiques désactivées sur cet ordinateur",
+    "update": "Mettre à jour",
+    "updating": "Mise à jour…",
+    "requestFailed": "Impossible de demander la mise à jour. Veuillez réessayer.",
+    "states": {
+      "unknown": "Cet ordinateur n'a pas encore communiqué ses informations de mise à jour.",
+      "offline": "Dernière version communiquée. Connectez cet ordinateur pour rechercher des mises à jour.",
+      "requested": "Mise à jour demandée. En attente de cet ordinateur.",
+      "idle": "Aucune version plus récente trouvée lors de la dernière vérification.",
+      "checking": "Recherche de mises à jour…",
+      "available": "La version {{version}} est disponible.",
+      "downloading": "Téléchargement de la mise à jour…",
+      "waiting": "En attente de la fin du travail sur cet ordinateur.",
+      "installing": "Installation de la mise à jour…",
+      "restarting": "Redémarrage de Nessie Computer…",
+      "failed": "La mise à jour a échoué. Veuillez réessayer.",
+      "unsupported": "Cette installation doit être mise à jour sur l'ordinateur."
+    }
+  },
   "back": "Retour aux Ordinateurs",
   "fallbackTitle": "Ordinateur",
   "loading": "Chargement de l’ordinateur…",

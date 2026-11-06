@@ -1,4 +1,28 @@
 {
+  "software": {
+    "title": "Nessie Computer",
+    "version": "Verze {{version}}",
+    "unknown": "Verze nebyla nahlášena",
+    "automaticOn": "Automatické aktualizace jsou zapnuté",
+    "automaticOff": "Automatické aktualizace jsou na tomto počítači vypnuté",
+    "update": "Aktualizovat",
+    "updating": "Aktualizuji…",
+    "requestFailed": "Aktualizaci se nepodařilo vyžádat. Zkuste to znovu.",
+    "states": {
+      "unknown": "Tento počítač zatím nenahlásil informace o aktualizacích.",
+      "offline": "Poslední nahlášená verze. Pro kontrolu aktualizací počítač připojte.",
+      "requested": "Aktualizace byla vyžádána. Čeká se na počítač.",
+      "idle": "Při poslední kontrole nebyla nalezena novější verze.",
+      "checking": "Kontroluji aktualizace…",
+      "available": "Je dostupná verze {{version}}.",
+      "downloading": "Stahuji aktualizaci…",
+      "waiting": "Čeká se na dokončení práce na tomto počítači.",
+      "installing": "Instaluji aktualizaci…",
+      "restarting": "Restartuji Nessie Computer…",
+      "failed": "Aktualizace se nezdařila. Zkuste to znovu.",
+      "unsupported": "Tuto instalaci je nutné aktualizovat přímo na počítači."
+    }
+  },
   "back": "Zpět na Počítače",
   "fallbackTitle": "Počítač",
   "loading": "Načítání počítače…",

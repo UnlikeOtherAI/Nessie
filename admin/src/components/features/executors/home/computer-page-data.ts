@@ -213,6 +213,10 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
     os: record.platformFacts?.platform.os ?? null,
     presence,
     running: sessions.filter(isSessionRunning).length,
+    ...(record.software ? { software: { ...record.software,
+      canRequest: record.pairedByViewer === true && record.status === 'online' && record.software.canInstall,
+      requested: record.softwareUpdateRequested === true,
+    } } : {}),
     sessions,
     sessionsUnchecked: canManage && codingSessionsUnchecked(access),
     sharing: canManage && sharing ? {

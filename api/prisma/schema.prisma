@@ -7546,6 +7546,12 @@ model Executor {
   /// server. Nothing may collapse the two.
   localMcp               Json?                           @map("local_mcp")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
+  /// Signed runtime facts; never inferred from a release tag or an installer download.
+  softwareStatus         Json?                           @map("software_status")
+  softwareObservedAt     DateTime?                       @map("software_observed_at")
+  softwareConnectionEpoch BigInt?                        @map("software_connection_epoch")
+  /// Owner-requested delivery; the native coordinator retains the install journal.
+  softwareUpdateRequest  Json?                           @map("software_update_request")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
   status                 ExecutorStatus                  @default(pending_pairing)

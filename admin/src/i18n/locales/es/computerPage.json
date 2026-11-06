@@ -1,4 +1,28 @@
 {
+  "software": {
+    "title": "Nessie Computer",
+    "version": "Versión {{version}}",
+    "unknown": "Versión no comunicada",
+    "automaticOn": "Actualizaciones automáticas activadas",
+    "automaticOff": "Actualizaciones automáticas desactivadas en este ordenador",
+    "update": "Actualizar",
+    "updating": "Actualizando…",
+    "requestFailed": "No se pudo solicitar la actualización. Inténtalo de nuevo.",
+    "states": {
+      "unknown": "Este ordenador aún no ha comunicado información sobre sus actualizaciones.",
+      "offline": "Última versión comunicada. Conecta este ordenador para buscar actualizaciones.",
+      "requested": "Actualización solicitada. Esperando a este ordenador.",
+      "idle": "No se encontró una versión más reciente en la última comprobación.",
+      "checking": "Buscando actualizaciones…",
+      "available": "La versión {{version}} está disponible.",
+      "downloading": "Descargando la actualización…",
+      "waiting": "Esperando a que termine el trabajo en este ordenador.",
+      "installing": "Instalando la actualización…",
+      "restarting": "Reiniciando Nessie Computer…",
+      "failed": "La actualización ha fallado. Inténtalo de nuevo.",
+      "unsupported": "Esta instalación debe actualizarse desde el ordenador."
+    }
+  },
   "back": "Volver a Ordenadores",
   "fallbackTitle": "Ordenador",
   "loading": "Cargando el ordenador…",

@@ -1,4 +1,5 @@
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
+import { recordExecutorSoftwareInTransaction } from './executor-software.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 import { createHash, createPublicKey, verify } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -7,6 +8,8 @@ import {
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
   type ExecutorSignedDescriptor,
+  type ExecutorSoftwareStatus,
+  type ExecutorSoftwareUpdateRequest,
 } from '@nessie/schemas'
 
 import { canonicalExecutorPayload } from './executor-canonical-json.js'
@@ -249,6 +252,7 @@ export const reportExecutorHeartbeat = async (
     /** The folder-sync summary (`ExecutorDaemonHeartbeatWithFolderSyncRequestSchema`); signed when present. */
     folderSync?: FolderSyncHeartbeatSummary
     localMcp?: ExecutorLocalMcpReport
+    software?: ExecutorSoftwareStatus
     observedAt: string
     signature: string
   },
@@ -256,6 +260,7 @@ export const reportExecutorHeartbeat = async (
 ): Promise<{
   existingSessionsAllowed: boolean
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
+  softwareUpdateRequest?: ExecutorSoftwareUpdateRequest
   connectionEpoch: string
   status: string
 }> => {
@@ -283,6 +288,7 @@ export const reportExecutorHeartbeat = async (
         // Canonical JSON distinguishes an absent key from a present one, so a
         // daemon too old to report still verifies the payload it always sent.
         ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
+        ...(input.software === undefined ? {} : { software: input.software }),
         observedAt: input.observedAt,
       },
       input.signature,
@@ -354,6 +360,9 @@ export const reportExecutorHeartbeat = async (
     })
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',
+      ...await recordExecutorSoftwareInTransaction(tx, {
+        executorId: executor.id, connectionEpoch: input.connectionEpoch, observedAt, software: input.software,
+      }),
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),
       status: updated.status,

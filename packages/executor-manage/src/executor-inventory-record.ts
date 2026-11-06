@@ -1,5 +1,7 @@
 import { ExecutorScopeSchema, ExecutorPlatformFactsSchema } from '@nessie/schemas'
+import { type ExecutorSoftwareStatus } from '@nessie/schemas'
 import type { ExecutorPlatformFacts, ExecutorProfile, ExecutorScope } from '@nessie/schemas'
+import { executorSoftwareRecord } from './executor-software-records.js'
 
 type ExecutorRow = {
   teamAccess?: { everyone: boolean } | null
@@ -12,6 +14,11 @@ type ExecutorRow = {
   label: string
   profiles: ExecutorProfile[]
   platformFacts: unknown
+  softwareStatus?: unknown
+  softwareObservedAt?: Date | null
+  softwareConnectionEpoch?: bigint | null
+  softwareUpdateRequest?: unknown
+  activeConnectionEpoch?: bigint
   machineKeyFingerprint: string | null
   status: 'pending_pairing' | 'online' | 'offline' | 'paused' | 'draining' | 'revoked' | 'error'
   authorizationRevision: number
@@ -35,6 +42,9 @@ export type ExecutorRecord = {
   profiles: ExecutorProfile[]
   /** Read-only host facts the daemon stated under its own signature. */
   platformFacts?: ExecutorPlatformFacts
+  software?: ExecutorSoftwareStatus
+  softwareObservedAt?: string
+  softwareUpdateRequested?: boolean
   machineKeyFingerprint?: string
   status: ExecutorRow['status']
   authorizationRevision: number
@@ -53,6 +63,7 @@ const platformFactsFor = (stored: unknown): { platformFacts?: ExecutorPlatformFa
 }
 
 export const recordFromRow = (row: ExecutorRow, viewerUserId?: string): ExecutorRecord => ({
+  ...executorSoftwareRecord(row),
   id: row.id,
   sharedWithTeam: Boolean(row.teamAccess?.everyone || row._count?.projectAccess),
   ...(viewerUserId ? { pairedByViewer: row.pairingOwnerUserId === viewerUserId } : {}),

@@ -1,4 +1,5 @@
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
+import { registerExecutorSoftwareRoutes } from './executor-software.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { registerExecutorOwnerConfirmationRoute } from './executor-owner-confirmation.js'
 import { executorOwnerConfirmationNeeded } from '../services/executor-owner-confirmation.js'
@@ -80,6 +81,7 @@ export const registerExecutorRoutes = (
 ): void => {
   registerExecutorSharingRoutes(app, deps)
   registerExecutorRenameRoute(app, deps)
+  registerExecutorSoftwareRoutes(app, deps)
   registerExecutorOwnerConfirmationRoute(app, deps)
   registerExecutorPairingCodeRoutes(app, deps)
   registerExecutorSsoVerificationRoutes(app, deps)

@@ -6,10 +6,12 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { clickTab, selectedTab } from '../navigation/lib/page.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifySoftwareUpdates } from './software-cases.mjs'
 
 // The page's strip: five tabs, which a phone gets as its dropdown.
 const SECTIONS = 'Computer sections'
-const generalWidths = process.argv.includes('--identity-only') ? [] : [1280, 390]
+const softwareOnly = process.argv.includes('--software-only')
+const generalWidths = process.argv.includes('--identity-only') || softwareOnly ? [] : [1280, 390]
 
 const executorId = '33333333-3333-4333-8333-333333333333'
 const scoutId = '55555555-5555-4555-8555-555555555555'
@@ -60,7 +62,9 @@ ExecutorAccessViewResponseSchema.parse(access)
  * Standing access answer; End removes its row from the next read, the way
  * the list leaves out what has ended.
  */
-const openContext = async (browser, width, { policies = standing } = {}) => {
+const openContext = async (browser, width, {
+  policies = standing, software, pairedByViewer = true, presence = executor.status, failUpdate = false,
+} = {}) => {
   const permissions = { executorId, teamId, ownerUserId: userId, everyone: false,
     people: [{ userId, name: 'Alex', role: 'admin' }], projects: [],
     availablePeople: [{ userId: invitedId, name: 'Sam' }],
@@ -68,7 +72,14 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
   const state = {
     sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
     label: executor.label, renamed: [], closed: [],
+    software, updateRequested: false, updatePosts: 0, failUpdate,
   }
+  const record = () => ({
+    ...executor, status: presence, label: state.label, pairedByViewer, viewerAccess: { kind: 'owner' },
+    ...(state.software ? { software: state.software, softwareObservedAt: timestamp,
+      softwareUpdateRequested: state.updateRequested } : {}),
+    sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
+  })
   const codingSession = { sessionId, ownerKey: `sha256:${'c'.repeat(64)}`, title: 'Fix the login redirect',
     status: 'working', agent: 'claude', root: 'projects', updatedAt: timestamp, closing: false, ownerAgentName: 'Scout' }
   const context = await browser.newContext({
@@ -78,10 +89,25 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/executors') return respond([{
-      ...executor, label: state.label, pairedByViewer: true, viewerAccess: { kind: 'owner' },
-      sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
-    }])
+    if (path === '/api/executors') return respond([record()])
+    if (path === `/api/executors/${executorId}` && method === 'GET') {
+      const single = { ...record() }
+      delete single.viewerAccess
+      return respond(single)
+    }
+    if (path === `/api/executors/${executorId}/folder-sync`) {
+      return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'No sync configured' } } })
+    }
+    if (path === `/api/executors/${executorId}/software/update` && method === 'POST') {
+      assert.deepEqual(route.request().postDataJSON(), {})
+      state.updatePosts++
+      if (state.failUpdate) {
+        state.failUpdate = false
+        return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporary update outage' } } })
+      }
+      state.updateRequested = true
+      return respond({ requestId: changeId, requestedAt: new Date().toISOString() })
+    }
     if (path === `/api/executors/${executorId}` && method === 'PATCH') {
       state.label = route.request().postDataJSON().label
       state.renamed.push(state.label)
@@ -167,12 +193,16 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
 const standingRowOf = (section, name) => section.getByRole('row').filter({ hasText: name })
 
 await assertFreshServersAvailable()
-const admin = await startAdmin()
+const admin = await startAdmin({ env: { NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   const served = await fetch(ADMIN_URL).then((r) => r.text())
   if (process.env.NAV_E2E_ADMIN_MODE !== 'preview') assert.ok(served.includes('@vite/client'))
   await mkdir(output, { recursive: true })
+  if (softwareOnly) {
+    await verifySoftwareUpdates({ browser, openContext, output, url: ADMIN_URL,
+      baseline: process.argv.includes('--baseline') })
+  }
   for (const width of generalWidths) {
     const { context, errors, page, state } = await openContext(browser, width)
     const { unexpected } = state
@@ -352,7 +382,7 @@ try {
     await context.close()
   }
   // A missing current UOA profile is explicit; no blank or stale author attribution.
-  for (const width of [1280, 390]) {
+  for (const width of softwareOnly ? [] : [1280, 390]) {
     const { context, errors, page, state } = await openContext(browser, width, {
       policies: standing.map(policy => ({ ...policy, authorName: null })),
     })
@@ -369,4 +399,7 @@ try {
     await context.close()
   }
   console.log(`Executor detail flows passed; screenshots: ${output}`)
+} catch (error) {
+  console.error(admin.output().slice(-8000))
+  throw error
 } finally { await browser.close(); await stopProcess(admin) }

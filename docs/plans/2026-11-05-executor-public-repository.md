@@ -53,6 +53,14 @@ the standalone installed companion; never edit a signed parent bundle.
 
 ## Update policy
 
+The delivery now includes the installed version on Nessie's computer detail,
+an owner-only Update action, and an update check when a person launches the CLI.
+The action uses a durable request, carried by the signed daemon heartbeat; it
+cannot supply an executable, release URL or change the computer's automatic
+update preference. A restarted daemon must report its actual compiled version.
+Acceptance requires upgrading between two real signed release versions on
+Windows, macOS and Linux; successful installation alone does not satisfy it.
+
 Stable releases update automatically by default. Check at startup, on network
 recovery and every six hours with jitter. The local installation owns its update
 preference; a remote team cannot change it. Disabling installation retains

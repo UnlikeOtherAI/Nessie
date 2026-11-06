@@ -1,6 +1,7 @@
 # Focused verification gates
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+Installed executor updates and the computer's version and Update action: [focused gates and upgrade evidence](executor-updates.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 

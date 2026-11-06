@@ -1,4 +1,28 @@
 {
+  "software": {
+    "title": "Nessie Computer",
+    "version": "Version {{version}}",
+    "unknown": "Version not reported",
+    "automaticOn": "Automatic updates enabled",
+    "automaticOff": "Automatic updates disabled on this computer",
+    "update": "Update",
+    "updating": "Updating…",
+    "requestFailed": "Couldn't request the update. Please try again.",
+    "states": {
+      "unknown": "This computer hasn't reported its updates yet.",
+      "offline": "Last reported version. Connect this computer to check for updates.",
+      "requested": "Update requested. Waiting for this computer.",
+      "idle": "No newer version found at the last check.",
+      "checking": "Checking for updates…",
+      "available": "Version {{version}} is available.",
+      "downloading": "Downloading the update…",
+      "waiting": "Waiting for work on this computer to finish.",
+      "installing": "Installing the update…",
+      "restarting": "Restarting Nessie Computer…",
+      "failed": "The update failed. Please try again.",
+      "unsupported": "This installation must be updated on the computer."
+    }
+  },
   "back": "Back to Computers",
   "fallbackTitle": "Computer",
   "loading": "Loading computer…",

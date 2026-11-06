@@ -278,3 +278,4 @@ export {
   resumeFolderSync,
 } from './folder-sync-person.js'
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
+export { requestExecutorSoftwareUpdate } from './executor-software.js'
