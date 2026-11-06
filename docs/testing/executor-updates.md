@@ -66,7 +66,8 @@ The local headless console journey passed 47 cases across both native bridge
 fixtures and all seven locales, with matching base Settings screenshots at
 `0d79d55251abe59ef27cbc9fa0146ce2b3143e77`. These are renderer and native
 code checks; actual signed application installation, restart and upgrade remain
-unverified. The private repository now pins that public revision.
+unverified. The current pin and platform evidence are recorded in the
+[delivery plan](../plans/2026-11-05-executor-public-repository.md).
 
 Release acceptance requires two actual signed versions and the installed CLI
 or app on Windows, macOS and Linux: launch check, default automatic install,

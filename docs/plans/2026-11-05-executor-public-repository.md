@@ -3,10 +3,10 @@
 Status: automatic updates are not released. This document records the approved
 scope, verified source gates and remaining installed journeys.
 
-At public revision `b6fc779`, all four standalone CI jobs passed. The source
+At public revision `54c6175`, all four standalone CI jobs passed. The source
 contains the Windows coordinator, Unix package adapters, local Settings and
 popup, CLI launch offer, native application handoffs and protected removal intent.
-On the Mac, 42 native tests and 17 updater tests passed at that revision; the
+On the Mac, 42 native tests and 17 updater tests passed at `b6fc779`; the
 full App/Core Swift typecheck passed at `d90a896`. On Maxis,
 the desktop connection restart tests passed (38), and Windows native process
 tests passed (28 unit tests and five Job Object tests).
@@ -29,9 +29,19 @@ handling during restart, uninstall/rollback acceptance and signed installed reco
 delivery work. The current Maxis executor stays running while candidates are
 prepared.
 
-The pinned `76e918c` additionally binds detached DEB/RPM signatures into the
+The pinned `54c6175` additionally binds detached DEB/RPM signatures into the
 release candidate and checksum files. All seven package-contract tests passed
-on Maxis; production-signed Linux package and installed checks remain pending.
+on Maxis. Verification-key packages installed, ran as a regular user and preserved
+local state and the custody inode on removal in Debian 12, Ubuntu 22.04/24.04,
+Rocky Linux 9, AlmaLinux 9 and Fedora 45 containers. The Fedora 44 VM passed 36
+Linux helper tests and 17 updater tests at `76e918c`. Production-signed Linux
+packages and actual A-to-B upgrade checks remain pending.
+
+Unsigned Windows candidates now omit trusted updater setup. Both authoring
+variants compiled and passed WiX validation on Maxis using the retained historical
+payload, with decompilation confirming the expected service/actions. These were
+authoring probes, never installed or published. Signed package inspection and
+native installation require automatic-update protocol `1`.
 
 The public snapshot is reviewed in
 [`UnlikeOtherAI/nessie-executor` #1](https://github.com/UnlikeOtherAI/nessie-executor/pull/1).
