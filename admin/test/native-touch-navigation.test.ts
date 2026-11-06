@@ -402,7 +402,7 @@ test('native creation follows the pinned column on phones while sidebar tablets 
   // The control belongs to the channels column, whatever screen is beside it.
   const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
   assert.match(nativeFrame, /!tablet && splitBar && showBar && listColumn\?\.section === 'channels'/)
-  assert.match(nativeFrame, /showBar && tablet \? \(\s*<IpadNativeChrome/)
+  assert.match(nativeFrame, /showBar && IS_IPAD \? \(\s*<IpadNativeChrome/)
   assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)
   assert.match(styles, /--nessie-native-list-column-clearance, 0px/)

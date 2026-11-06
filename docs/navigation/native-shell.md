@@ -61,8 +61,9 @@ section content uses its existing single-stack layout beside the rail. Phone
 builds advertise `navigation: tabs` and retain all existing chrome. Older
 installed builds without the navigation capability keep their existing layout.
 
-The native tablet toolbar uses the iPad chrome renderer on both tablet platforms,
-without its former destination tab strip. Phone renderers remain unchanged.
+The iPad keeps its floating native chrome without the former destination tab
+strip. Android tablets retain their native screen-bar band and its shell
+descriptor at every width. Phone renderers remain unchanged.
 
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic

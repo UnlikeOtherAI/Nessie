@@ -92,12 +92,12 @@ export const NativeShellFrame = ({
   const pastAuthGate = !connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath)
   const showBar = pastAuthGate && !isFullScreenTaskRoute(currentPath)
   const isTabRoot = lastKnownScreen.type === 'root'
-  const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: tablet, pastAuthGate })
+  const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
   const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
-    bandShowing: showNativeScreenBar, isTabRoot,
+    bandShowing: showNativeScreenBar && !tablet, isTabRoot,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
     suspended: focusedPresentation.creationSuspended,
@@ -144,7 +144,7 @@ export const NativeShellFrame = ({
   })
   const webviewInsets = getNativeWebviewFrameInsets({
     ipadChromeTop,
-    isIpad: tablet,
+    isIpad: IS_IPAD,
     platform: Platform.OS,
     safeArea: insets,
     nativePhoneHeaderHeight: getNativePhoneHeaderHeight(largePhoneLandscape),
@@ -215,7 +215,7 @@ export const NativeShellFrame = ({
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
-          safeTop={insets.top} split={splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
+          safeTop={insets.top} split={tablet || splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
           teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
 
@@ -230,7 +230,7 @@ export const NativeShellFrame = ({
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
       ) : null}
 
-      {showBar && tablet ? (
+      {showBar && IS_IPAD ? (
         <IpadNativeChrome account={nativeAccount} bar={screenBarState.bars[SHELL_LAYER_KEY] ?? null}
           onAction={nativeActions.runScreenBarAction} onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} dark={isDark(ipadChromeSurface)}
