@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -11,6 +12,7 @@ if (!process.env.DATABASE_URL?.includes('outbox')) throw new Error('Use a dedica
 await assertFreshServersAvailable()
 const output = resolve(process.env.WHATSAPP_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/whatsapp'))
 await mkdir(output, { recursive: true })
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_WHATSAPP_E2E_FIXTURE: '1' } })
 assert.match(await fetch(ADMIN_URL).then(response => response.text()), /@vite\/client/u)
 const browser = await launchBrowser()
@@ -178,7 +180,6 @@ try {
       await incoming.click()
       await page.locator('[data-virtual-transcript]').getByText('Bonjour, can I book a table for Friday?',
         { exact: true }).waitFor()
-      await shot(page, 'inbound-message', width)
       await page.evaluate(() => window.__fixtureOpenRoute('/comms/accounts'))
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
       await page.getByTestId('add-channel-whatsapp').getByRole('button').click()
@@ -217,6 +218,11 @@ try {
       await page.getByText('WhatsApp isn’t set up on this Nessie server yet.', { exact: true }).waitFor()
       await shot(page, 'not-configured', width)
       assert.deepEqual(errors, [])
+      await writeFile(resolve(output, `result-${width}.json`), JSON.stringify({ revision, width,
+        completedAt: new Date().toISOString(), passed: true, externalProviders: 'synthetic',
+        database: 'dedicated PostgreSQL', flows: ['signup', 'cancellation', 'permission recovery',
+          'provider refusal and retry', 'uncertain registration recovery', 'channel detail',
+          'duplicate callback to Inbox reader', 'hosted completion and expiry'] }, null, 2) + '\n')
       process.stdout.write(`WhatsApp desktop/phone flow passed at ${width}px\n`)
     } catch (error) {
       await shot(page, 'failure', width).catch(() => {})
