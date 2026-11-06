@@ -500,11 +500,6 @@ enum TaskPriority {
   urgent
 }
 
-enum BoardStyle {
-  kanban
-  scrum
-}
-
 enum BoardSystemNameKey {
   main
 }
@@ -2119,6 +2114,7 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  archivedAt DateTime? @map("archived_at")
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
@@ -2233,7 +2229,6 @@ model Board {
   /// shared board icon. Emoji only — no attachment, so a board decorates
   /// itself without promising a picture to upload and crop.
   iconEmoji      String?    @map("icon_emoji")
-  style          BoardStyle @default(kanban)
   /// The board `/projects/:id/board` opens on with no `?board=`, and the one
   /// the personal assistant's ticket tools use when none is named. Exactly one
   /// per project, enforced by the partial unique index
@@ -7545,6 +7540,8 @@ model Executor {
   /// fact from an empty array: that is a daemon that reports and names no
   /// server. Nothing may collapse the two.
   localMcp               Json?                           @map("local_mcp")
+  monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
+  monitorObservedAt     DateTime?                       @map("monitor_observed_at")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
@@ -7630,8 +7627,15 @@ model ExecutorHostSession {
   requestedUntil   DateTime @map("requested_until")
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")
+  conversationCiphertext String? @map("conversation_ciphertext")
+  turn Int?
+  totalCostUsd Float? @map("total_cost_usd")
+  lastTurnEndedAt DateTime? @map("last_turn_ended_at")
+  inventoryId      String?  @map("inventory_id") @db.Uuid
+  inventoryObservedAt DateTime? @map("inventory_observed_at")
   executor         Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
   shares           ExecutorHostSessionShare[]
+  actions          ExecutorSessionAction[]
 
   @@id([executorId, sessionId])
   @@index([requestedUntil])
@@ -10740,6 +10744,7 @@ model DashboardDataSource {
 /// One immutable normalized fetch. Bytes live in an Attachment through the
 /// FileService chokepoint, so they carry storage accounting like every blob.
 model DashboardDataset {
+  archivedProjectWidgets DashboardWidget[] @relation("ArchivedProjectDataset")
   authorityEpochId String? @map("authority_epoch_id") @db.Uuid
   authorityEpoch DashboardSourceAuthorityEpoch? @relation(fields: [authorityEpochId], references: [id], onDelete: Restrict)
   id             String   @id @default(uuid()) @db.Uuid
@@ -10786,6 +10791,9 @@ model DashboardSourceMaterial {
 }
 
 model DashboardWidget {
+  archivedProjectSource Json? @map("archived_project_source")
+  archivedProjectDatasetId String? @map("archived_project_dataset_id") @db.Uuid
+  archivedProjectDataset DashboardDataset? @relation("ArchivedProjectDataset", fields: [archivedProjectDatasetId], references: [id], onDelete: Restrict)
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   dashboardId    String @map("dashboard_id") @db.Uuid
@@ -10806,6 +10814,7 @@ model DashboardWidget {
   dashboard Dashboard           @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   source    DashboardDataSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
 
+  @@index([archivedProjectDatasetId], map: "dashboard_widgets_archived_project_dataset_idx")
   @@index([organizationId, dashboardId])
   @@map("dashboard_widgets")
 }
@@ -16427,4 +16436,26 @@ model CommsCrmWatchDelivery {
   watch CommsCrmRecordWatch @relation(fields: [watchId], references: [id], onDelete: Cascade, map: "crm_watch_delivery_watch_fk")
   @@unique([watchId, eventKey], map: "crm_record_watch_delivery_event_key")
   @@map("comms_crm_watch_deliveries")
+}
+
+/// Encrypted, short-lived human input; the executor retains delivery deduplication.
+model ExecutorSessionAction {
+  id String @id @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  sessionId String @map("session_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  origin Json
+  kind String
+  fingerprint String
+  payloadCiphertext String? @map("payload_ciphertext")
+  state String @default("pending")
+  code String?
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
+
+  @@index([executorId, state, expiresAt])
+  @@map("executor_session_actions")
 }

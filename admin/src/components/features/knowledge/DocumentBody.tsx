@@ -24,5 +24,6 @@ export const DocumentBody = ({ page, canWrite, renderLink }: {
     </MessageMarkdown>
   }
   if (page.publishedReadOnly) return <RichTextContent canCreate={false} html={version.body} />
-  return <PageNotesLayer body={version.body} canWrite={canWrite} pageId={page.id} versionId={version.id} />
+  return <PageNotesLayer body={version.body} canWrite={canWrite} pageId={page.id}
+    projectId={page.projectId} versionId={version.id} />
 }

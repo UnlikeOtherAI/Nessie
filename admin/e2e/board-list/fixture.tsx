@@ -70,7 +70,7 @@ const board: BoardRecord = {
     { boardId: BOARD, category: 'done', id: DONE, name: 'Done', position: 2, stateBindings: [], systemNameKey: null },
   ],
   filter: { sources: 'all' }, iconEmoji: null, id: BOARD, isDefault: true, name: 'Delivery', position: 0,
-  projectId: PROJECT, style: scenario === 'scrum' ? 'scrum' : 'kanban', systemNameKey: null,
+  projectId: PROJECT, systemNameKey: null,
 } as unknown as BoardRecord
 
 const COLUMN_OF = { done: DONE, inbox: TODO, in_progress: DOING } as const

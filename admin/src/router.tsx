@@ -56,6 +56,7 @@ import {
   ConnectionsPage,
   DocumentWindowPage,
   ComputerDetailPage,
+  DevComputerPage,
   DevHomePage,
   FinancePage,
   DevSessionPage,
@@ -279,8 +280,12 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       },
       // Dev: the coding work running on the computers the reader can reach.
       // The column beside these two screens is the section (DevSidebarNav).
+<<<<<<< HEAD
       { path: '/finance', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/:screen', element: lazyElement(FinancePage, 'detail') },
+=======
+      { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
+>>>>>>> origin/main
       { path: '/dev', element: lazyElement(DevHomePage, 'list') },
       { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       {

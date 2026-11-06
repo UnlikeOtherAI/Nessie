@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  GITHUB_ISSUE_STATES,
   githubIssueState,
   normaliseGitHubIssue,
   normaliseProjectItem,
@@ -26,7 +27,7 @@ const issue = (over: Partial<GitHubIssue> = {}): GitHubIssue => ({
 })
 
 // GitHub issues have two states and a reason, not a workflow — which is why an
-// Issues board maps to three states and a person binds a label for more.
+// Issues board keeps the closure reason while both closed states belong in Done.
 test('open, completed and not-planned are the three states', () => {
   assert.deepEqual(githubIssueState(issue()), { id: 'open', name: 'Open', category: 'todo' })
   assert.equal(
@@ -35,8 +36,10 @@ test('open, completed and not-planned are the three states', () => {
   )
   assert.equal(
     githubIssueState(issue({ state: 'closed', state_reason: 'not_planned' })).category,
-    'archived',
+    'done',
   )
+  assert.ok(GITHUB_ISSUE_STATES.filter(state => state.id.startsWith('closed:'))
+    .every(state => state.suggestedCategory === 'done'))
   // A closed issue with no reason is completed, which is GitHub's own default.
   assert.equal(githubIssueState(issue({ state: 'closed', state_reason: null })).category, 'done')
 })
@@ -50,10 +53,10 @@ test('an issue normalises, keeping its number as the key', () => {
   assert.equal(item.archived, false)
 })
 
-test('a not-planned issue is archived', () => {
+test('a not-planned issue remains visible as closed work', () => {
   assert.equal(
     normaliseGitHubIssue(issue({ state: 'closed', state_reason: 'not_planned' })).archived,
-    true,
+    false,
   )
 })
 

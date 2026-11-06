@@ -6,7 +6,6 @@ import {
   type BoardFilter,
   BoardFilterSchema,
   type BoardRecord,
-  type BoardStyle,
   type ColumnCategory,
   DEFAULT_BOARD_FILTER,
   DEFAULT_BOARD_NAME,
@@ -130,7 +129,6 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
   name: board.name,
   systemNameKey: board.systemNameKey,
   iconEmoji: board.iconEmoji,
-  style: board.style,
   isDefault: board.isDefault,
   archivedAt: board.archivedAt?.toISOString() ?? null,
   position: board.position,
@@ -215,7 +213,6 @@ export const createBoard = async (
   input: {
     name: string
     iconEmoji?: string | null
-    style?: BoardStyle
     copyColumnsFromBoardId?: string
     createdByUserId?: string
   },
@@ -256,7 +253,6 @@ export const createBoard = async (
         name: input.name,
         systemNameKey: null,
         iconEmoji: input.iconEmoji ?? null,
-        style: input.style ?? 'kanban',
         position,
         createdByUserId: input.createdByUserId ?? null,
         columns: { create: columns },
@@ -278,7 +274,6 @@ export const updateBoard = async (
     // `null` clears the emoji, back to the shared board icon, so `undefined`
     // (absent) and `null` (cleared) have to stay distinguishable here.
     iconEmoji?: string | null
-    style?: BoardStyle
     filter?: BoardFilter
     position?: number
     isDefault?: true
@@ -333,7 +328,6 @@ export const updateBoard = async (
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.iconEmoji !== undefined ? { iconEmoji: input.iconEmoji } : {}),
-        ...(input.style !== undefined ? { style: input.style } : {}),
         ...(input.filter !== undefined
           ? { filter: input.filter as unknown as Prisma.InputJsonValue }
           : {}),

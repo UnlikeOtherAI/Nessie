@@ -37,15 +37,15 @@ export const createConnectedBoardSourceFixtures = () => {
   const board = {
     columns: [{ boardId: ids.board, category: 'todo', id: ids.column, name: 'To do', position: 0, stateBindings: [] }],
     filter: { sources: 'all' }, iconEmoji: null, id: ids.board, isDefault: true,
-    name: 'UnlikeOtherAI QA board', position: 0, projectId: ids.project, style: 'kanban',
+    name: 'UnlikeOtherAI QA board', position: 0, projectId: ids.project,
   }
   const localBoard = {
     columns: [{ boardId: ids.localBoard, category: 'todo', id: ids.column, name: 'To do', position: 0, stateBindings: [] }],
     filter: { sources: 'all' }, iconEmoji: null, id: ids.localBoard, isDefault: false,
-    name: 'UnlikeOtherAI QA local work', position: 1, projectId: ids.project, style: 'kanban',
+    name: 'UnlikeOtherAI QA local work', position: 1, projectId: ids.project,
   }
   const source = {
-    connectionId: ids.connection, connectionOwnerDisplayName: 'Alex Example', connectionOwnerUserId: ids.user,
+    boardId: ids.board, connectionId: ids.connection, connectionOwnerDisplayName: 'Alex Example', connectionOwnerUserId: ids.user,
     container: { id: 'linear-unlikeotherai-qa', name: 'UnlikeOtherAI QA' }, containerKey: 'linear-unlikeotherai-qa',
     healthDetail: null, healthReason: null, healthState: 'active', id: ids.source, itemCount: 4,
     lastErrorCode: null, lastSyncCompletedAt: now, lastSyncStartedAt: null, name: sourceName,

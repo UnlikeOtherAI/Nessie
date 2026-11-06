@@ -47,6 +47,7 @@ export const projectCountsInclude = {
 } as const
 
 type ProjectWithCounts = {
+  archivedAt?: Date | null
   id: string
   name: string
   avatarEmoji: string | null
@@ -62,6 +63,7 @@ type ProjectWithCounts = {
 }
 
 export const mapProjectRecord = (project: ProjectWithCounts): ProjectRecord => ({
+  archivedAt: project.archivedAt?.toISOString() ?? null,
   id: parseProjectId(project.id),
   name: project.name,
   avatarEmoji: project.avatarEmoji,
@@ -139,6 +141,7 @@ export const isProjectAccessibleToUser = async (
   prisma: ProjectAccessReader,
   viewer: ProjectViewer,
   projectId: string,
+  options: { activeOnly?: boolean } = {},
 ): Promise<boolean> => {
   // A soft-deleted project is gone for everybody, organisation admins included,
   // and so is another team's: every route that gates on this refuses either
@@ -148,6 +151,7 @@ export const isProjectAccessibleToUser = async (
       id: projectId,
       organizationId: viewer.organizationId,
       deletedAt: null,
+      ...(options.activeOnly ? { archivedAt: null } : {}),
       AND: [projectInTeamWhere(viewer.teamId)],
     },
   })

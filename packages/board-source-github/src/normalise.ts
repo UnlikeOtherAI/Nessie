@@ -47,11 +47,11 @@ export type GitHubIssue = {
 export const githubIssueState = (issue: GitHubIssue): {
   id: string
   name: string
-  category: 'todo' | 'done' | 'archived'
+  category: 'todo' | 'done'
 } => {
   if (issue.state === 'open') return { id: 'open', name: 'Open', category: 'todo' }
   if (issue.state_reason === 'not_planned') {
-    return { id: 'closed:not_planned', name: 'Closed as not planned', category: 'archived' }
+    return { id: 'closed:not_planned', name: 'Closed as not planned', category: 'done' }
   }
   return { id: 'closed:completed', name: 'Closed', category: 'done' }
 }
@@ -62,7 +62,7 @@ export const GITHUB_ISSUE_STATES = [
   {
     id: 'closed:not_planned',
     name: 'Closed as not planned',
-    suggestedCategory: 'archived' as const,
+    suggestedCategory: 'done' as const,
   },
 ]
 
@@ -241,7 +241,7 @@ const normaliseGitHubIssueFields = (issue: GitHubIssue): NormalisedItem => {
     fields: { labels: labels.map((label) => label.id) },
     createdAt: issue.created_at,
     updatedAt: issue.updated_at,
-    archived: state.category === 'archived',
+    archived: false,
   }
 }
 

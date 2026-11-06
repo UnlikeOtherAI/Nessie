@@ -7,6 +7,7 @@ import { AGENT_STORE_VIEWS } from '../components/features/agent-store/agent-stor
 import { TabBar } from '../components/primitives/TabBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useTabParam } from '../navigation/useTabParam'
+import { AgentsHomeTabs } from '../components/features/agents/AgentsHomeTabs'
 
 /**
  * `/admin/agent-store` — agents people have published, to add to a team
@@ -16,6 +17,7 @@ import { useTabParam } from '../navigation/useTabParam'
  */
 export const AgentStorePage = () => {
   const { t } = useTranslation('agentStore')
+  const { t: agentsT } = useTranslation('agents')
   const [view, selectView] = useTabParam('view', AGENT_STORE_VIEWS, 'browse', { clears: ['audience'] })
   const [pickerOpen, setPickerOpen] = useState(false)
   const openPicker = () => setPickerOpen(true)
@@ -31,19 +33,20 @@ export const AgentStorePage = () => {
           primary: true,
           priority: 100,
         }]}
-        tabs={(
-          <TabBar
-            ariaLabel={t('store.viewsLabel')}
-            items={[
-              { label: t('store.browse'), value: 'browse' },
-              { label: t('store.yours'), value: 'yours' },
-            ]}
-            onChange={selectView}
-            value={view}
-          />
-        )}
-        title={t('store.title')}
+        title={agentsT('list.title')}
       />
+      <AgentsHomeTabs />
+      <div className="admin-content-page-stack shrink-0 pb-4">
+        <TabBar
+          ariaLabel={t('store.viewsLabel')}
+          items={[
+            { label: t('store.browse'), value: 'browse' },
+            { label: t('store.yours'), value: 'yours' },
+          ]}
+          onChange={selectView}
+          value={view}
+        />
+      </div>
       {view === 'yours'
         ? <AgentStoreMine onPublishAgent={openPicker} />
         : <AgentStoreCatalogue onPublishAgent={openPicker} />}

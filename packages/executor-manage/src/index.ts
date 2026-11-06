@@ -278,3 +278,6 @@ export {
   resumeFolderSync,
 } from './folder-sync-person.js'
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
+export { readExecutorMonitor } from './executor-monitor.js'
+
+export { requestExecutorSessionAction, readExecutorSessionAction } from './executor-session-actions.js'

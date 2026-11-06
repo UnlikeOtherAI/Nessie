@@ -62,6 +62,8 @@ test('caches a cold-start push path before the WebView application mounts', () =
     appIcon: true,
     bottomInset: 34,
     formFactor: 'phone',
+    navigation: 'tabs',
+    tabletToolbar: false,
     platform: 'ios',
     linkShare: true,
     screenSections: TABS.map((tab) => tab.key),
@@ -92,6 +94,8 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     appIcon: false,
     bottomInset: 21,
     formFactor: 'large-phone-landscape',
+    navigation: 'tabs',
+    tabletToolbar: false,
     platform: 'ios',
     linkShare: true,
     screenSections: TABS.map((tab) => tab.key),
@@ -172,3 +176,16 @@ test('the Android dock republishes its clearance as the shell changes', () => {
   new Function('document', nativeAndroidDockClearanceScript(Number.NaN))(document)
   assert.equal(values.get('--nessie-native-bottom-overlay'), '0px')
 })
+
+for (const formFactor of ['ipad', 'tablet'] as const) {
+  test(formFactor + ' advertises sidebar navigation before web content loads', () => {
+    const { window } = runShellScript(nativeShellInfoScript({
+      appIcon: null, bottomInset: 20, clientId: 'tablet', formFactor,
+      pendingPushPath: null, platform: formFactor === 'ipad' ? 'ios' : 'android',
+      voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    }))
+    const shell = window.__nessieNativeShell as { navigation: string; tabletToolbar: boolean }
+    assert.equal(shell.navigation, 'sidebar')
+    assert.equal(shell.tabletToolbar, true)
+  })
+}

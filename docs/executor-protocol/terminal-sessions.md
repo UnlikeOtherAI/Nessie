@@ -8,10 +8,11 @@ joins it to the machine's own report. **Watch** beside a session, and the
 a pasted link). Opening a page never
 starts a process.
 
-The viewer is read-only. It renders xterm at the session's fixed 120×36 size,
+Raw terminal viewing is read-only. It renders xterm at the session's fixed 120×36 size,
 with up to 500 scrollback lines, and refreshes approximately once a second.
 Different viewers never resize or type into the process. A structured
-Claude/Codex session shows its projected activity; a `terminal` session shows
+Claude/Codex session shows its conversation and owner-only provider-supported input
+under [the computer data contract](../../executor/docs/computer-data.md); a `terminal` session shows
 the interactive program's actual terminal screen, including input echo and
 full-screen terminal interfaces. This is a current screen with bounded
 scrollback, not a recording of every intermediate animation or keystroke.

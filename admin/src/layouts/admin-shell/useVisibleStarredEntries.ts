@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { isProjectOwnedChannelRecord } from '@nessie/schemas'
 
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
+import type { ChannelRecord } from '../../lib/api-client'
+import type { AgentNavigationRecord } from '../../lib/navigation-read-projections'
 import {
   type SidebarPerson,
   type SidebarProject,
@@ -10,7 +11,7 @@ import {
 } from './types'
 
 type UseVisibleStarredEntriesInput = {
-  agentById: Map<string, AgentRecord>
+  agentById: ReadonlyMap<string, AgentNavigationRecord>
   channelById: Map<string, ChannelRecord>
   projectById: Map<string, SidebarProject>
   sidebarPeople: SidebarPerson[]

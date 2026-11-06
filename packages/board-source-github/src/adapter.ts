@@ -58,8 +58,8 @@ import { parseGitHubWebhook } from './webhook-parse.js'
 export { GITHUB_ALLOWED_HOSTS, GITHUB_API_HOST, GITHUB_WEB_HOST } from './http.js'
 
 export type GitHubAdapterConfig = {
-  clientId: string
-  clientSecret: string
+  clientId?: string
+  clientSecret?: string
   webhookSecret?: string
   /** Recorded answers in tests; production never sets it. */
   transport?: Partial<GitHubTransport>
@@ -222,7 +222,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       if (isRepository(container)) {
         // Two lanes over one checkpoint, Linear's state machine: issues, then
         // the repository's comments flat on their own clock.
-        return checkpoint.lane === 'comments'
+        return checkpoint.lane === 'comments' && checkpoint.githubClosedStatesBackfilled
           ? fetchCommentsLane(http, ctx, container, checkpoint)
           : fetchIssuesLane(http, ctx, container, checkpoint, options)
       }

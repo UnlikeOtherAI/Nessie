@@ -76,16 +76,25 @@ top-level Back returns to Admin, and rail/native tab selection follows Admin.
 Businesses, Locations, contact lists and merge suggestions remain Clients.
 The settings sidebar and rail derive this ownership from the same registry.
 
-Admin uses flat, direct content homes: Agents, Computers, Usage + Billing,
+The Admin sidebar starts directly with Agents, without a static Admin heading;
+its navigation landmark retains the accessible name Admin.
+
+Admin uses flat, direct content homes: Agents, Workflows, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Agents keeps Mine, Shared and Built-in as separate URL-backed list tabs.
+route-tab strip. Agents has shared route-backed Agents, Site agents (owners and
+admins only) and Agent Store tabs. Their existing URLs remain valid; switching
+tabs replaces the current entry, and each tab returns to Admin rather than
+another tab. Mine, Shared and Built-in remain URL-backed list filters inside Agents.
 Every agent row opens its Settings tab; the list has no Message action.
 Ordinary agent profiles have a Memories tab (`?tab=memories`); Documents keeps
-its own workspace without a Documents/Memories switch. Agent Store
-and Automations are header links beside New agent. Security and key scope choices retain a
+its own workspace without a Documents/Memories switch. The Agents header keeps
+New agent as its creation action. Workflows sits between Agents and Computers
+in the Admin menu, opens `/admin/automations?tab=workflows`, and carries the
+failed-workflow count. Schedules and triggers and Batch jobs remain available
+on that existing Automations surface. Security and key scope choices retain a
 labelled Personal/Organisation selector beside the page's own data tabs.
 Usage, customer billing and operational telemetry keep their existing
 separate routes, data and entitlement gates under the combined home.
@@ -116,3 +125,20 @@ shell composition. Automatic redirects use the existing `useRedirect` owner.
 Navigation browser runs exit 0 only after selected cases execute successfully,
 1 for a failed case, and 2 for blocked prerequisites or an empty selection.
 A blocked result must never be recorded as a passing journey.
+
+## Computer monitoring
+
+The rail entry formerly labelled Dev is Computers (the stable root remains
+`/dev`). Its large Computers heading folds the whole menu. COMPUTERS and
+SESSIONS fold independently; live sessions have no additional status headings,
+and IDLE and FINISHED remain folded shelves. There is no truncation footer.
+Computer rows open `/dev/computers/:executorId`, owned by the Computers
+section, rather than the Admin configuration page. Switching computers replaces
+the selected monitor and its readings; session addresses remain unchanged.
+
+The monitor follows SysMon's CPU/GPU history, memory, disk, uptime and top
+process readings. Distinct per-machine samples exist only in the opt-in Dev
+fixture and are labelled Mock data. The current executor API does not transport
+system readings; normal product pages show an explicit unavailable state.
+Offline computers never show sample readings as current. Admin retains its
+existing machine-configuration routes.

@@ -332,6 +332,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `components/primitives/FieldLabel.tsx` for title-case 13px labels; section
   headings use `SectionLabel` or `SettingsGroup` instead. Do not restyle
   editable labels per page or use uppercase micro-labels for fields.
+- **Document names and categories.** Docs uses `FilenameLabel` to truncate the
+  filename stem at its end while retaining the extension. Wireframe packages
+  display a `.wf` suffix and expand into named pages. Agents uses the same
+  peer category header as Projects and Spaces, with direct agent rows beneath it.
+- **Resizable menu columns.** The Documents tree menu uses `ColumnEdgeResizer`
+  for its trailing divider, sharing the sidebar's hover/focus pill, touch reveal
+  and drag feedback while retaining its own saved width and limits.
 - **One selection strip, everywhere.** Every compact single-select strip in
   the admin — data tabs, filter segments, and inline form choices — is
   `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill with
@@ -366,7 +373,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   Agent Store and Automations links beside New agent in its header. Settings
   homes group related controls in those same primitives;
   the wide settings
-  column centers at 1120px and stacks a label above wide controls when the
+  frame fills the available width and stacks a label above wide controls when the
   available column is narrow, while compact action-only rows stay horizontal.
   **`fullWidth` means the inline axis and only the inline axis.**
   `.tabbar-shell-full` is `width: 100%` and carries no `flex-grow`: a row needs
@@ -672,7 +679,8 @@ rules.
   `--surface-radius` (14px). A table given a bare sentence as `empty` wraps it
   in `EmptyState` itself.
 - **The Admin page frame.** The title, the tab row, the body and the footer
-  share one centred column (`--admin-content-max`, `--admin-content-pad`).
+  share the full available width (`--admin-content-max: 100%`) and the same
+  responsive gutter (`--admin-content-pad`). There is no desktop width cap.
   These screens draw no eyebrow, so the title sits at the same height on every
   page. Which routes get the frame is the Admin menu's decision, handed down
   by the shell through `components/shared/AdminContentFrame.tsx`; shared
@@ -750,7 +758,7 @@ rules.
   destinations are link rows under it. Each of those pages draws a Back to the
   home in its header on a wide layout (`AdminContentFrame.useHome`), because
   the sidebar does not list them. A body that follows an Admin header without
-  `PageBody` is still centred in the column by the stylesheet.
+  `PageBody` still fills the available width with the same gutter in the stylesheet.
 
 - **Options most people never change fold away in place.**
   `components/shared/Disclosure.tsx` is the one fold — a native `<details>`

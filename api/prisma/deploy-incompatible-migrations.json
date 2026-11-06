@@ -146,5 +146,9 @@
   {
     "migration": "20261018019000_capture_dashboard_source_authority",
     "reason": "Drain old API/worker source writers and sourceId-only refresh consumers before enabling immutable original Dashboard source authority. Legacy credentials cannot acquire authority through a newer login or old queued payload."
+  },
+  {
+    "migration": "20261106160000_remove_board_style",
+    "reason": "Drops boards.style and BoardStyle, which the previous generated API and worker clients still select and write. Drain old replicas before migration to prevent P2022 failures on board reads and creation."
   }
 ]

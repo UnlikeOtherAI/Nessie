@@ -6,14 +6,15 @@ import { useTranslation } from 'react-i18next'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
 import { isDesktopApp } from '../../../../lib/desktop'
 import { Pill } from '../../../primitives/Pill'
-import { MiddleTruncate } from '../../../shared/MiddleTruncate'
+import { documentDisplayName } from '../../../../lib/document-name'
+import { FilenameLabel } from '../../../shared/FilenameLabel'
 import { Row, type RowDragHandlers, type RowProps } from '../../../shared/RowList'
 import { RenameRow, type FinderRowRename } from './RenameRow'
 import { indexingCopy } from './indexing-copy'
 
 /**
  * One row of the Documents Finder (browser-ui.md §4). 44px, an icon, a
- * middle-truncated name, whatever the row has to say about itself, and a
+ * end-truncated name with its extension visible, whatever the row has to say about itself, and a
  * chevron where there is somewhere to go. No border between rows, no zebra
  * striping: the selection is the only thing that paints.
  *
@@ -374,9 +375,9 @@ export const FinderRow = ({
       }
       tabIndex={tabIndex}
       title={
-        <MiddleTruncate
+        <FilenameLabel
           className={transferring ? 'opacity-60' : undefined}
-          text={title}
+          text={documentDisplayName(title, kind)}
         />
       }
       trailing={

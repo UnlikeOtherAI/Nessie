@@ -102,19 +102,11 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     if (board.filter.sources === 'native') return createApiResponse([])
-    let iterationId: string | null | undefined
-    if (board.style === 'scrum') {
-      const active = await prisma.iteration.findFirst({
-        where: { projectId: project.id, status: 'active' },
-        select: { id: true },
-      })
-      iterationId = active?.id ?? null
-    }
     const projectIds = board.managedSourceId ? await linearReadableProjectIds(prisma, board.id, {
       organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
       teamId: selectedTeamIdOf(actorContext.tenant), isOrganizationAdmin: isAdminActor(actorContext),
     }) : undefined
-    const represented = await listBoardSourceIds(prisma, board, { iterationId,
+    const represented = await listBoardSourceIds(prisma, board, {
       ...(projectIds ? { accessibleProjectIds: projectIds } : {}) })
     const owned = await prisma.boardSource.findMany({
       where: { boardId: board.id }, select: { id: true },

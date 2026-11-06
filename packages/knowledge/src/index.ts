@@ -205,6 +205,7 @@ export {
   ensureAgentDocsSpace,
   ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
+  ensureProjectDocumentsSpaceInTransaction,
   ensureTaskFolder,
   resolveAgentDocumentProjectId,
 } from './provisioning.js'

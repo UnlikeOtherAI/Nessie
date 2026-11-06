@@ -21,6 +21,17 @@ export const useNativeShellInfo = (): NativeShellInfo | null => {
   return info
 }
 
+export const useNativeTabletToolbarApp = (): boolean => {
+  const info = useNativeShellInfo()
+  return isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
+}
+
+/** Tablet builds use the shared web rail, including in narrow windows. */
+export const useNativeTabletSidebarApp = (): boolean => {
+  const info = useNativeShellInfo()
+  return isReactNativeWebView() && info?.navigation === 'sidebar'
+}
+
 export const useNativeIPadApp = (): boolean => {
   const info = useNativeShellInfo()
   return isReactNativeWebView() && info?.platform === 'ios' && info.formFactor === 'ipad'
@@ -82,15 +93,16 @@ registerViewportMediaQuery('tabletWidth', '(min-width: 600px)')
 const useTabletViewport = (): boolean => {
   const viewport = useViewport()
   const nativeIPad = useNativeIPadApp()
-  return (nativeIPad ? viewport.media?.tabletWidth : viewport.media?.tabletMin) ?? false
+  const tabletSidebar = useNativeTabletSidebarApp()
+  return (nativeIPad || tabletSidebar ? viewport.media?.tabletWidth : viewport.media?.tabletMin) ?? false
 }
 
-// True when the UI should use the mobile layout: either a narrow viewport (mobile
-// web) or the native mobile shell (which is always mobile-laid-out regardless of
-// the reported viewport — e.g. iPad).
+// Tablet sidebar builds keep the shared rail even in narrow multitasking windows.
+// Phone shells and narrow web viewports keep their existing tab presentation.
 export const useMobileLayout = (): boolean => {
   const narrow = !useViewport().atLeast.md
-  return narrow || isReactNativeWebView()
+  const tabletSidebar = useNativeTabletSidebarApp()
+  return !tabletSidebar && (narrow || isReactNativeWebView())
 }
 
 // True on a tablet (e.g. iPad) running the native shell: the native tab bar replaces

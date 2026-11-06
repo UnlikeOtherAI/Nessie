@@ -21,7 +21,7 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
   const { i18n, t } = useTranslation('dev')
   const { t: common } = useTranslation('common')
   const locale = i18n.resolvedLanguage ?? i18n.language
-  const { hasMore, query, tasks } = useDevTasks()
+  const { hasMore, loadMore, loadingMore, query, tasks } = useDevTasks()
   const executors = useExecutors()
 
   const cookieName = useCallback((id: string) => `devMenuCollapsed-${id}`, [])
@@ -36,20 +36,20 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
     },
   }), [collapsedSections, toggleSection])
 
-  const currentTaskId = /^\/dev\/[^/]+\/([^/?#]+)/.exec(pathname)?.[1]
+  const currentTaskId = pathname.startsWith('/dev/computers/') ? null : /^\/dev\/[^/]+\/([^/?#]+)/.exec(pathname)?.[1]
 
   return (
     <SidebarMenu
       expansion={controller}
       model={buildDevMenuModel({
         computers: devComputers(executors.data ?? [], tasks),
-        // A computer's own page is its home; Dev is a doorway to it, never a
-        // second copy of it.
-        computerPath: (computerId) => `/admin/computers/${computerId}`,
+        // Monitoring stays in Computers; Admin owns machine configuration.
+        computerPath: (computerId) => `/dev/computers/${computerId}`,
         computersState: executors.isPending
           ? { label: t('list.loading'), status: 'loading' } : { status: 'ready' },
+        more: hasMore ? { busy: loadingMore, label: t('list.more'), onPress: loadMore } : undefined,
         currentTaskId: currentTaskId ? decodeURIComponent(currentTaskId) : null,
-        hasMore,
+        currentComputerId: /^\/dev\/computers\/([^/]+)/.exec(pathname)?.[1] ?? null,
         since: (updatedAt) => formatRelativeTime(updatedAt, locale),
         state: query.isError
           ? {

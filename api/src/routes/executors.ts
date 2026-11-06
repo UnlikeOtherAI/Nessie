@@ -1,3 +1,4 @@
+import { registerExecutorMonitorRoute } from './executor-monitor.js'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { registerExecutorOwnerConfirmationRoute } from './executor-owner-confirmation.js'
@@ -78,6 +79,7 @@ const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 export const registerExecutorRoutes = (
   app: FastifyInstance, deps: RouteDeps, spreadsheetContext?: SpreadsheetRouteContext,
 ): void => {
+  registerExecutorMonitorRoute(app, deps)
   registerExecutorSharingRoutes(app, deps)
   registerExecutorRenameRoute(app, deps)
   registerExecutorOwnerConfirmationRoute(app, deps)

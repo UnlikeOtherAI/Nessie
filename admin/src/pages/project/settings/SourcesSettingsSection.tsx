@@ -53,12 +53,14 @@ type SourcesSettingsSectionProps = {
   onSaveError: (message: string) => void
   onSaved: () => void
   projectId: string
+  boardId: string
+  provider?: BoardSourceRecord['provider']
   startWithConnect: boolean
 }
 
 /**
- * Settings › Connected tools: the Jira, Linear, Trello and GitHub work mirrored
- * onto this project's boards. Which one is open below the list is `?source=`,
+ * Board settings › Connected sources: Jira, Linear, Trello and GitHub work
+ * mirrored onto this board. Which one is open below the list is `?source=`,
  * linkable state (a failed sync's alert and the board's sync remedy both name
  * it), written with `replace` so choosing a tool is never a history entry.
  */
@@ -67,6 +69,8 @@ export const SourcesSettingsSection = ({
   onSaveError,
   onSaved,
   projectId,
+  boardId,
+  provider,
   startWithConnect,
 }: SourcesSettingsSectionProps) => {
   const { t } = useTranslation('projects')
@@ -79,7 +83,7 @@ export const SourcesSettingsSection = ({
       next.set('source', sourceId)
       return next
     }, { replace: true })
-  const { data: sources = [] } = useProjectSources(projectId)
+  const { data: sources = [] } = useProjectSources(projectId, boardId)
   const action = useSourceAction(projectId)
   const removeSource = useDeleteProjectSource(projectId)
   const [connectOpen, setConnectOpen] = useState(startWithConnect)
@@ -204,7 +208,7 @@ export const SourcesSettingsSection = ({
         ) : null}
       </Section>
 
-      {selected?.provider === 'linear' ? selected.connectionOwnerUserId === me?.user.id ? (
+      {canAdminister && selected?.provider === 'linear' ? selected.connectionOwnerUserId === me?.user.id ? (
         <LinearBoardSetupSection projectId={selected.projectId} sourceId={selected.id} key={selected.id} />
       ) : <p className="text-sm text-[color:var(--tx2)]">{t('linearBoards.ownerOnly')}</p> : null}
 
@@ -218,12 +222,14 @@ export const SourcesSettingsSection = ({
         />
       ) : null}
 
-      <ConnectSourceDialog
+      {connectOpen ? <ConnectSourceDialog
+        boardId={boardId}
+        provider={provider}
         onClose={() => setConnectOpen(false)}
         onCreated={onSelectSource}
         open={connectOpen}
         projectId={projectId}
-      />
+      /> : null}
 
       <ConfirmDialog
         body={t('sourceSettings.removeBody')}
@@ -234,7 +240,7 @@ export const SourcesSettingsSection = ({
           const target = removeTarget
           setRemoveTarget(null)
           if (!target) return
-          removeSource.mutate(target.id, {
+          removeSource.mutate({ sourceId: target.id, sourceProjectId: target.projectId }, {
             onError: (cause) => onSaveError(formErrorMessage(cause, t('sourceSettings.removeError'))),
             onSuccess: onSaved,
           })

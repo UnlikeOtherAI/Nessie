@@ -83,7 +83,7 @@ const injectedThemeMessage = (
 ): Record<string, unknown> | undefined =>
   injectedMessages(colorScheme, tokens).find((message) => message.type === 'theme')
 
-const injectedSafeAreaCss = (platform: string, formFactor: string, bottomInset = 0): string => {
+const injectedSafeAreaCss = (platform: string, formFactor: string, bottomInset = 0, navigation = 'tabs'): string => {
   const elements = new Map<string, FakeElement>()
   const capture: { safeAreaStyle?: FakeElement } = {}
 
@@ -103,7 +103,7 @@ const injectedSafeAreaCss = (platform: string, formFactor: string, bottomInset =
     querySelector: (): FakeElement | null => null,
   }
   const window = {
-    __nessieNativeShell: { bottomInset, formFactor, platform },
+    __nessieNativeShell: { bottomInset, formFactor, platform, navigation },
     addEventListener: (): void => undefined,
     location: { protocol: 'file:' },
     ReactNativeWebView: { postMessage: (): void => undefined },
@@ -429,4 +429,10 @@ test('leaving focus mode restores the themed native palette and backdrop', () =>
   assert.equal(theme?.inactive, '#949597')
   assert.equal(theme?.headerText, '#f8f5ef')
   assert.equal(bg?.color, 'rgb(26, 29, 33)')
+})
+
+test('Android tablet sidebar reserves no dock or phone creation clearance on first paint', () => {
+  const css = injectedSafeAreaCss('android', 'tablet', 0, 'sidebar')
+  assert.match(css, /--nessie-native-bottom-overlay: 0px/)
+  assert.doesNotMatch(css, /--nessie-native-creation-clearance/)
 })

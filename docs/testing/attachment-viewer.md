@@ -71,3 +71,35 @@ The existing creation-recovery regression runs beside it because both writes
 use the same canonical receipt transaction helper. No browser suite runs in CI.
 Runtime coverage also checks byte-identical JPEG/WebP copies, independent
 thumbnail accounting and the unchanged upload metadata-stripping boundary.
+
+## Streaming audio and video
+
+Docs file nodes and received attachment overlays share `StreamingMediaPreview`.
+The authorised download request follows the existing signed-object redirect and
+cancels its discovery body; the native media element receives the signed URL with
+`preload="metadata"`, allowing object-store range reads without buffering the
+whole file in JavaScript. Audio and video use signed downloads below the usual
+size threshold too. Filesystem storage and unavailable signers retain buffered
+playback because they cannot issue a public streaming URL. Signed URLs retain
+the existing 60-second admission expiry. A media error reauthorises once and
+restores the playback position; a repeated failure shows Download. Successful
+playback permits a later renewal.
+
+Unknown file types, failed media requests (bounded to 30 seconds), and rejected
+codecs show an unavailable status and a download button in the content
+area; unknown types retain the unsupported-type explanation. The header or bottom Download action remains available.
+
+Run `pnpm --filter @nessie/admin test:e2e:audio-preview` locally and headless.
+The attachment-viewer fixture server must already be running with
+`NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE=1` on the worktree's configured admin port.
+The journey checks playback, pause and seek through the Docs file viewer, signed
+URL renewal after a rejected request, URL use instead of blob buffering, request
+and codec failures, and unknown file types at desktop 1280 px and phone 390 px.
+It also opens audio, video and unsupported files through chat file pills, and
+compares the central Docs download bytes with the source. Audio is a generated
+WAV presented under the fixture recording name; video is a generated WebM. This
+proves the player flow, not compatibility with an unavailable original recording. Set
+`AUDIO_PREVIEW_EVIDENCE_DIR` outside the worktree for durable screenshots;
+`AUDIO_PREVIEW_BASELINE=1` captures the same states on the base revision.
+The runtime `test:document-recovery` Turbo gate checks media signing below the
+ordinary threshold and the existing isolation and signer-failure behavior.

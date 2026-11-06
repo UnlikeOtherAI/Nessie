@@ -129,6 +129,14 @@ the first render, so the entry carries only what every screen needs:
 
 ## Android signing
 
+Expo prebuild pins Android to SHA-256-verified Gradle 8.14.3 through
+`mobile/plugins/with-android-gradle-version.js`. The current React Native
+0.83.10 Foojay resolver uses `IBM_SEMERU`, which Gradle 9 removed. Keep the
+wrapper pin until that upstream plugin is compatible; do not patch installed
+dependencies to make a build pass. Windows native compilation needs a short
+checkout path; local candidate procedures live in the
+[tablet verification guide](../testing/tablet-sidebar-navigation.md).
+
 - Android uses `com.unlikeotherai.nessie`. Expo prebuild generates the native project locally; Gradle signs the release APK with the dedicated Nessie app signing key. The prebuild plugin refuses a release build without all four `NESSIE_ANDROID_*` signing variables. Never use Expo Cloud for Android builds or commit a keystore.
 - Android FCM needs the ignored `mobile/google-services.json` at prebuild time. The `direct-download-release` environment supplies its base64 form through `NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64`; the release runner decodes it before building. The Firebase service-account private key belongs only in Nessie's encrypted production push credential store, not in GitHub's client-build secret. See [mobile push setup](../running-the-apps/mobile.md#android-fcm-prerequisite).
 - Native Crashlytics uses the same Android Firebase client file and the ignored `mobile/GoogleService-Info.plist` for iOS. EAS must supply the latter as the `NESSIE_IOS_GOOGLE_SERVICES_PLIST` file environment variable; the dynamic Expo config reads that path. Release builds must upload symbols and prove a test crash in the Firebase dashboard before reporting crash coverage. See [mobile crash reporting](../running-the-apps/mobile.md#native-crash-reporting-prerequisite).

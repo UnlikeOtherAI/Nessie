@@ -7,7 +7,7 @@ import { ProjectPageHeader } from '../../components/features/projects/ProjectPag
 import { TabBar } from '../../components/primitives/TabBar'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
-import { Input, Select } from '../../components/shared/FormControls'
+import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { useProjectSources } from '../../facades/board-sources/hooks'
@@ -15,13 +15,15 @@ import {
   useProjectBoards,
   useUpdateBoard,
   type BoardRecord,
-  type BoardStyle,
 } from '../../facades/boards/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { projectSettingsPath } from '../../navigation/project-sections'
+import { useConsumedIntents } from '../../navigation/intent'
+import { SourcesSettingsSection } from './settings/SourcesSettingsSection'
+import type { BoardSourceProvider } from '../../facades/board-sources/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { ArchivedBoardSection } from './settings/ArchivedBoardSection'
 import { BoardRemovalSection } from './settings/BoardRemovalSection'
@@ -32,7 +34,8 @@ import { TypesSettingsSection } from './settings/TypesSettingsSection'
 import { BoardProjectManager } from './settings/BoardProjectManager'
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
-const TABS = ['general', 'columns', 'watchers', 'labels', 'types'] as const
+const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources'] as const
+const BOARD_SETTINGS_INTENTS = ['connect'] as const
 
 type SaveState = { message?: string; status: 'error' | 'idle' | 'success' }
 
@@ -102,17 +105,6 @@ const BoardGeneralSettings = ({
               onChange={(iconEmoji) => update({ iconEmoji })}
             />
           </FormField>
-          <FormField label={t('boards.create.style')}>
-            <Select
-              className="max-w-xs"
-              disabled={updateBoard.isPending}
-              onChange={(event) => update({ style: event.target.value as BoardStyle })}
-              value={board.style}
-            >
-              <option value="kanban">{t('boards.style.kanban')}</option>
-              <option value="scrum">{t('boards.style.scrum')}</option>
-            </Select>
-          </FormField>
           {board.isDefault ? (
             <p className="text-sm text-[color:var(--tx2)]">{t('boardSettings.isDefault')}</p>
           ) : !board.managedSourceId ? (
@@ -139,12 +131,15 @@ const BoardGeneralSettings = ({
 export const BoardSettingsPage = () => {
   const { t } = useTranslation('projects')
   const { boardId, projectId } = useParams<{ boardId: string; projectId: string }>()
+  const intents = useConsumedIntents(BOARD_SETTINGS_INTENTS)
+  const provider = ['github', 'linear', 'jira', 'trello'].includes(intents.values.connect ?? '')
+    ? intents.values.connect as BoardSourceProvider : undefined
   const navigation = usePhoneNavigation()
   const { data: projects = [] } = useProjects()
   const boardsQuery = useProjectBoards(projectId)
   const archivedBoardsQuery = useProjectBoards(projectId, true)
   const canAdminister = useCanModifyProject(projectId ?? '')
-  const [tab, selectTab] = useTabParam('tab', TABS, 'general')
+  const [tab, selectTab] = useTabParam('tab', TABS, 'general', { clears: ['source'] })
   const sourcesQuery = useProjectSources(
     canAdminister && tab === 'columns' ? projectId : undefined,
   )
@@ -214,6 +209,7 @@ export const BoardSettingsPage = () => {
               { label: t('boardSettings.watchers'), value: 'watchers' },
               { label: t('taskLabels.title'), value: 'labels' },
               { label: t('taskTypes.title'), value: 'types' },
+              { label: t('projectSettings.sectionLabels.sources'), value: 'sources' },
             ]}
             onChange={selectTab}
             role="tablist"
@@ -271,6 +267,18 @@ export const BoardSettingsPage = () => {
                 )}
               </QueryState>
             ) : null}
+            {tab === 'sources' ? (
+              <SourcesSettingsSection
+                key={board.id + ':' + intents.serial}
+                boardId={board.id}
+                canAdminister={canAdminister}
+                onSaveError={(message) => setSaveState({ message, status: 'error' })}
+                onSaved={() => setSaveState({ status: 'success' })}
+                projectId={projectId}
+                provider={provider}
+                startWithConnect={canAdminister && Boolean(intents.values.connect)}
+              />
+            ) : null}
             {canAdminister && tab === 'watchers' ? (
               <BoardWatchersEditor
                 boardId={board.id}
@@ -309,10 +317,6 @@ export const BoardSettingsPage = () => {
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('common.name')}</dt>
                     <dd>{projectBoardName(board, t)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[color:var(--tx3)]">{t('common.style')}</dt>
-                    <dd>{board.style === 'scrum' ? t('boardDirectory.iterations') : t('boards.style.kanban')}</dd>
                   </div>
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('boardDirectory.default')}</dt>
