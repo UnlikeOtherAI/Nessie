@@ -33,6 +33,8 @@ const readViewClass = [
 
 /**
  * A single-line description excerpt opens the rich editor, or Markdown for readers.
+ * An empty description a person may edit shows the editor from the start, since
+ * writing it is the only thing to do there; *Done* is offered once they type.
  *
  * The toggle is a view switch: *Done* goes back to the compact excerpt. On an
  * open ticket the text saves when typing rests, and *Done* sends what is still
@@ -61,7 +63,8 @@ export const TaskDescriptionField = ({
     [createMode, onPendingAttachment, uploadToTicket],
   )
 
-  const open = editing
+  const resting = canEdit && !editing && !value.trim()
+  const open = editing || resting
   const excerpt = markdownToPlainText(value).replace(/\s+/g, ' ').trim()
   const startEditing = () => {
     setEditing(true)
@@ -71,7 +74,7 @@ export const TaskDescriptionField = ({
     <div className="grid min-w-0 gap-2">
       <div className="flex min-h-7 items-center justify-between gap-2">
         <SectionLabel as="span" size="sm">{t('taskDescription.title')}</SectionLabel>
-        {open ? (
+        {open && !resting ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
             onClick={() => {
@@ -88,8 +91,12 @@ export const TaskDescriptionField = ({
       {open && canEdit ? (
         <MarkdownEditor
           ariaLabel={t('taskDescription.title')}
-          autoFocus
-          onChange={onChange}
+          autoFocus={editing}
+          onChange={(markdown) => {
+            // Typing into the resting editor keeps it open once the text is no longer empty.
+            setEditing(true)
+            onChange(markdown)
+          }}
           onUploadImage={uploadImage}
           placeholder={t('taskDescription.placeholder')}
           value={value}
