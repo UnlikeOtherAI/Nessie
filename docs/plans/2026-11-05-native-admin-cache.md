@@ -102,8 +102,11 @@ Subsequent production checks prove preserved-release repair and offline/online
 recovery in the actual Fedora/WebKitGTK app. An installed iOS 26.5 simulator app
 retains its worker controller and all 406 cached files across process restart.
 These checks are not matched Linux or mobile latency comparisons. The signed
-Android arm64 APK is installed with existing data preserved, but its tablet is
-locked and visible runtime behavior remains unverified. iOS authentication
+Android arm64 APK is installed with existing data preserved. The unlocked T30S
+now proves signed-in startup, offline bundle reuse and five cold restarts with
+zero admin-bundle payload and a 173-byte version check each. It also exposes
+saved navigation still waiting on live reads; its matched improvement and
+physical Update/Cancel checks remain open. iOS authentication
 return, external links, iPad and offline checks remain open behind simulator
 interaction failures. The SDK 27.1 build traps before the WebView on iOS 27.1;
 the successful iOS runtime evidence is limited to 26.5.
