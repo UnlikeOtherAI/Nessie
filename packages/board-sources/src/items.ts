@@ -110,7 +110,7 @@ export type SyncCheckpoint = {
   lane?: 'items' | 'comments'
   commentsCursor?: string
   commentsSince?: string
-  /** Linear's initial old-open rescue also runs once for existing source checkpoints. */
+  /** The provider's old-open rescue also runs once for existing source checkpoints. */
   openIssuesBackfilled?: boolean
 }
 

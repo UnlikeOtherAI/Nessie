@@ -2,8 +2,9 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import type { FinderRootRow } from './FinderRootColumn'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
-import { BrowserColumnResizeHandle } from '../../../shared/column-browser/ColumnBrowserColumn'
+import { ColumnEdgeResizer } from '../../../shared/ColumnEdgeResizer'
 import { FinderTreeDetail } from './FinderTreeDetail'
 import type { FinderMenus } from './finder-menu-types'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
@@ -93,6 +94,7 @@ export const FinderTreePane = ({
   projectId,
   virtualListing,
 }: FinderTreePaneProps) => {
+  const { t } = useTranslation('common')
   const [width, setWidth] = useState(initialTreeWidth)
 
   return (
@@ -136,7 +138,9 @@ export const FinderTreePane = ({
             selectedSpaceId={selectedSpaceId}
             scopedSpaceId={scopedSpaceId}
           />
-          <BrowserColumnResizeHandle
+          <ColumnEdgeResizer
+            edge="end"
+            label={t('resizeColumn')}
             max={MAX_TREE_WIDTH}
             min={MIN_TREE_WIDTH}
             onResize={(next, commit) => {

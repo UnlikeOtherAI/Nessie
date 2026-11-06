@@ -375,3 +375,7 @@ open requests still block it. Defining a service grants no new connection.
 kickoff) and `test/db/clients-service-request.test.ts` /
 `test/db/clients-service-website-chat.test.ts` (refusals, limits, the one
 proposal per message, the start job, approval placement, website chat).
+
+The conversation-request privacy fixture uses fixed activity timestamps and a
+different private input date. It checks that timestamps remain visible while
+the input field and its value remain absent, without depending on today's date.
