@@ -18,7 +18,8 @@ credentials are simulated; no live GitHub login or repository sync is claimed.
 
 The 30 GitHub adapter tests and five provider-registration tests pass through
 Turbo, including token identity, blank/rejected tokens, transient throttling and
-optional OAuth. The focused admin navigation/settings run passes 41 unit tests.
+optional OAuth. The full admin suite passes 3,007 unit tests and two bundle/archive tests
+through Turbo. The focused navigation/settings run also passes 41 unit tests.
 Admin type checking, scoped ESLint, translations and navigation gates pass.
 
 The older connected-board-sources journey fails on the base revision before
