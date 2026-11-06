@@ -23,6 +23,7 @@ export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unre
 
 type ChannelWithProject = Channel & {
   project?: {
+    archivedAt?: Date | null
     channelRoot: boolean
     id: string
     name: string
@@ -82,7 +83,7 @@ export const isGroupDm = (
 // and team in one query — mapChannelRecord then never needs a follow-up lookup.
 export const channelTeamInclude = {
   project: {
-    select: { channelRoot: true, id: true, name: true },
+    select: { channelRoot: true, id: true, name: true, archivedAt: true },
   },
   team: {
     select: {
@@ -276,7 +277,7 @@ export const mapChannelRecord = async (
     }),
     channel.projectId ? channel.project ?? prisma.project.findUniqueOrThrow({
       where: { id: channel.projectId },
-      select: { channelRoot: true, id: true, name: true },
+      select: { channelRoot: true, id: true, name: true, archivedAt: true },
     }) : null,
   ])
   // A single-record mapping, so one extra lookup here is not the N+1 a list
@@ -369,11 +370,11 @@ export const mapChannelRecord = async (
     decisionPolicy: ChannelDecisionPolicySchema.nullable().parse(channel.decisionPolicy ?? null),
     archivedAt: channel.archivedAt?.toISOString() ?? null,
     viewerIsMember: Boolean(channel.dashboardId) || viewerIsMember,
-    viewerCanManage,
-    viewerCanManageAgents: !channel.dashboardId && viewerCanManageAgents,
-    viewerCanConfigureAnnouncements,
-    viewerCanPost: Boolean(channel.dashboardId)
-      || (viewerIsMember && (!channel.adminOnlyPosting || viewerCanConfigureAnnouncements)),
+    viewerCanManage: !project?.archivedAt && viewerCanManage,
+    viewerCanManageAgents: !project?.archivedAt && !channel.dashboardId && viewerCanManageAgents,
+    viewerCanConfigureAnnouncements: !project?.archivedAt && viewerCanConfigureAnnouncements,
+    viewerCanPost: !project?.archivedAt && (Boolean(channel.dashboardId)
+      || (viewerIsMember && (!channel.adminOnlyPosting || viewerCanConfigureAnnouncements))),
     createdAt: channel.createdAt.toISOString(),
     updatedAt: channel.updatedAt.toISOString(),
   }

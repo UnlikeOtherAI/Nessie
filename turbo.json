@@ -8,6 +8,8 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/team-admin#test:project-archives": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
+    "test:project-archives": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
     "@nessie/admin#test:boards-only": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:native-admin-cache": {
       "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]

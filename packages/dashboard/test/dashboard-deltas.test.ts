@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { DashboardContext } from '../src/services/dashboards.js'
+import { DashboardAccessError } from '../src/access.js'
 import {
   applyDashboardDelta,
   DashboardRevisionConflictError,
@@ -15,7 +16,9 @@ const mutationId = '00000000-0000-4000-8000-000000000004'
 const sourceId = '00000000-0000-4000-8000-000000000007'
 const channelId = '00000000-0000-4000-8000-000000000008'
 
-const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], integrated = false) => {
+const createContext = (
+  sourceBasis?: { scopeType: string; scopeId: string }[], integrated = false, projectArchived = false,
+) => {
   let revision = 2
   let title = 'Untitled dashboard'
   let layout = { lg: [], md: [], sm: [] }
@@ -67,7 +70,12 @@ const createContext = (sourceBasis?: { scopeType: string; scopeId: string }[], i
       updateMany: async () => ({ count: integrated ? 1 : 0 }),
     },
     thread: { updateMany: async () => ({ count: integrated ? 1 : 0 }) },
-    project: { count: async () => 0 },
+    project: {
+      count: async () => 0,
+      findUnique: async (input: { where: { id: string } }) => input.where.id === projectId
+        ? { id: projectId, archivedAt: projectArchived ? new Date() : null }
+        : null,
+    },
     dashboardDelta: {
       create: async (input: { data: { mutationId: string; revision: number; runId?: string | null } }) => {
         mutations.set(input.data.mutationId, {
@@ -129,6 +137,16 @@ const layoutDelta = (id: string, baseRevision = 2) => ({
   mutationId: id,
   operations: [{ layout: { lg: [], md: [], sm: [] }, type: 'set_layout' as const }],
   schemaVersion: 1 as const,
+})
+
+test('archived projects reject dashboard deltas before claiming a revision', async () => {
+  const fake = createContext(undefined, false, true)
+  await assert.rejects(
+    () => applyDashboardDelta(fake.context, layoutDelta(mutationId)),
+    (error: unknown) => error instanceof DashboardAccessError && error.decision.reason === 'denied',
+  )
+  assert.equal(fake.updateClaims(), 0)
+  assert.deepEqual(fake.persistedDeltas(), [])
 })
 
 test('agent dashboard deltas retain the run that made the auditable change', async () => {

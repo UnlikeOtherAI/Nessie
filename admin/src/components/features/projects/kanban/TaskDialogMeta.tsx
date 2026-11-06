@@ -130,7 +130,7 @@ export const TaskDialogMeta = ({
     : null
 
   return (
-    <div className="task-dialog-meta">
+    <fieldset className="task-dialog-meta" disabled={!canEdit}>
       {/* Where the ticket goes decides everything after it: the board's
           labels and the project's fields. */}
       {pickDestination ? (
@@ -264,6 +264,6 @@ export const TaskDialogMeta = ({
         people={assignees}
         values={fieldValues}
       />
-    </div>
+    </fieldset>
   )
 }
