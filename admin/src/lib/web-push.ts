@@ -6,6 +6,7 @@
 
 import { getBaseUrl, type ApiClient } from './api-client'
 import { currentTeamPath } from './team-path'
+import { isNativeShell } from './tenant-navigation'
 
 const SERVICE_WORKER_URL = '/sw.js'
 let webPushOwnerGeneration = 0
@@ -20,11 +21,30 @@ export const serviceWorkerUrl = (): string => {
     ? `${SERVICE_WORKER_URL}?apiBase=${encodeURIComponent(apiBaseUrl)}`
     : SERVICE_WORKER_URL
   const prefix = currentTeamPath()
-  return prefix ? `${script}${apiBaseUrl ? '&' : '?'}teamPath=${encodeURIComponent(prefix)}` : script
+  const scoped = prefix ? `${script}${apiBaseUrl ? '&' : '?'}teamPath=${encodeURIComponent(prefix)}` : script
+  return import.meta.env?.PROD && isNativeShell()
+    ? `${scoped}${scoped.includes('?') ? '&' : '?'}nativeCache=1` : scoped
 }
 
-export const registerServiceWorker = (): Promise<ServiceWorkerRegistration> =>
-  navigator.serviceWorker.register(serviceWorkerUrl(), { scope: `${currentTeamPath()}/` })
+export const registerServiceWorker = async (): Promise<ServiceWorkerRegistration> => {
+  const script = serviceWorkerUrl()
+  const scope = `${currentTeamPath()}/`
+  const native = import.meta.env?.PROD && isNativeShell()
+  if (native) {
+    const existing = await navigator.serviceWorker.getRegistration(scope)
+    const installed = existing?.active ?? existing?.waiting ?? existing?.installing
+    if (installed?.scriptURL === new URL(script, window.location.href).href
+      && existing?.updateViaCache === 'all') return existing
+  }
+  return navigator.serviceWorker.register(script, { scope, ...(native ? { updateViaCache: 'all' as const } : {}) })
+}
+
+/** Protocol recovery bypasses the bounded HTTP lifetime of native control code. */
+export const refreshNativeServiceWorker = async (registration: ServiceWorkerRegistration): Promise<void> => {
+  // WebKit's worker script cache is separate from a document's fetch cache.
+  // Re-fetching these URLs in the document cannot invalidate imported workers.
+  await navigator.serviceWorker.register(serviceWorkerUrl(), { scope: registration.scope, updateViaCache: 'none' })
+}
 
 /** True when this browser exposes the full service-worker + push + permission stack. */
 export const isWebPushSupported = (): boolean =>
