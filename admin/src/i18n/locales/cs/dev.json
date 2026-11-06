@@ -1,5 +1,5 @@
 {
-  "title": "Vývoj",
+  "title": "Počítače",
   "stage": {
     "attention": "Čeká na vás",
     "running": "Běží",
@@ -20,8 +20,7 @@
   },
   "empty": {
     "nothing": "Na počítačích, ke kterým máte přístup, nic neběží.",
-    "nothingLive": "Teď nic neběží. Starší práce je v oddílech níže.",
-    "older": "Zobrazuje se nejnovější práce. Zbytek najdete na stránce daného počítače."
+    "nothingLive": "Teď nic neběží. Starší práce je v oddílech níže."
   },
   "list": {
     "loading": "Načítají se vaše počítače…",
@@ -38,7 +37,7 @@
     "readOnly": "Tady se jen dívíte. Píše pouze agent."
   },
   "watch": {
-    "back": "Zpět na Vývoj",
+    "back": "Zpět na Počítače",
     "facts": "{{program}} ve složce {{folder}}",
     "existing": "spuštěno mimo Nessie",
     "turns_one": "{{count}} tah",
@@ -66,5 +65,24 @@
     "running_few": "{{count}} běží zde",
     "running_other": "{{count}} běží zde",
     "none": "Zatím není připojen žádný počítač."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Paměť",
+    "disk": "Disk",
+    "processes": "Nejnáročnější procesy",
+    "process": "Proces",
+    "history": "Posledních 60 sekund",
+    "cpuHistory": "Využití CPU za 60 sekund",
+    "gpuHistory": "Využití GPU za 60 sekund",
+    "capacity": "Využito {{used}} z {{total}} GB",
+    "uptime": "Doba běhu: {{count}} hodin",
+    "unavailable": "Systémové údaje zatím nejsou k dispozici.",
+    "offline": "Offline. Aktuální systémové údaje nejsou k dispozici.",
+    "online": "Online",
+    "preview": "Ukázková data",
+    "notFound": "Tento počítač není k dispozici.",
+    "retry": "Zkusit znovu"
   }
 }
