@@ -208,6 +208,10 @@ export const resolveDashboardAccess = async (
   // Archived dashboards are readable but frozen, so history and embeds keep
   // resolving while nothing new can be written.
   const mutating = capability !== 'view'
+  if (mutating) {
+    const project = await prisma.project.findUnique({ where: { id: dashboard.projectId }, select: { archivedAt: true } })
+    if (!project || project.archivedAt) return DENIED
+  }
   if (dashboard.archivedAt && mutating && capability !== 'archive') return DENIED
 
   if (isOwnerOrAdmin) return { allowed: true, via: 'org_role' }

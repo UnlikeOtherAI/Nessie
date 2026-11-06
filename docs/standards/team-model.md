@@ -993,3 +993,9 @@ assertion and UOA's canonical ownership transaction, with `previousOwnerRole: ad
 Nessie never writes bound membership rows. Unbound handover atomically promotes
 the recipient and demotes the caller to Admin, rechecking live standing under
 ordered locks. The UI refreshes the outgoing owner's session after success.
+
+## Archived projects
+
+Project archives preserve existing access and freeze content until restored.
+The menu doorways, write boundary and dashboard dataset retention are described
+in [project archives](../testing/project-archives.md).

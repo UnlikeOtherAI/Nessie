@@ -286,7 +286,14 @@
     "noChannels": "Non ci sono ancora canali.",
     "deleteWarning": "Questa azione non può essere annullata.",
     "delete": "Elimina",
-    "deleteNamed": "Eliminare il progetto “{{name}}”?"
+    "deleteNamed": "Eliminare il progetto “{{name}}”?",
+    "archived": "Progetti archiviati",
+    "archive": "Archivia progetto",
+    "restore": "Ripristina",
+    "archiveTitle": "Archiviare {{name}}?",
+    "archiveBody": "Puoi continuare a consultare tutti i contenuti del progetto. Nessuno può modificarlo o aggiungere documenti, bacheche o dashboard. Le dashboard manterranno i dati attuali fino al ripristino del progetto.",
+    "archiveError": "Non è stato possibile aggiornare il progetto. Riprova.",
+    "archiveNotice": "Questo progetto è archiviato. Il contenuto è di sola lettura."
   },
   "projectSections": {
     "overview": "Panoramica",

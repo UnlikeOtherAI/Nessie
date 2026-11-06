@@ -286,7 +286,14 @@
     "noChannels": "There are no channels yet.",
     "deleteWarning": "This cannot be undone.",
     "delete": "Delete",
-    "deleteNamed": "Delete project “{{name}}”?"
+    "deleteNamed": "Delete project “{{name}}”?",
+    "archived": "Archived projects",
+    "archive": "Archive project",
+    "restore": "Restore",
+    "archiveTitle": "Archive {{name}}?",
+    "archiveBody": "You can still browse everything in this project. Nobody can edit it or add documents, boards or dashboards. Dashboards will keep their current data until the project is restored.",
+    "archiveError": "The project could not be updated. Try again.",
+    "archiveNotice": "This project is archived. Its contents are read-only."
   },
   "projectSections": {
     "overview": "Overview",

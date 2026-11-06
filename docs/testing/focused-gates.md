@@ -998,3 +998,6 @@ Saved record watch database gates and the local headless journeys, including aut
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
+
+Project archiving: see [project archives](project-archives.md) for the read-only
+contract and focused server/browser coverage.
