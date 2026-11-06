@@ -298,3 +298,25 @@ restoration. Cancel remains an explicit pre-registration action; it does not
 claim to start another connection automatically. Sending remains
 outside this connection gate until the [managed WhatsApp delivery requirements](../plans/2026-11-05-managed-whatsapp.md)
 are met; SMS rates and segments cannot stand in for WhatsApp billing.
+
+Revision `6b2bf8b8fc18456f69162ccb35e004d15f36c3b8` passed 73 focused
+WhatsApp tests without skips and the API/team-admin typecheck graph (79 tasks)
+on Windows Maxis. Its complete 1280 × 900 and 390 × 900 headless journeys
+passed against the same dedicated PostgreSQL and ports 5466/5467. The phone
+journey delivered an opaque username through signed callback/readback and
+opened it in Inbox without turning its digits into a telephone number.
+Evidence is under `D:\BuildArtifacts\nessie\outbox-1568\whatsapp-address-6b2bf8b8fc`.
+External provider traffic was synthetic; these checks do not establish live billing.
+
+The message transport additionally enforces the 24-hour window at the outbound
+boundary. Template sends read both the owning account's Content resource and
+its current WhatsApp approval from the fixed US1 Content API. Name, language,
+category, text and exact substitutions must match the prepared wording; paused,
+changed, foreign or unavailable approval cannot fall back to free text. Missing
+variables cannot send the provider's sample values. This text-template transport
+does not interpret an AWS approval as Twilio authority or admit paid work on its
+own. The existing template submission surface still needs its Twilio lifecycle
+integration. The provider contract is documented in
+[Content API endpoints](https://www.twilio.com/docs/content/content-api-resources).
+The message-policy follow-up passed 77 focused provider/API tests without skips,
+the 79-task typecheck/test graph and all 48 root lint tasks on Windows Maxis.

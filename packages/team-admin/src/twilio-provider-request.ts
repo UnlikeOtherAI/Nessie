@@ -17,6 +17,7 @@ const services = ['api', 'routes', 'numbers', 'numbers-upload', 'pricing', 'mess
 const providerOrigins = new Set(services.flatMap(service => [
   `https://${service}.twilio.com`, `https://${service}.dublin.ie1.twilio.com`,
 ]))
+providerOrigins.add('https://content.twilio.com')
 
 /** Callers select the fixed service/region and path; no customer-provided origin is accepted. */
 export const twilioProviderRequest = async (input: {

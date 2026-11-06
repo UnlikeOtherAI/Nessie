@@ -8,8 +8,9 @@ const child = { accountSid: sid('AC', 'b'), authToken: 'synthetic-child' }
 const input: WhatsAppProviderSend = {
   from: 'whatsapp:+447700900001', to: 'whatsapp:US.ABC123',
   statusCallback: 'https://api.example.test/whatsapp/status?send=93ddfbfc-50ce-46fd-8bbb-e31478aad5ce',
-  content: { kind: 'text', body: 'Dobrý den, jak vám můžeme pomoci?' },
+  content: { kind: 'text', lastInboundAt: new Date(), body: 'Dobrý den, jak vám můžeme pomoci?' },
 }
+const expected = { name: 'support_reply', language: 'en_GB', category: 'UTILITY' as const, body: 'Hello {{1}}' }
 const receipt = () => ({ sid: sid('SM'), account_sid: child.accountSid, from: input.from, to: input.to,
   body: input.content.kind === 'text' ? input.content.body : '', direction: 'outbound-api', status: 'queued',
   num_media: '0', date_created: new Date().toUTCString(), error_code: null })
@@ -18,6 +19,12 @@ const json = (value: unknown, status = 201) => new Response(JSON.stringify(value
 test('WhatsApp text and templates use the owning US1 account and exact per-send callback', async () => {
   const sent: URLSearchParams[] = []
   const provider = createWhatsAppProvider({ parent, fetchImpl: async (target, init) => {
+    if (String(target).startsWith('https://content.twilio.com/')) {
+      assert.equal(init?.method, 'GET')
+      return json({ sid: sid('HX'), account_sid: child.accountSid, language: expected.language,
+        types: { 'twilio/text': { body: expected.body } },
+        whatsapp: { ...expected, content_type: 'twilio/text', status: 'approved' } })
+    }
     assert.equal(String(target), `https://api.twilio.com/2010-04-01/Accounts/${child.accountSid}/Messages.json`)
     assert.equal(init?.method, 'POST')
     assert.equal(init?.redirect, 'error')
@@ -32,7 +39,7 @@ test('WhatsApp text and templates use the owning US1 account and exact per-send 
   } })
   await provider.sendMessage(child, input)
   await provider.sendMessage(child, { ...input, content: {
-    kind: 'template', contentSid: sid('HX'), variables: { '1': 'Zoë & Jan' },
+    kind: 'template', contentSid: sid('HX'), expected, variables: { '1': 'Zoë & Jan' },
   } })
   assert.equal(sent[0]!.get('Body'), receipt().body)
   assert.equal(sent[0]!.has('ContentSid'), false)

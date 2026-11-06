@@ -4,6 +4,7 @@ import { SmsE164, smsSid } from './sms-provider-request.js'
 import { twilioProviderRequest, TwilioProviderError } from './twilio-provider-request.js'
 import { twilioMessageSid } from './twilio-message-media.js'
 import { WhatsAppAddress, WhatsAppPhoneAddress } from './whatsapp-address.js'
+import { assertWhatsAppTemplate, assertWhatsAppTextWindow, WhatsAppTemplateExpectation } from './whatsapp-message-policy.js'
 export { WhatsAppAddress } from './whatsapp-address.js'
 
 const MetaId = z.string().regex(/^[1-9]\d{4,29}$/)
@@ -48,9 +49,10 @@ const SendMessage = z.object({
     return url.protocol === 'https:' && !url.username && !url.password && !url.hash
   }),
   content: z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('text'), body: z.string().min(1).max(3200)
+    z.object({ kind: z.literal('text'), lastInboundAt: z.date(), body: z.string().min(1).max(3200)
       .refine(value => [...value].length <= 1600) }).strict(),
     z.object({ kind: z.literal('template'), contentSid: smsSid('HX'),
+      expected: WhatsAppTemplateExpectation,
       variables: z.record(z.string().min(1).max(100), z.string().max(1600))
         .refine(value => Object.keys(value).length <= 100),
     }).strict(),
@@ -214,6 +216,11 @@ export const createWhatsAppProvider = (input: {
     /** Transport only: the caller must claim durable financial and messaging authority before this one attempt. */
     async sendMessage(credential: WhatsAppProviderCredential, value: WhatsAppProviderSend) {
       const message = SendMessage.parse(value)
+      assertCredential(credential)
+      if (message.content.kind === 'text') assertWhatsAppTextWindow(message.content.lastInboundAt)
+      else await assertWhatsAppTemplate({ credential, contentSid: message.content.contentSid,
+        expected: message.content.expected, variables: message.content.variables,
+        fetchImpl: input.fetchImpl, signal: controller.signal })
       const fields: Record<string, string> = {
         From: message.from, To: message.to, StatusCallback: message.statusCallback,
         ...(message.content.kind === 'text' ? { Body: message.content.body }
