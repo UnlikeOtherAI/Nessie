@@ -142,7 +142,7 @@ export const listChannelsForUser = async (
         },
       },
       project: {
-        select: { channelRoot: true, id: true, name: true },
+        select: { channelRoot: true, id: true, name: true, archivedAt: true },
       },
       team: {
         select: { name: true, externalTeamId: true },
@@ -329,9 +329,9 @@ export const listChannelsForUser = async (
     muted: channel.members[0]?.muted ?? false,
     startWithLatestConversation: channel.members[0]?.startWithLatestConversation ?? false,
     viewerIsMember: channel.members[0] !== undefined,
-    viewerCanManage: viewerMayModify(channel),
-    viewerCanConfigureAnnouncements: viewerMayConfigureAnnouncements(channel),
-    viewerCanPost: channel.members[0] !== undefined
+    viewerCanManage: !channel.project?.archivedAt && viewerMayModify(channel),
+    viewerCanConfigureAnnouncements: !channel.project?.archivedAt && viewerMayConfigureAnnouncements(channel),
+    viewerCanPost: !channel.project?.archivedAt && channel.members[0] !== undefined
       && (!channel.adminOnlyPosting || viewerMayConfigureAnnouncements(channel)),
     // The binding routes' pre-policy gate, in their order: a standard
     // non-system channel, and an organisation owner or admin. Membership is
@@ -341,7 +341,7 @@ export const listChannelsForUser = async (
     // `canManageChannelAgents` gives in `mapChannelRecord`: two producers of
     // one field that disagree draw a control the route then refuses.
     viewerCanManageAgents:
-      channel.type === 'standard'
+      !channel.project?.archivedAt && channel.type === 'standard'
       && !channel.systemChannelType
       && viewerIsOrgAdmin,
     personalAssistantPresences,

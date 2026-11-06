@@ -170,6 +170,7 @@ export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is 
  * has to live where both processes can see it.
  */
 export const ProjectRecordSchema = z.object({
+  archivedAt: TimestampSchema.nullable().optional(),
   id: ProjectIdSchema,
   name: NonEmptyStringSchema,
   avatarEmoji: z.string().min(1).max(32).nullable(),

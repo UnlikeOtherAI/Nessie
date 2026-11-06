@@ -171,7 +171,8 @@
     "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx test/crm-record-watch-db.test.ts",
     "test:thread-stream": "node --test --test-concurrency=1 --import tsx test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts test/realtime-delivery-revocation.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/build-declaration-boundary.test.ts test/system-agent-conversation-db.test.ts test/document-package-archive.test.ts test/custom-theme-archive.test.ts test/knowledge-package-routes.test.ts test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts",
-    "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/task-document-links.test.ts test/knowledge-tasks.test.ts test/knowledge-transfers.test.ts test/knowledge-transfers-refusals.test.ts test/knowledge-transfers-copy.test.ts"
+    "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/task-document-links.test.ts test/knowledge-tasks.test.ts test/knowledge-transfers.test.ts test/knowledge-transfers-refusals.test.ts test/knowledge-transfers-copy.test.ts",
+    "test:project-archives": "node --test --test-concurrency=1 --import tsx test/project-archive.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

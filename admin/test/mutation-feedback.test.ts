@@ -62,6 +62,9 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'layouts/admin-shell/ProjectsSidebarNav.tsx':
+    'Archive and restore render archiveProject.isError beside their controls. The project-archives browser journey '
+    + 'verifies both refusals and successful retries on desktop and phone.',
   'components/features/agents/page/AgentCoreRestore.tsx':
     'The restore action renders restore.isError in its own inline alert. The real-stack agent-core-restore browser journey '
     + 'verifies the failure beside the action and successful retry without a duplicate fallback toast.',

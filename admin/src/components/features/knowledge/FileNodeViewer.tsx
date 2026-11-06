@@ -376,7 +376,7 @@ export const FileNodeViewer = ({
         />
         </div>
         <div className="mx-auto mt-8 w-full max-w-4xl border-t border-[color:var(--sep)] px-4 pt-6">
-        <CommentsSection canResolve={canWrite} pageId={page.id} />
+        <CommentsSection canResolve={canWrite} pageId={page.id} projectId={page.projectId} />
         </div>
       </>
       {markdownEditorOpen && markdownEditorBaseVersionId && onSaveMarkdown ? (
