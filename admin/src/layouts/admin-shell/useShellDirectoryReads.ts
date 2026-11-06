@@ -22,14 +22,9 @@ export const useShellDirectoryReads = () => {
   )
   const { data: favorites = [] } = useFavorites()
   const usersQuery = useUsers()
-  const visibleMenu = useAgentMenu('visible')
-  const allMenu = useAgentMenu('all')
+  const navigationAgents = useAgentMenu('all')
   const navigationChannels = useChannelNavigation(channelQuery)
   const navigationUsers = useUserNavigation(usersQuery)
-  const navigationAgents = useMemo(
-    () => [...(allMenu ?? allScopeAgents), ...(visibleMenu ?? agents)],
-    [agents, allMenu, allScopeAgents, visibleMenu],
-  )
   return {
     channels: channelQuery.data ?? [],
     navigationChannels: navigationChannels ?? [],
@@ -37,7 +32,7 @@ export const useShellDirectoryReads = () => {
     projects: projectsQuery.data ?? [],
     teams, agents, systemAgents, favorites,
     navigationUsers: navigationUsers ?? [],
-    navigationAgents,
+    navigationAgents: navigationAgents ?? [],
   }
 }
 

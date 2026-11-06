@@ -19,6 +19,13 @@ Human DMs remain single conversations, without the agent-only expandable thread
 list. Their scoped display labels can restore locally, while membership and
 permissions remain live. Starred and the shared agent identity directory consume
 the same saved navigation records; they no longer wait for the full agent list.
+Both agent scopes share one display reconciliation rule. A live list outranks
+every snapshot; otherwise the newer accepted read wins. The all-scope list
+replaces the whole display inventory, while the default list replaces its
+non-system portion and keeps the separate Personal Assistant/managed tier.
+Successful empty lists remove the same scope's saved rows. Transient failures
+retain the last accepted data without letting the other scope's snapshot
+replace a newer live name or home-channel destination.
 
 The Projects sidebar carries the canonical query state into the existing shared
 loading/error renderer. Only a successful empty read declares an empty team;

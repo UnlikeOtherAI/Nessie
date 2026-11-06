@@ -10,6 +10,7 @@ import {
 import { createReadQueryCache, READ_CACHE_KEY } from '../src/lib/read-query-cache'
 import { deniedReadFamilies, projectCachedRead } from '../src/providers/read-cache-policy'
 import { resolveVisibleStarredEntries } from '../src/layouts/admin-shell/useVisibleStarredEntries'
+import { reconcileAgentMenus } from '../src/facades/agents/menu-read-reconciliation'
 
 const id = (value: number) => `77777777-7777-4777-8777-${String(value).padStart(12, '0')}`
 const now = 1_800_000_000_000
@@ -100,3 +101,52 @@ test('changing the admitted scope cannot retain another team’s restored naviga
     }
   } finally { cache.stop(); client.clear() }
 })
+
+const savedAgent = AgentNavigationSchema.parse(agent)
+const renamedAgent = AgentNavigationSchema.parse({ ...agent, name: 'Renamed', homeChannelId: id(20) })
+const managed = AgentNavigationSchema.parse({ ...agent, id: id(21), systemManaged: true })
+const assistant = AgentNavigationSchema.parse({ ...agent, id: id(22), agentKind: 'personal_assistant' })
+
+test('a live all-scope read outranks a newer snapshot and replaces its name and destination', () => {
+  const result = reconcileAgentMenus(
+    { data: [savedAgent], fromLive: false, updatedAt: now },
+    { data: [renamedAgent, managed, assistant], fromLive: true, updatedAt: 1 },
+  )
+  assert.deepEqual(result.visible, [renamedAgent])
+  assert.deepEqual(result.all, [renamedAgent, managed, assistant])
+})
+
+test('a live default list replaces the cached non-system domain while retaining the separate system tier', () => {
+  const result = reconcileAgentMenus(
+    { data: [renamedAgent], fromLive: true, updatedAt: 1 },
+    { data: [savedAgent, managed, assistant], fromLive: false, updatedAt: now },
+  )
+  assert.deepEqual(result.visible, [renamedAgent])
+  assert.deepEqual(result.all, [managed, assistant, renamedAgent])
+})
+
+for (const last of ['visible', 'all'] as const) test(`the later live ${last} list supplies row destinations`, () => {
+  const result = reconcileAgentMenus(
+    { data: last === 'visible' ? [renamedAgent] : [savedAgent], fromLive: true,
+      updatedAt: last === 'visible' ? 20 : 10 },
+    { data: [...(last === 'all' ? [renamedAgent] : [savedAgent]), managed, assistant], fromLive: true,
+      updatedAt: last === 'all' ? 20 : 10 },
+  )
+  assert.deepEqual(result.visible, [renamedAgent])
+  assert.deepEqual(result.all?.find((row) => row.id === savedAgent.id), renamedAgent)
+})
+
+for (const otherLive of [false, true]) {
+  test(`a successful empty all-scope list retires the other ${otherLive ? 'live' : 'saved'} inventory`, () => {
+    assert.deepEqual(reconcileAgentMenus(
+      { data: [savedAgent], fromLive: otherLive, updatedAt: 10 },
+      { data: [], fromLive: true, updatedAt: 20 },
+    ), { visible: [], all: [] })
+  })
+  test(`an empty default list retires non-system rows in the other ${otherLive ? 'live' : 'saved'} inventory`, () => {
+    assert.deepEqual(reconcileAgentMenus(
+      { data: [], fromLive: true, updatedAt: 20 },
+      { data: [savedAgent, managed, assistant], fromLive: otherLive, updatedAt: 10 },
+    ), { visible: [], all: [managed, assistant] })
+  })
+}
