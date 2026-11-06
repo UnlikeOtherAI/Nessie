@@ -40,6 +40,8 @@ export const menuSavedReadFixture = () => {
   let releasePatch
   let summariesOnly = false
   let user = null
+  let favorites = []
+  let userStatus = 200
   const pending = []
   const calls = []
   const directoryRequests = []
@@ -66,6 +68,9 @@ export const menuSavedReadFixture = () => {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/favorites') return json(favorites)
+    if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
+      json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
     for (const channel of channels) {
       if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
         access: 'full', channel, viewerIsMember: true,
@@ -176,6 +181,8 @@ export const menuSavedReadFixture = () => {
   }
   return {
     calls, pending, directoryRequests, respond, unexpected,
+    setFavorites: (rows) => { favorites = rows },
+    refuseUsers: () => { userStatus = 403 },
     refreshDetail: (title) => { detailRevision += 1; detailTitle = title; return currentTask().updatedAt },
     hold: (onlySummaries = false) => {
       summariesOnly = onlySummaries; pending.length = 0; barrier = new Promise((done) => { release = done })
