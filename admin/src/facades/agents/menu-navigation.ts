@@ -1,9 +1,9 @@
-import { AgentMenuRecordSchema } from '@nessie/schemas'
+import { AgentNavigationSchema } from '../../lib/navigation-read-projections'
 import { useSavedProductRead } from '../../hooks/useSavedProductRead'
 import { agentKeys } from './keys'
 import { useAgents, type AgentListScope } from './queries'
 
-const menuSchema = AgentMenuRecordSchema.array()
+const menuSchema = AgentNavigationSchema.array()
 const visibleKey = agentKeys.menu('visible')
 const allKey = agentKeys.menu('all')
 
