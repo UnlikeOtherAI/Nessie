@@ -9,7 +9,8 @@ import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
-const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(repoRoot, '.nessie/testing/native-admin-cache'))
+const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE
+  ?? resolve(repoRoot, '.nessie/testing/native-admin-cache'))
 const directory = resolve(process.env.NATIVE_ADMIN_CACHE_DIST ?? resolve(repoRoot, 'admin/dist'))
 const runs = Number(process.env.NATIVE_ADMIN_CACHE_RUNS ?? 10)
 const profile = resolve(output, 'profile')
@@ -21,7 +22,8 @@ const records = []
 let activeContext
 const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({
   directory, origin: fixture.origin,
-  revision: process.env.NATIVE_ADMIN_CACHE_REVISION, requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
+  revision: process.env.NATIVE_ADMIN_CACHE_REVISION,
+  requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
 await mkdir(output, { recursive: true })
 
 const launch = async () => {
@@ -58,7 +60,8 @@ try {
     await page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
     const usableMs = performance.now() - started
     const processToUsableMs = performance.now() - processStarted
-    const beforeLiveSession = run > 0 && fixture.requests.some((request) => request.path === '/api/auth/me' && !request.finishedAt)
+    const beforeLiveSession = run > 0 && fixture.requests.some((request) =>
+      request.path === '/api/auth/me' && !request.finishedAt)
     if (run > 0) assert(beforeLiveSession, 'saved content is visible while the live session response is held')
     fixture.releaseSession(); fixture.fixture().release()
     const timing = await page.evaluate(() => ({
