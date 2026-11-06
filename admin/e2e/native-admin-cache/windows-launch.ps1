@@ -1,5 +1,5 @@
 param([ValidateSet('Start','Stop','Remove')][string]$Action,
-  [string]$Executable,[string]$Directory,[int]$DebugPort=9333)
+  [string]$Executable,[string]$Directory,[int]$DebugPort=9333,[switch]$Graceful)
 $ErrorActionPreference='Stop'
 $scope=[Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Directory))
 $taskName='NessieNativeCache-'+[Convert]::ToHexString($scope).Substring(0,12)
@@ -31,7 +31,10 @@ if($Action -eq 'Start') {
       if($p.Path -ne $Executable -or ([DateTimeOffset]$p.StartTime).ToUnixTimeMilliseconds() -ne $saved.birthMs) {
         throw 'Refusing to stop a different process'
       }
-      taskkill.exe /PID $saved.pid /T /F | Out-Null
+      if($Graceful) {
+        $null=$p.CloseMainWindow()
+        if(-not $p.WaitForExit(5000)){throw 'The owned native window did not close normally'}
+      } else {taskkill.exe /PID $saved.pid /T /F | Out-Null}
     }
   }
 } else {
