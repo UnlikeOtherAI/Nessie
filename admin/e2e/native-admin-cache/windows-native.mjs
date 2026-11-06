@@ -87,7 +87,9 @@ try {
       assert.equal(sample.authAnswered, false)
       assert.equal(sample.summariesAnswered, false)
       const settle = Date.now() + 3_000
-      while (Date.now() < settle && fixture.requests.some((request) => !request.api && !request.finishedAt)) await delay(25)
+      while (Date.now() < settle && fixture.requests.some((request) => !request.api && !request.finishedAt)) {
+        await delay(25)
+      }
       results.samples.push({ phase, run, process: nativeProcess, sample,
         processToUsableMs: sample.atMs - nativeProcess.birthMs,
         requests: fixture.requests.map((request) => ({ ...request })) })

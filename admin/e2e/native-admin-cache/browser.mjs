@@ -35,7 +35,10 @@ export const openNativeCacheContext = async (profile, { viewport = { width: 1280
     window.__nessieNativeShell = { platform: 'android', formFactor }
     window.ReactNativeWebView = { postMessage: () => undefined }
     window.__nessieNativeAdminOrigin = location.origin
-    if (!localStorage.getItem('nessie.admin.token')) localStorage.setItem('nessie.admin.token', token)
+    if (!localStorage.getItem('native-cache-fixture-initialized')) {
+      localStorage.setItem('native-cache-fixture-initialized', '1')
+      if (!localStorage.getItem('nessie.admin.token')) localStorage.setItem('nessie.admin.token', token)
+    }
     document.cookie = 'nessie.admin.projectsCollapsed=1;path=/'
     localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
       JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, true]))))
