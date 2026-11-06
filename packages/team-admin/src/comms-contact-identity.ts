@@ -6,6 +6,7 @@ import type { CommsContactEvidence, CommsContactJobOrigin } from '@nessie/schema
 
 import { claimContactNameEmbeddingInTransaction, contactNameKey } from './comms-contact-names.js'
 import { SmsE164 } from './sms-provider-request.js'
+import { whatsappContactKey } from './whatsapp-address.js'
 
 /**
  * Channel identities (contact-identities/identity-model.md §1-2). A key is a
@@ -68,10 +69,10 @@ const identityKeyFor = (
     }
   }
   if (facts.provider === 'whatsapp') {
-    const digits = facts.waId.replace(/\D/g, '')
-    if (!digits) return null
+    const key = whatsappContactKey(facts.waId, endpoint.externalAccountId)
+    if (!key) return null
     return {
-      provider: 'whatsapp', providerScope: '', senderKey: `+${digits}`,
+      provider: 'whatsapp', ...key,
       senderLabel: trimmedOrNull(facts.profileName), handle: null,
     }
   }

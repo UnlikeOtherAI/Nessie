@@ -61,6 +61,34 @@ const fixture = async (run: (f: CommsFixture & {
 const signature = (url: string, fields: Record<string, string>, token: string) => createHmac('sha1', token)
   .update(Object.keys(fields).sort().reduce((value, key) => value + key + fields[key], publicOrigin + url)).digest('base64')
 
+test('a signed username-only arrival preserves its opaque address and channel-scoped identity', () => fixture(async f => {
+  const app = Fastify()
+  registerWhatsAppWebhookRoutes(app, f.runtime)
+  const address = 'US.ABC447700900099'
+  const from = `whatsapp:${address}`
+  const fields = { ...f.fields, From: from, ExternalUserId: from }
+  f.provider.messages.set(f.messageSid, { ...f.provider.messages.get(f.messageSid)!, from })
+  try {
+    const response = await app.inject({ method: 'POST', url: f.callback,
+      payload: new URLSearchParams(fields).toString(), headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature(f.callback, fields, f.provider.child.authToken) } })
+    assert.equal(response.statusCode, 200, response.body)
+    const receipt = await f.prisma.commsWhatsAppReceipt.findFirstOrThrow({ where: { senderId: f.senderId } })
+    await processWhatsAppReceipt(f.runtime, receipt.id)
+    await processWhatsAppReceipt(f.runtime, receipt.id)
+    const stream = await f.prisma.commsStream.findUniqueOrThrow({ where: {
+      endpointId_externalStreamId: { endpointId: f.endpointId, externalStreamId: address },
+    }, include: { identity: true, endpoint: true, messages: true } })
+    assert.equal(stream.customerAddress, address)
+    assert.equal(stream.identity?.senderKey, address)
+    assert.equal(stream.identity?.providerScope, stream.endpoint.externalAccountId)
+    assert.equal(stream.messages.length, 1)
+    assert.equal(await f.prisma.commsContactIdentity.count({ where: {
+      organizationId: f.organizationId, provider: 'whatsapp', senderKey: '+447700900099',
+    } }), 0, 'letters and country code are never stripped to manufacture a phone identity')
+  } finally { await app.close() }
+}))
+
 test('signed HTTP intake survives provider outage, deduplicates and projects readback into the pinned Inbox', () => fixture(async f => {
   const app = Fastify()
   registerWhatsAppWebhookRoutes(app, f.runtime)

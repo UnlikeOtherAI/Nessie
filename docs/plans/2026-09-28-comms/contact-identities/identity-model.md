@@ -15,6 +15,7 @@ transport supplies; Nessie never derives it from message content.
 | `email` | `''` | The address, normalised by `normalizeAddress` (`packages/agent-mail/src/address.ts:108-115`): the angle-bracket part when present, trimmed, lower-cased, refused when it has no `@` or contains whitespace. No plus-tag or dot stripping: those equate distinct mailboxes. | The display-name part of `From`, when present | Global |
 | `sms` | `''` | A valid E.164 sender number with leading `+` | None unless the provider supplies a sender name later | Global |
 | `whatsapp` | `''` | `wa_id` as E.164 with a leading `+` (Meta supplies digits without it) | The profile name Meta supplies with the message | Global: the same number reaching two business numbers is one identity |
+| `whatsapp` (username-only) | `CommsEndpoint.externalAccountId` | Exact business-scoped ID, including country prefix and optional `ENT` segment | Provider-supplied profile name, when available | Scoped to the connected channel account; never matched to a phone by extracting digits |
 | `instagram` | `CommsEndpoint.externalAccountId` (`schema.prisma:10931`), the Instagram professional account | The Instagram-scoped user id (IGSID) | The username the adapter fetched, lower-cased, stored separately as `handle` | Scoped: a person messaging two Instagram accounts has two IGSIDs |
 | `facebook` | The page id | The page-scoped user id (PSID) | The profile name | Scoped per page |
 
@@ -75,7 +76,7 @@ export const resolveContactIdentity = (
 
 - `email`: `normalizeAddress(from)`; null when it refuses. The display-name
   part becomes `senderLabel`.
-- `whatsapp`: `+` + digits of `waId`; `profileName` becomes `senderLabel`.
+- `whatsapp`: validate a numeric `waId` before adding `+`; preserve a business-scoped ID verbatim under the channel account scope. Never strip letters to manufacture a telephone identity. `profileName` becomes `senderLabel`.
 - `instagram`: `igsid` as given; `username` lower-cased into `handle`.
 - On a hit it updates `lastSeenAt` and, when the provider sent a label, `senderLabel`, `nameKey` and `handle` (the newest label wins; it is a transport fact, not a profile).
 - On a miss it creates the identity and a new `CommsContact` in the endpoint's team.

@@ -3,6 +3,14 @@
 Implementation is in progress. The provider adapter and durable customer signup
 are implemented; production activation, funded incoming-message intake,
 WhatsApp pricing/prepaid settlement and message sending remain outstanding.
+The US1 transport now supports one-attempt text and Content API template sends,
+with exact account/address receipt binding and per-dispatch status callbacks.
+This is not yet wired to customer Send: durable UOA admission, service-window
+enforcement and current template approval must precede dispatch. Template sends
+omit Body and MediaUrl; an uncertain response is never retried by the adapter.
+The shared reply policy reports WhatsApp's 24-hour customer-service window and
+1,600-character transport limit. Facebook's Human Agent permission never extends
+the WhatsApp window. This policy is not proof of funded dispatch or delivery.
 Keep `NESSIE_WHATSAPP_TECH_PROVIDER_APPROVED` unset until those gates and the
 one-time Meta/Twilio provider approval have passed. A connected provider sender
 currently creates a **read-only** channel, never permission to spend credits.
@@ -100,6 +108,17 @@ The implemented read-only channel must not imply that this review, funded
 traffic admission or actual inbound delivery has passed.
 
 ## Durable custody and recovery
+
+Incoming addresses accept both E.164 numbers and Twilio's opaque business-scoped
+user IDs (`CC.ID` and `CC.ENT.ID`). The exact address survives provider readback,
+Inbox stream creation and contact resolution. Phone identities remain shared
+inside the selected team; opaque identities are scoped to the connected channel
+account until broader portfolio custody is attested. Letters are never removed
+to infer a phone number, and an unverified `ExternalUserId` alias cannot merge
+contacts. This follows the provider's
+[username addressing contract](https://www.twilio.com/docs/whatsapp/key-concepts#usernames-for-users).
+The focused gate includes malformed-address checks and signed HTTP intake of
+a username-only message through actual PostgreSQL and synthetic provider readback.
 
 `comms_whatsapp_connect_sessions` retains product references, input and original
 authorization; it stores no UOA profile or membership mirror. A business is

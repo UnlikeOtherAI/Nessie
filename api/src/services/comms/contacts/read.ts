@@ -1,4 +1,5 @@
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import { normaliseCrmPhone } from '@nessie/team-admin'
 import { selectedTeamIdOf } from '@nessie/db'
 import { organizationPersonNames } from '../../organization-person-names.js'
 import type {
@@ -256,7 +257,8 @@ export const loadContactSummaries = async (
       recordLink: linked ? contactRecordLinkView(linked, users) : null,
       lifecycle: record?.lifecycle ?? null,
       email: record?.emails[0] ?? rows.find((row) => row.provider === 'email')?.senderKey ?? null,
-      phone: record?.phones[0] ?? rows.find((row) => row.provider === 'whatsapp')?.senderKey ?? null,
+      phone: record?.phones[0] ?? rows.find((row) => row.provider === 'whatsapp'
+        && normaliseCrmPhone(row.senderKey))?.senderKey ?? null,
       openConversations: openCounts.get(contact.id) ?? 0,
       hasOpenSuggestion: suggested.has(contact.id),
       lastSeenAt: rows[0]!.lastSeenAt.toISOString(),

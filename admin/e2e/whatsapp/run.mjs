@@ -200,7 +200,7 @@ try {
         await page.getByRole('link', { name: 'Customer support', exact: false }).click()
         await page.getByRole('button', { name: 'Open Inbox', exact: true }).waitFor()
       } else await page.getByText('Not active yet', { exact: true }).waitFor()
-      await control('inbound')
+      await control(width === 390 ? 'inbound?username=true' : 'inbound')
       await page.getByRole('button', { name: 'Open Inbox', exact: true }).click()
       await page.getByText('Bonjour, can I book a table for Friday?', { exact: false }).first().waitFor()
       assert.equal(await page.getByText('Callback text is not used as the stored message.', { exact: false }).count(), 0)
@@ -208,6 +208,7 @@ try {
       await incoming.click()
       await page.locator('[data-virtual-transcript]').getByText('Bonjour, can I book a table for Friday?',
         { exact: true }).waitFor()
+      if (width === 390) await page.getByText('US.ABC447700900099', { exact: true }).first().waitFor()
       await page.evaluate(() => window.__fixtureOpenRoute('/comms/accounts'))
       await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
       await page.getByTestId('add-channel-whatsapp').getByRole('button').click()
@@ -251,7 +252,8 @@ try {
         completedAt: new Date().toISOString(), passed: true, externalProviders: 'synthetic',
         database: 'dedicated PostgreSQL', flows: ['signup', 'cancellation', 'permission recovery',
           'provider refusal and retry', 'uncertain registration recovery', 'channel detail',
-          'duplicate callback to Inbox reader', 'hosted completion and expiry'] }, null, 2) + '\n')
+          'duplicate callback to Inbox reader', ...(width === 390 ? ['username-only Inbox address'] : []),
+          'hosted completion and expiry'] }, null, 2) + '\n')
       process.stdout.write(`WhatsApp desktop/phone flow passed at ${width}px\n`)
     } catch (error) {
       await shot(page, 'failure', width).catch(() => {})

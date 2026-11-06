@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { SmsE164, smsSid } from './sms-provider-request.js'
 import { twilioProviderRequest, TwilioProviderError } from './twilio-provider-request.js'
 import { twilioMessageSid } from './twilio-message-media.js'
+import { WhatsAppAddress, WhatsAppPhoneAddress } from './whatsapp-address.js'
+export { WhatsAppAddress } from './whatsapp-address.js'
 
 const MetaId = z.string().regex(/^[1-9]\d{4,29}$/)
 const Account = z.object({
@@ -20,7 +22,6 @@ const Sender = z.object({
 })
 const SenderPage = z.object({ senders: z.array(Sender).max(50),
   meta: z.object({ next_page_url: z.string().url().nullable() }) })
-export const WhatsAppAddress = z.string().regex(/^whatsapp:\+[1-9]\d{6,14}$/)
 export const WhatsAppMessageSid = twilioMessageSid
 export const WhatsAppProviderMessage = z.object({
   sid: WhatsAppMessageSid, account_sid: smsSid('AC'), from: WhatsAppAddress, to: WhatsAppAddress,
@@ -39,6 +40,23 @@ export type WhatsAppProvider = ReturnType<typeof createWhatsAppProvider>
 export type WhatsAppSenderBinding = {
   phoneNumber: string; wabaId: string; displayName: string; inboundUrl: string; statusUrl: string
 }
+
+const SendMessage = z.object({
+  from: WhatsAppPhoneAddress, to: WhatsAppAddress,
+  statusCallback: z.string().url().refine(value => {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.hash
+  }),
+  content: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('text'), body: z.string().min(1).max(3200)
+      .refine(value => [...value].length <= 1600) }).strict(),
+    z.object({ kind: z.literal('template'), contentSid: smsSid('HX'),
+      variables: z.record(z.string().min(1).max(100), z.string().max(1600))
+        .refine(value => Object.keys(value).length <= 100),
+    }).strict(),
+  ]),
+}).strict()
+export type WhatsAppProviderSend = z.infer<typeof SendMessage>
 
 const parse = <T>(schema: z.ZodType<T>, value: unknown, mutation = false): T => {
   const result = schema.safeParse(value)
@@ -192,6 +210,23 @@ export const createWhatsAppProvider = (input: {
         throw new TwilioProviderError('MESSAGE_BINDING_MISMATCH')
       }
       return message
+    },
+    /** Transport only: the caller must claim durable financial and messaging authority before this one attempt. */
+    async sendMessage(credential: WhatsAppProviderCredential, value: WhatsAppProviderSend) {
+      const message = SendMessage.parse(value)
+      const fields: Record<string, string> = {
+        From: message.from, To: message.to, StatusCallback: message.statusCallback,
+        ...(message.content.kind === 'text' ? { Body: message.content.body }
+          : { ContentSid: message.content.contentSid, ContentVariables: JSON.stringify(message.content.variables) }),
+      }
+      const result = parse(WhatsAppProviderMessage, await request(credential, 'api',
+        `/2010-04-01/Accounts/${credential.accountSid}/Messages.json`, { fields }), true)
+      if (result.account_sid !== credential.accountSid || result.from !== message.from || result.to !== message.to
+        || result.direction !== 'outbound-api'
+        || (message.content.kind === 'text' && result.body !== message.content.body)) {
+        throw new TwilioProviderError('MESSAGE_BINDING_MISMATCH', true)
+      }
+      return result
     },
   }
 }

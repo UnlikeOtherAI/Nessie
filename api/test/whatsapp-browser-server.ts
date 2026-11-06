@@ -121,12 +121,13 @@ await withFixture(async f => {
   app.post('/api/__fixture/discover', async () => {
     provider.state.hideSender = false; return { ok: true }
   })
-  app.post('/api/__fixture/inbound', async () => {
+  app.post<{ Querystring: { username?: string } }>('/api/__fixture/inbound', async request => {
     const sender = await f.prisma.commsWhatsAppSender.findFirstOrThrow({ where: {
       organizationId: f.organizationId, state: 'online' }, include: { business: true } })
     const messageSid = `SM${randomUUID().replaceAll('-', '')}`
     const fields = { AccountSid: provider.child.accountSid, MessageSid: messageSid,
-      From: 'whatsapp:+447700900099', To: `whatsapp:${sender.phoneNumber}`, NumMedia: '0',
+      From: request.query.username === 'true' ? 'whatsapp:US.ABC447700900099' : 'whatsapp:+447700900099',
+      To: `whatsapp:${sender.phoneNumber}`, NumMedia: '0',
       Body: 'Callback text is not used as the stored message.' }
     provider.messages.set(messageSid, { sid: messageSid, account_sid: provider.child.accountSid,
       from: fields.From, to: fields.To, body: 'Bonjour, can I book a table for Friday?', num_media: '0',

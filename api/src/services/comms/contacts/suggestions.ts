@@ -12,6 +12,7 @@ import {
   contactNameContentHash,
   CustomerProviderError,
   evaluateLocalContactEvidence,
+  normaliseCrmPhone,
   upsertContactSuggestion,
   type CustomerProvider,
 } from '@nessie/team-admin'
@@ -51,7 +52,8 @@ const evaluateCrmEvidence = async (
   identity: EvaluatedIdentity,
 ): Promise<void> => {
   const lookup = identity.provider === 'email' ? { email: identity.senderKey }
-    : identity.provider === 'whatsapp' ? { phone: identity.senderKey } : null
+    : identity.provider === 'whatsapp' && normaliseCrmPhone(identity.senderKey)
+      ? { phone: identity.senderKey } : null
   if (!lookup) return
   const records = await provider.findByIdentity(lookup)
   for (const record of records) {
