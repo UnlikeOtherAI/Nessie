@@ -14,6 +14,8 @@ import { metaApp, metaRouteDeps, withMetaFixture, type MetaFixture } from './com
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const privateInputDate = '2037-07-19'
+const activityTime = Date.parse('2026-11-06T12:00:00.000Z')
 
 const requestsApp = (fixture: MetaFixture, userId: string) => {
   const app = metaApp()
@@ -66,16 +68,18 @@ const seed = async (fixture: MetaFixture) => {
   const waiting = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: inbound.id, streamId: stream.id, agentId: agent.id,
-    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'awaiting_approval',
+    customerAddress: stream.customerAddress, input: { Date: privateInputDate }, status: 'awaiting_approval',
+    createdAt: new Date(activityTime - 90_000),
   } })
   const running = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: later.id, streamId: stream.id, agentId: agent.id,
-    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'running', runId: run.id,
+    customerAddress: stream.customerAddress, input: { Date: privateInputDate }, status: 'running', runId: run.id,
+    createdAt: new Date(activityTime - 80_000),
   } })
   const activity = (requestId: string, status: string, at: number) => prisma.commsActivity.create({ data: {
     organizationId, endpointId, conversationId: conversation.id, actorAgentId: agent.id, kind: 'service_request',
-    detail: { requestId, serviceId: service.id, status }, createdAt: new Date(Date.now() - at),
+    detail: { requestId, serviceId: service.id, status }, createdAt: new Date(activityTime - at),
   } })
   await activity(waiting.id, 'proposed', 60_000)
   await activity(waiting.id, 'awaiting_approval', 50_000)
@@ -101,7 +105,11 @@ databaseTest('a reader sees each request once, at its newest status, linked to i
       assert.equal(requests[0]?.serviceName, 'Book a table')
       assert.deepEqual(requests[0]?.activity, { endpointId: fixture.facebookEndpointId, threadId: null })
       assert.deepEqual(requests[1]?.activity, { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id })
-      assert.equal(JSON.stringify(requests).includes('2026-11-06'), false, 'field values never leave the request')
+      assert.deepEqual(requests.map((row) => row.at), [
+        '2026-11-06T11:59:10.000Z', '2026-11-06T11:59:30.000Z',
+      ])
+      assert.equal(JSON.stringify(requests).includes(privateInputDate), false, 'field values never leave the request')
+      for (const row of requests) assert.equal(Object.hasOwn(row, 'input'), false)
     } finally {
       await app.close()
       await fixture.prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
