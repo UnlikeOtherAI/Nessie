@@ -113,7 +113,7 @@ const columns: BoardColumnView[] = [
 const board = {
   columns: columns.map((column, position) => ({ ...column, boardId: BOARD, position, stateBindings: [] })),
   filter: { sources: 'all' }, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', systemNameKey: null, position: 0,
-  projectId: PROJECT, style: 'kanban',
+  projectId: PROJECT,
 }
 
 const task = (n: number, title: string, columnId: string, extra: Record<string, unknown> = {}) => ({

@@ -77,7 +77,6 @@ runDatabaseTest('the Designer stands up a project and a channel in its team', as
       select: {
         isDefault: true,
         name: true,
-        style: true,
         columns: { select: { category: true, name: true }, orderBy: { position: 'asc' } },
       },
     },

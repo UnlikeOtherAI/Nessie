@@ -44,10 +44,16 @@ For file-menu, import and skill-discovery changes, use the existing wireframe
 gate above; do not run executor or native suites. Also run the knowledge,
 worker and API `test:platform-skills` gates when the catalogue policy changes.
 The browser journey now selects real page files, checks reload and browser Back,
-opens component previews and configuration source, and verifies a shared footer
+shows only page names, hides components/configuration, and verifies a shared footer
 module edit from a different page. Match Before/After screenshots on the package
-reading pane at desktop and phone widths. The component preview and Files sheet
-are new states with no prior equivalent.
+reading pane at desktop and phone widths. The Files sheet uses the same page-only list as the desktop tree. Existing component files remain available to the editor and portable export.
+
+The admin gate includes the Documents tree/category model and project Docs
+children. Its tests remain unit-only. Browser checks cover `.wf` display names,
+page-only menus, saved page selection and the shared Agents category heading.
+ZIP upload verification must use the existing package import endpoint and
+inspect extracted logical files, including reusable components, before checking
+the `.wf.zip` download round trip. Rejecting a malformed ZIP must not add a page.
 
 The [5 November file-menu evidence](../evidence/wireframe-file-menu-20261105/)
 records Maxis browser results, actual base/final captures, and the separate

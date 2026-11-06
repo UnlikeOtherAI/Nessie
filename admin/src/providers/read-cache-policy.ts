@@ -1,7 +1,7 @@
 import { sha256Hex } from '../lib/sha256-hex'
 import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
-  AgentConversationSummarySchema, AgentDmNavigationRecordSchema, AgentMenuRecordSchema,
+  AgentConversationSummarySchema, AgentDmNavigationRecordSchema,
   FavoriteRecordSchema, PaginationMetaSchema,
   SavedBoardCardsSchema, SavedBoardDefinitionSchema, SavedProjectRecordSchema,
   SavedProjectDirectoryEntrySchema, type MeResponse,
@@ -15,6 +15,10 @@ import { favoriteKeys } from '../facades/favorites/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { taskKeys } from '../facades/tasks/keys'
 import { paginationKeys } from '../lib/query-keys'
+import {
+  AgentNavigationSchema, ChannelNavigationSchema, UserNavigationSchema,
+} from '../lib/navigation-read-projections'
+import { userKeys } from '../facades/users/keys'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 
@@ -96,8 +100,10 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
     return first ? { pages: [first], pageParams: [undefined] } : undefined
   }
   let schema: z.ZodTypeAny | undefined
-  if (same(key, agentKeys.menu('visible')) || same(key, agentKeys.menu('all'))) schema = AgentMenuRecordSchema.array()
+  if (same(key, agentKeys.menu('visible')) || same(key, agentKeys.menu('all'))) schema = AgentNavigationSchema.array()
   else if (same(key, channelKeys.agentNavigation)) schema = AgentDmNavigationRecordSchema.array()
+  else if (same(key, channelKeys.navigation)) schema = ChannelNavigationSchema.array()
+  else if (same(key, userKeys.navigation)) schema = UserNavigationSchema.array()
   else if (same(key, favoriteKeys.all)) schema = FavoriteRecordSchema.array()
   else if (same(key, projectKeys.all)) schema = SavedProjectRecordSchema.array()
   else if (isDirectoryPage(key)) schema = DirectoryPageSchema
@@ -108,7 +114,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   return result?.success ? result.data : undefined
 }
 
-/** Live admission only. No identity, hierarchy or permission values reach disk. */
+/** Live admission determines the binding; the stored scope never carries authority fields. */
 export const readCacheScope = (baseUrl: string, me: MeResponse): string => {
   const authority = JSON.stringify([
     baseUrl.replace(/\/$/, ''), me.user.id, me.context.organizationId, me.context.projectId, me.context.teamId,

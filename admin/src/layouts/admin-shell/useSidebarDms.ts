@@ -5,7 +5,8 @@ import { isExternalAgentChannel } from '../../facades/personal-assistant/channel
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
 import { useAgentMenu } from '../../facades/agents/menu-navigation';
 import { useAgentDmNavigation } from '../../facades/channels/menu-navigation';
-import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client';
+import type { AgentRecord, ChannelRecord, MeResponse } from '../../lib/api-client';
+import type { UserNavigationRecord } from '../../lib/navigation-read-projections';
 import {
   resolveAgentDms,
   resolvePeopleDirectory,
@@ -36,7 +37,7 @@ type UseSidebarDmsInput = {
    * resolve to no agent at all and be dropped from the list entirely.
    */
   systemAgents: AgentRecord[];
-  users: UserRecord[];
+  users: UserNavigationRecord[];
 };
 
 type UseSidebarDmsResult = {
