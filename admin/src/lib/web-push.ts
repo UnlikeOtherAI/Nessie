@@ -29,12 +29,26 @@ export const serviceWorkerUrl = (): string => {
 export const registerServiceWorker = async (): Promise<ServiceWorkerRegistration> => {
   const script = serviceWorkerUrl()
   const scope = `${currentTeamPath()}/`
-  if (import.meta.env?.PROD && isNativeShell()) {
+  const native = import.meta.env?.PROD && isNativeShell()
+  if (native) {
     const existing = await navigator.serviceWorker.getRegistration(scope)
     const installed = existing?.active ?? existing?.waiting ?? existing?.installing
-    if (installed?.scriptURL === new URL(script, window.location.href).href) return existing!
+    if (installed?.scriptURL === new URL(script, window.location.href).href
+      && existing?.updateViaCache === 'all') return existing
   }
-  return navigator.serviceWorker.register(script, { scope })
+  return navigator.serviceWorker.register(script, { scope, ...(native ? { updateViaCache: 'all' as const } : {}) })
+}
+
+/** Protocol recovery bypasses the bounded HTTP lifetime of native control code. */
+export const refreshNativeServiceWorker = async (registration: ServiceWorkerRegistration): Promise<void> => {
+  await Promise.all([serviceWorkerUrl(), '/native-admin-cache-store.js', '/native-admin-cache-worker.js',
+    '/native-admin-cache-copy.js'].map(async (path) => {
+    const response = await fetch(path, { cache: 'reload', credentials: 'omit', redirect: 'error',
+      signal: AbortSignal.timeout(3_000) })
+    if (!response.ok) throw new Error('Native cache worker unavailable')
+    await response.arrayBuffer()
+  }))
+  await registration.update()
 }
 
 /** True when this browser exposes the full service-worker + push + permission stack. */
