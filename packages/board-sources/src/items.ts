@@ -114,6 +114,8 @@ export type SyncCheckpoint = {
   openIssuesBackfilled?: boolean
   /** GitHub repository history is complete, including closed issues of every age. */
   repositoryHistoryBackfilled?: boolean
+  /** GitHub repository issues refreshed after correcting closed/not-planned archival. */
+  githubClosedStatesBackfilled?: boolean
 }
 
 export type SyncPage = {

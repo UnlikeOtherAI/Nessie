@@ -222,7 +222,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       if (isRepository(container)) {
         // Two lanes over one checkpoint, Linear's state machine: issues, then
         // the repository's comments flat on their own clock.
-        return checkpoint.lane === 'comments'
+        return checkpoint.lane === 'comments' && checkpoint.githubClosedStatesBackfilled
           ? fetchCommentsLane(http, ctx, container, checkpoint)
           : fetchIssuesLane(http, ctx, container, checkpoint, options)
       }
