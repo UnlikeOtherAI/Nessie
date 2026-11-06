@@ -51,6 +51,9 @@ export const writeNativeAdminBundle = async (root) => {
     await writeFile(join(archive, 'objects', object), content.get(file.url.slice(1)), { flag: 'wx' }).catch((error) => {
       if (error.code !== 'EEXIST') throw error
     })
+    if (digest(await readFile(join(archive, 'objects', object))) !== file.sha256) {
+      throw new Error(`Immutable admin object differs: ${object}`)
+    }
   }
   await writeFile(join(root, 'index.html'), entry)
   await writeFile(join(archive, 'manifests', `${version}.json`), manifest)

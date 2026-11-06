@@ -19,6 +19,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
   let heldSession = null
   let releaseSession
   let refusedSession = false
+  const barriers = new Map()
   const nginx = await readFile(new URL('../../../infrastructure/docker/admin-nginx.conf', import.meta.url), 'utf8')
   const csp = `${/set \$csp_base "([^"]+)";/.exec(nginx)[1]}; frame-ancestors 'none'`
   const requests = []
@@ -29,6 +30,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       const record = { path, at: Date.now(), status: 200, bytes: 0, api: path.startsWith('/api/') }
       requests.push(record)
       response.once('finish', () => { record.finishedAt = Date.now() })
+      if (barriers.has(path)) await barriers.get(path).promise
       if (offline && !record.api) {
         record.status = 503; response.writeHead(503).end(); return
       }
@@ -143,6 +145,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
     releaseSession: () => { heldSession = null; releaseSession?.() },
     refuseSession: (refused) => { refusedSession = refused },
     resetRequests: () => { requests.length = 0 },
+    holdPath: (path) => {
+      let release
+      const promise = new Promise((done) => { release = done })
+      barriers.set(path, { promise, release })
+    },
+    releasePath: (path) => { barriers.get(path)?.release(); barriers.delete(path) },
     close: () => new Promise((done) => {
       for (const socket of sockets) socket.destroy()
       server.closeAllConnections(); server.close(done)
