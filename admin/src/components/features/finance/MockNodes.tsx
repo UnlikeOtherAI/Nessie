@@ -63,8 +63,9 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'table': {
       const columns = props.columns as { key: string; label: string }[]
       const rows = props.rows as Record<string, unknown>[]
-      return <DataTable label={columns.map(column => column.label).join(' · ')} expandable={false}
-        columns={columns.map(column => ({ key: column.key, header: column.label, render: row => mockText(row[column.key]) }))}
+      return <DataTable<Record<string, unknown>> label={columns.map(column => column.label).join(' · ')} expandable={false}
+        columns={columns.map(column => ({ key: column.key, header: column.label,
+          render: row => mockText(row[column.key]) }))}
         rows={rows} rowKey={row => `${node.id}-${rows.indexOf(row)}`} />
     }
     case 'tab_bar': {
