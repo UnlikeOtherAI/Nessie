@@ -62,6 +62,20 @@ for diagnosis. The old CTO service remains unloaded with automatic relaunch
 disabled; it must not resume its pre-migration runtime. End-to-end updating and
 working local controls remain unverified.
 
+Read-only sampling found repeated whole-payload hashing and signature checks
+blocking socket acceptance and status responses. Three later requests returned
+the protected 0.9.0 revision and automatic-update policy in 5.0–6.3 seconds,
+exceeding the native client's five-second deadline. Public `ee2e513` separates
+worker supervision from acceptance and shares one verified installation snapshot
+between status version and eligibility. It also avoids unrelated restart/health
+verification; no trust result is cached across requests. The Mac passed 43 native
+tests and 17 updater tests, including kernel-image binding through a launch
+symlink. These fixes are pushed and pinned here but are not installed yet.
+The exact-release CLI also exposed unprivileged cross-account process-query
+denials; its lifetime inventory requires a proper fix before CLI success or
+credential custody can be claimed. No guard was bypassed, no journal cleared,
+and the running helper was not restarted to conceal either failure.
+
 The pinned `54c6175` additionally binds detached DEB/RPM signatures into the
 release candidate and checksum files. All seven package-contract tests passed
 on Maxis. Verification-key packages installed, ran as a regular user and preserved
