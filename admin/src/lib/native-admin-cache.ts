@@ -79,6 +79,7 @@ const currentWorker = async (): Promise<ServiceWorker> => {
   if (readiness) return readiness
   const work = (async () => {
     const deadline = Date.now() + 20_000
+    let requestedUpgrade = false
     while (Date.now() < deadline) {
       const target = navigator.serviceWorker.controller ?? value.active
       if (target && target.state !== 'redundant') {
@@ -88,7 +89,12 @@ const currentWorker = async (): Promise<ServiceWorker> => {
           if (target === (navigator.serviceWorker.controller ?? value.active) && usableWorker(target)) {
             readyTarget = target; return target
           }
-        } catch { /* An installed push-only worker must yield to the cache worker. */ }
+        } catch {
+          if (!requestedUpgrade) {
+            requestedUpgrade = true
+            void value.update().catch(() => undefined)
+          }
+        }
       }
       await controlChange(value)
     }

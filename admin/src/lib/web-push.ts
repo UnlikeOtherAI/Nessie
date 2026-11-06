@@ -26,8 +26,16 @@ export const serviceWorkerUrl = (): string => {
     ? `${scoped}${scoped.includes('?') ? '&' : '?'}nativeCache=1` : scoped
 }
 
-export const registerServiceWorker = (): Promise<ServiceWorkerRegistration> =>
-  navigator.serviceWorker.register(serviceWorkerUrl(), { scope: `${currentTeamPath()}/` })
+export const registerServiceWorker = async (): Promise<ServiceWorkerRegistration> => {
+  const script = serviceWorkerUrl()
+  const scope = `${currentTeamPath()}/`
+  if (import.meta.env?.PROD && isNativeShell()) {
+    const existing = await navigator.serviceWorker.getRegistration(scope)
+    const installed = existing?.active ?? existing?.waiting ?? existing?.installing
+    if (installed?.scriptURL === new URL(script, window.location.href).href) return existing!
+  }
+  return navigator.serviceWorker.register(script, { scope })
+}
 
 /** True when this browser exposes the full service-worker + push + permission stack. */
 export const isWebPushSupported = (): boolean =>

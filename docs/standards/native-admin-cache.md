@@ -43,6 +43,11 @@ an unaccepted deployment or seed it beside the installation's selection. Every
 explicit dismissal advances the consent generation, fencing activation by an
 older in-flight acceptance, including one whose renderer has been replaced.
 
+Native startup reuses an existing registration with the matching script URL.
+Repeated `register()` calls trigger avoidable WKWebView control-script downloads.
+An unsupported cache protocol explicitly requests a worker update; the engine's
+ordinary periodic worker checks remain enabled.
+
 The nginx image publishes content-addressed objects and manifests into the
 explicit named volume `nessie-admin-release-archive`, outside every checkout.
 Objects are deduplicated by hash; an existing immutable filename is never
