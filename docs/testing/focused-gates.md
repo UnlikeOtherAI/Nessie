@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Managed WhatsApp: export an isolated `DATABASE_URL`, then run `pnpm exec turbo run
+test:whatsapp --filter=@nessie/team-admin --concurrency=2`. Provider tests exercise
+subaccount and sender ownership, interrupted-create discovery, callback binding,
+pagination and uncertain responses, plus the existing SMS regional-routing gates.
+Synthetic receipts do not establish Meta approval or production delivery.
+
 Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`

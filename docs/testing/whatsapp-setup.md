@@ -66,13 +66,13 @@ portfolio. The original Nessie app and its registered number were preserved.
   The actual App Review page reads **Not submitted**, and Submit is disabled.
   The onboarding overview's **In review** badge does not establish submission.
 - Required permission API tests each show **0 of 1**. Sending/receiving and
-  template-creation recordings have not been made or uploaded. A controlled
-  WhatsApp recipient readable in the app or WhatsApp Web was requested.
-- The data-handling declaration awaits the responsible legal entity and the
-  company's national-security disclosure history and processes. The public
-  policy names the Czech s.r.o.; the verified Meta portfolio has UK business
-  details. These facts must be resolved rather than guessed or copied from
-  another app. The published policy is labelled draft and also still describes
+  template-creation recordings have not been made or uploaded.
+- On 6 November the user confirmed **UnlikeOtherAI s.r.o., Czechia** as the
+  responsible entity and described it as a brand-new company. The declaration
+  now names that entity and Czech Republic, with no past national-security
+  disclosures. Processor access is marked Yes; the processor-country inventory
+  and formal request-handling processes remain unconfirmed, not fabricated.
+  The published policy is labelled draft and also still describes
   old durable identity mirrors; reconcile it with the current identity standard
   before treating it as an accurate account of the integration.
 - Meta's icon upload returns HTTP 200 with error `1357032`, **Something went
@@ -94,6 +94,14 @@ Nessie transport. No customer onboarding code or WhatsApp billing was added by
 these dashboard changes.
 
 ## Completing the managed connection
+
+The user identified `+447972574949` as the administrator's private number,
+not the production sender. `+447863754949` remains the registration and test
+sender. Facebook's fresh-authentication SMS challenge was completed on
+6 November; it authenticated the platform administrator, not a customer's
+WhatsApp number. No access token appeared afterward and no WhatsApp test message
+was sent. Customer onboarding must use each customer's own Meta login and
+number verification, without another administrator approval per customer.
 
 The user requires the same managed arrangement as Twilio SMS: customers connect
 from Clients and spend UOA-managed team credits, while Nessie configures the

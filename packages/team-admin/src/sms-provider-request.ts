@@ -1,5 +1,7 @@
 import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
+import { twilioProviderRequest, TwilioProviderError as SmsProviderError } from './twilio-provider-request.js'
+export { TwilioProviderError as SmsProviderError } from './twilio-provider-request.js'
 
 export type SmsProviderConfig = {
   accountSid: string
@@ -8,13 +10,6 @@ export type SmsProviderConfig = {
   apiKeySid: string
   apiKeySecret: string
   webhookAuthToken: string
-}
-
-export class SmsProviderError extends Error {
-  constructor(readonly code: string, readonly uncertain = false) {
-    super('SMS provider operation unavailable')
-    this.name = 'SmsProviderError'
-  }
 }
 
 export type SmsProviderTransport = typeof safeFetch
@@ -59,38 +54,11 @@ export const smsProviderRequest = async (
     : `https://${service}.twilio.com`
   // A global operation must never accidentally send an SMS payload to US1.
   if (!regional && /\/Messages(?:[/.?]|$)/.test(path)) throw new SmsProviderError('REGION_ROUTE_INVALID')
-  let response: Response
-  try {
-    response = await context.fetchImpl(`${origin}${path}`, {
-      method,
-      redirect: 'error',
-      signal: AbortSignal.timeout(30_000),
-      headers: {
-        Authorization: 'Basic ' + Buffer.from(
-          `${credentials.apiKeySid}:${credentials.apiKeySecret}`,
-        ).toString('base64'),
-        ...(!input.multipart && input.fields ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
-      },
-      ...(input.multipart ? { body: input.multipart }
-        : input.fields ? { body: new URLSearchParams(input.fields) } : {}),
-    })
-  } catch {
-    throw new SmsProviderError('TRANSPORT_UNAVAILABLE', method !== 'GET')
-  }
-  if (response.ok && input.expectedStatus !== undefined && response.status !== input.expectedStatus) {
-    throw new SmsProviderError('INVALID_RESPONSE', method !== 'GET')
-  }
-  if (response.status === 204) return null
-  let body: unknown
-  try { body = await response.json() } catch {
-    throw new SmsProviderError('INVALID_RESPONSE', method !== 'GET')
-  }
-  if (!response.ok) {
-    const code = z.object({ code: z.number().int() }).safeParse(body)
-    throw new SmsProviderError(code.success ? `TWILIO_${code.data.code}` : 'PROVIDER_REFUSED',
-      method !== 'GET' && response.status >= 500)
-  }
-  return body
+  return twilioProviderRequest({ origin, path, method, username: credentials.apiKeySid,
+    password: credentials.apiKeySecret, fetchImpl: context.fetchImpl,
+    expectedStatus: input.expectedStatus,
+    ...(input.multipart ? { multipart: input.multipart } : { fields: input.fields }),
+  })
 }
 
 export const SmsCountryCode = z.string().regex(/^[A-Z]{2}$/)

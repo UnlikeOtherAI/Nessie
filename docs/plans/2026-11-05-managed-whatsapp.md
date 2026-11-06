@@ -127,6 +127,13 @@ an AWS approval cannot be presumed valid for a Twilio-connected WABA.
 
 ## Remaining delivery gates
 
+The provider adapter in `packages/team-admin/src/whatsapp-provider.ts` implements
+US1 customer subaccounts, Senders API v2, exact callback configuration and
+read-only discovery after uncertain creation. Credentials remain server-side.
+Its focused gate also exercises existing IE1 SMS routing; no number transfer or
+SMS webhook mutation is part of the WhatsApp adapter. This is infrastructure,
+not a completed customer connection flow or paid-send admission.
+
 - Complete Meta Tech Provider App Review with truthful data-handling answers
   and required sending/template demonstrations. Obtain the Twilio Partner
   Solution after Meta approval and configure Embedded Signup V4 on approved
