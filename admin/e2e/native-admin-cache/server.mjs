@@ -65,11 +65,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
           request: () => ({ url: () => url.href, method: () => request.method,
             postDataJSON: () => JSON.parse(body) }),
           fulfill: async ({ json, body, status = 200, contentType, headers = {} }) => {
-            if (path === '/api/auth/me' && json?.data?.user) {
+            const envelope = path === '/api/auth/me' && status === 200 ? json ?? JSON.parse(body) : null
+            if (envelope?.data?.user) {
               // Older menu fixtures predate the current provider enum. A
               // startup snapshot must pass the same schema as a real /me.
-              json = { ...json, data: MeResponseSchema.parse({ ...json.data,
-                auth: { ...json.data.auth, providerType: 'local-bootstrap' } }) }
+              json = { ...envelope, data: MeResponseSchema.parse({ ...envelope.data,
+                auth: { ...envelope.data.auth, providerType: 'local-bootstrap' } }) }
             }
             const payload = Buffer.from(json !== undefined ? JSON.stringify(json) : body ?? '')
             record.bytes = payload.length; record.status = status
