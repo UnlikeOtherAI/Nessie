@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { useIsProjectArchived } from '../../../../facades/projects/hooks'
 import { useTranslation } from 'react-i18next'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import {
@@ -18,6 +19,7 @@ export const CommentsSection = ({
   canResolve,
   composerRef,
   pageId,
+  projectId,
 }: {
   // Resolving/reopening changes shared page state and requires write access.
   // Creating, replying, reacting, and editing one's own comment require only
@@ -25,7 +27,9 @@ export const CommentsSection = ({
   canResolve: boolean
   composerRef?: RefObject<HTMLTextAreaElement | null>
   pageId: string
+  projectId?: string
 }) => {
+  const readOnly = useIsProjectArchived(projectId)
   const { t } = useTranslation('knowledgeContent')
   const me = useOptionalAuthSession()?.me ?? null
   const { data: comments = [] } = useKnowledgeAnnotations(pageId, 'comment')
@@ -36,7 +40,7 @@ export const CommentsSection = ({
   return (
     <section aria-labelledby="knowledge-comments-title">
       <SectionLabel as="h2" id="knowledge-comments-title" size="2xs">{t('comments')}</SectionLabel>
-      <div className="mt-3">
+      {!readOnly ? <div className="mt-3">
         <CommentComposer
           onSubmit={(body) => createComment.mutateAsync({ body })}
           pending={createComment.isPending}
@@ -44,7 +48,7 @@ export const CommentsSection = ({
           submitLabel={t('comment')}
           textareaRef={composerRef}
         />
-      </div>
+      </div> : null}
       <div className="mt-4 flex flex-col gap-3">
         {comments.length === 0 ? (
           <p className="text-sm text-[color:var(--tx3)]">{t('noCommentsYet')}</p>
@@ -57,6 +61,7 @@ export const CommentsSection = ({
               canResolve={canResolve}
               currentUserId={me?.user.id}
               key={comment.id}
+              readOnly={readOnly}
             />
           ))
         )}

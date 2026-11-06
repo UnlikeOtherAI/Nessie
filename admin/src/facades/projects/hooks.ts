@@ -35,6 +35,11 @@ export const useProjects = (enabled = true) => {
   })
 }
 
+export const useIsProjectArchived = (projectId: string | null | undefined): boolean => {
+  const { data: projects } = useProjects(Boolean(projectId))
+  return Boolean(projects?.find((project) => project.id === projectId)?.archivedAt)
+}
+
 /**
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.

@@ -238,10 +238,11 @@ const TaskDialogEditor = ({
 
   const archived = task ? isArchivedStatus(task.status) : false
   // The server decides; a viewer outside the project reads the ticket only.
-  const canEdit = (task ? task.viewerCanEdit : true) && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
+  const canEdit = (task ? task.viewerCanEdit : true)
+    && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
-  const canSubmit = !pending && (!pickDestination || destination.ready)
+  const canSubmit = canEdit && !pending && (!pickDestination || destination.ready)
 
   /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = async () => {
@@ -454,6 +455,7 @@ const TaskDialogEditor = ({
         ) : null}
 
         <TaskDialogActions
+          readOnly={!canEdit}
           archived={archived}
           canChangeStatus={!sourceManaged}
           canSubmit={canSubmit}

@@ -141,6 +141,7 @@ export const isProjectAccessibleToUser = async (
   prisma: ProjectAccessReader,
   viewer: ProjectViewer,
   projectId: string,
+  options: { activeOnly?: boolean } = {},
 ): Promise<boolean> => {
   // A soft-deleted project is gone for everybody, organisation admins included,
   // and so is another team's: every route that gates on this refuses either
@@ -150,6 +151,7 @@ export const isProjectAccessibleToUser = async (
       id: projectId,
       organizationId: viewer.organizationId,
       deletedAt: null,
+      ...(options.activeOnly ? { archivedAt: null } : {}),
       AND: [projectInTeamWhere(viewer.teamId)],
     },
   })

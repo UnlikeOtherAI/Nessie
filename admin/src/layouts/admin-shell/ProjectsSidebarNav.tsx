@@ -130,9 +130,9 @@ export const ProjectsSidebarNav = ({
 
   return (
     <>
-      <SidebarMenu expansion={controller} model={model} />
       {archiveProject.isError && archiveTarget === null ?
         <Notice role="alert" tone="danger">{t('projects.archiveError')}</Notice> : null}
+      <SidebarMenu expansion={controller} model={model} />
       <ConfirmDialog
         body={<><p>{t('projects.archiveBody')}</p>{archiveProject.isError ?
           <Notice role="alert" tone="danger">{t('projects.archiveError')}</Notice> : null}</>}

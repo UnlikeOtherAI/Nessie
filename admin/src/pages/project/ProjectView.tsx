@@ -415,7 +415,8 @@ export const ProjectView = () => {
                 ) : null}
                 <ProjectBoardTab
                   board={board}
-                  onAddToEpic={!project?.archivedAt && board && !board.archivedAt && !board.managedSourceId ? setAddToEpicId : undefined}
+                  onAddToEpic={!project?.archivedAt && board && !board.archivedAt && !board.managedSourceId
+                    ? setAddToEpicId : undefined}
                   onOpenTask={openTask}
                   projectId={projectId}
                 />

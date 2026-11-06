@@ -10811,6 +10811,7 @@ model DashboardWidget {
   dashboard Dashboard           @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   source    DashboardDataSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
 
+  @@index([archivedProjectDatasetId], map: "dashboard_widgets_archived_project_dataset_idx")
   @@index([organizationId, dashboardId])
   @@map("dashboard_widgets")
 }

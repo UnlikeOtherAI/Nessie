@@ -747,7 +747,7 @@ cover Board, Dashboard, Clients, native withdrawal and worker continuations.
 `DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
 refusal, late results after a team switch, coalesced subscribers, edits during
 an in-flight read, and team-scoped post-commit rename publication. It also checks
-targeted channel and project menu updates. `task-identity-directory.test.ts`
+targeted channel and project menu updates; [project archives](project-archives.md) covers archive and restore. `task-identity-directory.test.ts`
 verifies live board/detail/epic labels, preserved assignments and delegated
 private-worker identities, and exclusion of profile fields from saved cards. Realtime scope, revocation, single
 publication and SSE framing regressions cover the shared delivery boundary,
@@ -998,6 +998,3 @@ Saved record watch database gates and the local headless journeys, including aut
 temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
-
-Project archiving: see [project archives](project-archives.md) for the read-only
-contract and focused server/browser coverage.

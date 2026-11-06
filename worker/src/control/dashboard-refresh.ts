@@ -83,7 +83,7 @@ const publishDashboardsUsingSource = async (
     where: {
       organizationId,
       sourceId,
-      dashboard: { archivedAt: null },
+      dashboard: { archivedAt: null, project: { archivedAt: null } },
     },
     select: {
       dashboard: { select: { id: true, revision: true } },
@@ -152,17 +152,6 @@ export const refreshDashboardDataSource = async (
   // A source deleted or archived between enqueue and execution: cancel quietly
   // rather than fetching on behalf of something that no longer exists.
   if (!source) return 'skipped'
-  // A shared source still refreshes for active projects; archived widgets read
-  // their retained dataset and never follow this moving cache.
-  const activeWidget = await prisma.dashboardWidget.findFirst({ where: { sourceId: source.id,
-    dashboard: { archivedAt: null, project: { archivedAt: null, deletedAt: null } } }, select: { id: true } })
-  if (!activeWidget) {
-    await prisma.dashboardDataSource.updateMany({ where: { id: source.id,
-      refreshAttemptId: payload.attemptId }, data: { claimedAt: null,
-      nextRunAt: source.refreshMode === 'interval'
-        ? new Date(Date.now() + (source.intervalMinutes ?? 60) * 60_000) : null } })
-    return 'skipped'
-  }
 
   // `kind: http` is an invariant, but the columns became nullable to model
   // self-contained static sources. Keep an old/corrupt HTTP row from turning
@@ -173,6 +162,18 @@ export const refreshDashboardDataSource = async (
   if (!payload.authorityEpochId || !payload.attemptId || !source.claimedAt
     || payload.authorityEpochId !== source.currentAuthorityEpochId
     || payload.attemptId !== source.refreshAttemptId) return 'skipped'
+  // Sources can serve several projects, and an unattached source can still be
+  // previewed. Pause only when every existing consumer is in a project archive.
+  const consumers = await prisma.dashboardWidget.findMany({ where: { sourceId: source.id },
+    select: { dashboard: { select: { project: { select: { archivedAt: true } } } } } })
+  if (consumers.length > 0 && consumers.every((widget) => widget.dashboard.project.archivedAt)) {
+    await prisma.dashboardDataSource.updateMany({ where: { id: source.id,
+      refreshAttemptId: payload.attemptId, currentAuthorityEpochId: payload.authorityEpochId,
+      archivedAt: null }, data: { claimedAt: null,
+      nextRunAt: source.refreshMode === 'interval'
+        ? new Date(Date.now() + (source.intervalMinutes ?? 60) * 60_000) : null } })
+    return 'skipped'
+  }
   let authority
   try {
     authority = await prepareDashboardSourceAuthority(prisma, source, { admission: deps.humanAuthorityAdmission })

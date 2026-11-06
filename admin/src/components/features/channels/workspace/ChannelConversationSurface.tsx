@@ -331,6 +331,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               {visibleActiveTab === 'messages' && sessionHome ? <AgentSessionHome {...sessionHome} />
                 : visibleActiveTab === 'messages' ? (
                 <ChannelMessageFeed
+                  readOnly={!roomControls.canPost}
                   channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel?.viewerCanConfigureAnnouncements}
                   channelId={activeChannel?.id ?? null}

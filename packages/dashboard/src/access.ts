@@ -209,7 +209,8 @@ export const resolveDashboardAccess = async (
   // resolving while nothing new can be written.
   const mutating = capability !== 'view'
   if (mutating) {
-    const project = await prisma.project.findUnique({ where: { id: dashboard.projectId }, select: { archivedAt: true } })
+    const project = await prisma.project.findUnique({ where: { id: dashboard.projectId },
+      select: { archivedAt: true } })
     if (!project || project.archivedAt) return DENIED
   }
   if (dashboard.archivedAt && mutating && capability !== 'archive') return DENIED
