@@ -10,7 +10,8 @@
   },
   "row": {
     "label": "{{title}} — {{program}} sur {{computer}}",
-    "title": "{{program}} dans {{folder}}"
+    "title": "{{program}} dans {{folder}}",
+    "waiting": "En attente de saisie"
   },
   "filter": {
     "label": "Restreindre la liste",
@@ -23,7 +24,9 @@
   },
   "list": {
     "loading": "Lecture de vos ordinateurs…",
-    "error": "Vos ordinateurs n'ont pas pu être lus."
+    "error": "Vos ordinateurs n'ont pas pu être lus.",
+    "more": "Charger plus de sessions",
+    "older": "Chargez d’autres sessions pour voir le travail antérieur."
   },
   "home": {
     "loading": "Lecture de vos ordinateurs…",
@@ -32,7 +35,10 @@
     "pickBody": "Choisissez-en un dans la liste pour le suivre en direct.",
     "nothing": "Rien ne tourne pour l'instant",
     "nothingBody": "Le travail apparaît ici dès qu'un agent lance Claude Code, Codex ou une fenêtre de commande sur un ordinateur que vous pouvez atteindre — et de même pour le travail que vous y lancez vous-même.",
-    "readOnly": "Ici vous regardez. Seul l'agent écrit."
+    "browse": "Choisir une session",
+    "connect": "Connecter un ordinateur",
+    "connectTitle": "Connecter un ordinateur",
+    "connectBody": "Consultez le travail de Claude Code, Codex et du terminal sur un ordinateur connecté."
   },
   "watch": {
     "back": "Retour aux ordinateurs",
@@ -72,13 +78,87 @@
     "history": "60 dernières secondes",
     "cpuHistory": "Utilisation du CPU sur 60 secondes",
     "gpuHistory": "Utilisation du GPU sur 60 secondes",
-    "capacity": "{{used}} sur {{total}} Go utilisés",
+    "capacity": "{{used}} sur {{total}} GiB utilisés",
     "uptime": "Durée de fonctionnement : {{count}} heures",
-    "unavailable": "Les données système ne sont pas encore disponibles.",
-    "offline": "Hors ligne. Les données système actuelles sont indisponibles.",
+    "unavailable": "Cet ordinateur n’envoie pas encore de mesures système.",
+    "offline": "Ne répond pas. Les mesures apparaîtront lorsque l’ordinateur sera reconnecté.",
     "online": "En ligne",
-    "preview": "Exemples de mesures — les données système en direct ne sont pas encore disponibles.",
     "notFound": "Cet ordinateur est indisponible.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "stale": "Dernière mesure : {{time}}. En attente de nouvelles données de cet ordinateur.",
+    "historyStale": "60 secondes jusqu’à la dernière mesure",
+    "noGpu": "Aucune mesure GPU.",
+    "noReading": "Aucune mesure."
+  },
+  "subscriptions": {
+    "title": "Abonnements",
+    "waiting": "En attente des données des comptes de cet ordinateur.",
+    "remaining": "{{value}} % restants",
+    "resets": "Réinitialisation : {{time}}",
+    "window": {
+      "session": "Période actuelle",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuel",
+      "other": "Autre limite"
+    },
+    "status": {
+      "not_installed": "{{program}} n’est pas installé sur {{computer}}.",
+      "signed_out": "Pas de connexion à {{program}} sur {{computer}}. Connectez-vous là-bas pour voir ses limites.",
+      "unavailable": "{{program}} n’a pas indiqué les limites d’utilisation pour ce compte.",
+      "unsupported": "{{program}} n’indique pas de limites d’abonnement pour ce type de compte."
+    },
+    "hint": "Connexions à Claude Code et Codex sur cet ordinateur.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
+  },
+  "chat": {
+    "title": "Conversation",
+    "recent": "Les messages récents sont affichés. L’historique antérieur reste sur {{computer}}.",
+    "empty": "Aucune conversation n’a encore été enregistrée.",
+    "message": "Message",
+    "interrupt": "Interrompre",
+    "error": "La demande n’a pas pu être confirmée. Réessayer vérifie la même demande sans l’envoyer deux fois.",
+    "retry": "Réessayer",
+    "statusError": "Impossible de charger l’état de livraison.",
+    "unavailable": "Vous ne pouvez pas envoyer de messages à cette session depuis Nessie. Continuez dans son client d’origine sur {{computer}}.",
+    "readOnly": "Lecture seule. Seule la personne ayant connecté {{computer}} peut envoyer une saisie.",
+    "role": {
+      "user": "Entrée",
+      "assistant": "Assistant",
+      "tool": "Outil",
+      "system": "Système"
+    },
+    "part": {
+      "thinking": "Réflexion",
+      "tool_call": "Appel d’outil",
+      "tool_result": "Résultat de l’outil"
+    },
+    "send": {
+      "managed": "Envoyer",
+      "queue": "Mettre en attente pour Codex (expérimental)",
+      "push": "Envoyer à Claude (expérimental)"
+    },
+    "hint": {
+      "managed": "Envoie votre message à l’agent de programmation. Il conserve ses autorisations.",
+      "queue": "Ajoute un message à la file du client Codex d’origine. Nessie ne peut pas confirmer quand il sera lu.",
+      "push": "Envoie un message expérimental à la session Claude Code en cours. Nessie ne peut pas confirmer sa lecture."
+    },
+    "delivery": {
+      "pending": "En attente de confirmation de livraison par {{computer}}…",
+      "accepted": "{{computer}} a accepté la demande. Cela ne confirme pas que l’agent l’a lue.",
+      "failed": "{{computer}} a refusé la demande. Elle n’a pas été livrée.",
+      "outcome_unknown": "Nessie n’a pas pu confirmer la livraison et ne renverra pas cette demande. Vérifiez la session sur {{computer}} avant de renvoyer.",
+      "expired": "La demande a expiré avant la confirmation de livraison. Vérifiez la session sur {{computer}} avant de renvoyer."
+    },
+    "share": "Partager",
+    "tool": "Outil : {{name}}",
+    "offlineHint": "Vous pourrez envoyer après la reconnexion de {{computer}}.",
+    "restore": "Modifier le message",
+    "remoteComputer": "l’ordinateur distant",
+    "connected": "Connecté à {{computer}}",
+    "disconnected": "{{computer}} ne répond pas. Vous pourrez envoyer après sa reconnexion.",
+    "interruptRequested": "Interruption demandée sur {{computer}}."
   }
 }

@@ -873,3 +873,18 @@ list without Close, the phone width with a Close the API refuses, and a
 bridge that was not asked. Browser Suites runs it in its executor step
 (`NESSIE_EXECUTOR_CODING_SESSIONS_E2E_FIXTURE`,
 [docs/testing/executor-attention.md](../testing/executor-attention.md)).
+
+## Computer readings and human conversation input
+
+Computers now shows executor-measured system readings, provider account/plan/quota
+summaries and paged recent native history. The shared structured session view shows
+recent messages and provider-supported input controls for the pairing owner. Other
+viewers remain read-only; raw terminal input is unchanged. The public executor's
+[computer data contract](../../executor/docs/computer-data.md) owns the measurement,
+32-row inventory batches, independent history cursor, encrypted viewer relay,
+60-second idempotent human actions and local custody requirements. The server
+re-prepares captured human authority before dispatch; it persists only stable
+authority references, product request metadata and short-lived encrypted content.
+
+The focused gate and browser journeys are in
+[focused verification](../testing/focused-gates.md#live-computers-and-conversations).
