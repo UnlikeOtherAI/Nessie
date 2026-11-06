@@ -356,6 +356,7 @@ const TaskDialogEditor = ({
           >
             <Input
               autoComplete="off"
+              readOnly={!canEdit}
               onBlur={isEdit ? autosave.commitTitle : undefined}
               onChange={(event) => patchDraft({ title: event.target.value })}
               onKeyDown={(event) => {
@@ -371,6 +372,7 @@ const TaskDialogEditor = ({
 
           <FormField label={t('taskDialog.excerpt')}>
             <Textarea
+              readOnly={!canEdit}
               onBlur={isEdit ? autosave.flush : undefined}
               onChange={(event) => (isEdit ? autosave.type : patchDraft)({ purpose: event.target.value })}
               placeholder={t('taskDialog.excerptPlaceholder')}
@@ -432,6 +434,7 @@ const TaskDialogEditor = ({
               <TaskAttachmentsSection canEdit={canEdit} externalLink={task.externalLink} taskId={task.id} />
               <TaskCommentsSection
                 canComment={canEdit}
+                readOnly={!canEdit}
                 externalLink={task.externalLink}
                 projectId={task.projectId}
                 taskId={task.id}

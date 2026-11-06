@@ -50,9 +50,11 @@ Start this worktree's admin dev server, export its `NESSIE_ADMIN_PORT` and run
 `pnpm --filter @nessie/admin test:e2e:project-archives`. Set `CHROMIUM_PATH` when
 using an installed Chromium browser and `PROJECT_ARCHIVE_EVIDENCE_DIR` to an
 artifact directory outside the checkout. This journey mounts the real Projects
-sidebar, shared dialog and project Docs with isolated transport; it covers
+sidebar, shared dialog, project board, ticket dialog, Docs and dashboards with
+isolated transport; it covers
 cancellation, archive, restore, both failed actions and retry, and opening an
-existing document read-only at 1280 and 390 pixels. Also run the existing
+existing document and ticket read-only, and frozen populated and empty
+dashboards at 1280 and 390 pixels. Also run the existing
 `test:ticket-grouping` gate for `@nessie/team-admin`, `test:dashboard-authority`
 for `@nessie/worker`, and dashboard package tests through Turbo against the
 isolated migrated database.

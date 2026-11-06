@@ -15,7 +15,7 @@ import { ProjectDashboardPage } from '../../src/pages/project/ProjectDashboardPa
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
-import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { KnowledgePageSummarySchema, StatWidgetSchema } from '@nessie/schemas'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../src/facades/knowledge/hooks'
 import '../../src/styles.css'
 
@@ -34,6 +34,8 @@ const boardId = '75000000-0000-4000-8000-000000000001'
 const columnId = '76000000-0000-4000-8000-000000000001'
 const taskId = '77000000-0000-4000-8000-000000000001'
 const dashboardId = '78000000-0000-4000-8000-000000000001'
+const widgetId = '79000000-0000-4000-8000-000000000001'
+const sourceId = '79000000-0000-4000-8000-000000000002'
 const board = { id: boardId, projectId, name: 'Launch board', systemNameKey: null, iconEmoji: null,
   isDefault: true, position: 0, style: 'kanban', filter: { sources: 'all' },
   columns: [{ id: columnId, boardId, name: 'To do', iconEmoji: null, systemNameKey: null,
@@ -50,6 +52,8 @@ const task = () => ({ id: taskId, organizationId: projectId, projectId, boardId,
 const dashboard = { id: dashboardId, projectId, title: 'Launch metrics', description: null, widgets: [],
   layout: { lg: [], md: [], sm: [] }, presentation: { attributions: [], filters: [], insights: [], style: 'standard' },
   revision: 1, createdBy: 'fixture-user', createdByType: 'user', updatedAt: '2026-11-06T10:00:00Z' }
+const definition = StatWidgetSchema.parse({ schemaVersion: 1, kind: 'stat', sourceId, binding: { value: 'value' },
+  presentation: { title: 'Launch total' } })
 const version = { id: '74000000-0000-4000-8000-000000000001', pageId, versionNumber: 1,
   body: '# Launch checklist\n\nAll launch files are still available.', bodyRef: null, attachmentId: null,
   sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
@@ -72,7 +76,14 @@ const get = async (path: string) => {
   if (route === `/api/projects/${projectId}/boards`) return [board]
   if (route === `/api/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
   if (route === `/api/tasks/${taskId}`) return task()
-  if (route === `/api/dashboards/${dashboardId}`) return dashboard
+  if (route === `/api/tasks/${taskId}/work`) return { taskId, records: [], history: [], skipped: [] }
+  if (route === `/api/tasks/${taskId}/comments`) return { comments: [], total: 0, nextCursor: null }
+  if (route === `/api/dashboards/${dashboardId}`) return { ...dashboard, widgets: params.has('populated')
+    ? [{ id: widgetId, dashboardId, sourceId, kind: 'stat', schemaVersion: 1, spec: definition, lockedAt: null }] : [] }
+  if (route === `/api/dashboard-widgets/${widgetId}/data`) return { widgetId, dashboardId, projectId,
+    kind: 'stat', schemaVersion: 1, state: 'fresh', definition, fetchedAt: '2026-11-06T10:00:00Z',
+    dataset: { schemaVersion: 1, fetchedAt: '2026-11-06T10:00:00Z',
+      columns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }], rows: [{ value: 10 }] } }
   if (route === `/api/projects/${projectId}/dashboards`) return [dashboard]
   if (route?.endsWith('/ticket-work')) return { cards: [], columns: [], delegatedCards: [] }
   if (route === '/api/alerts/summary') return { assignedWork: { projects: {} }, knowledge: { projects: {} } }
