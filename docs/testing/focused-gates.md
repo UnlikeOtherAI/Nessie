@@ -147,6 +147,10 @@ never runs in CI. See [homepage team links](home-team-links/README.md).
 
 ## Protected credential-authority promotion
 
+GitHub board deployment credentials: `node --test
+scripts/github-board-credentials.test.mjs` (Windows/Linux). Covers atomic pair
+updates, rejected input, secret-free output, permissions and SSH transport.
+
 Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
 for deployment guard, launcher or cutover-stage changes. The isolated Docker and
 process fixtures cover UOA floor-one upgrades, rejected legacy mirror images,
