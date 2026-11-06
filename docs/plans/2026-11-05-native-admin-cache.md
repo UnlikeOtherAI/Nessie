@@ -102,8 +102,11 @@ Subsequent production checks prove preserved-release repair and offline/online
 recovery in the actual Fedora/WebKitGTK app. An installed iOS 26.5 simulator app
 retains its worker controller and all 406 cached files across process restart.
 These checks are not matched Linux or mobile latency comparisons. The signed
-Android arm64 APK is installed with existing data preserved, but its tablet is
-locked and visible runtime behavior remains unverified. iOS authentication
+Android arm64 APK is installed with existing data preserved. The unlocked T30S
+now proves signed-in startup, offline bundle reuse and five cold restarts with
+zero admin-bundle payload and a 173-byte version check each. It also exposes
+saved navigation still waiting on live reads; its matched improvement and
+physical Update/Cancel checks remain open. iOS authentication
 return, external links, iPad and offline checks remain open behind simulator
 interaction failures. The SDK 27.1 build traps before the WebView on iOS 27.1;
 the successful iOS runtime evidence is limited to 26.5.
@@ -122,6 +125,16 @@ now awaits the protocol and verifies the actual complete CacheStorage inventory,
 including after eviction/recovery.
 
 ## Delivery
+
+The unlocked Android production check confirmed offline bundle reuse but
+reproduced gradual sidebar population: project channels had no saved navigation
+projection and Starred resolved agent IDs through the live directory. Returning
+content work therefore also restores scoped channel/people display metadata and
+uses saved agent identities for Starred and pictures. Canonical records retain
+authority. Held-response desktop/phone checks now pass, including saved-person
+navigation, directory refusal and account retirement. Matched physical-tablet
+restart evidence and Update/Cancel remain pending before claiming its Android
+startup improvement.
 
 The Linux production check exposed gzip expanding the favicon from 2,125
 decoded bytes to 2,150 wire bytes. The correction limits the decoded stream and

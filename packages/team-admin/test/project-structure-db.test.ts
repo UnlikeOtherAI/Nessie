@@ -138,7 +138,7 @@ runDatabaseTest('a created project holds its creator and nobody else', async (t)
   const board = boards[0]
   assert.ok(board)
   assert.equal(board.isDefault, true)
-  assert.equal(board.style, 'kanban')
+  assert.equal('style' in board, false)
   assert.deepEqual(board.columns.map((column) => column.category), [
     'todo',
     'in_progress',

@@ -1,0 +1,60 @@
+[
+  {
+    "phase": "before",
+    "width": 1280,
+    "view": "tree",
+    "errors": []
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "view": "list",
+    "errors": []
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "view": "columns",
+    "errors": []
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "view": "list",
+    "errors": []
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "view": "columns",
+    "errors": []
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "view": "global-wireframe",
+    "namedPages": false,
+    "reload": true
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "view": "global-wireframe",
+    "namedPages": false,
+    "reload": true
+  },
+  {
+    "phase": "before",
+    "width": 1280,
+    "view": "project-wireframe",
+    "namedPages": false,
+    "reload": true
+  },
+  {
+    "phase": "before",
+    "width": 390,
+    "view": "project-wireframe",
+    "namedPages": false,
+    "reload": true
+  }
+]

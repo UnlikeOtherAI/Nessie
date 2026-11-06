@@ -1,0 +1,59 @@
+{
+  "baselineSource": "1400c97ca0a6d487354e6ee78d4500e5057a40ec",
+  "finalBuildSource": "d6e877b2dedbdfa9fa2709209ebd501916710831",
+  "harnessSource": "d6e877b2dedbdfa9fa2709209ebd501916710831",
+  "productSourceTree": "b67992b8fc8b67644b8e575d54710a456001083a",
+  "host": "Maxis Windows 11",
+  "engine": "Chromium 156.0.8078.80",
+  "method": "Separate persistent profiles primed using exact compiled releases, browser processes closed, warm restart with live session and navigation sources held. Real HTTP server without Playwright routing.",
+  "scope": "Synthetic navigation restoration; neither Android runtime latency nor full message restoration.",
+  "heldResponses": [
+    "/api/auth/me",
+    "/api/channels",
+    "/api/agents",
+    "/api/agents?scope=all",
+    "/api/users",
+    "/api/favorites"
+  ],
+  "journeys": [
+    "desktop/phone baseline gap reproduced",
+    "desktop/phone saved Starred agent/person/channel and project channel restored while all six reads held",
+    "saved person opens through live authorized POST DM lookup while people directory remains held",
+    "live people refusal retires saved people navigation",
+    "account switch retires navigation before replacement reads return"
+  ],
+  "screenshots": [
+    {
+      "file": "desktop-baseline-held.png",
+      "sha256": "9795e7c478a46d34a3fa6702c9a5e1d8978fbfe99dcebbf9180ec3aec4d3aaed"
+    },
+    {
+      "file": "desktop-final-held.png",
+      "sha256": "b4f64a95de5a65516fd4e934ea535145f1b6cdf93c13f6221a1c9229e7983e6e"
+    },
+    {
+      "file": "phone-baseline-held.png",
+      "sha256": "3905473ed02458f8e20282bfec98768357a3b489359b2952e560209787ddcb92"
+    },
+    {
+      "file": "phone-final-held.png",
+      "sha256": "a17d4cd143a750ccfdf872f4766bcd226b708d5548c5626f97489d360d0e294d"
+    }
+  ],
+  "requestEvidence": "Each request record is cloned at capturedAt, and the harness asserts after release/account switch that captured reads retain zero response bytes and no finishedAt.",
+  "checks": {
+    "unitPassed": 136,
+    "localUiPassed": 8,
+    "skipped": 0,
+    "turboCheckTasksPassed": 48,
+    "turboBuildTasksPassed": 15,
+    "databaseCases": 0
+  },
+  "reviewResolution": {
+    "reviewedSource": "a663367ab601601d13bd0d2350df5b429d256185",
+    "reviewDecision": "request changes",
+    "fixedIn": "d6e877b2dedbdfa9fa2709209ebd501916710831",
+    "changes": "Live/saved provenance, complete-scope replacement including empty reads, original success timestamps across failed refresh/restart, immutable capture receipts",
+    "newIndependentApprovalClaimed": false
+  }
+}

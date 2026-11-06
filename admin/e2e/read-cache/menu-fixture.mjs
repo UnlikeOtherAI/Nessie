@@ -1,6 +1,7 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
-import { ChannelDirectoryEntrySchema, ConversationReminderListSchema, DocumentStreamListResponseSchema,
+import { ChannelDirectoryEntrySchema, ChannelRecordSchema, ConversationReminderListSchema,
+  DocumentStreamListResponseSchema,
   TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
   UoaBillingCapabilitySchema } from '@nessie/schemas'
 
@@ -40,6 +41,8 @@ export const menuSavedReadFixture = () => {
   let releasePatch
   let summariesOnly = false
   let user = null
+  let favorites = []
+  let userStatus = 200
   const pending = []
   const calls = []
   const directoryRequests = []
@@ -50,6 +53,15 @@ export const menuSavedReadFixture = () => {
     parentTaskId: epic.id, updatedAt: new Date(Date.parse(task.updatedAt) + detailRevision * 1000).toISOString(),
     assigneeUserId: ids.user, assigneeName: profileName, ownerName: profileName,
     purpose: privateBody, detail: privateBody, fieldValues: { [uuid(400)]: { displayName: profileName } } })
+  const navigationChannels = [
+    ...channels,
+    ...agents.map((agent, index) => ({ ...channels[0], id: agent.channelIds[0],
+      defaultThreadId: uuid(900 + index), label: agent.name, type: 'dm', visibility: 'private',
+      scope: undefined, lastMessageAt: new Date().toISOString() })),
+    { ...channels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
+      label: 'Jakub Rafaj', type: 'dm', visibility: 'private', scope: undefined,
+      dmUserId: sidebar.personId, lastMessageAt: new Date().toISOString() },
+  ]
   const respond = async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
@@ -66,7 +78,13 @@ export const menuSavedReadFixture = () => {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
-    for (const channel of channels) {
+    if (path === '/api/favorites') return json(favorites)
+    if (path === `/api/dm/${sidebar.personId}` && route.request().method() === 'POST') {
+      return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
+    }
+    if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
+      json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
+    for (const channel of navigationChannels) {
       if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
         access: 'full', channel, viewerIsMember: true,
       }))
@@ -110,15 +128,7 @@ export const menuSavedReadFixture = () => {
       } } })
     }
     if (path === '/api/projects') return json(projects)
-    if (path === '/api/channels') return json([
-      ...channels,
-      ...agents.map((agent, index) => ({ ...channels[0], id: agent.channelIds[0],
-        defaultThreadId: uuid(900 + index), label: agent.name, type: 'dm', visibility: 'private',
-        scope: undefined, lastMessageAt: new Date().toISOString() })),
-      { ...channels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
-        label: 'Jakub Rafaj', type: 'dm', visibility: 'private', scope: undefined,
-        dmUserId: sidebar.personId, lastMessageAt: new Date().toISOString() },
-    ])
+    if (path === '/api/channels') return json(navigationChannels)
     if (path === '/api/projects/directory') {
       directoryRequests.push(Object.fromEntries(url.searchParams))
       if (status !== 200) return route.fulfill({ status, json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
@@ -176,6 +186,8 @@ export const menuSavedReadFixture = () => {
   }
   return {
     calls, pending, directoryRequests, respond, unexpected,
+    setFavorites: (rows) => { favorites = rows },
+    refuseUsers: () => { userStatus = 403 },
     refreshDetail: (title) => { detailRevision += 1; detailTitle = title; return currentTask().updatedAt },
     hold: (onlySummaries = false) => {
       summariesOnly = onlySummaries; pending.length = 0; barrier = new Promise((done) => { release = done })

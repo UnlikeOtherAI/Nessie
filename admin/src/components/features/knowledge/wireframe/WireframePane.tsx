@@ -7,10 +7,12 @@ import { useEditDocumentPackage } from '../../../../facades/knowledge/package-ho
 import { useDocumentLiveLane } from '../../../../facades/knowledge/presence-lane'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../../lib/uploads'
+import { documentDisplayName } from '../../../../lib/document-name'
 import { isNativeShell } from '../../../../lib/tenant-navigation'
 import { useRedirect } from '../../../../navigation/redirect'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { WireframeFiles } from './WireframeFiles'
+import { wireframePages } from './wireframe-pages'
 import { componentPreview } from './component-preview'
 import { useWireframeFileRoute, wireframeFileTarget } from './file-route'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
@@ -52,6 +54,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     catch { return { project: null, error: true } }
   }, [body])
   const project = preview?.project
+  const pages = useMemo(() => project ? wireframePages(project.content.files) : [], [project])
   const path = selectedPath && project?.content.files[selectedPath] !== undefined
     ? selectedPath : project?.defaultPage ? project.paths.get(project.defaultPage) : undefined
   const pageId = [...(project?.paths ?? [])].find(([, file]) => file === path)?.[0]
@@ -105,7 +108,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     <WorkspaceDrawer open={chatOpen && canChat} onClose={() => setChatOpen(false)} title={t('wireframe.chat')}
       drawer={chatOpen && canChat
         ? <WireframeConversation pageId={page.id} path={path} onClose={() => setChatOpen(false)} /> : null}>
-      <KnowledgePane title={page.title} screen={screen} hideNavigation={hideNavigation} onBack={onBack}
+      <KnowledgePane title={documentDisplayName(page.title, page.kind)} screen={screen}
+        hideNavigation={hideNavigation} onBack={onBack}
         titleAside={<PresenceStrip presence={presence} />}
         actions={[
           ...(!externalFiles && compact ? [{ id: 'wireframe-files', label: t('wireframe.files'), icon: 'folder' as const,
@@ -115,7 +119,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
           { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', priority: 1, onSelect: () => {
             setActionError(false)
             void downloadAuthedPath(`/api/knowledge-base/pages/${page.id}/package/download`,
-              `${page.title.replace(/(?:\.wf)?\.zip$/iu, '')}.wf.zip`, token).catch(() => setActionError(true))
+              `${documentDisplayName(page.title, page.kind)}.zip`, token).catch(() => setActionError(true))
           } },
         ]}>
         <QueryState query={query} loadingLabel={t('wireframe.opening')} errorLabel={t('wireframe.loadError')}>
@@ -125,7 +129,9 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {preview?.error || filePreview.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p> : <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--sep)] px-3 py-2">
-                <span className="min-w-0 truncate text-sm" title={path}>{path?.slice(8)}</span>
+                <span className="min-w-0 truncate text-sm" title={path}>
+                  {pages.find(page => page.path === path)?.name ?? path?.slice(8)}
+                </span>
                 <TabBar ariaLabel={t('wireframe.style')} role="radiogroup" value={project?.content.settings.mode ?? 'card'}
                   items={(['card', 'line'] as const).map(mode => ({ value: mode, label: t(`wireframe.${mode}`),
                     disabled: !canWrite || edit.isPending, title: t('wireframe.sharedStyle') }))}

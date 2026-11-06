@@ -130,8 +130,23 @@ cached entries. The 516 underlying CacheStorage files, totaling 26,775,624
 bytes, are byte-identical across restart. No API responses appear in that cache.
 The OS notification prompt remains above sign-in: simulator automation reports
 successful taps without dismissing it, and the existing Device Hub window
-returns an AppleEvent timeout. Installed authentication return, external links,
-iPad, offline startup and matched iOS latency remain unverified. The SDK 27.1
+returns an AppleEvent timeout. During the production origin outage, a new
+iPhone process reached the cached **Opening your team…** surface with zero
+static transfer bytes. No simulator network isolation was imposed, so this
+does not establish a controlled offline or signed-in startup result.
+
+On the existing iPad Air 13 M3 simulator running iPadOS 26.5, the same binary
+renders production sign-in before and after process restart. Its notification
+prompt was dismissed through the normal button. Initial read-only inspection
+confirms the selected release, active controller and all 406 cached entries,
+with no API responses. All 517 underlying files, totaling 26,775,626 bytes,
+remain byte-identical across restart. The
+[iOS cache receipt](native-admin-cache/evidence/ios-cache-persistence.json)
+records the exact binary and inventory hash. The restart resource-timing probe
+did not complete; no warm iPad transfer or latency result is inferred.
+Device Hub still times out, and native automation exposes no web controls.
+Authentication return, external links, controlled offline startup and matched
+iOS latency remain unverified. The SDK 27.1
 build traps in UIKit's scene-lifecycle evaluation on iOS 27.1 before opening
 the WebView; the successful runtime evidence is limited to iOS 26.5.
 
@@ -140,11 +155,70 @@ Nessie signing certificate and has SHA-256
 `3985fbd9cf3b57cb13d733025b8798b5e305b5460974edf00eaa05bb69776612`.
 It installed successfully as an update on the connected T30S tablet, preserving
 existing app data and the previous APK. The tablet uses Android WebView
-156.0.8078.47. Launch returned success and a running process was observed, but
-the device remains locked. Visible startup, restart persistence, Update/Cancel
-and matched Android process measurements remain unverified. The existing
-AppReveal emulator does not answer shell requests; no shared ADB server or
-device was reset. This APK is not a published universal installer.
+156.0.8078.47. After unlocking, signed-in production startup and five cold
+restarts passed without clearing app data. Each restart requested only the
+173-byte version pointer in the admin access log, with zero bundle payload.
+An offline cold restart with no active default network rendered the cached web
+shell and projects; Wi-Fi was restored afterward.
+
+The tablet also reproduced incomplete saved navigation: project-channel labels
+and Starred still waited for live reads. The returning-navigation follow-up is
+deployed through [run 42233838782](https://github.com/UnlikeOtherAI/Nessie/actions/runs/42233838782)
+at `ca89d7aeba01778bdd964bd1516caaf34acaaf3a`. The admin's OCI revision and
+public version pointer were checked before acceptance. All 16 scoped admin
+files match the tested final product source. The accepted release is
+`01e7c6fb32a9f2f77ff52e74b64c43f79eb6b510dedf0407d9d52ca6d052861a`,
+whose manifest contains 411 files.
+
+The physical T30S exercises the automatic startup popup, **Cancel → cold
+restart**, manual **Full refresh** re-offer, **Update**, the busy state and
+return to Admin without an error. Before Update, five pointer requests transfer
+no bundle bytes or new manifest. A further Full refresh after acceptance reloads
+without offering the same version again. The original account and team remain;
+the Personal Assistant screen and collapsed Starred state are restored. The
+APK, signing and WebView version remain unchanged throughout.
+
+| T30S production observation | Before | Stable final |
+| --- | --- | --- |
+| Cold restarts | 5 | 5 |
+| Target project-channel rows, observed median | 6.55 s | 5.94 s |
+| Observed range | 6.03–6.69 s | 5.82–6.00 s |
+| Restarts with sampled empty-channel placeholders | 3 | 0 |
+| Bundle response-body payload per restart | 0 bytes | 0 bytes |
+| Version-pointer body per restart | 173 bytes | 173 bytes |
+
+The observed median decreases by 9.4%. These are coarse host-launch-request to
+screenshot observations, including USB transfer, with preceding absent frames
+excluding Android's images of the prior activity. They use separate primed
+cohorts in live production, without controlling server load or network timing.
+Several seconds still remain on the startup surface. No isolated causal latency
+improvement, FCP, kernel-birth timing or production SLA is inferred. An earlier
+five-sample final batch observed a 5.90-second median; a concurrent deployment
+retired its log container. Those observations are retained. The stable batch
+captures each run's log immediately afterward, outside its timed interval, and
+records exactly one 173-byte pointer, zero bundle payload and no repair request
+for every restart. Payload counts exclude headers and API traffic.
+
+With Wi-Fi disabled and no active default network, a new process renders the
+saved project-channel labels. The native **Channels** tab opens the interactive
+navigation root, where Starred restores all five primary rows: one person and
+four agents. The initially visible lower navigation layer remains inert while
+the detail surface is active; its absence from that accessibility snapshot is
+not an absence of visible saved labels. Expanded conversation children, full
+message bodies and avatar bitmaps are outside this check. Wi-Fi and the active
+default network are restored afterward. The
+[Android receipt](native-admin-cache/evidence/android-final-verification.json)
+retains both final timing batches, individual observations, source/manifest
+pins, consent outcomes and the offline bounds. Real-account screenshots remain
+private in the durable task artifacts.
+The existing AppReveal emulator does not answer shell requests; no shared ADB
+server or device was reset. This APK is not a published universal installer.
+The [returning-navigation journey](native-admin-cache/evidence/returning-navigation/README.md)
+now reproduces that gap at the exact baseline and restores the same rows in the
+compiled final admin while the six relevant live responses remain held, at
+desktop and phone widths. Saved-person navigation, live directory refusal and
+account retirement pass. These controlled Chromium checks isolate held-response
+restoration in the browser; the tablet supplies production and engine evidence.
 iOS needs a binary with the new App-Bound configuration; an older binary
 without service-worker access cannot acquire it from an admin-only deployment.
 Matched Linux native runtime measurement remains unclaimed. The Fedora binary builds
@@ -167,6 +241,15 @@ Its remaining P3 finding was this ledger's stale iOS/Linux and review status.
 Code approval does not establish complete cross-platform verification: the
 mobile limits above remain open, and full message-body restoration and
 all-platform production performance are not claimed.
+
+Astra at xhigh also reviewed the returning-navigation follow-up at
+`a663367ab601601d13bd0d2350df5b429d256185` and requested changes: saved
+visible-scope agents could override newer live all-scope results, and captured
+request receipts retained mutable references. The final product source
+`d6e877b2dedbdfa9fa2709209ebd501916710831` resolves both with shared
+live/saved reconciliation, accepted-read timestamps and immutable captured
+receipts. Maxis passed 136 unit tests, eight local UI tests and both compiled
+held-read journeys. No later independent approval of this follow-up is claimed.
 
 ## Reproducing the checks
 

@@ -41,7 +41,7 @@ before(async () => {
 const project = (id: string): ProjectRecord => ({ id, name: `Project ${id}` }) as unknown as ProjectRecord
 
 const board = (id: string, extra: Partial<BoardRecord> = {}): BoardRecord =>
-  ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, style: 'kanban', ...extra }) as unknown as BoardRecord
+  ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, ...extra }) as unknown as BoardRecord
 
 type Calls = Array<[string, ...unknown[]]>
 
@@ -286,7 +286,7 @@ const section = (held: SidebarMenuRow[], name: string): SidebarMenuRow => {
   return found
 }
 
-test('every section is a row with a mark, and Backlog and Insights belong to a project that runs sprints', () => {
+test('every section is a row with a mark, and Backlog and Insights belong to every project', () => {
   assert.deepEqual(
     sections().map((held) => [held.label, held.leading, held.to]),
     [
@@ -298,9 +298,9 @@ test('every section is a row with a mark, and Backlog and Insights belong to a p
     ],
   )
   assert.deepEqual(
-    sections({ boards: [board('main', { isDefault: true, style: 'scrum' as never })] })
+    sections({ boards: [board('main', { isDefault: true })] })
       .map((held) => held.label),
-    ['Overview', 'Boards', 'Backlog', 'Insights', 'Docs', 'Dashboards', 'Settings'],
+    ['Overview', 'Boards', 'Docs', 'Dashboards', 'Settings'],
   )
 })
 

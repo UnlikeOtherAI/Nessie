@@ -111,7 +111,7 @@ test('the Documents tree is the one sidebar menu, standing in the Finder’s own
 
   assert.match(knowledgeSidebar, /<SidebarMenu/)
   assert.match(menu, /sidebar-tree-panel knowledge-sidebar-tree-panel sidebar-menu-pane/)
-  assert.match(knowledgePane, /<BrowserColumnResizeHandle/)
+  assert.match(knowledgePane, /<ColumnEdgeResizer/)
   const panelRuleStart = styles.indexOf('.knowledge-sidebar-tree-panel {')
   const panelRule = styles.slice(panelRuleStart, styles.indexOf('}', panelRuleStart))
   assert.doesNotMatch(panelRule, /#[0-9a-fA-F]{3,8}/)
