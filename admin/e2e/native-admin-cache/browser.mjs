@@ -8,7 +8,8 @@ export const waitForNativeCache = async (page, version, timeoutMs = 180_000) => 
   const deadline = Date.now() + timeoutMs
   let last
   while (Date.now() < deadline) {
-    last = await page.evaluate(() => new Promise((done) => {
+    last = await page.evaluate(async (version) => {
+      const state = await new Promise((done) => {
       const target = navigator.serviceWorker.controller
       if (!target) { done(null); return }
       const channel = new MessageChannel()
@@ -17,8 +18,23 @@ export const waitForNativeCache = async (page, version, timeoutMs = 180_000) => 
         clearTimeout(timer); channel.port1.close(); done(data)
       }
       target.postMessage({ type: 'nessie.native-admin-cache', action: 'status' }, [channel.port2])
-    }))
-    if (last?.ok && last.protocol === 1 && last.active === version) return last
+      })
+      if (!state?.ok || state.active !== version) return state
+      const release = await new Promise((done, reject) => {
+        const request = indexedDB.open('nessie-native-admin-v1', 1)
+        request.onerror = () => reject(request.error)
+        request.onsuccess = () => {
+          const db = request.result
+          const read = db.transaction('records').objectStore('records').get(`release:${version}`)
+          read.onsuccess = () => { db.close(); done(read.result) }
+          read.onerror = () => { db.close(); reject(read.error) }
+        }
+      })
+      const cache = release && await caches.open(release.cacheName)
+      const present = new Set(cache ? (await cache.keys()).map((request) => new URL(request.url).pathname) : [])
+      return { ...state, complete: Boolean(release?.files.length && release.files.every((path) => present.has(path))) }
+    }, version)
+    if (last?.ok && last.protocol === 1 && last.active === version && last.complete) return last
     await delay(100)
   }
   throw new Error(`Native cache did not become complete: ${JSON.stringify(last)}`)

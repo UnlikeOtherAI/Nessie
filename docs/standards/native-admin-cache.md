@@ -62,6 +62,9 @@ disk cache. It independently requests the version pointer with a one-second
 timeout. Discovery never holds React, session restoration or the first paint.
 The first complete-cache download runs asynchronously after the first load;
 the app needs an online first load before that cache can serve a restart.
+Background preparation also checks the accepted release's complete file list
+on returning visits. Healthy caches reuse their bytes; an evicted or partial
+cache is fully reconstructed, including screens not opened during recovery.
 
 ## The person's decision
 
