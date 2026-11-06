@@ -254,8 +254,8 @@ export const useDeleteProjectSource = (projectId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (sourceId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${projectId}/sources/${sourceId}`),
+    mutationFn: (input: { sourceId: string; sourceProjectId: string }) =>
+      apiClient.delete<{ ok: true }>(`/api/projects/${input.sourceProjectId}/sources/${input.sourceId}`),
     onSuccess: () => invalidateSources(queryClient, projectId),
   })
 }
