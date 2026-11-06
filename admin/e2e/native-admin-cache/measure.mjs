@@ -16,20 +16,24 @@ const profile = resolve(output, 'profile')
 const fixture = await serveAdminCache({ directory, port: resolveAdminPort() })
 const records = []
 let activeContext
+let engineVersion
 const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({
   directory, origin: fixture.origin,
   revision: process.env.NATIVE_ADMIN_CACHE_REVISION,
+  harnessRevision: process.env.NATIVE_ADMIN_CACHE_HARNESS_REVISION,
+  engineVersion, nodeVersion: process.version, platform: process.platform,
   requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
 await mkdir(output, { recursive: true })
 
 const launch = () => openNativeCacheContext(profile)
 
 try {
-  for (let run = 0; run <= runs; run++) {
+  for (let run = process.env.NATIVE_ADMIN_CACHE_PRIMED === '1' ? 1 : 0; run <= runs; run++) {
     fixture.resetRequests()
     if (run > 0) { fixture.holdSession(); fixture.fixture().hold(true) }
     const processStarted = performance.now()
     const context = await launch()
+    engineVersion = context.browser()?.version()
     activeContext = context
     const launchMs = performance.now() - processStarted
     const page = context.pages()[0] ?? await context.newPage()
