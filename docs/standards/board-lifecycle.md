@@ -9,6 +9,8 @@ The agent's board reader names boards, columns and ticket types without a style;
 its board creation tool has no style input.
 The `20261106160000_remove_board_style` migration drops `boards.style` and
 `BoardStyle` while preserving boards, tickets, columns and placements.
+It is registered as deploy-incompatible so deployment drains the previous API
+and worker replicas before dropping the column; see [redeploying](../deployment/redeploying.md).
 
 ## Removal and archives
 
