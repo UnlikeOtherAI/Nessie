@@ -317,12 +317,8 @@
     "settings": "Nastavení",
     "knowledge": "Dokumenty",
     "projects": "Projekty",
-<<<<<<< HEAD
-    "dev": "Vývoj",
+    "dev": "Počítače",
     "finance": "Finance"
-=======
-    "dev": "Počítače"
->>>>>>> origin/main
   },
   "threadPanel": {
     "thread": "Vlákno",

@@ -316,12 +316,8 @@
     "settings": "Settings",
     "knowledge": "Docs",
     "projects": "Projects",
-<<<<<<< HEAD
-    "dev": "Dev",
+    "dev": "Computers",
     "finance": "Finance"
-=======
-    "dev": "Computers"
->>>>>>> origin/main
   },
   "threadPanel": {
     "thread": "Thread",
