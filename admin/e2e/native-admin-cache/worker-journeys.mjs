@@ -64,6 +64,11 @@ const object = (candidate, path) => {
   const file = candidate.manifest.files.find((file) => file.url === path)
   return `/.nessie-native-admin/objects/${file.sha256}${extname(path) || '.bin'}`
 }
+const clearHttpCache = async () => {
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Network.clearBrowserCache')
+  await cdp.detach()
+}
 try {
   await launch()
   await page.evaluate(async () => {
@@ -97,6 +102,7 @@ try {
   await page.reload(); await assertVersion(b)
   const c = await release('C')
   await page.evaluate((name) => caches.delete(name), savedName)
+  await clearHttpCache()
   fixture.setOffline(true)
   await page.reload()
   await page.getByRole('link', { name: 'Try again', exact: true }).waitFor()
@@ -138,9 +144,7 @@ try {
   assert.equal((await stage(e, 'accept', page, { operationId: tombstone })).ok, false)
   await record('interrupted acceptance and cancellation tombstone prevent late activation')
 
-  const cdp = await context.newCDPSession(page)
-  await cdp.send('Network.clearBrowserCache')
-  await cdp.detach()
+  await clearHttpCache()
   fixture.corrupt(blocked)
   assert.equal((await stage(e)).ok, false)
   assert.equal((await status()).active, d.version)
