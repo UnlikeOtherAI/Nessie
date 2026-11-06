@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from '../components/shared/Dialog'
+import { Dialog } from './Dialog'
 import {
   acceptNativeAdminUpdate, dismissNativeAdminUpdate, nativeAdminUpdateSnapshot, subscribeNativeAdminUpdate,
-} from '../lib/native-admin-cache'
+} from '../../lib/native-admin-cache'
 
 /** One decision for the cached web release, shared by every native wrapper. */
 export const NativeAdminUpdatePrompt = () => {
