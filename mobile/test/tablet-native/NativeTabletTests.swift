@@ -28,13 +28,14 @@ final class NativeTabletTests: XCTestCase {
             XCTAssertGreaterThan(button.frame.midX, app.frame.width * 0.7)
             XCTAssertLessThan(button.frame.midY, 140)
             XCTAssertEqual(app.buttons.matching(identifier: "Account menu").allElementsBoundByIndex.filter { $0.isHittable }.count, 1)
-            capture(orientation == .portrait ? "tablet-portrait" : "tablet-landscape")
             button.tap()
             let signOut = app.buttons["Sign out"]
             XCTAssertTrue(signOut.waitForExistence(timeout: 10))
             capture(orientation == .portrait ? "tablet-menu-portrait" : "tablet-menu-landscape")
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
             XCTAssertFalse(signOut.isHittable)
+            XCTAssertTrue(app.webViews.staticTexts["Agents"].firstMatch.waitForExistence(timeout: 10))
+            capture(orientation == .portrait ? "tablet-portrait" : "tablet-landscape")
         }
         XCUIDevice.shared.orientation = .portrait
     }

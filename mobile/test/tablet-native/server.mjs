@@ -3,16 +3,19 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, sep, extname } from 'node:path'
-import { createCommsFixtures } from '../../../admin/e2e/comms/fixtures.mjs'
+import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 
-const fixtures = createCommsFixtures()
+const fixtures = createTabletNavigationFixtures()
 const recentRequests = []
 const clientStates = []
+const clientErrors = []
 const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
   + 'if(location.pathname==="/")history.replaceState(null,"","/admin/agents");'
+  + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
+  + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
   + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
@@ -29,11 +32,13 @@ const server = createServer(async (incoming, response) => {
       if (incoming.method === 'POST') {
         const chunks = []
         for await (const chunk of incoming) chunks.push(chunk)
-        clientStates.push(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+        const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        clientStates.push(value)
+        if (value.error || value.rejection) clientErrors.push(value)
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors }))
       return
     }
     recentRequests.push(url.pathname)
