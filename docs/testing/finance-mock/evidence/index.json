@@ -1,119 +1,75 @@
 {
-  "baseRevision": "1400c97ca0a6d487354e6ee78d4500e5057a40ec",
+  "baseRevision": "63361d150fecf72d6d53a0eb2578f6ac3a567bfd",
+  "priorFocusedSweeps": [
+    {
+      "revision": "5510b0c7d9c2b4acec1ae4358078be0618276f19",
+      "count": 22
+    }
+  ],
   "fullSweep": {
     "revision": "48edb1803f4fb8adfbe11535abf76902b5806c9a",
     "count": 1094
   },
   "focusedSweep": {
-    "revision": "5510b0c7d9c2b4acec1ae4358078be0618276f19",
+    "revision": "5643a40deda9514efcebbb906ea87d2bba20c9b2",
     "results": [
       {
-        "id": "account",
+        "id": "import_upload",
         "width": 1280,
         "status": "rendered"
       },
       {
-        "id": "account_card",
+        "id": "import_mapping",
         "width": 1280,
         "status": "rendered"
       },
       {
-        "id": "account_eur",
+        "id": "import_preview",
         "width": 1280,
         "status": "rendered"
       },
       {
-        "id": "account_reserve",
+        "id": "transaction_calendar",
         "width": 1280,
         "status": "rendered"
       },
       {
-        "id": "invoice",
+        "id": "report_activity",
         "width": 1280,
         "status": "rendered"
       },
       {
-        "id": "reconcile_match",
+        "id": "agent_file",
         "width": 1280,
         "status": "rendered"
       },
       {
-        "id": "reconcile_ready",
-        "width": 1280,
-        "status": "rendered"
-      },
-      {
-        "id": "report_income",
-        "width": 1280,
-        "status": "rendered"
-      },
-      {
-        "id": "agent_personal",
-        "width": 1280,
-        "status": "rendered"
-      },
-      {
-        "id": "agent_reminder",
-        "width": 1280,
-        "status": "rendered"
-      },
-      {
-        "id": "agent_request",
-        "width": 1280,
-        "status": "rendered"
-      },
-      {
-        "id": "account",
+        "id": "import_upload",
         "width": 390,
         "status": "rendered"
       },
       {
-        "id": "account_card",
+        "id": "import_mapping",
         "width": 390,
         "status": "rendered"
       },
       {
-        "id": "account_eur",
+        "id": "import_preview",
         "width": 390,
         "status": "rendered"
       },
       {
-        "id": "account_reserve",
+        "id": "transaction_calendar",
         "width": 390,
         "status": "rendered"
       },
       {
-        "id": "invoice",
+        "id": "report_activity",
         "width": 390,
         "status": "rendered"
       },
       {
-        "id": "reconcile_match",
-        "width": 390,
-        "status": "rendered"
-      },
-      {
-        "id": "reconcile_ready",
-        "width": 390,
-        "status": "rendered"
-      },
-      {
-        "id": "report_income",
-        "width": 390,
-        "status": "rendered"
-      },
-      {
-        "id": "agent_personal",
-        "width": 390,
-        "status": "rendered"
-      },
-      {
-        "id": "agent_reminder",
-        "width": 390,
-        "status": "rendered"
-      },
-      {
-        "id": "agent_request",
+        "id": "agent_file",
         "width": 390,
         "status": "rendered"
       }
@@ -216,7 +172,7 @@
     ]
   },
   "navigation": {
-    "revision": "c8b5f082cc88d46314ce55ea0b74ed24c506d2fe",
+    "revision": "5643a40deda9514efcebbb906ea87d2bba20c9b2",
     "views": [
       {
         "width": 1280,
