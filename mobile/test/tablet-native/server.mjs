@@ -15,8 +15,12 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
   + 'if(location.pathname==="/")history.replaceState(null,"","/admin/agents");'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
   + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
+  + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
+  + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
+  + 'if(m.type==="nessie:route"||m.type==="nessie:screen-bar")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({message:m})});}catch{}};'
   + 'setInterval(()=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({path:location.pathname,'
   + 'text:document.body.innerText.slice(0,200),native:window.__nessieNativeShell,'
+  + 'viewport:[innerWidth,innerHeight],root:document.getElementById("root").getBoundingClientRect().toJSON(),'
   + 'rail:document.querySelectorAll(".admin-sidebar-rail").length})}),2000);</script>'
 const server = createServer(async (incoming, response) => {
   try {
@@ -60,7 +64,8 @@ const server = createServer(async (incoming, response) => {
       const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
         '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
       response.setHeader('content-type', types[extname(target)] || 'application/octet-stream')
-      response.end(extname(target) === '.html' ? bytes.toString('utf8').replace('</head>', bootstrap + '</head>') : bytes)
+      const inject = extname(target) === '.html' && !url.pathname.startsWith('/.nessie-native-admin/')
+      response.end(inject ? bytes.toString('utf8').replace('</head>', bootstrap + '</head>') : bytes)
       return
     }
     const upstream = await fetch(new URL(url.pathname + url.search, vite))
