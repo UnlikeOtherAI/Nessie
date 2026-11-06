@@ -18,6 +18,9 @@ const token = `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.str
   exp: Math.floor(Date.now() / 1000) + 86400,
 })).toString('base64url')}.fixture-only-signature`
 const records = []
+let activeContext
+const save = () => writeFile(resolve(output, 'measurements.json'), JSON.stringify({ directory, origin: fixture.origin,
+  revision: process.env.NATIVE_ADMIN_CACHE_REVISION, requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
 await mkdir(output, { recursive: true })
 
 const launch = async () => {
@@ -44,6 +47,7 @@ try {
     if (run > 0) { fixture.holdSession(); fixture.fixture().hold(true) }
     const processStarted = performance.now()
     const context = await launch()
+    activeContext = context
     const launchMs = performance.now() - processStarted
     const page = context.pages()[0] ?? await context.newPage()
     page.setDefaultTimeout(60_000)
@@ -88,11 +92,24 @@ try {
     }
     records.push({ run, usableMs, processToUsableMs, launchMs, beforeLiveSession,
       ...timing, requests: fixture.requests.map((request) => ({ ...request })) })
+    await save()
     await context.close() // Terminates the browser process; storageState cannot preserve HTTP/SW caches.
+    activeContext = undefined
     assert.equal(fixture.fixture().unexpected.length, 0, 'fixture covers every real app API request')
     process.stdout.write(`${JSON.stringify({ run, usableMs, processToUsableMs, beforeLiveSession, release: timing.release,
       staticRequests: records.at(-1).requests.filter((request) => !request.api).length })}\n`)
   }
-  await writeFile(resolve(output, 'measurements.json'), JSON.stringify({ directory, origin: fixture.origin,
-    revision: process.env.NATIVE_ADMIN_CACHE_REVISION, requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
-} finally { await fixture.close() }
+} catch (error) {
+  const page = activeContext?.pages()[0]
+  await page?.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
+  await writeFile(resolve(output, 'failure.json'), JSON.stringify({ error: String(error), requests: fixture.requests,
+    text: await page?.locator('body').innerText().catch(() => ''),
+    storage: await page?.evaluate(() => Object.fromEntries(Object.keys(localStorage)
+      .map((key) => [key, localStorage.getItem(key)]))).catch(() => ({})),
+  }, null, 2))
+  throw error
+} finally {
+  fixture.releaseSession(); fixture.fixture().release()
+  await activeContext?.close()
+  await fixture.close()
+}

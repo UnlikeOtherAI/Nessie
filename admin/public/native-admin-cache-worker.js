@@ -246,6 +246,10 @@
       }
       const cache = await caches.open(release.cacheName)
       let response = await cache.match(path)
+      if (response) {
+        try { response = await verifiedResponse(release.entries.find((entry) => entry.url === path), response) }
+        catch { response = null }
+      }
       if (!response) {
         try {
           response = await loadFile(release.entries.find((entry) => entry.url === path), null)
