@@ -7,7 +7,7 @@ import { ProjectPageHeader } from '../../components/features/projects/ProjectPag
 import { TabBar } from '../../components/primitives/TabBar'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
-import { Input, Select } from '../../components/shared/FormControls'
+import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { useProjectSources } from '../../facades/board-sources/hooks'
@@ -15,7 +15,6 @@ import {
   useProjectBoards,
   useUpdateBoard,
   type BoardRecord,
-  type BoardStyle,
 } from '../../facades/boards/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useCanModifyProject } from '../../facades/projects/administration'
@@ -101,17 +100,6 @@ const BoardGeneralSettings = ({
               iconEmoji={board.iconEmoji}
               onChange={(iconEmoji) => update({ iconEmoji })}
             />
-          </FormField>
-          <FormField label={t('boards.create.style')}>
-            <Select
-              className="max-w-xs"
-              disabled={updateBoard.isPending}
-              onChange={(event) => update({ style: event.target.value as BoardStyle })}
-              value={board.style}
-            >
-              <option value="kanban">{t('boards.style.kanban')}</option>
-              <option value="scrum">{t('boards.style.scrum')}</option>
-            </Select>
           </FormField>
           {board.isDefault ? (
             <p className="text-sm text-[color:var(--tx2)]">{t('boardSettings.isDefault')}</p>
@@ -309,10 +297,6 @@ export const BoardSettingsPage = () => {
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('common.name')}</dt>
                     <dd>{projectBoardName(board, t)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[color:var(--tx3)]">{t('common.style')}</dt>
-                    <dd>{board.style === 'scrum' ? t('boardDirectory.iterations') : t('boards.style.kanban')}</dd>
                   </div>
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('boardDirectory.default')}</dt>

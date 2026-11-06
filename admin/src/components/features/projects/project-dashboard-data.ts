@@ -151,19 +151,6 @@ export const summarizeWork = (
 }
 
 /**
- * A scrum board shows only the active sprint, so the chips must count the same
- * tasks the "Board →" link lands on — otherwise the dashboard says "Overdue 5"
- * and the board it opens shows two.
- */
-export const scopeTasksToBoard = <T extends DashboardTask>(
-  tasks: readonly T[],
-  input: { isScrum: boolean; activeIterationId?: string | null },
-): T[] =>
-  input.isScrum
-    ? tasks.filter((task) => task.iterationId === (input.activeIterationId ?? null))
-    : tasks.slice()
-
-/**
  * What a person is shown in the Work column, and why that list and not
  * another. Overview answers "where is the work at the moment", which for the
  * reader means their own tickets first:

@@ -22,7 +22,6 @@ import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useRedirect } from '../../navigation/redirect'
 import { projectSectionIdFromPathname, projectSettingsPath } from '../../navigation/project-sections'
-import { useIterations } from '../../facades/iterations/hooks'
 import { useProjects } from '../../facades/projects/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useArchiveDoneTasks, usePresentedTask } from '../../facades/tasks/hooks'
@@ -100,11 +99,6 @@ export const ProjectView = () => {
   )
 
   const project = projects.find((p) => p.id === projectId)
-  // Backlog and Insights are project-level, so they appear when *any* board of
-  // this project runs sprints — not only when the one on screen does.
-  const isScrum = boards.some((item) => item.style === 'scrum')
-  const { data: iterations = [] } = useIterations(isScrum ? projectId : undefined)
-  const activeIteration = iterations.find((iteration) => iteration.status === 'active')
   const [taskDialogOpen, setTaskDialogOpen] = useState(false)
   // The List view's `+` on an epic: the create dialog with that epic preset.
   const [addToEpicId, setAddToEpicId] = useState<string | null>(null)
@@ -451,7 +445,6 @@ export const ProjectView = () => {
       ) : null}
       <TaskDialog
         boardId={taskIsInProject ? taskBoard?.id : board?.id}
-        iterationId={(taskIsInProject ? taskBoard : board)?.style === 'scrum' ? activeIteration?.id : undefined}
         onClose={taskIsInProject ? closeTaskDetail : () => {
           setTaskDialogOpen(false)
           setAddToEpicId(null)
