@@ -1737,6 +1737,8 @@ model Organization {
   commsMetaPageConnections CommsMetaPageConnection[]
   commsMetaComments CommsMetaComment[]
   commsMetaConnectSessions CommsMetaConnectSession[]
+  whatsappBusinesses CommsWhatsAppBusiness[]
+  whatsappConnectSessions CommsWhatsAppConnectSession[]
   commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   // Local organization label only; null for UOA-owned organization references
@@ -3001,6 +3003,8 @@ model ProjectMember {
 }
 
 model Team {
+  whatsappBusinesses CommsWhatsAppBusiness[]
+  whatsappConnectSessions CommsWhatsAppConnectSession[]
   outboxRequests ClientsOutboxRequest[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
@@ -13388,6 +13392,7 @@ enum CommsServiceRequestStatus {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  whatsappSender CommsWhatsAppSender?
   outboxItems ClientsOutboxItem[]
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   monitorAuthorizationOrigin Json? @map("monitor_authorization_origin")
@@ -14243,6 +14248,89 @@ model CommsMetaConnectSession {
   @@index([organizationId, userId])
   @@index([expiresAt])
   @@map("comms_meta_connect_sessions")
+}
+
+/// Product/provider references only. UOA remains the identity and membership authority.
+model CommsWhatsAppBusiness {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  wabaId String @unique @map("waba_id")
+  parentAccountSid String @map("parent_account_sid")
+  accountSid String? @unique @map("account_sid")
+  authTokenCiphertext String? @map("auth_token_ciphertext")
+  keyVersion String? @map("key_version")
+  state String @default("new")
+  createAttemptedAt DateTime? @map("create_attempted_at")
+  leaseId String? @map("lease_id") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  checkedAt DateTime? @map("checked_at")
+  failureCode String? @map("failure_code")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  senders CommsWhatsAppSender[]
+  @@unique([organizationId, teamId, id])
+  @@index([state, checkedAt])
+  @@map("comms_whatsapp_businesses")
+}
+
+/// A short-lived browser handoff admits signup metadata, never provider credentials or paid sending.
+model CommsWhatsAppConnectSession {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  idempotencyKey String @map("idempotency_key") @db.Uuid
+  phoneNumber String @map("phone_number")
+  displayName String @map("display_name")
+  locale String @default("en-GB")
+  state String @default("signup")
+  handoffHash String? @unique @map("handoff_hash")
+  browserHash String? @map("browser_hash")
+  metaProofHash String? @unique @map("meta_proof_hash")
+  metaDisplayName String? @map("meta_display_name")
+  wabaId String? @map("waba_id")
+  phoneNumberId String? @map("phone_number_id")
+  authorizationOrigin Json? @map("authorization_origin")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  sender CommsWhatsAppSender?
+  @@unique([organizationId, teamId, userId, idempotencyKey])
+  @@index([organizationId, teamId, userId, createdAt])
+  @@index([expiresAt])
+  @@map("comms_whatsapp_connect_sessions")
+}
+
+/// The number is pinned to one business/team before any provider registration is attempted.
+model CommsWhatsAppSender {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  sessionId String @unique @map("session_id") @db.Uuid
+  endpointId String? @unique @map("endpoint_id") @db.Uuid
+  phoneNumber String @unique @map("phone_number")
+  providerSenderSid String? @unique @map("provider_sender_sid")
+  providerStatus String? @map("provider_status")
+  state String @default("new")
+  createAttemptedAt DateTime? @map("create_attempted_at")
+  leaseId String? @map("lease_id") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  checkedAt DateTime? @map("checked_at")
+  failureCode String? @map("failure_code")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  business CommsWhatsAppBusiness @relation(fields: [organizationId, teamId, businessId], references: [organizationId, teamId, id], onDelete: Cascade)
+  session CommsWhatsAppConnectSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  endpoint CommsEndpoint? @relation(fields: [organizationId, teamId, endpointId], references: [organizationId, teamId, id], onDelete: Restrict)
+  @@unique([organizationId, teamId, endpointId])
+  @@index([state, checkedAt])
+  @@map("comms_whatsapp_senders")
 }
 
 /// Which agent may work on which channel, and how far it may go alone.

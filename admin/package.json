@@ -356,7 +356,8 @@
     "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs",
     "test:e2e:ticket-document-links": "node e2e/task-dialog/document-links-run.mjs",
     "test:e2e:crm-watch-recovery": "node e2e/crm-record-watch/recovery.mjs",
-    "test:e2e:outbox-live": "node e2e/outbox-live/run.mjs"
+    "test:e2e:outbox-live": "node e2e/outbox-live/run.mjs",
+    "test:e2e:whatsapp": "node e2e/whatsapp/run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

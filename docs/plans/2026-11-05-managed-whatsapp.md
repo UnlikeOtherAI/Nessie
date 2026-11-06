@@ -1,12 +1,20 @@
 # Managed WhatsApp in Clients
 
 Status: **Meta provider enrollment and signup configuration created;
-App Review draft not submitted; customer integration outstanding**.
+App Review draft not submitted; customer signup implementation in progress**.
 On 5 November 2026 the user required WhatsApp registration to happen inside
 Nessie, with the same managed provider and credit arrangement as Twilio SMS.
 The existing Meta number registration is recorded in
 [WhatsApp setup](../testing/whatsapp-setup.md); it does not establish a working
 Clients channel or customer onboarding flow.
+
+The [customer connection contract](../testing/managed-whatsapp-onboarding.md)
+records the implemented browser handoff, selected-team custody, durable
+registration and recovery. Its headless desktop/phone journey has passed against
+the real local API and PostgreSQL with synthetic provider HTTP and Facebook SDK.
+The connection
+does not yet implement incoming-message intake, paid sending or UOA WhatsApp
+billing; its provider gate remains off.
 
 ## The customer flow
 
@@ -15,7 +23,8 @@ Clients channel or customer onboarding flow.
 offers the same connection flow from its detail; it does not fork that flow.
 
 1. Choose a number the selected team already owns, or enter a number the
-   customer controls. Confirm its WhatsApp display name.
+   customer controls. Give the channel a name; Meta supplies the public WhatsApp
+   business display name during signup.
 2. Open Meta's Embedded Signup to sign in, choose or create the customer's
    business portfolio and WhatsApp Business Account (WABA), and grant access.
    Show the number-verification code when needed. A Nessie SMS number's code
@@ -57,6 +66,11 @@ Nessie's product decisions.
 - One WABA maps to one Twilio account or subaccount. Each customer business or
   brand needs its dedicated subaccount; its additional senders reuse that WABA.
   This provider relationship does not grant any cross-team visibility in Nessie.
+- A Twilio-owned number must belong to the same account that registers its
+  WhatsApp sender. The existing `+447863754949` SMS allocation belongs to the
+  parent account; blindly creating its sender in a new child account cannot
+  work. Its supported provider migration/account binding remains outstanding;
+  the current adapter does not move the SMS number or alter its IE1 routing.
 - Embedded Signup uses the approved Meta application/configuration and Twilio
   Partner Solution ID. The browser returns WABA and phone-number IDs; Nessie
   separately collects the actual E.164 phone number. The partner flow uses

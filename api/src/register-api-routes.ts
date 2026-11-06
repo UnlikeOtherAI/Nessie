@@ -1,4 +1,6 @@
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
+import { resolveWhatsAppRuntime, type WhatsAppRuntime } from '@nessie/team-admin'
+import { registerWhatsAppConnectRoutes } from './routes/comms/whatsapp-connect.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
 import { registerGoalRoutes } from './routes/goals.js'
@@ -214,7 +216,7 @@ import {
 } from './services/dashboard-runtime.js'
 
 export const registerApiRoutes = (
-  app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null
+  app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null; whatsappRuntime?: WhatsAppRuntime | null
     resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> } = {},
 ): void => {
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
@@ -331,6 +333,9 @@ export const registerApiRoutes = (
     createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
       logger: app.log, whatsapp: whatsappTemplates }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
+  registerWhatsAppConnectRoutes(app, deps, overrides.whatsappRuntime !== undefined ? overrides.whatsappRuntime
+    : resolveWhatsAppRuntime({ prisma: deps.prisma, encryption: deps.encryptionKeyRing, humanAuthority: deps.humanAuthority,
+      env: process.env, warn: message => app.log.warn(message) }))
   // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
   registerOutreachWhatsAppTemplateRoutes(app, deps, whatsappTemplates)
   registerCustomerCommsDispositionRoutes(app, deps)

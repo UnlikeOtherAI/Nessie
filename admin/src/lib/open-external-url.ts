@@ -182,3 +182,12 @@ export const openExternalAuthorizationUrl = (
       readNativeShellInfo()?.connectorAuthorizationAcknowledgement === true,
     prepareNativeAuthorizationAcknowledgement,
   }, options)
+
+/** Browser half of the shared authorization handoff; native shells use the dispatcher above. */
+export const assignExternalAuthorizationUrl = (url: string): void => {
+  const target = new URL(url)
+  if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password) {
+    throw new Error('Invalid external authorization URL')
+  }
+  window.location.assign(target.href)
+}

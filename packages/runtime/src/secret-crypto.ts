@@ -79,6 +79,7 @@ export const AT_REST_SECRET_PURPOSE = {
   commsMetaCredential: 'comms.meta.credential',
   // A connect session's discovered Pages and their tokens, until the person confirms.
   commsMetaDiscovery: 'comms.meta.discovery',
+  commsWhatsAppCredential: 'comms.whatsapp.credential',
   dashboardCredential: 'dashboard.credential',
   executorCommand: 'executor.command',
   kelpieJob: 'kelpie.job',

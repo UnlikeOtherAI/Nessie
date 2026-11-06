@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { useStartCommsMetaConnect } from '../../../facades/comms/meta'
 import { isReactNativeWebView } from '../../../lib/native-shell'
-import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
+import { assignExternalAuthorizationUrl, openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 
 export const META_CONNECT_PATH = '/comms/accounts/connect'
 
@@ -45,7 +45,7 @@ export const useMetaConnectFlow = () => {
       }
       // The page is about to unload; the control stays busy until it does.
       setLeaving(true)
-      window.location.assign(authorizeUrl)
+      assignExternalAuthorizationUrl(authorizeUrl)
     } catch (cause) {
       setError(cause instanceof ApiClientError && NOT_CONFIGURED_CODES.has(cause.code ?? '')
         ? 'not_configured' : 'failed')

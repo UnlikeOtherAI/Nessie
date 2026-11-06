@@ -500,3 +500,8 @@ export { ensureWireframeConversation, isWireframeConversation } from './wirefram
 
 export * from './task-document-links.js'
 export * from './whatsapp-provider.js'
+export * from './whatsapp-connect.js'
+export * from './whatsapp-connect-authority.js'
+export * from './whatsapp-runtime.js'
+export * from './whatsapp-registration.js'
+export * from './whatsapp-connect-recovery.js'

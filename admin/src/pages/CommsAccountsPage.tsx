@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 
 import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
@@ -14,6 +15,7 @@ import { isWebsiteChatProvider } from '../components/features/comms/provider-nam
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
 import { WebsiteChatPage } from './comms/WebsiteChatPage'
+import { useWhatsAppStatus } from '../facades/comms/whatsapp'
 
 /**
  * Admin › Clients › Channels: the list of channels beside the one that is open. Adding
@@ -24,6 +26,12 @@ export const CommsAccountsPage = () => {
   const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
+  const location = useLocation()
+  const navigate = useOpenRoute()
+  const parameters = new URLSearchParams(location.search)
+  const requestedWhatsApp = parameters.get('whatsapp')
+  const whatsAppSessionId = requestedWhatsApp && requestedWhatsApp !== 'new' ? requestedWhatsApp : null
+  const whatsappStatus = useWhatsAppStatus()
   const layout = useNavigationLayout()
   const isAdmin = useIsOrganizationAdmin()
   const endpoints = useCommsEndpoints()
@@ -44,6 +52,9 @@ export const CommsAccountsPage = () => {
     onSelect: () => setAdding(true),
     primary: true,
     priority: 100,
+  }] : !isAdmin && showList && whatsappStatus.data?.configured && whatsappStatus.data.canManage ? [{
+    icon: 'plus', id: 'connect-whatsapp', label: t('whatsapp.title'),
+    onSelect: () => { void navigate('/comms/accounts?whatsapp=new') }, primary: true, priority: 100,
   }] : []
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
@@ -65,9 +76,29 @@ export const CommsAccountsPage = () => {
         </div>
       </div>
       <AddChannelDialog
+        key={requestedWhatsApp ?? 'channels'}
         availableMailboxes={endpoints.data?.availableMailboxes ?? []}
-        onClose={() => setAdding(false)}
-        open={adding}
+        onClose={() => {
+          setAdding(false)
+          if (requestedWhatsApp) {
+            const next = new URLSearchParams(location.search)
+            next.delete('whatsapp'); next.delete('phone')
+            void navigate({ pathname: location.pathname, search: next.toString() }, { replace: true })
+          }
+        }}
+        open={adding || Boolean(requestedWhatsApp)}
+        startWithWhatsApp={Boolean(requestedWhatsApp)}
+        whatsAppSessionId={whatsAppSessionId}
+        whatsAppInitialNumber={parameters.get('phone') ?? undefined}
+        onWhatsAppSession={async session => {
+          setAdding(false)
+          if (session === requestedWhatsApp) return
+          await navigate(`/comms/accounts?whatsapp=${encodeURIComponent(session)}`, { replace: Boolean(requestedWhatsApp) })
+        }}
+        onWhatsAppConnected={endpointId => {
+          setAdding(false)
+          void navigate(`/comms/accounts/${encodeURIComponent(endpointId)}`, { replace: Boolean(requestedWhatsApp) })
+        }}
       />
     </div>
   )

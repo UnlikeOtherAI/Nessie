@@ -27,6 +27,7 @@ export const twilioProviderRequest = async (input: {
   fetchImpl?: typeof safeFetch
   method?: 'GET' | 'POST' | 'DELETE'
   expectedStatus?: number
+  signal?: AbortSignal
 } & RequestBody): Promise<unknown> => {
   if (!providerOrigins.has(input.origin)
     || !input.path.startsWith('/') || input.path.startsWith('//') || /[\r\n#\\]/.test(input.path)) {
@@ -38,7 +39,8 @@ export const twilioProviderRequest = async (input: {
   let response: Response
   try {
     response = await (input.fetchImpl ?? safeFetch)(`${input.origin}${input.path}`, {
-      method, redirect: 'error', signal: AbortSignal.timeout(30_000),
+      method, redirect: 'error', signal: input.signal
+        ? AbortSignal.any([AbortSignal.timeout(30_000), input.signal]) : AbortSignal.timeout(30_000),
       headers: {
         Authorization: `Basic ${Buffer.from(`${input.username}:${input.password}`).toString('base64')}`,
         ...(contentType ? { 'Content-Type': contentType } : {}),

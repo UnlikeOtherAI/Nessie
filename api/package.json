@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:whatsapp": "node --test --test-concurrency=1 --import tsx test/whatsapp-connect.test.ts test/at-rest-secret-rotation.test.ts",
     "test:agent-mentions": "node --test --test-concurrency=1 --import tsx test/message-mentions.test.ts test/message-idempotency.test.ts test/org-wide-mentions-postgres.test.ts test/agent-invite-reply.test.ts",
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx test/client-tasks-db.test.ts test/comms-deepcrm-resolution.test.ts test/clients-identity-agent.test.ts",
     "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-documents-route.test.ts test/agent-core-restore.test.ts test/knowledge-attachment-source-delete.test.ts test/knowledge-file-store.test.ts test/knowledge-tasks.test.ts test/attachment-unlinked-access.test.ts",

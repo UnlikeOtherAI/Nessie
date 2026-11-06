@@ -1,0 +1,148 @@
+# Managed WhatsApp customer connection
+
+Implementation is in progress. The provider adapter and durable customer signup
+are implemented; production activation, complete incoming-message intake,
+WhatsApp pricing/prepaid settlement and message sending remain outstanding.
+Keep `NESSIE_WHATSAPP_TECH_PROVIDER_APPROVED` unset until those gates and the
+one-time Meta/Twilio provider approval have passed. A connected provider sender
+currently creates a **read-only** channel, never permission to spend credits.
+
+## Home and entry points
+
+The home is Admin > Client tools > Channels. The existing Add channel dialog,
+also reached from Clients, owns the WhatsApp form. A team administrator who is
+not an organisation administrator receives a direct Connect WhatsApp action;
+other providers retain their existing entry permissions. A selected team's
+operation is restored from `?whatsapp=<session-id>` after the external browser
+returns. Changing teams cannot read or complete that operation.
+
+The person enters a controlled number and business name, then continues to the
+fixed API-origin signup page. Facebook's Embedded Signup runs there with the
+customer's own Meta login, business selection and number verification. Browser
+completion returns to the saved Nessie route; a native shell keeps Nessie open
+and uses the system browser. Nessie then confirms with the currently signed-in
+person and starts durable provider reconciliation. No administrator Facebook
+session, customer developer app, pasted token or webhook configuration is part
+of the customer journey.
+
+The fixed page must be added as an exact allowed JavaScript SDK origin in the
+Nessie Connect app. Its current operator receipt still records only
+`https://nessie.works/`; that setting does not yet admit `https://api.nessie.works`.
+See [the setup receipt](whatsapp-setup.md) for the actual provider state.
+
+## Contracts
+
+Authenticated routes are under `/api/comms/whatsapp`:
+
+| Method/path | Purpose |
+| --- | --- |
+| `GET /status` | Current provider availability and selected-team management permission |
+| `POST /connect` | Freeze number/name/locale under a caller's idempotency UUID |
+| `GET /connect?cursor=…` | Caller-owned unfinished operations, 25 per page |
+| `GET /connect/:id` | Original operation, provider progress and eventual channel |
+| `POST /connect/:id/relaunch` | Rotate an unconsumed, unexpired browser handoff |
+| `POST /connect/:id/complete` | Recheck the person and commit provider registration intent |
+| `POST /connect/:id/cancel` | Stop before provider registration; retain the record |
+| `POST /connect/:id/resume` | Explicitly renew the original person's authorization |
+| `POST /connect/:id/retry` | Retry only a definite provider refusal; preserve its evidence in the audit chain |
+
+All human writes require the existing JSON/origin gate, live selected-team
+management authority and the actual caller's admitted source. Operation IDs
+alone grant no access. A new login cannot silently replace the saved authority.
+Explicit recovery by the same person may renew it without changing the team,
+number, business account or existing provider identities.
+
+The public `GET /api/comms/whatsapp/signup` page receives a one-use 256-bit
+capability in its fragment and removes the fragment before loading Meta's SDK.
+`POST /signup/exchange` consumes its hash and returns a separate in-memory
+browser capability; `POST /signup/result` accepts only that capability and exact
+server-origin JSON. Neither route reads Nessie sign-in cookies. The browser
+accepts structured Embedded Signup events only from the exact permitted
+Facebook origins during an active attempt. It waits for both the finish event
+and the login callback's exchangeable code, in either order. The backend
+exchanges that code under Nessie's own app, reads the selected WABA's phone
+numbers and verifies the exact E.164 number's `VERIFIED` status. It captures
+Meta's business display name for registration; the person's Nessie channel name
+remains an internal label. Unproved IDs
+cannot authorize provider creation. The business token lives only in memory;
+the immutable, unique app/code hash supports safe retries after a lost response.
+Only the subaccount's verified Twilio sender receipt can attach a channel.
+
+This read-only proof follows Meta's [code exchange](https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-customers-as-a-tech-provider)
+and [phone-number API](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers).
+Twilio still owns registration, webhook subscriptions and delivery.
+
+## Durable custody and recovery
+
+`comms_whatsapp_connect_sessions` retains product references, input and original
+authorization; it stores no UOA profile or membership mirror. A business is
+globally pinned to one selected team and WABA, and a number to one sender.
+Composite foreign keys bind the eventual endpoint to that same team. Database
+guards prevent moving established business, number, account or sender bindings.
+
+Each business receives a dedicated US1 Twilio subaccount. Its Auth Token is
+sealed with the deployment key ring and purpose `comms.whatsapp.credential`;
+the ordinary durable-secret rotation inventory includes it. Tokens never enter
+customer responses or browser storage. IE1 SMS routing, allocations and phone
+number ownership are not changed by this adapter.
+
+Row leases fence replicas. Before creation, the backend commits the attempt's
+identity. After a timeout or restart it searches for that existing account or
+sender rather than issuing another create. An absent search result does not
+prove that an uncertain create failed. Such an operation remains visible while
+reconciliation checks for its receipt. A definite rejected mutation can be
+retried only through the explicit recovery transition; its prior timestamp and
+code are appended to the audit chain before the new attempt. No pending row is
+deleted to make the flow pass.
+
+The API maintenance task resumes committed registration after page closure or
+process restart. Shutdown aborts provider work and stops the timer before
+database teardown. Before each external creation and endpoint activation, it
+rechecks the saved person's original authority. Outages and revocation retain
+the operation; neither can authorize another user's login or team.
+
+## Configuration
+
+Backend-only configuration uses:
+
+- `NESSIE_WHATSAPP_META_APP_ID`, `NESSIE_WHATSAPP_CONFIGURATION_ID`,
+  `NESSIE_WHATSAPP_SOLUTION_ID`: approved public app/configuration/partner IDs.
+- `NESSIE_WHATSAPP_META_APP_SECRET`: backend-only app credential for the
+  one-use code exchange. It never enters page configuration or logs.
+- `NESSIE_WHATSAPP_PUBLIC_ORIGIN`: the exact approved HTTPS API origin.
+- `NESSIE_WHATSAPP_GRAPH_VERSION`: optional SDK version; defaults to the
+  existing Meta client's current configured default.
+- `NESSIE_WHATSAPP_TECH_PROVIDER_APPROVED=true`: the explicit admission gate;
+  it remains off during implementation and provider review.
+- The existing `TWILIO_ACCOUNT_SID` and US1 Auth Token. An IE1 deployment uses
+  `TWILIO_US1_AUTH_TOKEN`; it never substitutes IE1 messaging credentials.
+- The existing deployment at-rest key ring and human-authority service.
+
+The registered callback URLs are sender-specific under
+`/api/comms/webhooks/whatsapp/:sender-id/{inbound,status}`. Their intake and
+financial processing must be implemented and verified before admission is
+enabled. An installed callback URL is not proof of delivered Inbox messages.
+
+## Verification
+
+With the dedicated migrated PostgreSQL `DATABASE_URL` exported, run
+`pnpm exec turbo run test:whatsapp --filter=@nessie/comms-meta --filter=@nessie/team-admin
+--filter=@nessie/api --concurrency=2`. Coverage includes real database
+concurrent claims, one-use browser capabilities, ownership changes, wrong-team
+access, late provider discovery, definite refusal, original UOA assurance and
+credential custody, exact Meta WABA/number/verification proofs, plus existing
+SMS regional routing and secret rotation.
+HTTP/provider transports in these checks are synthetic. They do not establish
+Meta approval, a production sender connection or charged WhatsApp delivery.
+
+The headless desktop/phone journey at 1280 × 900 and 390 × 900 has passed on
+Windows Maxis against this worktree's API and dedicated PostgreSQL. It uses the
+real Channels entry point, fixed-origin handoff and persistence while replacing
+only Facebook's SDK and provider HTTP. It covers first-time and returning
+connection screens, invalid input, Facebook cancellation, missing permission,
+definite refusal and explicit retry, page closure, delayed provider discovery,
+pending registration, connection, cancellation and missing configuration.
+The API timer recovered the same accepted sender without another create.
+Screenshot review and final-revision checks remain pending. Sending remains
+outside this connection gate until the [managed WhatsApp delivery requirements](../plans/2026-11-05-managed-whatsapp.md)
+are met; SMS rates and segments cannot stand in for WhatsApp billing.

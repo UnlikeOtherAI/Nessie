@@ -277,6 +277,9 @@ before changing role gates or their UI and assistant mirrors.
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
 
+Managed WhatsApp customer signup, provider custody, recovery and its focused
+API/browser checks follow [managed WhatsApp onboarding](docs/testing/managed-whatsapp-onboarding.md).
+
 Owner-scoped private PA automatic replies, their Email received permission review, project-only document
 lookup and locked current-source dispatch through `email_trigger_reply` follow [email trigger replies](docs/standards/email-trigger-replies.md).
 

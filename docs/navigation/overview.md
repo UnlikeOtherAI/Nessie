@@ -52,6 +52,12 @@ selection does not create a stale history entry that reopens the detail. The
 worker and alert-dispatch suites retain ownership of the failure transition and
 delivery; this browser case owns the doorway.
 
+External Meta authorization uses the shared dispatch in
+`admin/src/lib/open-external-url.ts`. WhatsApp saves its operation selection
+through `useOpenRoute` before leaving; the fixed-origin signup page returns
+through that browser history entry. Native shells keep the selected Nessie
+surface open while the system browser completes the same handoff.
+
 ## 16. Still planned
 
 Everything the plan

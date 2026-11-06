@@ -13,6 +13,8 @@ import { useSmsStatus } from '../../../facades/sms/hooks'
 import { smsChannelDoorway } from '../../../facades/sms/display'
 import { ADD_EMAIL_ADDRESS_PATH } from '../email-addresses/email-address-paths'
 import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
+import { useWhatsAppStatus } from '../../../facades/comms/whatsapp'
+import { WhatsAppConnectForm } from './WhatsAppConnectForm'
 
 const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
 
@@ -50,22 +52,33 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
  * starts Add email address, whose last step adds it here; SMS goes to the
  * organisation's phone numbers, for the people who can open them on a server
  * that has its SMS provider; Website chat, first because it needs no other
- * account, swaps the catalogue for its one-step form; WhatsApp says it is
- * not here yet.
+ * account, swaps the catalogue for its one-step form; WhatsApp opens the
+ * customer's own Meta business signup when managed registration is available.
  */
 export const AddChannelDialog = ({
   availableMailboxes,
   onClose,
   open,
+  startWithWhatsApp = false,
+  whatsAppSessionId = null,
+  whatsAppInitialNumber,
+  onWhatsAppSession,
+  onWhatsAppConnected,
 }: {
   availableMailboxes: CommsEndpointListResponse['availableMailboxes']
   onClose: () => void
   open: boolean
+  startWithWhatsApp?: boolean
+  whatsAppSessionId?: string | null
+  whatsAppInitialNumber?: string
+  onWhatsAppSession?: (id: string) => Promise<void>
+  onWhatsAppConnected?: (id: string) => void
 }) => {
   const { t } = useTranslation('comms')
   const { t: smsT } = useTranslation('sms')
   const navigate = useOpenRoute()
   const status = useCommsMetaStatus(open)
+  const whatsappStatus = useWhatsAppStatus(open)
   const smsStatus = useSmsStatus(open)
   const canManageNumbers = useIsOrganizationAdmin()
   const smsDoorway = smsChannelDoorway({ configured: smsStatus.data?.configured, canManage: canManageNumbers })
@@ -73,6 +86,7 @@ export const AddChannelDialog = ({
   const enroll = useEnrollCommsEndpoint()
   const [mailboxOpen, setMailboxOpen] = useState(false)
   const [webOpen, setWebOpen] = useState(false)
+  const [whatsappOpen, setWhatsappOpen] = useState(startWithWhatsApp || Boolean(whatsAppSessionId))
   const [mailboxId, setMailboxId] = useState('')
   const selected = availableMailboxes.find((mailbox) => mailbox.id === mailboxId)
   const metaUnavailable = status.data?.configured === false || connect.error === 'not_configured'
@@ -93,8 +107,17 @@ export const AddChannelDialog = ({
   }
 
   return (
-    <Dialog description={t('accounts.add.lead')} onClose={onClose} open={open} size="lg" title={t('accounts.add.title')}>
-      {webOpen ? (
+    <Dialog description={whatsappOpen ? undefined : t('accounts.add.lead')} onClose={onClose} open={open} size="lg"
+      title={whatsappOpen ? t('whatsapp.title') : t('accounts.add.title')}>
+      {whatsappOpen ? <WhatsAppConnectForm initialNumber={whatsAppInitialNumber} sessionId={whatsAppSessionId}
+        onBack={() => whatsAppSessionId || startWithWhatsApp ? onClose() : setWhatsappOpen(false)}
+        onSession={onWhatsAppSession ?? (async id => {
+          onClose()
+          await navigate(`/comms/accounts?whatsapp=${encodeURIComponent(id)}`)
+        })}
+        onConnected={onWhatsAppConnected ?? (id => {
+          onClose(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`)
+        })} /> : webOpen ? (
         <WebsiteChatCreateForm
           onBack={() => setWebOpen(false)}
           onCreated={(endpointId) => {
@@ -124,9 +147,14 @@ export const AddChannelDialog = ({
           title={t('accounts.add.web')}
         />
         <ChannelCard
+          action={whatsappStatus.data?.configured && whatsappStatus.data.canManage ? <button
+            className="admin-button admin-button-primary admin-button-compact" data-testid="add-channel-whatsapp-connect"
+            onClick={() => setWhatsappOpen(true)} type="button">{t('accounts.add.connect')}</button> : undefined}
           body={t('accounts.add.whatsappDescription')}
           marks={<CommsProviderMark provider="whatsapp" size={20} />}
-          note={t('accounts.add.whatsappUnavailable')}
+          note={whatsappStatus.data?.configured && !whatsappStatus.data.canManage ? t('whatsapp.adminOnly')
+            : whatsappStatus.data?.configured === false ? t('whatsapp.notConfigured')
+              : whatsappStatus.isError ? t('whatsapp.loadFailed') : undefined}
           testId="add-channel-whatsapp"
           title={t('accounts.add.whatsapp')}
         />
@@ -188,7 +216,7 @@ export const AddChannelDialog = ({
         />
       </div>
       )}
-      {mailboxOpen && hasMailboxes && !webOpen ? (
+      {mailboxOpen && hasMailboxes && !webOpen && !whatsappOpen ? (
         <form className="mt-3 space-y-2 rounded-lg border border-[color:var(--sep)] p-3" onSubmit={(event) => void enrollMailbox(event)}>
           <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-add-mailbox">
             {t('accounts.add.mailboxLabel')}

@@ -1,4 +1,5 @@
 import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
+import { rotateWhatsAppSecrets } from './whatsapp-secret-rotation.js'
 import { packedReplacement, rotatePages, countsFor,
   type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
@@ -173,6 +174,7 @@ export const rotateDurableAtRestSecrets = async (
   )
 
   await rotateBoardSourceEpochSecrets(prisma, encryption, batchSize, result)
+  await rotateWhatsAppSecrets(prisma, encryption, batchSize, result)
 
   await rotatePages(
     'board_source_connection_credentials',

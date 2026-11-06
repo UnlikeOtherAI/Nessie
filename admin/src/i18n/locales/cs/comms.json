@@ -1120,5 +1120,45 @@
       },
       "open": "Otevřít"
     }
+  },
+  "whatsapp": {
+    "title": "Připojit WhatsApp",
+    "lead": "Připojte číslo, které vaše firma spravuje. Na Facebooku vyberete svůj firemní účet Meta a ověříte číslo.",
+    "phone": "Telefonní číslo",
+    "phoneHelp": "Uveďte předvolbu země začínající znakem +.",
+    "name": "Název kanálu",
+    "nameRequired": "Zadejte název tohoto kanálu.",
+    "invalid": "Zadejte celé telefonní číslo včetně předvolby země.",
+    "continue": "Pokračovat",
+    "continueFacebook": "Pokračovat přes Facebook",
+    "opening": "Otevírání…",
+    "back": "Zpět",
+    "cancel": "Zrušit připojení",
+    "finish": "Dokončit připojení",
+    "openChannel": "Otevřít kanál",
+    "loading": "Načítají se vaše připojení…",
+    "loadFailed": "Připojení se nepodařilo načíst. Zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "failed": "Připojení se nepodařilo dokončit. Zkuste to znovu.",
+    "numberBusy": "Pro toto číslo už probíhá připojení. Otevřete ho v seznamu připojení.",
+    "notConfigured": "Nastavení WhatsAppu na tomto serveru ještě není dokončené.",
+    "adminOnly": "WhatsApp může připojit správce týmu.",
+    "pending": "Pokračovat v připojení",
+    "chooseNumber": "Vyberte číslo",
+    "anotherNumber": "Připojit další číslo",
+    "loadMore": "Načíst další",
+    "canLeave": "Tuto obrazovku můžete zavřít. Nessie bude dál kontrolovat stejné připojení.",
+    "state": {
+      "signup": "Pokračujte přes Facebook, vyberte svou firmu a ověřte toto číslo.",
+      "authorized": "Dokončuje se připojení…",
+      "registering": "Nessie připojuje vaše číslo a nastavuje zprávy.",
+      "pending": "Meta nebo Twilio stále zpracovává připojení. Nessie ho automaticky znovu zkontroluje.",
+      "connected": "Vaše číslo je připojené. Otevřete kanál a zkontrolujte dostupnost zpráv.",
+      "uncertain": "Registrace ještě není potvrzená. Nessie kontroluje původní požadavek; číslo znovu neregistrujte.",
+      "failed": "Poskytovatel nemohl číslo připojit. Před dalším pokusem zkontrolujte jeho registraci ve WhatsAppu.",
+      "cancelled": "Připojení bylo zrušeno. Vaše číslo nebylo připojeno k Nessie.",
+      "expired": "Platnost připojení vypršela. Vraťte se a začněte znovu.",
+      "authority": "Vaše oprávnění k dokončení připojení je třeba obnovit. Vraťte se s účtem, který připojení zahájil."
+    }
   }
 }

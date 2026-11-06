@@ -1105,5 +1105,45 @@
       },
       "open": "Öffnen"
     }
+  },
+  "whatsapp": {
+    "title": "WhatsApp verbinden",
+    "lead": "Verbinde eine Nummer, die dein Unternehmen kontrolliert. Auf Facebook wählst du dein eigenes Meta-Unternehmenskonto und bestätigst die Nummer.",
+    "phone": "Telefonnummer",
+    "phoneHelp": "Mit Landesvorwahl, beginnend mit +.",
+    "name": "Kanalname",
+    "nameRequired": "Gib einen Namen für diesen Kanal ein.",
+    "invalid": "Gib eine vollständige Telefonnummer mit Landesvorwahl ein.",
+    "continue": "Weiter",
+    "continueFacebook": "Mit Facebook fortfahren",
+    "opening": "Wird geöffnet…",
+    "back": "Zurück",
+    "cancel": "Verbindung abbrechen",
+    "finish": "Verbindung abschließen",
+    "openChannel": "Kanal öffnen",
+    "loading": "Deine Verbindungen werden geladen…",
+    "loadFailed": "Die Verbindungen konnten nicht geladen werden. Versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "failed": "Die Verbindung konnte nicht abgeschlossen werden. Versuche es erneut.",
+    "numberBusy": "Für diese Nummer läuft bereits eine Verbindung. Öffne sie in deinen Verbindungen.",
+    "notConfigured": "Die WhatsApp-Einrichtung auf diesem Server ist noch nicht abgeschlossen.",
+    "adminOnly": "Ein Teamadministrator kann WhatsApp verbinden.",
+    "pending": "Verbindung fortsetzen",
+    "chooseNumber": "Nummer auswählen",
+    "anotherNumber": "Weitere Nummer verbinden",
+    "loadMore": "Mehr laden",
+    "canLeave": "Du kannst diese Ansicht schließen. Nessie prüft dieselbe Verbindung weiter.",
+    "state": {
+      "signup": "Fahre mit Facebook fort, um dein Unternehmen auszuwählen und diese Nummer zu bestätigen.",
+      "authorized": "Die Verbindung wird abgeschlossen…",
+      "registering": "Nessie verbindet deine Nummer und richtet Nachrichten ein.",
+      "pending": "Meta oder Twilio verarbeitet die Verbindung noch. Nessie prüft sie automatisch erneut.",
+      "connected": "Deine Nummer ist verbunden. Öffne den Kanal, um die Nachrichtenverfügbarkeit zu prüfen.",
+      "uncertain": "Die Registrierung ist noch nicht bestätigt. Nessie prüft die bestehende Anfrage; registriere die Nummer nicht erneut.",
+      "failed": "Der Anbieter konnte diese Nummer nicht verbinden. Prüfe vor einem neuen Versuch ihre WhatsApp-Registrierung.",
+      "cancelled": "Diese Verbindung wurde abgebrochen. Deine Nummer wurde nicht mit Nessie verbunden.",
+      "expired": "Diese Verbindung ist abgelaufen. Gehe zurück und beginne erneut.",
+      "authority": "Deine Berechtigung zum Abschließen muss erneuert werden. Kehre mit dem Konto zurück, das die Verbindung begonnen hat."
+    }
   }
 }

@@ -1,10 +1,15 @@
 # Focused verification gates
 
 Managed WhatsApp: export an isolated `DATABASE_URL`, then run `pnpm exec turbo run
-test:whatsapp --filter=@nessie/team-admin --concurrency=2`. Provider tests exercise
+test:whatsapp --filter=@nessie/comms-meta --filter=@nessie/team-admin --filter=@nessie/api --concurrency=2`.
+Provider tests exercise
 subaccount and sender ownership, interrupted-create discovery, callback binding,
 pagination and uncertain responses, plus the existing SMS regional-routing gates.
 Synthetic receipts do not establish Meta approval or production delivery.
+The [connection guide](managed-whatsapp-onboarding.md) records the HTTP,
+PostgreSQL, authority and recovery coverage. Run the headless desktop/phone
+`pnpm --filter @nessie/admin test:e2e:whatsapp` journey on that dedicated database
+and the worktree's fixed ports; provider HTTP and Facebook's SDK are synthetic.
 
 Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 

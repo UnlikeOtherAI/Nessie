@@ -67,11 +67,13 @@ export const createWhatsAppProvider = (input: {
   parent: WhatsAppProviderCredential; fetchImpl?: typeof safeFetch
 }) => {
   assertCredential(input.parent)
+  const controller = new AbortController()
   const request = (credential: WhatsAppProviderCredential, service: 'api' | 'messaging', path: string,
     body?: { fields: Record<string, string> } | { json: Record<string, unknown> }) => {
     assertCredential(credential)
     return twilioProviderRequest({ origin: `https://${service}.twilio.com`, path,
       username: credential.accountSid, password: credential.authToken, fetchImpl: input.fetchImpl,
+      signal: controller.signal,
       ...(body ? { ...body, method: 'POST' as const } : {}),
     })
   }
@@ -91,6 +93,8 @@ export const createWhatsAppProvider = (input: {
       } }
   }
   return {
+    get closed() { return controller.signal.aborted },
+    close() { controller.abort() },
     parentAccountSid: input.parent.accountSid,
     async createAccount(operationId: string) {
       z.string().uuid().parse(operationId)

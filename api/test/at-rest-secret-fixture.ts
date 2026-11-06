@@ -22,6 +22,7 @@ export const basePrisma = (
   commsCustomerImportBatch: { findMany: emptyFindMany },
   commsMetaConnectSession: { findMany: emptyFindMany },
   commsMetaPageCredential: { findMany: emptyFindMany },
+  commsWhatsAppBusiness: { findMany: emptyFindMany },
   executorCommand: { findMany: emptyFindMany },
   kelpieJob: { findMany: emptyFindMany },
   mailboxConnectionCredential: { findMany: emptyFindMany },

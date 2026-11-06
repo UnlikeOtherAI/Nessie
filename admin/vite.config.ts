@@ -128,6 +128,7 @@ export default defineConfig(({ command, mode }) => {
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
   const includeOutboxFixture = env.NESSIE_OUTBOX_E2E_FIXTURE === '1'
+  const includeWhatsAppFixture = env.NESSIE_WHATSAPP_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -338,7 +339,7 @@ export default defineConfig(({ command, mode }) => {
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture
       || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture
-      || includeOutboxFixture ? { alias: {
+      || includeOutboxFixture || includeWhatsAppFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),

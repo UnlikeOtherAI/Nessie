@@ -15,7 +15,7 @@ export type GraphRequest = {
   method: 'GET' | 'POST' | 'DELETE'
   /** The path after the version, e.g. `/me/accounts`. */
   path: string
-  /** Never a token or a secret: a URL can end up in a log. */
+  /** Non-secret parameters, except the documented Embedded Signup GET code exchange. Never log request URLs. */
   query?: Record<string, string>
   /** Sent only as `Authorization: Bearer`. */
   token?: string
