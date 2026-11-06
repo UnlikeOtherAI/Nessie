@@ -70,7 +70,7 @@ try {
       await page.getByRole('button', { name: 'One-off login code', exact: true }).click()
       await page.getByRole('textbox', { name: 'One-off login code', exact: true }).fill('a'.repeat(43))
       await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-      await page.getByRole('button', { name: 'PROJECTS', exact: true }).click()
+      await page.getByRole('button', { name: /^projects$/i }).click()
       await page.getByRole('button', { name: 'Expand conversations with CTO', exact: true }).click()
     }
     await row().waitFor()
@@ -120,7 +120,9 @@ try {
     'push-only worker adoption', 'Update popup', 'Cancel and native restart', 'Update and hard refresh']
   await save()
 } catch (error) {
-  results.failure = String(error); await save()
+  results.failure = String(error)
+  results.failureText = await page?.locator('body').innerText().catch(() => '')
+  await save()
   await page?.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
   throw error
 } finally {
