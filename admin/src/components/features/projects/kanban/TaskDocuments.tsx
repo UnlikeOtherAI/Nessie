@@ -143,6 +143,7 @@ export const TaskDocuments = ({
           </button>
         </div> : null}
         <input
+          disabled={!canEdit}
           accept="*"
           className="hidden"
           onChange={(event) => void handleFileChange(event)}
@@ -151,10 +152,10 @@ export const TaskDocuments = ({
         />
       </div>
 
-      {linking ? <TaskDocumentLinkPicker onClose={() => setLinking(false)} taskId={taskId} /> : null}
+      {linking && canEdit ? <TaskDocumentLinkPicker onClose={() => setLinking(false)} taskId={taskId} /> : null}
       <TaskDocumentLinks canEdit={canEdit} taskId={taskId} />
 
-      {addingNote ? (
+      {addingNote && canEdit ? (
         <div className="flex gap-2">
           <Input
             aria-label={addingKind === 'spreadsheet' ? t('taskDocuments.spreadsheetTitle') : t('taskDocuments.noteTitle')}

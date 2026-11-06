@@ -147,7 +147,7 @@ export const DashboardCanvas = ({
         </p>
       ) : null}
       <DashboardGrid
-        editable={editable}
+        editable={editable && !frozen}
         layout={completeLayout}
         onLayoutChange={onLayoutChange}
         onLayoutCommit={onLayoutCommit}
