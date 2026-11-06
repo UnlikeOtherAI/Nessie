@@ -33,7 +33,9 @@ redistributable signed release.
 standalone XCTest UI runner for the installed `com.unlikeotherai.nessie` app.
 Run `testTabletUserMenu` on an existing iPad simulator and `testPhoneTabs` on
 an existing iPhone simulator. It checks the single top-right native menu,
-Sign out, dismissal, portrait/landscape and retained phone tabs. Use
+Sign out, dismissal and retained phone tabs. Run `testTabletLandscapeMenu`
+separately; it requires the app frame to become landscape, so a simulator
+that ignores rotation cannot produce a false pass or mislabeled screenshot. Use
 `testCaptureBase` only to record matching base screenshots. Keep all of these
 UI checks local; none belong in CI.
 
@@ -48,9 +50,13 @@ Android prebuild pins Gradle 8.14.3 with its distribution checksum through
 `with-android-gradle-version`; the current React Native Foojay plugin cannot
 run on Gradle 9. On Windows, use a short checkout path for CMake. If a drive
 alias leaves workspace package junctions outside Metro's project root, export
-the release bundle from the physical checkout with Expo `export:embed` first,
-into `android/app/build/generated/assets/createBundleReleaseJsAndAssets` and
-its corresponding generated `res` directory. Assemble the same candidate
-with only `:app:createBundleReleaseJsAndAssets` excluded; do not change
-third-party packages or ship a fixture-origin candidate. Verify the existing
-app signing certificate, then use `adb reverse` on the owned emulator.
+the release bundle from the physical checkout with Expo `export:embed` first.
+For a local candidate only, a temporary Gradle init script can replace the
+bundle task's action with a checked copy into that task's `jsBundleDir` and
+`resourcesDir` outputs (`generated/assets/react/release` and
+`generated/res/react/release` in React Native 0.83). Keep the task in the
+graph so Android's generated-source providers resolve. Inspect the APK for
+`assets/index.android.bundle` and verify its bytes against the export before
+installing. Do not change third-party packages or ship a fixture-origin
+candidate. Verify the existing app signing certificate, then use `adb reverse`
+on the owned emulator.
