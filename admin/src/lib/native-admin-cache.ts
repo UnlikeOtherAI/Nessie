@@ -87,6 +87,7 @@ const currentWorker = async (): Promise<ServiceWorker> => {
           const status = await post(target, { action: 'status', version: currentVersion! }, 1_500)
           if (status.pinnedVersion === undefined || status.cacheable === undefined) throw new CacheError('unsupported-worker')
           if (target === (navigator.serviceWorker.controller ?? value.active) && usableWorker(target)) {
+            if (value.updateViaCache !== 'all') void registerServiceWorker().catch(() => undefined)
             readyTarget = target; return target
           }
         } catch {

@@ -41,14 +41,9 @@ export const registerServiceWorker = async (): Promise<ServiceWorkerRegistration
 
 /** Protocol recovery bypasses the bounded HTTP lifetime of native control code. */
 export const refreshNativeServiceWorker = async (registration: ServiceWorkerRegistration): Promise<void> => {
-  await Promise.all([serviceWorkerUrl(), '/native-admin-cache-store.js', '/native-admin-cache-worker.js',
-    '/native-admin-cache-copy.js'].map(async (path) => {
-    const response = await fetch(path, { cache: 'reload', credentials: 'omit', redirect: 'error',
-      signal: AbortSignal.timeout(3_000) })
-    if (!response.ok) throw new Error('Native cache worker unavailable')
-    await response.arrayBuffer()
-  }))
-  await registration.update()
+  // WebKit's worker script cache is separate from a document's fetch cache.
+  // Re-fetching these URLs in the document cannot invalidate imported workers.
+  await navigator.serviceWorker.register(serviceWorkerUrl(), { scope: registration.scope, updateViaCache: 'none' })
 }
 
 /** True when this browser exposes the full service-worker + push + permission stack. */
