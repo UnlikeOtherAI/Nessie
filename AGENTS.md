@@ -118,30 +118,11 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
 
 ## Ports
 
-- **Defaults: API `5454`, admin `5455`.** A checkout that sets nothing binds
-  these, and UI verification is then `http://localhost:5455`.
-- **A worktree may take its own pair, and should whenever the defaults are
-  busy.** Set `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` — in the environment,
-  or as `KEY=VALUE` lines in the repo root `.env`, which is the same file the
-  API's dev script loads. Both are resolved in exactly one place,
-  [`scripts/dev-ports.mjs`](scripts/dev-ports.mjs), which the `predev` guard,
-  the Vite dev/preview server, the `/api` proxy, the executor's pairing origin
-  and the browser harnesses all read; the API reads the same
-  `NESSIE_ADMIN_PORT` for the admin origin local mode trusts and returns
-  people to (`api/src/lib/local-admin.ts`). Move the pair there and the whole
-  worktree moves with it; never hardcode a port beside that resolver.
-- **Within one worktree the pair is fixed.** Do not restart either service on a
-  different port than the one it came up on — the admin proxies `/api` to the
-  API port resolved at startup, so a mid-session move points the browser at one
-  instance and its data at another.
-- **Never take a port another worktree is on.** `predev` probes first and
-  refuses rather than killing anything: it names the holding process (`lsof`,
-  or `netstat`/`tasklist` on Windows) and the variable to set instead. Killing
-  the holder destroys a parallel session's dev loop, and adopting its server
-  means verifying a change against a checkout that does not contain it.
-- Defaults moved from 5554/5555 on 2026-06-11 because an Android emulator
-  (`gpteen_api34`) squats on 5554/5555 — see the emulator-port-conflict memory.
-- **Production is unchanged:** the API container's internal port stays `5554`, pinned via `NESSIE_API_PORT` in `infrastructure/compose/docker-compose.prod.yml` (behind the shared Caddy proxy). Only local dev moved.
+**Defaults: API `5454`, admin `5455`; a worktree may take its own pair with
+`NESSIE_API_PORT` / `NESSIE_ADMIN_PORT`, resolved in one place
+([`scripts/dev-ports.mjs`](scripts/dev-ports.mjs)), and never takes a port
+another worktree is on.** Read [local dev ports](docs/standards/dev-ports.md)
+before changing a port, a resolver or a dev script.
 
 ## Dev mode (hot reload)
 
@@ -787,6 +768,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
   before writing code here.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
+- **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, and one of them watched live. It is a window, not a cockpit — the live view is read-only and no route lets a person type into a session — and `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.
 - Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
 - Folder sync mirrors a private computer owner's Documents to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the

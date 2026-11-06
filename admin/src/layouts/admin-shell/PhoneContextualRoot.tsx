@@ -6,7 +6,7 @@ import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 
 const ROOT_TITLES: Record<string, string> = {
   '/channels': 'channels', '/comms': 'comms', '/admin': 'admin', '/settings': 'settings',
-  '/knowledge-base': 'knowledge', '/projects': 'projects',
+  '/knowledge-base': 'knowledge', '/projects': 'projects', '/dev': 'dev',
 }
 
 // Contextual lists are root screens on every single-column host.

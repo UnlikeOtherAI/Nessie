@@ -77,6 +77,7 @@ export const useAdminShell = () => {
   const isCommsRoute = !matchesAdminRoute(location.pathname)
     && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail'));
   const isProjectsRoute = location.pathname.startsWith('/projects');
+  const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/');
   const isFeedbackRoute = location.pathname.startsWith('/feedback');
   const isAdminRoute = matchesAdminRoute(location.pathname);
   const productSurfaces = useProductSurfaces();
@@ -457,6 +458,7 @@ export const useAdminShell = () => {
     isKnowledgeRoute,
     isCommsRoute,
     isProjectsRoute,
+    isDevRoute,
     isOwner,
     isAdmin,
     isSuperAdmin,

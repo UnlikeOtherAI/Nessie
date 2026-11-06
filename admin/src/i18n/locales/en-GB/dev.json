@@ -1,0 +1,66 @@
+{
+  "title": "Dev",
+  "stage": {
+    "attention": "Needs you",
+    "running": "Running",
+    "idle": "Idle",
+    "finished": "Finished",
+    "count_one": "{{count}} {{stage}}",
+    "count_other": "{{count}} {{stage}}"
+  },
+  "row": {
+    "label": "{{title}} — {{program}} on {{computer}}",
+    "title": "{{program}} in {{folder}}"
+  },
+  "filter": {
+    "label": "Narrow this list",
+    "allPrograms": "Every program",
+    "allComputers": "Every computer"
+  },
+  "empty": {
+    "nothing": "Nothing is running on the computers you can reach.",
+    "nothingLive": "Nothing is running now. Earlier work is on the shelves below.",
+    "older": "Showing the newest work. A computer's own page has the rest."
+  },
+  "list": {
+    "loading": "Reading your computers…",
+    "error": "Your computers could not be read."
+  },
+  "home": {
+    "loading": "Reading your computers…",
+    "pick_one": "{{count}} piece of work is running",
+    "pick_other": "{{count}} pieces of work are running",
+    "pickBody": "Pick one in the list to watch it happen.",
+    "nothing": "Nothing is running right now",
+    "nothingBody": "Work appears here as soon as an agent starts Claude Code, Codex or a command window on a computer you can reach — and so does work you start yourself on one of them.",
+    "readOnly": "You watch here. Only the agent types."
+  },
+  "watch": {
+    "back": "Back to Dev",
+    "facts": "{{program}} in {{folder}}",
+    "existing": "started outside Nessie",
+    "turns_one": "{{count}} turn",
+    "turns_other": "{{count}} turns",
+    "cost": "US${{amount}} so far",
+    "close": "Close",
+    "closing": "Closing…",
+    "closeFailed": "That did not reach the computer. It may be offline — try again in a moment."
+  },
+  "sections": {
+    "computers": "Computers",
+    "sessions": "Sessions"
+  },
+  "presence": {
+    "offline": "Not answering",
+    "paused": "Turned off",
+    "error": "Error",
+    "pending_pairing": "Not finished",
+    "revoked": "Disconnected"
+  },
+  "computer": {
+    "label": "{{name}} — {{readings}}",
+    "running_one": "{{count}} running here",
+    "running_other": "{{count}} running here",
+    "none": "No computer is connected yet."
+  }
+}

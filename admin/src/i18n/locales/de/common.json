@@ -315,7 +315,8 @@
     "admin": "Verwaltung",
     "settings": "Einstellungen",
     "knowledge": "Dokumente",
-    "projects": "Projekte"
+    "projects": "Projekte",
+    "dev": "Dev"
   },
   "threadPanel": {
     "thread": "Thread",
