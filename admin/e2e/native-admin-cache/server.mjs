@@ -44,6 +44,13 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       }
       await delay(latencyMs)
       if (record.api) {
+        if (/^\/api\/agents\/[^/]+\/availability$/.test(path)) {
+          record.status = 404
+          response.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ error: { code: 'AGENT_NOT_FOUND', message: 'Agent not found' } }))
+          return
+        }
+        if (path === '/api/brand/logo') { record.status = 204; response.writeHead(204).end(); return }
         if (path === '/api/__native-cache-evidence' && evidence) {
           const parts = []
           for await (const part of request) parts.push(part)
