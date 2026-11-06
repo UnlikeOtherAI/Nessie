@@ -56,6 +56,11 @@ for (const [name, options] of Object.entries({
     await row().waitFor()
     const a = await version()
     await waitForNativeCache(page, a)
+    if (name === 'desktop') {
+      await page.getByRole('button', { name: 'Account menu', exact: true }).click()
+      await page.getByRole('button', { name: 'One-off login code', exact: true }).click()
+      await page.getByRole('dialog', { name: 'One-off login code', exact: true }).waitFor()
+    }
     const b = await deploy('B')
     await page.keyboard.press('Control+r')
     await popup().waitFor()
@@ -76,6 +81,10 @@ for (const [name, options] of Object.entries({
     await until(() => fixture.requests.slice(beforeCancelCheck).some((request) => request.path === pointer))
     await cancel().click()
     await popup().waitFor({ state: 'hidden' })
+    if (name === 'desktop') {
+      await page.getByRole('dialog', { name: 'One-off login code', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Close One-off login code', exact: true }).click()
+    }
     fixture.releasePath(pointer)
     await delay(300)
     assert.equal(await popup().count(), 0, 'late discovery cannot reopen a cancelled popup')
