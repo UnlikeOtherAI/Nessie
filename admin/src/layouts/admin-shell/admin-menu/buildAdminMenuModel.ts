@@ -52,7 +52,6 @@ export const buildAdminMenuModel = ({
     })
 
   const groups: SidebarMenuModel['groups'] = [{
-    header: { collapsible: false, label: t('navigation.admin') },
     id: 'admin-homes',
     items: { items: rows, status: 'ready' },
   }]
