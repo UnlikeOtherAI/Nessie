@@ -30,11 +30,28 @@ no Installer certificate or Account Holder sign-in is required. The revised
 `e511bf8` 0.9.0 app and DMG passed signing, notarization, stapling and Gatekeeper.
 The verified app is installed on the Mac, and its real Settings setup action
 opens macOS background-helper approval. That manual test exposed a missing-record
-registration case, now covered in source. Approved helper startup and an actual
-upgrade remain unverified. Installed legacy-creator retirement, late Stop
+registration case, now covered in source. The approved helper now runs and waits
+for older actors as recorded below; an actual upgrade remains unverified.
+Installed legacy-creator retirement, late Stop
 handling during restart, uninstall/rollback acceptance and signed installed recovery remain
 delivery work. The current Maxis executor stays running while candidates are
 prepared.
+
+The Mac's background approval is now recorded. The signed `879a601` 0.9.0 app
+and DMG passed notarization and Gatekeeper, and the app was installed by atomic
+exchange. The approved Root helper stays running after its protected snapshot
+copy and is waiting for older executor/Nessie processes; maintenance remains
+draining and no installed factory is selected. No older process or journal was
+removed to obtain clearance. The old CTO test executor predates this work;
+closing other active work requires the person's confirmation.
+The same source path has 42 native tests passing and strict Swift checks; the
+registration Core tests passed at `c79eac7`. Matching shared-console setup
+captures and nine denial/retry journeys cover both widths and seven locales.
+
+Maxis built the refreshed `c79eac7` 0.9.0 Windows MSI and signed it with the
+existing publisher. Publisher, profile EKU, timestamp, SignTool and MSI updater
+protocol inspection passed. It remains uninstalled and unpublished. Automatic
+upgrades, the public release and the Computers download URLs remain pending.
 
 The pinned `54c6175` additionally binds detached DEB/RPM signatures into the
 release candidate and checksum files. All seven package-contract tests passed
