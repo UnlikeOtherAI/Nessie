@@ -53,7 +53,11 @@ export const seedGitHubRepositoryWorkflow = async (
 
 /** Upgrade existing repository connections once, without changing their chosen write mode. */
 export const initializeGitHubRepositoryWorkflow = async (
-  prisma: PrismaClient, source: RepositorySource & { sourceAuthority?: BoardSourceResultAuthority; description: ContainerDescription },
+  prisma: PrismaClient,
+  source: RepositorySource & {
+    sourceAuthority?: BoardSourceResultAuthority
+    description: ContainerDescription
+  },
 ): Promise<BoardSourceStateMapping[]> => {
   const mapping = BoardSourceStateMappingsSchema.parse(source.stateMapping)
   if (!isGitHubRepositorySource(source) || mapping.some(state => state.externalStateId === 'open:in_progress')) {
