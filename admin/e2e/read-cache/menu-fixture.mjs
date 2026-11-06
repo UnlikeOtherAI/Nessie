@@ -52,6 +52,15 @@ export const menuSavedReadFixture = () => {
     parentTaskId: epic.id, updatedAt: new Date(Date.parse(task.updatedAt) + detailRevision * 1000).toISOString(),
     assigneeUserId: ids.user, assigneeName: profileName, ownerName: profileName,
     purpose: privateBody, detail: privateBody, fieldValues: { [uuid(400)]: { displayName: profileName } } })
+  const navigationChannels = [
+    ...channels,
+    ...agents.map((agent, index) => ({ ...channels[0], id: agent.channelIds[0],
+      defaultThreadId: uuid(900 + index), label: agent.name, type: 'dm', visibility: 'private',
+      scope: undefined, lastMessageAt: new Date().toISOString() })),
+    { ...channels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
+      label: 'Jakub Rafaj', type: 'dm', visibility: 'private', scope: undefined,
+      dmUserId: sidebar.personId, lastMessageAt: new Date().toISOString() },
+  ]
   const respond = async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
@@ -71,7 +80,7 @@ export const menuSavedReadFixture = () => {
     if (path === '/api/favorites') return json(favorites)
     if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
       json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
-    for (const channel of channels) {
+    for (const channel of navigationChannels) {
       if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
         access: 'full', channel, viewerIsMember: true,
       }))
@@ -115,15 +124,7 @@ export const menuSavedReadFixture = () => {
       } } })
     }
     if (path === '/api/projects') return json(projects)
-    if (path === '/api/channels') return json([
-      ...channels,
-      ...agents.map((agent, index) => ({ ...channels[0], id: agent.channelIds[0],
-        defaultThreadId: uuid(900 + index), label: agent.name, type: 'dm', visibility: 'private',
-        scope: undefined, lastMessageAt: new Date().toISOString() })),
-      { ...channels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
-        label: 'Jakub Rafaj', type: 'dm', visibility: 'private', scope: undefined,
-        dmUserId: sidebar.personId, lastMessageAt: new Date().toISOString() },
-    ])
+    if (path === '/api/channels') return json(navigationChannels)
     if (path === '/api/projects/directory') {
       directoryRequests.push(Object.fromEntries(url.searchParams))
       if (status !== 200) return route.fulfill({ status, json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
