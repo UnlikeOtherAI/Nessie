@@ -1,8 +1,8 @@
 {
   "baselineSource": "1400c97ca0a6d487354e6ee78d4500e5057a40ec",
-  "finalBuildSource": "765e27c35a24f310c70b50ba18ce682d5043cc55",
-  "harnessSource": "ac9980e57573a9f79de28debf018dc669b50d229",
-  "productSourceTree": "cd6ad5f19116f4d1d80884230bfba46917ba17e7",
+  "finalBuildSource": "d6e877b2dedbdfa9fa2709209ebd501916710831",
+  "harnessSource": "d6e877b2dedbdfa9fa2709209ebd501916710831",
+  "productSourceTree": "b67992b8fc8b67644b8e575d54710a456001083a",
   "host": "Maxis Windows 11",
   "engine": "Chromium 156.0.8078.80",
   "method": "Separate persistent profiles primed using exact compiled releases, browser processes closed, warm restart with live session and navigation sources held. Real HTTP server without Playwright routing.",
@@ -29,7 +29,7 @@
     },
     {
       "file": "desktop-final-held.png",
-      "sha256": "094586ae648aac58d346151b644e36955db228f926ef151eb13f9fe52efafc51"
+      "sha256": "b4f64a95de5a65516fd4e934ea535145f1b6cdf93c13f6221a1c9229e7983e6e"
     },
     {
       "file": "phone-baseline-held.png",
@@ -37,7 +37,23 @@
     },
     {
       "file": "phone-final-held.png",
-      "sha256": "4468a0d4fd2e75b5a021b3f17254389fb5376b56a586f98ec89f676aa9e1ca86"
+      "sha256": "a17d4cd143a750ccfdf872f4766bcd226b708d5548c5626f97489d360d0e294d"
     }
-  ]
+  ],
+  "requestEvidence": "Each request record is cloned at capturedAt, and the harness asserts after release/account switch that captured reads retain zero response bytes and no finishedAt.",
+  "checks": {
+    "unitPassed": 136,
+    "localUiPassed": 8,
+    "skipped": 0,
+    "turboCheckTasksPassed": 48,
+    "turboBuildTasksPassed": 15,
+    "databaseCases": 0
+  },
+  "reviewResolution": {
+    "reviewedSource": "a663367ab601601d13bd0d2350df5b429d256185",
+    "reviewDecision": "request changes",
+    "fixedIn": "d6e877b2dedbdfa9fa2709209ebd501916710831",
+    "changes": "Live/saved provenance, complete-scope replacement including empty reads, original success timestamps across failed refresh/restart, immutable capture receipts",
+    "newIndependentApprovalClaimed": false
+  }
 }
