@@ -10,11 +10,14 @@ fact. Read this before treating any section above as a description of the code.
 
 ### Deltas
 
-- **GitHub repositories import all open issues, regardless of age.** A paged
-  open-issue walk precedes the updated-at history window once per source,
-  including existing checkpoints without the completion marker. Older open
-  timestamps cannot rewind that window. Later polls retain both issue and
-  comment clocks and do not repeat the rescue. Pull requests remain excluded.
+- **GitHub repositories import all issues, including older closed issues.** A
+  paged repository-history walk precedes incremental polling once per source,
+  including existing sources that previously imported only open or recent
+  issues. The repository-history marker is independent of the old open-issue
+  marker, so existing sources recover automatically. Historical timestamps
+  cannot rewind the incremental clock. Comment pages preserve the marker;
+  pull requests remain excluded. Repository history is complete regardless of
+  the generic source lookback window; other providers retain their own policy.
   See the [GitHub board-source gate](../../testing/github-board-sources.md).
 
 - **A column can carry an optional emoji.** Board → Settings → Columns offers
