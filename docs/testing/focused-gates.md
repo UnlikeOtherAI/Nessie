@@ -96,15 +96,8 @@ native build is needed for this machine-only adapter.
 
 ## Sidebar name resizing
 
-Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
-on an isolated admin port. It drags the actual Documents, Projects, Channels,
-Clients, Admin and Your settings menus through two shrink/grow cycles, and
-resizes Finder list/column views on desktop and phone. The existing HTTP
-fixture supplies long document, folder, space and project names; no API or
-database is needed. Each label must return to its original text and width.
-`SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
-capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
-regression to reproduce. This browser suite stays outside CI.
+See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
+resize-pill and headless shrink/grow checks.
 
 ## Page loading
 
@@ -146,6 +139,10 @@ across desktop, tall desktop, tablet and phone viewports. This browser command
 never runs in CI. See [homepage team links](home-team-links/README.md).
 
 ## Protected credential-authority promotion
+
+GitHub board deployment credentials: `node --test
+scripts/github-board-credentials.test.mjs` (Windows/Linux). Covers atomic pair
+updates, rejected input, secret-free output, permissions and SSH transport.
 
 Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
 for deployment guard, launcher or cutover-stage changes. The isolated Docker and

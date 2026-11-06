@@ -161,6 +161,14 @@ way through `set-deepwater-events-secret.sh` and
 removed from the host `.env` when it is not, and never a reason to fail the
 deploy unless malformed.
 
+GitHub board OAuth uses the repository Actions secrets
+`NESSIE_BOARD_GITHUB_CLIENT_ID` and `NESSIE_BOARD_GITHUB_CLIENT_SECRET`.
+`set-github-board-credentials.mjs` receives the pair through the same SSH stdin
+transport before image promotion. Both missing removes the managed pair; a
+partial or malformed pair preserves the existing file and fails deployment.
+The workflow skips this step when the verified tree predates the installer.
+See [project board sources](configuration.md#project-board-sources).
+
 Before images, migrations, or a replacement container start, `redeploy.sh`
 runs `ensure-encryption-key-ring.sh` against the host-only Compose `.env`.
 For an older host it generates a distinct at-rest root, writes an active opaque

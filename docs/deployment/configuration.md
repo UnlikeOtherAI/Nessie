@@ -652,6 +652,22 @@ an app is refused by name, `PROVIDER_OAUTH_NOT_CONFIGURED`.
 mint the callback URL it registers with the vendor. Without it, sources still
 sync on their polling interval.
 
+For production GitHub board sources, store `NESSIE_BOARD_GITHUB_CLIENT_ID` and
+`NESSIE_BOARD_GITHUB_CLIENT_SECRET` as repository Actions secrets with those exact
+names. Register the app under UnlikeOtherAI with homepage `https://nessie.works`
+and redirect URI `https://api.nessie.works/api/board-sources/connections/github/callback`.
+The Deploy workflow sends the pair over SSH standard input to
+`infrastructure/compose/set-github-board-credentials.mjs` before promotion. The
+installer atomically updates the host-only Compose `.env` with mode `0600`, so
+both API and worker receive the same pair. Values never enter command arguments
+or logs. Both absent disables the provider and removes the managed pair; a
+partial, multiline or malformed pair fails before changing the file. A verified
+tree predating the installer skips configuration until a supported tree ships.
+After deployment, connect the person's GitHub account in Admin → Apps and
+connections → GitHub, then attach the repository to its destination board in
+the project's Connected tools settings. The feedback-only `NESSIE_GITHUB_TOKEN`
+does not configure this OAuth connection.
+
 **A source registers its own callback.** After its first successful sync, the
 worker asks the provider to call
 `<NESSIE_API_PUBLIC_URL>/api/board-sources/webhooks/<provider>/<token>` for that

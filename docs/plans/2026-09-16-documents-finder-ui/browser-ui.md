@@ -186,14 +186,11 @@ forked: `size="finder"` (44px, `min-h-11 py-0`), `selectionStyle="pill"`
 ```
 
 - **Icon** — 20×20 `FontAwesomeIcon fixedWidth`, tone per kind (§5).
-- **Name** — `text-sm` (15px base, `--tx`), one line, **middle-truncated**
-  by `MiddleTruncate` (new, `components/shared/MiddleTruncate.tsx`): keeps
-  the extension plus up to 10 trailing characters and replaces the middle
-  with a single `…` (U+2026), measured with a hidden canvas
-  (`measureText` in the row's computed font) on mount and on `ResizeObserver`
-  of the name cell. The full name is on `title` and is what assistive tech
-  reads (`aria-label` = full title). Finder's `Fire_Risk_Ass…Distillery.docx`
-  is the reference.
+- **Name** — one line, end-truncated by `FilenameLabel`
+  (`components/shared/FilenameLabel.tsx`). The filename stem uses CSS ellipsis;
+  its extension has a separate lane that does not shrink. Names without an
+  extension truncate at the end. The full name stays on `title` and `aria-label`.
+  A long name reads `Fire_Risk_Assessment….docx`.
 - **Meta** — optional, `text-xs --tx3`, right-aligned, only in list view
   (§5) except one case: a folder in columns view shows nothing (Finder's
   columns show no counts; the count is in the status bar and Get Info).

@@ -14,6 +14,8 @@ import { metaApp, metaRouteDeps, withMetaFixture, type MetaFixture } from './com
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const privateInputDate = '2037-07-19'
+const activityTime = Date.parse('2026-11-06T12:00:00.000Z')
 
 const requestsApp = (fixture: MetaFixture, userId: string) => {
   const app = metaApp()
@@ -28,10 +30,8 @@ const requestsApp = (fixture: MetaFixture, userId: string) => {
   return app
 }
 
-const seed = async (fixture: MetaFixture) => {
+const seed = async (fixture: MetaFixture, inputDate = privateInputDate) => {
   const { prisma, organizationId, teamId, memberId, facebookEndpointId: endpointId } = fixture
-  // Activity metadata shares the private booking date on purpose.
-  const activityTime = Date.parse('2026-11-06T12:00:00.000Z')
   const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })
   const conversation = await prisma.commsConversation.create({ data: {
     organizationId, topic: 'Rezervace stolu', state: 'needs_reply',
@@ -68,12 +68,14 @@ const seed = async (fixture: MetaFixture) => {
   const waiting = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: inbound.id, streamId: stream.id, agentId: agent.id,
-    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'awaiting_approval', createdAt: new Date(activityTime - 120_000),
+    customerAddress: stream.customerAddress, input: { Date: inputDate }, status: 'awaiting_approval',
+    createdAt: new Date(activityTime - 90_000),
   } })
   const running = await prisma.commsServiceRequest.create({ data: {
     organizationId, teamId, endpointId, serviceId: service.id, serviceRevision: 0,
     conversationId: conversation.id, inboundMessageId: later.id, streamId: stream.id, agentId: agent.id,
-    customerAddress: stream.customerAddress, input: { Date: '2026-11-06' }, status: 'running', runId: run.id, createdAt: new Date(activityTime - 90_000),
+    customerAddress: stream.customerAddress, input: { Date: inputDate }, status: 'running', runId: run.id,
+    createdAt: new Date(activityTime - 80_000),
   } })
   const activity = (requestId: string, status: string, at: number) => prisma.commsActivity.create({ data: {
     organizationId, endpointId, conversationId: conversation.id, actorAgentId: agent.id, kind: 'service_request',
@@ -87,40 +89,50 @@ const seed = async (fixture: MetaFixture) => {
     waitingActivity, runningActivity }
 }
 
-databaseTest('a reader sees each request once, at its newest status, linked to its run\'s thread', async () => {
-  await withMetaFixture(async (fixture) => {
-    const seeded = await seed(fixture)
-    const app = requestsApp(fixture, fixture.memberId)
-    try {
-      const response = await app.inject({
-        method: 'GET', url: `/api/comms/conversations/${seeded.conversation.id}/service-requests`,
-      })
-      assert.equal(response.statusCode, 200, response.body)
-      const { requests } = response.json().data as { requests: Array<Record<string, unknown>> }
-      // Assert the whole public projection: no input fields may be returned,
-      // while a legitimate activity timestamp may contain the booking date.
-      assert.deepEqual(requests, [
-        {
-          requestId: seeded.waiting.id, serviceId: seeded.service.id, serviceName: 'Book a table',
-          inboundMessageId: seeded.inbound.id, status: 'awaiting_approval',
-          at: seeded.waitingActivity.createdAt.toISOString(),
-          activity: { endpointId: fixture.facebookEndpointId, threadId: null },
-        },
-        {
-          requestId: seeded.running.id, serviceId: seeded.service.id, serviceName: 'Book a table',
-          inboundMessageId: seeded.later.id, status: 'running',
-          at: seeded.runningActivity.createdAt.toISOString(),
-          activity: { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id },
-        },
-      ])
-    } finally {
-      await app.close()
-      await fixture.prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
-      await fixture.prisma.channel.delete({ where: { id: seeded.channel.id } })
-      await fixture.prisma.agent.delete({ where: { id: seeded.agent.id } })
-    }
+// Both distinct private values and values matching public timestamps stay private.
+for (const inputDate of [privateInputDate, '2026-11-06']) {
+  databaseTest(`a reader sees each request once with private booking date ${inputDate}`, async () => {
+    await withMetaFixture(async (fixture) => {
+      const seeded = await seed(fixture, inputDate)
+      const app = requestsApp(fixture, fixture.memberId)
+      try {
+        const response = await app.inject({
+          method: 'GET', url: `/api/comms/conversations/${seeded.conversation.id}/service-requests`,
+        })
+        assert.equal(response.statusCode, 200, response.body)
+        const { requests } = response.json().data as { requests: Array<Record<string, unknown>> }
+        // Assert the whole public projection: no input fields may be returned,
+        // while a legitimate activity timestamp may contain the booking date.
+        assert.deepEqual(requests, [
+          {
+            requestId: seeded.waiting.id, serviceId: seeded.service.id, serviceName: 'Book a table',
+            inboundMessageId: seeded.inbound.id, status: 'awaiting_approval',
+            at: seeded.waitingActivity.createdAt.toISOString(),
+            activity: { endpointId: fixture.facebookEndpointId, threadId: null },
+          },
+          {
+            requestId: seeded.running.id, serviceId: seeded.service.id, serviceName: 'Book a table',
+            inboundMessageId: seeded.later.id, status: 'running',
+            at: seeded.runningActivity.createdAt.toISOString(),
+            activity: { endpointId: fixture.facebookEndpointId, threadId: seeded.thread.id },
+          },
+        ])
+        assert.deepEqual(requests.map((row) => row.at), [
+          '2026-11-06T11:59:10.000Z', '2026-11-06T11:59:30.000Z',
+        ])
+        if (inputDate === privateInputDate) {
+          assert.equal(JSON.stringify(requests).includes(privateInputDate), false, 'private date never leaves the request')
+        }
+        for (const row of requests) assert.equal(Object.hasOwn(row, 'input'), false)
+      } finally {
+        await app.close()
+        await fixture.prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
+        await fixture.prisma.channel.delete({ where: { id: seeded.channel.id } })
+        await fixture.prisma.agent.delete({ where: { id: seeded.agent.id } })
+      }
+    })
   })
-})
+}
 
 databaseTest('a conversation the reader may not read is not found, and one with no requests is empty', async () => {
   await withMetaFixture(async (fixture, addOrganization) => {
