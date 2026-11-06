@@ -8,3 +8,7 @@ computer switching and independent menu folds. Sample readings live only in
 `admin/e2e/dev/monitors.ts`; they do not ship as live telemetry.
 Run the admin Turbo typecheck, translation lint and navigation-surface lint
 for route or monitor changes. No native component changes in this flow.
+
+The monitor route is also admitted in the shared Site Agent procedure-template
+registry. Run `test:site-agents` through Turbo for `@nessie/admin` after route
+changes so route totality and current-page identity stay aligned.
