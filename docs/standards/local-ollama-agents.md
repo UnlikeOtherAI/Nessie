@@ -298,8 +298,9 @@ binding for activation; an active binding is never prepared again.
 removes it.** Save proves the exact sign-in that pressed it. After that, every
 run and availability read admits the owner with one of their own *open*
 sign-ins in the agent's team (`listOpenUoaSignIns`, `@nessie/runtime`): a proof
-whose refresh family still holds a live UOA session, the session's current
-proof first, then newest, at most three. UOA still decides each proof through
+whose refresh family still holds a live UOA session whose current local token is
+unrevoked and unexpired and whose `AuthSession` was not revoked, the session's
+current proof first, then newest, at most three. UOA still decides each proof through
 the ordinary human admission, and the chosen proof's custody row is locked and
 rechecked when the run consumes it. Signing out on the device that saved it,
 that session expiring, switching devices or a sign-out everywhere therefore

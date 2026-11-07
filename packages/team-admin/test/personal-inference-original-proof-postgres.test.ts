@@ -97,7 +97,8 @@ async function fixture(t: TestContext) {
 
   /** A sign-in that is still open: a live session family whose current proof is this custody row. */
   const openSignIn = async (owner: { id: string; uoaSub: string | null } = user, teamId = team.externalTeamId!) => {
-    const id = randomUUID(), familyId = randomUUID(), tokenId = randomUUID(); proofIds.push(id)
+    const id = randomUUID(), familyId = randomUUID(), tokenId = randomUUID(), sessionId = randomUUID()
+    proofIds.push(id)
     const expiresAt = new Date(Date.now() + 600_000)
     const source = { subject: owner.uoaSub!, organizationId: org.externalOrgId!, teamId, tokenVersion: 3,
       assuranceCredentialId: id }
@@ -105,14 +106,14 @@ async function fixture(t: TestContext) {
       subject: source.subject, organizationId: source.organizationId, teamId, tokenVersion: 3,
       clientDomain: settings.sourceDomain, expiresAt,
       ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', `original-${id}`) } })
-    await prisma.refreshToken.create({ data: { id: tokenId, userId: owner.id, familyId, sessionId: randomUUID(),
+    await prisma.refreshToken.create({ data: { id: tokenId, userId: owner.id, familyId, sessionId,
       providerId: 'uoa', providerType: 'oidc', tokenHash: `local-${tokenId}`, expiresAt } })
     await prisma.uoaSessionCredential.create({ data: { familyId, userId: owner.id, providerId: 'uoa',
       subject: source.subject, organizationId: source.organizationId, teamId, tokenVersion: 3,
       assuranceCredentialId: id, configUrl: settings.configUrl, refreshTokenHash: `upstream-${tokenId}`,
       refreshTokenCiphertext: 'sealed', refreshTokenIv: 'iv', refreshTokenAuthTag: 'tag',
       refreshTokenExpiresAt: expiresAt, lastLocalTokenId: tokenId } })
-    return source
+    return { ...source, familyId, sessionId }
   }
 
   const person = async () => {
@@ -236,6 +237,24 @@ databaseTest('only the owner’s own open sign-in in the agent’s team speaks f
   f.recover()
   await f.openSignIn()
   assert.ok(await prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority }))
+})
+
+databaseTest('a revoked or deleted session never speaks for a saved choice, even with an unrevoked proof', async t => {
+  const f = await fixture(t)
+  const input = await standingChoice(f)
+  const prepare = () => prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority })
+  // Revocation revokes the family's tokens and can leave its credential row and older proofs behind.
+  const revoked = await f.openSignIn()
+  await f.prisma.refreshToken.updateMany({ where: { familyId: revoked.familyId }, data: { revokedAt: new Date() } })
+  await assert.rejects(prepare(), /LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED/u)
+  // Deleting a session revokes its `AuthSession`; the family rows can remain.
+  const deleted = await f.openSignIn()
+  await f.prisma.authSession.create({ data: { id: deleted.sessionId, userId: f.user.id, revokedAt: new Date() } })
+  await assert.rejects(prepare(), /LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED/u)
+  assert.equal(f.references.has(`original-${revoked.assuranceCredentialId}`), false)
+  assert.equal(f.references.has(`original-${deleted.assuranceCredentialId}`), false)
+  await f.openSignIn()
+  assert.ok(await prepare())
 })
 
 databaseTest('bound authority refuses missing factory, mixed proof, upstream outage, key and epoch replacement', async t => {
