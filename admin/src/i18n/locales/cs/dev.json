@@ -154,7 +154,8 @@
     "hint": {
       "managed": "Odešle zprávu kódovacímu agentovi. Jeho oprávnění se nemění.",
       "queue": "Přidá zprávu do fronty původního klienta Codex. Nessie nedokáže potvrdit, kdy bude přečtena.",
-      "push": "Odešle experimentální zprávu do spuštěné relace Claude Code. Nessie nedokáže potvrdit přečtení."
+      "push": "Odešle experimentální zprávu do spuštěné relace Claude Code. Nessie nedokáže potvrdit přečtení.",
+      "decline": "Odesláním žádost výše odmítnete a {{program}} dostane vaši zprávu jako další pokyn."
     },
     "delivery": {
       "pending": "Čeká se na potvrzení doručení počítačem {{computer}}…",
@@ -170,6 +171,90 @@
     "remoteComputer": "vzdálený počítač",
     "connected": "Připojeno k počítači {{computer}}",
     "disconnected": "Počítač {{computer}} neodpovídá. Odesílat můžete, až se znovu připojí.",
-    "interruptRequested": "Na počítači {{computer}} bylo vyžádáno přerušení."
+    "interruptRequested": "Na počítači {{computer}} bylo vyžádáno přerušení.",
+    "declinePlaceholder": "Napište, co má {{program}} udělat místo toho",
+    "declineSend": "Odmítnout a odeslat"
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Čeká na vás",
+      "waiting": "Čeká",
+      "elsewhere": "Čeká",
+      "answered": "Zodpovězeno",
+      "cancelled": "Zrušeno",
+      "expired": "Vypršelo"
+    },
+    "asks": {
+      "command": "{{program}} chce spustit příkaz",
+      "file_change": "{{program}} chce změnit soubory",
+      "permission": "{{program}} žádá o použití nástroje",
+      "question": "{{program}} má otázku",
+      "secret": "{{program}} potřebuje tajný údaj"
+    },
+    "command": {
+      "folder": "Ve složce {{folder}}"
+    },
+    "files": {
+      "label": "Soubory",
+      "add": "Nový",
+      "update": "Změněný",
+      "delete": "Smazaný",
+      "move": "Přesunutý",
+      "diff": "Zobrazit změny"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Schválit",
+        "accept_for_session": "Schválit pro tuto relaci"
+      },
+      "allow": {
+        "accept": "Povolit",
+        "accept_for_session": "Povolit pro tuto relaci"
+      },
+      "decline": "Odmítnout",
+      "cancel": "Zastavit tah"
+    },
+    "question": {
+      "previous": "Předchozí",
+      "next": "Další",
+      "submit": "Odeslat",
+      "progress": "Otázka {{index}} z {{count}}",
+      "secretHelp": "Při psaní je skrytý. Nessie ho už znovu nezobrazí."
+    },
+    "secret": {
+      "where": "Uloží se do {{destination}} na počítači {{computer}}. V této konverzaci se nikdy neobjeví a Nessie si ho neponechá.",
+      "whereEnv": "Uloží se jako {{envName}} do {{destination}} na počítači {{computer}}. V této konverzaci se nikdy neobjeví a Nessie si ho neponechá.",
+      "whereComputer": "Odešle se přímo na počítač {{computer}}. V této konverzaci se nikdy neobjeví a Nessie si ho neponechá.",
+      "save": "Uložit do {{destination}}",
+      "send": "Odeslat"
+    },
+    "elsewhere": {
+      "approval": "Čeká na schválení v {{program}} na počítači {{computer}}. Odpovězte tam.",
+      "answer": "Čeká na odpověď v {{program}} na počítači {{computer}}. Odpovězte tam."
+    },
+    "ownerOnly": "Odpovědět může jen člověk, který připojil počítač {{computer}}.",
+    "offline": "Odpovědět můžete, až se počítač {{computer}} znovu připojí.",
+    "delivery": {
+      "pending": "Čeká se, až počítač {{computer}} potvrdí vaši odpověď…",
+      "accepted": "Počítač {{computer}} vaši odpověď přijal.",
+      "failed": "Počítač {{computer}} vaši odpověď odmítl. Nebyla doručena.",
+      "outcome_unknown": "Nessie nedokázala potvrdit, že počítač {{computer}} vaši odpověď obdržel. Než odpovíte znovu, zkontrolujte relaci přímo tam.",
+      "expired": "Vaše odpověď vypršela dřív, než ji počítač {{computer}} potvrdil."
+    },
+    "settled": {
+      "accept": "Schválili jste to.",
+      "accept_for_session": "Schválili jste to pro zbytek relace.",
+      "decline": "Odmítli jste to.",
+      "cancel": "Odmítli jste to a zastavili tah.",
+      "answered": "Zodpovězeno.",
+      "answeredElsewhere": "Zodpovězeno v {{program}} na počítači {{computer}}.",
+      "secretSaved": "Uloženo do {{destination}}.",
+      "secretSent": "Odesláno na počítač {{computer}}.",
+      "interrupted": "Zrušeno, protože byl tah přerušen.",
+      "cancelled": "Zrušeno.",
+      "providerExited": "Vypršelo, protože se {{program}} zastavil.",
+      "computerRestarted": "Vypršelo, protože se počítač {{computer}} restartoval.",
+      "expired": "Vypršelo."
+    }
   }
 }

@@ -150,7 +150,8 @@
     "hint": {
       "managed": "Envoie votre message à l’agent de programmation. Il conserve ses autorisations.",
       "queue": "Ajoute un message à la file du client Codex d’origine. Nessie ne peut pas confirmer quand il sera lu.",
-      "push": "Envoie un message expérimental à la session Claude Code en cours. Nessie ne peut pas confirmer sa lecture."
+      "push": "Envoie un message expérimental à la session Claude Code en cours. Nessie ne peut pas confirmer sa lecture.",
+      "decline": "En envoyant, vous refusez la demande ci-dessus et {{program}} reçoit votre message comme prochaine instruction."
     },
     "delivery": {
       "pending": "En attente de confirmation de livraison par {{computer}}…",
@@ -166,6 +167,90 @@
     "remoteComputer": "l’ordinateur distant",
     "connected": "Connecté à {{computer}}",
     "disconnected": "{{computer}} ne répond pas. Vous pourrez envoyer après sa reconnexion.",
-    "interruptRequested": "Interruption demandée sur {{computer}}."
+    "interruptRequested": "Interruption demandée sur {{computer}}.",
+    "declinePlaceholder": "Dites à {{program}} quoi faire à la place",
+    "declineSend": "Refuser et envoyer"
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Attend votre réponse",
+      "waiting": "En attente",
+      "elsewhere": "En attente",
+      "answered": "Répondu",
+      "cancelled": "Annulé",
+      "expired": "Expiré"
+    },
+    "asks": {
+      "command": "{{program}} veut exécuter une commande",
+      "file_change": "{{program}} veut modifier des fichiers",
+      "permission": "{{program}} demande à utiliser un outil",
+      "question": "{{program}} a une question",
+      "secret": "{{program}} a besoin d’un secret"
+    },
+    "command": {
+      "folder": "Dans {{folder}}"
+    },
+    "files": {
+      "label": "Fichiers",
+      "add": "Nouveau",
+      "update": "Modifié",
+      "delete": "Supprimé",
+      "move": "Déplacé",
+      "diff": "Afficher les modifications"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Approuver",
+        "accept_for_session": "Approuver pour cette session"
+      },
+      "allow": {
+        "accept": "Autoriser",
+        "accept_for_session": "Autoriser pour cette session"
+      },
+      "decline": "Refuser",
+      "cancel": "Arrêter le tour"
+    },
+    "question": {
+      "previous": "Précédente",
+      "next": "Suivante",
+      "submit": "Envoyer",
+      "progress": "Question {{index}} sur {{count}}",
+      "secretHelp": "Masqué pendant la saisie. Nessie ne l’affichera plus."
+    },
+    "secret": {
+      "where": "Enregistré dans {{destination}} sur {{computer}}. Il n’apparaît jamais dans cette conversation, et Nessie ne le conserve pas.",
+      "whereEnv": "Enregistré sous {{envName}} dans {{destination}} sur {{computer}}. Il n’apparaît jamais dans cette conversation, et Nessie ne le conserve pas.",
+      "whereComputer": "Envoyé directement à {{computer}}. Il n’apparaît jamais dans cette conversation, et Nessie ne le conserve pas.",
+      "save": "Enregistrer dans {{destination}}",
+      "send": "Envoyer"
+    },
+    "elsewhere": {
+      "approval": "En attente de validation dans {{program}} sur {{computer}}. Répondez là-bas.",
+      "answer": "En attente d’une réponse dans {{program}} sur {{computer}}. Répondez là-bas."
+    },
+    "ownerOnly": "Seule la personne ayant connecté {{computer}} peut répondre.",
+    "offline": "Vous pourrez répondre après la reconnexion de {{computer}}.",
+    "delivery": {
+      "pending": "En attente de la confirmation de votre réponse par {{computer}}…",
+      "accepted": "{{computer}} a accepté votre réponse.",
+      "failed": "{{computer}} a refusé votre réponse. Elle n’a pas été transmise.",
+      "outcome_unknown": "Nessie n’a pas pu confirmer que {{computer}} a reçu votre réponse. Vérifiez la session sur place avant de répondre à nouveau.",
+      "expired": "Votre réponse a expiré avant que {{computer}} la confirme."
+    },
+    "settled": {
+      "accept": "Vous l’avez approuvé.",
+      "accept_for_session": "Vous l’avez approuvé pour le reste de la session.",
+      "decline": "Vous l’avez refusé.",
+      "cancel": "Vous l’avez refusé et avez arrêté le tour.",
+      "answered": "Répondu.",
+      "answeredElsewhere": "Répondu dans {{program}} sur {{computer}}.",
+      "secretSaved": "Enregistré dans {{destination}}.",
+      "secretSent": "Envoyé à {{computer}}.",
+      "interrupted": "Annulé parce que le tour a été interrompu.",
+      "cancelled": "Annulé.",
+      "providerExited": "Expiré parce que {{program}} s’est arrêté.",
+      "computerRestarted": "Expiré parce que {{computer}} a redémarré.",
+      "expired": "Expiré."
+    }
   }
 }
