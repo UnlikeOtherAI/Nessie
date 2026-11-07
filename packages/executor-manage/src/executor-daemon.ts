@@ -3,6 +3,7 @@ import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSign
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
+import { prepareExecutorSoftwareHeartbeat } from './executor-software-status.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 import { createHash } from 'node:crypto'
@@ -148,6 +149,7 @@ export const reportExecutorHeartbeat = async (
   now = new Date(),
   monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<{
+  softwareUpdateRequest?: import('@nessie/schemas').ExecutorSoftwareUpdateRequest
   existingSessionsAllowed: boolean
   monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
@@ -188,6 +190,7 @@ export const reportExecutorHeartbeat = async (
       throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
     }
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
+    const software = prepareExecutorSoftwareHeartbeat(executor, input)
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null
@@ -199,6 +202,7 @@ export const reportExecutorHeartbeat = async (
           ? observedAt
           : executor.lastSeenAt,
         ...monitor.data,
+        ...software.data,
         // Absent leaves the stored report alone: a daemon that stops reporting
         // has not told us its servers vanished, and overwriting the last
         // observation with nothing would destroy the only thing we know.
@@ -255,6 +259,7 @@ export const reportExecutorHeartbeat = async (
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',
       ...monitor.response,
+      ...software.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),
       status: updated.status,

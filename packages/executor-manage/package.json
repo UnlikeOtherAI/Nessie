@@ -20,7 +20,8 @@
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:terminal": "node --test --import tsx test/executor-session-views.test.ts",
     "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/folder-sync-*.test.ts",
-    "test:computer-data": "node --test --test-concurrency=1 --import tsx test/executor-computer-data.test.ts test/executor-session-views.test.ts test/executor-live-sessions.test.ts test/executor-live-session-answers.test.ts test/executor-session-alert-reasons.test.ts"
+    "test:computer-data": "node --test --test-concurrency=1 --import tsx test/executor-computer-data.test.ts test/executor-session-views.test.ts test/executor-live-sessions.test.ts test/executor-live-session-answers.test.ts test/executor-session-alert-reasons.test.ts",
+    "test:executor-updates": "node --test --test-concurrency=1 --import tsx test/executor-software-updates.test.ts test/executor-daemon.test.ts test/executor-rename.test.ts"
   },
   "dependencies": {
     "@nessie/db": "workspace:*",

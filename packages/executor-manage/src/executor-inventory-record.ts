@@ -1,4 +1,5 @@
-import { ExecutorScopeSchema, ExecutorPlatformFactsSchema } from '@nessie/schemas'
+import { ExecutorScopeSchema, ExecutorPlatformFactsSchema, type ExecutorSoftwareStatus } from '@nessie/schemas'
+import { executorSoftwareView } from './executor-software-status.js'
 import type { ExecutorPlatformFacts, ExecutorProfile, ExecutorScope } from '@nessie/schemas'
 
 type ExecutorRow = {
@@ -11,6 +12,9 @@ type ExecutorRow = {
   pairingOwnerUserId: string
   label: string
   profiles: ExecutorProfile[]
+  software?: unknown
+  softwareObservedAt?: Date | null
+  softwareUpdateRequest?: unknown
   platformFacts: unknown
   machineKeyFingerprint: string | null
   status: 'pending_pairing' | 'online' | 'offline' | 'paused' | 'draining' | 'revoked' | 'error'
@@ -22,6 +26,9 @@ type ExecutorRow = {
 }
 
 export type ExecutorRecord = {
+  software?: ExecutorSoftwareStatus
+  softwareObservedAt?: string
+  softwareUpdateRequested?: boolean
   sharedWithTeam?: boolean
   /**
    * Whether the person reading the list paired this machine. Present only on a
@@ -62,6 +69,7 @@ export const recordFromRow = (row: ExecutorRow, viewerUserId?: string): Executor
   label: row.label,
   profiles: row.profiles,
   ...platformFactsFor(row.platformFacts),
+  ...executorSoftwareView(row),
   ...(row.machineKeyFingerprint ? { machineKeyFingerprint: row.machineKeyFingerprint } : {}),
   status: row.status,
   authorizationRevision: row.authorizationRevision,

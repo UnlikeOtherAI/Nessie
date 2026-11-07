@@ -286,3 +286,5 @@ export { readExecutorMonitor } from './executor-monitor.js'
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
 } from './executor-session-actions.js'
+
+export { requestExecutorSoftwareUpdate } from './executor-software-update.js'

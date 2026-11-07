@@ -996,3 +996,9 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+## Executor software updates
+
+The signed software heartbeat, durable manager request and restart acknowledgement gate is
+[Computer software updates](executor-software-updates.md). Run `test:executor-updates`
+through Turbo with a migrated `DATABASE_URL`; installed A-to-B acceptance is separate.

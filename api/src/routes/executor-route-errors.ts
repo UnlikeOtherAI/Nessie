@@ -26,7 +26,8 @@ export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean 
         ? 401
         : error.code === 'EXECUTOR_FRESH_VERIFICATION_REQUIRED'
           ? 401
-          : error.code === 'EXECUTOR_STATE_TRANSITION_INVALID'
+          : error.code === 'EXECUTOR_UPDATE_UNAVAILABLE'
+            || error.code === 'EXECUTOR_STATE_TRANSITION_INVALID'
             || error.code === 'EXECUTOR_PRIVATE_FINAL_ADMIN_REQUIRED'
             || error.code === 'EXECUTOR_ACCESS_CHANGE_STALE'
             || error.code === 'EXECUTOR_ACCESS_CHANGE_EXPIRED'

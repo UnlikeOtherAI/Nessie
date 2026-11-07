@@ -7553,6 +7553,10 @@ model Executor {
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")
   monitorRequestedUntil DateTime?                       @map("monitor_requested_until")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
+  /// Signed software report and durable install request, independent of the connection epoch.
+  software               Json?                           @map("software")
+  softwareObservedAt     DateTime?                       @map("software_observed_at")
+  softwareUpdateRequest  Json?                           @map("software_update_request")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
   status                 ExecutorStatus                  @default(pending_pairing)
