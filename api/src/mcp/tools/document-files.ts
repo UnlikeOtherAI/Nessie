@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream'
 import { isAgentCoreDocumentPage, isMarkdownAttachment, KnowledgeFileVersionConflictError } from '@nessie/knowledge'
+import { collectStream } from '@nessie/runtime'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { KnowledgeFileRowError } from '../../services/knowledge-file-store.js'
@@ -20,7 +21,8 @@ export const documentFileTools = (): McpToolDefinition[] => [
       + 'tool, then save with nessie_doc_source_update. Native spreadsheets use nessie_sheet_*; wireframes use '
       + 'nessie_doc_package_read/edit. Never replace binary bytes with their extracted text.',
     inputSchema: { pageId: z.string().uuid(), versionId: z.string().uuid().optional(),
-      offset: z.number().int().min(0).optional(), limit: z.number().int().min(1).max(12000).optional() },
+      offset: z.number().int().min(0).max(MCP_ATTACHMENT_MAX_BYTES).optional(),
+      limit: z.number().int().min(1).max(12000).optional() },
     run: async (context, input) => {
       const admitted = await openMcpDocument(context, input.pageId as string, 'read')
       if ('error' in admitted) return admitted
@@ -35,29 +37,21 @@ export const documentFileTools = (): McpToolDefinition[] => [
       if (!versionId || versionId !== page.latestVersion?.id || !page.latestVersion.attachmentId) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
       }
-      const opened = await context.fileService.openStream(page.latestVersion.attachmentId, page.organizationId)
-      if (!opened) return { error: 'The original document bytes are unavailable.' }
       const offset = Number(input.offset ?? 0)
       const limit = Number(input.limit ?? 12000)
+      const opened = await context.fileService.openStream(page.latestVersion.attachmentId, page.organizationId,
+        { start: offset, end: offset + limit - 1 })
+      if (!opened) return { error: 'The original document bytes are unavailable.' }
       const sizeBytes = Number(opened.attachment.sizeBytes)
       if (sizeBytes > MCP_ATTACHMENT_MAX_BYTES) {
         opened.stream.destroy()
         return { error: 'Original document exceeds the 10 MiB MCP source limit.' }
       }
       if (offset > sizeBytes) { opened.stream.destroy(); return { error: 'Offset is past the end of this file.' } }
-      const chunks: Buffer[] = []
-      let cursor = 0
+      let bytes: Buffer
       try {
-        for await (const chunk of opened.stream) {
-          const bytes = Buffer.from(chunk as Uint8Array)
-          const start = Math.max(0, offset - cursor)
-          const end = Math.min(bytes.length, offset + limit - cursor)
-          if (end > start) chunks.push(bytes.subarray(start, end))
-          cursor += bytes.length
-          if (cursor >= offset + limit) break
-        }
+        bytes = await collectStream(opened.stream)
       } finally { opened.stream.destroy() }
-      const bytes = Buffer.concat(chunks)
       return { versionId, filename: opened.attachment.filename, mime: opened.attachment.mime, sizeBytes,
         offset, contentBase64: bytes.toString('base64'),
         nextOffset: offset + bytes.length < sizeBytes ? offset + bytes.length : null }

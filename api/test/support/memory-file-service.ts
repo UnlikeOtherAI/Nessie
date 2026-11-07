@@ -25,12 +25,13 @@ export const memoryFileService = (prisma: PrismaClient): FileService => {
       bytes.set(attachment.id, body)
       return { attachment, bytesWritten: body.byteLength }
     },
-    openStream: async (attachmentId: string, organizationId: string) => {
+    openStream: async (attachmentId: string, organizationId: string, range?: { start: number; end: number }) => {
       const attachment = await prisma.attachment.findFirst({
         where: { id: attachmentId, organizationId },
       })
       const body = bytes.get(attachmentId)
-      return attachment && body ? { stream: Readable.from([body]), attachment } : null
+      const chunk = range ? body?.subarray(range.start, range.end + 1) : body
+      return attachment && chunk ? { stream: Readable.from([chunk]), attachment } : null
     },
     openDownload: async () => null,
     delete: async (attachmentId: string) => {

@@ -27,9 +27,13 @@ Only a complete upload can save, and only the normal file upload's successful
 response reports `persisted: true`.
 
 Reads return an observation tied to the current source version. Continue a file
-read with that observation, or with `versionId` on MCP. WebMCP text-read offsets
-are UTF-16 character offsets; binary-read and staging offsets are bytes. Text
-chunks retain a UTF-8 BOM and stop before splitting a Unicode character. Staging
+read with that observation, or with `versionId` on MCP.
+MCP continuation reads request only their inclusive byte range through
+`FileService.openStream`; filesystem, S3 and GCS backends fetch that range
+directly rather than replaying preceding bytes. Empty end-of-file reads do
+not open a storage stream.
+WebMCP text-read offsets are UTF-16 character offsets; binary-read and staging
+offsets are bytes. Text chunks retain a UTF-8 BOM and stop before splitting a Unicode character. Staging
 requires contiguous chunks and the complete encoded byte length. A version
 change, navigation, team retirement, permission loss or covering business dialog
 prevents an old observation from authorizing a write. Unsaved inline HTML edits

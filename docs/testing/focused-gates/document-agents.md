@@ -1,12 +1,15 @@
 # Document editing through agents
 
 Run `pnpm exec turbo run test:document-agents --filter=@nessie/admin
---filter=@nessie/api --filter=@nessie/knowledge --concurrency=2` with a dedicated
+--filter=@nessie/api --filter=@nessie/knowledge --filter=@nessie/runtime --concurrency=2` with a dedicated
 migrated `DATABASE_URL` and `TZ=UTC`. The API gate exercises the actual MCP server/client transport,
 original file-version writes and readback, wireframe edits, scope refusal,
 version conflicts, and the existing upload/package routes. The admin gate
 covers byte-preserving chunk assembly, Unicode, stale observations, read-only
-and retired owners, and the existing live workbook tools.
+and retired owners, and the existing live workbook tools. The runtime gate
+checks range-bounded filesystem continuations, the actual S3 SDK over a local
+HTTP server, GCS request bounds, EOF handling and attachment tenancy. Source
+reads transfer each byte once across a complete continuation sequence.
 
 `pnpm --filter @nessie/admin test:e2e:document-agents` runs the real standalone
 Documents route and registered WebMCP tools at 1280 and 390 px. Set
