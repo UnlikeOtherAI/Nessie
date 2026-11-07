@@ -1,9 +1,7 @@
 import { identityTileRadius } from './identity-shape'
 import { NATIVE_CHROME_PALETTE_SELECTOR } from './native-chrome-theme'
 import { readNativeShellInfo } from './native-shell'
-import { PROJECT_SHORTCUT_ARROW_PATH, PROJECT_SHORTCUT_ARROW_SIZE } from '../components/primitives/icons/registry'
-
-export const PROJECT_FOLDER_PATH = 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z'
+import { PROJECT_FOLDER_PATH, PROJECT_SHORTCUT_ARROW_PATH, PROJECT_SHORTCUT_ARROW_SIZE } from './project-icon-geometry'
 
 const roundedRect = (
   context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number,

@@ -218,5 +218,8 @@ preserved the reviewed web pixels; the desktop picker comparison differed only
 by one RGB level on its focus border. Native bridge journeys sample the emitted
 PNG's badge background and arrow against the active theme tokens after choosing
 System light/dark and an uploaded custom palette on both iOS and Android.
+Shared geometry lives in a data-only library module, below both renderers.
+Repository lint passed all 50 tasks, including the import-layer guards; the
+focused gate and typecheck passed all 31 tasks after this extraction.
 These are local fixture candidates, not distributable releases. Physical devices
 and release installations were not tested.

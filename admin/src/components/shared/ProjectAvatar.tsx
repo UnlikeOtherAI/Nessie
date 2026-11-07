@@ -1,6 +1,6 @@
 import { useAuthedObjectUrl } from '../../hooks/useAuthedFile'
 import { IdentityTile } from '../primitives/IdentityTile'
-import { PROJECT_FOLDER_PATH } from '../../lib/project-icon'
+import { PROJECT_FOLDER_PATH } from '../../lib/project-icon-geometry'
 
 type ProjectAvatarProps = {
   avatarAttachmentId?: string | null

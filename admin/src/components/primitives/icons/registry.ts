@@ -140,9 +140,7 @@ import {
   createLucideIcon,
   type LucideIcon,
 } from 'lucide-react'
-
-export const PROJECT_SHORTCUT_ARROW_PATH = 'M3 21 21 3M4 3h17v17'
-export const PROJECT_SHORTCUT_ARROW_SIZE = 6
+import { PROJECT_SHORTCUT_ARROW_PATH } from '../../../lib/project-icon-geometry'
 
 /**
  * Every navigation and action mark the admin draws, under one name each.
