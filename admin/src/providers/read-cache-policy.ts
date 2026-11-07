@@ -16,11 +16,15 @@ import { projectKeys } from '../facades/projects/keys'
 import { taskKeys } from '../facades/tasks/keys'
 import { paginationKeys } from '../lib/query-keys'
 import {
-  AgentNavigationSchema, ChannelNavigationSchema, UserNavigationSchema,
+  AgentNavigationSchema, ChannelNavigationSchema, ExecutorNavigationSchema, UserNavigationSchema,
 } from '../lib/navigation-read-projections'
 import { userKeys } from '../facades/users/keys'
+import { executorKeys } from '../facades/executors/keys'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
+
+/** Known computer doorways survive time-based expiry and ordinary cache pressure. */
+export const retainCachedRead = (key: QueryKey): boolean => same(key, executorKeys.navigation)
 
 /** `agentKeys.<member>(agentId)` — the third segment of every per-agent key. */
 const PER_AGENT_READS: ReadonlySet<unknown> = new Set([
@@ -31,6 +35,7 @@ const PER_AGENT_READS: ReadonlySet<unknown> = new Set([
 
 /** A canonical refusal must retire derived records before React effects run. */
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
+  if (same(key, executorKeys.all)) return [executorKeys.all]
   if (key[0] === agentKeys.all[0]) {
     // Availability is a separate, polled projection. Its 404 cannot revoke
     // conversations that the same reader just fetched successfully.
@@ -104,6 +109,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   else if (same(key, channelKeys.agentNavigation)) schema = AgentDmNavigationRecordSchema.array()
   else if (same(key, channelKeys.navigation)) schema = ChannelNavigationSchema.array()
   else if (same(key, userKeys.navigation)) schema = UserNavigationSchema.array()
+  else if (same(key, executorKeys.navigation)) schema = ExecutorNavigationSchema.array()
   else if (same(key, favoriteKeys.all)) schema = FavoriteRecordSchema.array()
   else if (same(key, projectKeys.all)) schema = SavedProjectRecordSchema.array()
   else if (isDirectoryPage(key)) schema = DirectoryPageSchema
