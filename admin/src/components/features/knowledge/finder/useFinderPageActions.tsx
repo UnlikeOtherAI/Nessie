@@ -34,7 +34,7 @@ export const useFinderPageActions = (renderMoveTo: UseFinderMenusOptions['render
       const archive = 'archive' in input && input.archive
       const page = pages[0]
       if (!page) throw new Error('Empty selection')
-      const version = page.publishedVersion ?? page.latestVersion
+      const version = page.latestVersion ?? page.publishedVersion
       if (!archive && pages.length === 1 && page.kind === 'file' && version) {
         return downloadAuthedPath(versionDownloadPath(page.id, version.id), page.title, token)
       }

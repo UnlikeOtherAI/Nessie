@@ -59,4 +59,3 @@ export const exportEntries = (pages: KnowledgePageRecord[], ids: readonly string
   if (entries.length === 0) throw new Error('Empty selection')
   return entries
 }
-

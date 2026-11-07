@@ -34,7 +34,7 @@ export const downloadKnowledgeSelection = async (
       name += isKnowledgeHtml(version.body) ? '.html' : '.md'
       bytes = new TextEncoder().encode(version.body)
     } else {
-      const version = page.publishedVersion ?? page.latestVersion
+      const version = page.latestVersion ?? page.publishedVersion
       if (!version) throw new Error('Document version unavailable')
       const path = page.kind === 'spreadsheet'
         ? spreadsheetExportPath(page.id, 'xlsx', { versionId: version.id })

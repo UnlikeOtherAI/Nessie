@@ -28,7 +28,7 @@ export const FinderBulkSelection = ({ rows, initialIds, canWrite, menus, onClose
     menus.selectAction(action, selected)
   }
   return <Dialog open={!menus.pageActionOpen} size="lg" title={t('bulk.title', { folder: folderName })} onClose={onClose} dismissDisabled={pending}
-    footer={<FormActions className="px-4 pb-4 [&>div]:flex-wrap">
+    footer={<FormActions className="py-3 [&>div]:w-full [&>div]:flex-wrap [&>div]:justify-end">
       <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose}
         type="button">{t('cancel')}</button>
       {canWrite ? <>
