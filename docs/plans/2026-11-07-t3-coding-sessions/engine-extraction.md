@@ -6,6 +6,13 @@ It incorporates D01 at private integration revision
 `e262c3c5890964d518a3f387c6856262d35a0226`; public preparation
 `f8977276` remains source preparation, not runtime proof.
 
+The later [checkpoint ledger](gap-audit.md#evidence-cutoff-and-resolved-repetitions)
+records T01/T02/C05 source advances and proof limits at private `ddb0cd1f38`.
+The technical design below remains the extraction contract. T02 `6dbf5e39` is
+pushed/fetched but unintegrated at this assignment; a later reported file-backed
+history proof lacks a pushed follow-up identity here. No lifecycle/provider/native
+readiness is inferred from that report.
+
 Extract the session engine from source. Existing lower Effect layers can supply
 real storage and orchestration without `runServer`, but neither exported runtime
 aggregate is a safe executor embedding. Startup, process creation, callback
@@ -241,6 +248,14 @@ Node supports this engine. Independently qualify the chosen runtime's
 `UnsupportedNodeSqliteVersionError` is real, not a dependency to silence.
 Preserve MIT attribution/license and applicable third-party patches/notices.
 
+G09 additionally found the reached Muse SDK 1.4.6 raw-process-exit patch absent
+from the original capsule selection. Inventory all reached dependency patches,
+including original hashes, before qualifying that driver; version any added
+source inputs without mutating the frozen capsule. Cursor requires adjacent SDK
+chunks, native/platform packages and executable helpers with their resolution
+layout bound to the release. Dynamic `createRequire` and in-process SDK execution
+need an explicit manifest/containment seam beyond static import/spawner coverage.
+
 ## Mandatory source cuts, with exact ownership
 
 Each row is a prerequisite patch family. These are implementation work, not
@@ -253,7 +268,7 @@ permission to provide successful dummy services.
 | Provider directory: `ProviderInstanceRegistry`, `ProviderAdapterRegistry`, `RuntimePolicy`, `ProviderRegistry`, `Drivers/{CodexDriver,ClaudeDriver}` | Accept explicit drivers/instances with real metadata, auth and continuation identity; split session directory from status/update/usage catalog. Preserve `layerFromProviderInstanceRegistry`'s shared-binding `auth.withAccess` checks. Static `builtInDrivers`/hydration imports every provider; `layerFromAdapters` drops required auth and metadata. |
 | Credentials: `ProviderHost`, `ProviderCredentials`, `ProviderAuthController`, `ProviderHostLive`, `ProviderCredentialStore`, `CodexChatGptAuth`, `CodexManagedRuntime`, `CodexManagedTokenBroker` | Separate provider-native sign-in/control from T3-owned byte-store auth. `ProviderCredentials.binding.owner` is fixed to `t3`; `ProviderAuthController` allows only `provider` or `t3`. Add a typed executor binding/error path, or remove byte-storage from the engine entirely in favor of opaque credential control. `ProviderHost.credentials` acquisition currently has no failure channel. Do not implement an executor profile as T3's raw `get/set/remove` token store. |
 | Process factories: `CodexAppServerClientFactory`, `ClaudeAgentSdkQueryRunner`, `runClaudeWorker`, `spawnClaudeProcessGroup`, `CodexProvider.withCodexAppServerClient`, `ProcessRunner`, text-generation/probe/install helpers | Require the admitted child factory at every process boundary. Codex factory uses `ChildProcessSpawner.spawn`; Claude SDK open bypasses it with direct Node spawn. Its native fork/history worker also needs a fixed compiled executor child entry, not a sibling T3 server script. Make provider probes and automatic title generation use the same fence. Updates/installers must be explicit host operations, not engine startup work. |
-| Provider callbacks: `McpSessionRegistry.makeWithOptions`, `ProviderSessionManager`, `McpProviderSessions`, `McpAppRequests`, `SecretRequests` | Export a constructor taking an actual callback endpoint and authenticated invocation scope. Current MCP registry obtains `HttpServer.address` and `ServerEnvironment`, has a global active singleton and issues hash-indexed tokens. Replace only its transport/authority source, retaining lifetime/revocation and per-thread/provider scope. Secret requests currently use `ServerSecretStore`; move secret delivery to the executor's encrypted owner/request destination, retaining one-shot handling and expiry. |
+| Provider callbacks: `McpSessionRegistry.makeWithOptions`, `ProviderSessionManager`, `McpProviderSessions`, `McpAppRequests`, `SecretRequests` | Export a constructor taking an actual callback endpoint and captured admitted authority. Current registry derives `HttpServer.address`/`ServerEnvironment`, has a global singleton and issues hash-indexed tokens. Replace transport/authority source, retaining lifetime/revocation and exact thread/provider scope. Replace `ServerSecretStore` with T13's required authorized canonical save/use port, then sealed owner/request delivery; one-shot expiry erases only transport material. C05 privacy/refusal is not this port. |
 | Cleanup and terminal: `ResourceCleanupService`, `RunFinalizationObserver`, `terminal/Manager.makeWithOptions`, `P/shared/src/PtyAdapter.ts` | Require actual owners for attachments, terminals and retained scheduled tasks. Default `ResourceCleanupService` is successful no-op; default finalization observer drops workspace/PR refresh. Split app preview/schedule integration by resource ownership, preserving deletion/finalization outcomes. Terminal's process table is a safety dependency; replace the native telemetry service with the native process inspector, not an empty table. PTY spawn must be admitted separately from Effect process spawn. |
 | Preview coupling: `RunExecutionService`, both SDK/client factory layers, `preview/{PreviewAgentActivity,PortScanner}.ts` | `PreviewAgentActivity` is a real small in-memory active-turn registry, not a browser. `PortDiscovery` mixes agent tracking with listener scan/kill. Extract the lifecycle tracking interface or remove preview observation at these call sites explicitly; do not supply a fake scanner. If preview/server controls are later exposed, use their real owner. |
 | Instrumentation: `telemetry/ProviderUsageAnalytics.ts` (`ProviderTurnAnalytics`), `RunMetrics`, `observability/{Metrics,Attributes}.ts` | Separate declarations/hooks from exporters and app registries. Omit telemetry registration explicitly. These observers may be disabled without changing domain outcomes; event/receipt persistence and provider failure handling must remain. `RunMetrics.prepare` reads lineage inside the transaction solely for metrics and can be removed with its matching record call. |
@@ -276,7 +291,8 @@ calling these ports.
 
 ```ts
 type LaunchKind = "provider" | "provider-probe" | "history-worker"
-  | "text-generation" | "git" | "setup" | "terminal";
+  | "text-generation" | "git" | "setup" | "terminal" | "document-parser"
+  | "acp-tool-bridge" | "browser-resource" | "device-resource" | "speech-worker";
 
 interface SessionLaunchContext {
   readonly environmentId: string; // original opaque source identity
@@ -314,6 +330,15 @@ interface SessionCredentialControl {
 `ExecutorSessionGrant` and `SessionCustodyError` need executor-owned schemas;
 they are not a type assertion over a browser-supplied object. Errors must retain
 denied, revoked, incompatible-runtime and unknown-stop distinctions.
+
+Creation/probe/resource contexts without an existing thread require an explicitly
+admitted creation/resource scope in the final discriminated port; do not fabricate
+a thread or turn absence into environment-wide authority. The kinds above name
+ownership cuts, not permission to run raw commands. Document parsing, ACP bridge
+and terminal fallback, SDK-owned Cursor/Muse execution, browser/device/speech
+workers and auth PTYs need actual supported factory adapters. Fixed immutable
+helper entries replace `bin.ts`, evaluated loaders and self-invocation of the
+excluded app. Keep unsupported operations refused until their native boundary exists.
 
 Map the child factory to existing executor code in this order:
 
@@ -379,6 +404,14 @@ See [managed runtime custody](../../executor-protocol/managed-runtime-custody.md
 
 ## Public API after extraction
 
+Secret callback ports are required services above the canonical API broker, not
+bindings to `ServerSecretStore`, its lifetime `SecretResolver`, or a low-level
+random-reference put. T13 owns authorization, idempotent Infisical save,
+reconciliation and narrowly scoped use/delivery; C04 supplies metadata authority.
+The engine retains original request semantics using safe references/ordinals.
+Cleanup erases delivery material while preserving the saved vault record. C05
+source privacy and masked-question refusal do not implement that port.
+
 Proposed package exports:
 
 - `./persistence`: real SQLite builder, repositories, event/receipt/projection
@@ -409,6 +442,15 @@ shells, perform `ProviderRuntimeRecoveryService.recover`, recover delegated
 tasks, and fork the real outbox worker before reporting command readiness.
 Use the order in `serverRuntimeStartup.ts:424–440,535–559`. Start the shared
 continuation consumer and import/background workers under the same scope.
+
+Bind real continuation/resource owners, not successful `AgentScope`, cleanup or
+finalization defaults. Functional demand leases, PR watch reactors and process
+inspection are session dependencies despite looking like background telemetry.
+History-only composition must quarantine schedule rows plus pending webhook
+snapshots/replay journals and all executable queues; default parked activation
+can start workers immediately. See [A05–A14](gap-audit.md) for exact source cuts
+and required fault fixtures. A provider reporting interrupted or a released SQLite
+lock never authorizes native custody release while descendants remain unproven.
 
 `stop` first closes admission, interrupts effect claims, runs
 `prepareForShutdown` ensuring `ProviderSessionManager.shutdown`, then

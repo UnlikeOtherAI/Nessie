@@ -10,7 +10,7 @@ proposed envelopes as a replacement client protocol.
 
 | Identity | Rule |
 | --- | --- |
-| Environment | Preserve exact persisted T3 `EnvironmentId`. A new executor-owned environment allocates it once. A route/credential renewal never allocates another. |
+| Environment | Preserve exact persisted T3 `EnvironmentId`. A new executor-owned environment allocates it once. A route/credential renewal never allocates another. Physical source identity/capture generation is separate. |
 | App session | Exact `(environmentId, threadId)`, bound to its reporting executor. Preserve every character, including `mcp:` and provider-derived forms. A UUID may identify its Nessie index row, never replace its T3 wire ID. |
 | Project | Preserve T3 `ProjectId` scoped by environment. A local coding project/workspace is not automatically a Nessie collaboration Project. Explicit product association is separate data. |
 | Provider thread | Preserve its own ID, provider instance/driver, native reference, continuation home, fork cursor and ownership node/run range. Multiple provider threads can belong to one app session. |
@@ -21,11 +21,20 @@ proposed envelopes as a replacement client protocol.
 
 The private mapping needs uniqueness on `(executorId, environmentId, threadId)`
 and `(executorId, sessionId)`. An environment binding has one admitted owner
-computer. Multiple routes to it converge. A cloned environment ID on another
-computer is a binding conflict to resolve explicitly, not permission to merge
-histories. Native alias joins require an exact native reference and demonstrated
+computer. Multiple routes to it converge. Divergent roots with the same
+environment ID conflict even on one computer; never choose the newest root or
+merge histories. An admitted-source manifest distinguishes separate homes from
+symlink aliases, without arbitrary filesystem crawling. T01 must refine conflict
+representation before T04/T07 consume its schema. Native alias joins require an exact native reference and demonstrated
 continuation-home equivalence. Titles, directories, model, PID and timestamps
 are never deduplication keys.
+
+Converge external native discovery across proven shared-home account overlays,
+including tombstoned owners. If several authoritative app threads already refer
+to one native session, preserve their app identities and flag ambiguous control;
+native deduplication never merges app histories. Scanner suggestions and rendered
+Home/tag/archive filters are not complete inventory. Preserve remote/local graph
+edges and nondeleted orphan reachability independently of parent entitlement.
 
 The public engine owns durable SQLite/events/projections, command receipts,
 effects, queues, requests, local attachment bytes, checkpoints and ownership
@@ -121,7 +130,7 @@ type ExecutorT3Source = {
 };
 
 type ExecutorT3Fence = {
-  connectionEpoch: number;
+  connectionEpoch: string; // existing decimal-string executor epoch
   runtimeGeneration: string;
   authorityRef: string; // existing captured human/agent authority, never a token
   authorizationDeadline: string;
@@ -144,7 +153,7 @@ type ExecutorT3Request = {
 type ExecutorT3Response = {
   requestId: string;
   source: ExecutorT3Source;
-  connectionEpoch: number;
+  connectionEpoch: string;
   runtimeGeneration: string;
   result:
     | { kind: "result"; value: RpcResult<AllowedRpc> | HttpResult<AllowedHttp> }
@@ -216,6 +225,21 @@ tag; fix this narrowly in the shared error/reconciliation boundary if the gatewa
 cannot settle it. Preserve the optimistic message until its committed sequence
 or message identity arrives. An expired delivery offer does not undo acceptance.
 
+The existing web send/Continue paths can allocate fresh IDs after response loss,
+including browser reload; broker reconciliation cannot recover client identity
+that was never retained. Preserve pending command identity before clearing the
+draft. Non-command mutations such as run-now, force-stop, project/folder creation
+and scratch promotion need their own admitted operation identity and reconciliation.
+Queue full edits use explicit empty context to clear it; omitted context means
+preserve. Still-queued competing edits follow source arrival order, with old
+receipt replay unable to overwrite newer work.
+
+The original engine captures model/options but resolves runtime/interaction modes
+from current thread policy when execution starts. This differs from an immutable
+captured per-turn mode promise. [A10](gap-audit.md#a09a12-continuity-commands-and-workspace-effects)
+requires an explicit coordinator decision and actual provider-policy fixtures;
+neither contract is silently substituted for the other.
+
 At restart, run provider-state reconciliation before effect execution. Unknown
 pre-crash I/O stays unknown until supported reconciliation. Do not import old
 effects as new work, replay live approval answers into a replacement process,
@@ -262,17 +286,31 @@ work. Preserve archive reads (currently unpaged), explicit project filters,
 search limits and tombstones. Search is not exhaustive inventory. Cold detail
 lookup must not depend on the newest loaded list page.
 
+Validate encoded frames without mutating the retained forwarding representation.
+Compact codecs expand/delete ID tables, and unknown-event sentinels are decode-only;
+arbitrary client decode/re-encode is not a lossless relay. Keep original encoded
+future events where compatible and reject malformed known events. Metadata-only
+shell enrichment never advances sequence or replaces thread structure. Source
+continuity changes require authoritative reset even with equal/higher high-water;
+API replica changes alone do not reset the source history.
+
+A lost executor lane behind a healthy public gateway must invalidate the client
+session or return an original-compatible retryable subscription error. Original
+transport-failure handling otherwise waits for another session indefinitely.
+Offline/recovering/capacity failure is never definitive thread absence. Preserve
+per-subscription body-dedupe basis, detail hydration, partial-frame connection scope
+and source ACK budgets through every relay stage.
+
 ## Authority and security
 
-Repair the local identity-reader dependencies found by R16/R17/R18 before
-extending session access: `executor-session-access.ts` uses local membership;
-`executor-session-shares.ts` reads local email/display names and resolves local
-membership; `executor-session-changes.ts` builds audiences from that predicate.
-Use the existing UOA human-authority admission, exact-team sharing roster and
-post-admission person-display mechanisms. Retain only UOA subject/reference and
-product-specific share data. Migrate legacy grants through proven references;
-ambiguous recipients fail closed rather than matching copied email fields.
-Do not add a compatibility user/profile table.
+C01's integrated repair uses UOA admission, exact-team sharing roster and
+post-admission display mechanisms. Do not repeat the old session-reader defect
+as current. C06 must still apply that entitlement boundary to legacy
+`listExecutorCodingSessions` and `getExecutorAccessView` metadata projections;
+computer administration grants no private-session inventory. C04's integrated
+stable-subject migration and vault-authority source still await focused runtime
+verification. Retain only stable UOA references and product-specific grants;
+ambiguous legacy subjects fail closed. Never refill membership/profile mirrors.
 
 Every discovery, token exchange, upgrade, method, referenced target, history
 page, file mint/read and stream is admitted through the canonical selected-team
@@ -314,6 +352,15 @@ Deny telemetry, usage/rates/quotas, billing, maintenance, raw diagnostics,
 unrestricted process signaling and T3 account/access administration. Do not
 advertise their optional flags. Required schema fields retain valid source
 semantics without adding collection or display; do not manufacture fake zeroes.
+
+Admission is input-aware: T01's newer ledger classifies all 76 settings fields,
+selects only three model preference writes and rejects mixed forbidden patches.
+Refresh can open a provider session or unlock secrets, device listing can restart
+or install tools, and activity reporting drives functional demand. Bind their
+classified owners before advertising them; names/read hints are not privileges.
+MCP app source item/provider session and destination conversation, stored schedule
+targets, workflow files, attachments and threadless devices all require resolved
+resource relations. Ancestry, known workspace and a sanitized filename are not grants.
 
 No logs, notifications, fingerprints readable by operators or general realtime
 channels contain secret bodies, full transcripts, ticket/capability query strings
@@ -385,6 +432,14 @@ empty ones and those with multiple provider threads; hydrate legacy history
 idempotently through reused code. Keep fork ancestry/source-run boundaries and
 pre-rewind inherited content. A metadata preview is not the transcript.
 
+Legacy completion markers and process caches belong to the captured generation.
+After source advancement/final handoff capture, revalidate hydration instead of
+reusing an earlier `transcript_imported_at` or confirmed-thread cache. Keep
+capture failure/inaccessible source distinct from complete empty inventory, and
+preserve retained app rows even when their workspace/provider is unavailable.
+Quarantine webhook pending snapshots/dedupe/relay journals as well as schedule
+rows and the effect outbox; constructing an import-only composition launches nothing.
+
 Never open an online source database with migrations/writes enabled. Capture a
 consistent read transaction or supported SQLite backup including WAL semantics
 to private staging outside worktrees. Schema upgrade/hydration runs only on that
@@ -426,6 +481,16 @@ expire a live approval. Never create a second independent request book for an
 engine-owned request. Permission decisions cannot widen the admitted roots or
 custody policy; `acceptAlways` is not blindly equated with Nessie's session grant.
 
+Preserve structural sensitivity and validate original form types, requiredness,
+counts and exact option/custom/empty/omitted values before resolution. Ordinary
+and sensitive fields in one form take separate lanes. C05 currently refuses
+native masked questions until the real canonical port exists; that refusal
+does not discharge P16/P17. MCP consent cannot infer scope from prose/defaults,
+and permission review must show the actual native filesystem/network payload.
+Interactive MCP apps retain their original callable-tool/provider binding and
+confirmations, with both source and destination authorized. Sensitive app input
+uses canonical capture/reference delivery or explicit refusal.
+
 Plans remain typed artifacts. Implementing a plan is a normal default-mode turn
 with `sourcePlanRef`, validated against the active plan/project. Mobile currently
 copies/saves plans; its existing card does not have web's implementation button.
@@ -447,8 +512,9 @@ live in Infisical; `Secret`/`SecretRecord`/`SecretGrant` contain metadata only.
 `putSecretInVault` is a low-level write with a fresh random reference per call,
 not an authorized or idempotent session Save operation. The existing Secrets
 route performs human admission, scope/lock checks, vault write, metadata write
-and metadata-only audit. Its legacy team/organisation membership readers must
-be repaired through UOA APIs before reuse by session requests.
+and metadata-only audit. C04's integrated UOA-backed authority source and stable
+subject migration replace the old membership readers; V02 must verify that source
+before T13 relies on it. Product project grants remain separate from UOA membership.
 
 The current vault API has put/replace/remove/reference operations and no
 saved-secret read/use/delivery broker. T13 must implement that scoped boundary
@@ -457,6 +523,13 @@ executor answers alone do not satisfy persistence. Cover both T3's cardless
 `request_secret(value)` save path and provider-reference answers. An unresolved
 rollback cleanup must remain recoverable evidence rather than a false clean
 result. Keep the engine port required until these real services are integrated.
+
+The same canonical contract covers configured references, masked question fields,
+cardless/pasted-secret handling, supported MCP app credential forms, webhook
+signatures, credential-bearing repository/provider inputs and any retained
+link-code intake. No alternate legacy bridge or settings writer may report a save
+or deliver supplied secrets first. Prior chat/SDK/native retention is a separate
+unproved boundary; later source redaction does not erase previously retained bytes.
 
 Preserve `attachments.createUploadUrl` and raw-byte POST, exact byte count/digest,
 expiry, idempotent identical upload and conflicting-byte refusal. Claim pending
@@ -480,6 +553,13 @@ and lazy contents. Checkpoint rollback coordinates provider conversation and
 optional files, retains audit history and refuses shared-workspace restoration.
 It is not sandbox promotion or a plain Git reset.
 
+Scratch creation/promotion and clone preparation are real pre-launch operations.
+Promotion covers active/archived sibling sessions and schedules, with retry-safe
+partial adoption. Review line comments remain structured composer context; PR
+watch requires scoped reactors and finalization hooks, not only stored metadata.
+Native rollback, file changes and projection commit reconcile separately after
+failure. Conversation-only rewind must not recreate a missing worktree.
+
 Interactive terminal operations (`open/attach/observe/write/resize/clear/close`)
 are separate from coding messages and the existing read-only raw terminal
 viewer. Bind thread, terminal and workspace; require operation authority and
@@ -494,3 +574,17 @@ Session-linked preview behavior requires a narrowed adapter to existing Nessie
 browser/output services and its supported byte/resource protocol. Keep its
 capability unavailable until that adapter is proven; do not start the T3 product
 preview services merely because the client has a preview route.
+
+Device requests without a thread resolve a stored admitted resource association;
+environment-wide state is filtered before delivery. Browser/device/voice and parser
+children use fixed native admission/stop ports. Voice preserves its explicitly
+selected transcription computer, which may differ from the coding computer, and
+never falls back silently. [The audit contract](gap-audit.md) specifies the
+resource matrix, terminal recovery and byte-protocol conditions before binding.
+
+Delayed schedules and local/remote session tools re-admit captured authority at
+each occurrence/use. Persist remote-launch intent before destination I/O; retain
+stop debt independently from denied links, command acknowledgement or late results.
+Pause/delete/wait cancellation does not stop already dispatched work. Manual
+run-now and webhook HMAC use need explicit idempotency and canonical credential
+ports. Functional demand leases remain ephemeral; no analytics collection follows.
