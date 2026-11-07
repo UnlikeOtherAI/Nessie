@@ -54,7 +54,7 @@ try {
         const menu = page.getByRole('menu')
         await menu.waitFor()
         assert.equal(await menu.getByText('Dev', { exact: true }).count(), superuser ? 1 : 0)
-        assert.equal(await menu.getByText('Finance', { exact: true }).count(), superuser ? 1 : 0)
+        assert.equal(await menu.getByText('Finance', { exact: true }).count(), 0)
         await page.screenshot({ path: resolve(output, `sections-native-${role}.png`), animations: 'disabled' })
       }
       assert.deepEqual(errors, [])
