@@ -395,9 +395,10 @@
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs",
     "test:computer-data": "node scripts/run-tests.mjs unit test/computer-page-data.test.ts test/computer-dashboard.test.ts",
     "test:e2e:computer-dashboard": "node e2e/dev/dashboard-run.mjs",
-    "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts",
+    "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts test/icon-library.test.ts test/project-avatar.test.ts",
     "test:e2e:appearance": "node e2e/appearance/run.mjs",
-    "test:e2e:appearance:live": "node e2e/appearance/live.mjs"
+    "test:e2e:appearance:live": "node e2e/appearance/live.mjs",
+    "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",
