@@ -196,7 +196,9 @@ for (const [device, options] of Object.entries({
         if (locale === 'cs') await shot('notes-translated')
       }
     }
-    results.push({ device, original, latest, flows: ['current client has no prompt', 'current/new versions',
+    results.push({ device, revision: process.env.NATIVE_ADMIN_CACHE_REVISION, viewport: options.viewport,
+      before, platform: process.platform, node: process.version, original, latest,
+      flows: ['current client has no prompt', 'current/new versions',
       'decline and failed read', 'recovery can be cancelled', 'no repeated prompts', 'Cancel and process restart',
       'busy buttons disabled', 'integrity failure retains current version', 'retry accepts and reloads new version'] })
     await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))

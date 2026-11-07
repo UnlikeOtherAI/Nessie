@@ -11,7 +11,9 @@ const ID = /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object')
 const invalid = (): never => { throw new Error('Invalid release notes') }
 
-const read = async (path: string, signal: AbortSignal, sha256?: string, maximum = 1_048_576): Promise<unknown | null> => {
+const read = async (
+  path: string, signal: AbortSignal, sha256?: string, maximum = 1_048_576,
+): Promise<unknown | null> => {
   const response = await fetch('/.nessie-native-admin/' + path, {
     cache: 'no-cache', credentials: 'omit', redirect: 'error',
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
@@ -64,7 +66,8 @@ const note = async (ref: Reference, signal: AbortSignal): Promise<ReleaseNote> =
     || value.date !== ref.id.slice(0, 10) || typeof value.title !== 'string' || !value.title.trim()
     || value.title.length > 160 || !Array.isArray(value.changes) || !value.changes.length || value.changes.length > 40
     || !value.changes.every((line) => typeof line === 'string' && line.trim() && line.length <= 2000)
-    || value.pullRequest !== undefined && (!Number.isSafeInteger(value.pullRequest) || Number(value.pullRequest) < 1)) invalid()
+    || value.pullRequest !== undefined
+      && (!Number.isSafeInteger(value.pullRequest) || Number(value.pullRequest) < 1)) invalid()
   return value as ReleaseNote
 }
 
@@ -83,7 +86,9 @@ export const createReleaseNotesReader = (current: string | null | undefined, tar
     while (next.pending.length < 10 && next.months.length) {
       const month = next.months[0]!
       const old = next.previous.get(month.month)
-      const [latest, previous] = await Promise.all([references(month.sha256, signal), old ? references(old, signal) : []])
+      const [latest, previous] = await Promise.all([
+        references(month.sha256, signal), old ? references(old, signal) : [],
+      ])
       const known = new Set(previous.map((ref) => ref.id))
       next.pending.push(...latest.filter((ref) => !known.has(ref.id)).sort((a, b) => b.id.localeCompare(a.id)))
       next.months.shift()
