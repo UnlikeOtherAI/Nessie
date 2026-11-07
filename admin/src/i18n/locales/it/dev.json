@@ -117,7 +117,9 @@
     "hint": "Accessi a Claude Code e Codex su questo computer.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok"
     }
   },
   "chat": {
@@ -278,5 +280,57 @@
     "body": "{{title}} · {{computer}}",
     "open": "Apri sessione",
     "turnEnded": "{{program}} aspetta il tuo prossimo messaggio"
+  },
+  "dashboard": {
+    "title": "Panoramica computer",
+    "layout": "Disposizione della panoramica",
+    "accounts": "Quote degli account",
+    "left": "rimanente",
+    "allowance": "Quota rimanente",
+    "up": "Attivo da {{days}} g {{hours}} h",
+    "cores": "Core: {{value}}",
+    "load": "carico {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB liberi",
+    "history": "Utilizzo di CPU e GPU negli ultimi 60 secondi",
+    "noProcesses": "Nessun dato sui processi.",
+    "privateAccounts": "Solo la persona che ha collegato un computer può vedere le quote dei suoi account.",
+    "resetDue": "Ripristino atteso",
+    "resetIn": "Ripristino tra",
+    "accountStale": "Ultimi dati dell’account: {{time}}",
+    "ci": "Controlli CI non riusciti",
+    "ciWaiting": "In attesa dei dati GitHub.",
+    "ciClear": "Nessun controllo non riuscito segnalato.",
+    "ciIncomplete": "I dati di alcuni computer non sono disponibili.",
+    "ciTruncated": "Sono mostrate le 30 pull request più recenti.",
+    "ciChecked": "GitHub controllato {{time}}",
+    "layouts": {
+      "1a": "1a · Indicatori",
+      "1b": "1b · Barre",
+      "1c": "1c · Cronologia"
+    },
+    "state": {
+      "live": "In tempo reale",
+      "connecting": "Connessione…",
+      "offline": "Non risponde",
+      "unavailable": "In attesa dei dati di sistema",
+      "stale": "Ultimi dati",
+      "error": "Impossibile caricare i dati"
+    },
+    "ciState": {
+      "signed_out": "Accedi a GitHub sul computer per vedere i controlli non riusciti.",
+      "not_installed": "GitHub CLI non è installato su questo computer.",
+      "unavailable": "I dati GitHub non sono disponibili."
+    },
+    "duration": {
+      "days": "{{days}} g {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
+    "quotaLoading": "Lettura delle quote degli account…",
+    "noAccounts": "Nessun dato degli account per ora. Accedi a Claude, Codex o Kimi con la relativa CLI su un computer connesso. Grok usa l’accesso SysMon esistente.",
+    "accountsUnavailable": "I dati degli account non sono disponibili. Riprova quando il computer si riconnette.",
+    "grokSource": "Apri SysMon su {{computer}} e accedi a Grok per leggerne la quota."
   }
 }

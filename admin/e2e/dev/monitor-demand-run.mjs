@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { homedir } from 'node:os'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startMonitorDemandServer } from './monitor-demand-server.mjs'
@@ -25,7 +26,7 @@ try {
   }
   assert.equal(server.stats.uploads.length, 0, 'idle executors send no statistics')
   assert.ok(server.stats.ready, 'the signed daemon doorbell connected')
-  const output = resolve(REPO_ROOT, 'e2e/screenshots/monitor-demand')
+  const output = resolve(homedir(), '.nessie/testing/monitor-demand')
   await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ locale: 'en-GB', hasTouch: width === 390,
@@ -41,8 +42,9 @@ try {
     assert.ok(first.history.length >= 8, 'the first upload already has measured history')
     assert.ok(Date.parse(first.history.at(-1).at) - Date.parse(first.history[0].at) >= 40_000)
     assert.ok(first.memoryTotalBytes > 0)
-    await page.locator('main').getByText(first.processor, { exact: false }).waitFor()
-    const curve = page.getByRole('img', { name: 'CPU usage over 60 seconds' }).locator('path')
+    assert.equal(await page.locator('.monitor-computer-link').getAttribute('title'), first.processor)
+    await press(page.getByTestId('dashboard-layout-1c'))
+    const curve = page.getByRole('img', { name: 'CPU and GPU usage over 60 seconds' }).locator('path').last()
     assert.match(await curve.getAttribute('d'), /L/, 'the CPU chart draws the measured history')
     await page.screenshot({ path: resolve(output, `live-${width}.png`), fullPage: true })
     if (width === 1280) {
@@ -72,9 +74,10 @@ try {
       await waitUntil(() => server.monitor.watching(), 'uncovering the same screen renews demand')
     }
     await press(page.locator('main').getByRole('button', { name: /Back/ }).first())
-    await waitUntil(() => !server.monitor.watching(), 'Back stops the feed after the bounded lease', 20_000)
+    if (width === 1280) assert(server.monitor.watching(), 'Back to the visible fleet keeps its monitor active')
     assert.deepEqual(errors, [])
     await context.close()
+    await waitUntil(() => !server.monitor.watching(), 'leaving all monitors expires the bounded lease', 20_000)
   }
   assert.deepEqual(server.stats.errors, [])
   console.log(JSON.stringify({ result: 'passed', firstHistoryPoints: server.stats.uploads[0].snapshot.history.length,
