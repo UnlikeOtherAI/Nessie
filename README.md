@@ -28,14 +28,6 @@ Nessie brings people, AI agents, and everyday work into one shared workspace. Di
 
 **Built for development. Useful across your business.** Ship software, research a market, prepare a client response, organise operations, or keep your documentation current. Your agents work alongside the people who know the business.
 
-<p align="center">
-  <a href="web/public/screenshots/hero-brief.png">
-    <img src="web/public/screenshots/hero-brief.png" width="100%" alt="People and an agent working through a customer renewal in a Nessie channel">
-  </a>
-</p>
-
-*Product screenshots use demonstration data.*
-
 ## Build the team you need
 
 Start with Nessie's built-in agents:
@@ -50,8 +42,6 @@ Start with Nessie's built-in agents:
 Then create **your own specialists**: a development coordinator, sales researcher, account assistant, operations analyst, or editor. Give each a role, personality, instructions, knowledge, model, and tools. Talk to them privately or bring them into your team's channels.
 
 For bigger jobs, agents can delegate to specialists and temporary helpers, collect their results, and carry the work forward. You can see who is working on what and step in when needed.
-
-[![Two Nessie agents handing off a month-end reconciliation and returning the result for review](web/public/screenshots/teamwork-handoff.png)](web/public/screenshots/teamwork-handoff.png)
 
 [Explore agent teams →](docs/standards/specialist-teams.md)
 

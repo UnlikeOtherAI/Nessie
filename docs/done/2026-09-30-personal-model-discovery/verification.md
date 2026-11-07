@@ -32,6 +32,6 @@ The browser and wire metadata are fixtures. No production API key, OAuth grant,
 paid inference or real 1M account entitlement was exercised. The local database
 was disposable, outside the checkout, accessed through an SSH tunnel.
 
-![Phone model details and refresh failure](phone.png)
+Phone model details and refresh failure
 
-![Desktop model details and selection](desktop.png)
+Desktop model details and selection

@@ -118,38 +118,38 @@ fixture, state and viewport. The editor captures are cropped to the editor.
 
 ### Agents — Before and After, 1280 px
 
-![Before: Agents without the Site agents doorway](2026-10-21-site-agent-app/screenshots/agents-before-1280.png)
+Before: Agents without the Site agents doorway
 
-![After: Agents with the Site agents doorway](2026-10-21-site-agent-app/screenshots/agents-after-1280.png)
+After: Agents with the Site agents doorway
 
 ### Agents menu — Before and After, 390 px
 
-![Before: phone Agents menu](2026-10-21-site-agent-app/screenshots/agents-menu-before-390.png)
+Before: phone Agents menu
 
-![After: phone Agents menu with Site agents](2026-10-21-site-agent-app/screenshots/agents-menu-after-390.png)
+After: phone Agents menu with Site agents
 
 ### Rich-text editing — Before and After, 1280 px
 
-![Before: Markdown syntax remains literal](2026-10-21-site-agent-app/screenshots/markdown-before-1280.png)
+Before: Markdown syntax remains literal
 
-![After: structured Markdown and literal code](2026-10-21-site-agent-app/screenshots/markdown-after-1280.png)
+After: structured Markdown and literal code
 
 ### Chat screenshot preview and the page underneath
 
-![Desktop chat screenshot preview](2026-10-21-site-agent-app/screenshots/global-screenshot-preview-1280.png)
+Desktop chat screenshot preview
 
-![Phone chat screenshot preview](2026-10-21-site-agent-app/screenshots/global-screenshot-preview-390.png)
+Phone chat screenshot preview
 
 The following is the actual image returned by the phone capture tool while
 the drawer above was open. The draft field and page controls remain visible.
 
-![Returned page image without drawer or scrim](2026-10-21-site-agent-app/screenshots/global-capture-390.jpg)
+Returned page image without drawer or scrim
 
 ### Standalone document Help/Chat and edited-document readback
 
-![Standalone document with its shared Help/Chat drawer](2026-10-21-site-agent-app/screenshots/document-window-help-1280.png)
+Standalone document with its shared Help/Chat drawer
 
-![Saved and edited synthetic document on a phone](2026-10-21-site-agent-app/screenshots/edited-document-detail-columns-390.png)
+Saved and edited synthetic document on a phone
 
 ### CRM editing, connection dialog, reader and composer
 
@@ -159,17 +159,17 @@ custom field alongside an intentionally unavailable newsletter provider. The mai
 and checks independent inventories in the reader and composer. Provider calls
 are controlled; no live mailbox was connected and no external email was sent.
 
-![CRM edit awaiting provider confirmation](2026-10-21-site-agent-app/screenshots/deepcrm-1280-business-confirmation.png)
+CRM edit awaiting provider confirmation
 
-![Saved CRM custom field on a phone](2026-10-21-site-agent-app/screenshots/deepcrm-390-contact-custom-values.png)
+Saved CRM custom field on a phone
 
-![Mailbox connection dialog](2026-10-21-site-agent-app/screenshots/desktop-connect-gmail.png)
+Mailbox connection dialog
 
-![Mail thread reader](2026-10-21-site-agent-app/screenshots/desktop-thread-reader.png)
+Mail thread reader
 
-![Mail composer with a synthetic draft](2026-10-21-site-agent-app/screenshots/chat-doorway-compose-form.png)
+Mail composer with a synthetic draft
 
 The saved-reply dialog is filled through fresh WebMCP observations, then its
 Save draft action creates a Knowledge draft whose text is read back separately.
 
-![Saved-reply draft prepared through WebMCP](2026-10-21-site-agent-app/screenshots/save-as-reply-draft-desktop.png)
+Saved-reply draft prepared through WebMCP

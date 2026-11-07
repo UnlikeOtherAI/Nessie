@@ -16,29 +16,29 @@ NAV_E2E_API_PORT=6970 NAV_E2E_ADMIN_PORT=6971 \
 
 ### Before — 1280px
 
-![Task Set item list after empty instructions were accepted — Before, desktop](before/task-set-empty-item-1280.png)
+Task Set item list after empty instructions were accepted — Before, desktop
 
 ### After — 1280px
 
-![Task Set empty instructions error — After, desktop](after/task-set-empty-item-1280.png)
+Task Set empty instructions error — After, desktop
 
 ### Before — 390px
 
-![Task Set item list after empty instructions were accepted — Before, phone](before/task-set-empty-item-390.png)
+Task Set item list after empty instructions were accepted — Before, phone
 
 ### After — 390px
 
-![Task Set empty instructions error — After, phone](after/task-set-empty-item-390.png)
+Task Set empty instructions error — After, phone
 
 The recovered flow is also captured at both widths: before has the unintended blank row beside the corrected item; after has only the corrected item.
 
-![Task Set recovered item list — Before, desktop](before/task-set-item-added-1280.png)
+Task Set recovered item list — Before, desktop
 
-![Task Set recovered item list — After, desktop](after/task-set-item-added-1280.png)
+Task Set recovered item list — After, desktop
 
-![Task Set recovered item list — Before, phone](before/task-set-item-added-390.png)
+Task Set recovered item list — Before, phone
 
-![Task Set recovered item list — After, phone](after/task-set-item-added-390.png)
+Task Set recovered item list — After, phone
 
 
 ## Task Set creation form
@@ -47,13 +47,13 @@ The blank create action now runs the schema at submit time and shows all require
 
 ### Before and After — 1280px
 
-![Before: blank Task Set create form, desktop](before/task-set-empty-create-1280.png)
-![After: blank Task Set create form with inline errors, desktop](after/task-set-empty-create-1280.png)
+Before: blank Task Set create form, desktop
+After: blank Task Set create form with inline errors, desktop
 
 ### Before and After — 390px
 
-![Before: blank Task Set create form, phone](before/task-set-empty-create-390.png)
-![After: blank Task Set create form with inline errors, phone](after/task-set-empty-create-390.png)
+Before: blank Task Set create form, phone
+After: blank Task Set create form with inline errors, phone
 
 ## Platform Skills create dialogs
 
@@ -61,17 +61,17 @@ The paired fixture imports `SkillDetailsDialog` and `SkillCategoriesDialog` dire
 
 ### New skill — Before/After at 1280px and 390px
 
-![Before: blank new skill form, desktop](before/platform-skills/new-skill-empty-1280.png)
-![After: new skill form with inline errors, desktop](after/platform-skills/new-skill-empty-1280.png)
-![Before: blank new skill form, phone](before/platform-skills/new-skill-empty-390.png)
-![After: new skill form with inline errors, phone](after/platform-skills/new-skill-empty-390.png)
+Before: blank new skill form, desktop
+After: new skill form with inline errors, desktop
+Before: blank new skill form, phone
+After: new skill form with inline errors, phone
 
 ### New category — Before/After at 1280px and 390px
 
-![Before: blank category form with disabled action, desktop](before/platform-skills/new-category-empty-1280.png)
-![After: blank category form with inline error, desktop](after/platform-skills/new-category-empty-1280.png)
-![Before: blank category form with disabled action, phone](before/platform-skills/new-category-empty-390.png)
-![After: blank category form with inline error, phone](after/platform-skills/new-category-empty-390.png)
+Before: blank category form with disabled action, desktop
+After: blank category form with inline error, desktop
+Before: blank category form with disabled action, phone
+After: blank category form with inline error, phone
 
 ## Research Brief question
 
@@ -79,13 +79,13 @@ The base composer form disabled **Plan with DeepWater** for a short question, so
 
 ### Before and After — 1280px
 
-![Before: short Research Brief question, desktop](before/research-brief/invalid-topic-1280.png)
-![After: short Research Brief question with inline error, desktop](after/research-brief/invalid-topic-1280.png)
+Before: short Research Brief question, desktop
+After: short Research Brief question with inline error, desktop
 
 ### Before and After — 390px
 
-![Before: Research Brief dialog clipped at phone width in base revision](before/research-brief/invalid-topic-390.png)
-![After: short Research Brief question with inline error, phone](after/research-brief/invalid-topic-390.png)
+Before: Research Brief dialog clipped at phone width in base revision
+After: short Research Brief question with inline error, phone
 
 ## Coverage matrix
 
@@ -133,47 +133,47 @@ The focused runner reuses the actual trigger editor fixture with stubbed request
 
 ### Blank trigger name — Before/After
 
-![Before: trigger name error, desktop](before/triggers/name-empty-1280.png)
-![After: trigger name error associated with the name field, desktop](after/triggers/name-empty-1280.png)
-![Before: trigger name error, phone](before/triggers/name-empty-390.png)
-![After: trigger name error associated with the name field, phone](after/triggers/name-empty-390.png)
+Before: trigger name error, desktop
+After: trigger name error associated with the name field, desktop
+Before: trigger name error, phone
+After: trigger name error associated with the name field, phone
 
 ### Internal event instructions refusal — Before/After
 
-![Before: internal event instructions refusal, desktop](before/triggers/event-refused-1280.png)
-![After: internal event instructions refusal, desktop](after/triggers/event-refused-1280.png)
-![Before: internal event instructions refusal, phone](before/triggers/event-refused-390.png)
-![After: internal event instructions refusal, phone](after/triggers/event-refused-390.png)
+Before: internal event instructions refusal, desktop
+After: internal event instructions refusal, desktop
+Before: internal event instructions refusal, phone
+After: internal event instructions refusal, phone
 
 ### Social account refusal — Before/After
 
-![Before: social account field refusal, desktop](before/triggers/comment-refused-1280.png)
-![After: social account field refusal, desktop](after/triggers/comment-refused-1280.png)
-![Before: social account field refusal, phone](before/triggers/comment-refused-390.png)
-![After: social account field refusal, phone](after/triggers/comment-refused-390.png)
+Before: social account field refusal, desktop
+After: social account field refusal, desktop
+Before: social account field refusal, phone
+After: social account field refusal, phone
 
 ### Document space refusal — Before/After
 
-![Before: refused document space, desktop](before/triggers/document-refused-1280.png)
-![After: refused document space with field error, desktop](after/triggers/document-refused-1280.png)
-![Before: refused document space, phone](before/triggers/document-refused-390.png)
-![After: refused document space with field error, phone](after/triggers/document-refused-390.png)
+Before: refused document space, desktop
+After: refused document space with field error, desktop
+Before: refused document space, phone
+After: refused document space with field error, phone
 
 ### Ticket pickup refusal — Before/After
 
-![Before: refused ticket start column, desktop](before/triggers/ticket-refused-1280.png)
-![After: refused ticket start column with field error, desktop](after/triggers/ticket-refused-1280.png)
-![Before: refused ticket start column, phone](before/triggers/ticket-refused-390.png)
-![After: refused ticket start column with field error, phone](after/triggers/ticket-refused-390.png)
+Before: refused ticket start column, desktop
+After: refused ticket start column with field error, desktop
+Before: refused ticket start column, phone
+After: refused ticket start column with field error, phone
 
 ### Before and After — Board create
 
 #### 1280px
 
-![Before: blank board create dialog, desktop](before/board-create/empty-1280.png)
-![After: blank board create dialog with inline error, desktop](after/board-create/empty-1280.png)
+Before: blank board create dialog, desktop
+After: blank board create dialog with inline error, desktop
 
 #### 390px
 
-![Before: blank board create dialog, phone](before/board-create/empty-390.png)
-![After: blank board create dialog with inline error, phone](after/board-create/empty-390.png)
+Before: blank board create dialog, phone
+After: blank board create dialog with inline error, phone

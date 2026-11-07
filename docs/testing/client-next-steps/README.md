@@ -21,34 +21,34 @@ Embed every applicable image in the final PR, with these state/device labels.
 
 | State | Before desktop | After desktop | Before phone | After phone |
 | --- | --- | --- | --- | --- |
-| Clients menu and Tasks doorway | [Before 1280](before/before-1280-clients-menu.png) | [After 1280](after/after-1280-clients-menu.png) | [Before 390](before/before-390-clients-menu.png) | [After 390](after/after-390-clients-menu.png) |
-| Company record and Next steps doorway | [Before 1280](before/before-1280-company-details.png) | [After 1280](after/after-1280-company-details.png) | [Before 390](before/before-390-company-details.png) | [After 390](after/after-390-company-details.png) |
-| Phone record sections menu | — | — | [Before 390](before/before-390-company-sections-menu.png) | [After 390](after/after-390-company-sections-menu.png) |
-| Company next steps: loading | No prior equivalent | [After 1280](after/after-1280-company-next-steps-loading.png) | No prior equivalent | [After 390](after/after-390-company-next-steps-loading.png) |
-| Company next steps: empty | No prior equivalent | [After 1280](after/after-1280-company-next-steps-empty.png) | No prior equivalent | [After 390](after/after-390-company-next-steps-empty.png) |
-| Company next steps: saved actions | No prior equivalent | [After 1280](after/after-1280-company-next-steps.png) | No prior equivalent | [After 390](after/after-390-company-next-steps.png) |
-| Create form | No prior equivalent | [After 1280](after/after-1280-create-empty.png) | No prior equivalent | [After 390](after/after-390-create-empty.png) |
-| Create: due and separate reminder | No prior equivalent | [After 1280](after/after-1280-create-filled.png) | No prior equivalent | [After 390](after/after-390-create-filled.png) |
-| Create: reminder disabled | No prior equivalent | [After 1280](after/after-1280-create-no-reminder.png) | No prior equivalent | [After 390](after/after-390-create-no-reminder.png) |
-| Create: save failure | No prior equivalent | [After 1280](after/after-1280-create-save-error.png) | No prior equivalent | [After 390](after/after-390-create-save-error.png) |
-| Saved Task | No prior equivalent | [After 1280](after/after-1280-created-detail.png) | No prior equivalent | [After 390](after/after-390-created-detail.png) |
-| Reschedule: optional reason and new date | No prior equivalent | [After 1280](after/after-1280-reschedule-form.png) | No prior equivalent | [After 390](after/after-390-reschedule-form.png) |
-| Saved reschedule and history | No prior equivalent | [After 1280](after/after-1280-rescheduled-history.png) | No prior equivalent | [After 390](after/after-390-rescheduled-history.png) |
-| Cancel: blank optional reason | No prior equivalent | [After 1280](after/after-1280-cancel-optional-reason.png) | No prior equivalent | [After 390](after/after-390-cancel-optional-reason.png) |
-| Cancelled Task and history | No prior equivalent | [After 1280](after/after-1280-cancelled-history.png) | No prior equivalent | [After 390](after/after-390-cancelled-history.png) |
-| Tasks home: Mine | No prior equivalent | [After 1280](after/after-1280-mine.png) | No prior equivalent | [After 390](after/after-390-mine.png) |
-| Tasks home: overdue | No prior equivalent | [After 1280](after/after-1280-overdue.png) | No prior equivalent | [After 390](after/after-390-overdue.png) |
-| Tasks home: one assignee | No prior equivalent | [After 1280](after/after-1280-assignee.png) | No prior equivalent | [After 390](after/after-390-assignee.png) |
-| Completed Task and history | No prior equivalent | [After 1280](after/after-1280-completed-history.png) | No prior equivalent | [After 390](after/after-390-completed-history.png) |
-| Failed Task and history | No prior equivalent | [After 1280](after/after-1280-failed-history.png) | No prior equivalent | [After 390](after/after-390-failed-history.png) |
-| Tasks home: history | No prior equivalent | [After 1280](after/after-1280-history-list.png) | No prior equivalent | [After 390](after/after-390-history-list.png) |
-| Saved Task without reminder | No prior equivalent | [After 1280](after/after-1280-saved-no-reminder.png) | No prior equivalent | [After 390](after/after-390-saved-no-reminder.png) |
-| Filtered empty page with Next | No prior equivalent | [After 1280](after/after-1280-empty-page-with-next.png) | No prior equivalent | [After 390](after/after-390-empty-page-with-next.png) |
-| Later page, reload and Previous | No prior equivalent | [After 1280](after/after-1280-next-page-reachable.png) | No prior equivalent | [After 390](after/after-390-next-page-reachable.png) |
-| Generic reminder on Alerts page | No prior equivalent | [After 1280](after/after-1280-reminder-alerts.png) | No prior equivalent | [After 390](after/after-390-reminder-alerts.png) |
-| Desktop reminder bell | No prior equivalent | [After 1280](after/after-1280-reminder-bell.png) | — | — |
-| Reminder opens exact Task | No prior equivalent | [After 1280](after/after-1280-reminder-exact-task.png) | No prior equivalent | [After 390](after/after-390-reminder-exact-task.png) |
-| Tasks load failure and Retry | No prior equivalent | [After 1280](after/after-1280-load-error.png) | No prior equivalent | [After 390](after/after-390-load-error.png) |
+| Clients menu and Tasks doorway | Before 1280 | After 1280 | Before 390 | After 390 |
+| Company record and Next steps doorway | Before 1280 | After 1280 | Before 390 | After 390 |
+| Phone record sections menu | — | — | Before 390 | After 390 |
+| Company next steps: loading | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Company next steps: empty | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Company next steps: saved actions | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Create form | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Create: due and separate reminder | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Create: reminder disabled | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Create: save failure | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Saved Task | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Reschedule: optional reason and new date | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Saved reschedule and history | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Cancel: blank optional reason | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Cancelled Task and history | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Tasks home: Mine | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Tasks home: overdue | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Tasks home: one assignee | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Completed Task and history | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Failed Task and history | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Tasks home: history | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Saved Task without reminder | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Filtered empty page with Next | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Later page, reload and Previous | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Generic reminder on Alerts page | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Desktop reminder bell | No prior equivalent | After 1280 | — | — |
+| Reminder opens exact Task | No prior equivalent | After 1280 | No prior equivalent | After 390 |
+| Tasks load failure and Retry | No prior equivalent | After 1280 | No prior equivalent | After 390 |
 
 ## Server and chat evidence
 

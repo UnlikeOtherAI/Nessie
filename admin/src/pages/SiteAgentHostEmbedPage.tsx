@@ -3,23 +3,20 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SiteAgentChat } from '../components/shared/SiteAgentChat'
 import { siteAgentHostApi } from '../facades/site-agents/host'
-import { languageFromInterface } from '../i18n/languages'
+import { useSiteAgentFrameLanguage } from '../hooks/useSiteAgentFrameLanguage'
 import { SiteAgentHostChatController } from '../providers/SiteAgentHostChatController'
 import { SiteAgentProvider } from '../providers/SiteAgentProvider'
 
 /** Product visitors use the shared page assistant, without a Nessie account or account recovery surface. */
 export const SiteAgentHostEmbedPage = ({
-  publicId, hostOrigin, assistantName, presentation, controls = false, language,
+  publicId, hostOrigin, assistantName, presentation, controls = false,
 }: {
-  publicId: string; hostOrigin: string; assistantName: string; presentation?: 'product'; controls?: boolean; language?: string
+  publicId: string; hostOrigin: string; assistantName: string; presentation?: 'product'; controls?: boolean
 }) => {
-  const { t, i18n } = useTranslation('common')
+  const { t } = useTranslation('common')
   const api = useMemo(() => siteAgentHostApi(publicId, hostOrigin, controls), [publicId, hostOrigin, controls])
-  useEffect(() => {
-    const locale = language ? languageFromInterface([language]) : null
-    if (locale) void i18n.changeLanguage(locale)
-  }, [i18n, language])
   const [transport, setTransport] = useState<SiteAgentFrameTransport | null>(null)
+  useSiteAgentFrameLanguage(transport)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {

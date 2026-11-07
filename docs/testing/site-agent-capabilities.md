@@ -25,6 +25,13 @@ callback. Native `page_select` retains its input-to-change safety fence and also
 leaves focus in place. Verify these event and catalog rules in the local native
 capability journey; dispatch receipts do not establish persistence.
 
+The Finance shared-help journey also exercises the real touch `Checkbox`
+through native WebMCP and its human label. Its input paints above its own
+stretched label inside an isolated row, so hit testing reaches the checkbox
+without bypassing the SDK's covered-target refusal. The Finance inventory
+compares every ordinary visible control with its advertised reference; native
+file inputs remain an explicit human-picker boundary.
+
 | Surface owner | Additional current-page functions |
 | --- | --- |
 | Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |

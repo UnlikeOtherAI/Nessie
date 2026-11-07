@@ -67,8 +67,9 @@ The shared table's existing rendering checks run locally through
 `node scripts/run-tests.mjs ui test/admin-data-table-interactions.test.tsx` in admin.
 No browser or React rendering tests run in CI.
 
-Screenshot evidence is written beneath the ignored `.artifacts/appearance`
-directory (or `APPEARANCE_EVIDENCE_DIR`). `APPEARANCE_BASELINE=1` captures the
+Screenshot evidence is written beneath `~/.nessie/testing/appearance-navigation`
+(or `APPEARANCE_EVIDENCE_DIR`) and attached to the PR rather than committed.
+`APPEARANCE_BASELINE=1` captures the
 actual base Appearance page at the same widths and default theme. It is a
 capture mode, not a regression pass. Record installed native-container provenance
 separately from the JavaScript revision for any native runtime check; source
@@ -106,6 +107,9 @@ passed. Reselecting project home does nothing; reselecting a descendant returns
 home without a new history entry, and browser Back returns to Channels. Native
 bridge entry points were exercised in Chromium for this follow-up; the simulator
 results below cover the earlier native tab rendering and shortcut-opening journey.
+After integration with current main, the admin focused tests/typecheck, full
+repository lint and Appearance browser journey passed again. The PR attachments
+retain the same rendered Appearance states, and the repository screenshot gate passes.
 
 On dictator, an existing iPhone 16 Pro Max simulator running iOS 26.5 passed the
 standalone XCTest journey at verification revision `f012876d42`: one test, zero
@@ -129,7 +133,7 @@ handling. Neither platform candidate is a redistributable release: both point at
 the loopback-only fixture. Physical devices and a release installation were not
 tested.
 
-The committed PNGs in `appearance-navigation/` cover only visibly changed states.
+The PR's 19 attached PNGs cover only visibly changed states.
 Web Before images are the actual base revision `1a74bc3ff5c12ea78caa673d4d0b6aee5678a5ce`,
 with matching widths and default theme. Sections, picker, save failure and shortcut
 states have no prior equivalent. Native images show the new personal order and

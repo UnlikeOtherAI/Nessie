@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 
@@ -7,7 +8,7 @@ const require = createRequire(resolve(REPO_ROOT, 'api/package.json'))
 const sharp = require('sharp')
 const artifacts = process.env.FINANCE_EVIDENCE_DIR
 if (!artifacts) throw new Error('Set FINANCE_EVIDENCE_DIR to the adversarial-fix artifact directory')
-const output = resolve(REPO_ROOT, 'docs/testing/finance-mock/adversarial-evidence')
+const output = resolve(homedir(), '.nessie', 'testing', 'finance-mock', 'adversarial-evidence')
 const read = async path => JSON.parse(await readFile(path, 'utf8'))
 const manifest = await read(resolve(REPO_ROOT, 'admin/src/components/features/finance/data/manifest.json'))
 const before = await read(resolve(artifacts, 'before/results.json'))
@@ -95,7 +96,9 @@ else {
 }
 const ref = process.env.FINANCE_EVIDENCE_REF
 if (ref) {
-  const image = file => `https://github.com/UnlikeOtherAI/Nessie/blob/${ref}/docs/testing/finance-mock/adversarial-evidence/${file}?raw=true`
+  // Screenshots never enter the repository: run gh pr edit --body-file from `output`
+  // with --attach for each file (50 per command) and gh rewrites these paths.
+  const image = file => `./${file}`
   const body = [
     '## Summary', '',
     'Keep Retail and view-only Finance mocks in their authored scenarios. Back follows the applicable authored destination, completed invoice/payment steps no longer reopen, Discard restores the last saved local edit, and Clear resets the scoped filters.', '',
