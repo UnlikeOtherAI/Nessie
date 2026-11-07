@@ -37,6 +37,15 @@ executor operation binding and installed execution. Those consumers still wait
 for T01 and the admitted native/provider ports. All patch families must compose
 in one recorded order before the final contracts/engine build.
 
+G02 identified an independent T03 follow-up in the canonical vault's existing
+authority readers. A dedicated owner repairs those UOA admission/roster and
+grant-target checks, including existing identity/grant reconciliation. This is
+separate from T13's new idempotent session-save and scoped saved-secret use/
+delivery boundary: the current Infisical adapter has no such broker. Do not bind
+the engine directly to the low-level random-reference vault write or temporary
+executor answer sealing. Required migration/schema changes remain serialized
+through T01, and no parallel secret or membership store is allowed.
+
 T02 is a substantial extraction/refactor, not installation of `t3@0.1.7` or a
 wrapper around `runServer`. Its required proof includes:
 
