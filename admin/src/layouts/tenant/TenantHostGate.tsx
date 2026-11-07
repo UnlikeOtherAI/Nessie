@@ -24,6 +24,7 @@ import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+import { teamArchiveReceiptBasename } from '../../lib/team-archive'
 
 /**
  * An organisation root is its portal; /<team> selects a membership-checked
@@ -36,6 +37,14 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
  * once, and both reads still run behind it.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
+  // Re-evaluate at session retirement, before team admission can replace the
+  // public receipt with the archived team's sign-in gate.
+  useAuthSession()
+  return teamArchiveReceiptBasename(window.location.pathname) !== null ? <>{children}</>
+    : <ActiveTenantHostGate>{children}</ActiveTenantHostGate>
+}
+
+const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
   const { incomingEntry, me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
     = useAuthSession()

@@ -6,15 +6,18 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TeamDangerSection } from '../../src/components/features/settings/TeamDangerSection'
 import { TeamArchivedNotice } from '../../src/components/features/settings/TeamArchivedNotice'
+import { TeamDangerPage } from '../../src/pages/admin/TeamDangerPage'
+import { TeamArchiveReceiptPage } from '../../src/pages/TeamArchiveReceiptPage'
+import { AdminSectionLinks } from '../../src/layouts/admin-shell/AdminSectionLinks'
+import { TenantHostGate } from '../../src/layouts/tenant/TenantHostGate'
 import { SettingsPanel } from '../../src/components/shared/SettingsPanel'
-import { SettingsGroup, SettingsLinkRow } from '../../src/components/shared/SettingsRows'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import i18n from '../../src/i18n/i18n'
 import { ThemeProvider } from '../../src/providers/ThemeProvider'
 import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { AuthSessionContext } from '../../src/providers/auth-session-context'
-import { activateTeamContent } from '../../src/lib/team-content-context'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 if (!import.meta.env.DEV || import.meta.env.VITE_NESSIE_TEAM_DANGER_FIXTURE !== '1') {
@@ -24,7 +27,9 @@ await initializeLocalization()
 const params = new URLSearchParams(location.search)
 if (params.has('language')) await i18n.changeLanguage(params.get('language')!)
 const state = params.get('state') ?? 'ready'
-const fixture = { calls: 0, requestIds: [] as string[], continued: false, release: () => {} }
+const integration = params.get('flow') === 'integration'
+const fixture = { calls: 0, requestIds: [] as string[], continued: false, retired: false,
+  release: () => {}, retire: () => {} }
 Object.assign(window, { teamDangerFixture: fixture })
 const teamName = 'Design Studio'
 const organizationId = '78000000-0000-4000-8000-000000000001'
@@ -34,13 +39,52 @@ activateTeamContent({ apiOrigin: location.origin, organizationId, teamId, userId
 const api = { get: async (url: string) => {
   if (url === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
     effectiveDefault: 'daylight', canManageOrganization: true, canManageTeam: true }
-  if (url === '/api/organizations/current') return { id: organizationId, name: 'Studio', theme: null }
+  if (url === '/api/organizations/current') return { id: organizationId, name: 'Studio', theme: null,
+    administration: { status: 'allowed' } }
+  if (url === '/api/billing/capability') return { canManageBilling: true }
   throw new Error(`Unexpected fixture read: ${url}`)
+}, post: async (url: string, body: { requestId: string }) => {
+  if (url !== `/api/teams/${teamId}/archive/prepare`) throw new Error(`Unexpected fixture mutation: ${url}`)
+  fixture.requestIds.push(body.requestId)
+  return { ticket: 'fixture-receipt-ticket' }
 } } as unknown as ApiClient
 const session = { me: { auth: { providerType: 'uoa' }, context: { organizationId, teamId },
+  session: { sessionId: 'fixture-session' },
+  uoaTeams: [{ active: true, label: teamName, teamId: 'uoa-team', organizationId: 'uoa-org', avatarTeamId: teamId }],
   user: { id: userId, roleIds: ['owner'], preferences: { theme: 'daylight' } } },
-  token: null, sessionState: 'authenticated', setUoaLocale: async () => undefined } as never
+  token: 'fixture-only-bearer', startupSettled: true, sessionState: 'authenticated',
+  readCurrentToken: () => 'fixture-only-bearer', readCurrentUserId: () => userId,
+  reconcileSession: async () => null, setUoaLocale: async () => undefined } as unknown as AuthSessionContextValue
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+
+if (integration) {
+  const saved = params.get('entry') === 'receipt' ? sessionStorage.getItem('team-danger-fixture-operation') : null
+  let archived = Boolean(saved), stopped = state !== 'pending'
+  let lostReceipt = state === 'receipt-failed'
+  if (saved) fixture.requestIds.push(saved)
+  const nativeFetch = window.fetch.bind(window)
+  fixture.release = () => { stopped = true }
+  window.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.origin)
+    if (url.pathname === '/api/team-archive/receipt' && archived && lostReceipt) {
+      lostReceipt = false
+      return new Response('{}', { status: 503 })
+    }
+    if (url.pathname === '/api/team-archive/receipt') return new Response(JSON.stringify(archived ? { data: {
+      id: fixture.requestIds[0], status: stopped ? 'ARCHIVED' : 'STOPPING_BILLING', access_stopped: true,
+      billing_stopped: stopped, deletion_held: true, permanently_deleted: false,
+    } } : { error: { code: 'ARCHIVE_NOT_CONFIRMED' } }), { status: archived ? 200 : 404 })
+    if (url.pathname === `/api/teams/${teamId}/archive`) {
+      fixture.calls += 1
+      if (state === 'failed') return new Response('{}', { status: 403 })
+      archived = true
+      sessionStorage.setItem('team-danger-fixture-operation', fixture.requestIds[0]!)
+      fixture.retire()
+      return new Response('{}', { status: 202 })
+    }
+    return nativeFetch(input, init)
+  }
+}
 
 const DangerFixture = () => {
   const { t } = useTranslation('settings')
@@ -58,22 +102,34 @@ const DangerFixture = () => {
   </SettingsPanel>
 }
 const HomeFixture = () => {
-  const { t } = useTranslation('settings')
   return <SettingsPanel title="Advanced">
-    <SettingsGroup title="Advanced" description="">
-      <SettingsLinkRow title={<span className="text-[color:var(--danger-text)]">{t('danger.title')}</span>}
-        to="/admin/advanced/danger" />
-    </SettingsGroup>
+    <AdminSectionLinks pathname="/admin/advanced/tools" />
   </SettingsPanel>
 }
 const router = createMemoryRouter([
   { path: '/admin/advanced', element: <HomeFixture /> },
-  { path: '/admin/advanced/danger', element: <DangerFixture /> },
-], { initialEntries: ['/admin/advanced'] })
-createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queryClient}><ApiClientProvider client={api}>
-    <AuthSessionContext.Provider value={session}><LocalizationProvider><ThemeProvider><LocalBackProvider>
-    <div style={{ height: '100dvh', background: 'var(--main)' }}><RouterProvider router={router} /></div>
+  { path: '/admin/advanced/danger', element: integration ? <TeamDangerPage /> : <DangerFixture /> },
+  { path: '/team-archived', element: <TeamArchiveReceiptPage /> },
+  { path: '/login', element: <button type="button" onClick={() => { fixture.continued = true }}>Sign in</button> },
+], { initialEntries: [params.get('entry') === 'receipt' ? '/team-archived' : '/admin/advanced'] })
+if (integration) {
+  const reflectReceipt = (pathname: string) => {
+    if (pathname === '/team-archived' || pathname === '/login') window.history.replaceState(null, '', pathname)
+  }
+  reflectReceipt(router.state.location.pathname)
+  router.subscribe(value => reflectReceipt(value.location.pathname))
+}
+const FixtureProviders = () => {
+  const [auth, setAuth] = useState(() => params.get('entry') === 'receipt' ? { ...session,
+    me: null, token: null, sessionState: 'unauthenticated' as const,
+    readCurrentToken: () => null, readCurrentUserId: () => null } : session)
+  fixture.retire = () => { fixture.retired = true; retireTeamContent(); setAuth({ ...session, me: null, token: null,
+    sessionState: 'unauthenticated', readCurrentToken: () => null, readCurrentUserId: () => null }) }
+  return <QueryClientProvider client={queryClient}><ApiClientProvider client={api}>
+    <AuthSessionContext.Provider value={auth}><LocalizationProvider><ThemeProvider><LocalBackProvider>
+    <div style={{ height: '100dvh', background: 'var(--main)' }}>{integration
+      ? <TenantHostGate><RouterProvider router={router} /></TenantHostGate> : <RouterProvider router={router} />}</div>
     </LocalBackProvider></ThemeProvider></LocalizationProvider></AuthSessionContext.Provider>
-  </ApiClientProvider></QueryClientProvider>,
-)
+  </ApiClientProvider></QueryClientProvider>
+}
+createRoot(document.getElementById('root')!).render(<FixtureProviders />)

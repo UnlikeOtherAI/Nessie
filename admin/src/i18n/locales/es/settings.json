@@ -17,7 +17,12 @@
     "billingStopped": "Se ha detenido toda la facturación de este equipo.",
     "accessStopped": "Se ha cerrado la sesión de todos. Las personas, los ordenadores conectados y los agentes MCP ya no pueden acceder a este equipo. Ya no aparece en el selector de equipos.",
     "deletionHeld": "El equipo está marcado para su eliminación permanente. La eliminación está en pausa y no se ha eliminado ningún dato.",
-    "continue": "Continuar al inicio de sesión"
+    "continue": "Continuar al inicio de sesión",
+    "sharedScope": "El equipo compartido se archivará en UnlikeOtherAI y en todos los productos conectados.",
+    "pendingTitle": "Archivando el equipo",
+    "pendingBody": "Estamos archivando el equipo compartido y deteniendo su facturación en todos los productos conectados. Esto puede tardar unos minutos.",
+    "retry": "Volver a intentar",
+    "unavailable": "Para archivar este equipo, inicia sesión a través de UnlikeOtherAI como propietario o administrador de la organización."
   },
   "common": {
     "user": "Usuario",

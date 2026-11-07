@@ -232,7 +232,8 @@
         "phoneNumbers": "Numeri di telefono",
         "emailAddresses": "Indirizzi email",
         "skills": "Competenze",
-        "toolFeedback": "Feedback sugli strumenti di sistema"
+        "toolFeedback": "Feedback sugli strumenti di sistema",
+        "danger": "Pericolo"
       },
       "scopeLabel": "Ambito",
       "moreInSection": "Altro in quest’area",

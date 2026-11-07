@@ -46,6 +46,7 @@ const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
 
   return <>
     <SettingsGroup title={t('danger.deleteTeam')} description={t('danger.description', { team: teamName })}>
+      <p className="px-4 py-3 text-sm text-[color:var(--tx2)]">{t('danger.sharedScope')}</p>
       <SettingsRow title={teamName} description={t('danger.retention')}>
         <button className="admin-button admin-button-danger" data-testid="team-danger-delete" type="button"
           onClick={() => { setFailed(false); setStep(1) }}>
@@ -56,6 +57,7 @@ const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
     <ConfirmDialog key={step} open={step > 0} title={t(step === 1 ? 'danger.firstTitle' : 'danger.finalTitle')}
       body={<div className="space-y-4">
         <p>{t(step === 1 ? 'danger.firstBody' : 'danger.finalBody', { team: teamName })}</p>
+        {step === 2 ? <p>{t('danger.sharedScope')}</p> : null}
         {failed ? <Notice tone="danger" role="alert">{t('danger.failed', { team: teamName })}</Notice> : null}
       </div>}
       cancelLabel={t('danger.keepTeam')}

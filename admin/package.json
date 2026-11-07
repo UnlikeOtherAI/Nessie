@@ -6,6 +6,7 @@
   "scripts": {
     "test:e2e:team-danger": "node e2e/team-danger/run.mjs",
     "test:ui:team-danger": "node scripts/run-tests.mjs ui test/confirm-dialog.test.ts test/dialog-shell.test.ts",
+    "test:team-archive": "node scripts/run-tests.mjs unit test/team-archive-navigation.test.ts",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",

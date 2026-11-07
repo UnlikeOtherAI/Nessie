@@ -17,7 +17,12 @@
     "billingStopped": "Toute la facturation de cette équipe a été arrêtée.",
     "accessStopped": "Tout le monde a été déconnecté. Les personnes, les ordinateurs connectés et les agents MCP ne peuvent plus accéder à cette équipe. Elle n’apparaît plus dans le sélecteur d’équipe.",
     "deletionHeld": "L’équipe est marquée pour suppression définitive. La suppression est suspendue ; aucune donnée n’a été effacée.",
-    "continue": "Continuer vers la connexion"
+    "continue": "Continuer vers la connexion",
+    "sharedScope": "L’équipe partagée sera archivée dans UnlikeOtherAI et dans tous les produits connectés.",
+    "pendingTitle": "Archivage de l’équipe",
+    "pendingBody": "Nous archivons l’équipe partagée et arrêtons sa facturation dans tous les produits connectés. Cela peut prendre quelques minutes.",
+    "retry": "Réessayer",
+    "unavailable": "Pour archiver cette équipe, connectez-vous via UnlikeOtherAI en tant que propriétaire ou administrateur de l’organisation."
   },
   "common": {
     "user": "Utilisateur",

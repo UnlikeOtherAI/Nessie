@@ -232,7 +232,8 @@
         "phoneNumbers": "Telefonní čísla",
         "emailAddresses": "E-mailové adresy",
         "skills": "Dovednosti",
-        "toolFeedback": "Zpětná vazba k systémovým nástrojům"
+        "toolFeedback": "Zpětná vazba k systémovým nástrojům",
+        "danger": "Nebezpečí"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

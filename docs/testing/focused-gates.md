@@ -1,9 +1,10 @@
 # Focused verification gates
 
-Team Danger UI preparation: local-only `test:ui:team-danger` checks the shared
-dialog gates; headless `test:e2e:team-danger` checks double-click protection, two
+Team archive: `test:team-archive`, the existing MCP admission and computer-source
+withdrawal gates, local-only `test:ui:team-danger`, and headless
+`test:e2e:team-danger` cover the authority relay, signed-out recovery, two
 confirmations and synthetic completion at desktop/phone widths. It does not
-verify lifecycle effects; see [scope, upstream dependency and reproduction](../plans/2026-11-07-team-danger.md).
+verify real provider effects; see [team archives](team-archives.md).
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
