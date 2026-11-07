@@ -1,13 +1,14 @@
-import type { ExecutorUsageWindow } from '@nessie/schemas'
-import { faClaude, faOpenai, faXTwitter } from '@fortawesome/free-brands-svg-icons'
-import { faK } from '@fortawesome/free-solid-svg-icons'
+import type { ExecutorSubscription, ExecutorUsageWindow } from '@nessie/schemas'
+import { faClaude, faGoogle, faOpenai, faXTwitter } from '@fortawesome/free-brands-svg-icons'
+import { faArrowPointer, faK, faTerminal } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { formatDateTime, formatRelativeTime } from '../../../../i18n/formatters'
 import { dashboardAccounts, headlineWindow, metricColor, type DashboardLayout, type DashboardReading } from './dashboard-model'
 import { MonitorBar, MonitorRing } from './MonitorVisuals'
 
-const PROVIDER_GLYPHS = { claude: faClaude, codex: faOpenai, kimi: faK, grok: faXTwitter }
+const PROVIDER_GLYPHS = { claude: faClaude, codex: faOpenai, kimi: faK, grok: faXTwitter,
+  grok_build: faXTwitter, cursor: faArrowPointer, antigravity: faGoogle, opencode: faTerminal }
 
 export const QuotaPanel = ({ readings, layout, now }: {
   readings: DashboardReading[]; layout: DashboardLayout; now: number
@@ -15,6 +16,16 @@ export const QuotaPanel = ({ readings, layout, now }: {
   const { i18n, t } = useTranslation('dev')
   const locale = i18n.resolvedLanguage ?? i18n.language
   const accounts = dashboardAccounts(readings)
+  const label = (subscription: ExecutorSubscription, window: ExecutorUsageWindow): string => {
+    if (subscription.provider === 'cursor'
+      && ['totalPercentUsed', 'autoPercentUsed', 'apiPercentUsed'].includes(window.id)) {
+      return t(`dashboard.cursorWindows.${window.id}`)
+    }
+    if (subscription.provider === 'antigravity' && window.label) {
+      return `${window.label} · ${t(`subscriptions.window.${window.kind}`)}`
+    }
+    return window.label ?? t(`subscriptions.window.${window.kind}`)
+  }
   const emptyKey = readings.some(reading => reading.loading || (reading.subscriptionsVisible && !reading.snapshot))
     ? 'dashboard.quotaLoading'
     : readings.some(reading => reading.error) ? 'dashboard.accountsUnavailable'
@@ -31,9 +42,12 @@ export const QuotaPanel = ({ readings, layout, now }: {
   return (
     <aside aria-label={t('dashboard.accounts')} className="monitor-accounts">
       <h2 className="monitor-section-title">{t('dashboard.accounts')}</h2>
+      {readings.some(reading => reading.subscriptionsVisible && reading.snapshot?.subscriptionsIncomplete)
+        ? <p className="monitor-empty" role="status">{t('dashboard.accountsIncomplete')}</p> : null}
       {!accounts.length ? <p className="monitor-empty">{t(emptyKey)}</p> : accounts.map(account => {
         const { subscription } = account
         const primary = headlineWindow(subscription)
+        const creditExpiry = subscription.resetCredits?.nextExpiresAt
         const left = primary?.remainingPercent ?? null
         const stale = account.stale || subscription.status !== 'ready' || now - Date.parse(subscription.checkedAt) > 90_000
         return <article className="monitor-account" data-stale={stale} data-testid="dashboard-account" key={account.key}>
@@ -53,15 +67,20 @@ export const QuotaPanel = ({ readings, layout, now }: {
               <span className="monitor-reset-label">{t('dashboard.resetIn')}</span> {countdown(primary)}</div> : null}
             <div><strong style={{ color: metricColor(left, true) }}>{left === null ? '—'
               : t('subscriptions.remaining', { value: Math.round(left) })}</strong>
-              {primary ? <p>{primary.label ?? t(`subscriptions.window.${primary.kind}`)}</p> : null}</div>
+              {primary ? <p>{label(subscription, primary)}</p> : null}</div>
           </div>
           {layout !== '1a' ? <MonitorBar label={t('dashboard.allowance')} value={left} remaining /> : null}
           {subscription.windows.filter(window => window !== primary).map(window => (
             <div className="monitor-quota-extra" key={window.id}>
-              <span>{window.label ?? t(`subscriptions.window.${window.kind}`)}</span>
+              <span>{label(subscription, window)}</span>
               <span>{t('subscriptions.remaining', { value: Math.round(window.remainingPercent) })}</span>
+              {window.resetsAt ? <time title={formatDateTime(window.resetsAt, locale)}>
+                {t('dashboard.resetIn')} {countdown(window)}</time> : null}
             </div>
           ))}
+          {(subscription.resetCredits?.availableCount ?? 0) > 0 ? <p className="monitor-quota-extra"
+            title={creditExpiry ? formatDateTime(creditExpiry, locale) : undefined}>
+            {t('dashboard.resetCredits', { count: subscription.resetCredits!.availableCount })}</p> : null}
           {layout !== '1c' ? <div className="monitor-quota-reset"><span>{t('dashboard.resetIn')}</span>
             <strong title={primary?.resetsAt ? formatDateTime(primary.resetsAt, locale) : undefined}>
               {countdown(primary)}</strong></div> : null}

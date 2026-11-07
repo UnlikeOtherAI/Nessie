@@ -119,7 +119,11 @@
       "claude": "Claude Code",
       "codex": "Codex",
       "kimi": "Kimi",
-      "grok": "Grok"
+      "grok": "Grok en la web",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -329,8 +333,16 @@
       "minutes": "{{minutes}} min {{seconds}} s"
     },
     "quotaLoading": "Leyendo cuotas de las cuentas…",
-    "noAccounts": "Todavía no hay datos de cuentas. Inicia sesión en Claude, Codex o Kimi con su CLI en un ordenador conectado. Grok usa el inicio de sesión existente de SysMon.",
+    "noAccounts": "Todavía no hay datos de cuentas. Inicia sesión en Claude, Codex, Cursor u otra aplicación de programación en un ordenador conectado. Las cuotas web de Grok usan tu sesión de SysMon.",
     "accountsUnavailable": "Los datos de las cuentas no están disponibles. Inténtalo de nuevo cuando el ordenador se conecte.",
-    "grokSource": "Abre SysMon en {{computer}} e inicia sesión en Grok para leer su cuota."
+    "grokSource": "Abre SysMon en {{computer}} e inicia sesión en Grok para leer su cuota.",
+    "back": "Volver a Ordenadores",
+    "resetCredits": "Restablecimientos disponibles: {{count}}",
+    "accountsIncomplete": "No se pudieron mostrar algunos datos de cuentas. Revisa la configuración de los proveedores en tus ordenadores.",
+    "cursorWindows": {
+      "totalPercentUsed": "Total",
+      "autoPercentUsed": "Modelos de Cursor",
+      "apiPercentUsed": "Otros modelos"
+    }
   }
 }

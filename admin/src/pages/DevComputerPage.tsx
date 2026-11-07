@@ -22,11 +22,11 @@ export const DevComputerPage = () => {
   const snapshot = monitor.data?.snapshot
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader backLabel={t('watch.back')} leading={computer
+      <ScreenHeader backLabel={t('dashboard.back')} leading={computer
         ? <ComputerStatusIcon status={monitor.data && !monitor.data.online ? 'offline' : computer.status}
           variant="header"><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
         : <OsGlyph os={snapshot?.os} />}
-        onBack={() => openRoute('/dev')} title={computer?.label ?? t('title')} />
+        onBack={() => openRoute('/dev')} title={computer?.label ?? t('sections.computers')} />
       <PageBody>
         {computers.isPending ? <p role="status">{t('list.loading')}</p>
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>

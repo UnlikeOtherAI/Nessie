@@ -25,8 +25,21 @@ export type DashboardAccount = {
 /** Duplicate installations report the same allowance; they never contribute additional quota. */
 export const dashboardAccounts = (readings: readonly DashboardReading[]): DashboardAccount[] => {
   const groups = new Map<string, DashboardAccount>()
+  const emailsByKey = new Map<string, Set<string>>()
+  for (const reading of readings.filter(value => value.subscriptionsVisible)) {
+    for (const subscription of reading.snapshot?.subscriptions ?? []) {
+      const email = subscription.account?.trim().toLowerCase()
+      if (!email || !subscription.accountKey) continue
+      const key = `${subscription.provider}:${subscription.accountKey}`
+      const emails = emailsByKey.get(key) ?? new Set<string>()
+      emails.add(email)
+      emailsByKey.set(key, emails)
+    }
+  }
   const identityOf = (subscription: ExecutorSubscription): string | null => {
-    const identity = subscription.account?.trim().toLowerCase() || subscription.accountKey
+    const known = subscription.accountKey ? emailsByKey.get(`${subscription.provider}:${subscription.accountKey}`) : undefined
+    const identity = subscription.account?.trim().toLowerCase()
+      || (known?.size === 1 ? [...known][0] : subscription.accountKey)
     return identity ? `${subscription.provider}:${identity}` : null
   }
   const workspaces = new Map<string, Set<string>>()
@@ -44,6 +57,7 @@ export const dashboardAccounts = (readings: readonly DashboardReading[]): Dashbo
     if (!reading.subscriptionsVisible) continue
     for (const [index, subscription] of (reading.snapshot?.subscriptions ?? []).entries()) {
       if (subscription.status === 'not_installed' && !subscription.account && !subscription.windows.length) continue
+      if (subscription.status === 'unsupported' && !subscription.account && !subscription.windows.length) continue
       const identity = identityOf(subscription)
       const known = identity ? workspaces.get(identity) : undefined
       const workspace = subscription.workspaceKey ?? (known?.size === 1 ? [...known][0] : undefined)
@@ -59,8 +73,11 @@ export const dashboardAccounts = (readings: readonly DashboardReading[]): Dashbo
         && previous.stale && !candidate.stale
       const valid = subscription.windows.length > 0
       if ((valid && !previous.subscription.windows.length) || ((newer || equallyFresh) && valid)) {
-        previous.subscription = subscription
+        previous.subscription = { ...subscription, account: subscription.account ?? previous.subscription.account }
         previous.stale = candidate.stale
+      }
+      if (!previous.subscription.account && subscription.account) {
+        previous.subscription = { ...previous.subscription, account: subscription.account }
       }
       if (!previous.computers.some(computer => computer.id === reading.computer.id)) {
         previous.computers.push(reading.computer)

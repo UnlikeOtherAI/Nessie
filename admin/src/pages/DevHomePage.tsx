@@ -16,7 +16,7 @@ export const DevHomePage = ({ back = false }: { back?: boolean }) => {
   if (!back && !viewport.atLeast.md) return null
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={t('dashboard.title')} backLabel={back ? t('watch.back') : undefined}
+      <ScreenHeader title={t('dashboard.title')} backLabel={back ? t('dashboard.back') : undefined}
         leading={back ? <Icon name="computer" /> : undefined}
         onBack={back ? () => openRoute('/dev') : undefined} />
       <PageBody>

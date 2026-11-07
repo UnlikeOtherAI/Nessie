@@ -32,9 +32,10 @@ Unknown identities and ambiguous workspaces stay separate. Duplicate reports lis
 all source computers and select the freshest valid reading; allowances are never
 added. Different providers or workspaces remain different accounts.
 
-[Public collector sources](../../executor/docs/computer-data.md) document Claude,
-Codex, Kimi and the existing local SysMon Grok bridge. Nessie does not initiate a
-Grok browser sign-in, refresh another CLI's credentials, infer usage, or publish
+[Public collector sources](../../executor/docs/provider-quotas.md) document Claude,
+Codex, Cursor, Antigravity, OpenCode Go, Grok Build, Kimi, CLIProxyAPI pools and the
+existing local SysMon Grok website bridge. Nessie does not initiate a
+Grok browser sign-in, rewrite another CLI's credential files, infer usage, or publish
 new executor packages in this change. New collectors require the updated API
 before installation because the signed snapshot schema is strict.
 
