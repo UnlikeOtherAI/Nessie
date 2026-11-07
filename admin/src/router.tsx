@@ -9,7 +9,8 @@ import { AdminShellLayout } from './layouts/AdminShellLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { RedirectRoute } from './navigation/RedirectRoute'
 import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
-import { Skeleton, type SkeletonVariant } from './components/primitives/Skeleton'
+import type { SkeletonVariant } from './components/primitives/Skeleton'
+import { RouteLoading } from './components/shared/RouteLoading'
 import { BootstrapPage } from './pages/BootstrapPage'
 import { ChannelsPage } from './pages/ChannelsPage'
 import { LoginRoute } from './pages/LoginRoute'
@@ -135,11 +136,7 @@ import {
 // tell a loading chunk from a landed screen: the layer animation finishes
 // before the chunk arrives, and a check that reads the screen at that moment
 // would read the Skeleton (e2e/navigation/lib/freeze.mjs).
-const routeLoading = (variant: SkeletonVariant): ReactElement => (
-  <div data-route-loading="">
-    <Skeleton variant={variant} />
-  </div>
-)
+const routeLoading = (variant: SkeletonVariant): ReactElement => <RouteLoading variant={variant} />
 
 const lazyElement = (Component: ComponentType, variant: SkeletonVariant): ReactElement => (
   <Suspense fallback={routeLoading(variant)}>

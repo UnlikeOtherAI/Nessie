@@ -49,7 +49,14 @@ const body = (resolution: PendingResolution, refusal: ReactNode, t: TFunction<'s
 export const AdminScopeNotice = ({ host, refusal, resolution, title }: AdminScopeNoticeProps) => {
   const { t } = useTranslation('settings')
   return (
-    <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={title}>
+    <SettingsPanel
+      eyebrow={t('organization.organisation')}
+      host={host}
+      // Loading and landing are the page working out its scope, not a state
+      // to show: the scoped page replaces this one as soon as it is known.
+      pending={resolution.status === 'loading' || resolution.status === 'landing'}
+      title={title}
+    >
       {body(resolution, refusal, t)}
     </SettingsPanel>
   )

@@ -103,6 +103,8 @@ resize-pill and headless shrink/grow checks.
 
 Channel recency, unread DMs, agent activity and conversation lists, background
 suggestions, and alert reads use the [page-loading gates](page-loading.md).
+Whether a screen moves while its reads arrive is measured by the local headless
+`@nessie/admin test:e2e:loading-stability` suite ([loading stability](loading-stability.md)).
 
 ## Optional product counts
 
