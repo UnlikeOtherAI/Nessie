@@ -112,8 +112,32 @@ This closes the incorrect template-guidance finding; schedule validation,
 calculation and saved readback remain in the functional code audit's scope.
 
 These fixtures do not prove live SSO, production assistant inference or native
-installation. The 20 functional code comparisons at checkpoint `2b95de5b`
-have returned. Reports and immutable-source probes are being integrated into
-`code-round-2/`; the delivery ledger tracks each finding group with prior-finding
-overlap recorded in its report. They remain open for implementation and browser
-verification. No broad functional-completeness sign-off is claimed.
+installation. All 20 functional code comparisons at checkpoint `2b95de5b`
+have returned and are integrated with their immutable-source probes in
+`code-round-2/`. They cover all 495 financial pages and record 169 finding
+groups. The delivery ledger tracks each group; reports identify overlaps with
+earlier findings, so this is not a count of 169 independent new defects. The
+groups remain open for implementation and browser verification. No broad
+functional-completeness sign-off is claimed.
+
+### Follow-up comparison and accountant readiness
+
+After the fixes, rerun agent comparisons against the actual code in
+`../receiptsinorder.com` and the pinned ezBookkeeping reference. Trace fields,
+actions, committed records, calculation, ordinary readback and correction paths;
+matching labels or success messages are insufficient evidence.
+
+The user additionally requested Czech and UK accountant-readiness checks. Review
+invoice and credit-note information, VAT-related workflows, dates and currencies,
+bank and cash reconciliation, evidence links, corrections and audit history,
+reports and usable exports. Verify jurisdiction-specific requirements against
+current primary sources from the relevant authorities, with dated citations;
+do not infer compliance from another application's UI or source code.
+
+Report each missing capability and the accountant task it blocks. Separate
+broken existing interface behavior, absent accounting workflows, and work that
+requires the deliberately deferred financial backend or provider connections.
+Implement frontend fixes within the authorized scope. The accountant review
+does not authorize live posting, filing, payments, server persistence, or a new
+identity authority, and this frontend-only round does not establish readiness
+to maintain real books.
