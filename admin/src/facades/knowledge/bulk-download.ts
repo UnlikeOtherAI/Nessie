@@ -33,6 +33,10 @@ export const downloadKnowledgeSelection = async (
       if (typeof version?.body !== 'string') throw new Error('Document body unavailable')
       name += isKnowledgeHtml(version.body) ? '.html' : '.md'
       bytes = new TextEncoder().encode(version.body)
+    } else if (page.kind === 'package') {
+      name = name.replace(/(?:\.wf)?(?:\.zip)?$/iu, '') + '.wf.zip'
+      bytes = await readExportBytes(`/api/knowledge-base/pages/${page.id}/package/download`,
+        token, BULK_DOWNLOAD_MAX_BYTES - size, context)
     } else {
       const version = page.latestVersion ?? page.publishedVersion
       if (!version) throw new Error('Document version unavailable')
