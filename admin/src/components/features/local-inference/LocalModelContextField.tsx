@@ -22,6 +22,7 @@ export const LocalModelContextField = ({ option, onEntered }: {
   const enter = useEnterLocalModelContext()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
+  const [failed, setFailed] = useState(false)
   if (option.source !== 'local' || option.localContextSource === 'reported') return null
   const entered = option.localContextSource === 'entered' ? option.contextWindowTokens : undefined
   if (entered !== undefined && !editing) {
@@ -36,7 +37,9 @@ export const LocalModelContextField = ({ option, onEntered }: {
   const valid = Number.isInteger(tokens) && tokens > 0 && tokens <= MAX_CONTEXT_TOKENS
   const save = () => {
     if (!valid || !option.localInferenceHostId) return
+    setFailed(false)
     enter.mutate({ hostId: option.localInferenceHostId, modelName: option.model, contextTokens: tokens }, {
+      onError: () => setFailed(true),
       onSuccess: () => {
         setEditing(false)
         onEntered({ ...option, contextWindowTokens: tokens, localContextSource: 'entered' })
@@ -54,7 +57,7 @@ export const LocalModelContextField = ({ option, onEntered }: {
           placeholder="32768" step={1} type="number" value={value} />
       </label>
       {value && !valid ? <span className="text-xs">{t('localInference.context.invalid')}</span> : null}
-      {enter.isError ? <span className="text-xs">{t('localInference.context.failed')}</span> : null}
+      {failed ? <span className="text-xs" role="alert">{t('localInference.context.failed')}</span> : null}
       <span>
         <button className="admin-button admin-button-secondary" disabled={!valid || enter.isPending}
           onClick={save} type="button">
