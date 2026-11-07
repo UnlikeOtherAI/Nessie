@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-people.test.ts test/executor-session-realtime.test.ts",
     "test:site-agent-language": "node --test --import tsx test/site-agent-model-contract.test.ts",
     "test:build-declarations": "node --test --import tsx test/build-declaration-boundary.test.ts",
     "test:agent-mentions": "node --test --test-concurrency=1 --import tsx test/message-mentions.test.ts test/message-idempotency.test.ts test/org-wide-mentions-postgres.test.ts test/agent-invite-reply.test.ts",
