@@ -372,7 +372,7 @@ export const applyInboundItemInTransaction = async (
 
   if (labels) {
     await syncTaskSourceLabels(tx, source, { id: id as string, boardId }, item.labels, {
-      recordEvent: Boolean(existing) && !echo && !unchanged,
+      recordEvent: Boolean(existing) && (Boolean(config) || (!echo && !unchanged)),
     })
   }
 
