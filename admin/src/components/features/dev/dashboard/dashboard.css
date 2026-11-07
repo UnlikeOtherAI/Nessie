@@ -39,8 +39,10 @@ button.monitor-computer-link:hover { color: var(--accent); }
 .monitor-capacity:last-child { grid-column: 2; grid-row: 1; }
 .monitor-state { color: var(--warning-text) !important; font-size: 11px; }
 .monitor-machine[data-state="offline"] .monitor-compute,
+.monitor-machine[data-state="error"] .monitor-compute,
 .monitor-machine[data-state="stale"] .monitor-compute,
 .monitor-machine[data-state="offline"] .monitor-capacities,
+.monitor-machine[data-state="error"] .monitor-capacities,
 .monitor-machine[data-state="stale"] .monitor-capacities { opacity: .55; }
 .monitor-machine[data-state="connecting"] .monitor-compute { opacity: .5; }
 .monitor-section-title { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 16px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--tx2); }

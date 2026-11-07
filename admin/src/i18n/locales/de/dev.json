@@ -357,6 +357,7 @@
     "accountUnnamed": "Kontoname nicht verfügbar",
     "accountUnknown": "Konto unbekannt · separat pro Computer angezeigt",
     "windowResetsIn": "{{window}} · Zurücksetzung in",
-    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut."
+    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut.",
+    "connectTitle": "Verbinden Sie einen Computer, um seine Messwerte zu sehen"
   }
 }

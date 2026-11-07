@@ -79,7 +79,7 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
       {inventory.isError ? <div className="monitor-inventory-error" role="alert"><p>{t('list.error')}</p>
         <button className="admin-button" type="button" onClick={() => { void inventory.refetch() }}>{t('monitor.retry')}</button></div> : null}
       {!readings.length && !inventory.isError ? <div className="monitor-first">
-        <h2>{t(computers.isPending ? 'home.loading' : 'home.connectTitle')}</h2>
+        <h2>{t(computers.isPending ? 'home.loading' : 'dashboard.connectTitle')}</h2>
         {!computers.isPending ? <><p>{t('dashboard.connectBody')}</p>
           <button className="admin-button admin-button-primary" type="button"
             onClick={() => openRoute(`${COMPUTERS_PATH}?create=private`)}>{t('home.connect')}</button></> : null}

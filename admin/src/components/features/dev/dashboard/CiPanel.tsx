@@ -20,7 +20,8 @@ export const CiPanel = ({ readings }: { readings: DashboardReading[] }) => {
       <h2 className="monitor-section-title">{t('dashboard.ci')}{pulls.size > 0 ? <strong>{pulls.size}</strong> : null}</h2>
       {[...pulls.values()].map(pull => <a className="monitor-ci-pull" key={pull.url} href={pull.url}
         rel="noopener noreferrer" target="_blank"><strong>{pull.repository} #{pull.number}</strong><span>{pull.title}</span></a>)}
-      {!pulls.size ? <p className="monitor-empty">{t(incomplete ? 'dashboard.ciWaiting' : 'dashboard.ciClear')}</p> : null}
+      {!pulls.size ? <p className="monitor-empty">{t(owners.some(reading => reading.loading)
+        ? 'dashboard.ciWaiting' : incomplete ? 'dashboard.ciState.unavailable' : 'dashboard.ciClear')}</p> : null}
       {incomplete && pulls.size > 0 ? <p className="monitor-state">{t('dashboard.ciIncomplete')}</p> : null}
       {reports.some(report => report.truncated) ? <p>{t('dashboard.ciTruncated')}</p> : null}
       {latest ? <p className="monitor-ci-source">{t('dashboard.ciChecked', {

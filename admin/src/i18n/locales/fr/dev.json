@@ -357,6 +357,7 @@
     "accountUnnamed": "Nom du compte indisponible",
     "accountUnknown": "Compte inconnu · affiché par ordinateur",
     "windowResetsIn": "{{window}} · réinitialisation dans",
-    "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez."
+    "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez.",
+    "connectTitle": "Connectez un ordinateur pour voir ses mesures"
   }
 }
