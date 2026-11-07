@@ -1,24 +1,14 @@
 import type { WebSocket } from '@fastify/websocket'
-import type { ExecutorDaemonSocketServerFrame, ExecutorDaemonWakeTopic } from '@nessie/schemas'
-import { z } from 'zod'
+import {
+  ExecutorDaemonSocketConnectSchema, type ExecutorDaemonSocketConnect, type ExecutorDaemonSocketServerFrame,
+  type ExecutorDaemonWakeTopic,
+} from '@nessie/schemas'
 
 import type { ExecutorDaemonWakeHub } from './executor-daemon-wake.js'
 
 /** Close code for a socket whose credential was refused or whose connection no longer stands. */
 export const EXECUTOR_DAEMON_SOCKET_REFUSED = 4401
 
-/**
- * The one message a daemon sends: the body of its commands poll, signed in
- * the `poll` domain (`authorizeExecutorDaemonSocket`).
- */
-export const ExecutorDaemonSocketConnectSchema = z.object({
-  type: z.literal('connect'),
-  executorId: z.string().uuid(),
-  connectionEpoch: z.string().regex(/^\d{1,20}$/u),
-  observedAt: z.string().datetime(),
-  signature: z.string().min(1).max(256),
-}).strict()
-export type ExecutorDaemonSocketConnect = z.infer<typeof ExecutorDaemonSocketConnectSchema>
 
 export const EXECUTOR_DAEMON_POLL_SECONDS = 15
 
