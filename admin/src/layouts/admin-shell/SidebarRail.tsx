@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
-import { NAV_ITEMS } from '../../navigation/nav-items';
+import { useSectionFeatures } from '../../navigation/useSectionFeatures';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
@@ -13,7 +13,6 @@ import { useFocusMode } from '../../providers/FocusModeProvider';
 import { useTranslation } from 'react-i18next';
 import { useNavLabel } from '../../navigation/useNavLabel';
 
-const SIDEBAR_RAIL_ITEMS = NAV_ITEMS.filter((item) => item.id !== 'search');
 type SidebarRailProps = {
   onCreateAgent: () => void;
   onCreateChannel: () => void;
@@ -37,6 +36,7 @@ export const SidebarRail = ({
   pathname,
   showIdentityControls = true,
 }: SidebarRailProps) => {
+  const SIDEBAR_RAIL_ITEMS = useSectionFeatures().items.filter((item) => item.id !== 'search');
   const navigation = usePhoneNavigation();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
   const { t } = useTranslation('shell');
