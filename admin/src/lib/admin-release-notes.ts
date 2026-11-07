@@ -13,7 +13,7 @@ const invalid = (): never => { throw new Error('Invalid release notes') }
 
 const read = async (path: string, signal: AbortSignal, sha256?: string, maximum = 1_048_576): Promise<unknown | null> => {
   const response = await fetch('/.nessie-native-admin/' + path, {
-    cache: 'force-cache', credentials: 'omit', redirect: 'error',
+    cache: 'no-cache', credentials: 'omit', redirect: 'error',
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
   })
   if (response.status === 404 && !sha256) return null
@@ -59,7 +59,7 @@ const references = async (sha256: string, signal: AbortSignal): Promise<Referenc
   return value.notes as Reference[]
 }
 const note = async (ref: Reference, signal: AbortSignal): Promise<ReleaseNote> => {
-  const value = await read('objects/' + ref.sha256 + '.json', signal, ref.sha256, 32_768)
+  const value = await read('objects/' + ref.sha256 + '.json', signal, ref.sha256, 65_536)
   if (!record(value) || value.schema !== 1 || value.id !== ref.id || typeof value.date !== 'string'
     || value.date !== ref.id.slice(0, 10) || typeof value.title !== 'string' || !value.title.trim()
     || value.title.length > 160 || !Array.isArray(value.changes) || !value.changes.length || value.changes.length > 40
