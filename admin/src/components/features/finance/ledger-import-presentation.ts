@@ -1,4 +1,4 @@
-import { appendFinanceContent, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
+import { appendFinanceContent, financeField, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
   type FinanceSession } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
 import { financeAccount, financeMovement } from './ledger-model'
@@ -26,6 +26,11 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
     })))
   }
   screen = mapFinanceScreen(screen, node => {
+    if (node.id === 'button_3258' && financeField(session, id, 'select_1266')
+      === 'Treat as a separate transaction after review') return null
+    if (node.id === 'button_1267' && financeField(session, id, 'select_1266')
+      === 'Treat as a separate transaction after review') return { ...node,
+      props: { ...node.props, label: 'Review as a separate transaction' } }
     if (['paragraph_1228', 'paragraph_1271', 'paragraph_3479', 'paragraph_3482', 'paragraph_3253'].includes(node.id)) {
       return { ...node, props: { ...node.props,
         text: `${account.name} · ${account.currency} · ${review.rows.length} ready rows · ${review.exclusions.length} excluded rows` } }
