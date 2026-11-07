@@ -1,11 +1,12 @@
 # Tablet Create button spacing
 
-Base: `1a74bc3ff5c12ea78caa673d4d0b6aee5678a5ce`. After captures use the
-implementation in this directory's commit. Captured locally on Windows Maxis
+Base: `1a74bc3ff5c12ea78caa673d4d0b6aee5678a5ce`. After captures use
+`5c760e8e357553eafe1f0f7bbe194c9349cc527e`. Captured locally on Windows Maxis
 with headless Chromium, the production admin router and the existing synthetic
 tablet navigation HTTP fixtures. No real account data appears here.
 
-The images crop the bottom 180 pixels of the same Admin sidebar at 820 × 1180
+The images are attached to [PR #1623](https://github.com/UnlikeOtherAI/Nessie/pull/1623),
+outside the repository. They crop the bottom 180 pixels of the same Admin sidebar at 820 × 1180
 (portrait) and 1180 × 820 (landscape), using the same theme and viewport for each
 pair. iOS and Android bridges advertise sidebar navigation and native toolbar
 ownership. These are hosted WebView layout captures, not native app screenshots.
