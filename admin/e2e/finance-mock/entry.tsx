@@ -54,7 +54,8 @@ const Entry = () => {
   </div></TeamOpeningProvider>
 }
 const router = createMemoryRouter([{ element: <NavigationFixtureFrame />,
-  children: [{ path: '*', element: <Entry /> }] }], { initialEntries: ['/comms'] })
+  children: [{ path: '/finance/:screen', element: <Entry /> }, { path: '*', element: <Entry /> }] }],
+{ initialEntries: ['/comms'] })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<AuthSessionContext.Provider value={session}>
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
