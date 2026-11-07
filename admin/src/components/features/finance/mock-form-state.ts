@@ -2,7 +2,7 @@ export type MockFormState = { fields: Record<string, string>; savedFields: Recor
 
 // These are authored control identities, shared by desktop and phone layouts.
 // Their local edit lifecycle supplements the prototype's curated navigation.
-const effects: Record<string, { kind: 'save' | 'discard' | 'clear'; scope: string }> = {
+const effects: Record<string, { kind: 'save' | 'discard' | 'clear'; scope: string | string[] }> = {
   button_301: { kind: 'save', scope: 'receipt_review' },
   button_442: { kind: 'save', scope: 'receipt_review' },
   button_443: { kind: 'discard', scope: 'receipt_review' },
@@ -11,10 +11,11 @@ const effects: Record<string, { kind: 'save' | 'discard' | 'clear'; scope: strin
   button_78: { kind: 'clear', scope: 'receipt_filters' },
   button_601: { kind: 'clear', scope: 'transaction_filters' },
   button_3323: { kind: 'clear', scope: 'transaction_filters' },
-  button_2274: { kind: 'clear', scope: 'transaction_filters' },
-  button_2282: { kind: 'clear', scope: 'invoice_filters' },
-  button_2290: { kind: 'clear', scope: 'suppliers_no_matches' },
-  button_2298: { kind: 'clear', scope: 'schedules_no_matches' },
+  button_2274: { kind: 'clear', scope: ['transaction_filters', 'transactions_no_matches', 'transactions'] },
+  button_2282: { kind: 'clear', scope: ['invoice_filters', 'invoices_no_matches', 'invoices'] },
+  button_927: { kind: 'clear', scope: 'invoice_filters' },
+  button_2290: { kind: 'clear', scope: ['suppliers_no_matches', 'suppliers'] },
+  button_2298: { kind: 'clear', scope: ['schedules_no_matches', 'schedules'] },
 }
 
 export const applyMockFormAction = (current: MockFormState, nodeId?: string): MockFormState => {
@@ -22,7 +23,7 @@ export const applyMockFormAction = (current: MockFormState, nodeId?: string): Mo
   const effect = nodeId ? effects[nodeId] : undefined
   if (!effect) return current
   const scoped = (record: Record<string, string>, inside: boolean) => Object.fromEntries(
-    Object.entries(record).filter(([key]) => key.startsWith(`${effect.scope}:`) === inside),
+    Object.entries(record).filter(([key]) => [effect.scope].flat().some(scope => key.startsWith(`${scope}:`)) === inside),
   )
   if (effect.kind === 'save') return { ...current,
     savedFields: { ...scoped(current.savedFields, false), ...scoped(current.fields, true) } }

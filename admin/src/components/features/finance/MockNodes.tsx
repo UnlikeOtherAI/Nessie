@@ -30,7 +30,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   if (fieldComponents.includes(node.component)) return <MockFields node={node} props={props} runtime={runtime} />
   switch (node.component) {
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass}
-      onClick={event => { event.stopPropagation(); press() }}>{runtime.labels?.[node.id] ?? mockText(props.label)}</button>
+      onClick={event => { event.stopPropagation(); press() }}>
+      {runtime.labels?.[node.id] ?? mockText(props.label)}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
       : <h2 className="text-lg font-semibold">{text}</h2>
     case 'paragraph': return <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{text}</p>

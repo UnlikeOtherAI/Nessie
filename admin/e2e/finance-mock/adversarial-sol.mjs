@@ -116,6 +116,16 @@ try {
     const supplier = await page.getByLabel('Supplier', { exact: true }).inputValue()
     cases.push({ id: 'discard-local-edits', width, passed: supplier === 'OfficeLab', expected: 'OfficeLab',
       observed: supplier, screenshots: [await capture(page, `discard-after-${width}`)] })
+    await page.getByLabel('Supplier', { exact: true }).fill('Saved local supplier')
+    await click('Save changes', 'receipt_saved')
+    await click('Continue reviewing', 'receipt_review')
+    await page.getByLabel('Supplier', { exact: true }).fill('Later unsaved supplier')
+    await click('Leave without saving', 'unsaved_receipt')
+    await click('Discard my edits', 'review_queue')
+    await click('Review OfficeLab', 'receipt_review')
+    const restored = await page.getByLabel('Supplier', { exact: true }).inputValue()
+    cases.push({ id: 'discard-restores-last-save', width, passed: restored === 'Saved local supplier',
+      expected: 'Saved local supplier', observed: restored })
 
     await start('receipt_filters')
     await page.getByLabel('Supplier', { exact: true }).fill('CLEARED FILTER')
@@ -140,7 +150,7 @@ try {
     const menu = await page.locator('[data-finance-node="button_16270"]').innerText()
     const team = await page.locator('[data-finance-node="button_16269"]').innerText()
     cases.push({ id: 'translated-mock-navigation', locale,
-      passed: locale.startsWith('en-') || (menu !== 'Finance menu' && team !== 'Switch team'),
+      passed: menu === catalogue.financeMenu && team === catalogue.switchTeam,
       expected: 'Translated navigation and mock-team controls; imported financial copy may stay English',
       observed: { menu, team, reset: catalogue.reset },
       screenshots: [await capture(page, `locale-${locale}`)] })
