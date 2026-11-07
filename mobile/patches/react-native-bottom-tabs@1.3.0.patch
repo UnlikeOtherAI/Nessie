@@ -1,12 +1,13 @@
-diff --git a/ios/TabItem.swift b/ios/TabItem.swift
-index 3866c59b9244d29677653d7307668ab622f5b121..f40fa7b66b6412d96c17d81c1ecf6ebc706f9290 100644
---- a/ios/TabItem.swift
-+++ b/ios/TabItem.swift
-@@ -12,6 +12,7 @@ struct TabItem: View {
-       Image(nsImage: icon)
- #else
-       Image(uiImage: icon)
-+        .renderingMode(.original)
- #endif
-     } else if let sfSymbol, !sfSymbol.isEmpty {
-       Image(systemName: sfSymbol)
+diff --git a/ios/TabViewProvider.swift b/ios/TabViewProvider.swift
+index 799f3c0c324b90bf81eecb6548c734cb36b1209c..de7f4df16bbf0198d398c643769278adb9a4e585 100644
+--- a/ios/TabViewProvider.swift
++++ b/ios/TabViewProvider.swift
+@@ -273,7 +273,7 @@ public final class TabInfo: NSObject {
+                   props.icons[index] = icon?.withRenderingMode(.alwaysTemplate)
+                   props.iconsRevision += 1
+                 } else {
+-                  props.icons[index] = icon
++                  props.icons[index] = icon?.withRenderingMode(.alwaysOriginal)
+                 }
+               #else
+                 props.icons[index] = icon
