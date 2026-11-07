@@ -7,7 +7,10 @@ managed-source refusal. The local headless admin
 `test:e2e:site-agent-cards` journey drives the production page MCP dispatcher
 for ticket/epic opening and independent column scrolling on desktop and phone, including
 read-only boards and stale/private/hidden targets. Keep
-`SITE_AGENT_CANVAS_EVIDENCE_DIR` outside the checkout.
+`SITE_AGENT_CANVAS_EVIDENCE_DIR` outside the checkout. Repeat with
+`SITE_AGENT_CARDS_NATIVE=1` and `CHROMIUM_PATH` to operate those same real cards
+through installed Chrome’s native WebMCP `getTools`/`executeTool`; absence fails
+that run instead of installing a substitute API.
 
 The browser SDK `test` covers single-owner first-party/drop-in publication and
 bridge disposal. Its local `test:e2e:capabilities` gate with
