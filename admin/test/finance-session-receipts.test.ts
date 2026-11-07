@@ -327,3 +327,15 @@ test('existing evidence unlink changes its association while preserving its reta
   session = run(session, 'transaction_evidence_pick', 'section_3400').session
   assert.equal(getReceipt(session, 'office')!.movementId, 'office')
 })
+
+test('manual attachment/replacement handoffs carry a stable receipt ID for the file-handling tranche', () => {
+  let session = edit(initial(), 'receipt_manual', { input_307: 'Manual attachment', input_314: '42' })
+  session = run(session, 'receipt_manual', 'button_321').session
+  assert.equal(session.records.receipts.sourceTask?.receiptId, 'manual-1')
+  assert.equal(session.records.receipts.sourceTask?.mode, 'attach')
+  session = run(session, 'receipt_review', 'receipt-leave-save', 'receipt_review').session
+  assert.equal(getReceipt(session, 'manual-1')!.values.supplier, 'Manual attachment')
+  assert.equal(session.records.receipts.sourceTask?.receiptId, 'manual-1')
+  session = run(session, 'receipt_failed', 'button_412').session
+  assert.equal(session.records.receipts.sourceTask?.receiptId, 'damaged')
+})
