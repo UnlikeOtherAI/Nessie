@@ -339,6 +339,7 @@ export default defineConfig(({ command, mode }) => {
       || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
+      '@nessie/executor-protocol': resolve(__dirname, '../executor/packages/protocol/src'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),
       '@nessie/screen-bar': resolve(__dirname, '../packages/screen-bar/src/index.ts'),
     } } : {}),
