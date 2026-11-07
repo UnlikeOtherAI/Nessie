@@ -34,7 +34,7 @@ const fixtureContext = async (browser, {
     if (!localStorage.getItem('nessie.language')) localStorage.setItem('nessie.language', language)
     if (nativeShell) {
       window.__nessieNativeShell = {
-        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'ios',
+        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'android',
       }
       window.__billingOpened = []
       window.ReactNativeWebView = { postMessage: (raw) => {
