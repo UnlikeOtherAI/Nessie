@@ -23,7 +23,7 @@ import type { FinderVirtualRow } from './FinderVirtualColumn'
 import { FinderVirtualPane } from './FinderVirtualPane'
 import { FinderTreePane } from './FinderTreePane'
 import { FinderFolderLanding } from './FinderFolderLanding'
-import { FinderScopeReadState } from './FinderScopeReadState'
+import { FinderScopeReadState, finderKnowledgeReadState } from './FinderScopeReadState'
 import type { FinderFolderLevel } from './FinderFolderColumn'
 import { buildFinderFolderColumns } from './FinderFolderBrowserColumns'
 import { emptyFinderSelection, finderSelectionReducer } from './finder-selection'
@@ -99,19 +99,7 @@ export const DocumentsFinder = ({
   }, [selectSort])
 
   const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
-  const scopedReadUnresolved = !orgScope && !knowledge.selectedSpace && !knowledge.spacesLoaded
-  // A failed read must reach the column, or an empty folder and a dead server
-  // look identical on screen. In project and agent scope the spaces read is
-  // what resolves the folder at all, so its failure counts here too — and
-  // Retry has to re-run whichever one actually failed.
-  const pagesQuery = {
-    isError: knowledge.pagesLoadFailed || knowledge.spacesLoadFailed,
-    isLoading: knowledge.pagesLoading || (scopedReadUnresolved && !knowledge.spacesLoadFailed),
-    refetch: () => {
-      if (knowledge.spacesLoadFailed) knowledge.refetchSpaces()
-      if (knowledge.pagesLoadFailed) knowledge.refetchPages()
-    },
-  }
+  const { scopedReadUnresolved, pagesQuery, spaceQuery } = finderKnowledgeReadState(knowledge, orgScope)
 
   // ── Needs review ──────────────────────────────────────────────────────────
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
@@ -224,6 +212,7 @@ export const DocumentsFinder = ({
     showViewAction: !single,
     sort,
     spaceCanWrite,
+    spaceReadPending: knowledge.spaceReadPending,
     view,
   })
   const submitFolder = (parentPageId: string | null, name: string) =>
@@ -430,6 +419,7 @@ export const DocumentsFinder = ({
             scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
             documentPane={documentPane} footer={statusBar} header={toolbar}
             folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
+              pendingQuery={knowledge.spaceReadPending ? spaceQuery : undefined}
               empty={(activeParentPageId ? knowledge.childrenOf(activeParentPageId) : knowledge.rootPages).length === 0}
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(activeLevel.key) : undefined}

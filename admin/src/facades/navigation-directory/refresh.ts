@@ -9,6 +9,7 @@ import { channelKeys } from '../channels/keys'
 import { refreshKnowledgeDirectory } from '../knowledge/directory-realtime'
 import { projectKeys } from '../projects/keys'
 import { settleDirectoryReads } from '../realtime/settle-reads'
+import { finishDirectoryRecovery, scheduleDirectoryRecovery } from './recovery'
 
 export const cacheDirectoryChannel = (cache: QueryClient, id: string, row: ChannelRecord | null): void => {
   cache.setQueryData<ChannelRecord[]>(channelKeys.all, (rows) => {
@@ -95,7 +96,13 @@ export const refreshDirectoryRecord = (
         } else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))
-  })().finally(() => { reads.delete(key) })
+  })().then(() => { finishDirectoryRecovery(cache, key) }, error => {
+    if (event.kind === 'channel' && isCurrentTeamContent(content)) {
+      scheduleDirectoryRecovery(cache, key,
+        () => refreshDirectoryRecord(cache, api, entry.event as DirectoryUpdatedEvent), error)
+    }
+    throw error
+  }).finally(() => { reads.delete(key) })
   reads.set(key, entry)
   return entry.promise
 }

@@ -18,6 +18,8 @@ import { usePagedList } from '../pagination/usePagedList'
 import { scopedContentStorageKey } from '../../lib/team-content-context'
 import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
 import type { PageCreationRecovery } from './page-creation-recovery-state'
+import { useSavedKnowledgeRead, retryFailedKnowledgeRead } from './useSavedKnowledgeRead'
+import { SavedKnowledgeSpaceSchema, SavedKnowledgePagesSchema, restoreKnowledgeSpace, restoreKnowledgePages } from './navigation-cache'
 
 export type KnowledgeVersionRecord = {
   id: string
@@ -167,25 +169,32 @@ export const fetchKnowledgeSpacePages = (
 export const useKnowledgeSpace = (spaceId?: string) => {
   const apiClient = useApiClient()
 
-  return useQuery<KnowledgeSpaceRecord>({
+  const query = useQuery<KnowledgeSpaceRecord | null>({
     enabled: Boolean(spaceId),
     queryKey: knowledgeKeys.space(spaceId),
     queryFn: () => fetchKnowledgeSpace(apiClient, spaceId ?? ''),
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.space(spaceId), knowledgeKeys.spaceNavigation(spaceId),
+    SavedKnowledgeSpaceSchema, restoreKnowledgeSpace)
 }
 
 export const useKnowledgePages = (spaceId?: string, sharedRootPageId?: string) => {
   const apiClient = useApiClient()
 
-  return useQuery<KnowledgePageSummary[]>({
-    queryKey: sharedRootPageId ? knowledgeKeys.sharedPageSummaries(spaceId, sharedRootPageId)
-      : knowledgeKeys.pageSummaries(spaceId),
+  const key = sharedRootPageId
+    ? knowledgeKeys.sharedPageSummaries(spaceId, sharedRootPageId) : knowledgeKeys.pageSummaries(spaceId)
+  const query = useQuery<KnowledgePageSummary[]>({
+    queryKey: key,
     queryFn: async () => sharedRootPageId
       ? z.array(KnowledgePageSummarySchema).parse(await apiClient.get(
         `/api/knowledge-base/spaces/${spaceId}/page-summaries?${new URLSearchParams({ sharedRootPageId })}`))
       : fetchKnowledgeSpacePages(apiClient, spaceId ?? ''),
     enabled: Boolean(spaceId),
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, key, knowledgeKeys.pageNavigation(spaceId, sharedRootPageId),
+    SavedKnowledgePagesSchema, restoreKnowledgePages)
 }
 
 export const useKnowledgePage = (pageId?: string) => {
@@ -247,11 +256,15 @@ export const useEnsureMyDocsSpace = (enabled = true) => {
 // may omit it, and opening a newly created project must provision it as well.
 export const useEnsureProjectDocumentsSpace = (projectId?: string) => {
   const apiClient = useApiClient()
-  return useQuery<KnowledgeSpaceRecord>({
+  const query = useQuery<KnowledgeSpaceRecord | null>({
     enabled: Boolean(projectId),
     queryKey: knowledgeKeys.projectDocuments(projectId),
     queryFn: () => apiClient.post(`/api/knowledge-base/projects/${projectId}/documents`, {}),
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.projectDocuments(projectId),
+    knowledgeKeys.projectDocumentsNavigation(projectId),
+    SavedKnowledgeSpaceSchema, restoreKnowledgeSpace)
 }
 
 export const useCreateKnowledgeSpace = () => {

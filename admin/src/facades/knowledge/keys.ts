@@ -4,6 +4,14 @@
 // test/query-key-invariants.test.ts.
 
 export const knowledgeKeys = {
+  rootNavigation: ['knowledge-root', 'navigation'] as const,
+  spaceNavigation: (id?: string) => ['knowledge-spaces', id ?? 'none', 'navigation'] as const,
+  projectDocumentsNavigation: (id?: string) => ['knowledge-spaces', 'project-documents', id ?? 'none', 'navigation'] as const,
+  pageNavigation: (spaceId?: string, rootId?: string) => rootId
+    ? ['knowledge-pages', spaceId ?? 'none', 'summaries', 'shared', rootId, 'navigation'] as const
+    : ['knowledge-pages', spaceId ?? 'none', 'summaries', 'navigation'] as const,
+  latestNavigation: (projectId?: string) => ['knowledge-latest', projectId ?? 'organization', 'navigation'] as const,
+  sharedNavigation: ['knowledge-shared-with-me', 'navigation'] as const,
   sharedPageSummaries: (spaceId: string | undefined, rootId: string) =>
     ['knowledge-pages', spaceId ?? 'none', 'summaries', 'shared', rootId] as const,
   packageConversation: (pageId: string) => ['knowledge-page', pageId, 'package-conversation'] as const,

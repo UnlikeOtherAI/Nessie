@@ -57,10 +57,12 @@ type KnowledgeContextValue = {
     pageCount: number
     pageSize: number
   }
-  // A document-attention read is only safe after the scoped space list has
-  // resolved; loading an empty placeholder must not clear unseen documents.
+  // Display readiness may include a saved projection; attention clearing waits
+  // for the corresponding live read and current page facts.
   spacesLoaded: boolean
+  spacesVerified: boolean
   spacesLoadFailed: boolean
+  spaceReadPending: boolean
   refetchSpaces: () => unknown
   // The caller's personal "My Docs" space, read separately from the paged
   // shared-space list so its pinned doorway never vanishes on another page.
@@ -149,16 +151,22 @@ export const useKnowledge = (): KnowledgeContextValue => {
  * points outside the scoped/capped list. The detail response is authoritative
  * for permissions; list membership is only navigation state.
  */
-export const useDisplayedKnowledgeSpace = (
+const useDisplayedKnowledgeSpaceRead = (
   spaces: KnowledgeSpaceRecord[],
   selectedSpaceId?: string,
-): KnowledgeSpaceRecord | null => {
+) => {
   const listedSpace = spaces.find((space) => space.id === selectedSpaceId)
   const detailQuery = useKnowledgeSpace(listedSpace ? undefined : selectedSpaceId)
   // keepPreviousData may still be serving the last space while this one's
   // detail is in flight. Its permissions and title must never flash here.
-  return listedSpace ?? (detailQuery.data && detailQuery.data.id === selectedSpaceId ? detailQuery.data : null)
+  return {
+    space: listedSpace ?? (detailQuery.data && detailQuery.data.id === selectedSpaceId ? detailQuery.data : null),
+    isSaved: !listedSpace && detailQuery.isSaved,
+  }
 }
+
+export const useDisplayedKnowledgeSpace = (spaces: KnowledgeSpaceRecord[], selectedSpaceId?: string) =>
+  useDisplayedKnowledgeSpaceRead(spaces, selectedSpaceId).space
 
 // The provider is the team parameterisation seam: it wires the knowledge
 // facade's queries to `useKnowledgeNavigation` (where the reader is) and
@@ -205,10 +213,19 @@ export const KnowledgeProvider = ({
     setSelectedSpaceId,
     spaceSettingsOpen,
   } = navigation
-  const selectedSpace = useDisplayedKnowledgeSpace(spaces, selectedSpaceId)
+  const displayedRead = useDisplayedKnowledgeSpaceRead(spaces, selectedSpaceId)
+  const displayedSpace = displayedRead.space
   useKnowledgeRouteSelection(navigation, spaceId)
 
   const pagesQuery = useKnowledgePages(selectedSpaceId)
+  const spaceReadPending = pagesQuery.isSaved || (spaceId ? spaceQuery.isSaved
+    : projectId ? projectDocumentsQuery.isSaved : displayedRead.isSaved)
+  // A live space grant cannot authorize actions against a saved page revision.
+  const selectedSpace = useMemo(
+    () => spaceReadPending && displayedSpace
+      ? { ...displayedSpace, canWrite: false, canManageAccess: false } : displayedSpace,
+    [displayedSpace, spaceReadPending],
+  )
   // A previous space's pages are useful to the query cache, but cannot be
   // rendered beneath the newly selected folder or used to resolve its path.
   const pages = useMemo(
@@ -355,9 +372,12 @@ export const KnowledgeProvider = ({
     scopeAgentId: agentId,
     scopeProjectId: projectId,
     spaces,
+    spaceReadPending,
     spacePagination,
     spacesLoaded: spaceId ? spaceQuery.isSuccess
       : projectId ? projectDocumentsQuery.isSuccess : spacesQuery.query.isSuccess,
+    spacesVerified: !spaceReadPending && (spaceId ? spaceQuery.isSuccess
+      : projectId ? projectDocumentsQuery.isSuccess : spacesQuery.query.isSuccess),
     spacesLoadFailed: spaceId ? spaceQuery.isError
       : projectId ? projectDocumentsQuery.isError : spacesQuery.query.isError,
     refetchSpaces,
@@ -439,6 +459,7 @@ export const KnowledgeProvider = ({
     spaceQuery.isSuccess,
     spaceSettingsOpen,
     spaces,
+    spaceReadPending,
     spacesQuery.query.isError,
     spacesQuery.query.isSuccess,
     validOpenPageId,
