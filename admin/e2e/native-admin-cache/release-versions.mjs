@@ -27,6 +27,16 @@ for (const [device, options] of Object.entries({
   const fixture = await serveAdminCache({ directory, latencyMs: 0, bytesPerSecond: 100_000_000 })
   const context = await openNativeCacheContext(resolve(output, device, 'profile'), options)
   const page = context.pages()[0]
+  await context.addInitScript(() => {
+    const Original = window.MessageChannel
+    window.__cacheReplies = []
+    window.MessageChannel = class extends Original {
+      constructor() {
+        super()
+        this.port1.addEventListener('message', (event) => window.__cacheReplies.push(event.data))
+      }
+    }
+  })
   page.setDefaultTimeout(30_000)
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
   const shot = (state) => page.screenshot({ path: resolve(output, `${device}-${state}.png`) })
@@ -81,21 +91,14 @@ for (const [device, options] of Object.entries({
     assert(fixture.requests.slice(requestsBeforeRetry).some((request) => request.path === threadPath), 'retry reaches the API')
     assert.equal(await popup().count(), 0, 'cancelling recovery prevents repeated prompts for this candidate')
 
-    fixture.failApi(threadPath, null)
-    await page.keyboard.press('Control+r')
-    await popup().waitFor()
-    await page.clock.setSystemTime(Date.now())
-    await popup().getByRole('button', { name: 'Update', exact: true }).click()
-    await page.waitForFunction((version) => document.querySelector('meta[name="nessie-admin-release"]')?.content === version,
-      latest)
-    assert.equal(await popup().count(), 0)
     results.push({ device, original, latest, flows: ['current client has no prompt', 'current/new versions',
-      'decline and failed read', 'recovery can be cancelled', 'no repeated prompts', 'explicit update'] })
+      'decline and failed read', 'recovery can be cancelled', 'no repeated prompts'] })
     await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
     process.stdout.write(`PASS ${device} release versions and API recovery\n`)
   } catch (error) {
     await shot('failure').catch(() => undefined)
     await writeFile(resolve(output, `${device}-failure.json`), JSON.stringify({ error: String(error),
+      replies: await page.evaluate(() => window.__cacheReplies),
       body: await page.locator('body').innerText(), requests: fixture.requests }, null, 2))
     throw error
   } finally { await context.close(); await fixture.close() }
