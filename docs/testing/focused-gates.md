@@ -250,6 +250,8 @@ Release-note coverage includes lazy reads, combined PR entries, paging, failure
 and retry, English content with translated controls, and the centred 80% viewport
 cap with scrollable content and reachable decision buttons.
 Browser suites remain outside CI. See [admin release versions](../standards/admin-releases.md).
+Set `NATIVE_ADMIN_CACHE_DIAGNOSTICS=1` to include caught API-response validation
+errors from the restarted browser in the failure evidence.
 
 ## Native build and release scope
 
