@@ -117,16 +117,19 @@ re-pins anything.
   metadata and empty official Ollama `remote_host` and `remote_model` markers.
   The same locality and digest checks run again immediately before and after
   generation. Unknown locality is ineligible; a tag name is never proof.
-- **A saved choice follows its owner's edits of the same configured model.** An
-  owner-configured endpoint's digest hashes its whole configuration, so turning
-  on vision or raising a limit changes it. The inventory heartbeat
-  (`followOwnerReconfiguredBindings`) moves an active binding to the new digest
-  and advances its revision when the host reports the same model name, an
-  owner configuration with the same weights revision, still local, still
-  offering every saved capability and at least the saved context and output.
-  The saved capability snapshot is kept, so a capability added later, such as
-  vision, is used only after the owner chooses the model again. A different
-  revision, a narrower configuration or new Ollama weights stay `model_changed`.
+- **A saved choice uses whatever its computer runs under that model name.** A
+  digest names exact Ollama weights or an exact owner configuration, so pulling
+  newer weights, turning on vision or changing a limit changes it. The
+  inventory heartbeat (`followRunningLocalModels`) moves an active binding to
+  the digest its host now reports for the same name and the same kind of model
+  (observed Ollama weights or an owner configuration), still local and still
+  offering text, and advances its revision so a run pinned to the old model is
+  fenced. It never widens what the choice consented to: the saved capabilities
+  keep only those the model still offers, so a capability added later, such as
+  vision, is used only after the owner chooses the model again, and the saved
+  context and output shrink to what the model now allows. A remote model, a
+  model that lost the tools the agent depends on, or a different name stays
+  `model_changed`.
 - **There is no machine-side approval.** Picking a model on one's own paired
   computer and pressing **Save** pins it. Owner-host-only is enforced on the
   server, twice: `POST /api/agents/:agentId/local-inference/prepare` creates

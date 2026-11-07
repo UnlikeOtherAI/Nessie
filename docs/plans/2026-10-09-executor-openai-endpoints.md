@@ -87,9 +87,9 @@ requires updating the private manifest.
 `vision: true` declares that the configured server has its image encoder loaded.
 It is optional and off when absent. Its value participates in the model manifest
 digest, but adding it never expands an existing binding silently: a saved choice
-of the same model keeps working for text and follows the new digest at the next
-heartbeat (`followOwnerReconfiguredBindings`), with its saved capability snapshot
-unchanged, so images reach the model only after the owner chooses it again. An
+of the same model name keeps working for text and follows the new digest at the
+next heartbeat (`followRunningLocalModels`), with its saved capabilities never
+widened, so images reach the model only after the owner chooses it again. An
 unchanged older text-only manifest keeps its digest. The heartbeat advertises
 `vision`, the selected binding retains it, and the worker prepares images only
 for that exact owner-configured selection.
