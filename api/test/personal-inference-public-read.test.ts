@@ -37,16 +37,19 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
   })
 }
 
-dbTest('a Personal Assistant binding whose saving proof is refused needs selecting again, not unknown', async t => {
+dbTest('a saved Personal Assistant choice stands through a forced sign-out and a settings save', async t => {
   const f = await personalAdmissionFixture(t, 'personal_assistant')
   const input = { agentId: f.seed.agentId, organizationId: f.seed.organizationId,
     callerUserId: f.owner.id, selectedTeamId: f.teamId, config: f.config }
   assert.equal((await projectAgentLocalInferenceAvailability(f.prisma, input)).availability, 'online')
-  // A later forced sign-out ends the proof the choice was saved under; no later login restores it.
+  // Ending the sign-in that saved it is not removing the choice; only its owner removes it.
   await f.prisma.user.update({ where: { id: f.owner.id }, data: { tokenVersion: { increment: 1 } } })
-  const refused = await projectAgentLocalInferenceAvailability(f.prisma, input)
-  assert.equal(refused.availability, 'offline')
-  assert.equal(refused.reason, 'needs_reauthorization')
+  await f.prisma.localInferencePolicyVersion.update({
+    where: { organizationId: f.seed.organizationId }, data: { version: { increment: 1 } },
+  })
+  const standing = await projectAgentLocalInferenceAvailability(f.prisma, input)
+  assert.equal(standing.availability, 'online')
+  assert.equal(standing.reason, 'ready')
 })
 
 dbTest('own Personal Assistant availability is readable, while another person and team are denied', async t => {

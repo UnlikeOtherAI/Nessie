@@ -1,21 +1,12 @@
-import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
-import { nothingFolds, SidebarMenu } from '../../components/shared/sidebar-menu'
-import { FINANCE_MENU, financeMockPath } from '../../components/features/finance/mock-routes'
-import navigation from '../../components/features/finance/data/navigation.json'
+import { lazy, Suspense } from 'react'
+import { Skeleton } from '../../components/primitives/Skeleton'
 
-export const FinanceSidebarNav = () => {
-  const { t } = useTranslation('finance')
-  const { t: shell } = useTranslation('shell')
-  const { pathname } = useLocation()
-  const screen = pathname.split('/')[2] ?? 'overview'
-  const owner = (navigation.owners as Record<string, string | null>)[screen]
-  const restricted = navigation.restricted.includes(screen)
-  return <SidebarMenu expansion={nothingFolds} model={{ frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance',
-    groups: [{ id: 'finance-menu', header: { label: t('title'), collapsible: false }, items: { status: 'ready',
-      items: restricted ? [{ id: 'clients', kind: 'row', label: shell('navigation.comms'),
-        to: financeMockPath('clients_finance_off') }]
-        : [...FINANCE_MENU, 'review_map'].map(id => ({ id, kind: 'row', label: t(`menu.${id}`),
-          to: financeMockPath(id), selection: pathname === financeMockPath(id) || owner === id ? 'current' : undefined,
-        })) } }] }} />
-}
+const FinanceSidebarContent = lazy(() => import('./FinanceSidebarContent')
+  .then(module => ({ default: module.FinanceSidebarContent })))
+
+// Scenario maps and mock state belong to Finance, not the initial shell bundle.
+export const FinanceSidebarNav = () => (
+  <Suspense fallback={<Skeleton variant="list" count={9} />}>
+    <FinanceSidebarContent />
+  </Suspense>
+)

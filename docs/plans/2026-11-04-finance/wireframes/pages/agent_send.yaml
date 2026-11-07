@@ -68,11 +68,11 @@ page:
               - c0: Attachment
                 c1: INV-015.pdf · £600.00 GBP
         - id: input_1715
-          component: input
+          component: textarea
           props:
             label: Message
             value: Please find invoice INV-015 attached, due 18 November.
-            inputType: text
+            rows: 4
         - id: paragraph_1716
           component: paragraph
           props:

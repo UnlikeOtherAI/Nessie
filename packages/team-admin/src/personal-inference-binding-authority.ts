@@ -1,7 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { canonicalExecutorJson, UoaSessionIdentitySchema, type UoaSessionIdentity, type PersonalInferencePrincipal } from '@nessie/schemas'
-import { resolveLiveEntitlementDecision, type HumanAuthorityAdmission, type HumanAuthorityReceipt, type HumanAuthorityScope, type LiveEntitlements } from '@nessie/runtime'
+import { listOpenUoaSignIns, resolveLiveEntitlementDecision, type HumanAuthorityAdmission, type HumanAuthorityReceipt,
+  type HumanAuthorityScope, type LiveEntitlements } from '@nessie/runtime'
+import { personalInferenceAuthorityIsUnavailable } from './personal-inference-authority-error.js'
 import { preparePersonalInferenceHostPrincipal, consumePersonalInferenceHostPrincipal,
   lockPreparedPersonalInferenceHost,
   type PreparedPersonalInferenceHost } from './personal-inference-host-authority.js'
@@ -108,12 +110,21 @@ export async function consumeLocalInferenceSelectionAuthority(db: Database,
     organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.editorUserId }, retained.host) }
 }
 
-async function originalBindingSelection(db: Database, row: { hostId: string; modelName: string;
-  manifestDigest: string; preparedEditorTokenVersion: number | null; preparedEditorUoaIdentity: unknown },
-  input: Omit<LocalInferenceSelectionAuthorityInput, 'hostId' | 'modelName' | 'manifestDigest'>) {
+type BindingRow = { hostId: string; modelName: string; manifestDigest: string;
+  preparedEditorTokenVersion: number | null; preparedEditorUoaIdentity: unknown
+  preparedEditorUoaSubject: string | null }
+type BindingScope = Omit<LocalInferenceSelectionAuthorityInput, 'hostId' | 'modelName' | 'manifestDigest'>
+type BindingInput = { bindingId: string; organizationId: string; editorUserId: string; teamId?: string | null;
+  config?: NessieConfig; status?: 'pending' | 'active' }
+
+const bindingSelection = (row: BindingRow, input: BindingScope, identity?: UoaSessionIdentity) => ({
+  ...input, hostId: row.hostId, modelName: row.modelName, manifestDigest: row.manifestDigest,
+  ...(identity ? { editorUoaIdentity: identity } : {}) })
+
+/** Save re-proves the exact sign-in that prepared the choice, under its own sign-out epoch. */
+async function savingSelection(db: Database, row: BindingRow, input: BindingScope) {
   const original = UoaSessionIdentitySchema.safeParse(row.preparedEditorUoaIdentity)
-  const selection = { ...input, hostId: row.hostId, modelName: row.modelName, manifestDigest: row.manifestDigest,
-    ...(original.success ? { editorUoaIdentity: original.data } : {}) }
+  const selection = bindingSelection(row, input, original.success ? original.data : undefined)
   const source = await editorSource(db, selection)
   if (row.preparedEditorTokenVersion === null || source.epoch !== row.preparedEditorTokenVersion) {
     throw new Error('CHATGPT_EDITOR_PROOF_REQUIRED')
@@ -121,21 +132,67 @@ async function originalBindingSelection(db: Database, row: { hostId: string; mod
   return selection
 }
 
-export async function prepareLocalInferenceBindingActivation(prisma: PrismaClient, input: {
-  bindingId: string; organizationId: string; editorUserId: string; teamId?: string | null; config?: NessieConfig; status?: 'pending' | 'active';
-}, deps: PersonalInferenceAuthorityDeps = {}) {
-  const row = await prisma.agentLocalInferenceBinding.findFirst({ where: { id: input.bindingId,
-    organizationId: input.organizationId, preparedEditorUserId: input.editorUserId, status: input.status ?? 'pending' } })
-  if (!row) throw new Error('CHATGPT_BINDING_UNAVAILABLE')
-  return prepareLocalInferenceSelectionAuthority(prisma, await originalBindingSelection(prisma, row, input), deps)
+/** The person who saved the choice must still be the same UOA person; their sign-in may be any open one. */
+const standingIdentityMatches = (row: BindingRow, identity?: UoaSessionIdentity) =>
+  !identity || row.preparedEditorUoaSubject === null || row.preparedEditorUoaSubject === identity.subject
+
+/**
+ * An active choice is a standing grant: it lasts until its owner changes or
+ * removes it. Each use admits the owner with one of their own open sign-ins
+ * in the agent's team (`listOpenUoaSignIns`) rather than only the sign-in that
+ * saved it, so signing out, a session ending or a sign-out everywhere never
+ * undoes the choice. UOA still decides every proof, and an owner who is no
+ * longer a member is refused. With none it can admit, the owner must sign in.
+ */
+async function prepareStandingSelection(prisma: PrismaClient, row: BindingRow, input: BindingScope,
+  deps: PersonalInferenceAuthorityDeps) {
+  const identities = input.teamId ? (await listOpenUoaSignIns(prisma, { organizationId: input.organizationId,
+    teamId: input.teamId, userId: input.editorUserId })).filter(identity => standingIdentityMatches(row, identity))
+    : []
+  // An install with no identity provider has no sign-in proof to choose: its own membership decides.
+  if (identities.length === 0) {
+    return prepareLocalInferenceSelectionAuthority(prisma, bindingSelection(row, input), deps).catch((error) => {
+      throw error instanceof Error && error.message === 'CHATGPT_EDITOR_PROOF_REQUIRED'
+        ? new Error('LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED') : error
+    })
+  }
+  let unavailable = false
+  for (const identity of identities) {
+    try {
+      return await prepareLocalInferenceSelectionAuthority(prisma, bindingSelection(row, input, identity), deps)
+    } catch (error) {
+      if (personalInferenceAuthorityIsUnavailable(error)) unavailable = true
+      else if (!(error instanceof Error) || error.message !== 'CHATGPT_EDITOR_PROOF_REQUIRED') throw error
+    }
+  }
+  throw new Error(unavailable ? 'CHATGPT_AUTHORITY_UNAVAILABLE' : 'LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED')
 }
 
-export async function consumeLocalInferenceBindingAuthority(db: Database, input: {
-  bindingId: string; organizationId: string; editorUserId: string; teamId?: string | null; config?: NessieConfig;
-  status?: 'pending' | 'active';
-}, prepared: PreparedLocalInferenceSelectionAuthority) {
-  const row = await db.agentLocalInferenceBinding.findFirst({ where: { id: input.bindingId,
-    organizationId: input.organizationId, preparedEditorUserId: input.editorUserId, status: input.status ?? 'active' } })
+export async function prepareLocalInferenceBindingActivation(prisma: PrismaClient, input: BindingInput,
+  deps: PersonalInferenceAuthorityDeps = {}) {
+  const status = input.status ?? 'pending'
+  const row = await prisma.agentLocalInferenceBinding.findFirst({ where: { id: input.bindingId,
+    organizationId: input.organizationId, preparedEditorUserId: input.editorUserId, status } })
   if (!row) throw new Error('CHATGPT_BINDING_UNAVAILABLE')
-  return consumeLocalInferenceSelectionAuthority(db, await originalBindingSelection(db, row, input), prepared)
+  return status === 'active' ? prepareStandingSelection(prisma, row, input, deps)
+    : prepareLocalInferenceSelectionAuthority(prisma, await savingSelection(prisma, row, input), deps)
+}
+
+export async function consumeLocalInferenceBindingAuthority(db: Database, input: BindingInput,
+  prepared: PreparedLocalInferenceSelectionAuthority) {
+  const status = input.status ?? 'active'
+  const row = await db.agentLocalInferenceBinding.findFirst({ where: { id: input.bindingId,
+    organizationId: input.organizationId, preparedEditorUserId: input.editorUserId, status } })
+  if (!row) throw new Error('CHATGPT_BINDING_UNAVAILABLE')
+  if (status === 'pending') {
+    return consumeLocalInferenceSelectionAuthority(db, await savingSelection(db, row, input), prepared)
+  }
+  // The open sign-in chosen at preparation; its custody row is locked and rechecked on consumption.
+  const identity = selections.get(prepared)?.scope?.uoaIdentity
+  if (!standingIdentityMatches(row, identity)) throw new Error('CHATGPT_AUTHORITY_CHANGED')
+  return consumeLocalInferenceSelectionAuthority(db, bindingSelection(row, input, identity), prepared)
+    .catch((error) => {
+      throw error instanceof Error && error.message === 'CHATGPT_EDITOR_PROOF_REQUIRED'
+        ? new Error('LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED') : error
+    })
 }

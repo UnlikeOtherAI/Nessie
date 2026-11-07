@@ -2,6 +2,7 @@ import type { ComponentProps, Dispatch } from 'react'
 import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { FinderFolderHost } from './FinderFolderColumn'
 import { FinderFolderWelcome } from './FinderFolderWelcome'
+import { FinderScopeReadState, finderKnowledgeReadState } from './FinderScopeReadState'
 import type { useKnowledge } from '../KnowledgeProvider'
 import type { useFinderLevels } from './useFinderLevels'
 import type { useFinderToolbar } from './useFinderToolbar'
@@ -86,7 +87,9 @@ export const buildFinderFolderColumns = ({ knowledge, levels, rowsIn, single, or
           title={level.title}
         >
           <FinderFolderHost
-            emptyContent={single && selectedSpaceId ? (drop) => <FinderFolderWelcome empty folderName={level.title}
+            emptyContent={single && selectedSpaceId ? (drop) => knowledge.spaceReadPending
+              ? <FinderScopeReadState query={finderKnowledgeReadState(knowledge, orgScope).spaceQuery} />
+              : <FinderFolderWelcome empty folderName={level.title}
               dropActive={drop.active} dropCount={drop.count}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(level.key) : undefined}
               onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(level.parentPageId) : undefined}

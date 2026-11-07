@@ -74,14 +74,14 @@ const fixture = (t: import('node:test').TestContext) => {
     soleReaderUserId: owner, run: { id: runId } } as unknown as RunContext
   return { deps, context, agent, setOrigin: (value: string | null) => { originOwner = value },
     replaceAccount: () => { generation++ }, disable: () => { enabled = false },
-    revokePolicy: () => { policyVersion++ }, revokeMembership: () => { membership = false },
+    bumpPolicyVersion: () => { policyVersion++ }, revokeMembership: () => { membership = false },
     background: () => { background = true }, reconnect: () => { hostEpoch++ } }
 }
 
 test('personal run admission refuses changed defaults, shared origins and withdrawn generation', async (t) => {
   const f = fixture(t)
   await prepareRunLocalInferenceSource(f.deps, f.context, { bindingId: f.agent.localInferenceBindingId,
-    ownerUserId: f.agent.ownerUserId, teamId: f.agent.teamId, policyVersion: 0, editorWasBound: false })
+    ownerUserId: f.agent.ownerUserId, teamId: f.agent.teamId, editorWasBound: false })
   const admitted = await resolvePersonalInferenceBinding(f.deps, f.context)
   assert.equal(admitted?.kind, 'local')
   if (admitted?.kind !== 'local') return assert.fail('personal admission required')
@@ -113,8 +113,8 @@ test('a personal source remains pinned to its admitted host epoch after reconnec
 })
 
 
-test('disabling executor inference, bumping policy or revoking membership fences a saved personal run', async (t) => {
-  for (const revoke of ['disable', 'revokePolicy', 'revokeMembership'] as const) {
+test('disabling executor inference or revoking membership fences a saved personal run', async (t) => {
+  for (const revoke of ['disable', 'revokeMembership'] as const) {
     const f = fixture(t)
     const admitted = await resolvePersonalInferenceBinding(f.deps, f.context)
     if (admitted?.kind !== 'local') return assert.fail('personal admission required')
@@ -122,4 +122,13 @@ test('disabling executor inference, bumping policy or revoking membership fences
     f[revoke]()
     assert.equal((await resolvePersonalInferenceBinding(f.deps, f.context))?.kind, 'unavailable')
   }
+})
+
+test('an unrelated local-model settings save leaves a saved personal choice standing', async (t) => {
+  const f = fixture(t)
+  const admitted = await resolvePersonalInferenceBinding(f.deps, f.context)
+  if (admitted?.kind !== 'local') return assert.fail('personal admission required')
+  f.context.run.personalInferenceSnapshot = admitted.binding.personalInference
+  f.bumpPolicyVersion()
+  assert.equal((await resolvePersonalInferenceBinding(f.deps, f.context))?.kind, 'local')
 })

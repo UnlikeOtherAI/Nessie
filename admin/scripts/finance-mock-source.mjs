@@ -14,7 +14,11 @@ const read = async path => load(await readFile(resolve(source, path), 'utf8'))
 const sitemap = await read('sitemap.yaml')
 const pages = {}
 const hashes = {}
-const navigation = { owners: {}, restricted: [] }
+const navigation = { owners: {}, restricted: [], destinations: {}, active: {}, controls: {
+  'finance-menu-doorway': 'financeMenu',
+} }
+const menuKeys = ['overview', 'receipts', 'transactions', 'accounts', 'invoices',
+  'suppliers', 'schedules', 'reports', 'preferences']
 const assets = Object.fromEntries(await Promise.all((await readdir(resolve(source, 'assets'))).map(async name =>
   [name, `data:image/svg+xml;base64,${(await readFile(resolve(source, 'assets', name))).toString('base64')}`])))
 const resolveAssets = value => {
@@ -33,10 +37,20 @@ for (const file of (await readdir(resolve(source, 'pages'))).sort()) {
   const context = injectables.filter(item => ['team_label', 'team_switch_control', 'mobile_menu_control'].includes(item.injectableId))
     .flatMap(item => item.content)
   pages[id] = { id, content, overlays, context }
+  for (const item of injectables) {
+    const control = { team_switch_control: 'switchTeam', mobile_menu_control: 'financeMenu' }[item.injectableId]
+    if (control) for (const node of item.content) navigation.controls[node.id] = control
+  }
   resolveAssets(pages[id])
   if (!id.startsWith('m_')) {
     const menu = injectables.find(item => item.injectableId === 'finance_navigation')?.content[0]?.props?.items ?? []
     navigation.owners[id] = menu.find(item => item.active && item.route)?.route ?? null
+    const destinations = menu.filter(item => item.route)
+    if (destinations.length) {
+      if (destinations.length !== menuKeys.length) throw new Error(`Unexpected Finance menu in ${id}`)
+      navigation.destinations[id] = Object.fromEntries(destinations.map((item, index) => [menuKeys[index], item.route]))
+      navigation.active[id] = menuKeys[destinations.findIndex(item => item.active)] ?? null
+    }
     if (document.page.template === 'restricted_desktop') navigation.restricted.push(id)
   }
   hashes[id] = createHash('sha256').update(bytes).digest('hex')

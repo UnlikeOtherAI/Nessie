@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { financeMockPath } from '../src/components/features/finance/mock-routes'
-import { boundProps, visibleNode, type MockNode, type MockScreen } from '../src/components/features/finance/mock-types'
+import { boundProps, visibleNode, visibleHeaderControls,
+  type MockNode, type MockScreen } from '../src/components/features/finance/mock-types'
+import { applyMockFormAction } from '../src/components/features/finance/mock-form-state'
 import { withNativeFinanceDoorway } from '../src/components/features/finance/native-menu'
 import type { SidebarMenuModel } from '../src/components/shared/sidebar-menu/model'
 
@@ -79,4 +81,62 @@ test('bound booleans retain their type and visibility follows the current mock d
   assert.equal(visibleNode(node, { ready: false }), true)
   assert.equal(visibleNode(node, { ready: true }), false)
   assert.equal(visibleNode({ ...node, visibility: undefined, pane: { state: { collapsedKey: 'help' } } }, { help: true }), false)
+})
+
+test('headers retain nested visibility and expose one applicable Back destination', () => {
+  for (const name of ['desktop', 'mobile']) {
+    const screens = load(name) as Record<string, MockScreen>
+    const prefix = name === 'mobile' ? 'm_' : ''
+    for (const ready of [false, true]) {
+      const controls = visibleHeaderControls(screens[`${prefix}office_email_source`]!.content[0]!.children!,
+        { office_email_is_ready: ready })
+      const back = controls.filter(node => node.props?.label === 'Back')
+      assert.equal(back.length, 1)
+      assert.equal(back[0]!.interaction![0]!.targetRoute, `${prefix}office_email_${ready ? 'ready' : 'review'}`)
+    }
+    const hidden: MockNode = { id: 'container', component: 'stack',
+      visibility: { condition: { type: 'state_equals', key: 'visible', equals: true } },
+      children: [{ id: 'back', component: 'button' }] }
+    assert.deepEqual(visibleHeaderControls([hidden], { visible: false }), [])
+  }
+})
+
+test('discard restores the saved receipt while clearing filters leaves unrelated edits intact', () => {
+  const first = { fields: { 'receipt_review:supplier': 'Saved', 'receipt_filters:supplier': 'Old filter' }, savedFields: {} }
+  const saved = applyMockFormAction(first, 'button_301')
+  const changed = { ...saved, fields: { ...saved.fields, 'receipt_review:supplier': 'Unsaved' } }
+  const discarded = applyMockFormAction(changed, 'button_443')
+  assert.equal(discarded.fields['receipt_review:supplier'], 'Saved')
+  assert.equal(discarded.fields['receipt_filters:supplier'], 'Old filter')
+  const cleared = applyMockFormAction(discarded, 'button_78')
+  assert.equal(cleared.fields['receipt_filters:supplier'], undefined)
+  assert.equal(cleared.fields['receipt_review:supplier'], 'Saved')
+})
+
+test('scenario menus preserve their complete authored destinations and control identities', () => {
+  const nav = load('navigation')
+  assert.equal(nav.destinations.retail_empty.receipts, 'retail_receipts')
+  assert.equal(nav.destinations.permission_readonly.receipts, 'readonly_receipts')
+  assert.equal(nav.destinations.overview.receipts, 'receipts')
+  assert.equal(nav.controls.button_16269, 'switchTeam')
+  assert.equal(nav.controls.button_16270, 'financeMenu')
+})
+
+test('every phone context handoff explicitly chooses its agent and task', () => {
+  const screens = load('mobile') as Record<string, MockScreen>
+  const visit = (nodes: MockNode[]): void => {
+    for (const node of nodes) {
+      const actions = node.interaction ?? []
+      if (actions.some(action => action.targetRoute === 'm_agent_request')
+        && actions.some(action => action.stateKey === 'finance_context')) {
+        assert.ok(actions.some(action => action.stateKey === 'finance_actor'), node.id)
+        assert.ok(actions.some(action => action.stateKey === 'finance_task'), node.id)
+      }
+      visit(node.children ?? [])
+    }
+  }
+  for (const screen of Object.values(screens)) {
+    visit(screen.content)
+    visit(screen.overlays.flatMap(overlay => overlay.content))
+  }
 })

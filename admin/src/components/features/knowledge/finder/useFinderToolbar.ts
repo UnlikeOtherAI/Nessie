@@ -32,6 +32,7 @@ export type FinderToolbarInput = {
   showViewAction: boolean
   sort: FinderSort
   spaceCanWrite: boolean
+  spaceReadPending?: boolean
   view: FinderView
 }
 
@@ -42,6 +43,7 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
     agentDraftCount: input.agentDraftCount,
     canManageSpace: input.canManageSpace,
     canWrite: input.spaceCanWrite && !input.isRootColumn,
+    spaceReadPending: input.spaceReadPending,
     isRootColumn: input.isRootColumn,
     isVirtualColumn: input.isVirtualColumn,
     needsReviewOnly: input.needsReviewOnly,

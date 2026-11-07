@@ -135,10 +135,28 @@ and IDLE and FINISHED remain folded shelves. There is no truncation footer.
 Computer rows open `/dev/computers/:executorId`, owned by the Computers
 section, rather than the Admin configuration page. Switching computers replaces
 the selected monitor and its readings; session addresses remain unchanged.
+The computer icon carries green presence for online/draining and red for other
+states, both in the menu and monitor header. The existing status text remains.
+Known computer names and last-known presence restore from the team's scoped
+device cache before the live inventory response. Successful reads replace the
+list, including additions, removals and an empty inventory; saved labels never
+grant access. See [saved reads](content-and-drafts.md#saved-reads-and-freshness).
 
 The monitor follows SysMon's CPU/GPU history, memory, disk, uptime and top
-process readings. Distinct per-machine samples exist only in the opt-in Dev
-fixture and are labelled Mock data. The current executor API does not transport
-system readings; normal product pages show an explicit unavailable state.
-Offline computers never show sample readings as current. Admin retains its
+process readings from signed executor reports. Distinct per-machine samples
+exist only in the opt-in Dev fixture. Normal product pages show an explicit
+unavailable state when no readings exist, and retained readings are marked stale.
+Admin retains its
 existing machine-configuration routes.
+
+## Superuser section rollout
+
+Finance (`/finance`) and Computers/Dev (`/dev`) use the shared
+`section-feature-flags.ts` rollout policy. Both require the live platform
+`user.superAdmin` flag, independent of organisation role. The desktop rail,
+browser tabs and overflow, native overflow and Clients Finance doorway consume
+that same policy. The shell gates the whole section before mounting its lists,
+pages or phone navigation; denied deep links replace the route with Channels.
+Dev session toasts are mounted only for enabled viewers. Admin computer
+management and its server resource permissions are unchanged. These are UI
+rollout flags, not new API authorization rules.

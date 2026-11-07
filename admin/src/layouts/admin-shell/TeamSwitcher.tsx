@@ -297,6 +297,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         />
       )}
       <TeamMenu
+        nativeChrome={variant === 'native-bridge'}
         activeTeamId={activeTeamId}
         anchorRef={anchorRef}
         avatarRevision={avatarRevision}
