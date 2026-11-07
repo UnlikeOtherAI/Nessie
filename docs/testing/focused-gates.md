@@ -965,6 +965,9 @@ Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appe
 
 ## Live Computers and conversations
 
+On-demand statistics: `test:computer-data` and local `@nessie/admin test:e2e:monitor-demand`;
+[setup and assertions](../executor-protocol/computer-monitoring.md).
+
 For executor monitoring, local Claude/Codex quotas, recent saved history, inventory
 paging, owner input and encrypted conversation relay, export an isolated migrated
 DATABASE_URL and run pnpm exec turbo run test:computer-data

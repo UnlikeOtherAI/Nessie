@@ -25,12 +25,23 @@ dbTest('signed monitor intake is encrypted, monotonic, scoped and redacts person
     await prisma.executor.update({ where: { id: world.executorId }, data: {
       machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'), activeConnectionEpoch: 1,
     } })
-    const heartbeat = async (monitor: ExecutorMonitorSnapshot) => {
-      const payload = { executorId: world.executorId, connectionEpoch: '1', observedAt: now.toISOString(), monitor }
+    const heartbeat = async (monitor?: ExecutorMonitorSnapshot, at = now, modern = true) => {
+      const payload = { executorId: world.executorId, connectionEpoch: '1', observedAt: at.toISOString(),
+        ...(modern ? { monitorVersion: 1 as const, software: {
+          format: 1 as const, installedVersion: '1.0.0', sourceCommit: 'a'.repeat(40), automatic: false,
+          channel: 'stable' as const, phase: 'idle' as const, canInstall: false,
+        } } : {}), ...(monitor ? { monitor } : {}) }
       const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
         keys.privateKey).toString('base64url')
-      await reportExecutorHeartbeat(prisma, { ...payload, signature }, now, secret)
+      return reportExecutorHeartbeat(prisma, { ...payload, signature }, at, secret)
     }
+    assert.equal((await heartbeat(snapshot(now.toISOString()))).monitorRequest, null)
+    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })).monitorCiphertext, null,
+      'unsolicited samples never reach storage')
+    assert.equal('monitorRequest' in await heartbeat(undefined, now, false), false,
+      'an older daemon keeps the original strict response shape')
+    const requested = await readExecutorMonitor(prisma, secret, world.holderContext, world.executorId, now)
+    assert.equal(requested?.snapshot, null)
     await heartbeat(snapshot(now.toISOString()))
     const stored = await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })
     assert(!stored.monitorCiphertext?.includes('private-provider'))
@@ -47,6 +58,14 @@ dbTest('signed monitor intake is encrypted, monotonic, scoped and redacts person
     await assert.rejects(heartbeat(snapshot(new Date(now.getTime() + 10_000).toISOString())), /future|stale/i)
     const foreign = { ...world.holderContext, tenant: { ...world.holderContext.tenant, teamId: randomUUID() } }
     assert.equal(await readExecutorMonitor(prisma, secret, foreign, world.executorId, now), null)
+    const expiredAt = new Date(now.getTime() + 16_000)
+    assert.equal((await heartbeat({ ...snapshot(expiredAt.toISOString()), cpu: 99 }, expiredAt)).monitorRequest, null)
+    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } }))
+      .monitorObservedAt?.toISOString(), now.toISOString(), 'expired demand cannot update the stored snapshot')
+    await readExecutorMonitor(prisma, secret, world.holderContext, world.executorId, expiredAt)
+    await readExecutorMonitor(prisma, secret, world.adminContext, world.executorId, now)
+    assert.equal((await heartbeat(undefined, expiredAt)).monitorRequest?.expiresAt,
+      new Date(expiredAt.getTime() + 15_000).toISOString(), 'an earlier viewer cannot shorten another viewer\'s lease')
     assert.equal((await readExecutorMonitor(prisma, secret, world.holderContext,
       world.executorId, new Date(now.getTime() + 70_000)))?.stale, true)
   } finally { await world.cleanup(); await prisma.$disconnect() }
