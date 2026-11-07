@@ -11,6 +11,13 @@ Acceptance IDs refer to [parity](parity.md#capability-criteria). All planned new
 paths below are relative to the indicated repository; they are reservations,
 not existing implementation claims.
 
+Read the [second-wave action table](gap-audit.md#prioritized-owner-action-table)
+as refinements to this ownership, not twenty new audit assignments. At private
+`ddb0cd1f38`, C04 source/migration are integrated but authority-source verification
+is pending; C06 owns the separate legacy management-metadata repair. T01
+`0f53775b`/`f59f1c7c`, T02 `6dbf5e39` and C05 `db4bd597` are pushed/fetched,
+not integrated at this cutoff. All T01 implementation slots remain unbound.
+
 ## Foundations that must land first
 
 T01 fixes the shared protocol, source/storage mapping, receipts and capability
@@ -45,6 +52,18 @@ delivery boundary: the current Infisical adapter has no such broker. Do not bind
 the engine directly to the low-level random-reference vault write or temporary
 executor answer sealing. Required migration/schema changes remain serialized
 through T01, and no parallel secret or membership store is allowed.
+
+C04 is now an integrated source prerequisite, with V02 owning its actual focused
+verification. Do not reopen the old vault membership finding unchanged or assign
+another competing authority implementation. T13 extends that verified canonical
+service for save/use; it does not bypass its locks, subject binding or UOA admission.
+T01's subject migration and session receipt foundation are different schema work.
+
+Before T04/T07 consume the source mapping, T01 resolves A03's physical source-root
+identity and divergent same-computer cloned environment conflict. Before T12/T18
+promise captured modes, coordinator resolves A10's dynamic-thread versus immutable
+per-turn guarantee. These are foundation agreements, not dependencies on a live
+provider or another twenty reports.
 
 T02 is a substantial extraction/refactor, not installation of `t3@0.1.7` or a
 wrapper around `runServer`. Its required proof includes:
@@ -97,13 +116,13 @@ owner. T20 owns cross-boundary acceptance rather than all other workers' tests.
 | T10 Codex engine execution port | E `src/t3-session/providers/codex/**`, `patches/t3-session/codex/**`, `test/t3-session-codex/**`. Bind original Codex adapter/continuation to admitted process and credential/tool ports; preserve native identity, per-turn policy, live callbacks, output, fork/revert/compact and stop. | T01/T02/T04/T05 | Real adapter semantics, writer refusal without fallback, original native cursor and actual stop. P06/P11–P15/P19–P21/P38. No replacement summary driver or external queue equivalence claim. |
 | T11 Claude and other provider execution ports | E `src/t3-session/providers/claude/**`, `providers/other/**`, `patches/t3-session/claude/**`, `patches/t3-session/other-providers/**`, `test/t3-session-provider-*`. Bind original SDK/ACP/other offered drivers to admitted credentials, homes, spawn and tool services. Preserve provider-specific capabilities and unsupported reasons. | T01/T02/T04/T05 | Claude SDK resume/fork cursors, live model/mode transitions, callback affinity, background guards; source coverage for all offered drivers, real acceptance per advertised provider. P06/P11–P16/P19–P21/P38. No claim that all drivers behave like Codex. |
 | T12 Lifecycle, queue, lineage and session tool integration | E `src/t3-session/control/**`, `src/t3-session/tools/**`, `patches/t3-session/session-control/**`, `test/t3-session-control/**`; `src/coding-session/bridge.ts`, `managed-bridge.ts`, `bridge-tools.ts`. Connect existing coding bridge entrypoints, session MCP/peer tools, schedules/workflows and reactors to the extracted writer; preserve original lifecycle/queue/fork/child/completion logic. | T01/T02/T04 read phase/T05/T10/T11; remote grants through T08/T09 | No second managed writer/request queue. P07/P11–P14/P19/P20/P22/P28/P29/P34. Rebind local T3 tools, enforce remote authority/stop generations and quarantine imported schedules. |
-| T13 Requests, secret delivery and plan commands | E `src/t3-session/requests/**`, `patches/t3-session/requests/**`, `test/t3-session-requests/**`; N `packages/executor-manage/src/t3-session/answers/**`, `api/src/routes/t3-session-answers.ts` and corresponding tests. Adapt existing sealing/custody to engine-owned requests and source-plan flow. | T01/T02/T03/T05/T07/T09/T10/T11 | Original request IDs/live callbacks, choices/scope, resolution versus delivery, Windows ACL, one-use/erasure and no secret transcript. P15–P18/P36/P37. |
+| T13 Requests, canonical secret save/use and plan commands | E `src/t3-session/requests/**`, `patches/t3-session/requests/**`, `test/t3-session-requests/**`; N `packages/executor-manage/src/t3-session/answers/**`, `api/src/routes/t3-session-answers.ts`, new `api/src/services/secret-session-{save,use,reconciliation}/**` and corresponding focused tests. Own narrow canonical-vault extensions to `secret-vault-write.ts` / `infisical-vault.ts` after C04 verification, and reconcile `docs/secret-management-spec.md` with actual save/use delivery. Existing general Secrets/card authority remains C04's contract; schema/migrations go through T01. | T01/T02/T03/T05/T07/T09/T10/T11; integrated verified C04 and integrated C05 patch handoff | All old/new ingresses use one authorized idempotent save/use broker, metadata-only receipts and immutable saved references. Original IDs/ordinals, pre-resolution validation, exact permissions/choices, separate resolution/delivery, real ACL/erasure. P15–P18/P34/P36/P37; A01/A04. |
 | T14 Session attachments, assets and filesystem | E `src/t3-session/files/**`, `patches/t3-session/files/**`, `test/t3-session-files/**`; N `packages/executor-manage/src/t3-session/files/**`, `api/src/routes/t3-session-files.ts`; session FileService authorization arm only if durable server copies are deliberately introduced. Own raw byte staging, attachment claims, assets/generated output and reviewed path policy. | T01/T02/T03/T05/T07/T09 | Exact bytes/metadata, cancellation/expiry/revocation, safe local files, optional FileService integration and existing native export. P16/P24/P25/P36. No separate blob directory or unrestricted absolute path. |
 | T15 Workspace, VCS, review and checkpoints | E `src/t3-session/workspace/**`, `patches/t3-session/workspace/**`, `test/t3-session-workspace/**`. Bind original launch/setup/Git/review/checkpoint/linked-PR services to reviewed roots and admitted commands. Private dispatch uses T09's registered operations, not another REST implementation. | T01/T02/T04/T05/T10/T11/T12/T14 | Root/existing/new worktrees, idempotent setup and failures, rich diffs, provider-aware rollback and shared-workspace protection. P07/P18/P21/P26. Distinguish sandbox promotion from session checkpoints. |
 | T16 Interactive session resources | E `src/t3-session/interactive/**`, `patches/t3-session/interactive/**`, `test/t3-session-interactive/**`; N `api/src/routes/t3-session-streams.ts` and matching focused stream tests. Own PTYs and the session-scoped browser/device/voice byte streams and their lifecycle/host resource adapters. | T01/T02/T05/T07/T09/T12/T14/T15 | Exact terminal/session/workspace binding, output resume, native dependencies and read/operate isolation. P27/P32/P33/P36. No full-product preview/auth services or hardware/install claim from merely enabling a flag. |
 | T17 Existing session index, entry points and attention | N `admin/src/facades/executors/dev-tasks.ts`, `session-sharing.ts`, `realtime.ts`; `layouts/admin-shell/DevSidebarNav.tsx`; `components/features/dev/**`; `components/features/executors/ExecutorHostSessionList.tsx`, `home/ComputerSessionsTab.tsx`; `pages/DevHomePage.tsx`, `DevComputerPage.tsx`, `DevSessionPage.tsx`; `navigation/dev-surfaces.ts`, `section-feature-flags.ts`; session-alert backend/worker files only. Own ordinary-user Dev rollout, New task/Session doors, composite selection, pagination and notification routing. | T01/T03/T07/T08/T09/T12 | One canonical index and exact session links, no monitor detour or finance rollout change. P01/P03/P22/P23/P28/P30/P31. New backend alert hooks must use current UOA audiences. |
 | T18 Shared Nessie session screen and actions | N `admin/src/facades/executors/t3-session/**`, existing `coding-sessions.ts`/`session-actions.ts`; `components/features/executors/ExecutorSessionWatch.tsx`, `ExecutorConversation.tsx`, `ExecutorSessionRequests.tsx`, existing request/delivery/tracking components; new `components/features/executors/session/**`; session-only styles/translations and `admin/e2e/t3-session-surface/**`. Own the single shared view, composer/drafts/history/queue/settings/request/plan/family/review/resource doors, phone/desktop layout and excluded-display removal in changed states. | T01/T09/T12/T13/T14/T15/T16; T17 navigation contract | Consume the same pinned client state, never reimplement reducers or command semantics. P07–P31/P35, rendered boundaries for P32–P34. Seven locales, local headless tests and actual changed-state Before/After evidence. |
-| T19 Minimal compatible client/bootstrap patch | E `patches/t3-session/client-connection/**`, `test/t3-session-client-connection/**`; F only the exact inventory below and focused connection/error tests. Own mounted URL helper patch, UOA account adapter, environment registration/cleanup and uncertainty compatibility fix if necessary. Do not write the read-only T3 reference. | T01/T02/T03/T08/T09; D06 | Existing real T3 runtime connects; unchanged session stores/screens/outbox remain usable. P01/P02/P09/P11/P23/P35/P36. Future fork source/release is a separate delivery; record actual diff before claiming minuscule changes. |
+| T19 Minimal compatible client/bootstrap patch | E `patches/t3-session/client-connection/**`, `test/t3-session-client-connection/**`; F only the exact inventory below and focused connection/error tests. Own mounted URL, UOA account/registration cleanup and demonstrated privacy/domain compatibility corrections. Do not write the read-only T3 reference or replace reducers. | T01/T02/T03/T08/T09; D06; privacy/schema patches from integrated owning tranche | Existing real T3 runtime connects and preserves original state machinery with documented narrow exceptions. P01/P02/P09/P11/P12/P16/P17/P23/P35/P36. Record exact diff; source-only URL proof is not successful client synchronization or future fork release. |
 | T20 Cross-boundary acceptance and release evidence | E `test/t3-session-acceptance/**`; N `api/test/t3-session-acceptance-*`, `admin/e2e/t3-session-acceptance/**`, `scripts/t3-session-acceptance/**`, `docs/testing/t3-coding-sessions.md`, session entries in `docs/testing/executor-focused-gates.md`; durable sanitized evidence outside worktrees. Own actual client/provider/device journeys, fault injection and criterion ledger. Package/script registration goes through T01. | Every implementation tranche integrated; D07 migrated DB; D08 installed access | Audit P01–P38, publish exact tested revisions and blocked cases. Native packaging/signing remains T05's scoped artifact work; T20 verifies exact resulting packages. No source-only or mock-only full-parity claim. |
 
 Where an existing shared source file needs a change outside its reserved owner,
@@ -112,6 +131,23 @@ worker applies it in its own tree. Do not edit a sibling's worktree. Root
 manifests, migrations, composition registries, translations/styles and submodule
 pin updates are serialized through their named coding owners; the coordinator
 does not become a product-code author to resolve these boundaries.
+
+The following boundaries make second-wave ownership explicit without overlapping
+active writers:
+
+| Owner / reserved seam | Required handoff |
+| --- | --- |
+| C06 within T03: N `api/src/services/executor-coding-session-reads.ts`, `packages/executor-manage/src/executor-records.ts`, session metadata arm of `executor-view-projections.ts` and focused tests | Reuse C01 entitlement in both legacy management projections; preserve unrelated management facts. Source pending at cutoff. |
+| V02 verifies C04; C04 owns corrections to its authority files until release | T13 starts canonical service edits only from coordinator's verified integrated C04 checkpoint. No general authority rewrite or concurrent writer. |
+| C05 owns current E `patches/t3-session/requests/**` and request privacy fixtures | Integrate its final manifest first. Coordinator transfers that patch family to T13 for canonical request support; T19 owns later original-client exceptions in its own patch family. T02 alone applies the ordered combined source transforms. |
+| T01 source mapping/target contract | Resolve A03 clone/root conflict records and all secondary-resource relations before T04/T07 persistence consumers; T10 adds P16/P17 sensitivity/native-request requirements to its existing port scope. |
+| T02 closure and injected tags | Inventory Muse dependency patch, Cursor sidecars/SDK boundaries, parser/ACP bridge/resource children, functional demand, PR reactor/continuation and quarantine seams. T05/T11/T14/T16 bind actual owners, never success stubs. |
+| T12 core control, then sensitive schedule/link consumers | Core queue/tools can precede T13. Canonical webhook HMAC/link credential use waits for T13 save/use; T09 supplies separately classified coding webhook ingress. T15's PR host adapter joins T12 reactor lifecycle after both land. No reverse dependency from T13 to T12 core is introduced. |
+| T18 request UI and T17 attention/index | T18 owns draft/tracking retention and truthful save/delivery/cache states; T17 owns exact off-page alert lookup/retry. They share T13 outcomes without editing each other's facades. |
+
+New general secret-management tests/docs required by T13 belong to that later
+implementation assignment, not to this docs-only synthesis. First-party helper
+files stay under 500 lines; no copied resolver/parser or second vault is introduced.
 
 T02 alone changes the included upstream snapshot. Provider/resource/client
 owners use their disjoint patch directories and injected first-party adapters;
@@ -171,12 +207,21 @@ native/provider ports without introducing a cycle in the source foundation.
 T19/T09 may agree URL inputs at T01 and implement in parallel after stable auth,
 but mounted end-to-end acceptance waits for both.
 
+The graph shows core tranche dependencies. T12's sensitive schedule/link tail
+additionally waits for T13; T12 core is already a T18/T15 input, so do not turn
+that tail into a circular prerequisite for T13. T04 passive reads precede native
+handoff completion. The separate V02 C04 proof and T01 mapping decisions precede
+their sensitive consumers without requiring any provider/native action here.
+
 ## Minimal T3 client change inventory
 
-Target zero changes to Home/thread screens, session reducers, queue/outbox,
-history controllers, request cards, file viewers, terminal/review and family
-state. This is a design target, not a verified line-count claim. Source C02
-also rules out obtaining this through an incompatible full-server wrapper.
+Preserve original Home/thread screens, reducers, queue/outbox, history controllers,
+file viewers, terminal/review and family state. Keep the future fork diff small.
+G03/G06/G08/G18 establish specific privacy/domain defects where a narrow helper,
+card or persistence correction may be necessary; zero card/reducer edits cannot
+be promised unconditionally. [The action records](gap-audit.md) require evidence
+and exact changed-file inventory for each exception. No replacement state engine
+or incompatible full-server wrapper follows from those exceptions.
 
 The preferred fork connection uses `connection/platform.ts`'s existing
 `registrations: Stream.empty` seam. Feed its existing `registry.reconcilePlatform`
@@ -198,6 +243,14 @@ No parallel aggregated session store is needed.
 | `apps/mobile/src/state/thread-outbox-model.ts`; shared typed dispatch/error boundary | Conditional narrow v2 post-commit error classification/reconciliation fix from R08. Preserve every command/message ID and durable outbox transition; prove why gateway receipt reconciliation alone is insufficient before editing this path. |
 | `apps/web/src/connection/runtime.ts` and the web fork's account/endpoint adapter | Consume the same shared connection exports and mounted URLs. The existing web thread state and views remain unchanged; identify any desktop-specific connection/auth file from that fork before editing it. Do not invent a native wrapper rewrite. |
 | `apps/mobile/src/features/threads/use-composer-command-menu.ts`, `apps/mobile/src/connection/runtime.ts` | Narrow excluded-feature configuration: omit usage-limit command/options. If source optional flags already suppress displays, use those flags instead of new UI branches. Do not remove session commands or model/mode controls. |
+| `apps/mobile/src/features/settings/SettingsRouteScreen.tsx`, `SettingsAuthRouteScreen.tsx`, `SettingsNotificationsRouteScreen.tsx`; `features/agent-awareness/remoteRegistration.ts` | Complete UOA account/notification adapter inventory beyond CloudAuthProvider. Preserve real settings/notification doorways without Clerk authority. Native Live Activities needs an explicit support decision; do not copy T3 Connect. |
+| `packages/client-runtime/src/connection/registry.ts` | Immediate withdrawal of usable authority despite PR-permission persistence failure, plus retryable credential/cache cleanup. Repeated empty reconciliation must finish cleanup before old credentials/outbox can return. |
+| `packages/client-runtime/src/state/olderSettledThreads.ts`; matching original server keyset seam | Narrow tied-cursor Unicode order correction only after shared ordering is agreed. Preserve exact IDs; no client-side history merging or truncation. |
+| `apps/mobile/src/state/queued-run-edit.ts`; shared queued-edit boundary | Explicit empty context replaces the last removed record. Omission still preserves context for partial edits; inspect authoritative message and turn item after reconnect. |
+| `apps/web/src/components/chat/useComposerSend.ts`, `useComposerResume.ts`; existing shared pending identity/draft boundary | Retain original operation/message identity across ambiguous response loss and browser restart before clearing drafts. Gateway receipts cannot repair a newly allocated identity. No new sync store. |
+| `packages/client-runtime/src/state/pendingUserInput.ts`, native/shared question schemas and existing mobile/web request cards where necessary | T13-owned source schema/privacy corrections feed T19's compatible-client patch. Requiredness, sensitive fields, exact option/custom/empty values and pre-resolution provider validation justify narrow edits; preserve original reducers elsewhere. C05's refusal alone leaves support open. |
+| `apps/mobile/src/features/threads/ThreadRouteScreen.tsx`, `thread-route-hydration.ts` | Conditional narrow fix if real catalog/readiness cannot distinguish retained offline/denied/deleted/unregistered cold targets. A retained session must not silently become a new draft. |
+| `apps/web/src/components/chat/ThreadActivityBanners.tsx`, `ComposerFooterControls.tsx`, `ThreadDetailsPanel.tsx`; draft environment routing | Preserve native goal status/compaction controls, suppress saved usage/context-meter preferences and avoid excluded host-resource load balancing for explicit-computer creation. Do not fabricate telemetry or mobile goal controls. |
 
 The first fork diff must enumerate every changed file against the pinned source
 and explain any session-screen/reducer edit. Do not promise unchanged installed
