@@ -4,7 +4,9 @@ export const PROJECT_FOLDER_PATH = 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0
 export const PROJECT_SHORTCUT_ARROW_PATH = 'M3 21 21 3M4 3h17v17'
 export const PROJECT_SHORTCUT_ARROW_SIZE = 6
 
-const roundedRect = (context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) => {
+const roundedRect = (
+  context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number,
+) => {
   context.beginPath()
   context.moveTo(x + radius, y)
   context.arcTo(x + width, y, x + width, y + height, radius)
