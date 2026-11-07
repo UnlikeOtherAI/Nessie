@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createAppearanceFixture } from './fixtures.mjs'
-import { verifyNativeNavigationBridge } from './bridge.mjs'
+import { verifyShortcutNavigation } from './bridge.mjs'
 
 const output = resolve(process.env.APPEARANCE_EVIDENCE_DIR || '.artifacts/appearance')
 const baseline = process.env.APPEARANCE_BASELINE === '1'
@@ -126,7 +126,7 @@ try {
       assert.deepEqual(errors.filter(error => !error.includes('503')), [])
     } catch (error) { console.error(errors); console.error(await page.locator('body').innerText()); await page.screenshot({ path: resolve(output, 'failure.png') }); throw error } finally { await context.close() }
   }
-  if (!baseline) await verifyNativeNavigationBridge(browser)
+  if (!baseline) await verifyShortcutNavigation(browser)
 } finally { await browser.close(); await server.stop() }
 
 

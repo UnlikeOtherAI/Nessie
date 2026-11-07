@@ -30,6 +30,10 @@ saved order and offer Retry immediately above the table.
 The web rail, browser tabs and native overflow share the resolved item list.
 The provider-layer `useSectionFeatures` composes the authorized Projects reader
 with account/team preferences and the pure navigation policies.
+Browser and native shortcut taps share the phone history policy: reselecting the
+project home does nothing; reselecting from a descendant pops to the existing
+home or replaces the descendant. It never pushes home above the departed detail,
+so browser Back cannot reopen that detail after reselection.
 Wrappers advertising `navigationTabs: true` consume the validated
 `nessie:navigation-tabs` message, including translated titles and fixed internal
 destinations. Native selection follows the stable section/project key when an
@@ -53,7 +57,9 @@ tests run in the same gate. Run the changed packages' lint and typechecks and
 Run `pnpm --filter @nessie/admin test:e2e:appearance` locally and headless on a
 free `NAV_E2E_ADMIN_PORT`. It covers desktop/phone tabs, pointer and keyboard
 ordering, saving/reload, save failure/retry, the project picker, shortcut removal,
-account/team boundaries, rollout sections, and iOS/Android bridge selection.
+account/team boundaries, rollout sections, and browser/iOS/Android bridge shortcut
+reselection with browser Back. The ledger gate also covers replacement without a
+home predecessor, query/hash state and switching between project shortcuts.
 `admin/e2e/appearance/live.mjs` runs the actual settings doorway, PostgreSQL-backed
 save/reload and project shortcut navigation against its own API/admin pair. It
 requires an exclusive migrated database named `appearance_navigation_live`.
@@ -81,9 +87,10 @@ runner are local-only and are never packaged or published.
 
 ## Verification recorded on 7 November 2026
 
-The visible application behavior is revision `a5ee8788be6ebb6f29243c5bdd0e840f65fcaab5`;
-later commits refine verification/evidence and move navigation composition to its
-allowed provider layer without changing the rendered output. Maxis passed the four-package
+The Appearance presentation was captured at `a5ee8788be6ebb6f29243c5bdd0e840f65fcaab5`.
+Later commits move composition to its allowed provider layer and extend the shared
+tab-reselection policy to project shortcuts without changing the rendered output.
+Maxis passed the four-package
 focused Turbo gate against an isolated PostgreSQL database, the admin/mobile/schema
 ordinary unit suites, changed-package lint and typechecks, translations, navigation
 gates and the shared table's two rendering checks. Headless Chromium passed the
@@ -91,6 +98,14 @@ gates and the shared table's two rendering checks. Headless Chromium passed the
 shortcut journey, and the existing mobile navigation journey in all seven locales.
 The live journey resets only its exclusive test account through the supported API
 before repeating the save/reload flow.
+
+The shortcut-reselection regression was reproduced in the phone browser: returning
+home from a nested page increased history length from four to five. After the fix,
+the 21-test focused admin gate and the headless browser/iOS/Android bridge journeys
+passed. Reselecting project home does nothing; reselecting a descendant returns
+home without a new history entry, and browser Back returns to Channels. Native
+bridge entry points were exercised in Chromium for this follow-up; the simulator
+results below cover the earlier native tab rendering and shortcut-opening journey.
 
 On dictator, an existing iPhone 16 Pro Max simulator running iOS 26.5 passed the
 standalone XCTest journey at verification revision `f012876d42`: one test, zero
