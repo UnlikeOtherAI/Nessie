@@ -1,123 +1,163 @@
-import { appendFinanceContent, financeField, financeMoney, financeParagraph, mapFinanceScreen,
-  type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { additionalLedgerMovement } from './ledger-record'
-import type { MockScreen } from './mock-types'
+import { financeField, financeMoney, type FinanceCommand, type FinanceSession,
+  type FinanceTransition } from './finance-records'
+import { invoiceStatus, invoiceTotals, settlements, updateBusiness } from './business-model'
+import { invoiceEditorScreens, invoiceFieldValues, invoiceHome, invoiceVariant,
+  reduceInvoiceEditor, setInvoiceField } from './invoice-editor'
+import { invoiceForScreen } from './business-projection'
+import { reduceInvoiceLifecycle } from './invoice-lifecycle'
+import { reduceBusinessSettlement, settlementFieldValues } from './business-settlement'
+import { reduceSupplierRecord, setSupplierField, supplierFieldValues } from './supplier-record'
 
+export { selectInvoice, selectSupplier, settlements, invoiceTotals } from './business-model'
+export { projectBusinessScreen as projectBusinessRecord } from './business-projection'
+
+/** Compatibility projection for consumers; minor-unit selectors are the domain contract. */
 export const invoiceAllocation = (session: FinanceSession): { paid: number; remaining: number } => {
-  const paid = (session.state.invoice_original_unlinked ? 0 : 450)
-    + (session.state.invoice_014_standard_paid || session.state.invoice_014_overage ? 750 : 0)
-  return { paid, remaining: 1200 - paid }
+  const balance = settlements(session, 'inv014')
+  return { paid: balance.paid / 100, remaining: balance.due / 100 }
+}
+export const businessFieldValues = (screen: string, session: FinanceSession): Record<string, string> => ({
+  ...invoiceFieldValues(screen, session), ...supplierFieldValues(screen, session),
+  ...settlementFieldValues(screen, session),
+  ...screen === 'agent_send' ? { input_1715: `Please find invoice ${session.records.business.invoices.inv015.reference}`
+    + ` attached, due ${session.records.business.invoices.inv015.due}.` } : {},
+  ...screen === 'invoice_credit' ? { input_1023: ((invoiceTotals(session.records.business.invoices.inv014).total
+    - session.records.business.invoices.inv014.credit) / 100).toFixed(2) } : {},
+})
+export const setBusinessField = (session: FinanceSession, screen: string, id: string,
+  value: string): FinanceSession | undefined =>
+  setInvoiceField(session, screen, id, value) ?? setSupplierField(session, screen, id, value)
+
+/** Authored state bindings are read-only projections, never an alternate record authority. */
+const publishBusinessState = (session: FinanceSession): FinanceSession => {
+  const b = session.records.business
+  const balance = settlements(session, 'inv014')
+  const record = b.invoices.inv015
+  const status = invoiceStatus(session, record).toLocaleLowerCase('en-GB')
+  return { ...session, state: { ...session.state,
+    invoice_014_paid: balance.due === 0, invoice_014_credited: balance.credit > 0,
+    invoice_014_refunded: balance.refunded > 0 && balance.refundable === 0,
+    invoice_014_credit_kind: balance.paid >= balance.total ? 'full' : 'partial',
+    paid_credit_recorded: balance.credit > 0 && balance.paid >= balance.total,
+    invoice_014_summary: `${invoiceStatus(session, b.invoices.inv014)} · `
+      + `${financeMoney(balance.due / 100)} remaining · ${financeMoney(balance.refundable / 100)} refundable`,
+    invoice_014_standard_paid: balance.due === 0 && !b.allocations['allocation-oak014-overage']?.linked,
+    invoice_014_overage: Boolean(b.allocations['allocation-oak014-overage']?.linked),
+    invoice_013_paid: settlements(session, 'inv013').due === 0,
+    invoice_015_status: status, invoice_015_variant: invoiceVariant(record),
+    invoice_015_view: `${invoiceVariant(record)}_${status}`, draft_deleted: record.deleted,
+    invoice_015_sent: Boolean(b.deliveries['inv015-send']),
+    invoice_015_summary: `${invoiceStatus(session, record)} · ${financeMoney(settlements(session, 'inv015').due / 100, record.currency)} outstanding`,
+    invoice_original_unlinked: !b.allocations['inv014-original']?.linked
+      || b.allocations['inv014-original']?.recordId !== 'inv014',
+    supplier_original_unlinked: !b.allocations['sp224-original']?.linked,
+    supplier_224_paid: settlements(session, 'sp224').due === 0,
+    supplier_additional_paid: Object.values(b.allocations).some(item => item.recordId === 'sp224'
+      && item.id !== 'sp224-original' && item.linked),
+    supplier_refund_linked: Boolean(b.allocations['office-refund-link']?.linked),
+  } }
 }
 
-export const reduceBusinessRecord = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
-  let { session, destination } = transition
+export const reduceBusinessRecord = (command: FinanceCommand, transition: FinanceTransition,
+  previous?: FinanceSession): FinanceTransition => {
+  let result = transition
   const { nodeId, screen } = command
-  if (nodeId === 'button_2929' || nodeId === 'button_3276') {
-    session = additionalLedgerMovement({ ...session, state: { ...session.state, invoice_013_paid: true } }, {
-      id: 'oak013', payee: 'Oak & Co', reference: 'INV-013', date: '2026-11-04',
-      account: 'Main account', currency: 'GBP', amount: '300.00', category: 'Client income',
-    })
+  const selected = nodeId?.startsWith('business-allocation-') ? nodeId.slice('business-allocation-'.length)
+    : transition.destination === 'invoice_payment' && screen !== 'invoice_payment' ? 'inv014-original'
+      : ['supplier_payment', 'power_payment'].includes(transition.destination ?? '')
+        && !['supplier_payment', 'power_payment'].includes(screen) ? 'sp224-original' : undefined
+  if (selected) result.session = updateBusiness(result.session, { selectedAllocation: selected })
+  if (nodeId?.startsWith('business-history-')) {
+    const id = nodeId.slice('business-history-'.length)
+    if (Object.hasOwn(result.session.records.business.invoices, id)) result.session = updateBusiness(result.session,
+      { historyInvoiceId: id as 'inv012' | 'inv013' | 'inv014' | 'inv015' })
+  } else if (result.destination === 'invoice_history') result.session = updateBusiness(result.session,
+    { historyInvoiceId: 'inv014' })
+  if (nodeId === 'business-payment-cash') {
+    const b = result.session.records.business
+    const allocation = b.allocations[b.selectedAllocation ?? 'inv014-original']
+    if (allocation) result.session = { ...result.session,
+      state: { ...result.session.state, finance_movement: allocation.movementId } }
   }
-  if (nodeId === 'button_3159') session = { ...session, state: { ...session.state,
-    invoice_015_sent: true, invoice_015_status: 'issued', invoice_015_view: 'standard_issued',
-    invoice_015_summary: 'Issued · sent to accounts@oak.example · £600.00 outstanding',
-  } }
-  if (nodeId === 'button_704') session = { ...session, state: { ...session.state, supplier_refund_linked: true } }
-  if (command.actions.some(action => action.type === 'set_state'
-    && action.stateKey === 'supplier_224_paid' && action.value === true)) {
-    session = additionalLedgerMovement({ ...session, state: { ...session.state, supplier_additional_paid: true } }, {
-      id: 'power-sp224b', payee: 'Studio Power', reference: 'SP224B', date: '2026-11-04',
-      account: 'Main account', currency: 'GBP', amount: '-140.00', category: 'Utilities',
-    })
+  for (const reduce of [reduceInvoiceEditor, reduceInvoiceLifecycle, reduceBusinessSettlement, reduceSupplierRecord]) {
+    result = reduce(command, result)
   }
-  if (nodeId === 'finance-delete-draft-confirm') session = { ...session, state: { ...session.state, draft_deleted: true } }
-  if (nodeId === 'finance-discard-invoice') {
-    const prefix = `${screen}:`
-    session = { ...session, fields: { ...Object.fromEntries(Object.entries(session.fields)
-      .filter(([key]) => !key.startsWith(prefix))), ...Object.fromEntries(Object.entries(session.savedFields)
-      .filter(([key]) => key.startsWith(prefix))) } }
+  if (command.businessListRoute && result.destination && !['invoices', 'invoices_page_2'].includes(result.destination)) {
+    result.session = updateBusiness(result.session, { returnRoute: command.businessListRoute })
   }
-  const savesDraft = command.actions.some(action => action.type === 'set_state'
-    && action.stateKey === 'invoice_015_status' && action.value === 'draft')
-  if (savesDraft) {
-    session = { ...session, state: { ...session.state, draft_deleted: false }, records: { ...session.records,
-      invoiceNotes: financeField(session, screen, 'finance-invoice-notes', session.records.invoiceNotes) },
-    savedFields: { ...session.savedFields, ...Object.fromEntries(Object.entries(session.fields)
-      .filter(([key]) => key.startsWith(`${screen}:`))) } }
+  if (result.destination === 'invoices' && !['invoices', 'invoices_page_2'].includes(screen)
+    && result.session.records.business.returnRoute) result.destination = result.session.records.business.returnRoute
+  if (result.destination === 'team_switch') {
+    result.session = updateBusiness(result.session, { recoveryOrigin: invoiceForScreen(screen)
+      || screen.startsWith('supplier') ? screen : undefined })
   }
-  if (['finance-unlink-invoice-payment', 'finance-relink-invoice-payment'].includes(nodeId ?? '')) {
-    session = { ...session, state: { ...session.state,
-      invoice_original_unlinked: nodeId === 'finance-unlink-invoice-payment' } }
-    const allocation = invoiceAllocation(session)
-    session = { ...session, state: { ...session.state, invoice_014_paid: allocation.remaining === 0,
-      invoice_014_summary: `${allocation.remaining ? 'Partially paid' : 'Paid'} · ${financeMoney(allocation.remaining)} remaining` } }
+  const origin = result.session.records.business.recoveryOrigin
+  if (screen === 'team_switch' && origin && ['button_8439', 'button_1746', 'button_1747', 'button_2412'].includes(nodeId ?? '')) {
+    if (previous) result.session = { ...result.session, fields: previous.fields }
+    if (nodeId === 'button_1747' && invoiceEditorScreens.includes(origin)) {
+      result.session = reduceInvoiceEditor({ screen: origin, nodeId: 'finance-discard-invoice', actions: [] }, result).session
+    }
+    if (nodeId === 'button_2412' && invoiceEditorScreens.includes(origin)) {
+      result = reduceInvoiceEditor({ screen: origin, nodeId: 'button_942', actions: [] }, result)
+    }
+    if (nodeId === 'button_2412' && origin === 'supplier_new') {
+      result = reduceSupplierRecord({ screen: origin, nodeId: 'button_1110', actions: [] }, result)
+    }
+    if (nodeId === 'button_1747' && origin === 'supplier_new') {
+      result.session = reduceSupplierRecord({ screen: origin, nodeId: 'button_1111',
+        actions: [{ type: 'navigation', targetRoute: 'suppliers' }] }, result).session
+    }
+    if (['button_8439', 'button_1746'].includes(nodeId ?? '') || result.session.records.business.error) {
+      result.destination = origin
+    }
   }
-  if (['finance-unlink-supplier-payment', 'finance-relink-supplier-payment'].includes(nodeId ?? '')) {
-    const unlinked = nodeId === 'finance-unlink-supplier-payment'
-    session = { ...session, state: { ...session.state, supplier_original_unlinked: unlinked,
-      supplier_224_paid: !unlinked && Boolean(session.state.supplier_additional_paid) } }
+  if (nodeId === 'button_943') result.session = updateBusiness(result.session,
+    { preview: structuredClone(result.session.records.business.invoiceDraft) })
+  if (result.destination === 'invoice_filters' || screen === 'invoice_filters' && nodeId !== 'button_926') {
+    const filter = result.session.records.business.filter
+    result.session = { ...result.session, fields: { ...result.session.fields,
+      'invoice_filters:select_923': filter.status, 'invoice_filters:select_925': filter.currency } }
   }
-  return { session, destination }
+  if (nodeId === 'button_926') result.session = updateBusiness(result.session, { filter: {
+    status: financeField(result.session, screen, 'select_923', 'All'),
+    currency: financeField(result.session, screen, 'select_925', 'All'),
+  } })
+  if (nodeId === 'button_927') {
+    result.session = updateBusiness(result.session, { filter: { status: 'All', currency: 'All' } })
+    result.session = { ...result.session, fields: { ...result.session.fields,
+      'invoice_filters:select_923': 'All', 'invoice_filters:select_925': 'All' } }
+  }
+  if (['button_2282', 'button_2290'].includes(nodeId ?? '')) result.session = { ...result.session,
+    state: { ...result.session.state, [`finance_search_${nodeId === 'button_2282' ? 'invoices' : 'suppliers'}`]: '' } }
+  result.session = publishBusinessState(result.session)
+  return result
 }
 
 export const businessDestination = (route: string, session: FinanceSession): string => {
-  if (route === 'invoice_overdue' && session.state.invoice_013_paid) return 'invoice_013_paid'
-  if (route === 'invoice_draft') {
-    if (session.state.draft_deleted) return 'invoices'
-    if (session.state.invoice_015_status !== 'draft') return 'invoice_015_current'
+  const completed: Record<string, [string, string]> = {
+    payment_link_confirm: ['allocation-oak014-existing', 'invoice'],
+    payment_link_013: ['allocation-oak013-existing', 'invoice_013_paid'],
+    supplier_pay_confirm: ['allocation-power-sp224b', 'supplier_bill'],
+    customer_refund_existing: ['allocation-oak-refund450', 'invoice'],
+    paid_refund_link: ['allocation-oak-refund1200', 'invoice'],
+  }
+  const linked = completed[route]
+  if (linked && session.records.business.allocations[linked[0]]?.linked) return linked[1]
+  if (route === 'invoices_no_matches') return 'invoices'
+  if (route === 'suppliers_no_matches') return 'suppliers'
+  if (route === 'invoice_overdue' && settlements(session, 'inv013').due === 0) return 'invoice_013_paid'
+  if (route === 'supplier_bill_paid') return 'supplier_bill'
+  if (['invoice_paid', 'invoice_credited', 'paid_invoice_credited'].includes(route)) return 'invoice'
+  if (route === 'invoice_015_current' || route === 'invoice_design_current' || route === 'invoice_remainder_current') return invoiceHome(session)
+  const canonical = invoiceHome(session)
+  if (['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft',
+    'invoice_issued', 'invoice_design_issued', 'invoice_remainder_issued', 'invoice_015_paid',
+    'invoice_design_paid', 'invoice_remainder_paid', 'invoice_015_cancelled'].includes(route)) return canonical
+  if (['invoice_issue', 'invoice_design_issue', 'invoice_remainder_issue', 'invoice_015_cancel',
+    'invoice_new', 'invoice_lines', 'invoice_design_edit', 'invoice_remainder_edit'].includes(route)) {
+    const record = session.records.business.invoices.inv015
+    if (record.deleted || record.status !== 'draft' && route !== 'invoice_015_cancel'
+      || route === 'invoice_015_cancel' && settlements(session, 'inv015').paid > 0) return canonical
   }
   return route
-}
-
-export const projectBusinessRecord = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
-  const allocation = invoiceAllocation(session)
-  let result = mapFinanceScreen(screen, node => {
-    const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
-    if (session.state.draft_deleted && ['invoices', 'clients_customer'].includes(id)
-      && node.component === 'section' && ['invoice_draft', 'invoice_015_current'].includes(route ?? '')) return null
-    if (id === 'clients_customer') {
-      const text: Record<string, string> = { text_1606: `${financeMoney(allocation.remaining)} outstanding`,
-        text_2785: String(session.state.invoice_015_summary),
-        ...session.state.invoice_013_paid ? { text_2779: 'Paid · Main account', text_2781: '£0.00 remaining' } : {} }
-      if (text[node.id]) return { ...node, props: { ...node.props, text: text[node.id] } }
-    }
-    if (session.state.invoice_013_paid && ['invoices', 'invoices_page_2'].includes(id)
-      && node.component === 'section' && route === 'invoice_overdue') {
-      return mapFinanceScreen({ id, content: [node], context: [], overlays: [] }, child => ({ ...child,
-        props: { ...child.props, ...child.props?.text === 'Overdue · due 30 Oct' ? { text: 'Paid' } : {},
-          ...child.props?.text === '£300.00 remaining' ? { text: '£0.00 remaining' } : {} },
-      })).content[0]!
-    }
-    if (id === 'credit_note' && session.state.supplier_refund_linked && node.id === 'button_523') return {
-      ...node, props: { ...node.props, label: 'View linked refund · £12.00' },
-      interaction: [{ type: 'navigation', targetRoute: 'refund' }],
-    }
-    if (id === 'refund' && session.state.supplier_refund_linked && node.id === 'button_704') return null
-    if (session.state.invoice_original_unlinked && id === 'invoice_payment') {
-      const text: Record<string, string> = { text_1006: 'INV-014 · allocation removed',
-        text_1007: `${financeMoney(allocation.remaining)} remaining · bank entry retained`, text_1009: 'Unallocated',
-        paragraph_1012: 'The £450.00 incoming bank transaction remains in Main account. Its invoice allocation was removed.' }
-      if (text[node.id]) return { ...node, props: { ...node.props, text: text[node.id] } }
-    }
-    if (id === 'invoice' && session.state.invoice_original_unlinked) {
-      if (node.id === 'stat_980') return { ...node, props: { ...node.props, value: financeMoney(allocation.paid) } }
-      if (node.id === 'stat_981') return { ...node, props: { ...node.props, value: financeMoney(allocation.remaining) } }
-      if (node.component === 'section' && route === 'invoice_payment') return null
-      if (node.id === 'badge_978') return { ...node, props: { ...node.props, text: allocation.paid ? 'Partially paid' : 'Unpaid' } }
-    }
-    if (id === 'supplier_bill' && session.state.supplier_original_unlinked && node.id === 'table_2030') {
-      const paid = session.state.supplier_additional_paid ? 140 : 0
-      return { ...node, props: { ...node.props, rows: [{ c0: 'Invoice total', c1: '240.00' },
-        { c0: 'Paid', c1: paid.toFixed(2) }, { c0: 'Still due', c1: (240 - paid).toFixed(2) }] } }
-    }
-    return node
-  })
-  if (['credit_note', 'refund'].includes(id) && session.state.supplier_refund_linked) result = appendFinanceContent(result,
-    [financeParagraph('linked-supplier-refund', 'Linked: OfficeLab refund · Main account · +£12.00 · original OL-1082. '
-      + 'The existing refund is retained once; no new bank entry was created.')])
-  if (session.records.invoiceNotes && ['invoice_preview', 'invoice_issued_preview', 'invoice_draft',
-    'invoice_design_draft_pdf', 'invoice_design_issued_pdf', 'invoice_remainder_draft_pdf',
-    'invoice_remainder_issued_pdf'].includes(id)) result = appendFinanceContent(result,
-    [financeParagraph('invoice-notes', session.records.invoiceNotes)])
-  return result
 }

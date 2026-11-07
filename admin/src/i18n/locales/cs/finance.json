@@ -41,7 +41,15 @@
     "settingsCategory": "Zadejte název kategorie a vyberte aktivní náhradu stejného typu.",
     "settingsPeriod": "Zadejte platná data. Datum Od nesmí být po datu Do.",
     "settingsTemplate": "Zkontrolujte název šablony, částku a účty převodu.",
-    "settingsMovement": "Zkontrolujte částku, účet, datum a příjemce. Převod vyžaduje jiný cílový účet a přijatou částku."
+    "settingsMovement": "Zkontrolujte částku, účet, datum a příjemce. Převod vyžaduje jiný cílový účet a přijatou částku.",
+    "invoiceHeader": "Zadejte číslo faktury a platná data vystavení a splatnosti. Splatnost musí následovat po vystavení.",
+    "invoiceLine": "Ponechte alespoň jednu položku s popisem, kladným množstvím a platnými částkami s nejvýše dvěma desetinnými místy.",
+    "settlement": "Zadejte kladnou částku v rámci dostupného zůstatku a platné datum.",
+    "account": "Vyberte aktivní účet ve stejné měně.",
+    "supplier": "Zadejte název dodavatele a platný fakturační e-mail, nebo e-mail ponechte prázdný.",
+    "credit": "Zadejte kladnou částku dobropisu do výše faktury a důvod.",
+    "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
+    "delivery": "Zadejte předmět a zprávu."
   },
   "list": {
     "records": "Záznamy",
@@ -73,5 +81,16 @@
       "choice": "Před pokračováním vyberte hodnotu."
     },
     "editReceipt": "Upravit doklad"
-  }
+  },
+  "restoreDraft": "Obnovit koncept",
+  "recordPayment": "Zaznamenat platbu",
+  "allocateReceipt": "Přiřadit příchozí platbu",
+  "supplierDefaults": "Výchozí nastavení dodavatele",
+  "viewAccount": "Zobrazit účet",
+  "allocateToInvoice": "Přiřadit k faktuře",
+  "allocationAmount": "Částka k přiřazení",
+  "reallocatePayment": "Změnit přiřazení platby",
+  "viewInvoice": "Zobrazit fakturu",
+  "recordRefund": "Zaznamenat vrácení peněz",
+  "history": "Historie"
 }

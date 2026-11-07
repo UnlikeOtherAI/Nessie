@@ -41,7 +41,15 @@
     "settingsCategory": "Inserisci un nome di categoria e scegli una sostituzione attiva dello stesso tipo.",
     "settingsPeriod": "Inserisci date valide, con Da non successivo ad A.",
     "settingsTemplate": "Controlla nome del modello, importo e conti del trasferimento.",
-    "settingsMovement": "Controlla importo, conto, data e beneficiario. I trasferimenti richiedono un conto di destinazione diverso e l’importo ricevuto."
+    "settingsMovement": "Controlla importo, conto, data e beneficiario. I trasferimenti richiedono un conto di destinazione diverso e l’importo ricevuto.",
+    "invoiceHeader": "Inserisci un riferimento e date di emissione e scadenza valide. La scadenza deve seguire la data di emissione.",
+    "invoiceLine": "Mantieni almeno una riga con descrizione, quantità positiva e importi validi con un massimo di due decimali.",
+    "settlement": "Inserisci un importo positivo entro il saldo disponibile e una data valida.",
+    "account": "Scegli un conto attivo nella stessa valuta.",
+    "supplier": "Inserisci il nome del fornitore e un indirizzo di fatturazione valido, oppure lascia vuota l’e-mail.",
+    "credit": "Inserisci un accredito positivo entro il totale della fattura e un motivo.",
+    "cancelPaid": "Una fattura con pagamenti assegnati non può essere annullata. Verifica i pagamenti o prepara una nota di credito.",
+    "delivery": "Inserisci un oggetto e un messaggio."
   },
   "list": {
     "records": "Record",
@@ -73,5 +81,16 @@
       "choice": "Scegli un valore prima di continuare."
     },
     "editReceipt": "Modifica la ricevuta"
-  }
+  },
+  "restoreDraft": "Ripristina bozza",
+  "recordPayment": "Registra pagamento",
+  "allocateReceipt": "Assegna un incasso",
+  "supplierDefaults": "Valori predefiniti del fornitore",
+  "viewAccount": "Visualizza conto",
+  "allocateToInvoice": "Assegna alla fattura",
+  "allocationAmount": "Importo da assegnare",
+  "reallocatePayment": "Riassegna pagamento",
+  "viewInvoice": "Visualizza fattura",
+  "recordRefund": "Registra rimborso",
+  "history": "Cronologia"
 }

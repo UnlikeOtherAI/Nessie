@@ -30,6 +30,7 @@ export type MockRuntime = {
   screenId?: string
   state: MockState
   fields: Record<string, string>
+  fieldErrors?: Record<string, string>
   act: (actions: MockAction[], nodeId?: string) => void
   labels?: Record<string, string>
   compactControls?: boolean
