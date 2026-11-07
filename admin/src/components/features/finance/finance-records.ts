@@ -3,6 +3,7 @@ import type { MockAction, MockNode, MockScreen, MockState } from './mock-types'
 import { initialFinanceCategories, initialFinanceSettings, type FinanceSettings } from './settings-model'
 import { initialReceiptDomain, type ReceiptDomain } from './receipt-model'
 import { initialBusinessRecords, businessSeedMovements, type BusinessRecords } from './business-model'
+import { initialLedgerRecords, type LedgerRecords } from './ledger-model'
 
 export type FinanceCategory = {
   id: string; name: string; kind: string; parent: string; archived: boolean; replacementId?: string
@@ -10,7 +11,11 @@ export type FinanceCategory = {
 export type FinanceMovement = {
   id: string; payee: string; reference: string; date: string; account: string
   amount: string; currency: string; category: string
-  kind?: string; note?: string; tags?: string[]
+  accountId?: string; kind?: 'expense' | 'income' | 'refund' | 'transfer' | 'fee' | 'adjustment'
+  tags?: string; note?: string; location?: string; evidenceId?: string; transferId?: string; importId?: string
+  deleted?: boolean; revision?: number; locked?: boolean
+  splits?: { amount: string; category: string }[]
+  history?: string[]
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
@@ -20,6 +25,7 @@ export type FinanceRecords = {
   rates: FinanceRate[]
   settings: FinanceSettings
   business: BusinessRecords
+  ledger: LedgerRecords
 }
 export type FinanceSession = MockFormState & {
   state: MockState; records: FinanceRecords; epoch: number; menuScreen: string
@@ -32,6 +38,7 @@ export const initialFinanceRecords = (): FinanceRecords => ({
   movements: businessSeedMovements(), rates: [],
   settings: initialFinanceSettings(),
   business: initialBusinessRecords(),
+  ledger: initialLedgerRecords(),
 })
 
 export const financeField = (session: FinanceSession, screen: string, id: string, initial = ''): string =>
