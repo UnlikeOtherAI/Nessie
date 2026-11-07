@@ -26,6 +26,9 @@ import {
   getNativeWebviewFrameInsets, isAuthGateRoute, isFullScreenTaskRoute,
   shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
 } from '../lib/native-shell-layout'
+import { withProjectShortcuts } from '../lib/project-shortcuts'
+import { nativeSelectTabScript } from '../lib/native-phone-navigation'
+import { TABS } from '../lib/tabs'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
@@ -158,7 +161,20 @@ export const NativeShellFrame = ({
     top: webviewInsets.top,
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
-  const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs)
+  const navigationState = withProjectShortcuts(
+    createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs), presentation.projectShortcuts,
+  )
+  const selectTab = (next: number): void => {
+    const route = navigationState.routes[next]
+    if (!route) return
+    const shortcut = presentation.projectShortcuts.find(item => route.key === 'project:' + item.id)
+    if (shortcut) {
+      runScript(nativeSelectTabScript(shortcut.path))
+      return
+    }
+    const sectionIndex = TABS.findIndex(tab => tab.key === route.key)
+    if (sectionIndex >= 0) onIndexChange(sectionIndex)
+  }
   const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
@@ -182,7 +198,9 @@ export const NativeShellFrame = ({
           what puts it there on Android without relying on `zIndex` alone. */}
       {showBar && IS_ANDROID && !tablet ? (
         <AndroidTabletTabBar
-          activeIndex={index}
+          activeIndex={navigationState.index}
+          navigationState={presentation.projectShortcuts.length ? navigationState : undefined}
+          onMore={nativeActions.toggleTabMenu}
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
           activeIndicatorColor={withOpacity(accent, 0.14)}
@@ -192,7 +210,7 @@ export const NativeShellFrame = ({
           inactiveTintColor={inactive}
           landscape={androidLandscape}
           onAccentColor={phoneOnAccent}
-          onIndexChange={onIndexChange}
+          onIndexChange={selectTab}
           rippleColor={withOpacity(accent, 0.18)}
           surfaceColor={ipadChromeSurface}
         />
@@ -204,7 +222,7 @@ export const NativeShellFrame = ({
           bottomInset={insets.bottom}
           inactiveTintColor={inactive}
           navigationState={navigationState}
-          onIndexChange={onIndexChange}
+          onIndexChange={selectTab}
           onMore={nativeActions.toggleTabMenu}
         />
       ) : null}

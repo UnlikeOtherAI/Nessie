@@ -623,6 +623,8 @@
     "projectManagerError": "Impossibile aprire il responsabile di progetto. Riprova."
   },
   "projectSettings": {
+    "navigationShortcut": "Aggiungi alla barra laterale/delle schede",
+    "navigationShortcutError": "Impossibile salvare la scorciatoia. Riprova.",
     "permission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono modificarne le impostazioni.",
     "sections": "Sezioni delle impostazioni del progetto",
     "fields": "Campi",

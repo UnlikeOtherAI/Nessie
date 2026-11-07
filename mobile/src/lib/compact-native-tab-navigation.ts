@@ -1,6 +1,6 @@
 import type { NativeTabNavigationState } from './native-shell-layout'
 
-export const IPHONE_MORE_TAB_INDEX = 4
+export const NATIVE_MORE_TAB_INDEX = 4
 
 const badgeCount = (value: string | undefined): number => {
   const count = Number(value)
@@ -8,16 +8,16 @@ const badgeCount = (value: string | undefined): number => {
 }
 
 /** Keep the fifth UIKit tab a control; its two destinations use the shared tab ledger. */
-export const iphoneTabNavigationState = (
+export const compactNativeTabNavigationState = (
   state: NativeTabNavigationState,
   moreTitle: string,
 ): NativeTabNavigationState => {
-  const overflowCount = state.routes.slice(IPHONE_MORE_TAB_INDEX)
+  const overflowCount = state.routes.slice(NATIVE_MORE_TAB_INDEX)
     .reduce((total, route) => total + badgeCount(route.badge), 0)
   return {
-    index: Math.min(state.index, IPHONE_MORE_TAB_INDEX),
+    index: Math.min(state.index, NATIVE_MORE_TAB_INDEX),
     routes: [
-      ...state.routes.slice(0, IPHONE_MORE_TAB_INDEX),
+      ...state.routes.slice(0, NATIVE_MORE_TAB_INDEX),
       {
         badge: overflowCount > 0 ? String(overflowCount) : undefined,
         key: 'more',

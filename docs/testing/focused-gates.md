@@ -960,6 +960,7 @@ employment-link policy, local browser journey and manual follow-up checks.
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
+Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
 Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).
 
 ## Live Computers and conversations

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
-import { useSectionFeatures } from '../../navigation/useSectionFeatures';
+import { useMainNavigation } from '../../navigation/useMainNavigation';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
@@ -11,7 +11,7 @@ import { UserMenuTrigger } from './UserMenuTrigger';
 import { TeamSwitcher } from './TeamSwitcher';
 import { useFocusMode } from '../../providers/FocusModeProvider';
 import { useTranslation } from 'react-i18next';
-import { useNavLabel } from '../../navigation/useNavLabel';
+
 
 type SidebarRailProps = {
   onCreateAgent: () => void;
@@ -36,11 +36,11 @@ export const SidebarRail = ({
   pathname,
   showIdentityControls = true,
 }: SidebarRailProps) => {
-  const SIDEBAR_RAIL_ITEMS = useSectionFeatures().items.filter((item) => item.id !== 'search');
+  const SIDEBAR_RAIL_ITEMS = useMainNavigation().filter((item) => item.id !== 'search');
   const navigation = usePhoneNavigation();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
   const { t } = useTranslation('shell');
-  const navLabel = useNavLabel();
+
   const { capabilities } = useViewport();
   const focusButtonRef = useRef<HTMLButtonElement>(null);
   const [focusTooltipOpen, setFocusTooltipOpen] = useState(false);
@@ -82,7 +82,7 @@ export const SidebarRail = ({
       <nav aria-label={t('navigation.main')} className="w-full shrink-0">
         {SIDEBAR_RAIL_ITEMS.map((item) => {
           const Icon = item.icon;
-          const fullLabel = navLabel(item.id);
+          const fullLabel = item.label;
           // Return to where the reader last stood in this section rather than its
           // root, so switching tabs and coming back restores the exact page and
           // its URL state. The active section's own button resolves to the
@@ -95,7 +95,7 @@ export const SidebarRail = ({
               className={`admin-rail-btn ${isActive ? 'active' : ''}`}
               key={item.id}
               title={fullLabel}
-              to={navigation?.sectionTarget(item.id, item.to) ?? item.to}
+              to={item.sectionId ? navigation?.sectionTarget(item.sectionId, item.to) ?? item.to : item.to}
             >
               <span className="admin-rail-btn-icon">
                 <Icon />

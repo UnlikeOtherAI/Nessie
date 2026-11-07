@@ -1,8 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 import type { RefObject } from 'react'
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
+import { compactNativeTabNavigationState, NATIVE_MORE_TAB_INDEX } from '../lib/compact-native-tab-navigation'
+import type { NativeTabNavigationState } from '../lib/native-shell-layout'
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
@@ -10,6 +12,8 @@ import { nativeTabTitles } from '../lib/tabs'
 import { useNativeCopy } from '../i18n/native'
 
 type AndroidTabletTabBarProps = {
+  navigationState?: NativeTabNavigationState
+  onMore?: () => void
   activeIndex: number
   badgeCounts: NativeAttentionBadges
   blurTarget: RefObject<View | null>
@@ -29,7 +33,7 @@ type AndroidTabletTabBarProps = {
 }
 
 export const AndroidTabletTabBar = ({
-  activeIndex,
+  activeIndex, navigationState, onMore,
   badgeCounts,
   blurTarget,
   activeIndicatorColor,
@@ -50,7 +54,15 @@ export const AndroidTabletTabBar = ({
   // the type or clipping destinations. Larger text reaches this layout sooner.
   const dockWidth = Math.min(width * 0.96, 700)
   const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
-  const tabs = nativeTabTitles(copy.tabs)
+  const baseTabs = nativeTabTitles(copy.tabs)
+  const compact = navigationState ? compactNativeTabNavigationState(navigationState, copy.tabs.more) : null
+  const tabs = compact ? compact.routes.map(route => ({ ...route,
+    materialIcon: baseTabs.find(tab => tab.key === route.key)?.materialIcon ?? (route.key === 'more' ? 'more-horiz' : 'folder-open'),
+  })) : baseTabs
+  const select = (index: number) => {
+    if (compact && index === NATIVE_MORE_TAB_INDEX) onMore?.()
+    else onIndexChange(index)
+  }
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
     <View
@@ -89,9 +101,9 @@ export const AndroidTabletTabBar = ({
           ]}
         />
         {tabs.map((tab, index) => {
-          const active = index === activeIndex
+          const active = index === (compact?.index ?? activeIndex)
           const color = active ? activeTintColor : inactiveTintColor
-          const badge = badgeCounts[tab.key] ?? 0
+          const badge = badgeCounts[tab.key as keyof NativeAttentionBadges] ?? 0
 
           return (
             <Pressable
@@ -102,8 +114,8 @@ export const AndroidTabletTabBar = ({
               android_ripple={{ borderless: false, color: rippleColor }}
               hitSlop={2}
               key={tab.key}
-              onAccessibilityTap={() => onIndexChange(index)}
-              onPress={() => onIndexChange(index)}
+              onAccessibilityTap={() => select(index)}
+              onPress={() => select(index)}
               style={({ pressed }) => [
                 styles.tab,
                 landscape ? styles.tabLandscape : null,
@@ -115,11 +127,12 @@ export const AndroidTabletTabBar = ({
               ]}
               testID={`android-tab-${tab.key}`}
             >
-              <MaterialIcons
+              {'image' in tab && typeof tab.image === 'string' ? <Image source={{ uri: tab.image }}
+                style={{ width: 24, height: 24, borderRadius: 5 }} /> : <MaterialIcons
                 color={color}
                 name={tab.materialIcon}
                 size={landscape ? 20 : 24}
-              />
+              />}
               {!iconsOnly ? (
                 <Text
                   numberOfLines={1}
