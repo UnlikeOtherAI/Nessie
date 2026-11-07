@@ -629,6 +629,14 @@ follow [the return-visit startup guide](startup-snapshot.md).
 
 ## Chat transcripts
 
+Channel first-history rendering uses admin `test:chat-virtualization` (unit),
+`test:ui:channel-history` (local rendering), and local headless
+`test:e2e:channel-history-loading`. Run the first two through Turbo with
+`--filter=@nessie/admin`. The browser gate covers 55 delayed initial messages,
+newest-message positioning and cached Back/Forward at desktop/phone widths;
+see [Channels menu loading](channel-menu-loading.md). It uses a controlled HTTP
+boundary and needs no database or native build. UI tasks never run in CI.
+
 Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
 through Turbo on `@nessie/api` and `@nessie/runtime`, with an exclusive migrated `DATABASE_URL`, UTC
 and the hosted test encryption ring. The local headless

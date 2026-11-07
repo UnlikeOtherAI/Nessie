@@ -50,3 +50,16 @@ age for these reads. A cold, expired or evicted entry still needs the live API.
 Only the first conversation/virtual page is saved. Startup and gap reconciliation
 fetch full entitled reads; exact directory events patch individual records.
 No server delta cursor, offline editing or native asset-cache change is claimed.
+
+## Cold channel history
+
+The `history/` captures use 1280×800 and 390×844 viewports and a fresh browser
+context, entering the channel from Appearance. Metadata requests wait 150–1300 ms
+and a 55-message history remains held for a further 1300 ms. The outer message
+viewport stays fixed. Before, an already mounted empty transcript changes from
+zero-sized contents to the visible history and records 0.0989 desktop / 0.1924
+phone shift after release. After, the transcript mounts with its initial rows:
+history-release shift is zero at both widths, and cached Back/Forward still
+shows the latest message. Full traces retain the separate 0.0151 phone header
+action-row shift that occurs before history arrives. No shared header change is
+included. Held and settled screenshots use matching states and viewports.
