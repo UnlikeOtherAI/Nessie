@@ -99,7 +99,7 @@ test('saved receipt lines appear on the owning line surface and cancel adds none
 test('import confirmation makes all six reviewed records inspectable exactly once', () => {
   let session = execute(initial(), 'import_confirm_corrected', 'button_3247').session
   session = execute(session, 'import_confirm_corrected', 'button_3247').session
-  assert.equal(Object.keys(session.records.movements).length, 6)
+  assert.equal(Object.keys(session.records.movements).filter(id => id.startsWith('import-')).length, 6)
   const list = JSON.stringify(projectLedgerRecord(screens.transactions!, 'transactions', session))
   for (const payee of ['Studio Cleaners', 'Window Care', 'Desk Repairs', 'Printer Supplies',
     'Studio Insurance', 'Unknown payee']) assert.match(list, new RegExp(payee))
@@ -135,12 +135,14 @@ test('schedule pause and repair survive ordinary owning-list routes', () => {
 })
 
 test('paid invoices and supplier payments share their result with client and cash doorways', () => {
-  let session = execute(initial(), 'payment_review_013', 'button_2929').session
+  let session = execute(initial(), 'payment_new_013', 'button_2774').session
+  session = execute(session, 'payment_review_013', 'button_2929').session
   assert.equal(resolveFinanceDestination('invoice_overdue', session), 'invoice_013_paid')
   assert.match(JSON.stringify(projectBusinessRecord(screens.clients_customer!, 'clients_customer', session)), /Paid/)
+  session = execute(session, 'supplier_pay_new', 'button_2064').session
   session = execute(session, 'supplier_pay_new_confirm', 'button_3265').session
-  assert.equal(session.records.movements['power-sp224b']?.amount, '-140.00')
-  assert.equal(session.records.movements.oak013?.amount, '300.00')
+  assert.equal(session.records.movements['new-supplier_pay_new-1']?.amount, '-140.00')
+  assert.equal(session.records.movements['new-payment_new_013-1']?.amount, '300.00')
 })
 
 test('report requests have a send path and the default dated rate resolves its own exclusion', () => {

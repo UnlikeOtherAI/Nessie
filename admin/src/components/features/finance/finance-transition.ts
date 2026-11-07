@@ -27,10 +27,13 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   if (command.screen === 'accounts' && destination === 'account') state.report_category_scope = false
   let result: FinanceTransition = { destination,
     session: { ...current, ...applyMockFormAction(current, command.nodeId), state } }
-  for (const reduce of [reduceReceiptRecord, reduceLedgerRecord, reduceBusinessRecord, reduceReportRecord,
-    reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord, reduceRateRecord, reducePreferencesRecord]) {
+  for (const reduce of [reduceReceiptRecord, reduceLedgerRecord]) {
     result = reduce(command, result)
   }
+  result = reduceBusinessRecord(command, result, current)
+  result = reduceReportRecord(command, result)
+  for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
+    reduceRateRecord, reducePreferencesRecord]) result = reduce(command, result)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
 }

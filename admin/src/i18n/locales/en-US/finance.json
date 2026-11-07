@@ -41,7 +41,15 @@
     "settingsCategory": "Enter a category name and choose an active replacement of the same type.",
     "settingsPeriod": "Enter valid dates with From no later than To.",
     "settingsTemplate": "Check the template name, amount and transfer accounts.",
-    "settingsMovement": "Check the amount, account, date and payee. Transfers need a different destination and received amount."
+    "settingsMovement": "Check the amount, account, date and payee. Transfers need a different destination and received amount.",
+    "invoiceHeader": "Enter a reference and valid issue and due dates. The due date must follow the issue date.",
+    "invoiceLine": "Keep at least one line with a description, positive quantity and valid amounts with at most two decimal places.",
+    "settlement": "Enter a positive amount within the available balance and a valid date.",
+    "account": "Choose an active account in the same currency.",
+    "supplier": "Enter a supplier name and a valid billing email, or leave the email empty.",
+    "credit": "Enter a positive credit within the invoice total and a reason.",
+    "cancelPaid": "An invoice with allocated payments cannot be canceled. Review its payments or prepare a credit.",
+    "delivery": "Enter a subject and a message."
   },
   "list": {
     "records": "Records",
@@ -73,5 +81,16 @@
       "choice": "Choose a value before continuing."
     },
     "editReceipt": "Edit receipt"
-  }
+  },
+  "restoreDraft": "Restore draft",
+  "recordPayment": "Record payment",
+  "allocateReceipt": "Allocate an incoming receipt",
+  "supplierDefaults": "Supplier defaults",
+  "viewAccount": "View account",
+  "allocateToInvoice": "Allocate to invoice",
+  "allocationAmount": "Amount to allocate",
+  "reallocatePayment": "Reallocate payment",
+  "viewInvoice": "View invoice",
+  "recordRefund": "Record refund",
+  "history": "History"
 }

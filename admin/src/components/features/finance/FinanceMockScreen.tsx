@@ -23,6 +23,8 @@ import { editReceiptLineField } from './receipt-lines'
 import { receiptNavigationPath, withReceiptRoute } from './receipt-route'
 import { setFinanceSearch, presentFinanceList, financeSearchFields } from './finance-search'
 import { FinanceRecordActions } from './FinanceRecordActions'
+import { businessFieldValues, setBusinessField } from './business-record'
+import { invoiceFieldErrors } from './invoice-editor'
 import { financeSourceBlob } from './finance-source-assets'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { saveDownloadBlob } from '../../../lib/uploads'
@@ -102,7 +104,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     let destination: string | undefined
     let nextSession = snapshot
     updateFinanceMock(current => {
-      const result = applyFinanceCommand(withReceiptRoute(current, receiptId), { screen: screenId, nodeId, actions })
+      const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
+        ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
+      const result = applyFinanceCommand(withReceiptRoute(current, receiptId),
+        { screen: screenId, nodeId, actions, businessListRoute })
       destination = result.destination
       nextSession = result.session
       return result.session
@@ -111,18 +116,25 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   }
   const runtime: MockRuntime = {
     screenId,
+    fieldErrors: invoiceFieldErrors(screenId, snapshot),
     state: snapshot.state,
-    labels: Object.fromEntries((screen?.context ?? []).flatMap(node => {
+    labels: { 'business-record-invoice-payment': t('recordPayment'), 'business-overage-entry': t('allocateReceipt'),
+      'business-supplier-defaults': t('supplierDefaults'), 'business-payment-cash': t('viewAccount'),
+      'business-payment-invoice': t('viewInvoice'),
+      'business-refund-entry': t('recordRefund'), ...Object.fromEntries(['inv012', 'inv013', 'inv014', 'inv015']
+        .map(id => [`business-history-${id}`, t('history')])),
+      ...Object.fromEntries((screen?.context ?? []).flatMap(node => {
       const key = (navigation.controls as Record<string, string>)[node.id]
       return key ? [[node.id, t(key)]] : []
-    })),
-    fields: { ...receiptFieldValues(screenId, snapshot),
+    })) },
+    fields: { ...receiptFieldValues(screenId, snapshot), ...businessFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId) },
     act, navigate,
     field: (id, value) => {
       updateFinanceMock(current => editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
+        ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value))
       const target = settingsFieldDestination(screenId, id, value)
       if (target) void open(receiptNavigationPath(target, snapshot))

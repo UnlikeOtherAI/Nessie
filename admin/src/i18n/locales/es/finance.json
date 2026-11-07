@@ -41,7 +41,15 @@
     "settingsCategory": "Introduce un nombre de categoría y elige una sustitución activa del mismo tipo.",
     "settingsPeriod": "Introduce fechas válidas, con Desde anterior o igual a Hasta.",
     "settingsTemplate": "Revisa el nombre de la plantilla, el importe y las cuentas de la transferencia.",
-    "settingsMovement": "Revisa el importe, la cuenta, la fecha y el beneficiario. Las transferencias requieren otra cuenta de destino y el importe recibido."
+    "settingsMovement": "Revisa el importe, la cuenta, la fecha y el beneficiario. Las transferencias requieren otra cuenta de destino y el importe recibido.",
+    "invoiceHeader": "Introduzca una referencia y fechas de emisión y vencimiento válidas. El vencimiento debe ser posterior a la emisión.",
+    "invoiceLine": "Mantenga al menos una línea con descripción, cantidad positiva e importes válidos con un máximo de dos decimales.",
+    "settlement": "Introduzca un importe positivo dentro del saldo disponible y una fecha válida.",
+    "account": "Elija una cuenta activa en la misma moneda.",
+    "supplier": "Introduzca el nombre del proveedor y un correo de facturación válido, o deje el correo vacío.",
+    "credit": "Introduzca un abono positivo que no supere el total de la factura y un motivo.",
+    "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
+    "delivery": "Introduzca un asunto y un mensaje."
   },
   "list": {
     "records": "Registros",
@@ -73,5 +81,16 @@
       "choice": "Elige un valor antes de continuar."
     },
     "editReceipt": "Editar recibo"
-  }
+  },
+  "restoreDraft": "Restaurar borrador",
+  "recordPayment": "Registrar pago",
+  "allocateReceipt": "Asignar un cobro",
+  "supplierDefaults": "Valores predeterminados del proveedor",
+  "viewAccount": "Ver cuenta",
+  "allocateToInvoice": "Asignar a la factura",
+  "allocationAmount": "Importe que se asignará",
+  "reallocatePayment": "Reasignar pago",
+  "viewInvoice": "Ver factura",
+  "recordRefund": "Registrar reembolso",
+  "history": "Historial"
 }

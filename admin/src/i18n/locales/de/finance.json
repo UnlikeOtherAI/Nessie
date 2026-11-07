@@ -41,7 +41,15 @@
     "settingsCategory": "Geben Sie einen Kategorienamen ein und wählen Sie einen aktiven Ersatz desselben Typs.",
     "settingsPeriod": "Geben Sie gültige Daten ein. Von darf nicht nach Bis liegen.",
     "settingsTemplate": "Prüfen Sie Vorlagenname, Betrag und Überweisungskonten.",
-    "settingsMovement": "Prüfen Sie Betrag, Konto, Datum und Zahlungsempfänger. Überweisungen benötigen ein anderes Zielkonto und den empfangenen Betrag."
+    "settingsMovement": "Prüfen Sie Betrag, Konto, Datum und Zahlungsempfänger. Überweisungen benötigen ein anderes Zielkonto und den empfangenen Betrag.",
+    "invoiceHeader": "Geben Sie eine Rechnungsnummer sowie gültige Rechnungs- und Fälligkeitsdaten ein. Die Fälligkeit muss nach dem Rechnungsdatum liegen.",
+    "invoiceLine": "Behalten Sie mindestens eine Position mit Beschreibung, positiver Menge und gültigen Beträgen mit höchstens zwei Nachkommastellen.",
+    "settlement": "Geben Sie einen positiven Betrag innerhalb des verfügbaren Saldos und ein gültiges Datum ein.",
+    "account": "Wählen Sie ein aktives Konto in derselben Währung.",
+    "supplier": "Geben Sie einen Lieferantennamen und eine gültige Rechnungs-E-Mail ein oder lassen Sie die E-Mail leer.",
+    "credit": "Geben Sie einen positiven Gutschriftbetrag bis zur Rechnungssumme und einen Grund ein.",
+    "cancelPaid": "Eine Rechnung mit zugeordneten Zahlungen kann nicht storniert werden. Prüfen Sie die Zahlungen oder erstellen Sie eine Gutschrift.",
+    "delivery": "Geben Sie einen Betreff und eine Nachricht ein."
   },
   "list": {
     "records": "Einträge",
@@ -73,5 +81,16 @@
       "choice": "Wählen Sie einen Wert, bevor Sie fortfahren."
     },
     "editReceipt": "Beleg bearbeiten"
-  }
+  },
+  "restoreDraft": "Entwurf wiederherstellen",
+  "recordPayment": "Zahlung erfassen",
+  "allocateReceipt": "Eingangszahlung zuordnen",
+  "supplierDefaults": "Lieferantenvorgaben",
+  "viewAccount": "Konto anzeigen",
+  "allocateToInvoice": "Rechnung zuordnen",
+  "allocationAmount": "Zuzuordnender Betrag",
+  "reallocatePayment": "Zahlung neu zuordnen",
+  "viewInvoice": "Rechnung anzeigen",
+  "recordRefund": "Erstattung erfassen",
+  "history": "Verlauf"
 }
