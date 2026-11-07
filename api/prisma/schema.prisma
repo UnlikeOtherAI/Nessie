@@ -7595,6 +7595,7 @@ model Executor {
   folderSyncUploads      ExecutorFolderSyncUpload[]
   folderSyncOperations   ExecutorFolderSyncOperation[]
   folderSyncAlerts       UserAlert[]                     @relation("ExecutorFolderSyncAlert")
+  t3Environments         ExecutorT3Environment[]
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
@@ -7654,6 +7655,7 @@ model ExecutorHostSession {
   shares           ExecutorHostSessionShare[]
   actions          ExecutorSessionAction[]
   alerts           UserAlert[] @relation("ExecutorSessionAlert")
+  t3Source         ExecutorT3SessionSource?
 
   @@id([executorId, sessionId])
   @@index([requestedUntil])
@@ -7675,6 +7677,114 @@ model ExecutorHostSessionShare {
   @@id([executorId, sessionId, userId])
   @@index([userId])
   @@map("executor_host_session_shares")
+}
+
+/// Product routing only. One original environment has exactly one executor.
+model ExecutorT3Environment {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @unique @map("environment_id")
+  routeKey String @unique @default(uuid()) @map("route_key")
+  createdAt DateTime @default(now()) @map("created_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  sources ExecutorT3SessionSource[]
+  receipts ExecutorT3CommandReceipt[]
+
+  @@id([executorId, environmentId])
+  @@map("executor_t3_environments")
+}
+
+/// Index identity; local engine projections, histories and receipts remain authoritative.
+model ExecutorT3SessionSource {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  threadId String @map("thread_id")
+  sessionId String @map("session_id") @db.Uuid
+  sourceKind String @map("source_kind")
+  sourceStorageKey String @map("source_storage_key")
+  projectRef String? @map("project_ref")
+  providerRefs String[] @default([]) @map("provider_refs")
+  sourceSchemaVersion Int @map("source_schema_version")
+  sourceMigrationRef String? @map("source_migration_ref")
+  captureGeneration String? @map("capture_generation")
+  sourceHighWater BigInt? @map("source_high_water")
+  captureDigest String? @map("capture_digest")
+  importState String @default("discovered") @map("import_state")
+  handoffState String @default("history_only") @map("handoff_state")
+  handoffProofRef String? @map("handoff_proof_ref")
+  writerGeneration String? @map("writer_generation")
+  blockedReason String? @map("blocked_reason")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade)
+  session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
+  aliases ExecutorT3NativeAlias[]
+
+  @@id([executorId, environmentId, threadId])
+  @@unique([executorId, sessionId])
+  @@map("executor_t3_session_sources")
+}
+
+/// Explicit original native references only; home keys are opaque, not host paths or credentials.
+model ExecutorT3NativeAlias {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  threadId String @map("thread_id")
+  driver String
+  nativeId String @map("native_id")
+  continuationHomeKey String @map("continuation_home_key")
+  historyHomeKey String @map("history_home_key")
+  strength String
+  source ExecutorT3SessionSource @relation(fields: [executorId, environmentId, threadId], references: [executorId, environmentId, threadId], onDelete: Cascade)
+
+  @@id([executorId, environmentId, driver, nativeId, continuationHomeKey])
+  @@index([executorId, environmentId, threadId])
+  @@map("executor_t3_native_aliases")
+}
+
+/// Broker idempotency, never a substitute for the engine's atomic command receipt.
+model ExecutorT3CommandReceipt {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  commandId String @map("command_id")
+  actorReference Json @map("actor_reference")
+  fingerprint String
+  fingerprintKeyVersion String @map("fingerprint_key_version")
+  state String @default("prepared")
+  sourceSequence BigInt? @map("source_sequence")
+  providerObservationRef String? @map("provider_observation_ref")
+  rejectionCode String? @map("rejection_code")
+  /// Existing Security Secret row IDs only. Saved vault material is never a session payload.
+  securitySecretIds String[] @default([]) @map("security_secret_ids") @db.Uuid
+  vaultPersistenceState String @default("not_required") @map("vault_persistence_state")
+  /// Original field/answer-ordinal to canonical Secret ID result; metadata only, never value/ciphertext.
+  vaultBindings Json? @map("vault_bindings")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade)
+  deliveries ExecutorT3Delivery[]
+
+  @@id([executorId, environmentId, commandId])
+  @@map("executor_t3_command_receipts")
+}
+
+/// Bounded encrypted mutation spool. Answers use ExecutorSessionAction's existing one-use sealing.
+model ExecutorT3Delivery {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  correlationId String @map("correlation_id")
+  commandId String @map("command_id")
+  connectionEpoch BigInt @map("connection_epoch")
+  runtimeGeneration String @map("runtime_generation")
+  relayOrdinal BigInt @map("relay_ordinal")
+  state String @default("prepared")
+  payloadCiphertext String? @map("payload_ciphertext")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  receipt ExecutorT3CommandReceipt @relation(fields: [executorId, environmentId, commandId], references: [executorId, environmentId, commandId], onDelete: Cascade)
+
+  @@id([executorId, environmentId, correlationId])
+  @@index([expiresAt])
+  @@map("executor_t3_deliveries")
 }
 
 /// Folder sync on one private computer, for its pairing owner
