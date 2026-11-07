@@ -176,18 +176,18 @@ Only the changed record-hours field, service editor and template-field states ap
 
 | State and device | Before | After |
 | --- | --- | --- |
-| read-only opening hours · desktop | ![Before](before/before-hours-1280.png) | ![After](after/after-hours-1280.png) |
-| read-only opening hours · phone | ![Before](before/before-hours-390.png) | ![After](after/after-hours-390.png) |
-| connector-open · desktop | ![Before](before/before-connector-open-1280.png) | ![After](after/after-connector-open-1280.png) |
-| connector-inspect · desktop | ![Before](before/before-connector-inspect-1280.png) | ![After](after/after-connector-inspect-1280.png) |
-| template-reserved-name · desktop | ![Before](before/before-template-reserved-name-1280.png) | ![After](after/after-template-reserved-name-1280.png) |
-| template-crm-field · desktop | ![Before](before/before-template-crm-field-1280.png) | ![After](after/after-template-crm-field-1280.png) |
-| template-crm-unavailable · desktop | New live field-metadata failure state; no prior equivalent. | ![After](after/after-template-crm-unavailable-1280.png) |
-| connector-open · phone | ![Before](before/before-connector-open-390.png) | ![After](after/after-connector-open-390.png) |
-| connector-inspect · phone | ![Before](before/before-connector-inspect-390.png) | ![After](after/after-connector-inspect-390.png) |
-| template-reserved-name · phone | ![Before](before/before-template-reserved-name-390.png) | ![After](after/after-template-reserved-name-390.png) |
-| template-crm-field · phone | ![Before](before/before-template-crm-field-390.png) | ![After](after/after-template-crm-field-390.png) |
-| template-crm-unavailable · phone | New live field-metadata failure state; no prior equivalent. | ![After](after/after-template-crm-unavailable-390.png) |
+| read-only opening hours · desktop | Before | After |
+| read-only opening hours · phone | Before | After |
+| connector-open · desktop | Before | After |
+| connector-inspect · desktop | Before | After |
+| template-reserved-name · desktop | Before | After |
+| template-crm-field · desktop | Before | After |
+| template-crm-unavailable · desktop | New live field-metadata failure state; no prior equivalent. | After |
+| connector-open · phone | Before | After |
+| connector-inspect · phone | Before | After |
+| template-reserved-name · phone | Before | After |
+| template-crm-field · phone | Before | After |
+| template-crm-unavailable · phone | New live field-metadata failure state; no prior equivalent. | After |
 
 ## Round 3 — inspect saved authority and recover from CRM setup errors
 
@@ -245,14 +245,14 @@ accounts/tools are not rendered as choices for the next app.
 
 | Round 3 state and device | Before | After |
 | --- | --- | --- |
-| context-connector-open · desktop | ![Before](before/before-context-connector-open-1280.png) | ![After](after/after-context-connector-open-1280.png) |
-| CRM_MODEL_UNCONFIGURED · desktop | ![Before](before/before-CRM_MODEL_UNCONFIGURED-1280.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-1280.png) |
-| CRM_MAPPING_INVALID · desktop | ![Before](before/before-CRM_MAPPING_INVALID-1280.png) | ![After](after/after-CRM_MAPPING_INVALID-1280.png) |
-| CRM_MODEL_CONFLICT · desktop | ![Before](before/before-CRM_MODEL_CONFLICT-1280.png) | ![After](after/after-CRM_MODEL_CONFLICT-1280.png) |
-| context-connector-open · phone | ![Before](before/before-context-connector-open-390.png) | ![After](after/after-context-connector-open-390.png) |
-| CRM_MODEL_UNCONFIGURED · phone | ![Before](before/before-CRM_MODEL_UNCONFIGURED-390.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-390.png) |
-| CRM_MAPPING_INVALID · phone | ![Before](before/before-CRM_MAPPING_INVALID-390.png) | ![After](after/after-CRM_MAPPING_INVALID-390.png) |
-| CRM_MODEL_CONFLICT · phone | ![Before](before/before-CRM_MODEL_CONFLICT-390.png) | ![After](after/after-CRM_MODEL_CONFLICT-390.png) |
+| context-connector-open · desktop | Before | After |
+| CRM_MODEL_UNCONFIGURED · desktop | Before | After |
+| CRM_MAPPING_INVALID · desktop | Before | After |
+| CRM_MODEL_CONFLICT · desktop | Before | After |
+| context-connector-open · phone | Before | After |
+| CRM_MODEL_UNCONFIGURED · phone | Before | After |
+| CRM_MAPPING_INVALID · phone | Before | After |
+| CRM_MODEL_CONFLICT · phone | Before | After |
 
 The Round 2/3 focused Turbo run completed successfully on Minis at
 `d887e5e4f2`: 44/44 tasks, API outreach 33/33 and customer services 6/6,
@@ -317,10 +317,10 @@ No API TypeScript pass is claimed for that revision.
 
 | Round 4 state and device | Before | After |
 | --- | --- | --- |
-| create-lost-response · desktop | ![Before](before/before-create-lost-response-1280.png) | ![After](after/after-create-lost-response-1280.png) |
-| create-storage-blocked · desktop | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-1280.png) |
-| create-lost-response · phone | ![Before](before/before-create-lost-response-390.png) | ![After](after/after-create-lost-response-390.png) |
-| create-storage-blocked · phone | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-390.png) |
+| create-lost-response · desktop | Before | After |
+| create-storage-blocked · desktop | New recovery-storage refusal; no prior equivalent. | After |
+| create-lost-response · phone | Before | After |
+| create-storage-blocked · phone | New recovery-storage refusal; no prior equivalent. | After |
 
 Round 4 confirmation follow-up: the native receipt contract requires original
 POST reconciliation after an uncertain Confirm response. The UI now persists

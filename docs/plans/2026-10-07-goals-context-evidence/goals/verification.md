@@ -20,8 +20,8 @@ The database regressions cover immutable original and amended assignments, stale
 
 At `014e7ba07`, `NESSIE_API_PORT=5706 NESSIE_ADMIN_PORT=5707 NAV_E2E_ADMIN_MODE=dev pnpm --filter @nessie/admin test:e2e:goals` passed headlessly at 1280 and 390 pixels. It exercises actual `OutcomeJobMessage`, shared Goal controls and the ticket activation control used by the existing ticket work surface. Pause, Resume, revoked-source Stop and explicit ticket activation were observed, with zero page errors and no horizontal overflow. Both screenshots were visually inspected.
 
-- [Desktop](goals-1280.png)
-- [Phone](goals-390.png)
+- Desktop
+- Phone
 
 The browser fixture uses a bounded fake API, so it proves rendering and client interaction, not authenticated stack persistence. The database tests provide separate persisted lifecycle proof. A full TaskDetail wrapper, real-provider execution, compaction/restart with actual admitted provider bytes, and browser/form session continuity are integrated acceptance items owned by the parent/context/worker tranches; these screenshots do not establish them.
 
@@ -43,7 +43,7 @@ Goal dispatch now uses the same `inheritRunContextFields` projection as ordinary
 
 At `0255c15ed`, Windows `DATABASE_URL=… pnpm exec turbo run test:goals --filter=@nessie/worker --concurrency=2` passed all 32 Turbo tasks and 25 tests, including both actual PostgreSQL dispatch successor cases, with zero skips. Stable log: `Nessie-artifacts/goals-pins-tests-final.log`. Set goal also preserves the canonical structured mention list through the existing composer submission path; the existing recovery harness checks Goal request, principal address, attachment, credit cap and same-key replay together.
 
-At `8ee09bd45`, Windows `NESSIE_API_PORT=5706 NESSIE_ADMIN_PORT=5707 NAV_E2E_ADMIN_MODE=dev pnpm --filter @nessie/admin test:e2e:composer-send-recovery` passed headlessly. The existing composer submits a localized explicit Goal request with the picker-generated agent/principal address, attachment and credit cap; accepted-but-unanswered recovery replays the identical body/key. The test also retains its new-conversation recovery checks and reports zero page errors. The populated [phone doorway screenshot](set-goal-phone.png) was visually inspected. Set goal uses the shared square toolbar shape with a goal icon and localized accessible label/tooltip. The touched component's Windows ESLint check passed with exit 0. Stable logs: `Nessie-artifacts/goals-composer-final.log` and `goals-composer-lint.log`.
+At `8ee09bd45`, Windows `NESSIE_API_PORT=5706 NESSIE_ADMIN_PORT=5707 NAV_E2E_ADMIN_MODE=dev pnpm --filter @nessie/admin test:e2e:composer-send-recovery` passed headlessly. The existing composer submits a localized explicit Goal request with the picker-generated agent/principal address, attachment and credit cap; accepted-but-unanswered recovery replays the identical body/key. The test also retains its new-conversation recovery checks and reports zero page errors. The populated phone doorway screenshot was visually inspected. Set goal uses the shared square toolbar shape with a goal icon and localized accessible label/tooltip. The touched component's Windows ESLint check passed with exit 0. Stable logs: `Nessie-artifacts/goals-composer-final.log` and `goals-composer-lint.log`.
 
 The Windows `turbo run build typecheck lint --filter=@nessie/worker --concurrency=2 --continue` check at `0255c15ed` passed 94 of 96 tasks, including worker lint. Worker build and typecheck both failed solely on the parent-base `subtask-tools.test.ts:57` inferred child fixture lacking `task`. The parent reports that correction already integrated through `f487`; final build/typecheck verification belongs to the integrated branch. This owner run does not claim those two checks passed. Stable log: `Nessie-artifacts/goals-pins-checks-final.log`.
 

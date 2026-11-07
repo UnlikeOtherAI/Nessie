@@ -10,127 +10,127 @@ equivalent.
 
 | Before | After |
 | --- | --- |
-| ![Before](list-pending-before-1280.png) | ![After](list-pending-after-1280.png) |
+| Before | After |
 
 ## Dev column with sessions waiting on approvals, a question and another client — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](list-pending-before-390.png) | ![After](list-pending-after-390.png) |
+| Before | After |
 
 ## Session asks to run a command — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-command-before-1280.png) | ![After](request-command-after-1280.png) |
+| Before | After |
 
 ## Session asks to run a command — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-command-before-390.png) | ![After](request-command-after-390.png) |
+| Before | After |
 
 ## Session asks to change files — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-files-before-1280.png) | ![After](request-files-after-1280.png) |
+| Before | After |
 
 ## Session asks to change files — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-files-before-390.png) | ![After](request-files-after-390.png) |
+| Before | After |
 
 ## Session asks to use a tool — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-permission-before-1280.png) | ![After](request-permission-after-1280.png) |
+| Before | After |
 
 ## Session asks to use a tool — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-permission-before-390.png) | ![After](request-permission-after-390.png) |
+| Before | After |
 
 ## Session asks three questions — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-question-before-1280.png) | ![After](request-question-after-1280.png) |
+| Before | After |
 
 ## Session asks three questions — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-question-before-390.png) | ![After](request-question-after-390.png) |
+| Before | After |
 
 ## Session asks for a secret — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-secret-before-1280.png) | ![After](request-secret-after-1280.png) |
+| Before | After |
 
 ## Session asks for a secret — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-secret-before-390.png) | ![After](request-secret-after-390.png) |
+| Before | After |
 
 ## Request only the session’s own client can answer — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-elsewhere-before-1280.png) | ![After](request-elsewhere-after-1280.png) |
+| Before | After |
 
 ## Request only the session’s own client can answer — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-elsewhere-before-390.png) | ![After](request-elsewhere-after-390.png) |
+| Before | After |
 
 ## Earlier requests, unfolded, above a waiting one — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-settled-before-1280.png) | ![After](request-settled-after-1280.png) |
+| Before | After |
 
 ## Earlier requests, unfolded, above a waiting one — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-settled-before-390.png) | ![After](request-settled-after-390.png) |
+| Before | After |
 
 ## Shared viewer reading two waiting requests — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-readonly-before-1280.png) | ![After](request-readonly-after-1280.png) |
+| Before | After |
 
 ## Shared viewer reading two waiting requests — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-readonly-before-390.png) | ![After](request-readonly-after-390.png) |
+| Before | After |
 
 ## Answer refused by the computer — 1280 px
 
 | Before | After |
 | --- | --- |
-| New state; no earlier equivalent. | ![After](request-delivery-failed-after-1280.png) |
+| New state; no earlier equivalent. | After |
 
 ## Answer refused by the computer — 390 px
 
 | Before | After |
 | --- | --- |
-| New state; no earlier equivalent. | ![After](request-delivery-failed-after-390.png) |
+| New state; no earlier equivalent. | After |
 
 ## Toasts when the reader’s own sessions need them or end a turn — 1280 px
 
 | Before | After |
 | --- | --- |
-| New state; no earlier equivalent. | ![After](live-toast-after-1280.png) |
+| New state; no earlier equivalent. | After |
 
 ## Follow-ups: the bell, the push switch and answer refusals
 
@@ -149,82 +149,82 @@ pinned by `admin/test/dev-live-sessions.test.ts` and the suite's socket drop.
 
 | Before | After |
 | --- | --- |
-| ![Before](bell-sessions-before-1280.png) | ![After](bell-sessions-after-1280.png) |
+| Before | After |
 
 ### Bell rows for coding sessions, open — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](bell-sessions-before-390.png) | ![After](bell-sessions-after-390.png) |
+| Before | After |
 
 ### Settings › Notifications, push switches — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](settings-coding-sessions-before-1280.png) | ![After](settings-coding-sessions-after-1280.png) |
+| Before | After |
 
 ### Settings › Notifications, push switches — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](settings-coding-sessions-before-390.png) | ![After](settings-coding-sessions-after-390.png) |
+| Before | After |
 
 ### Answer refused: the request had already ended — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-not-pending-before-1280.png) | ![After](request-refused-not-pending-after-1280.png) |
+| Before | After |
 
 ### Answer refused: the request had already ended — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-not-pending-before-390.png) | ![After](request-refused-not-pending-after-390.png) |
+| Before | After |
 
 ### Answer refused: only the session’s own program can answer — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-not-answerable-before-1280.png) | ![After](request-refused-not-answerable-after-1280.png) |
+| Before | After |
 
 ### Answer refused: only the session’s own program can answer — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-not-answerable-before-390.png) | ![After](request-refused-not-answerable-after-390.png) |
+| Before | After |
 
 ### Answer refused: another answer is already on its way — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-already-answered-before-1280.png) | ![After](request-refused-already-answered-after-1280.png) |
+| Before | After |
 
 ### Answer refused: another answer is already on its way — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-already-answered-before-390.png) | ![After](request-refused-already-answered-after-390.png) |
+| Before | After |
 
 ### Answer refused: the answer does not fit the request — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-invalid-before-1280.png) | ![After](request-refused-invalid-after-1280.png) |
+| Before | After |
 
 ### Answer refused: the answer does not fit the request — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-invalid-before-390.png) | ![After](request-refused-invalid-after-390.png) |
+| Before | After |
 
 ### Answer refused: the computer is not answering — 1280 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-offline-before-1280.png) | ![After](request-refused-offline-after-1280.png) |
+| Before | After |
 
 ### Answer refused: the computer is not answering — 390 px
 
 | Before | After |
 | --- | --- |
-| ![Before](request-refused-offline-before-390.png) | ![After](request-refused-offline-after-390.png) |
+| Before | After |

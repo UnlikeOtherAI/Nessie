@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installApi } from './api.mjs'
 
@@ -10,7 +11,7 @@ const before = process.env.PRODUCT_USAGE_BEFORE === '1'
 const live = process.env.PRODUCT_USAGE_LIVE === '1'
 const endpoint = 'https://unlikeotherai.com/_metrics-qa/v1/collect/nessie'
 process.env.VITE_PRODUCT_ANALYTICS_ENDPOINT = endpoint
-const output = resolve(process.env.PRODUCT_USAGE_SCREENSHOTS ?? resolve(REPO_ROOT, 'docs/screenshots/product-usage'), before ? 'before' : 'after')
+const output = resolve(process.env.PRODUCT_USAGE_SCREENSHOTS ?? resolve(homedir(), '.nessie', 'testing', 'product-usage', 'screenshots'), before ? 'before' : 'after')
 await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,

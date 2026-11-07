@@ -15,7 +15,7 @@ browser journey covers destination controls against stateful mocks. Provider
 setup remains automatic.
 
 Product decisions and Twilio documentation checked on **8 October 2026**.
-The [number detail captures](../plans/2026-10-20-agent-telephone-voice/screenshots/)
+The number detail captures
 pair `number-before-team` with `number-after-team` at 390 px and 1280 px:
 the same sampled UK number, team ownership and viewport size. Separate
 `number-after-personal` captures show the named owner's state. The base

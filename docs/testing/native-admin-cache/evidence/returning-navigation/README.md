@@ -22,8 +22,8 @@ It also retains the earlier final batch and the live-production timing limits.
 
 | Before | After |
 | --- | --- |
-| Desktop, 1280 × 800: ![Baseline desktop restart](desktop-baseline-held.png) | Desktop, 1280 × 800: ![Restored desktop navigation](desktop-final-held.png) |
-| Phone, 390 × 844: ![Baseline phone restart](phone-baseline-held.png) | Phone, 390 × 844: ![Restored phone navigation](phone-final-held.png) |
+| Desktop, 1280 × 800: Baseline desktop restart | Desktop, 1280 × 800: Restored desktop navigation |
+| Phone, 390 × 844: Baseline phone restart | Phone, 390 × 844: Restored phone navigation |
 
 [Receipt](receipt.json) pins sources and screenshot hashes.
 [Raw results](navigation-results.json) retain the held HTTP requests and outcomes.
