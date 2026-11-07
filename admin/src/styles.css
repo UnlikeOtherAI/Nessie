@@ -1489,7 +1489,13 @@ html:has([data-phone-navigation-layout="single"]) body {
    lives here, not in a `pb-*` utility: the unlayered rule above beats every
    layered Tailwind padding on this aside. */
 .admin-shell > aside.admin-sidebar-rail {
-  padding-bottom: calc(24px + var(--nessie-native-bottom-overlay, 0px) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--admin-rail-bottom-gap, 24px) + var(--nessie-native-bottom-overlay, 0px) + env(safe-area-inset-bottom));
+}
+
+/* Native tablet chrome owns the account menu. The plus is the final control,
+   so it needs only the small edge gap, with the safe area still held clear. */
+.admin-sidebar-rail--native-toolbar {
+  --admin-rail-bottom-gap: 8px;
 }
 
 /* The pinned list column takes one clearance more than the surfaces above:
@@ -1567,7 +1573,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 }
 
 .admin-frame.has-native-android-shell .admin-shell > aside.admin-sidebar-rail {
-  padding-bottom: calc(24px + var(--nessie-native-dock-clearance));
+  padding-bottom: calc(var(--admin-rail-bottom-gap, 24px) + var(--nessie-native-dock-clearance));
 }
 
 /* On an Android phone the contextual list is inside the navigation page, not
@@ -3549,9 +3555,8 @@ html[data-desktop-platform='linux'] #root {
   color: #c8c8c8;
 }
 
-/* The rail's creation control intentionally has no label: its compact
-   plus-button placement mirrors the native phone action and keeps it directly
-   above the account avatar, where it remains available from every team. */
+/* The rail's creation control intentionally has no label. It sits above the
+   account avatar, or at the foot of the rail when native chrome owns identity. */
 .admin-rail-create-trigger {
   display: flex;
   width: 40px;
@@ -3566,6 +3571,10 @@ html[data-desktop-platform='linux'] #root {
   cursor: pointer;
   font-size: 21px;
   transition: background 120ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-sidebar-rail--native-toolbar .admin-rail-create-trigger {
+  margin-bottom: 0;
 }
 
 .admin-rail-create-trigger:hover,
