@@ -11,48 +11,18 @@ const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
 const results = []
 const before = process.env.NATIVE_ADMIN_CACHE_BEFORE === '1'
 const decline = before ? 'Cancel' : 'Not now'
-const apiErrors = []
-const traceCache = async (context, diagnostics = false) => {
-  await context.addInitScript(() => {
+const traceCache = (context) => context.addInitScript(() => {
   const Original = window.MessageChannel
   window.__cacheReplies = []
   window.MessageChannel = class extends Original {
     constructor() {
       super()
-      this.port1.addEventListener('message', (event) => window.__cacheReplies.push(event.data))
+      this.port1.addEventListener('message', (event) => {
+        if (event.data?.protocol === 1) window.__cacheReplies.push(event.data)
+      })
     }
   }
-  })
-  if (!diagnostics || process.env.NATIVE_ADMIN_CACHE_DIAGNOSTICS !== '1') return
-  const debug = await context.newCDPSession(context.pages()[0])
-  debug.on('Debugger.paused', async (event) => {
-    try {
-      if (event.data?.objectId) {
-        const result = await debug.send('Runtime.callFunctionOn', { objectId: event.data.objectId,
-          functionDeclaration: 'function() { return { name: this.name, code: this.code, details: this.details }; }',
-          returnByValue: true })
-        if (result.result.value?.code === 'INVALID_RESPONSE') {
-          for (const frame of event.callFrames.slice(0, 2)) {
-            for (const scope of frame.scopeChain.filter((scope) => scope.type === 'local')) {
-              const local = await debug.send('Runtime.getProperties', { objectId: scope.object.objectId })
-              const response = local.result.find((property) => property.value?.className === 'Response')
-              if (response?.value?.objectId) {
-                const url = await debug.send('Runtime.callFunctionOn', { objectId: response.value.objectId,
-                  functionDeclaration: 'function() { return this.url; }', returnByValue: true })
-                result.result.value.url = url.result.value
-              }
-            }
-          }
-          apiErrors.push(result.result.value)
-          if (apiErrors.length > 50) apiErrors.shift()
-        }
-      }
-    } catch { /* A destroyed context has no live exception object. */ }
-    finally { await debug.send('Debugger.resume').catch(() => undefined) }
-  })
-  await debug.send('Debugger.enable')
-  await debug.send('Debugger.setPauseOnExceptions', { state: 'all' })
-}
+})
 for (const [device, options] of Object.entries({
   desktop: { viewport: { width: 1280, height: 800 }, formFactor: 'ipad' },
   phone: { viewport: { width: 390, height: 844 }, formFactor: 'phone' },
@@ -179,7 +149,7 @@ for (const [device, options] of Object.entries({
     await context.close()
     fixture.failApi(threadPath, null)
     context = await openNativeCacheContext(profile, options)
-    await traceCache(context, true)
+    await traceCache(context)
     page = context.pages()[0]
     page.setDefaultTimeout(30_000)
     await page.goto(`${fixture.origin}/channels`)
@@ -243,7 +213,6 @@ for (const [device, options] of Object.entries({
       replies: await page.evaluate(() => window.__cacheReplies),
       revision: await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'),
       url: page.url(),
-      apiErrors,
       body: await page.locator('body').innerText(), requests: fixture.requests }, null, 2))
     throw error
   } finally { await context.close(); await fixture.close() }
