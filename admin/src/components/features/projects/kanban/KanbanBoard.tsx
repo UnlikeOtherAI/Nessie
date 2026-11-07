@@ -248,7 +248,7 @@ export const KanbanBoard = ({
     tasks: taskById, orderedTasks, containers: items, onMoveTask,
     onSettled: settleNearestPage, canDrop, disabled: readOnly,
   })
-  useKanbanSiteAgent(rootRef, { readOnly, tasks: taskById, columns: drawnColumns.filter((column) => !column.archived),
+  useKanbanSiteAgent(rootRef, { readOnly, tasks: taskById, columns: drawnColumns,
     open: onOpenTask, drop: drag.performDrop })
   const isDraggingCard = Boolean(drag.activeId)
   const detachedDrop = drag.activeId && taskById.get(drag.activeId)?.parentTaskId && drag.intent?.kind === 'edge'

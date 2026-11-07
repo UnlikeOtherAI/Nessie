@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { verifyCardOperations } from './card-operations.mjs'
+import { verifyArchivedCards } from './archived-cards.mjs'
 import { inspect, invoke, semantic, clickObserved } from './page-driver.mjs'
 
 const evidence = resolve(process.env.SITE_AGENT_CANVAS_EVIDENCE_DIR ?? '')
@@ -27,9 +28,11 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     await verifyCardOperations({ page, width, inspect, invoke, semantic, clickObserved,
       url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban${native ? '&native=1' : ''}` })
+    await verifyArchivedCards({ page, width, inspect, invoke, semantic, clickObserved,
+      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban${native ? '&native=1' : ''}` })
     assert.deepEqual(errors, [])
     await page.screenshot({ path: resolve(evidence, `cards-${width}.png`) })
-    records.push({ width, transport: native ? 'native WebMCP' : 'page MCP', cardOpen: true, independentColumnScroll: true, columnMove: true, managedRefused: true, readOnly: true })
+    records.push({ width, transport: native ? 'native WebMCP' : 'page MCP', cardOpen: true, archivedScrollAndOpen: true, archivedDestinationRefused: true, independentColumnScroll: true, columnMove: true, managedRefused: true, readOnly: true })
     await context.close()
   }
   await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ records }, null, 2))

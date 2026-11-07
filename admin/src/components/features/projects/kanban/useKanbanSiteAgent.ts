@@ -13,7 +13,7 @@ const schema = (properties: Record<string, unknown>, required: string[]) => ({
 /** The semantic move enters exactly the same drop owner as mouse, touch and keyboard dragging. */
 export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input: {
   readOnly: boolean; tasks: Map<string, BoardCardDisplayRecord>
-  columns: readonly { id: string; name: string }[]
+  columns: readonly { id: string; name: string; archived?: boolean }[]
   open: (task: { id: string }) => void
   drop: (id: string, destination: DropIntent) => Promise<{ status: 'failed' | 'dispatched'; error?: string }>
 }) => {
@@ -34,7 +34,7 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
         .filter((column) => siteAgentElementInView(element, column)).flatMap((column) => {
           const record = input.columns.find((candidate) => candidate.id === column.dataset.kanbanColumn)
           const scroller = column.querySelector<HTMLElement>('[data-kanban-scroll]')
-          return record ? [{ ref: refs.current.observe(column, 'data-kanban-column'), name: record.name,
+          return record ? [{ ref: refs.current.observe(column, 'data-kanban-column'), name: record.name, archived: Boolean(record.archived),
             canScrollUp: Boolean(scroller && scroller.scrollTop > 0),
             canScrollDown: Boolean(scroller && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1),
           }] : []
@@ -96,6 +96,9 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
         ?? refs.current.resolve(root.current, args.targetRef, 'data-kanban-group')
       if (!source || !target || input.readOnly || options.signal.aborted) {
         return { status: 'failed', error: 'current_kanban_target_required' }
+      }
+      if (column && input.columns.find(candidate => candidate.id === column)?.archived) {
+        return { status: 'failed', error: 'kanban_archived_destination_unavailable' }
       }
       if (column && args.placement === 'inside') return { status: 'failed', error: 'kanban_group_target_required' }
       refs.current.clear()
