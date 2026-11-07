@@ -26,7 +26,7 @@ App Store delivery.
 
 **“Put the latest build on my phone/tablet” means a self-contained, direct
 device deployment.** Build the `mobile` `device` profile, install that exact
-IPA on each named physical device with `xcrun devicectl`, launch it, and verify
+IPA on each named physical device through the [identity-checked iOS installer](../testing/ios-device-updates.md), launch it, and verify
 that it remains running. Do not treat an EAS download link as delivery.
 
 This is the default unless the request explicitly names TestFlight, a store
