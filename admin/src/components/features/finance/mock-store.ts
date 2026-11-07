@@ -28,6 +28,6 @@ export const updateFinanceMock = (update: (current: Snapshot) => Snapshot): void
   listeners.forEach(listener => listener())
 }
 export const resetFinanceMock = (): void => updateFinanceMock(current => ({
-  ...initial, state: { ...defaults }, epoch: current.epoch + 1,
+  ...initial, state: { ...defaults }, menuScreen: current.menuScreen, epoch: current.epoch + 1,
 }))
 export const useFinanceMock = (): Snapshot => useSyncExternalStore(subscribe, getSnapshot, getSnapshot)

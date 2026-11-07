@@ -57,6 +57,7 @@ try {
       await click('Choose another team', 'permitted_teams')
       await click('Open Retail', 'retail_empty')
     }
+    await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
     const retailBefore = await capture(page, `retail-before-${width}`)
     if (width === 390) {
       await page.getByRole('navigation', { name: 'Main navigation', exact: true })
