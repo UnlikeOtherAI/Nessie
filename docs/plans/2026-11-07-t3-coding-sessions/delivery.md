@@ -22,6 +22,13 @@ and gateway consumers start only after their required foundation commits have
 landed, from that updated integration base. Do not let twenty workers invent
 twenty incompatible command, state or environment schemas in parallel.
 
+The source-only portion of T19 can proceed from the integrated C02 capsule:
+implement and test the shared mounted-URL patch against pinned client helpers.
+It must not add account/bootstrap integration, gateway assumptions beyond the
+agreed environment base path, or a parallel session state implementation. T19's
+UOA registration and live client acceptance still wait for T08/T09. No runtime
+consumer or provider starts early through this exception.
+
 T02 is a substantial extraction/refactor, not installation of `t3@0.1.7` or a
 wrapper around `runServer`. Its required proof includes:
 
