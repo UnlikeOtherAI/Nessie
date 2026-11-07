@@ -193,6 +193,16 @@ test('component build inputs select their own image instead of every component',
   }
 });
 
+test('admin archive and numbering entrypoints rebuild only the admin image', () => {
+  for (const file of ['infrastructure/docker/publish-admin-archive.sh', 'infrastructure/docker/number-admin-release.sh']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.image_admin, true, file);
+    for (const key of ['image_app', 'image_web', 'desktop', 'windows_native', 'smoke']) {
+      assert.equal(scope[key], false, `${file}: ${key}`);
+    }
+  }
+});
+
 test('main scope uses a successful ancestor of its own workflow, leaving failed changes in the diff', () => {
   const run = (id, extra = {}) => ({ id, conclusion: 'success', event: 'push', head_branch: 'main',
     path: '.github/workflows/ci.yml', head_repository: { full_name: 'UnlikeOtherAI/Nessie' },
