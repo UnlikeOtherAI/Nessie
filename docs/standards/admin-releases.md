@@ -15,6 +15,9 @@ The declaration participates in the bundle identity. Tests, documentation,
 API-only deployments that reuse the admin image, restarts and deployment retries
 do not change an unchanged admin bundle's release number. Returning to a
 previously deployed bundle retains its original number.
+Public cache-controller scripts also participate in release identity, while
+remaining outside the accepted runtime file inventory as required for worker
+upgrades. A controller-only change therefore receives a new release number.
 
 ## Deployment allocation
 

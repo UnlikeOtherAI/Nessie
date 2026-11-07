@@ -8,13 +8,13 @@
     "currentVersion": "Aktuelle Version",
     "newVersion": "Neue Version",
     "earlierVersion": "Frühere Version",
-    "apiFailure": "Einige Inhalte konnten nicht geladen werden. Eine neuere Version von Nessie ist verfügbar. Aktualisiere Nessie und versuche es dann erneut.",
+    "apiFailure": "Einige Inhalte konnten nicht geladen werden. Eine neuere Version von Nessie ist verfügbar. Beim Aktualisieren wird Nessie neu geladen. Abbrechen behält deine aktuelle Version bei.",
     "title": "Nessie aktualisieren?",
     "description": "Eine neue Version ist verfügbar. Die Aktualisierung lädt Nessie neu. Mit Abbrechen behalten Sie Ihre aktuelle Version.",
     "update": "Aktualisieren",
     "cancel": "Abbrechen",
     "updating": "Wird aktualisiert…",
-    "failed": "Die Aktualisierung konnte nicht abgeschlossen werden. Ihre aktuelle Version ist weiterhin verfügbar. Versuchen Sie es erneut."
+    "failed": "Die Aktualisierung wurde nicht abgeschlossen. Deine aktuelle Version ist unverändert. Versuche es erneut oder brich ab, um sie weiter zu verwenden."
   },
   "desktopUpdate": {
     "title": "Nessie aktualisieren?",
