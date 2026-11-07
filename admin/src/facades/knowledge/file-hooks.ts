@@ -6,6 +6,7 @@ import { refreshWrittenKnowledgePage } from './written-directory'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AttachmentRecordSchema, type AttachmentRecord } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import {
   startFileUpload,
   uploadFileWithProgress,
@@ -75,7 +76,11 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
       ),
     // Both callers say a refusal where it happened — the upload dialog's error
     // line and the Markdown editor's status line — so the app-wide toast stays quiet.
-    onError: () => undefined,
+    onError: (error) => {
+      if (error instanceof ApiClientError && error.code === 'KNOWLEDGE_FILE_VERSION_CONFLICT' && pageId && spaceId) {
+        return refreshWrittenKnowledgePage(queryClient, apiClient, { id: pageId, spaceId }, true)
+      }
+    },
     onSuccess: (version) => {
       if (spaceId) void refreshWrittenKnowledgePage(queryClient, apiClient, { id: version.pageId, spaceId }, true)
       else {

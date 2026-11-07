@@ -24,6 +24,8 @@ import { clientsTemplateTools } from './tools/clients-templates.js'
 import { clientsServiceTools } from './tools/clients-services.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
+import { documentFileTools } from './tools/document-files.js'
+import { documentPackageTools } from './tools/document-packages.js'
 import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
@@ -51,6 +53,8 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...labelTools(),
   ...taskTypeTools(),
   ...documentTools(),
+  ...documentFileTools(),
+  ...documentPackageTools(),
   ...documentPublishTools(),
   ...spreadsheetTools(),
   ...clientsConversationTools(),
@@ -120,6 +124,9 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
         + 'description or comment is `![alt](/api/attachments/<id>)` after '
         + 'nessie_task_attachment_add. '
         + 'Documents are the knowledge base. '
+        + 'nessie_doc_get names each document’s editing tools: native document drafts, nessie_sheet_* spreadsheets, '
+        + 'wireframe package deltas, or original-file source reads and version writes for every uploaded format. '
+        + 'Preserve binary formats with a format-aware editor; never save extracted text over original file bytes. '
         + 'Clients is the team’s customer side: nessie_clients_conversation_list is its inbox across '
         + 'email, SMS, Facebook, Instagram and website chat; contacts, contact lists, newsletters '
         + '(prepared here, sent by a person) and contact forms sit beside it. '
