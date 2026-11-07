@@ -7,13 +7,14 @@ import { PageBody } from '../../shared/PageBody'
 import { Icon } from '../../primitives/icons'
 import { MockNodes } from './MockNodes'
 import { financeMockPath } from './mock-routes'
-import { resetFinanceMock, updateFinanceMock, useFinanceMock } from './mock-store'
+import { updateFinanceMock, useFinanceMock } from './mock-store'
 import { mockText, visibleHeaderControls, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
 import manifest from './data/manifest.json'
 import navigation from './data/navigation.json'
 import { applyMockFormAction } from './mock-form-state'
 import { financePresentation } from './mock-presentation'
 import { FinanceHelpLayout } from './FinanceHelpLayout'
+import { financePresentationText } from './finance-presentation-copy'
 
 const loadScreens = (phone: boolean) => phone ? import('./data/mobile.json') : import('./data/desktop.json')
 const messageFields: Record<string, string> = { agent_request: 'textarea_1615', agent_personal: 'textarea_2507' }
@@ -72,7 +73,8 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
     act, navigate,
     field: (id, value) => updateFinanceMock(current => ({ ...current, fields: { ...current.fields, [`${screenId}:${id}`]: value } })),
   }
-  const title = (manifest.titles as Record<string, string>)[screenId]
+  const sourceTitle = (manifest.titles as Record<string, string>)[screenId]
+  const title = sourceTitle ? financePresentationText(sourceTitle) : undefined
   const content = presentation?.content ?? []
   const hasHeader = content[0]?.component === 'row'
   const header = visibleHeaderControls(hasHeader ? content[0]!.children ?? [] : [], snapshot.state)
@@ -89,13 +91,6 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
       actions={actions} />
     <PageBody>
       <div className="grid min-w-0 gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--line)] pb-2 text-sm">
-        <p className="text-[color:var(--tx2)]">{t('mockNotice')}</p>
-        <div className="flex flex-wrap gap-3">
-          <button className="min-h-11 underline" type="button" onClick={() => navigate('review_map')}>{t('allScreens')}</button>
-          <button className="min-h-11 underline" type="button" onClick={resetFinanceMock}>{t('reset')}</button>
-        </div>
-      </div>
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
