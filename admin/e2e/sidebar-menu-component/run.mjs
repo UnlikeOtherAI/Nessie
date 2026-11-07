@@ -138,7 +138,7 @@ const assertStarred = async (page) => {
     for (const row of await starred.locator('[data-menu-item="row"]').all()) {
       await row.locator('[data-menu-part="menu"]').click()
       const panel = page.getByRole('menu')
-      await panel.getByRole('menuitem', { name: 'Remove star', exact: true }).click()
+      await panel.getByRole('menuitem', { name: /^(Remove star|Star)$/u }).click()
       await panel.waitFor({ state: 'detached' })
     }
   }

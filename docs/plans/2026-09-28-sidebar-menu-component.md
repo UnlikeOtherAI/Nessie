@@ -335,8 +335,9 @@ in this order:
   label naming the row. The star and the "⋯" are buttons with names, reached
   by Tab, showing the ordinary focus ring.
 - Starred rows omit the inline star: the section already names that state.
-  Their existing removal action lives in the row’s “⋯” menu, alongside any
-  project actions. Unstarred rows retain their inline Star control.
+  Their star action lives in the row’s “⋯” menu, alongside any project actions.
+  A channel inherited from a starred project keeps its own actual star state.
+  Rows outside Starred retain their inline Star control.
 - Loading and error states are announced (`role="status"`, `role="alert"`).
 - The menu is a navigation list with disclosures. It does not take
   `role="tree"`: that role promises arrow-key behaviour this component does
