@@ -316,7 +316,8 @@
     "settings": "Settings",
     "knowledge": "Docs",
     "projects": "Projects",
-    "dev": "Dev"
+    "dev": "Dev",
+    "finance": "Finance"
   },
   "threadPanel": {
     "thread": "Thread",

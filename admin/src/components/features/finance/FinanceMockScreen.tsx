@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useViewport } from '../../../hooks/useViewport'
+import { ScreenHeader } from '../../shared/ScreenHeader'
+import { PageBody } from '../../shared/PageBody'
+import { Sheet } from '../../overlays/Sheet'
+import { Icon } from '../../primitives/icons'
+import { MockNodes } from './MockNodes'
+import { financeMockPath } from './mock-routes'
+import { resetFinanceMock, updateFinanceMock, useFinanceMock } from './mock-store'
+import { mockText, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
+import manifest from './data/manifest.json'
+
+const loadScreens = (phone: boolean) => phone ? import('./data/mobile.json') : import('./data/desktop.json')
+
+/** Native Nessie controls over the complete, authored Finance mock inventory. */
+export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
+  const { t } = useTranslation('finance')
+  const open = useOpenRoute()
+  const phone = !useViewport().atLeast.md
+  const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
+  const [overlay, setOverlay] = useState<string | null>(null)
+  const snapshot = useFinanceMock()
+  useEffect(() => {
+    let current = true
+    void loadScreens(phone).then(module => {
+      if (current) setLoaded({ phone, screens: module.default as unknown as Record<string, MockScreen> })
+    })
+    return () => { current = false }
+  }, [phone])
+  const screen = loaded?.phone === phone ? loaded.screens[`${phone ? 'm_' : ''}${screenId}`] : undefined
+  const navigate = (route: string) => { setOverlay(null); void open(financeMockPath(route)) }
+  const act = (actions: MockAction[]) => {
+    let destination: string | undefined
+    updateFinanceMock(current => {
+      const state = { ...current.state }
+      for (const action of actions) {
+        if (action.type === 'set_state' && action.stateKey) state[action.stateKey] = action.value ?? null
+        if (action.type === 'toggle' && action.stateKey) state[action.stateKey] = !state[action.stateKey]
+        if (action.type === 'navigation') destination = action.targetRoute
+        if (action.type === 'open_overlay') setOverlay(action.targetOverlay ?? null)
+        if (action.type === 'close_overlay') setOverlay(null)
+      }
+      return { ...current, state }
+    })
+    if (destination) navigate(destination)
+  }
+  const runtime: MockRuntime = {
+    state: snapshot.state,
+    fields: Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
+      .map(([key, value]) => [key.slice(screenId.length + 1), value])),
+    act, navigate,
+    field: (id, value) => updateFinanceMock(current => ({ ...current, fields: { ...current.fields, [`${screenId}:${id}`]: value } })),
+  }
+  const title = (manifest.titles as Record<string, string>)[screenId]
+  const header = screen?.content[0]?.component === 'row' ? screen.content[0].children ?? [] : []
+  const help = header.find(node => node.interaction?.some(action => action.type === 'toggle' || action.type === 'open_overlay'))
+  const back = header.find(node => node.props?.label === 'Back')
+  const actions = header.filter(node => node.component === 'button' && node !== help && node !== back).map(node => ({
+    id: node.id, label: mockText(node.props?.label), priority: 1, primary: node.props?.variant === 'primary',
+    onSelect: () => act(node.interaction ?? []),
+  }))
+  const overlayContent = screen?.overlays.find(item => item.id === overlay)
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
+    <ScreenHeader title={title ?? t('notFound')} onBack={back ? () => act(back.interaction ?? []) : undefined}
+      leading={<Icon name={screenId.startsWith('receipt') ? 'fileText' : 'credits'} size="lg" />}
+      actions={[...actions, ...(help ? [{ id: 'finance-help', label: t('help'), priority: 0,
+        onSelect: () => act(help.interaction ?? []) }] : [])]} />
+    <PageBody>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--line)] pb-3 text-sm">
+        <p className="text-[color:var(--tx2)]">{t('mockNotice')}</p>
+        <div className="flex flex-wrap gap-3">
+          <button className="min-h-11 underline" type="button" onClick={() => navigate('review_map')}>{t('allScreens')}</button>
+          <button className="min-h-11 underline" type="button" onClick={resetFinanceMock}>{t('reset')}</button>
+        </div>
+      </div>
+      {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
+        : <div className="grid min-w-0 gap-5">
+          <div className="flex flex-wrap items-center gap-3"><MockNodes nodes={screen.context} runtime={runtime} /></div>
+          <MockNodes key={snapshot.epoch}
+          nodes={header.length ? screen.content.slice(screen.content[1]?.component === 'divider' ? 2 : 1) : screen.content}
+          runtime={runtime} /></div>}
+    </PageBody>
+    <Sheet open={Boolean(overlayContent)} onClose={() => setOverlay(null)} title={t('help')} side="right" size="md">
+      <div className="grid h-full content-start gap-4 overflow-y-auto bg-[color:var(--main)] p-5">
+        <button type="button" className="min-h-11 text-right underline" onClick={() => setOverlay(null)}>{t('close')}</button>
+        <MockNodes key={snapshot.epoch} nodes={overlayContent?.content ?? []} runtime={runtime} />
+      </div>
+    </Sheet>
+  </div>
+}

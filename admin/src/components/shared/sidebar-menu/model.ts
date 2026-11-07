@@ -10,7 +10,7 @@ import type { IconName } from '../../primitives/icons'
  */
 
 export type SidebarMenuId =
-  | 'channels' | 'projects' | 'dev' | 'admin' | 'settings' | 'clients' | 'documents'
+  | 'channels' | 'projects' | 'dev' | 'admin' | 'settings' | 'finance' | 'clients' | 'documents'
 
 export type SidebarMenuAction = {
   disabled?: boolean

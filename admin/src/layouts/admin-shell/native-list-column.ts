@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import { isReactNativeWebView } from '../../lib/native-shell'
+import { isReactNativeWebView, readNativeShellInfo } from '../../lib/native-shell'
 import {
   nativeChromeSuspended,
   subscribeNativeChromeSuspended,
@@ -54,9 +54,16 @@ export const describeListColumn = (
  */
 export const RETIRED_LIST_COLUMN: ListColumnMessage = { left: 0, right: 1, section: null }
 
+/** Retire unsupported Finance chrome rather than leaving a previous section's controls over it. */
+export const nativeListColumnForShell = (
+  message: ListColumnMessage, sections: readonly string[] | undefined,
+): ListColumnMessage =>
+  message.section === 'finance' && !sections?.includes('finance') ? RETIRED_LIST_COLUMN : message
+
 const post = (message: ListColumnMessage): void => {
+  const supported = nativeListColumnForShell(message, readNativeShellInfo()?.screenSections)
   ;(window as RnWindow).ReactNativeWebView?.postMessage(
-    JSON.stringify({ ...message, type: LIST_COLUMN_MESSAGE_TYPE }),
+    JSON.stringify({ ...supported, type: LIST_COLUMN_MESSAGE_TYPE }),
   )
 }
 

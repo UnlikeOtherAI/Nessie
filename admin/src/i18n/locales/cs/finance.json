@@ -1,0 +1,22 @@
+{
+  "title": "Finance",
+  "mockNotice": "Ukázková data · změny platí do obnovení stránky. Žádné skutečné finanční operace.",
+  "allScreens": "Všechny ukázkové obrazovky",
+  "reset": "Obnovit ukázková data",
+  "help": "Nápověda / chat",
+  "close": "Zavřít",
+  "loading": "Načítání ukázkové obrazovky…",
+  "notFound": "Tato ukázková obrazovka neexistuje.",
+  "menu": {
+    "overview": "Přehled",
+    "receipts": "Účtenky",
+    "transactions": "Transakce",
+    "accounts": "Účty",
+    "invoices": "Faktury",
+    "suppliers": "Dodavatelé",
+    "schedules": "Plánované zápisy",
+    "reports": "Přehledy",
+    "preferences": "Předvolby",
+    "review_map": "Všechny ukázkové obrazovky"
+  }
+}

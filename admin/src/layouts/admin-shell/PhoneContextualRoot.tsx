@@ -5,6 +5,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 
 const ROOT_TITLES: Record<string, string> = {
+  '/finance': 'finance',
   '/channels': 'channels', '/comms': 'comms', '/admin': 'admin', '/settings': 'settings',
   '/knowledge-base': 'knowledge', '/projects': 'projects', '/dev': 'dev',
 }

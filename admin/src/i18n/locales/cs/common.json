@@ -317,7 +317,8 @@
     "settings": "Nastavení",
     "knowledge": "Dokumenty",
     "projects": "Projekty",
-    "dev": "Vývoj"
+    "dev": "Vývoj",
+    "finance": "Finance"
   },
   "threadPanel": {
     "thread": "Vlákno",

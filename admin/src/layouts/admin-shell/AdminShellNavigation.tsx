@@ -1,3 +1,4 @@
+import { FinanceSidebarNav } from './FinanceSidebarNav'
 import { AdminSidebarNav } from './AdminSidebarNav'
 import { CommsSidebarNav } from './CommsSidebarNav'
 import { DevSidebarNav } from './DevSidebarNav'
@@ -81,6 +82,8 @@ export const buildShellNavigation = ({
       ? 'comms'
     : shell.isProjectsRoute
       ? 'projects'
+    : shell.isFinanceRoute
+      ? 'finance'
     : shell.isDevRoute
       ? 'dev'
       : shell.isAdminRoute || shell.isSettingsRoute
@@ -98,6 +101,8 @@ export const buildShellNavigation = ({
     null
   ) : shell.isCommsRoute ? (
     <CommsSidebarNav />
+  ) : shell.isFinanceRoute ? (
+    <FinanceSidebarNav />
   ) : shell.isDevRoute ? (
     <DevSidebarNav pathname={shell.pathname} />
   ) : shell.isProjectsRoute ? (

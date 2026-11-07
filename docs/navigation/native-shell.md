@@ -46,6 +46,14 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+The frontend-only Finance mock is reached from the native Clients menu on
+installed wrappers with fixed tabs. Its screen message uses their accepted
+Clients section while retaining the Finance path, title and Back action;
+wrappers advertising Finance receive its actual section. Browser and desktop
+navigation keep Finance immediately after Clients.
+An unsupported Finance list column retires the previous section's native
+creation controls instead of leaving them over the mock menu.
+
 Tablet shells advertise `navigation: sidebar` before the hosted UI loads. They
 render no native navigation tabs or floating creation controls. Builds with
 `tabletToolbar: true` retain the native tablet toolbar for team, history, search,

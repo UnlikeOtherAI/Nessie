@@ -60,6 +60,7 @@ export const useAdminShell = () => {
   const isCommsRoute = !matchesAdminRoute(location.pathname)
     && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail'));
   const isProjectsRoute = location.pathname.startsWith('/projects');
+  const isFinanceRoute = location.pathname === '/finance' || location.pathname.startsWith('/finance/');
   const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/');
   const isFeedbackRoute = location.pathname.startsWith('/feedback');
   const isAdminRoute = matchesAdminRoute(location.pathname);
@@ -435,6 +436,7 @@ export const useAdminShell = () => {
     isCommsRoute,
     isProjectsRoute,
     isDevRoute,
+    isFinanceRoute,
     isOwner,
     isAdmin,
     isSuperAdmin,

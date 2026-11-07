@@ -364,6 +364,7 @@
     "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs",
     "test:e2e:ticket-document-links": "node e2e/task-dialog/document-links-run.mjs",
     "test:e2e:crm-watch-recovery": "node e2e/crm-record-watch/recovery.mjs",
+    "test:e2e:finance-mock": "node e2e/finance-mock/run.mjs",
     "test:e2e:audio-preview": "node e2e/attachment-viewer/audio-preview-run.mjs",
     "test:project-archives": "node scripts/run-tests.mjs unit test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs"

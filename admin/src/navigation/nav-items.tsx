@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { matchSurface } from './surfaces';
+import { CircleDollarSign } from 'lucide-react';
 
 // Your settings — the pages about the person reading them, reached from the
 // avatar menu rather than the rail. No rail item is active there: the sidebar
@@ -21,6 +22,7 @@ export const matchesSettingsRoute = (pathname: string): boolean =>
 export type NavSectionId =
   | 'channels'
   | 'comms'
+  | 'finance'
   | 'projects'
   | 'dev'
   | 'knowledge'
@@ -55,6 +57,9 @@ const ChannelsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
     />
   </svg>
 );
+
+const FinanceIcon = ({ className }: { className?: string }) =>
+  <CircleDollarSign className={className} size={20} strokeWidth={1.8} />;
 
 const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
@@ -139,6 +144,10 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/comms',
     isActive: (pathname) => matchSurface(pathname)?.surface.section === 'comms',
     icon: CommsIcon,
+  },
+  {
+    id: 'finance', label: 'Finance', to: '/finance',
+    isActive: (pathname) => pathname === '/finance' || pathname.startsWith('/finance/'), icon: FinanceIcon,
   },
   {
     id: 'projects',
