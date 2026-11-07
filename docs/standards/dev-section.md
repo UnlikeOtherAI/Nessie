@@ -13,6 +13,10 @@ actually doing right now" is a question people ask about their work, not about
 their hardware, so the answer now lives beside Projects rather than inside the
 settings for a laptop.
 
+The planned full T3 coding-session experience, executor-owned runtime and shared
+client contract are specified in [the implementation plan](../plans/2026-11-07-t3-coding-sessions/overview.md).
+That plan records acceptance gaps; it does not change the shipped behavior described here.
+
 ## What it is: a window the owner can answer through
 
 A person opens Dev to see what is happening, to tell a stuck task from a
