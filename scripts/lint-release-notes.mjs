@@ -6,7 +6,7 @@ import { readReleaseNotes, NOTE_PATH } from '../admin/scripts/release-notes.mjs'
 export const lintReleaseNotes = async ({ cwd = process.cwd(), base, branch } = {}) => {
   const git = (args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
   await readReleaseNotes(resolve(cwd, 'admin/release-notes'))
-  const name = branch ?? process.env.GITHUB_HEAD_REF ?? process.env.GITHUB_REF_NAME ?? git(['branch', '--show-current'])
+  const name = branch ?? (process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || git(['branch', '--show-current']))
   if (name === 'main') return // Every contributing branch is gated before merge; main validates the complete catalog.
   const candidates = [base ?? process.env.RELEASE_NOTES_BASE, process.env.GITHUB_BASE_REF
     ? 'origin/' + process.env.GITHUB_BASE_REF : undefined, 'origin/main', 'main'].filter(Boolean)

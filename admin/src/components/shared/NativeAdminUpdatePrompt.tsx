@@ -12,7 +12,8 @@ const UpdatePrompt = ({ update }: { update: ReturnType<typeof nativeAdminUpdateS
   if (!update.release) return null
   return (
     <Dialog blocking description={t(update.apiFailure ? 'adminUpdate.apiFailure' : 'adminUpdate.description')}
-      dismissDisabled={update.updating} maxHeight="80dvh" size={showNotes ? 'lg' : 'md'}
+      dismissDisabled={update.updating} maxHeight="80dvh" maxWidth={showNotes ? 'min(40rem, 80dvw)' : undefined}
+      size={showNotes ? 'lg' : 'md'}
       onClose={() => { void dismissNativeAdminUpdate() }} open title={t('adminUpdate.title')}
       footer={<div className="flex flex-wrap justify-end gap-2 border-t border-[color:var(--sep)] pt-4">
         <button className="admin-button admin-button-secondary min-h-11 min-w-11" disabled={update.updating}

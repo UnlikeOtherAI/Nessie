@@ -70,7 +70,8 @@ The update prompt is the home and in-context doorway. Not now retains the
 accepted version and dismissal behavior. Show release notes expands the same
 centred dialog; Hide release notes collapses it. Header and decision buttons stay
 visible while the body scrolls. Both states fit within 80% of the dynamic
-viewport height and the shared safe-area/keyboard bounds. Notes have English
+viewport height and the shared safe-area/keyboard bounds; expansion also caps
+the width at 80% of the viewport. Notes have English
 language markup; all controls, loading, empty and recovery messages are translated
 in every supported locale. There is no machine translation of note content.
 
