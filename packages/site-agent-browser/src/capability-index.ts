@@ -213,7 +213,11 @@ export class WebMcpCapabilityIndex {
     const lease = this.leases.get(ref)
     const observed = this.current
     const revision = this.revision
-    if (!lease || !observed || observed.capabilityStatus !== 'ready'
+    // A partial generic page scan must not disable a complete, scoped application capability.
+    // Native/unscoped tools still require the full observation; an incomplete registry never executes.
+    const scopedPartial = lease && observed?.capabilityStatus === 'truncated'
+      && this.status === 'ready' && this.local.has(lease.key)
+    if (!lease || !observed || (observed.capabilityStatus !== 'ready' && !scopedPartial)
       || observed.capabilityFingerprint !== expected) return { status: 'failed', error: 'stale_capability' }
     try { if (bytes(canonicalCapabilityJson(args)) > 16_000) return { status: 'failed', error: 'invalid_arguments' } }
     catch { return { status: 'failed', error: 'invalid_arguments' } }
@@ -225,7 +229,7 @@ export class WebMcpCapabilityIndex {
     const tool = this.native.get(lease.key)
     const local = this.local.get(lease.key)
     if ((!tool && !local) || !definition || canonicalCapabilityJson(definition) !== lease.definition
-      || await fingerprint({ version: 1, status: this.status, tools: this.descriptors,
+      || await fingerprint({ version: 1, status: observed.capabilityStatus, tools: this.descriptors,
         native: this.definitions, controls: this.controls }) !== expected) {
       return { status: 'failed', error: 'stale_capability' }
     }
