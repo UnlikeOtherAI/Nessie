@@ -50,7 +50,7 @@ export const presentFinanceList = (screen: MockScreen, id: string, session: Fina
     }
     const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
     const text = financeNodeText(node, session.state)
-    const identity = `${route}:${text.split(' · ')[0]}`
+    const identity = node.id.startsWith('movement-') ? node.id : `${route}:${text.split(' · ')[0]}`
     if (seen.has(identity)) return false
     seen.add(identity)
     return text.toLocaleLowerCase('en-GB').includes(query)

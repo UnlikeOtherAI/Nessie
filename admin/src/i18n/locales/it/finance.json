@@ -92,5 +92,23 @@
   "reallocatePayment": "Riassegna pagamento",
   "viewInvoice": "Visualizza fattura",
   "recordRefund": "Registra rimborso",
-  "history": "Cronologia"
+  "history": "Cronologia",
+  "ledgerValidation": {
+    "required": "Compila i campi obbligatori.",
+    "amount": "Inserisci un importo finito con il numero di decimali consentito dalla valuta.",
+    "date": "Inserisci una data valida.",
+    "account": "Scegli un conto attivo con una valuta compatibile.",
+    "split": "La somma degli importi delle categorie deve corrispondere al totale della transazione.",
+    "difference": "Il saldo dell’estratto conto e quello riconciliato devono coincidere prima di terminare.",
+    "review": "Controlla questa registrazione prima di salvarla.",
+    "mapping": "La mappatura selezionata non corrisponde alle colonne disponibili nel file di origine."
+  },
+  "ledgerControls": {
+    "reviewCardPayment": "Controlla il pagamento della carta",
+    "recordCardPayment": "Registra il pagamento della carta",
+    "recordPurchase": "Registra l’acquisto",
+    "matchRefund": "Riconcilia il rimborso rimanente",
+    "reviewMatching": "Controlla la riconciliazione",
+    "reopenAndEdit": "Riapri e modifica {{name}}"
+  }
 }

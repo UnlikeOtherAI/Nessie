@@ -92,5 +92,23 @@
   "reallocatePayment": "Reallocate payment",
   "viewInvoice": "View invoice",
   "recordRefund": "Record refund",
-  "history": "History"
+  "history": "History",
+  "ledgerValidation": {
+    "required": "Complete the required fields.",
+    "amount": "Enter a finite amount with the currency’s supported decimal places.",
+    "date": "Enter a valid date.",
+    "account": "Choose an active account with a compatible currency.",
+    "split": "The category amounts must add up to the transaction total.",
+    "difference": "The statement balance and matched balance must agree before finishing.",
+    "review": "Review this record before recording it.",
+    "mapping": "The selected mapping does not match the available source columns."
+  },
+  "ledgerControls": {
+    "reviewCardPayment": "Review card payment",
+    "recordCardPayment": "Record card payment",
+    "recordPurchase": "Record purchase",
+    "matchRefund": "Match remaining refund",
+    "reviewMatching": "Review matching",
+    "reopenAndEdit": "Reopen and edit {{name}}"
+  }
 }
