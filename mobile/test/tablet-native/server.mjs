@@ -4,8 +4,11 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, sep, extname } from 'node:path'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
+import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
 
-const fixtures = createTabletNavigationFixtures()
+const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1'
+const fixtures = appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
+if (appearance) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
 const clientErrors = []
@@ -13,14 +16,14 @@ const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + 'if(location.pathname==="/")history.replaceState(null,"","/admin/agents");'
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
   + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
   + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
-  + 'if(m.type==="nessie:route"||m.type==="nessie:screen-bar")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({message:m})});}catch{}};'
+  + 'if(m.type==="nessie:route"||m.type==="nessie:screen-bar"||m.type==="nessie:navigation-tabs")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({message:m})});}catch{}};'
   + 'setInterval(()=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({path:location.pathname,'
   + 'text:document.body.innerText.slice(0,200),native:window.__nessieNativeShell,'
   + 'viewport:[innerWidth,innerHeight],root:document.getElementById("root").getBoundingClientRect().toJSON(),'

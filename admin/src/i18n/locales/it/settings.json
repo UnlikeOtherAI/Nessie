@@ -241,7 +241,8 @@
       "description": "Imposta l’icona Nessie nella schermata Home di questo telefono.",
       "dark": "Scura",
       "light": "Chiara",
-      "group": "Schermata Home"
+      "group": "Schermata Home",
+      "availableInApp": "Cambia l’icona della schermata Home in una versione supportata di Nessie su iPhone o iPad."
     },
     "custom": {
       "upload": "Carica tema personalizzato",
@@ -266,6 +267,35 @@
       "failed": "Impossibile salvare il tema.",
       "reading": "Lettura…",
       "uploading": "Caricamento…"
+    },
+    "tabs": {
+      "colours": "Colori",
+      "sections": "Sezioni",
+      "styles": "Stili"
+    },
+    "sections": {
+      "description": "Organizza la navigazione per questo team. L’ordine e i collegamenti ai progetti ti seguono su tutti i dispositivi.",
+      "addProject": "Aggiungi progetto",
+      "addShortcut": "Aggiungi collegamento",
+      "chooseProject": "Scegli un progetto",
+      "searchProjects": "Cerca progetti",
+      "noProjects": "Nessun progetto disponibile.",
+      "loadFailed": "Impossibile caricare i progetti.",
+      "nativeUpdate": "Aggiorna l’app Nessie per applicare questo ordine alle schede native.",
+      "section": "Sezione",
+      "order": "Ordine",
+      "table": "Sezioni di navigazione",
+      "moveUp": "Sposta {{name}} in alto",
+      "moveDown": "Sposta {{name}} in basso",
+      "reorder": "Riordina {{name}}",
+      "remove": "Rimuovi collegamento a {{name}}",
+      "dragInstructions": "Premi Spazio per selezionare una sezione, usa le frecce per spostarla e premi Spazio per rilasciarla. Premi Esc per annullare.",
+      "dragging": "Spostamento di {{name}}.",
+      "position": "Posizione {{position}}.",
+      "orderUpdated": "Ordine delle sezioni aggiornato.",
+      "cancelled": "Riordino annullato.",
+      "saveFailed": "Impossibile salvare l’ordine delle sezioni. È stato ripristinato l’ordine precedente.",
+      "allProjectsAdded": "Tutti i tuoi progetti sono già nella navigazione."
     }
   },
   "statuses": {
