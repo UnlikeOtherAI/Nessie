@@ -140,7 +140,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
     <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
         <SettingsGroup title={t('team.name')}>
-          <div className="settings-group-inset grid min-w-0 gap-5">
+          <div className="settings-group-inset grid min-w-0 gap-3">
             <FormField
               className="min-w-0"
               help={renameHelp(externallyManaged, renamable, t)}
