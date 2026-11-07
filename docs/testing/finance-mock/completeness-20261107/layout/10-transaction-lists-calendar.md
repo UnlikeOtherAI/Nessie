@@ -5,7 +5,7 @@ All 42 assigned pages were reviewed at 1280 and 390 pixels. The main layout defe
 ## Ownership and evidence
 
 - Owned worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-698b86b3`.
-- Branch: `t3/698b86b3`; base HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
+- Branch: `t3/finance-calendar-layout-review`; base HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
 - Requested product baseline: `edfd19611e5fc4f5a8ca204300c59ac8f636d802`.
 - Final source examined: `28ae7f94a73a8b2800e1033e348d0b7837ee99d8`, read only with `git show` from `C:\Users\ondre\Projects\Nessie\.worktrees\finance-completeness-20261107`. No mutable integration files were used as final source. Both authored JSON variants, all assigned main-slot nodes, renderer, field adapter and presentation adapter were inspected selectively. The committed assignment index agrees with the 42-page brief.
 - Normal Nessie examples below were read in this reviewer's base checkout. They are source comparisons, not claims that their live pages were exercised.
