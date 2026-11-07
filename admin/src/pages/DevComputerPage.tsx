@@ -12,6 +12,7 @@ import { useExecutors } from '../facades/executors/hooks'
 import { useExecutorMonitor } from '../facades/executors/monitor'
 import { formatRelativeTime } from '../i18n/formatters'
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useOverlayLayerCovered } from '../navigation/overlay-layer'
 
 /** The selected computer's monitor stays in Computers, independent of Admin. */
 export const DevComputerPage = () => {
@@ -21,7 +22,8 @@ export const DevComputerPage = () => {
   const openRoute = useOpenRoute()
   const computers = useExecutors()
   const computer = computers.data?.find((record) => record.id === executorId)
-  const monitor = useExecutorMonitor(executorId, Boolean(computer))
+  const covered = useOverlayLayerCovered()
+  const monitor = useExecutorMonitor(executorId, Boolean(computer) && !covered)
   const snapshot = monitor.data?.snapshot
   return (
     <div className="flex h-full min-h-0 flex-col">
