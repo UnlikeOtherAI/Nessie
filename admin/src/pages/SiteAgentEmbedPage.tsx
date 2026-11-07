@@ -19,7 +19,8 @@ import { SiteAgentFrameLocalization } from '../providers/SiteAgentFrameLocalizat
 
 export const SiteAgentEmbedPage = () => {
   const [params] = useSearchParams()
-  return <SiteAgentFrameLocalization language={params.get('lang')}>
+  return <SiteAgentFrameLocalization language={params.get('lang')}
+    pending={<main className="flex h-dvh"><SiteAgentLoading /></main>}>
     <SiteAgentEmbedSessionPage />
   </SiteAgentFrameLocalization>
 }
