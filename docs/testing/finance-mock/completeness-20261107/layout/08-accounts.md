@@ -7,7 +7,7 @@ This is a source and supplied-image review, not an implementation or functional-
 ## Ownership and revisions
 
 - Assigned worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-39bc5714`.
-- Branch: `t3/39bc5714`; starting HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
+- Starting branch: `t3/39bc5714`; T3 delivery branch: `t3/finance-layout-review-1`. Starting HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`. The assigned worktree path remained unchanged.
 - Product comparison base: `edfd19611e5fc4f5a8ca204300c59ac8f636d802`.
 - Current Finance source reviewed: committed `28ae7f94a73a8b2800e1033e348d0b7837ee99d8`, read with `git show` from `C:\Users\ondre\Projects\Nessie\.worktrees\finance-completeness-20261107`. No mutable integration working files were used as final product evidence.
 - Exact authored desktop/mobile JSON and navigation metadata were parsed from that commit; image data URLs were omitted from textual analysis. The compiled inventory remains the authored input, while `mock-presentation.ts` and `finance-presentation-copy.ts` decide what appears. Findings below account for those adapters.
