@@ -83,8 +83,8 @@ try {
     }
     await start('office_email_review')
     await click('View retained original', 'office_email_source')
-    const hiddenBack = await page.locator('[data-finance-screen="office_email_source"]')
-      .getByRole('button', { name: 'Back', exact: true }).count() > 1
+    const sourceBack = page.getByRole('button', { name: /^Back(?: |$)/ })
+    const hiddenBack = await sourceBack.count() > 1
     const before = await capture(page, `conditional-back-before-${width}`)
     if (hiddenBack) {
       await page.getByRole('button', { name: 'Back', exact: true }).last().click()
@@ -94,11 +94,18 @@ try {
       expected: 'Only the shared Back is available while office_email_is_ready is false',
       observed: hiddenBack ? 'An extra Back opens office_email_ready without marking ready' : 'No extra Back',
       screenshots: [before, await capture(page, `conditional-back-after-${width}`)] })
+    if (!hiddenBack) {
+      await sourceBack.click()
+      await at('office_email_review')
+      cases.push({ id: 'conditional-header-back-target', width, passed: true,
+        expected: 'office_email_review', observed: 'office_email_review' })
+    }
 
     await start('agent_request')
     await page.getByLabel('Message', { exact: true }).fill('Review this sample receipt')
     await click('Send message', 'agent_received')
-    const wrongActor = await page.getByRole('button', { name: 'Back', exact: true }).count() > 1
+    const actorBack = page.getByRole('button', { name: /^Back(?: |$)/ })
+    const wrongActor = await actorBack.count() > 1
     if (wrongActor) {
       await page.getByRole('button', { name: 'Back', exact: true }).last().click()
       await at('agent_personal')
@@ -107,6 +114,12 @@ try {
       expected: 'CFO conversation has no personal-assistant Back action',
       observed: wrongActor ? 'Extra Back opens agent_personal from the CFO conversation' : 'No extra Back',
       screenshots: [await capture(page, `cfo-back-after-${width}`)] })
+    if (!wrongActor) {
+      await actorBack.click()
+      await at('agent_request')
+      cases.push({ id: 'conditional-actor-back-target', width, passed: true,
+        expected: 'agent_request', observed: 'agent_request' })
+    }
 
     await start('receipt_review')
     await page.getByLabel('Supplier', { exact: true }).fill('THIS EDIT MUST BE DISCARDED')

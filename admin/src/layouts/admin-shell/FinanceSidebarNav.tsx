@@ -11,9 +11,10 @@ export const FinanceSidebarNav = () => {
   const { pathname } = useLocation()
   const snapshot = useFinanceMock()
   const screen = pathname.split('/')[2] ?? snapshot.menuScreen
-  const owner = (navigation.active as Record<string, string | null>)[screen]
   const destinations = (navigation.destinations as Record<string, Record<string, string>>)[screen]
     ?? (navigation.destinations as Record<string, Record<string, string>>)[snapshot.menuScreen]!
+  const owner = FINANCE_MENU.find(id => destinations[id] === screen)
+    ?? (navigation.active as Record<string, string | null>)[screen]
   const restricted = navigation.restricted.includes(screen)
   return <SidebarMenu expansion={nothingFolds} model={{ frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance',
     groups: [{ id: 'finance-menu', header: { label: t('title'), collapsible: false }, items: { status: 'ready',
