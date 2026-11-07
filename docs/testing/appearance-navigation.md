@@ -28,6 +28,8 @@ device's preference update cannot erase a team's order. Failed saves restore the
 saved order and offer Retry immediately above the table.
 
 The web rail, browser tabs and native overflow share the resolved item list.
+The provider-layer `useSectionFeatures` composes the authorized Projects reader
+with account/team preferences and the pure navigation policies.
 Wrappers advertising `navigationTabs: true` consume the validated
 `nessie:navigation-tabs` message, including translated titles and fixed internal
 destinations. Native selection follows the stable section/project key when an
@@ -79,8 +81,9 @@ runner are local-only and are never packaged or published.
 
 ## Verification recorded on 7 November 2026
 
-The application changes are revision `a5ee8788be6ebb6f29243c5bdd0e840f65fcaab5`;
-later commits refine only verification and evidence. Maxis passed the four-package
+The visible application behavior is revision `a5ee8788be6ebb6f29243c5bdd0e840f65fcaab5`;
+later commits refine verification/evidence and move navigation composition to its
+allowed provider layer without changing the rendered output. Maxis passed the four-package
 focused Turbo gate against an isolated PostgreSQL database, the admin/mobile/schema
 ordinary unit suites, changed-package lint and typechecks, translations, navigation
 gates and the shared table's two rendering checks. Headless Chromium passed the
@@ -123,3 +126,6 @@ all-projects-added explanation, consistent Docs labels, a desktop Search doorway
 and removal-button tooltip. The shared anchored dropdown remains the requested
 custom HTML selector; selecting an option closes it and exposes Add shortcut.
 Existing theme-label clipping and shared card/table headings were left unchanged.
+The final review inspected all 19 images and found no blockers. Platform-specific
+shortcut symbols and the shared autosave spacing remain as captured. Long browser
+tab labels already use ellipsis and cause the bar to offer More when needed.

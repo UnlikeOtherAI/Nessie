@@ -72,6 +72,19 @@ try {
         const navigation = page.locator(width === 1280 ? '.admin-sidebar-rail nav' : '.mobile-tabbar');
         await navigation.getByRole(width === 1280 ? 'link' : 'button', { name: 'Website launch', exact: true }).waitFor();
         await screenshot('after-shortcut');
+        if (width === 390) {
+          const longName = 'Website launch with the entire customer success and product delivery team';
+          base.state.projects[0].name = longName;
+          await page.reload(); await table.waitFor();
+          const shortcut = page.locator('.mobile-tabbar').getByRole('button', { name: longName, exact: true });
+          await shortcut.waitFor();
+          await page.locator('.mobile-tabbar').getByRole('button', { name: 'More', exact: true }).waitFor();
+          assert.equal(await shortcut.locator('.mobile-tabbar-label').evaluate(element =>
+            getComputedStyle(element).textOverflow === 'ellipsis' && element.scrollWidth > element.clientWidth), true);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+          base.state.projects[0].name = 'Website launch';
+          await page.reload(); await table.waitFor();
+        }
         const from = await page.getByRole('button', { name: 'Reorder Channels', exact: true }).boundingBox();
         const to = await page.getByRole('button', { name: 'Reorder Clients', exact: true }).boundingBox();
         assert.ok(from && to);

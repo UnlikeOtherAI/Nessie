@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
-import { useSectionFeatures } from '../../navigation/useSectionFeatures';
+import { useSectionFeatures } from '../../providers/useSectionFeatures';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';

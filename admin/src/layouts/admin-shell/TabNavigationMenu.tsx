@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from '../../components/shared/PageHeaderActionMenu'
 import { toPublishedBar } from '../../components/shared/screen-bar-actions'
-import { useSectionFeatures } from '../../navigation/useSectionFeatures'
+import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useNavLabel } from '../../navigation/useNavLabel'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 

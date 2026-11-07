@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { useAuthSession } from '../providers/auth-session-context'
-import { NAV_ITEMS, type NavigationItem } from './nav-items'
-import { sectionFeatureEnabled } from './section-feature-flags'
+import { useAuthSession } from './auth-session-context'
+import { NAV_ITEMS, type NavigationItem } from '../navigation/nav-items'
+import { sectionFeatureEnabled } from '../navigation/section-feature-flags'
 import { useProjects } from '../facades/projects/hooks'
-import { orderedNavigation } from './section-order'
+import { orderedNavigation } from '../navigation/section-order'
 import { FolderSymlink } from 'lucide-react'
 
 export const useSectionFeatures = () => {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useSectionFeatures } from '../navigation/useSectionFeatures'
+import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useNavLabel } from '../navigation/useNavLabel'
 import { isReactNativeWebView, NATIVE_SHELL_INFO_EVENT } from '../lib/native-shell'
 
