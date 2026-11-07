@@ -31,3 +31,7 @@ that truncated observation to retain executable scoped card tools. Native tools
 without an application scope and genuinely incomplete capability registries
 remain ineligible. Fingerprints, privacy, current scopes and argument validation
 still apply; generic observation limits do not increase.
+
+`test:site-agent-tool-scopes` on API through Turbo verifies the same eligibility
+at model-tool selection and preserves exact invocation bindings. It runs
+without database reads. Procedure publication still requires a complete index.
