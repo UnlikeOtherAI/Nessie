@@ -5,6 +5,10 @@
     "retry": "Try again"
   },
   "adminUpdate": {
+    "currentVersion": "Current version",
+    "newVersion": "New version",
+    "earlierVersion": "Earlier version",
+    "apiFailure": "Some content could not load. A newer version of Nessie is available. Try updating, then retry.",
     "title": "Update Nessie?",
     "description": "A new version is available. Update reloads Nessie. Cancel keeps your current version.",
     "update": "Update",

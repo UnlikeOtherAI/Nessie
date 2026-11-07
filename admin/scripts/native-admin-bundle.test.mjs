@@ -22,6 +22,8 @@ test('inventories the entire runtime and public files; regenerates the exact sam
     const first = await writeNativeAdminBundle(root)
     assert.equal(first.files, 7)
     assert.deepEqual(await writeNativeAdminBundle(root), first)
+    assert.equal(await readFile(join(root, '.nessie-native-admin/release-id'), 'utf8'), first.version)
+    assert.equal(await readFile(join(root, '.nessie-native-admin/release-base'), 'utf8'), '1.0.0')
     const descriptor = JSON.parse(await readFile(join(root, '.nessie-native-admin-version.json'), 'utf8'))
     const raw = await readFile(join(root, '.nessie-native-admin/manifests', `${first.version}.json`))
     assert.equal(createHash('sha256').update(raw).digest('hex'), descriptor.manifestSha256)
@@ -39,5 +41,10 @@ test('inventories the entire runtime and public files; regenerates the exact sam
       const bytes = await readFile(join(root, '.nessie-native-admin/objects', `${file.sha256}${extname(file.url) || '.bin'}`))
       assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, 'old releases remain repairable')
     }
+    const patch = await writeNativeAdminBundle(root)
+    const minor = await writeNativeAdminBundle(root, { versionBase: '1.1.0' })
+    assert.notEqual(minor.version, patch.version, 'a changed release series is a distinct bundle')
+    assert.deepEqual(await writeNativeAdminBundle(root, { versionBase: '1.1.0' }), minor)
+    await assert.rejects(writeNativeAdminBundle(root, { versionBase: '1.1.1' }), /MAJOR.MINOR.0/)
   } finally { await rm(root, { recursive: true, force: true }) }
 })

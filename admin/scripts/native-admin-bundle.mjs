@@ -23,7 +23,9 @@ const inventory = async (root, prefix = '') => {
 }
 
 /** Final-output inventory includes public files, lazy chunks, workers, fonts and WASM. */
-export const writeNativeAdminBundle = async (root) => {
+export const writeNativeAdminBundle = async (root, { versionBase } = {}) => {
+  const base = versionBase ?? JSON.parse(await readFile(new URL('../release-version.json', import.meta.url), 'utf8')).version
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.0$/.test(base)) throw new Error('Admin release base must be MAJOR.MINOR.0')
   const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
   const copies = Object.fromEntries(await Promise.all(locales.map(async (locale) => [locale,
     JSON.parse(await readFile(new URL(`../src/i18n/locales/${locale}/nativeShell.json`, import.meta.url), 'utf8')).adminCacheRecovery,
@@ -33,7 +35,10 @@ export const writeNativeAdminBundle = async (root) => {
   const paths = await inventory(root)
   if (!paths.includes('index.html')) throw new Error('Admin bundle has no index.html')
   const content = new Map(await Promise.all(paths.map(async (path) => [path, await readFile(join(root, path))])))
-  const html = content.get('index.html').toString('utf8').replace(RELEASE_META, '').replace(/\s*<\/head>/, '</head>')
+  const html = content.get('index.html').toString('utf8').replace(RELEASE_META, '')
+    .replace(/\s*<meta name="nessie-admin-release-base" content="[0-9.]+">/g, '')
+    .replace(/\s*<\/head>/, '</head>')
+    .replace('</head>', `<meta name="nessie-admin-release-base" content="${base}"></head>`)
   if (!html.includes('</head>')) throw new Error('Admin entry has no head')
   content.set('index.html', Buffer.from(html))
   const version = digest(JSON.stringify(paths.map((path) => [path, digest(content.get(path))])))
@@ -46,6 +51,9 @@ export const writeNativeAdminBundle = async (root) => {
   const archive = join(root, '.nessie-native-admin')
   await mkdir(join(archive, 'objects'), { recursive: true })
   await mkdir(join(archive, 'manifests'), { recursive: true })
+  await writeFile(join(archive, 'release-id'), version)
+  await writeFile(join(archive, 'release-base'), base)
+  await writeFile(join(archive, 'current.json'), descriptor)
   for (const file of JSON.parse(manifest).files) {
     const object = `${file.sha256}${extname(file.url) || '.bin'}`
     await writeFile(join(archive, 'objects', object), content.get(file.url.slice(1)), { flag: 'wx' }).catch((error) => {

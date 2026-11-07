@@ -31,6 +31,13 @@ for (const [name, options] of Object.entries({
   let context
   let page
   const errors = []
+  const numberRelease = async (version, releaseVersion) => {
+    await mkdir(resolve(directory, '.nessie-native-admin/releases'), { recursive: true })
+    await writeFile(resolve(directory, '.nessie-native-admin/releases', `${version}.json`),
+      JSON.stringify({ schema: 1, version, releaseVersion }))
+    const pointer = resolve(directory, '.nessie-native-admin-version.json')
+    await writeFile(pointer, JSON.stringify({ ...JSON.parse(await readFile(pointer, 'utf8')), releaseVersion }))
+  }
   const launch = async () => {
     context = await openNativeCacheContext(profile, options)
     page = context.pages()[0]
@@ -44,6 +51,7 @@ for (const [name, options] of Object.entries({
   const deploy = async (label) => {
     await writeFile(resolve(directory, 'native-cache-release.txt'), label)
     const release = await writeNativeAdminBundle(directory)
+    await numberRelease(release.version, label === 'B' ? '1.0.1' : '1.1.0')
     const manifest = JSON.parse(await readFile(resolve(directory,
       '.nessie-native-admin/manifests', `${release.version}.json`), 'utf8'))
     const file = manifest.files.find((file) => file.url === '/native-cache-release.txt')
@@ -96,6 +104,7 @@ for (const [name, options] of Object.entries({
     await page.goto(`${fixture.origin}/channels`)
     await row().waitFor()
     const a = await version()
+    await numberRelease(a, '1.0.0')
     await waitForNativeCache(page, a)
     if (name === 'desktop') {
       await page.getByRole('button', { name: 'Account menu', exact: true }).click()
@@ -122,6 +131,8 @@ for (const [name, options] of Object.entries({
     await page.keyboard.press('Control+r')
     await popup().waitFor()
     assert.equal(await version(), a)
+    await popup().getByText('1.0.0', { exact: true }).waitFor()
+    await popup().getByText('1.0.1', { exact: true }).waitFor()
     const cancel = () => popup().getByRole('button', { name: 'Cancel', exact: true })
     const update = () => popup().getByRole('button', { name: 'Update', exact: true })
     for (const button of [cancel(), update()]) {
