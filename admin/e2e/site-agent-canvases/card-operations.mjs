@@ -58,4 +58,29 @@ export const verifyCardOperations = async ({ page, url, width, inspect, invoke, 
     assert.ok(board.columns.some(column => column.name === 'Doing'))
     assert.equal((await invoke(page, 'kanban_scroll', { ref: column.ref, direction: 'down' })).status, 'failed')
   }
+  await page.goto(url)
+  board = await semantic(page, 'kanban_inspect')
+  const moving = board.tickets.find(ticket => ticket.label === 'First ticket')
+  assert.ok(moving)
+  if (width === 390) {
+    const pager = (await inspect(page)).controls.find(control => control.role === 'button' && /2/.test(control.name))
+    await clickObserved(page, 'button', pager.name)
+    await page.waitForFunction(() => {
+      const viewport = document.querySelector('[data-kanban-board-viewport]')
+      return viewport && viewport.scrollLeft >= viewport.clientWidth - 1
+    })
+  }
+  board = await semantic(page, 'kanban_inspect')
+  const doing = board.columns.find(column => column.name === 'Doing')
+  assert.equal((await invoke(page, 'kanban_move', { ref: moving.ref, targetRef: doing.ref, placement: 'after' })).status,
+    'dispatched')
+  await page.locator('[data-kanban-column="17000000-0000-4000-8000-000000000002"] '
+    + '[data-kanban-card="17000000-0000-4000-8000-000000000010"]').waitFor({ state: 'visible' })
+  assert.equal((await invoke(page, 'kanban_open', { ref: moving.ref })).status, 'failed', 'Data refresh retires old refs')
+  await page.goto(`${url}&managed=1`)
+  board = await semantic(page, 'kanban_inspect')
+  assert.equal((await invoke(page, 'kanban_move', { ref: board.tickets[0].ref, targetRef: board.tickets[1].ref,
+    placement: 'after' })).status, 'failed')
+  assert.equal((await page.evaluate(() => window.__canvasFixture.calls)).length, 0)
+
 }
