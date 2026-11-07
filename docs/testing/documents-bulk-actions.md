@@ -21,7 +21,7 @@ ZIP downloads use a fresh entitled space listing. Selected folders include
 readable descendants and empty folders; a selected ancestor includes a selected
 child only once. Uploaded files retain their bytes, documents export their
 readable current body as Markdown or HTML, and spreadsheets export the selected
-version as XLSX. Paths are sanitized and duplicate names receive suffixes.
+version as XLSX. Wireframe packages retain their `.wf.zip` export. Paths are sanitized and duplicate names receive suffixes.
 File downloads use the latest readable version, matching the viewer; the server
 projects read-only records onto their published version. Original single-file
 context-menu Download still saves the original file.

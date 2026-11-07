@@ -165,7 +165,16 @@ try {
     }
   }
   const readOnlyContext = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true })
-  await installDocumentFixtures(readOnlyContext, { includeArchive: true, readOnly: true })
+  const { documentFixture: readerFixture } = await installDocumentFixtures(readOnlyContext,
+    { includeArchive: true, readOnly: true })
+  const packageId = '00000000-0000-4000-8000-000000000198'
+  readerFixture.listedPages.push({ ...readerFixture.listedPages.find(page => page.id === plainId),
+    id: packageId, kind: 'package', title: 'Room layout' })
+  const wireframeBytes = await new JSZip().file('manifest.json', '{"type":"wireframe"}').generateAsync({ type: 'nodebuffer' })
+  await readOnlyContext.route(`**/api/knowledge-base/pages/${packageId}/package/download`, route => {
+    assert.ok(route.request().headers().authorization)
+    return route.fulfill({ contentType: 'application/zip', body: wireframeBytes })
+  })
   await readOnlyContext.route(`**/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/download`,
     route => route.fulfill({ body: 'original upload bytes' }))
   const readOnlyPage = await readOnlyContext.newPage()
@@ -180,7 +189,8 @@ try {
   const folderZip = await JSZip.loadAsync(await readFile(await (await folderDownload).path()))
   assert.equal(await folderZip.file('Laundry/Markdown notes.md').async('string'), markdown)
   assert.equal(await folderZip.file('Laundry/Photos.tar.gz').async('string'), 'original upload bytes')
-  assert.equal(Object.keys(folderZip.files).length, 5)
+  assert.deepEqual(await folderZip.file('Laundry/Room layout.wf.zip').async('nodebuffer'), wireframeBytes)
+  assert.equal(Object.keys(folderZip.files).length, 6)
   await readOnlyPage.screenshot({ path: resolve(output, '1280-readonly-folder.png'), animations: 'disabled' })
   await readOnlyContext.close()
   console.log('PASS read-only folder: descendant ZIP, no move/delete actions')
