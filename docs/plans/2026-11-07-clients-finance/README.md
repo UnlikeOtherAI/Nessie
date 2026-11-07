@@ -1,6 +1,6 @@
 # Connecting Clients and Finance
 
-Status: discovery draft for six adversarial review rounds. This is a proposed implementation contract, not a claim that Finance is live.
+Status: revised after adversarial round 1 of 6. This is a proposed implementation contract, not a claim that Finance is live.
 
 ## Decision
 
@@ -37,7 +37,7 @@ Source revision: a18ffeb1d824366be32cdbd379e318d133e92863, inspected on 7 Novemb
 
 The CRM standard's directory introduction still describes entitled teams broadly. The full source chain is narrower: createCrmRecordService.list → listVisibleCustomerAuthorities → visibleCommsTeamIds admits only actor.tenant.teamId after live membership checks. The optional query filter cannot expand that set. Finance must preserve this existing guard, pin its requests to the selected team and refuse mismatched link/write scope. Correct the stale prose when implementing this boundary; do not invent a confirmed cross-team leak or duplicate the access system.
 
-Read the [decision register](decisions.md) and [detailed evaluation checklist](evaluations.md) alongside this plan.
+Read the [data and financial contracts](architecture.md), [user journeys](experience.md), [prediction design](forecasting.md), [implementation sequence](implementation.md), [decision register](decisions.md) and [detailed evaluation checklist](evaluations.md) alongside this plan.
 
 ## Proposed authority and data contract
 
@@ -97,7 +97,7 @@ Use the existing page assistant and conversations. The same canonical applicatio
 | P1 read connection | Shared client picker, canonical navigation, client-context view with true unavailable/empty states | Invoice balances, issue/payment/forecast scenarios in explicit demo | No fictional amount is attached to a real client; no financial write routes exist |
 | P2 drafts and evidence | Persisted native invoice draft, accepted client reference and files | Issuing, settlement and unimplemented provider operations | Recovery survives reload, duplicate attempts and CRM outages |
 | P3 receivables | Validated issuance or imported authoritative invoice state, delivery state, credits and allocations | Any unsupported money movement remains absent or demo-only | Exact money, audit, permissions and provider reconciliation pass |
-| P4 predictions | Deterministic dated receivable schedule and explicit user assumptions | Statistical model until enough validated history exists | Inputs, exclusions and reproducible expected totals proven |
+| P4 predictions | Deterministic contractual receivable schedule and explicit user assumptions | Statistical model until enough validated history exists | Inputs, exclusions and reproducible expected totals proven |
 | P5 learned forecasts | Evaluated collection timing/risk model with uncertainty | Unsupported segments explicitly unavailable | Temporal holdout evaluation beats declared baselines under stated coverage |
 
 Demo and live state use separate data sources, routes or explicit modes, cache namespaces and operation dispatch. Live source failure never falls back to demo values. Switching modes clears incompatible selection and pending actions. Reset mock data cannot affect real CRM or Finance records. The existing mock source-parity gate remains valid for its unchanged inventory; a live region must not claim the old no-network test as proof of backend behavior.
@@ -108,7 +108,7 @@ P1 should not quietly unhide Finance for all customers. Keep the existing rollou
 
 Separate four questions: what has been invoiced, what remains due, when might cash arrive, and what new business might happen. Invoice value is not revenue recognition, and revenue is not cash. A CRM turnover observation describes the customer's business and is not our revenue from that customer.
 
-Start with deterministic expected cash based on open obligations and explicit expected dates. Unknown dates stay unknown. Add probability-weighted pipeline only when opportunity amount, currency, stage, close date and provenance actually exist; do not infer the existence of a sales pipeline from arbitrary custom CRM fields. Represent partial invoicing and opportunity conversion with explicit links and allocation amounts.
+Start with a contractual dated receivables schedule based on open obligations and official due dates; expected collection dates belong to explicit scenarios. Unknown dates stay unknown. Add probability-weighted pipeline only when opportunity amount, currency, stage, close date and provenance actually exist; do not infer the existence of a sales pipeline from arbitrary custom CRM fields. Represent partial invoicing and opportunity conversion with explicit links and allocation amounts.
 
 A forecast records source coverage, as-of/cutoff time, horizon, timezone, target currency, FX version, input versions, model/rules version and assumptions. Show a range only when its meaning is defined; scenario bounds are not calibrated prediction intervals. Explain every contribution and exclusion with authorised source links.
 
@@ -142,24 +142,19 @@ Initial required families: identity and scoping; CRM schema/redaction; picker/cr
 - [ ] ID-001 With identical client names in two teams, Finance selection and all responses contain only the selected team's authorised records; a forged cross-team ID is refused with no write.
 - [ ] LIVE-001 Given a real client and no financial backend, the page shows financial data unavailable and no debt/paid/risk amount; loss of the CRM connection never reveals a sample client as if real.
 - [ ] UI-001 Start on a CRM business, open Finance, create/select a draft and return; the exact client reference and original list context survive without duplicate screens.
-- [ ] MONEY-001 For an issued GBP 120 invoice with GBP 50 valid allocations and GBP 20 credit, the supported balance definition yields GBP 50 due; source PDF and bank feed do not add another obligation.
+- [ ] MONEY-001 For an issued GBP 120 invoice with GBP 50 valid allocations and GBP 20 allocated credit, the supported balance definition yields GBP 50 due; source PDF and bank feed do not add another obligation.
 - [ ] REC-001 Lose a create response after commit, reload and retry the same operation; one document exists and the original result is returned, or an explicit unresolved state prevents a new attempt.
 - [ ] FORECAST-001 For GBP 100 due in week one and GBP 200 due in week two, a complete due-date scenario returns those exact weekly contributions; an unknown-date invoice is excluded and counted as unplaced, not assigned a guessed week.
 - [ ] AUTH-001 Revoke Finance rights after preview but before issue; server and agent paths refuse the write and the UI removes protected data without relying on a disabled button.
 
-## Open decisions to resolve
+## External prerequisites and deliberate deferrals
 
-1. Exact native Finance authority and boundaries with the separate deepfinance project, if any; do not assume an external service exists from its name.
-2. What already exists for CRM opportunities, contracts and financial observations, and which should be explicitly deferred.
-3. Whether shared accounting organisations across Nessie teams can be safely supported or must be refused initially.
-4. Minimum required legal issue fields per enabled jurisdiction; no tax/legal compliance claim without a supported, verified ruleset.
-5. Permission split between CRM-only readers, Finance viewers, preparers, issuers, payment recorders and administrators.
-6. Exact handling of deleted/merged/archived CRM records, changed authority, partially authorised totals and historic evidence access.
-7. Whether draft recovery remains browser-local or needs a server draft; distinguish privacy-safe client caching from server authority.
-8. Quantitative prediction release thresholds and the datasets needed to justify them.
+The design decisions are recorded in architecture.md and implementation.md. Before durable links, verify CRM reconnect and immutable namespace identity. Before native issuance, establish supported jurisdiction, tax, numbering, commercial evidence and retention rules. Before external writes, demonstrate exact sales capabilities, permissions and durable reconciliation against the enabled provider. Before learned forecasts, acquire permitted point-in-time history and pass the frozen evaluation protocol. These are gates for later implementation, not missing P1 behavior.
+
+Pipeline/contracts, recognised-revenue accounting, profitability, cross-team model training, shared external books and actual payment execution are deferred until their distinct source/permission contracts exist. They must not be inferred from CRM custom fields or the Finance mock. DeepFinance is not a dependency; the separate repository's documented market-intelligence scope was inspected.
 
 ## Review and evidence
 
 The requested process is six rounds, five independent Sol reviewers per round: data authority/architecture; UI and product flow; accounting/provider integrity; forecasts/data quality; security/agent access/reliability/evaluation. Each later round receives the revised plan and explicit dispositions of the previous findings. New tasks are used for every re-check. Review reports are stored under reviews; the coordinator integrates and decides rather than silently treating every suggestion as a requirement.
 
-Round 1: pending. Rounds 2–6: not started. A final finding register will distinguish accepted and incorporated, rejected with reason, deliberately deferred behind a release gate, and unresolved blockers. Review completion never implies a green implementation evaluation.
+Round 1: complete, five reports integrated with explicit dispositions. Rounds 2–6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.

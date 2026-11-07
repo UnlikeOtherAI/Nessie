@@ -1,0 +1,64 @@
+# Implementation sequence and acceptance ownership
+
+All items are future work. Dependencies are intentional: no Finance effect is enabled because its UI illustration exists. Each tranche includes implementation, translations, affected documentation, service tests and manual use of its real doorway. A release gate may be implemented behind a disabled capability, but it is not complete until its named evidence exists.
+
+## Work packages
+
+| Package | Cohesive change and owner modules | Depends on | Acceptance IDs |
+| --- | --- | --- | --- |
+| W01 source contract | Reconfirm source baseline, ready CRM roles, existing helper semantics and provider capability inventory; correct stale Clients directory wording in clients-crm-records.md | None | REF-004/005/010, MONEY-006 |
+| W02 reference and resolver | FinanceClientRef schema, immutable binding lifecycle and current-viewer resolver reusing crm-records/access.ts and selected-team guard; API error/provenance contract | W01 | SEC-001–008, REF-001–009 |
+| W03 shared selection | Cohesive selector/context extraction from existing CRM UI/facade; canonical crmRecordPath; no duplicated record form | W02 | UI-003/006/010/013 |
+| W04 P1 live connection | Live route registry, Finance home doorway, business/person Finance section, explicit separate demo, shared header/Back and assistant context | W03 | UI-001–008/012–014, SEC-012, AGENT-002, OPS-001 |
+| W05 document rules | Native invoice/issuer model, capability matrix, draft/commercial-field policy, exact money, jurisdiction and retention prerequisite record | W02 | SEC-007/008, MONEY-007–010/012–014 |
+| W06 P2 drafts and files | Finance persistence/migration, revisioned document drafts, existing FileService links, reused create-and-return and separate receipts | W04/W05 | REC-001–006, UI-009–011, PROVIDER-007/008, OPS-003/004 |
+| W07a authoritative reads | Native and explicitly owned external document readers, provider mapping/partition, typed provenance; no external writes | W05/W06 | PROVIDER-001–003/009/010, FORECAST-015 |
+| W07b native issue | Validated current actor/issuer, exact totals, atomic numbering, immutable commercial evidence and render receipt | W06 and supported jurisdiction rules | MONEY-007–010/012, SEC-011, REC-004–006 |
+| W07c external sales draft and issue | Separate verified sales capability, exact provider status/direction, durable partial/unknown reconciliation including contact creation | W07a; provider contract/grants proven | MONEY-006, PROVIDER-004–006, REC-003–006 |
+| W07d delivery | Existing channel/send authority, named recipient, delivery attempts independent of issuance | W07b or W07c | MONEY-011, SEC-003/009/011, AGENT-003 |
+| W07e credits and settlements | Credit notes, typed allocations/reversals, unapplied money and transaction-level capacity checks; payment execution remains a separate unenabled capability | W07a/W07b or supported provider writer | MONEY-001–005/013/014, REC-004 |
+| W07f bank matching and reconciliation | Link supported statement/payment evidence without counting it twice; provider drift/replay recovery | W07e | MONEY-001/003–005, PROVIDER-007–010 |
+| W07g import review | Retained source, typed extraction candidates, explicit counterparty/duplicate decision and unresolved queue | W06/W07a | SEC-009/010, PROVIDER-007/008, FORECAST-015 |
+| W08 shared client finance | Authorised per-client lists, independent balances/states and source drill-through shared between Clients and Finance | Relevant W07 capabilities | SEC-003–007, MONEY-001–005/012/014, UI-001/004 |
+| W09 P4 dated schedule | Point-in-time event inputs, exact per-currency contributions, overdue/unplaced/disputed states, source completeness and isolated scenarios | W07e/W08 | FORECAST-001–005/008/014/015 |
+| W10 P5 learned prediction | Frozen eligible data/history, temporal protocol, baselines, support/calibration gates, versioned outputs and rollback | W09 plus matured permitted data | FORECAST-009–014 |
+| W11 agent parity | Each enabled business capability reaches its structured supported interfaces; page assistant retains browser-only execution identity and truthful receipts | Alongside each W04–W10 capability | AGENT-001–003, SEC-001–012, corresponding business cases |
+| W12 rollout and operation | Capability-gated deployment, reference migration, recovery/retention, focused checks, field documentation and external evidence | Per released tranche | OPS-001–008, REC-006, UI-012/013 |
+
+W07 is deliberately split: reading, issuing, sending, settlement and bank reconciliation are independent capabilities. A provider's issue endpoint is not permission to execute payments. The initial release may deliver native drafts and invoice reads while other operations remain unavailable. Every enabled capability must have its own home and doorway. Do not add disabled-looking controls for features that have no supported operation.
+
+## Permission matrix to implement with existing policy machinery
+
+These names describe required capabilities; they are not new UOA roles or a claim that named grant strings already exist. Use the existing authorisation/grant system and define exact schema names in W05.
+
+| Operation | Required authority |
+| --- | --- |
+| Read current client | Current selected-team membership plus CRM record/field permission |
+| Read Finance record/evidence | Finance read permission for that team/document; current CRM details need their separate permission |
+| Select bill-to or save draft | Finance draft write plus current permitted reference resolution and accepted document fields |
+| Create/edit CRM customer | Existing Clients write, provider policy and exact continuation rules; Finance draft permission alone is insufficient |
+| Issue/correct document | Finance issue/correction capability, current issuer rules and authoritative source checks |
+| Send document | Current communication/send authority for the exact recipient/channel and the existing operation policy |
+| Record/allocate settlement | Finance settlement capability and valid source/destination; no bank payment execution implied |
+| Configure issuer/provider mapping | Team-scoped Finance administration plus existing Apps connection authority and explicit books binding |
+| View/run forecast | Read every included source or an explicitly authorised aggregate; no hidden population leakage |
+| Change scenario | Scenario write plus permitted inputs; never source-document write |
+| Structured agent work | Same business capabilities under supported current sponsor/delegation, tool grants and operation policy |
+
+Owners and organisation admins have identical product management rules, but neither gains another team's data or the platform-superAdmin rollout condition. Do not manufacture blanket extra approval for all Finance operations. Required explicit human decisions come from the actual operation/provider policy and must be preserved exactly.
+
+## Migration and rollback
+
+P1 changes no CRM or financial data schema. P2 adds only Finance-owned records/reference metadata and durable operation states. The existing demo has no data migration into live Finance. Any later real import requires a dry-run mapping report with unassigned/ambiguous records preserved, idempotent batches and a reconciliation total per currency/source. Do not convert failed reads into deletes or seed replacement customers.
+
+Deploy readers and capability discovery before enabling writers. Persisted operations pin their original contract version; retiring a feature stops new dispatch, not reconciliation or authorised historical reads. A rollout reversal cannot erase accepted invoices, reuse their numbers or delete uncertain operations. Database rollback must respect immutable issuance and migration policy; use forward correction and reconciled capability disable where reverting would lose evidence.
+
+## Verification execution
+
+The main acceptance register is evaluations.md. Add exact new focused gates to docs/testing/focused-gates.md and the owning testing guide when implementation introduces them. Existing useful UI commands include pnpm --filter @nessie/admin test:e2e:crm-records and test:e2e:finance-mock; a proposed test:e2e:clients-finance must be added before anyone cites it as executable. Keep browser/component UI tests out of CI.
+
+Run changed package suites through the documented Turbo path with DATABASE_URL exported so database coverage cannot silently skip. Include isolated two-replica races for receipt/allocation invariants. Use mocked provider failures for deterministic fault coverage and separately record the authorised live provider contract checks; fixtures cannot establish real permissions or external legal behavior.
+
+Portable heavy workloads and dev services run on Maxis after load/resource checks. Start dev through the existing hot-reload workflow and verify health. Headless browser evaluation exercises actual Clients and Finance entry points at desktop/phone widths; capture only visibly changed states for matching before/after PR evidence. Verify the shared native bridge through its supported fixture without rebuilding unchanged native apps. Run translation/navigation/source-parity gates when their inputs change. Documentation-only discovery does not claim these future implementation suites passed.
+
+The delivery manifest identifies changed capability, source revision, host, person-facing flow, success/failure/recovery outcome, evidence and any blocked external prerequisite. A checked implementation box means the reviewer can reproduce the observed result. New jurisdictions, provider operations, pooled training and payment execution remain off until their own gates pass.

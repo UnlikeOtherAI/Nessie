@@ -17,3 +17,54 @@ Reviewed report: [security](reviews/round-1-security.md), original commit d11191
 | R1-SECURITY-07 | Accepted | Recheck rights at effect admission and output delivery, fence late results, and preserve uncertain operations during rollback. A hidden menu is not a backend permission. | SEC-011, SEC-012, REC-006 |
 
 The coordinator inspected the cited service chain. No current live-account vulnerability or implemented Finance capability is claimed.
+
+## Round 1 architecture dispositions
+
+| Finding | Disposition and decision | Contract and evaluation |
+| --- | --- | --- |
+| R1-AUTHORITY-01 | Accepted: source confirms existing selected-team enforcement; correct stale prose, preserve canonical helper | architecture.md reference contract; SEC-001/002 |
+| R1-AUTHORITY-02 | Accepted: versions are observations, never identity; require verified immutable binding/reconnect semantics | REF-001–003; W02 |
+| R1-AUTHORITY-03 | Accepted: actual ready DeepCRM adapter only; enum membership is not capability | REF-004/005 |
+| R1-AUTHORITY-04 | Accepted: observations are sourced customer context; pipeline requires explicit contract | REF-010; FORECAST-007 |
+| R1-AUTHORITY-05 | Accepted: debtor/contact/location/payer distinct; no affiliation-based permission | REF-008; experience.md |
+| R1-AUTHORITY-06 | Accepted: explicit document allowlist and source rights at capture; independent historical evidence grant | SEC-003/007/008 |
+| R1-AUTHORITY-07 | Accepted: unresolved references persist; no inferred deletion/merge | REF-006/007 |
+| R1-AUTHORITY-08 | Resolved by additional source: deepfinance.live README at d6d9f056 is market intelligence, not this ledger. Choose native Nessie Finance, no new external dependency | architecture.md authority decision; W05 |
+
+## Round 1 experience dispositions
+
+| Finding | Disposition and decision | Contract and evaluation |
+| --- | --- | --- |
+| R1-EXPERIENCE-01 | Accepted: reserved live route family and typed components never feed live labels/references to authored mocks | UI-002/008; experience.md |
+| R1-EXPERIENCE-02 | Accepted: reciprocal existing business/person Finance section; mapped generic person uses same surface | UI-001; W04 |
+| R1-EXPERIENCE-03 | Accepted: explicit billing roles and no automatic relationship-derived debtor | REF-008 |
+| R1-EXPERIENCE-04 | Accepted: P1 read-only; P2 reuses exact onCreated result after host refactor and separately recovers CRM and invoice | UI-009/010; REC-001/002 |
+| R1-EXPERIENCE-05 | Accepted: registered URL/reference state, same Back ledger, server draft only in P2 | UI-004/005/007/011/014 |
+| R1-EXPERIENCE-06 | Accepted: typed source/capability/error states; no unavailable-to-zero conversion | UI-002/006; SEC-006 |
+| R1-EXPERIENCE-07 | Accepted: seven live locales, shared header/native bridge, focus/phone checks | UI-012/013 |
+
+## Round 1 accounting dispositions
+
+| Finding | Disposition and decision | Contract and evaluation |
+| --- | --- | --- |
+| R1-ACCOUNTING-01 | Accepted: split W07a–g, retain supplier-only capability truth | MONEY-006; implementation.md |
+| R1-ACCOUNTING-02 | Accepted: durable per-item payload/receipt, no subset replay after unknown batch, contact recovery independent | PROVIDER-004–006; REC-003–006 |
+| R1-ACCOUNTING-03 | Accepted: exclusive external-books team binding initially; no claimed shared-ledger partition | PROVIDER-001–003 |
+| R1-ACCOUNTING-04 | Accepted: explicitly allocated credits only; unapplied money/reversals/refunds separate | MONEY-001–005/014 |
+| R1-ACCOUNTING-05 | Accepted: exact decimals, explicit line rounding/precision policy and adapter representability | MONEY-007–009/013; FORECAST-004 |
+| R1-ACCOUNTING-06 | Accepted: issuer configuration, atomic numbering, immutable issued evidence, separate delivery; jurisdiction gates remain explicit | MONEY-010–012; W05/W07b/d |
+| R1-ACCOUNTING-07 | Accepted: byte identity and obligation identity separate; source version reconciliation | PROVIDER-007–009 |
+
+## Round 1 forecasting dispositions
+
+| Finding | Disposition and decision | Contract and evaluation |
+| --- | --- | --- |
+| R1-FORECASTING-01 | Accepted: no turnover-to-revenue/debt conversion | REF-010 |
+| R1-FORECASTING-02 | Accepted: explicit semantic pipeline contract; lifecycle labels cannot establish it | FORECAST-007 |
+| R1-FORECASTING-03 | Accepted: real client context receives no mock financial facts or model evidence | UI-008; AGENT-003 |
+| R1-FORECASTING-04 | Accepted: net pipeline conversion and gross obligation stay separate; pipeline deferred from P4 | FORECAST-006 |
+| R1-FORECASTING-05 | Accepted: effective and known timestamps, immutable original run and labelled restatement | FORECAST-005/010 |
+| R1-FORECASTING-06 | Accepted: overdue/unplaced/disputed categories, unpaid exposure and explicit timing assumptions | FORECAST-001–003/009 |
+| R1-FORECASTING-07 | Accepted: only permitted populations; no hidden counts or privileged forecast reuse | SEC-005/006; FORECAST-014 |
+
+Round 1 is complete: five independent reports, all integrated. The plan now chooses a read-only P1, native document authority, explicit provider boundaries, separate billing roles and a contractual schedule before learned prediction. No implementation evaluation has passed. Round 2 will challenge these revised decisions and the 92-case checklist rather than repeat the initial inventory.
