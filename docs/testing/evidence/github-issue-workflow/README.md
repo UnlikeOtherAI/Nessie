@@ -16,10 +16,10 @@ isolates the visible column change; it does not establish production sync.
 
 | Before | After |
 | --- | --- |
-| Desktop, all columns: ![Before desktop](before-desktop-open.png) | Desktop, all columns: ![After desktop](after-desktop-open.png) |
-| Phone, first column: ![Before phone first](before-phone-open.png) | Phone, Open: ![After phone Open](after-phone-open.png) |
-| Phone, progress column: ![Before phone progress](before-phone-progress.png) | Phone, In Progress: ![After phone progress](after-phone-progress.png) |
-| Phone, final column: ![Before phone final](before-phone-closed.png) | Phone, Closed: ![After phone Closed](after-phone-closed.png) |
+| Desktop, all columns: Before desktop | Desktop, all columns: After desktop |
+| Phone, first column: Before phone first | Phone, Open: After phone Open |
+| Phone, progress column: Before phone progress | Phone, In Progress: After phone progress |
+| Phone, final column: Before phone final | Phone, Closed: After phone Closed |
 
 The existing connection, token rejection/retry, source detail and Open board
 journey runs through `test:e2e:board-source-settings`. Those unchanged screens

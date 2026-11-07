@@ -53,13 +53,13 @@ scrolling; network assertions prove all five expanded branches started reads.
 
 | State | Desktop | Phone | Functional assertion |
 | --- | --- | --- | --- |
-| Cold reads held | [Image](desktop-cold-loading.png) | [Image](phone-cold-loading.png) | Five summary reads pending, no fabricated conversation rows, New conversation available. |
-| Error and retry | [Image](desktop-error-retry.png) | [Image](phone-error-retry.png) | Shared error/Retry state after controlled 503; retry restores every branch. |
-| Settled window | [Image](desktop-settled.png) | [Image](phone-settled.png) | Recent rows, unread badge, ticket and document folds are usable. |
-| Refresh held | [Image](desktop-refresh-held.png) | [Image](phone-refresh-held.png) | Real `conversation.updated` invalidation starts a held read; existing rows and folds remain. |
-| More | [Image](desktop-more.png) | [Image](phone-more.png) | Two presses reach row 20 through cursor 15 without leaving the page. |
-| Conversation open | [Image](desktop-conversation-open.png) | [Image](phone-conversation-open.png) | Destination heading and message rendered; keyboard focus stays outside inert/hidden layers. |
-| Back | [Image](desktop-back-to-menu.png) | [Image](phone-back-to-menu.png) | Browser Back returns to the original menu route and the expanded conversation remains reachable. |
+| Cold reads held | Image | Image | Five summary reads pending, no fabricated conversation rows, New conversation available. |
+| Error and retry | Image | Image | Shared error/Retry state after controlled 503; retry restores every branch. |
+| Settled window | Image | Image | Recent rows, unread badge, ticket and document folds are usable. |
+| Refresh held | Image | Image | Real `conversation.updated` invalidation starts a held read; existing rows and folds remain. |
+| More | Image | Image | Two presses reach row 20 through cursor 15 without leaving the page. |
+| Conversation open | Image | Image | Destination heading and message rendered; keyboard focus stays outside inert/hidden layers. |
+| Back | Image | Image | Browser Back returns to the original menu route and the expanded conversation remains reachable. |
 
 The refresh comparison measures the same row button before and after, with
 exact pixel equality after the existing fold/scroll transitions settle. Earlier

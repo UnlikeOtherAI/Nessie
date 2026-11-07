@@ -50,28 +50,28 @@ AGENT_STORE_VIEWPORTS=desktop,phone node admin/e2e/agent-store/run.mjs`. Its
 button is disabled while the name is blank, the matching baseline screenshot
 shows the rejected state without an inline message. The After capture clicks
 Add agent and shows the shared field error. Paired desktop and mobile states are
-in [before](form-validation/product/agent-store/before/) and
-[after](form-validation/product/agent-store/after/).
+in before and
+after.
 
 The fixed-seat plan change in the customer statement has paired invalid-seat
-captures at both viewports: [base](form-validation/product/billing/before/) and
-[final](form-validation/product/billing/after/). The baseline error sits below
+captures at both viewports: base and
+final. The baseline error sits below
 the action rows; the final error is associated with and placed directly under
 the seat field.
 
 The existing `test:e2e:credit-budgets` journey now clicks Add budget with a
 blank credit limit, asserts the field's error association and that no API write
 occurred, then creates a valid budget. The invalid state at 1280×900 and 390×844
-is captured in [Before](form-validation/product/credit-budgets/before/) and
-[After](form-validation/product/credit-budgets/after/). The Before state keeps
+is captured in Before and
+After. The Before state keeps
 Add budget disabled without saying which field needs attention.
 
 The Specialist teams browser fixture captures Add specialist with both required
 fields blank. Before screenshots show the old disabled button; After screenshots
 show the shared inline errors, ARIA associations, and an enabled submit that
 keeps the graph unchanged. Desktop and phone pairs are in
-[Before](form-validation/product/specialists/before/) and
-[After](form-validation/product/specialists/after/). Run
+Before and
+After. Run
 `node admin/e2e/specialist-teams/run.mjs` for After or append `--before` from
 the `30f9d27e89` checkout for Before. Set
 `NESSIE_SPECIALIST_TEAM_SCREENSHOTS` to choose the output directory.
@@ -82,8 +82,8 @@ invalid attempt. Focus this state with
 `node admin/e2e/personal-todos/run.mjs --validation-only`; append `--before`
 from `30f9d27e89` for the native required-control baseline. Set
 `PERSONAL_TODOS_EVIDENCE` to choose the output directory. Matching 1280×900
-and 390×844 captures are in [Before](form-validation/product/todos/before/)
-and [After](form-validation/product/todos/after/).
+and 390×844 captures are in Before
+and After.
 
 The News editor fixture checks a blank new-article title against a synthetic
 API client and captures the disabled blank baseline plus the submit-time
@@ -91,8 +91,8 @@ inline error at 1280×900 and 390×844. Run
 `node admin/e2e/news-validation/run.mjs`; use `--before` in the
 `30f9d27e89` checkout for the baseline. Set
 `NESSIE_NEWS_VALIDATION_SCREENSHOTS` to choose the output directory. Paired
-screenshots are in [Before](form-validation/product/news/before/) and
-[After](form-validation/product/news/after/). The phone pair includes a
+screenshots are in Before and
+After. The phone pair includes a
 second scrolled state with the Create article action visible.
 
 The browser-cloud fixture checks both account connection and browser address
@@ -101,14 +101,14 @@ invalid address does not navigate. It captures both forms at 1280×900 and
 390×844; append `--before` from `30f9d27e89` for native-control baselines. Run
 `node admin/e2e/browser-cloud-validation/run.mjs` and set
 `NESSIE_BROWSER_CLOUD_VALIDATION_SCREENSHOTS` to choose the output directory.
-Paired evidence is in [Before](form-validation/product/browser-cloud/before/)
-and [After](form-validation/product/browser-cloud/after/).
+Paired evidence is in Before
+and After.
 
 The Agent Store residual run covers remove reason, review note, rejection reason,
 and install model errors at desktop and phone widths. Blank submits must leave
 the write log unchanged and the final fields must expose their error through
 `aria-invalid`, `aria-describedby`, and `role="alert"`. Run
-`AGENT_STORE_STEPS=listing,review,install AGENT_STORE_SHOTS_DIR=docs/testing/form-validation/product-residual/before node admin/e2e/agent-store/run.mjs --before`
+`AGENT_STORE_STEPS=listing,review,install AGENT_STORE_SHOTS_DIR=~/.nessie/testing/form-validation/product-residual/before node admin/e2e/agent-store/run.mjs --before`
 from base `30f9d27e89`, then repeat from the final checkout with the output
 directory changed to `.../after` and without `--before`.
 
@@ -116,4 +116,5 @@ The focused `test:e2e:product-validation-residual` fixture captures a rejected
 channel creation, an unavailable team address from the synthetic UOA response,
 and checks that a hidden personal-plan model error has no dangling ARIA
 reference. Run it on both checkouts with `--before` on the base; screenshots are
-written under `docs/testing/form-validation/product-residual/{before,after}`.
+written under `~/.nessie/testing/form-validation/product-residual/{before,after}`,
+outside the checkout, and attached to the pull request.

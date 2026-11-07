@@ -105,8 +105,8 @@ The route canonicalized to item 529f0167-6bb5-4319-a5b3-e84870130235.
 A fresh DOM and screenshot consistently showed empty personality.md,
 Version 1 and no comments. An earlier screenshot caught the folder transition;
 it remains local and is not presented as the final file.
-See the [actual answer](evidence/context-60a-answer.jpg) and
-[actual opened file](evidence/context-60a-opened-final.jpg).
+See the actual answer and
+actual opened file.
 
 The ledger records ten chat events, 78,755 input and 2,719 output tokens,
 and seven embedding events with 841 input tokens. All recorded token fields

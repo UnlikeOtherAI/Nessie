@@ -11,14 +11,14 @@ Measured 2026-09-16 against `@ironcalc/workbook` 0.8.3 + `@ironcalc/wasm`
 
 | Screenshot | What it shows |
 |---|---|
-| [`phase-3a/create.png`](phase-3a/create.png) | The grid in the default theme: our action bar, the chips bar, funnel buttons on A/B/C, the pre-destructive “Saved a version before delete rows 2-4 — Restore” notice, IronCalc's toolbar, formula bar and sheet tabs, `B6 = 445` from `=SUM(B2:B5)`. |
-| [`phase-3a/theme-light.png`](phase-3a/theme-light.png) | `daylight`: surface `rgb(255,255,255)`, grid `rgb(216,222,232)` — the spike's numbers, reproduced. |
-| [`phase-3a/theme-dark.png`](phase-3a/theme-dark.png) | `midnight`: surface `rgb(17,24,39)`, grid `rgb(31,41,55)`, toolbar icons **painted** (the `--palette-common-black` trap, not re-entered), no white band across the formula bar. |
-| [`phase-3a/phone.png`](phase-3a/phone.png) | 390×844, `hasTouch`: the action bar collapsed to icons, IronCalc's toolbar parked behind "Format", formula bar and sheet tabs kept, `canEdit` on. |
-| [`phase-3a/sort.png`](phase-3a/sort.png) | The sort dialog over a dragged A1:C5 selection: header-row checkbox, the key named by its header (`Region (A)`), direction, "Add another sort column". |
-| [`phase-3a/filter.png`](phase-3a/filter.png) | The funnel's popover: sort this column, filter by values or condition, the distinct-value checklist with search and Select all / Clear, `(Blanks)`. |
-| [`phase-3a/find.png`](phase-3a/find.png) | Find & replace: live "1 of 2", the four Sheets options, the current match named (`Sheet1 · C2 — Dana`), Replace / Replace all. |
-| [`phase-3a/history.png`](phase-3a/history.png) | Versions with the `agent` badge and the comment that says *why* (`before: delete rows 2-4`), Restore on every row and again for the selected version. |
+| `phase-3a/create.png` | The grid in the default theme: our action bar, the chips bar, funnel buttons on A/B/C, the pre-destructive “Saved a version before delete rows 2-4 — Restore” notice, IronCalc's toolbar, formula bar and sheet tabs, `B6 = 445` from `=SUM(B2:B5)`. |
+| `phase-3a/theme-light.png` | `daylight`: surface `rgb(255,255,255)`, grid `rgb(216,222,232)` — the spike's numbers, reproduced. |
+| `phase-3a/theme-dark.png` | `midnight`: surface `rgb(17,24,39)`, grid `rgb(31,41,55)`, toolbar icons **painted** (the `--palette-common-black` trap, not re-entered), no white band across the formula bar. |
+| `phase-3a/phone.png` | 390×844, `hasTouch`: the action bar collapsed to icons, IronCalc's toolbar parked behind "Format", formula bar and sheet tabs kept, `canEdit` on. |
+| `phase-3a/sort.png` | The sort dialog over a dragged A1:C5 selection: header-row checkbox, the key named by its header (`Region (A)`), direction, "Add another sort column". |
+| `phase-3a/filter.png` | The funnel's popover: sort this column, filter by values or condition, the distinct-value checklist with search and Select all / Clear, `(Blanks)`. |
+| `phase-3a/find.png` | Find & replace: live "1 of 2", the four Sheets options, the current match named (`Sheet1 · C2 — Dana`), Replace / Replace all. |
+| `phase-3a/history.png` | Versions with the `agent` badge and the comment that says *why* (`before: delete rows 2-4`), Restore on every row and again for the selected version. |
 
 Regenerate with
 `NAV_E2E_ADMIN_PORT=5561 pnpm --filter @nessie/admin test:e2e:spreadsheet-shell`
@@ -156,9 +156,9 @@ moment somebody looked.
 
 ## Phase 5 correction — the pane's chrome (2026-09-16)
 
-Two cosmetic defects visible in [`phase-3a/create.png`](phase-3a/create.png),
+Two cosmetic defects visible in `phase-3a/create.png`,
 both fixed; the result is
-[`phase-5/pane-chrome.png`](phase-5/pane-chrome.png) (from the live
+`phase-5/pane-chrome.png` (from the live
 `two-browsers` e2e run, not a fixture).
 
 - **"History" appeared twice on one screen with one meaning** — a page-header

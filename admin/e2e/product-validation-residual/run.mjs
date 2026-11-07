@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const before = process.argv.includes('--before')
@@ -11,7 +12,7 @@ const selected = process.argv.find((arg) => arg.startsWith('--surface='))?.slice
 const surfaces = ['channel', 'team-address', 'personal-model']
 if (selected && !surfaces.includes(selected)) throw new Error(`Unknown residual product surface: ${selected}`)
 const output = process.env.NESSIE_PRODUCT_VALIDATION_RESIDUAL_ARTIFACTS_DIR
-  ?? resolve(REPO_ROOT, 'docs/testing/form-validation/product-residual', before ? 'before' : 'after')
+  ?? resolve(homedir(), '.nessie', 'testing', 'form-validation', 'product-residual', before ? 'before' : 'after')
 const viewports = [{ height: 900, name: 'desktop', width: 1280 }, { height: 844, name: 'phone', width: 390 }]
 
 await mkdir(output, { recursive: true })

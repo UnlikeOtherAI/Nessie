@@ -134,8 +134,9 @@ figure in the replays is illustrative.
   says (hiring an agent, scoped access, SSO, self-hosting). **What your people
   get back** is a hand-drawn bust; **Under the hood** replaces the resources
   row with a terminal of the documented commands and a linked spec sheet.
-- `web/public/screenshots/` and `admin/e2e/marketing-shots` remain but nothing
-  on the page uses the images any more.
+- `web/public/screenshots/` was deleted with every other screenshot in the
+  repository ([pull request screenshots](../standards/pull-request-screenshots.md)).
+  `admin/e2e/marketing-shots` still captures the pictures, outside the checkout.
 
 ## File map
 
@@ -175,8 +176,8 @@ figure in the replays is illustrative.
 
 ## Open work
 
-1. **Unused screenshots:** decide whether to delete `web/public/screenshots/`
-   and the `marketing-shots` suite now that the page replays the product.
+1. **Marketing shots suite:** decide whether to keep `admin/e2e/marketing-shots`
+   now that the page replays the product and its pictures are gone.
 2. **Placeholders:** four customer stories and the rating line.
 3. **Dead links:** most footer links and "Cookie policy" point at `#top` or the
    repository.

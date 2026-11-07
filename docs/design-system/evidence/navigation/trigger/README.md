@@ -34,50 +34,50 @@ directory and `NESSIE_TRIGGER_MODE=before|after`, then run
 
 ### All projects origin
 
-![Before — Desktop, All projects origin](before/1280-origin.png)
+Before — Desktop, All projects origin
 
-![After — Desktop, All projects origin](after/1280-origin.png)
+After — Desktop, All projects origin
 
 ### Canonical trigger detail
 
-![Before — Desktop, Canonical trigger detail](before/1280-canonical-detail.png)
+Before — Desktop, Canonical trigger detail
 
-![After — Desktop, Canonical trigger detail](after/1280-canonical-detail.png)
+After — Desktop, Canonical trigger detail
 
 ### Reloaded detail
 
-![Before — Desktop, Reloaded detail](before/1280-reloaded-detail.png)
+Before — Desktop, Reloaded detail
 
-![After — Desktop, Reloaded detail](after/1280-reloaded-detail.png)
+After — Desktop, Reloaded detail
 
 ### Back to All projects
 
-![Before — Desktop, Back to All projects](before/1280-back-to-origin.png)
+Before — Desktop, Back to All projects
 
-![After — Desktop, Back to All projects](after/1280-back-to-origin.png)
+After — Desktop, Back to All projects
 
 ## Phone journey
 
 ### All projects origin
 
-![Before — Phone, All projects origin](before/390-origin.png)
+Before — Phone, All projects origin
 
-![After — Phone, All projects origin](after/390-origin.png)
+After — Phone, All projects origin
 
 ### Canonical trigger detail
 
-![Before — Phone, Canonical trigger detail](before/390-canonical-detail.png)
+Before — Phone, Canonical trigger detail
 
-![After — Phone, Canonical trigger detail](after/390-canonical-detail.png)
+After — Phone, Canonical trigger detail
 
 ### Reloaded detail
 
-![Before — Phone, Reloaded detail](before/390-reloaded-detail.png)
+Before — Phone, Reloaded detail
 
-![After — Phone, Reloaded detail](after/390-reloaded-detail.png)
+After — Phone, Reloaded detail
 
 ### Back to All projects
 
-![Before — Phone, Back to All projects](before/390-back-to-origin.png)
+Before — Phone, Back to All projects
 
-![After — Phone, Back to All projects](after/390-back-to-origin.png)
+After — Phone, Back to All projects

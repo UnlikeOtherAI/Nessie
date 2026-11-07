@@ -27,5 +27,5 @@ an existing UOA team-avatar upload overrides its team mark. The complete
 supported contract is in [Custom themes](../../custom-themes.md).
 
 Channels previews use the same 1440 × 1000 desktop viewport with fixture data:
-[Škoda Light](skoda-auto-channels.png), [Škoda Dark](skoda-dark-channels.png) and
-[Digiteq Automotive](digiteq-automotive-channels.png).
+Škoda Light, Škoda Dark and
+Digiteq Automotive.
