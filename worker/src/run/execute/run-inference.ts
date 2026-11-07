@@ -168,7 +168,9 @@ export const createRunInference = (
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
         ...(personalInference ? { reasoningEffort: workerModelSnapshot.effort }
           : reasoningEffort === 'none' ? {} : { reasoningEffort }),
-        tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
+        // A model without tool calling still answers; it is simply offered no tools.
+        tools: options.local.binding.supportsTools === false ? []
+          : tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
         throw new Error('Inference execution produced no final answer')

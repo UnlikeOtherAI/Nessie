@@ -202,3 +202,36 @@ dbTest('a model the computer does not currently report is refused', async () => 
     assert.equal(await prisma.agentLocalInferenceBinding.count({ where: { organizationId: f.organizationId } }), 0)
   })
 })
+
+dbTest('a model whose computer reports no context asks its owner for it, then saves with it', async () => {
+  await withRoutes(async ({ app, f, prepare, prisma, state }) => {
+    const enter = (contextTokens: number, modelName = MODEL) => app.inject({ method: 'PUT',
+      payload: { contextTokens, modelName }, url: `/api/local-inference/hosts/${f.host.id}/model-context` })
+    // The provider reports this model's own limit: that is what a choice uses, and it cannot be overridden.
+    const reported = await prepare(f.agent.id)
+    const { bindingId } = reported.json().data as { bindingId: string }
+    assert.equal((await prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id: bindingId } })).numCtx, 8192)
+    assert.equal((await enter(32_768)).json().error.code, 'CONTEXT_REPORTED')
+
+    const unknown = (await prisma.localInferenceHost.findUniqueOrThrow({ where: { id: f.host.id } })).inventory
+    await prisma.localInferenceHost.update({ where: { id: f.host.id }, data: {
+      inventory: (unknown as Array<Record<string, unknown>>).map((model) => ({ ...model, numCtxCap: null })),
+      inventoryObservedAt: new Date() } })
+    const refused = await prepare(f.agent.id)
+    assert.equal(refused.statusCode, 409, refused.body)
+    assert.equal(refused.json().error.code, 'CONTEXT_REQUIRED')
+
+    // Nobody but the computer's owner enters it, and only for a model the computer has.
+    state.actor = actorFor(f, f.adminId, ['admin'])
+    assert.equal((await enter(65_536)).statusCode, 404)
+    state.actor = actorFor(f, f.ownerId, ['member'])
+    assert.equal((await enter(65_536, 'not-installed:latest')).statusCode, 404)
+    assert.equal((await enter(2_000_000)).statusCode, 400, 'above the local bound')
+
+    assert.equal((await enter(65_536)).statusCode, 200)
+    const saved = await prepare(f.agent.id)
+    assert.equal(saved.statusCode, 200, saved.body)
+    const entered = (saved.json().data as { bindingId: string }).bindingId
+    assert.equal((await prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id: entered } })).numCtx, 65_536)
+  })
+})
