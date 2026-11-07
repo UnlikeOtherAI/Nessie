@@ -27,15 +27,23 @@ const claims = {
 /**
  * Drives the real PATCH /api/auth/me/preferences handler with a Prisma double.
  * `stored` is the single source of truth: the mocked authenticateRequest reads
- * it as the merge base and user.update writes it back, mirroring a row.
+ * it for the session; the SQL double applies the atomic key patch to its current row.
  */
 const makeApp = (initialPreferences: Record<string, unknown>) => {
   const state = { stored: initialPreferences }
 
   const prisma = {
+    $executeRaw: async (sql: TemplateStringsArray, removed: string[], values: string, id: string) => {
+      assert.match(sql.join('?'), /UPDATE "users" SET "preferences"/)
+      assert.equal(id, userId)
+      const next = { ...state.stored }
+      for (const key of removed) delete next[key]
+      Object.assign(next, JSON.parse(values))
+      state.stored = next
+      return 1
+    },
     user: {
-      update: async ({ data }: { data: { preferences: Record<string, unknown> } }) => {
-        state.stored = data.preferences
+      findUniqueOrThrow: async () => {
         return { id: userId, email: 'owner@example.com', displayName: 'Owner', preferences: state.stored }
       },
     },

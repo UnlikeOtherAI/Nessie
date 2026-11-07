@@ -151,6 +151,11 @@ existing machine-configuration routes.
 
 ## Superuser section rollout
 
+Personal section order and project shortcuts come from Appearance → Sections,
+with one per-user order for each selected team. The shared resolved list drives
+the desktop rail, browser/native tabs and overflow; entitlement gates still apply.
+See [Appearance navigation](../testing/appearance-navigation.md).
+
 Finance (`/finance`) and Computers/Dev (`/dev`) use the shared
 `section-feature-flags.ts` rollout policy. Both require the live platform
 `user.superAdmin` flag, independent of organisation role. The desktop rail,

@@ -1,4 +1,4 @@
-import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode, type ReactElement, type ComponentPropsWithRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { EmptyState } from './EmptyState'
@@ -113,6 +113,8 @@ type DataTableProps<T> = {
    * class rather than a boolean because "dimmed" is one of the shapes this
    * takes, not the only one; it is never used to encode a row's data.
    */
+  /** A row behavior such as sorting; preserves the shared table and cell rendering. */
+  wrapRow?: (row: T, element: ReactElement<ComponentPropsWithRef<'tr'>>) => ReactNode
   rowClassName?: (row: T) => string | undefined
   rowKey: (row: T) => string
   rows: T[]
@@ -178,6 +180,7 @@ export const DataTable = <T,>({
   isRowExpanded,
   onSortChange,
   rowClassName,
+  wrapRow,
   rowKey,
   rows,
   skeletonRows = 5,
@@ -303,8 +306,7 @@ export const DataTable = <T,>({
             const canOpen = Boolean(onRowClick && (!canOpenRow || canOpenRow(row)))
             const expanded = Boolean(renderRowDetails && isRowExpanded?.(row))
             const detailsId = `${disclosureId}-${encodeURIComponent(rowKey(row))}`
-            return (
-              <Fragment key={rowKey(row)}>
+            const rowElement = (
               <tr
                 className={[embedded ? 'border-t border-[color:var(--sep)]' : '', canOpen ? 'cursor-pointer' : '', rowClassName?.(row) ?? '']
                   .filter(Boolean)
@@ -372,6 +374,10 @@ export const DataTable = <T,>({
                   </td>
                 ) : null}
               </tr>
+            )
+            return (
+              <Fragment key={rowKey(row)}>
+              {wrapRow ? wrapRow(row, rowElement) : rowElement}
               {renderRowDetails && expanded ? (
                 <tr id={detailsId}>
                   <td className="px-4 py-4" colSpan={detailsColumns}>

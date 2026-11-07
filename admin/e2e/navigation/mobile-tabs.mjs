@@ -58,7 +58,7 @@ try {
       }
       await more.waitFor()
       assert.deepEqual(await bar.locator(':scope > button').allTextContents(),
-        [copy.channels, copy.comms, copy.projects, copy.knowledge, copy.more])
+        [copy.channels, copy.comms, copy.projects, copy.knowledgeRail, copy.more])
       assert.equal(await bar.getByRole('button', { name: copy.comms, exact: true }).getAttribute('aria-current'), 'page')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
 
@@ -110,7 +110,7 @@ try {
         assert.equal(await bar.locator(':scope > button').count(), expected, `${locale}/${width}: stable fit`)
       }
       assert.deepEqual(await bar.locator(':scope > button').allTextContents(),
-        [copy.channels, copy.comms, copy.projects, copy.knowledge, copy.admin, copy.search])
+        [copy.channels, copy.comms, copy.projects, copy.knowledgeRail, copy.admin, copy.search])
       await bar.getByRole('button', { name: copy.admin, exact: true }).click()
       await page.waitForURL((url) => url.pathname === '/admin')
       await selected(copy.admin)
@@ -128,7 +128,7 @@ try {
 
       if (locale === 'en-GB') {
         for (const [label, path] of [[copy.channels, '/channels'], [copy.projects, '/projects'],
-          [copy.knowledge, '/knowledge-base']]) {
+          [copy.knowledgeRail, '/knowledge-base']]) {
           await bar.getByRole('button', { name: label, exact: true }).click()
           await page.waitForURL((url) => url.pathname === path)
           await selected(label)

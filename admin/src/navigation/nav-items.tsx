@@ -37,6 +37,11 @@ export type NavItem = {
   icon: (props: { className?: string }) => ReactNode;
 };
 
+export type NavigationItem = Omit<NavItem, 'id'> & {
+  id: NavSectionId | `project:${string}`;
+  section?: NavSectionId;
+};
+
 const svgProps = {
   fill: 'none' as const,
   stroke: 'currentColor',

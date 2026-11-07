@@ -8,15 +8,15 @@ import { ColoursPanel } from './appearance/ColoursPanel'
 import { NavigationStylePanel } from './appearance/NavigationStylePanel'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { TypePanel } from './appearance/TypePanel'
+import { TabBar } from '../../components/primitives/TabBar'
+import { useTabParam } from '../../navigation/useTabParam'
+import { SectionsPanel } from './appearance/SectionsPanel'
 
-/**
- * Navigation style, colours and text size are stacked rather than sub-tabbed:
- * each is one short group of choices, so the page is sections, not tabs. The
- * navigation style leads, because it decides how the rest of the app is laid
- * out.
- */
+const TABS = ['colours', 'sections', 'styles'] as const
+
 export const AppearancePage = () => {
   const { t } = useTranslation('settings')
+  const [tab, selectTab] = useTabParam('tab', TABS, 'colours')
   const [uploadOpen, setUploadOpen] = useState(false)
   const { data: settings } = useThemeSettings()
   const canUpload = settings?.canManageTeam || settings?.canManageOrganization
@@ -26,10 +26,14 @@ export const AppearancePage = () => {
   return (
     <SettingsPanel title={t('appearance.title')}>
       <div className="settings-content-stack">
-        <NavigationStylePanel />
-        <ColoursPanel key={context} onUpload={canUpload ? () => setUploadOpen(true) : undefined} />
-        <TypePanel />
-        <AppIconPanel />
+        <div><TabBar ariaLabel={t('appearance.title')} idPrefix="appearance"
+          items={TABS.map(value => ({ value, label: t(`appearance.tabs.${value}`) }))}
+          onChange={selectTab} value={tab} /></div>
+        <div aria-labelledby={`appearance-tab-${tab}`} id={`appearance-tabpanel-${tab}`} role="tabpanel">
+          {tab === 'colours' ? <ColoursPanel key={context} onUpload={canUpload ? () => setUploadOpen(true) : undefined} /> : null}
+          {tab === 'sections' ? <SectionsPanel key={context} /> : null}
+          {tab === 'styles' ? <div className="settings-content-stack"><NavigationStylePanel /><TypePanel /><AppIconPanel /></div> : null}
+        </div>
       </div>
       {uploadOpen && settings ? <UploadThemeDialog open onClose={() => setUploadOpen(false)}
         canManageOrganization={settings.canManageOrganization} canManageTeam={settings.canManageTeam} /> : null}
