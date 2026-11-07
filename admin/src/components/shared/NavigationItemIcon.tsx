@@ -9,7 +9,7 @@ export const NavigationItemIcon = ({ item, size = 20 }: { item: NavigationItem; 
   const Icon = item.icon
   return <span aria-hidden="true" className="relative inline-flex shrink-0" style={{ height: size, width: size }}>
     {item.project ? <>
-      <ProjectAvatar {...item.project} size={size} token={token} />
+      <ProjectAvatar {...item.project} navigation size={size} token={token} />
       <span className="absolute -bottom-px -right-px grid h-2 w-2 place-items-center rounded-[2px]
         bg-[color:var(--panel)] text-[color:var(--tx2)] ring-1 ring-[color:var(--sep)]" data-project-shortcut-arrow>
         <svg fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={3.5}
