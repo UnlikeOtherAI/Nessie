@@ -5,8 +5,9 @@
 // It brings up this checkout's API and admin, seeds the organisation the
 // pictures are of, walks `manifest.mjs`, and writes into `MARKETING_SHOTS_DIR`
 // (default `~/.nessie/testing/marketing-shots`). Screenshots never enter the
-// repository; the site no longer shows these since the 3D desktop left it. The point of automating it is that the website's
-// pictures stop being a thing someone cropped by hand eighteen months ago: a
+// repository; the site no longer shows these since the 3D desktop left it.
+// The point of automating it is that the website's pictures stop being a
+// thing someone cropped by hand eighteen months ago: a
 // UI change that breaks a shot breaks this run, loudly, with the selector that
 // no longer matches.
 //
