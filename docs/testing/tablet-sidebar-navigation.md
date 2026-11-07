@@ -15,6 +15,12 @@ It requires no sidebar account trigger, publishes the native account menu on
 every tablet route, and opens its canonical web menu including Sign out. Phone
 contexts retain their existing tabs and headers.
 
+On tablets advertising the native toolbar, the rail's Create new plus is its
+last control: it sits 8 CSS pixels above the safe-area/dock clearance, without
+the account footer's extra gap. Check portrait and landscape, tap the plus and
+confirm the Create menu fits on screen. Browser and older wrapper account
+footers retain their spacing; phone tab layouts do not use this rail.
+
 For native runtime verification, `mobile/test/tablet-native/server.mjs` serves
 the same HTTP fixtures to the actual WebView on LAN port 6517. Set
 `TABLET_NATIVE_ADMIN_DIST` to a production-format admin bundle, or use the
