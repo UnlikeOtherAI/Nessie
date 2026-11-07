@@ -18,7 +18,11 @@ const OPTIONS: Array<{ id: AppIconVariant; label: string; src: string }> = [
 export const AppIconPanel = () => {
   const { t } = useTranslation('settings')
   const { available, icon } = useNativeAppIcon()
-  if (!available) return null
+  if (!available) return <SettingsGroup title={t('appearance.appIcon.group')}>
+    <SettingsRow description={t('appearance.appIcon.availableInApp')} title={t('appearance.appIcon.title')}>
+      {null}
+    </SettingsRow>
+  </SettingsGroup>
 
   return (
     <SettingsGroup title={t('appearance.appIcon.group')}>

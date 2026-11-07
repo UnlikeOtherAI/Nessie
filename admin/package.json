@@ -304,6 +304,7 @@
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:billing-access": "node e2e/billing-access/run.mjs",
+    "test:e2e:billing-mode": "node e2e/billing-mode/run.mjs",
     "test:e2e:billing-region-creation": "node e2e/billing-region/create-organisation.mjs",
     "test:e2e:billing-region-credits": "node e2e/billing-region/credits.mjs",
     "test:e2e:agent-mentions": "node e2e/agent-mentions/run.mjs",
@@ -388,7 +389,9 @@
     "test:e2e:audio-preview": "node e2e/attachment-viewer/audio-preview-run.mjs",
     "test:project-archives": "node scripts/run-tests.mjs unit test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs",
-    "test:e2e:billing-mode": "node e2e/billing-mode/run.mjs"
+    "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts",
+    "test:e2e:appearance": "node e2e/appearance/run.mjs",
+    "test:e2e:appearance:live": "node e2e/appearance/live.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

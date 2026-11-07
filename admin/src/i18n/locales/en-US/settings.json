@@ -241,7 +241,8 @@
       "description": "Sets the Nessie icon on this phone's Home Screen.",
       "dark": "Dark",
       "light": "Light",
-      "group": "Home screen"
+      "group": "Home screen",
+      "availableInApp": "Change the Home Screen icon in a supported Nessie app on iPhone or iPad."
     },
     "custom": {
       "upload": "Upload Custom Theme",
@@ -266,6 +267,35 @@
       "failed": "Could not save the theme.",
       "reading": "Reading…",
       "uploading": "Uploading…"
+    },
+    "tabs": {
+      "colours": "Colors",
+      "sections": "Sections",
+      "styles": "Styles"
+    },
+    "sections": {
+      "description": "Arrange your navigation for this team. Your order and project shortcuts follow you across devices.",
+      "addProject": "Add project",
+      "addShortcut": "Add shortcut",
+      "chooseProject": "Choose a project",
+      "searchProjects": "Search projects",
+      "noProjects": "No projects available.",
+      "loadFailed": "Projects could not be loaded.",
+      "nativeUpdate": "Update the Nessie app to apply this order to its native tabs.",
+      "section": "Section",
+      "order": "Order",
+      "table": "Navigation sections",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "reorder": "Reorder {{name}}",
+      "remove": "Remove {{name}} shortcut",
+      "dragInstructions": "Press Space to pick up a section, use the arrow keys to move it, and press Space to drop it. Press Escape to cancel.",
+      "dragging": "Moving {{name}}.",
+      "position": "Position {{position}}.",
+      "orderUpdated": "Section order updated.",
+      "cancelled": "Reordering canceled.",
+      "saveFailed": "Your section order could not be saved. The previous order has been restored.",
+      "allProjectsAdded": "All your projects are already in your navigation."
     }
   },
   "statuses": {

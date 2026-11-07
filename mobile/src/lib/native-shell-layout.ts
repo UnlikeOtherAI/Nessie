@@ -2,7 +2,7 @@ import type { ScreenBarLeading } from '@nessie/screen-bar'
 import { androidDockGeometry } from './android-tablet-dock'
 import { getIpadContentTop } from './ipad-native-chrome'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
-import { DEFAULT_TAB_KEY, TABS, type TabKey } from './tabs'
+import { DEFAULT_TAB_KEY, TABS, type TabDef, type TabKey } from './tabs'
 import type { ScreenType } from './native-shell-message'
 
 export const NATIVE_PHONE_MENU_HEADER_HEIGHT = 64
@@ -151,14 +151,15 @@ export const getNativeWebviewFrameInsets = (input: {
 export const createNativeTabNavigationState = (
   index: number,
   badges: NativeAttentionBadges,
-  titles?: Record<TabKey, string>,
+  titles?: Partial<Record<TabKey, string>>,
+  tabs = TABS,
 ): NativeTabNavigationState => ({
   index,
-  routes: TABS.map((tab) => {
+  routes: tabs.map((tab: TabDef) => {
     const value = badges[tab.key] ?? 0
     return {
       key: tab.key,
-      title: titles?.[tab.key] ?? tab.title,
+      title: tabs === TABS ? titles?.[tab.key] ?? tab.title : tab.title,
       role: tab.role,
       badge: value > 0 ? String(value) : undefined,
     }
