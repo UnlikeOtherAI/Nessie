@@ -98,9 +98,10 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'table': {
       const columns = props.columns as { key: string; label: string }[]
       const rows = props.rows as Record<string, unknown>[]
-      if (['table_2413', 'table_2414', 'table_1154', 'table_4064', 'table_1925'].includes(node.id)) {
+      if (props.presentation === 'facts'
+        || ['table_2413', 'table_2414', 'table_1154', 'table_4064', 'table_1925'].includes(node.id)) {
         return <KeyValueList items={rows.map(row => ({ label: mockText(row[columns[0]!.key]),
-          value: mockText(row[columns[1]!.key]) }))} />
+          value: <span className="[overflow-wrap:anywhere]">{mockText(row[columns[1]!.key])}</span> }))} />
       }
       const numeric = (key: string) => rows.length > 0 && rows.every(row =>
         typeof row[key] === 'number' || /^[+−-]?[£€$]?\d[\d,.]*(?:\s(?:GBP|EUR|KWD|JPY|CZK|USD|%))?$/.test(mockText(row[key])))
