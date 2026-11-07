@@ -52,7 +52,8 @@ export const useFileSiteAgent = (root: RefObject<HTMLElement | null>, page: Know
         const disposition = response.headers.get('content-disposition') ?? ''
         const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1]
         const quoted = /filename="([^"]+)"/i.exec(disposition)?.[1]
-        const filename = encoded ? decodeURIComponent(encoded) : quoted ?? current.page.title
+        const filename = encoded ? decodeURIComponent(encoded) : quoted
+        if (!filename) throw new Error('document_source_filename_unavailable')
         return { bytes, filename, mime: response.headers.get('content-type') ?? 'application/octet-stream' }
       },
       save: async (file, baseVersionId) => {

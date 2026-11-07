@@ -34,7 +34,9 @@ requires contiguous chunks and the complete encoded byte length. A version
 change, navigation, team retirement, permission loss or covering business dialog
 prevents an old observation from authorizing a write. Unsaved inline HTML edits
 also prevent source replacement. The filename and MIME come from the original
-source, and every save names the source version it amended.
+source, and every save names the source version it amended. The API exposes
+`Content-Disposition` to allowed browser origins so a document's display title
+cannot replace its original filename during a cross-origin source edit.
 A server version conflict refreshes the document metadata before returning a
 structured refusal, so a fresh read can amend the newer source without losing it.
 
