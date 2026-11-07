@@ -25,6 +25,7 @@ export const createProjectShortcutFixtures = (initial = {}) => {
       return base.respond({ request: () => request, fulfill: (options) => {
         const body = options.json ?? (options.body ? JSON.parse(options.body) : null)
         if (body && path.startsWith('/api/auth/me')) {
+          body.data.user.superAdmin = state.superAdmin === true
           body.data.user.preferences.navigationProjects = { [ids.team]: state.pinned, [otherTeam]: [otherProject] }
         }
         if (body && path === '/api/projects') {

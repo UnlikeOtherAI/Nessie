@@ -35,6 +35,14 @@ try {
     if (before) {
       await page.getByText('Name and description', { exact: true }).waitFor()
       await page.screenshot({ path: `${output}/${device}-general-before.png`, animations: 'disabled' })
+      if (device.startsWith('native-')) {
+        fixture.state.superAdmin = true
+        await page.reload()
+        await page.getByText('Name and description', { exact: true }).waitFor()
+        await page.evaluate(() => window.__nessieToggleTabMenu())
+        await page.getByRole('menuitem', { name: /^(Computers|Dev)$/ }).waitFor()
+        await page.screenshot({ path: `${output}/${device}-superuser-more-before.png`, animations: 'disabled' })
+      }
       await context.close()
       continue
     }
@@ -102,6 +110,22 @@ try {
     await page.waitForFunction(() => ![...document.querySelectorAll('.admin-sidebar-rail a, .mobile-tabbar button')]
       .some(element => element.getAttribute('aria-label') === 'Delivery'))
     assert.equal(await page.locator('.admin-sidebar-rail, .mobile-tabbar').getByRole('link', { name: 'Delivery', exact: true }).count(), 0)
+    if (device.startsWith('native-')) {
+      fixture.state.superAdmin = true
+      fixture.state.accessible = true
+      for (const pinned of [[], [ids.project]]) {
+        fixture.state.pinned = pinned
+        await page.goto(settings)
+        await toggle.waitFor()
+        await page.evaluate(() => window.__nessieToggleTabMenu())
+        const menu = page.getByRole('menu')
+        await menu.getByRole('menuitem', { name: /^(Computers|Dev)$/ }).waitFor()
+        assert.equal(await menu.getByRole('menuitem', { name: /^(Docs|Knowledge)$/ }).count(), pinned.length)
+        await page.screenshot({ path: `${output}/${device}-superuser-more-${pinned.length}-after.png`, animations: 'disabled' })
+        await menu.getByRole('menuitem', { name: /^(Computers|Dev)$/ }).click()
+        await page.waitForURL(url => url.pathname === '/dev')
+      }
+    }
     if (device === 'phone') {
       fixture.state.accessible = true
       fixture.state.extraProjects = 19
