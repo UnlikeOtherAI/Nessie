@@ -112,5 +112,12 @@ This closes the incorrect template-guidance finding; schedule validation,
 calculation and saved readback remain in the functional code audit's scope.
 
 These fixtures do not prove live SSO, production assistant inference or native
-installation. The 20 functional code comparisons at checkpoint `2b95de5b` remain
-pending; no broad functional-completeness sign-off is claimed.
+installation. Four of the 20 functional code comparisons at checkpoint
+`2b95de5b` have returned: [duplicates/conflicts](code-round-2/04-receipt-duplicates-conflicts.md),
+[scan recovery](code-round-2/06-scan-damaged-locked.md),
+[transaction editors](code-round-2/09-transaction-editors.md) and
+[reconciliation](code-round-2/12-reconciliation.md). Their reports and pinned-code
+probes are integrated. The 31 finding groups are tracked individually in the
+delivery ledger, with prior-finding overlap recorded in the reports. They remain
+open for implementation and browser verification; the other 16 reports are
+pending. No broad functional-completeness sign-off is claimed.
