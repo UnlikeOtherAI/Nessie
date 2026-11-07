@@ -14,6 +14,7 @@ const schema = (properties: Record<string, unknown>, required: string[]) => ({
 export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input: {
   readOnly: boolean; tasks: Map<string, BoardCardDisplayRecord>
   columns: readonly { id: string; name: string }[]
+  open: (task: { id: string }) => void
   drop: (id: string, destination: DropIntent) => Promise<{ status: 'failed' | 'dispatched'; error?: string }>
 }) => {
   const refs = useRef(createSiteAgentElementRefs())
@@ -32,7 +33,11 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
       const columns = [...element.querySelectorAll<HTMLElement>('[data-kanban-column]')]
         .filter((column) => siteAgentElementInView(element, column)).flatMap((column) => {
           const record = input.columns.find((candidate) => candidate.id === column.dataset.kanbanColumn)
-          return record ? [{ ref: refs.current.observe(column, 'data-kanban-column'), name: record.name }] : []
+          const scroller = column.querySelector<HTMLElement>('[data-kanban-scroll]')
+          return record ? [{ ref: refs.current.observe(column, 'data-kanban-column'), name: record.name,
+            canScrollUp: Boolean(scroller && scroller.scrollTop > 0),
+            canScrollDown: Boolean(scroller && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1),
+          }] : []
         })
       const tickets = [...element.querySelectorAll<HTMLElement>('[data-kanban-card]')]
         .filter((card) => siteAgentElementInView(element, card)).flatMap((card) => {
@@ -46,6 +51,32 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
           label: group.querySelector('[data-kanban-group-open]')?.textContent?.trim().slice(0, 200) ?? '',
         }))
       return { status: 'observed', readOnly: input.readOnly, columns, tickets, groups }
+    }, true),
+    definition('kanban_open', 'Open an inspected ticket in its normal details dialog. Inspect again to operate its fields, '
+      + 'assignment, comments, checklist and attachments through the visible controls.', schema({ ref }, ['ref']),
+    (args, options) => {
+      const id = refs.current.resolve(root.current, args.ref, 'data-kanban-card')
+      if (!id || !input.tasks.has(id) || options.signal.aborted) {
+        return { status: 'failed', error: 'current_kanban_ticket_required' }
+      }
+      input.open({ id })
+      refs.current.clear()
+      return { status: 'dispatched' }
+    }, true),
+    definition('kanban_scroll', 'Scroll one inspected visible column to reach its other cards. Inspect again after '
+      + 'scrolling; canScrollUp and canScrollDown indicate remaining cards. Use the board paging controls for other columns.',
+    schema({ ref, direction: { enum: ['up', 'down'] }, amount: { type: 'integer', minimum: 1, maximum: 2000 } },
+      ['ref', 'direction']), (args, options) => {
+      const element = root.current
+      const id = refs.current.resolve(element, args.ref, 'data-kanban-column')
+      const column = element && [...element.querySelectorAll<HTMLElement>('[data-kanban-column]')]
+        .find(candidate => candidate.dataset.kanbanColumn === id)
+      const scroller = column?.querySelector<HTMLElement>('[data-kanban-scroll]')
+      if (!element || !column || !scroller || !siteAgentElementInView(element, column) || options.signal.aborted) {
+        return { status: 'failed', error: 'current_kanban_column_required' }
+      }
+      scroller.scrollBy({ top: (args.direction === 'up' ? -1 : 1) * Number(args.amount ?? 500), behavior: 'instant' })
+      return { status: 'dispatched' }
     }, true),
     ...(input.readOnly ? [] : [definition('kanban_move', 'Move an inspected visible ticket before or after an inspected '
       + 'ticket/group, or inside a visible ticket/group. For a column target, use after to append to that column; '

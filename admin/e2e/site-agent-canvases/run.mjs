@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { verifyCardOperations } from './card-operations.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -176,7 +177,10 @@ try {
     assert.equal((await fixtureState(page)).calls.length, 0)
     await page.goto(`${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban&readonly=1`)
     assert.equal((await inspect(page)).capabilities.some((capability) => capability.name === 'kanban_move'), false)
-    records.push({ width, dashboard: true, kanbanReorderGroupUngroupMove: true, managedRefused: true, readOnly: true })
+    stage = 'kanban-open-and-independent-scroll'
+    await verifyCardOperations({ page, width, inspect, invoke, semantic, clickObserved,
+      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban` })
+    records.push({ width, cardOpenAndColumnScroll: true, dashboard: true, kanbanReorderGroupUngroupMove: true, managedRefused: true, readOnly: true })
 
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=saved`)
     stage = 'workflow-admission'

@@ -43,6 +43,11 @@ export type McpToolContext = {
    * new one that reads `tenant.projectId` to decide what a caller may see
    * would be the first to get this wrong.
    */
+  /** Live selected-team people and entitled agents, never a persisted roster copy. */
+  taskAssignees?: () => Promise<{
+    people: { id: string; displayName: string | null }[]
+    agents: { id: string; name: string }[]
+  }>
   personDisplays?: LivePersonDisplayResolver
   actorContext: AuthorizedActionContext
   /**
