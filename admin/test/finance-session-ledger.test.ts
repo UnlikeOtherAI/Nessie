@@ -184,6 +184,7 @@ test('account creation, rename, archive and restore drive active account choices
   session = execute(session, 'account_edit', 'button_803').session
   assert.equal(session.records.ledger.accounts[id]?.name, 'Travel reserve')
   assert.equal(session.records.ledger.accounts[id]?.parentId, undefined)
+  assert.equal(ledgerFieldValues('balance_adjust', session).input_823, '44.50')
   assert.ok(!JSON.stringify(projectLedgerRecord(screens.account_archive!, 'account_archive', session))
     .includes('One scheduled entry'))
   session = execute(session, 'account_archive_confirm', 'button_2310').session
@@ -385,6 +386,7 @@ test('the seeded October transfer requires reopening its own retained statement 
   result = execute(session, 'reconcile_reopen', 'button_3237')
   assert.equal(result.destination, 'transfer_new')
   assert.equal(result.session.records.ledger.transferReview?.id, 'transfer-october')
+  assert.match(ledgerFieldValues('reconcile_reopen', result.session).input_902!, /Main → Euro account/)
   assert.equal(result.session.records.ledger.statements['statement-october']?.status, 'matching')
   assert.equal(result.session.records.ledger.statements['statement-november']?.status, 'matching')
   session = fields(result.session, 'transfer_new', { input_680: '105.00', input_681: '120.75' })

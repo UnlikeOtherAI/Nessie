@@ -56,6 +56,8 @@ const statementOpeningMinor = (session: FinanceSession, statement: LedgerStateme
       .reduce((sum, item) => sum + ledgerMinor(item.amount, currency)!, 0)
 }
 export const ledgerReconciliationFields = (screen: string, session: FinanceSession): Record<string, string> => {
+  if (screen === 'reconcile_reopen') return { input_902:
+    `Correct ${financeMovement(session, session.records.ledger.selectedMovementId)?.payee ?? 'the transaction'}` }
   const entry = setup[screen]
   if (entry) {
     const account = financeAccount(session, reconciliationAccountId(session, screen))!
