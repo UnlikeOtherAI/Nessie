@@ -119,7 +119,11 @@
       "claude": "Claude Code",
       "codex": "Codex",
       "kimi": "Kimi",
-      "grok": "Grok"
+      "grok": "Grok website",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -329,8 +333,16 @@
       "minutes": "{{minutes}}m {{seconds}}s"
     },
     "quotaLoading": "Reading account quotas…",
-    "noAccounts": "No account readings yet. Sign in to Claude, Codex or Kimi with its CLI on a connected computer. Grok uses an existing SysMon sign-in.",
+    "noAccounts": "No account readings yet. Sign in to Claude, Codex, Cursor or another coding app on a connected computer. Grok website quotas use your SysMon sign-in.",
     "accountsUnavailable": "Account readings are unavailable. Try again when the computer reconnects.",
-    "grokSource": "Open SysMon on {{computer}} and sign in to Grok to read its quota."
+    "grokSource": "Open SysMon on {{computer}} and sign in to Grok to read its quota.",
+    "back": "Back to Computers",
+    "resetCredits": "Available resets: {{count}}",
+    "accountsIncomplete": "Some account readings could not be shown. Check the provider setup on your computers.",
+    "cursorWindows": {
+      "totalPercentUsed": "Overall",
+      "autoPercentUsed": "Cursor models",
+      "apiPercentUsed": "Other models"
+    }
   }
 }

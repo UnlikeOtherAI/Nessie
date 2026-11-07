@@ -44,6 +44,21 @@ test('unknown accounts stay separate; fingerprints deduplicate; hidden accounts 
   assert.deepEqual(dashboardAccounts([reading('Mac', [missing])]), [])
 })
 
+test('a stable provider identity bridges an unavailable email without combining ambiguous identities', () => {
+  const known = subscription({ provider: 'cursor', accountKey: 'same-provider-person' })
+  const unnamed = subscription({ provider: 'cursor', account: null, accountKey: 'same-provider-person',
+    checkedAt: '2026-11-07T12:01:00.000Z', windows: [{ id: 'monthly', kind: 'monthly', remainingPercent: 10, resetsAt: null }] })
+  const pooled = dashboardAccounts([reading('Mac', [known]), reading('Maxis', [unnamed])])
+  assert.equal(pooled.length, 1)
+  assert.equal(pooled[0]?.subscription.account, 'person@example.test')
+  assert.equal(pooled[0]?.subscription.windows[0]?.remainingPercent, 10)
+  assert.equal(unnamed.account, null, 'aggregation never mutates a cached source response')
+  const ambiguous = subscription({ ...known, account: 'different@example.test' })
+  assert.equal(dashboardAccounts([reading('Mac', [known]), reading('Maxis', [ambiguous]), reading('Other', [unnamed])]).length, 3)
+  assert.equal(dashboardAccounts([reading('Mac', [subscription({ provider: 'grok', account: 'same@example.test' }),
+    subscription({ provider: 'grok_build', account: 'same@example.test' })])]).length, 2)
+})
+
 test('weekly is the headline and graph gaps never become invented zero samples', () => {
   assert.equal(headlineWindow(subscription())?.id, 'weekly')
   const point = (second: number, cpu: number | null) => ({

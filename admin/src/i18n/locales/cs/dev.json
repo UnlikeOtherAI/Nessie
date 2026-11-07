@@ -123,7 +123,11 @@
       "claude": "Claude Code",
       "codex": "Codex",
       "kimi": "Kimi",
-      "grok": "Grok"
+      "grok": "Grok na webu",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -334,8 +338,16 @@
       "minutes": "{{minutes}} min {{seconds}} s"
     },
     "quotaLoading": "Načítání limitů účtů…",
-    "noAccounts": "Údaje o účtech zatím nejsou k dispozici. Přihlaste se do Claude, Codex nebo Kimi přes jeho CLI na připojeném počítači. Grok používá přihlášení v SysMon.",
+    "noAccounts": "Údaje o účtech zatím nejsou k dispozici. Přihlaste se do Claude, Codex, Cursor nebo jiné aplikace pro programování na připojeném počítači. Webové limity Groku používají přihlášení v SysMon.",
     "accountsUnavailable": "Údaje o účtech nejsou dostupné. Zkuste to znovu, až se počítač připojí.",
-    "grokSource": "Otevřete SysMon na {{computer}} a přihlaste se do Groku pro načtení limitu."
+    "grokSource": "Otevřete SysMon na {{computer}} a přihlaste se do Groku pro načtení limitu.",
+    "back": "Zpět na počítače",
+    "resetCredits": "Dostupná obnovení: {{count}}",
+    "accountsIncomplete": "Některé údaje o účtech se nepodařilo zobrazit. Zkontrolujte nastavení poskytovatelů na svých počítačích.",
+    "cursorWindows": {
+      "totalPercentUsed": "Celkem",
+      "autoPercentUsed": "Modely Cursor",
+      "apiPercentUsed": "Ostatní modely"
+    }
   }
 }

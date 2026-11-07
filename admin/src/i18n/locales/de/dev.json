@@ -119,7 +119,11 @@
       "claude": "Claude Code",
       "codex": "Codex",
       "kimi": "Kimi",
-      "grok": "Grok"
+      "grok": "Grok-Website",
+      "grok_build": "Grok Build",
+      "cursor": "Cursor",
+      "antigravity": "Antigravity",
+      "opencode": "OpenCode Go"
     }
   },
   "chat": {
@@ -329,8 +333,16 @@
       "minutes": "{{minutes}} Min {{seconds}} Sek"
     },
     "quotaLoading": "Kontolimits werden gelesen…",
-    "noAccounts": "Noch keine Kontodaten. Melden Sie sich bei Claude, Codex oder Kimi mit der jeweiligen CLI auf einem verbundenen Computer an. Grok nutzt die bestehende SysMon-Anmeldung.",
+    "noAccounts": "Noch keine Kontodaten. Melden Sie sich bei Claude, Codex, Cursor oder einer anderen Programmier-App auf einem verbundenen Computer an. Die Grok-Weblimits nutzen Ihre SysMon-Anmeldung.",
     "accountsUnavailable": "Kontodaten sind nicht verfügbar. Versuchen Sie es erneut, sobald der Computer verbunden ist.",
-    "grokSource": "Öffnen Sie SysMon auf {{computer}} und melden Sie sich bei Grok an, um das Limit zu lesen."
+    "grokSource": "Öffnen Sie SysMon auf {{computer}} und melden Sie sich bei Grok an, um das Limit zu lesen.",
+    "back": "Zurück zu Computern",
+    "resetCredits": "Verfügbare Zurücksetzungen: {{count}}",
+    "accountsIncomplete": "Einige Kontodaten konnten nicht angezeigt werden. Prüfen Sie die Anbietereinstellungen auf Ihren Computern.",
+    "cursorWindows": {
+      "totalPercentUsed": "Gesamt",
+      "autoPercentUsed": "Cursor-Modelle",
+      "apiPercentUsed": "Andere Modelle"
+    }
   }
 }

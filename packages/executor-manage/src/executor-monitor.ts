@@ -53,6 +53,6 @@ export const readExecutorMonitor = async (
     online, subscriptionsVisible,
     stale: !online || !snapshot || now.getTime() - Date.parse(snapshot.capturedAt) > 30_000,
     snapshot: snapshot ? { ...snapshot, subscriptions: subscriptionsVisible ? snapshot.subscriptions : [],
-      ...(subscriptionsVisible ? {} : { ci: undefined }) } : null,
+      ...(subscriptionsVisible ? {} : { ci: undefined, subscriptionsIncomplete: undefined }) } : null,
   }
 }

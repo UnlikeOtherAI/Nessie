@@ -19,13 +19,20 @@ try {
   admin = await startAdmin({ reuseExisting: false })
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
+  // Load the real phone navigation entry before warming. It requests inventory,
+  // never telemetry, and lets Vite finish initial dependency discovery.
+  const idlePage = await browser.newPage({ viewport: { width: 390, height: 900 } })
+  await idlePage.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
+  await idlePage.getByTestId(`dev-computer-${server.executorId}`).waitFor()
   // Warm the real local ring before any viewer requests it. The only traffic is liveness.
   while (Date.now() - server.startedAt < 63_000) {
     console.log('Sampling locally; no statistics requested or uploaded')
     await new Promise(done => setTimeout(done, Math.min(10_000, 63_000 - (Date.now() - server.startedAt))))
   }
   assert.equal(server.stats.uploads.length, 0, 'idle executors send no statistics')
+  assert.equal(server.stats.reads, 0, 'the phone navigation entry does not request telemetry')
   assert.ok(server.stats.ready, 'the signed daemon doorbell connected')
+  await idlePage.close()
   const output = resolve(homedir(), '.nessie/testing/monitor-demand')
   await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
@@ -33,7 +40,9 @@ try {
       viewport: { width, height: 900 } })
     const page = await context.newPage()
     const errors = []
+    const navigation = []
     page.on('pageerror', error => errors.push(String(error)))
+    page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigation.push({ at: Date.now(), url: frame.url() }) })
     const press = locator => width === 390 ? locator.tap() : locator.click()
     await page.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
     await press(page.getByTestId(`dev-computer-${server.executorId}`))
@@ -59,7 +68,9 @@ try {
       assert.equal(server.stats.reads, reads, 'a hidden tab does not renew demand')
       const uploads = server.stats.uploads.length
       await new Promise(done => setTimeout(done, 5_500))
-      assert.equal(server.stats.uploads.length, uploads, 'statistics stop after expiry')
+      assert.equal(server.stats.uploads.length, uploads, JSON.stringify({ reason: 'statistics stop after expiry',
+        navigation, errors: server.stats.errors, reads: server.stats.reads,
+        uploads: server.stats.uploads.map(value => value.at) }))
       await page.evaluate(() => {
         Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
         document.dispatchEvent(new Event('visibilitychange'))

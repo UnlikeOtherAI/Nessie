@@ -116,7 +116,8 @@ const SCREEN = [
 ].join('\r\n')
 
 const params = new URLSearchParams(window.location.search)
-const dashboard = params.get('dashboard') === 'full' ? dashboardFixture(COMPUTERS, MONITORS) : null
+const dashboard = ['full', 'providers'].includes(params.get('dashboard') ?? '')
+  ? dashboardFixture(COMPUTERS, MONITORS, params.get('dashboard') === 'providers') : null
 const state = params.get('state') ?? 'some'
 const mode = params.get('conversation') ?? (params.get('requests') ? 'managed' : null)
 const native = ['queue', 'push', 'unsupported'].includes(mode ?? '')
@@ -282,6 +283,9 @@ const answer = (url: string, init?: RequestInit): unknown => {
     const id = url.split('/')[3] ?? ''
     const source = (dashboard?.monitors ?? MONITORS)[id]
     const snapshot = source ? structuredClone(source) : null
+    if (snapshot && params.get('accounts') === 'incomplete') snapshot.subscriptionsIncomplete = true
+    if (snapshot && params.get('providerFailure')) snapshot.subscriptions = snapshot.subscriptions.map(subscription =>
+      subscription.provider === params.get('providerFailure') ? { ...subscription, windows: [], status: 'signed_out' } : subscription)
     if (snapshot && params.get('accounts') === 'missing') snapshot.subscriptions = [
       { provider: 'claude', status: 'signed_out', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },
       { provider: 'codex', status: 'not_installed', account: null, plan: null, checkedAt: new Date().toISOString(), windows: [] },

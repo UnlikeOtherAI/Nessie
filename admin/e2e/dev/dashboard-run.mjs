@@ -64,6 +64,27 @@ try {
     await page.close()
   }
   for (const width of [1280, 390]) {
+    const providers = await open(width, 'dashboard=providers&page=dashboard')
+    await providers.waitForFunction(() => document.querySelectorAll('[data-testid="dashboard-account"]').length === 10)
+    for (const name of ['Cursor', 'Antigravity', 'OpenCode Go', 'Grok Build', 'Grok website']) {
+      assert.equal(await providers.getByTestId('dashboard-account').getByRole('heading', { name, exact: true }).count(), 1)
+    }
+    const cursor = providers.getByTestId('dashboard-account').filter({ has: providers.getByRole('heading', { name: 'Cursor', exact: true }) })
+    assert.match(await cursor.innerText(), /Studio Mac · Maxis/)
+    assert.match(await cursor.innerText(), /Cursor models/)
+    assert.match(await cursor.innerText(), /Other models/)
+    for (const layout of ['1a', '1b', '1c']) {
+      await providers.getByTestId(`dashboard-layout-${layout}`).click()
+      assert(await providers.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await capture(providers, `providers-${layout}-${width}`)
+    }
+    await providers.close()
+    const partial = await open(width, 'dashboard=providers&page=dashboard&accounts=incomplete&providerFailure=cursor')
+    await partial.getByText('Some account readings could not be shown.', { exact: false }).waitFor()
+    const failedCursor = partial.getByTestId('dashboard-account').filter({ has: partial.getByRole('heading', { name: 'Cursor', exact: true }) })
+    assert(!await failedCursor.innerText().then(text => text.includes('35% left')))
+    await capture(partial, `providers-incomplete-${width}`)
+    await partial.close()
     for (const [name, query] of [
       ['first', 'state=first'], ['stale', 'page=computer&readings=stale'],
       ['unavailable', 'page=computer&readings=none'], ['private', 'page=computer&accounts=readonly'],
@@ -78,6 +99,11 @@ try {
       if (name === 'private') assert.equal(await page.getByTestId('dashboard-account').count(), 0)
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await capture(page, `${name}-${width}`)
+      if (name === 'first') {
+        await page.getByRole('button', { name: 'Connect a computer', exact: true }).click()
+        await page.waitForFunction(() => document.querySelector('main')?.dataset.fixturePath === '/admin/computers')
+        assert.match(await page.locator('main').getAttribute('data-fixture-search'), /create=private/)
+      }
       await page.close()
     }
     const page = await open(width, 'page=dashboard')
