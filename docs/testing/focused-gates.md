@@ -97,6 +97,13 @@ reach from an unbound visibility flag. Existing ticket publication, canonical
 creation lock-order and version-writer tests run in the same gate. No browser or
 native build is needed for this machine-only adapter.
 
+## Channel agent readiness
+
+`pnpm --filter @nessie/admin test:e2e:local-ollama-agents` checks server-derived
+readiness in conversation headers and the Channels menu, including bottom-right
+avatar placement for online and offline agents. Run it locally and headless;
+see [local model availability](local-ollama-agents.md).
+
 ## Sidebar name resizing
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
