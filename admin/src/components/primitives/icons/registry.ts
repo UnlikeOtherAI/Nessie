@@ -137,8 +137,12 @@ import {
   Wrench,
   X,
   Zap,
+  createLucideIcon,
   type LucideIcon,
 } from 'lucide-react'
+
+export const PROJECT_SHORTCUT_ARROW_PATH = 'M3 21 21 3M4 3h17v17'
+export const PROJECT_SHORTCUT_ARROW_SIZE = 6
 
 /**
  * Every navigation and action mark the admin draws, under one name each.
@@ -278,6 +282,9 @@ export const ICONS = {
   settings: Settings,
   shapes: Shapes,
   share: Share2,
+  shortcutArrow: createLucideIcon('ShortcutArrow', [
+    ['path', { d: PROJECT_SHORTCUT_ARROW_PATH, key: 'arrow' }],
+  ]),
   shieldAlert: ShieldAlert,
   shieldCheck: ShieldCheck,
   sliders: SlidersHorizontal,
@@ -300,4 +307,6 @@ export const ICONS = {
   zap: Zap,
 } satisfies Record<string, LucideIcon>
 
-export type IconName = keyof typeof ICONS
+/** Corner badges are not navigation/action marks sent to native screen bars. */
+export type IconBadgeName = 'shortcutArrow'
+export type IconName = Exclude<keyof typeof ICONS, IconBadgeName>
