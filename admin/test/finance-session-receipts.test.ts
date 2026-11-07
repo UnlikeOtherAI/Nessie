@@ -339,3 +339,11 @@ test('manual attachment/replacement handoffs carry a stable receipt ID for the f
   session = run(session, 'receipt_failed', 'button_412').session
   assert.equal(session.records.receipts.sourceTask?.receiptId, 'damaged')
 })
+
+test('deleting OfficeLab never retires Harbour evidence through the generic movement viewer', () => {
+  const session = run(initial(), 'receipt_delete', 'button_393').session
+  session.state.finance_movement = 'harbour'
+  assert.equal(resolveFinanceDestination('evidence_view', session), 'evidence_view')
+  assert.ok(!nodes(projectReceiptRecord(screens.transaction_evidence_pick!, 'transaction_evidence_pick', session).content)
+    .some(node => node.id === 'section_3400'))
+})

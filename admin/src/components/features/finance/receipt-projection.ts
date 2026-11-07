@@ -28,6 +28,9 @@ const translatedButton = (id: string, key: string, destination: string): MockNod
   ...financeButton(id, key, destination), props: { labelKey: `receipts.${key}`, label: key, variant: 'secondary' },
 })
 export const receiptSourceScreenId = (id: string, session: FinanceSession): string => {
+  if (id.startsWith('evidence_view') && receiptForScreen(id, session).id === 'harbour' && !id.includes('_2')) {
+    return 'harbour_source'
+  }
   if (!['receipt_source', 'linked_receipt_source'].includes(id)) return id
   const receipt = receiptForScreen(id, session), source = receipt.sources.find(item => item.id === receipt.sourceId)
   if (!source?.id.startsWith('office-capture-')) return id
@@ -50,6 +53,7 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
   const sourceAvailable = receiptSourceAvailable(session, receipt.id)
   let result = mapFinanceScreen(source, node => {
     const target = route(node)
+    if (node.id === 'section_3400' && domain.byId.office!.status === 'Deleted') return null
     if (id === 'duplicate_compare' && (node.id === 'image_468' && domain.byId.office!.status === 'Deleted'
       || node.id === 'image_472' && domain.byId['office-email']!.status === 'Deleted')) return null
     if (node.pane) return node
