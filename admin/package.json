@@ -25,6 +25,7 @@
     "test:e2e:team-organization-profile": "node e2e/team-organization-profile/run.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:e2e:dev": "node e2e/dev/run.mjs",
+    "test:e2e:loading-stability": "node e2e/loading-stability/run.mjs",
     "test:e2e:computer-cache": "node e2e/dev/computer-cache-run.mjs",
     "test:tenant-organization": "node scripts/run-tests.mjs unit test/tenant-sign-in-organization.test.ts test/team-reauthorization-navigation.test.ts test/external-auth-completion.test.ts test/team-authorization-retry.test.ts test/tenant-navigation.test.ts",
     "test:ui:team-reauthorization": "node scripts/run-tests.mjs ui test/team-reauthorization-source.test.ts",

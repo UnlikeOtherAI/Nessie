@@ -116,7 +116,10 @@ export const useResponsivePageHeaderOverflow = ({
       frame = requestAnimationFrame(recalculate)
     }
 
-    schedule()
+    // Partition now, before the paint: a frame later, the header had already
+    // painted every action in one row and then moved some into More, which a
+    // phone saw as its action row jumping on every screen it opened.
+    recalculate()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
     observer?.observe(header)
     // The hidden intrinsic row holds the measured content: observing it keeps

@@ -3886,12 +3886,64 @@ html[data-desktop-platform='linux'] #root {
   box-sizing: border-box;
 }
 
-.admin-content-page-body > :not(.settings-panel-content) {
+.admin-content-page-body > :not(.settings-panel-content, .page-arrival) {
   width: 100%;
   max-width: var(--admin-content-max);
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
   box-sizing: border-box;
+}
+
+/* A screen arrives once (components/shared/PageArrival.tsx): the body is laid
+   out while its first reads are in flight but not painted, so nothing in it
+   moves as they land. The wrapper adds no box of its own to the column. */
+.page-arrival {
+  position: relative;
+  min-width: 0;
+}
+
+.page-arrival:is([data-arrival='deciding'], [data-arrival='holding']) > .page-arrival-content {
+  visibility: hidden;
+}
+
+/* Rendered only once a wait is long enough to notice (PLACEHOLDER_DELAY_MS),
+   so a fast screen goes from empty straight to its content. */
+.page-arrival-placeholder {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  animation: page-arrival-placeholder 160ms ease-out;
+}
+
+/* Taking over from a placeholder already in view: no fade, no gap. */
+.page-arrival[data-continues='true'] > .page-arrival-placeholder {
+  animation: none;
+}
+
+:is(.admin-content-page-body, .settings-page) .page-arrival-placeholder {
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: var(--admin-content-pad);
+}
+
+.page-arrival[data-arrival='revealed'] > .page-arrival-content {
+  animation: page-arrival-reveal 160ms ease-out;
+}
+
+@keyframes page-arrival-placeholder {
+  from { opacity: 0; }
+}
+
+@keyframes page-arrival-reveal {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-arrival-placeholder,
+  .page-arrival[data-arrival='revealed'] > .page-arrival-content {
+    animation: none;
+  }
 }
 
 .admin-content-page-footer > .admin-content-page-stack {
@@ -8875,7 +8927,7 @@ select.admin-input:disabled {
 
 .settings-panel-content,
 .admin-content-page-stack,
-.admin-content-page-body > :not(.settings-panel-content) {
+.admin-content-page-body > :not(.settings-panel-content, .page-arrival) {
   max-width: var(--admin-content-max);
   padding-inline: var(--admin-content-pad);
 }

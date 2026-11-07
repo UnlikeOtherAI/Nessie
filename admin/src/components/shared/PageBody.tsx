@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { useAdminContentFrame } from './AdminContentFrame'
+import { PageArrival } from './PageArrival'
 
 type PageBodyProps = {
   children: ReactNode
@@ -36,10 +37,12 @@ export const PageBody = ({ children, className }: PageBodyProps) => {
     // Android shell's bottom clearance hangs on (admin/src/styles.css), so a
     // page's last row stays above the dock floating over the WebView.
     <div className={`admin-page-body min-h-0 min-w-0 flex-1 overflow-y-auto ${isAdminOwnedRoute ? 'admin-content-page-body px-0' : 'px-[var(--page-gutter)]'} py-5`}>
-    <div className={['grid min-w-0 w-full grid-cols-1 gap-6', isAdminOwnedRoute ? 'admin-content-page-stack' : '', className ?? ''].filter(Boolean).join(' ')}>
-        {children}
-        {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
-      </div>
+      <PageArrival>
+        <div className={['grid min-w-0 w-full grid-cols-1 gap-6', isAdminOwnedRoute ? 'admin-content-page-stack' : '', className ?? ''].filter(Boolean).join(' ')}>
+          {children}
+          {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
+        </div>
+      </PageArrival>
     </div>
   )
 }
