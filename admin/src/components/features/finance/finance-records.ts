@@ -28,7 +28,8 @@ export type FinanceTransition = { session: FinanceSession; destination?: string 
 export type FinanceCommand = { screen: string; nodeId?: string; actions: MockAction[]; businessListRoute?: string }
 
 export const initialFinanceRecords = (): FinanceRecords => ({
-  receipts: initialReceiptDomain(), categories: initialFinanceCategories(), movements: businessSeedMovements(), rates: [],
+  receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
+  movements: businessSeedMovements(), rates: [],
   settings: initialFinanceSettings(),
   business: initialBusinessRecords(),
 })

@@ -99,7 +99,7 @@ test('resume review keeps rent paused until one identified occurrence is recorde
   assert.equal(session.records.settings.schedules.rent!.status, 'active')
   assert.equal(session.records.settings.schedules.software!.status, 'attention')
   const repeated = act(session, 'software_missed_entry', 'button_634').session
-  assert.equal(Object.keys(repeated.records.movements).length, 1)
+  assert.equal(Object.keys(repeated.records.movements).filter(id => id.startsWith('schedule-')).length, 1)
   assert.equal(resolveFinanceDestination('software_missed_entry', repeated), 'software_missed_saved')
   assert.match(json(repeated, 'software_missed_saved'), /825.00/)
   const heading = flatten(projected(repeated, 'software_missed_saved').content)
@@ -236,7 +236,8 @@ test('missed drafts stay with their schedule and transfers retain both movement 
   const occurrence = session.records.settings.schedules.software!.occurrences['2026-11-01']!
   assert.equal(occurrence.movementIds?.length, 2)
   assert.equal(session.records.movements[occurrence.movementIds![1]!]!.amount, '25.23')
-  assert.equal(Object.keys(act(session, 'software_missed_entry', 'button_634').session.records.movements).length, 2)
+  assert.deepEqual(act(session, 'software_missed_entry', 'button_634').session.records.movements,
+    session.records.movements)
 })
 
 test('seeded Travel and Income names save by identity; empty corrections remain recoverable', () => {

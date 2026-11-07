@@ -101,7 +101,7 @@ test('C02-005: invalid totals block Ready, retain the draft and accept a correct
   session = run(session, 'receipt_invalid', 'button_1930').session
   result = run(session, 'receipt_review', 'button_4104')
   assert.equal(getReceipt(result.session, 'office')!.status, 'Ready')
-  assert.equal(Object.keys(result.session.records.movements).length, 0)
+  assert.deepEqual(result.session.records.movements, initial().records.movements)
 })
 
 test('C02-007: ordinary dirty Back stages a scoped save/discard/keep decision', () => {
@@ -228,7 +228,7 @@ test('C02-006/C04-005: receipt link pins its retained movement rather than ambie
   assert.equal(session.state.finance_movement, 'office')
   assert.equal(getReceipt(session, 'office')!.movementId, 'office')
   assert.equal(receiptsForMovement(session, 'office').length, 1)
-  assert.equal(Object.keys(session.records.movements).length, 0)
+  assert.deepEqual(session.records.movements, initial().records.movements)
 })
 
 test('C02-008/C04-009/C07-005: delete retires only its document graph and preserves Harbour and cash', () => {
@@ -291,7 +291,7 @@ test('C04-008: local delivery retains its reviewed snapshot/reference and repeat
   assert.match(text('receipt_ready_linked', session), new RegExp(delivery.id))
   session = run(session, 'agent_xero', 'button_2517').session
   assert.equal(getReceipt(session, 'office')!.delivery, delivery)
-  assert.equal(Object.keys(session.records.movements).length, 0)
+  assert.deepEqual(session.records.movements, initial().records.movements)
 })
 import { withReceiptRoute, receiptNavigationPath } from '../src/components/features/finance/receipt-route'
 
@@ -317,7 +317,7 @@ test('C07-002: new-transaction evidence choices stay in their draft and never mu
   session = run(session, 'new_transaction_evidence_pick', 'section_3400').session
   assert.equal(session.records.receipts.movementTask?.evidenceReceiptId, 'office')
   assert.equal(getReceipt(session, 'office')!.movementId, 'office')
-  assert.equal(Object.keys(session.records.movements).length, 0)
+  assert.deepEqual(session.records.movements, initial().records.movements)
 })
 
 test('existing evidence unlink changes its association while preserving its retained original', () => {
