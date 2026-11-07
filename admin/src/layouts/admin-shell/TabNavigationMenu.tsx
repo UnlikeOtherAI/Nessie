@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from '../../components/shared/PageHeaderActionMenu'
 import { toPublishedBar } from '../../components/shared/screen-bar-actions'
-import { NAV_ITEMS } from '../../navigation/nav-items'
+import { useSectionFeatures } from '../../navigation/useSectionFeatures'
 import { useNavLabel } from '../../navigation/useNavLabel'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
@@ -12,15 +12,21 @@ type Props = {
   id?: string
   onClose: () => void
   open: boolean
+  native?: boolean
 }
 
 /** iPhone and narrow phone browsers share the same section overflow menu. */
-export const TabNavigationMenu = ({ anchorRef, id, onClose, open }: Props) => {
+export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false }: Props) => {
   const { t } = useTranslation('shell')
   const navLabel = useNavLabel()
   const navigation = usePhoneNavigation()
   const location = useLocation()
-  const sections = NAV_ITEMS.slice(4)
+  const { items } = useSectionFeatures()
+  // Installed wrappers own four fixed tabs and reach Finance through Clients.
+  // Browser tabs use the filtered order.
+  const sections = native
+    ? items.filter(item => !['channels', 'comms', 'finance', 'projects', 'knowledge'].includes(item.id))
+    : items.slice(4)
   const published = toPublishedBar({ title: '', leading: null, onBack: null, navigate: () => {},
     actions: sections.map((item) => ({
       id: item.id, priority: 10, label: navLabel(item.id), kind: 'link', href: item.to,

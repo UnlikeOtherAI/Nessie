@@ -148,3 +148,15 @@ exist only in the opt-in Dev fixture. Normal product pages show an explicit
 unavailable state when no readings exist, and retained readings are marked stale.
 Admin retains its
 existing machine-configuration routes.
+
+## Superuser section rollout
+
+Finance (`/finance`) and Computers/Dev (`/dev`) use the shared
+`section-feature-flags.ts` rollout policy. Both require the live platform
+`user.superAdmin` flag, independent of organisation role. The desktop rail,
+browser tabs and overflow, native overflow and Clients Finance doorway consume
+that same policy. The shell gates the whole section before mounting its lists,
+pages or phone navigation; denied deep links replace the route with Channels.
+Dev session toasts are mounted only for enabled viewers. Admin computer
+management and its server resource permissions are unchanged. These are UI
+rollout flags, not new API authorization rules.

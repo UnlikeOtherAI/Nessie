@@ -1,3 +1,4 @@
+import { useSectionFeatures } from '../../navigation/useSectionFeatures'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -34,6 +35,7 @@ import { withNativeFinanceDoorway } from '../../components/features/finance/nati
 const noImportToForget = () => undefined
 
 export const CommsSidebarNav = () => {
+  const sectionFeatures = useSectionFeatures()
   const { pathname, search } = useLocation()
   const navigate = useOpenRoute()
   // Which list dialog is open: a new list, or one of the team's being deleted. A list is renamed on its page.
@@ -145,7 +147,7 @@ export const CommsSidebarNav = () => {
           t: { comms },
           teamOpenCounts,
           teams,
-        }), isReactNativeWebView(), finance('title'))}
+        }), isReactNativeWebView() && sectionFeatures.enabled('finance'), finance('title'))}
       />
       <AddContactsDialog
         importId={null}

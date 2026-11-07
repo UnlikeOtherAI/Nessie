@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
-import { NAV_ITEMS } from '../../navigation/nav-items';
+import { useSectionFeatures } from '../../navigation/useSectionFeatures';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { useNavLabel } from '../../navigation/useNavLabel';
@@ -16,6 +16,7 @@ import { TabNavigationMenu } from './TabNavigationMenu';
 // switching tabs follows the same pop/replace/push decisions the native tab
 // bar and the Back doorway make.
 export const MobileTabBar = () => {
+  const { items } = useSectionFeatures();
   const { pathname } = useLocation();
   const navigation = usePhoneNavigation();
   const closeTransientMenus = useCloseTransientMenus();
@@ -27,7 +28,7 @@ export const MobileTabBar = () => {
   const menuId = useId();
   const { close, isOpen, toggle } = useTransientMenu();
   const [collapsed, setCollapsed] = useState(false);
-  const labels = NAV_ITEMS.map((item) => navLabel(item.id)).join('\0');
+  const labels = items.map((item) => navLabel(item.id)).join('\0');
 
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -38,23 +39,23 @@ export const MobileTabBar = () => {
       // Equal-width tabs need room for the widest translated label. The probe
       // stays intrinsic in both shapes, so collapse cannot change its own input.
       const widest = Math.max(...Array.from(probe.children, (item) => item.getBoundingClientRect().width));
-      setCollapsed(widest * NAV_ITEMS.length > bar.clientWidth + 1);
+      setCollapsed(widest * items.length > bar.clientWidth + 1);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(bar);
     observer.observe(probe);
     return () => observer.disconnect();
-  }, [labels]);
+  }, [labels, items.length]);
   useLayoutEffect(() => { close(); }, [close, collapsed]);
 
-  const tabItems = collapsed ? NAV_ITEMS.slice(0, 4) : NAV_ITEMS;
-  const moreActive = NAV_ITEMS.slice(4).some((item) => item.isActive(pathname));
+  const tabItems = collapsed ? items.slice(0, 4) : items;
+  const moreActive = items.slice(4).some((item) => item.isActive(pathname));
 
   return (
     <nav aria-label={t('navigation.main')} className="mobile-tabbar" ref={barRef}>
       <div aria-hidden="true" className="mobile-tabbar-measure" ref={measureRef}>
-        {NAV_ITEMS.map((item) => <div className="mobile-tabbar-item" key={item.id}>
+        {items.map((item) => <div className="mobile-tabbar-item" key={item.id}>
           <span className="mobile-tabbar-icon" />
           <span className="mobile-tabbar-label">{navLabel(item.id)}</span>
         </div>)}
