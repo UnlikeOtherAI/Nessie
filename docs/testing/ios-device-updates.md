@@ -82,3 +82,20 @@ By that check, the device inventory had changed to contain only the current
 app. Reopening the legacy app returned “not installed,” so a rendered legacy
 session and an actual reinstall/renewal are not claimed. No native app inputs
 changed, and no app was built or reinstalled for this fix.
+
+## Development-machine audit, 7 November 2026
+
+Read-only SSH checks inspected registered worktrees, release configurations,
+local signing metadata and installed application signatures:
+
+| Host | Legacy release configuration | Signing findings |
+| --- | --- | --- |
+| dictator (Mac) | 8 registered checkouts, including the primary checkout, still use `com.km.nessie`, team `59S95D279D` and build 23. The primary generated Xcode project and EAS submission settings also retain the old team. | A usable KiloMayo Apple Development identity expires in July 2027; two legacy Nessie provisioning profiles remain unexpired. `/Applications/Nessie.app` has bundle ID `com.unlikeotherai.nessie.desktop` but is signed by KiloMayo's Apple Development identity, team `59S95D279D`. `/Applications/Nessie Executor.app` uses UnlikeOtherAI Developer ID team `23B7GTLBN7`. |
+| Minis | 13 registered checkouts, including `C:\Users\ondre\Projects\Nessie`, retain the legacy bundle/team/build. The primary EAS settings and Mac App Store configuration also retain the old release identity. | No Nessie signing files were found in the registered worktrees, UnlikeOtherAI configuration directory, Downloads, `.expo` or `.eas`, and no matching signing certificates were found in the Windows personal certificate stores. The installed `AppData\Local\Nessie\nessie-desktop.exe` has a valid UnlikeOtherAI Authenticode signature. |
+| Maxis | The primary checkout uses `com.unlikeotherai.nessie`, team `23B7GTLBN7` and build 25. No registered checkout's readable mobile configuration uses the legacy identifier. | Apple signing material was not audited on this Windows host. |
+
+The Mac primary checkout has an unresolved merge; Minis' primary checkout also
+has uncommitted work. Neither was reset, updated or removed. Signing identities
+and profiles were inspected without exporting private keys or deleting shared
+credentials. The scan does not claim to cover arbitrary unregistered clones,
+external archives or cloud signing accounts.
