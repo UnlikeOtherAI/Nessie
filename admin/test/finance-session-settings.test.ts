@@ -102,6 +102,9 @@ test('resume review keeps rent paused until one identified occurrence is recorde
   assert.equal(Object.keys(repeated.records.movements).length, 1)
   assert.equal(resolveFinanceDestination('software_missed_entry', repeated), 'software_missed_saved')
   assert.match(json(repeated, 'software_missed_saved'), /825.00/)
+  const heading = flatten(projected(repeated, 'software_missed_saved').content)
+    .find(node => node.component === 'heading' && node.props?.level === 1)
+  assert.equal(heading?.props?.text, 'Studio rent · entry recorded')
 })
 
 test('skip disposition and generated-entry filter retain scope and exclude unrelated cash', () => {

@@ -195,6 +195,9 @@ try {
       await page.getByRole('button', { name: 'Archive Training', exact: true }).click(); await wait('categories')
       await page.getByText('Training · Archived', { exact: true }).scrollIntoViewIfNeeded()
       await capture('category-archived')
+    } else {
+      await page.getByRole('button', { name: 'Archive category', exact: true }).click(); await wait('categories')
+      await capture('category-archived')
     }
     await start('exchange_rates')
     await page.getByRole('button', { name: 'Add or correct a dated rate', exact: true }).click()
