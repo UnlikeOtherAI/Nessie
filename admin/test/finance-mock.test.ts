@@ -121,3 +121,22 @@ test('scenario menus preserve their complete authored destinations and control i
   assert.equal(nav.controls.button_16269, 'switchTeam')
   assert.equal(nav.controls.button_16270, 'financeMenu')
 })
+
+test('every phone context handoff explicitly chooses its agent and task', () => {
+  const screens = load('mobile') as Record<string, MockScreen>
+  const visit = (nodes: MockNode[]): void => {
+    for (const node of nodes) {
+      const actions = node.interaction ?? []
+      if (actions.some(action => action.targetRoute === 'm_agent_request')
+        && actions.some(action => action.stateKey === 'finance_context')) {
+        assert.ok(actions.some(action => action.stateKey === 'finance_actor'), node.id)
+        assert.ok(actions.some(action => action.stateKey === 'finance_task'), node.id)
+      }
+      visit(node.children ?? [])
+    }
+  }
+  for (const screen of Object.values(screens)) {
+    visit(screen.content)
+    visit(screen.overlays.flatMap(overlay => overlay.content))
+  }
+})
