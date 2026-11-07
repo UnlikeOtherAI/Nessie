@@ -115,7 +115,7 @@ for (const name of ['desktop', 'phone']) {
     assert.equal(attached.boardId, ids.localBoard)
     assert.equal(attached.connectionId, ids.connection)
     assert.equal(attached.container.repo, 'product')
-    await page.getByRole('button', { name: 'GitHub · UnlikeOtherAI/product', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'GitHub · UnlikeOtherAI/product', exact: true }).click()
     assert.equal(await page.getByLabel('Write mode').inputValue(), 'read_write')
     const openBoard = page.getByRole('button', { name: 'Open board', exact: true })
       .or(page.getByRole('link', { name: 'Open board', exact: true }))
