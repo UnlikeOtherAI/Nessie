@@ -13,6 +13,7 @@ import type { LifecycleState } from '../lifecycle.js'
 import type { createRealtimeHub } from '../realtime/hub.js'
 import type { createThoughtService } from '../services/thoughts.js'
 import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
+import type { ExecutorDaemonWakeHub } from '../services/executor-daemon-wake.js'
 import type { DeepCrmAnnounceDeps, SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
@@ -82,4 +83,9 @@ export type RouteDeps = ServerContext & {
    * One per built app, never module state (`services/local-inference-wake.ts`).
    */
   localInferenceRelay: LocalInferenceRelayHub
+  /**
+   * This replica's daemon doorbells: the executor sockets it holds and the
+   * listener that wakes them (`services/executor-daemon-wake.ts`).
+   */
+  executorDaemonWake: ExecutorDaemonWakeHub
 }

@@ -6,6 +6,7 @@ export type PushAuthorityTarget =
   | { kind: 'workflow'; installationId: string }
   | { kind: 'trigger'; triggerId: string }
   | { kind: 'budget'; scopeType: string; scopeId: string }
+  | { kind: 'executor_session'; executorId: string; teamId: string }
 
 type Source = { teamId: string | null; allowed: boolean; requiresAdmin: boolean }
 
@@ -21,6 +22,18 @@ export const readPushSource = async (
     return endpoint ? { teamId: endpoint.teamId, requiresAdmin: false,
       allowed: endpoint.grants.some(grant => grant.role === 'manager')
         || endpoint.monitorUserId === userId && endpoint.grants.length > 0 } : null
+  }
+  if (target.kind === 'executor_session') {
+    // A coding session acts as its computer's pairing owner and rings nobody
+    // else; the team is the one the alert was written in, still checked
+    // against the receiving endpoint's own selected team.
+    const executor = await prisma.executor.findFirst({
+      where: { id: target.executorId, organizationId, removedAt: null, scopeKind: 'private',
+        status: { not: 'revoked' } },
+      select: { pairingOwnerUserId: true },
+    })
+    return executor ? { teamId: target.teamId, requiresAdmin: false,
+      allowed: executor.pairingOwnerUserId === userId } : null
   }
   if (target.kind === 'workflow') {
     const installation = await prisma.workflowInstallation.findFirst({
