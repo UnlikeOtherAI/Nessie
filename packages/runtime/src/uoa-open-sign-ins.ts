@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 export type UoaOpenSignInStore = Pick<PrismaClient,
-  'organization' | 'team' | 'user' | 'uoaAssuranceCredential' | 'uoaSessionCredential'>
+  'organization' | 'team' | 'user' | 'uoaAssuranceCredential' | 'uoaSessionCredential' | 'authSession'>
 
 /** A standing grant tries at most this many of its owner's open sign-ins before reporting none. */
 const OPEN_SIGN_IN_LIMIT = 3
@@ -16,7 +16,8 @@ const OPEN_SIGN_IN_LIMIT = 3
  * of these at every use, so it outlives the sign-in that saved it. Selecting a
  * proof grants nothing: UOA still decides each one through the ordinary human
  * admission. Never another person's proof, another team's, a failed login's
- * unlinked reference, or one from a session that has since been signed out.
+ * unlinked reference, or one from a session that has since been signed out,
+ * revoked or deleted.
  */
 export const listOpenUoaSignIns = async (db: UoaOpenSignInStore, input: {
   organizationId: string
@@ -32,10 +33,20 @@ export const listOpenUoaSignIns = async (db: UoaOpenSignInStore, input: {
   // An install with no identity provider has no sign-in proofs; its own membership decides.
   if (!organization?.externalOrgId || !team?.externalTeamId || !user?.uoaSub
     || team.externalOrgId !== organization.externalOrgId) return []
-  const sessions = await db.uoaSessionCredential.findMany({
-    where: { userId: input.userId, refreshTokenExpiresAt: { gt: now } },
-    select: { familyId: true, assuranceCredentialId: true },
+  // Open means signed in now. Revocation and session deletion revoke the
+  // family's tokens or its `AuthSession` but can leave the credential row, and
+  // every UOA refresh advances `lastLocalToken`, so the live token decides.
+  const families = await db.uoaSessionCredential.findMany({
+    where: { userId: input.userId, refreshTokenExpiresAt: { gt: now },
+      lastLocalToken: { userId: input.userId, revokedAt: null, expiresAt: { gt: now } } },
+    select: { familyId: true, assuranceCredentialId: true, lastLocalToken: { select: { sessionId: true } } },
   })
+  if (families.length === 0) return []
+  const ended = new Set((await db.authSession.findMany({
+    where: { id: { in: families.map((family) => family.lastLocalToken.sessionId) }, revokedAt: { not: null } },
+    select: { id: true },
+  })).map((session) => session.id))
+  const sessions = families.filter((family) => !ended.has(family.lastLocalToken.sessionId))
   if (sessions.length === 0) return []
   const proofs = await db.uoaAssuranceCredential.findMany({
     where: { familyId: { in: sessions.map((session) => session.familyId) }, subject: user.uoaSub,
