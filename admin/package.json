@@ -379,6 +379,7 @@
     "test:e2e:crm-person": "node e2e/crm-person/run.mjs",
     "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs",
     "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs",
+    "test:e2e:empty-document-folders": "node e2e/task-dialog/empty-document-folders-run.mjs",
     "test:e2e:ticket-document-links": "node e2e/task-dialog/document-links-run.mjs",
     "test:e2e:crm-watch-recovery": "node e2e/crm-record-watch/recovery.mjs",
     "test:e2e:finance-mock": "node e2e/finance-mock/run.mjs",

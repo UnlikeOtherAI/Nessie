@@ -18,7 +18,9 @@ export type TaskLinkedDocument = z.infer<typeof TaskLinkedDocumentSchema>
 export const AddTaskDocumentLinkResultSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('linked') }),
   z.object({ status: z.literal('copy_required'),
-    destination: z.object({ spaceId: z.string().uuid(), parentPageId: z.string().uuid() }),
+    destination: z.object({
+      spaceId: z.string().uuid(), parentPageId: z.string().uuid().nullable(), taskId: z.string().uuid(),
+    }),
   }),
 ])
 export type AddTaskDocumentLinkResult = z.infer<typeof AddTaskDocumentLinkResultSchema>
