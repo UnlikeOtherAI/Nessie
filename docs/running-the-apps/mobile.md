@@ -253,9 +253,8 @@ and install manually after `expo prebuild`:
 cd mobile/ios
 xcodebuild -workspace Nessie.xcworkspace -scheme Nessie -configuration Debug \
   -destination "id=<DEVICE-UDID>" -allowProvisioningUpdates build
-# then locate Nessie.app from the build log and:
-xcrun devicectl device install app --device <DEVICE-UDID> <path/to/Nessie.app>
-xcrun devicectl device process launch --device <DEVICE-UDID> com.unlikeotherai.nessie
+# then locate Nessie.app from the build log and install through the identity check:
+node ../../scripts/install-ios-device.mjs --device <DEVICE-UDID> --app <path/to/Nessie.app>
 ```
 
 ### Direct device deployment requests
@@ -266,8 +265,15 @@ device**. Uploading an artifact or sending an installation link is not a
 completed deployment.
 
 For a connected iPhone or iPad, build the `device` profile, retrieve
-the resulting archive, install its `.app` through `xcrun devicectl`, and launch
-`com.unlikeotherai.nessie`. For Android, use the locally signed APK and launch
+the resulting archive, and install and launch its `.app` through
+`node scripts/install-ios-device.mjs --device <DEVICE-UDID> --app <path/to/Nessie.app>`
+from the repository root. The installer verifies the artifact identity, Apple
+team and installed app inventory before calling `devicectl`. If legacy Nessie
+(`com.km.nessie`) is installed, it refuses an ambiguous update, including when
+both apps are present. They have separate login storage. Follow
+[iOS device updates](../testing/ios-device-updates.md) to select an existing
+current app or perform an explicitly requested identity migration.
+For Android, use the locally signed APK and launch
 `com.unlikeotherai.nessie`. Confirm that the exact device is connected and
 provisioned before the build; if it is unavailable or cannot accept the
 signature, report that concrete blocker instead of treating an artifact URL as
