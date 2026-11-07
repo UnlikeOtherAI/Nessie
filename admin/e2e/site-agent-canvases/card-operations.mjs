@@ -44,6 +44,10 @@ export const verifyCardOperations = async ({ page, url, width, inspect, invoke, 
       && !control.disabled)
     assert.ok(pager, 'The ordinary page control exposes the next column')
     await clickObserved(page, 'button', pager.name)
+    await page.waitForFunction(() => {
+      const viewport = document.querySelector('[data-kanban-board-viewport]')
+      return viewport && viewport.scrollLeft >= viewport.clientWidth - 1
+    })
     board = await semantic(page, 'kanban_inspect')
     assert.ok(board.columns.some(column => column.name === 'Doing'))
     assert.equal((await invoke(page, 'kanban_scroll', { ref: column.ref, direction: 'down' })).status, 'failed')
