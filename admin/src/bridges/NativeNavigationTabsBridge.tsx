@@ -3,8 +3,8 @@ import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useNavLabel } from '../navigation/useNavLabel'
 import { isReactNativeWebView, NATIVE_SHELL_INFO_EVENT } from '../lib/native-shell'
 
-/** The same resolved destinations drive browser chrome and the native renderer. */
-export const useNavigationTabsBridge = (): void => {
+/** Read the same team cache as settings and the visible navigation. */
+export const NativeNavigationTabsBridge = () => {
   const { items } = useSectionFeatures()
   const label = useNavLabel()
   const payload = JSON.stringify({ type: 'nessie:navigation-tabs', tabs: items.map(item => ({
@@ -19,4 +19,5 @@ export const useNavigationTabsBridge = (): void => {
     window.addEventListener(NATIVE_SHELL_INFO_EVENT, publish)
     return () => window.removeEventListener(NATIVE_SHELL_INFO_EVENT, publish)
   }, [payload])
+  return null
 }

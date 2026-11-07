@@ -9,6 +9,7 @@ import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
+import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useOutlet } from 'react-router-dom';
@@ -129,6 +130,7 @@ const AdminShellGate = () => {
   return (
     <SectionFeatureGate><HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
+      <NativeNavigationTabsBridge />
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
           route-history ledger, the shared Back doorway, the web tab bar, and
