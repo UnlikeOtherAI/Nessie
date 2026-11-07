@@ -37,6 +37,23 @@ set `FINANCE_EVIDENCE_REF` to its immutable commit and use `--body-only` to prod
 the PR description without regenerating images. Both scripts and all browser
 replays run locally, never in CI.
 
+## Finance menu loading
+
+Revision `e2496e88ccf0a55fe9f3ebea3c23143569f24906` moves the unchanged menu
+content behind a lazy boundary. The 1,124 settled-state pairs above remain
+applicable. The two additional `menu-loading` PNGs show the new transient list
+skeleton at 1280/390 pixels; the previous eager menu had no equivalent loading
+state. The entry replay deliberately delays that module, verifies it was not
+requested before opening Finance, inspects the skeleton, releases it and reaches
+Overview through the desktop rail, phone bar and installed-shell Clients menu.
+
+All three entry flows and both 27-expectation adversarial replays pass on that
+revision. The local lint-gated production build passes with an initial bundle
+of 4,519,857 raw bytes against the unchanged 4,800,000-byte budget, down from
+4,849,856 bytes. Entry JavaScript drops from 4,198,537 to 3,868,538 raw bytes.
+Logs and captures are preserved under `verification-logs`, `lazy-menu-entry`,
+`lazy-menu-sol` and `lazy-menu-opus` in the same external artifact directory.
+
 These are fictional frontend flows with stubbed shell sign-in. They do not
 verify live SSO, native installations, Site Agent execution, a financial provider
 or database behavior. English imported financial copy is explicitly approved;
