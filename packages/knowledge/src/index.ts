@@ -206,10 +206,9 @@ export {
   ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
   ensureProjectDocumentsSpaceInTransaction,
-  ensureTaskFolder,
   resolveAgentDocumentProjectId,
 } from './provisioning.js'
-export type { EnsureSpaceResult, TaskFolderTask } from './provisioning.js'
+export type { EnsureSpaceResult } from './provisioning.js'
 export {
   KnowledgeInferenceOriginError,
   requirePersistedKnowledgeOrigin,

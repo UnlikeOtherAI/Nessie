@@ -152,29 +152,31 @@ const isSameNormalizedPath = (a: string, b: string): boolean =>
 
 export const resolvePhoneTabPress = (
   ledger: PhoneHistoryLedger,
+  tabRoot?: string,
 ): PhoneTabAction => {
   const current = currentPhoneHistoryEntry(ledger)
   if (!current) return { type: 'none' }
-  const root = getPhoneTabRootPath(current.path)
+  const root = tabRoot ?? getPhoneTabRootPath(current.path)
   if (isSameNormalizedPath(current.path, root)) return { type: 'none' }
   const previous = previousPhoneHistoryPath(ledger)
   if (previous && isSameNormalizedPath(previous, root)) return { type: 'pop' }
   return { type: 'replace', root }
 }
 
-// A tap on a tab drives its root. Reselecting the active tab follows
-// resolvePhoneTabPress; switching tabs pushes the new root — replace only
-// when the current entry already is that root, so a restored location cannot
-// stack a duplicate of itself.
+// A tap drives the selected root. Reselection follows resolvePhoneTabPress;
+// switching tabs pushes the new root. A selected project shortcut owns its descendants
+// for this tap, while the registry keeps the project's ordinary section parent.
 export const resolvePhoneTabSelect = (
   ledger: PhoneHistoryLedger,
   tabRoot: string,
 ): PhoneTabAction => {
   const current = currentPhoneHistoryEntry(ledger)
   if (!current) return { type: 'push', root: tabRoot }
-  if (getPhoneTabRootPath(current.path) === tabRoot) {
-    return resolvePhoneTabPress(ledger)
+  const currentPath = pathnameOf(current.path)
+  const rootPath = pathnameOf(tabRoot)
+  if (getPhoneTabRootPath(current.path) === rootPath
+    || currentPath === rootPath || currentPath.startsWith(`${rootPath}/`)) {
+    return resolvePhoneTabPress(ledger, tabRoot)
   }
-  if (isSameNormalizedPath(current.path, tabRoot)) return { type: 'replace', root: tabRoot }
   return { type: 'push', root: tabRoot }
 }

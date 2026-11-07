@@ -16,6 +16,7 @@ this document.
 - [Host coding sessions: the `coding-sessions` bridge](host-coding-sessions.md)
 - [Live terminal sessions](terminal-sessions.md) — tmux/ConPTY, read-only viewers, sharing, setup and verification
 - [Live coding sessions](live-sessions.md) — the daemon doorbell socket, session change push, owner alerts and answers
+- [Computer monitoring](computer-monitoring.md) — on-demand readings and a locally cached minute of history
 - [Host coding sessions: containment and teardown, per supervisor](host-coding-sessions-containment.md)
 - [Command attachments](command-attachments.md) — the images a result references, uploaded before its receipt
 - [Command cancellation](command-cancellation.md) — signed Stop/Pause delivery and process teardown

@@ -132,14 +132,31 @@ dbTest('personal access asks for a copy; confirming copies the entire folder int
   try {
     const folder = await page(seed.personalSpaceId, 'Research', 'folder')
     const original = await page(seed.personalSpaceId, 'Findings', 'document', folder.id)
+    const foldersBefore = await seed.prisma.knowledgePage.count({ where: {
+      organizationId: seed.organizationId, kind: 'folder',
+    } })
     const result = await addTaskDocumentLink(context, task.id, folder.id)
     assert.equal(result.status, 'copy_required')
     assert.equal(await seed.prisma.taskDocumentLink.count({ where: { taskId: task.id } }), 0)
     if (result.status !== 'copy_required') throw new Error('Expected copy choice')
+    assert.equal(result.destination.parentPageId, null)
+    assert.equal(result.destination.taskId, task.id)
+    assert.equal(await seed.prisma.knowledgePage.count({ where: {
+      organizationId: seed.organizationId, kind: 'folder',
+    } }), foldersBefore, 'preparing or cancelling a copy leaves no empty folder')
+    const foreignTask = await seed.prisma.task.create({ data: {
+      organizationId: seed.organizationId, projectId: seed.otherProjectId, title: 'Other project ticket',
+    } })
+    const refused = await transferAs(app, 'owner', { operation: 'copy', pageIds: [folder.id],
+      target: { ...result.destination, taskId: foreignTask.id }, acknowledged: true })
+    assert.equal(refused.statusCode, 404, 'a copy cannot associate with a ticket in another project')
     const copied = await transferAs(app, 'owner', { operation: 'copy', pageIds: [folder.id],
       target: result.destination, acknowledged: true })
     assert.equal(copied.statusCode, 200, copied.body)
     const copyId = copied.json().data.pages[0].pageId as string
+    assert.equal(await seed.prisma.knowledgePage.count({ where: {
+      organizationId: seed.organizationId, kind: 'folder',
+    } }), foldersBefore + 1, 'only the explicitly copied folder exists, with no ticket wrapper')
     assert.notEqual(copyId, folder.id)
     assert.equal((await seed.prisma.knowledgePage.findUniqueOrThrow({ where: { id: copyId } })).taskId, task.id)
     const children = await seed.prisma.knowledgePage.findMany({ where: { parentPageId: copyId } })

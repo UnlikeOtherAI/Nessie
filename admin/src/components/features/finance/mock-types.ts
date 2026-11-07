@@ -15,7 +15,7 @@ export type MockNode = {
   children?: MockNode[]
   layout?: { type?: string; columns?: number; gap?: number }
   state?: Record<string, MockValue>
-  pane?: { state?: { collapsedKey?: string } }
+  pane?: { side?: string; state?: { collapsedKey?: string } }
   stateBindings?: Record<string, string>
   visibility?: { condition: { type: string; scope?: string; key?: string; equals?: MockValue } }
   interaction?: MockAction[]

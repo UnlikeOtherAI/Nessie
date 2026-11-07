@@ -82,7 +82,7 @@ import {
   subscribeToPushTokenChanges,
   type NativePushRegistration,
 } from './src/lib/push-notifications'
-import { tabIndexForSection } from './src/lib/tabs'
+import { tabIndexForSection, TABS } from './src/lib/tabs'
 import { useDirectAndroidUpdate } from './src/lib/use-direct-android-update'
 import { useNativeBootRecovery } from './src/lib/use-native-boot-recovery'
 import { isCancelledNativeLoad, isMainDocumentHttpError } from './src/lib/native-load-recovery'
@@ -100,6 +100,7 @@ const Shell = (): React.JSX.Element => {
   const display = useNativeShellDisplay()
   const { insets, nativeFormFactor } = display
   const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
+  const [navigationTabs, setNavigationTabs] = useState(TABS)
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   // The shell's last-known picture of what the WebView is showing, built
   // entirely from `nessie:screen` messages (native-shell-message-handler.ts)
@@ -336,6 +337,8 @@ const Shell = (): React.JSX.Element => {
       return
     }
     handleNativeShellMessage(msg, {
+      tabs: navigationTabs,
+      setTabs: setNavigationTabs,
       acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
       acknowledgePushPath,
       currentPathRef,
@@ -377,6 +380,7 @@ const Shell = (): React.JSX.Element => {
   }
 
   const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+    tabs: navigationTabs,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
     dismissNativeMenus,
@@ -406,7 +410,7 @@ const Shell = (): React.JSX.Element => {
   }
 
   return (
-    <NativeShellFrame blurTargetRef={blurTargetRef} currentPath={currentPath}
+    <NativeShellFrame navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}

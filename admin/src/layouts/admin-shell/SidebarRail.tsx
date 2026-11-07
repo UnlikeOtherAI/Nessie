@@ -1,9 +1,10 @@
+import type { NavSectionId } from '../../navigation/nav-items';
 import { FocusModeButton } from '../../components/shared/FocusModeButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
-import { useSectionFeatures } from '../../navigation/useSectionFeatures';
+import { useSectionFeatures } from '../../providers/useSectionFeatures';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
@@ -36,7 +37,7 @@ export const SidebarRail = ({
   pathname,
   showIdentityControls = true,
 }: SidebarRailProps) => {
-  const SIDEBAR_RAIL_ITEMS = useSectionFeatures().items.filter((item) => item.id !== 'search');
+  const SIDEBAR_RAIL_ITEMS = useSectionFeatures().items;
   const navigation = usePhoneNavigation();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
   const { t } = useTranslation('shell');
@@ -74,6 +75,7 @@ export const SidebarRail = ({
       className={[
         'admin-sidebar-rail flex h-full w-[65px] flex-col items-center overflow-x-hidden overflow-y-auto',
         'bg-[color:var(--rail)] px-2 pt-2',
+        showIdentityControls ? '' : 'admin-sidebar-rail--native-toolbar',
       ].join(' ')}
     >
       {showIdentityControls ? <TeamSwitcher /> : null}
@@ -81,7 +83,7 @@ export const SidebarRail = ({
       <nav aria-label={t('navigation.main')} className="w-full shrink-0">
         {SIDEBAR_RAIL_ITEMS.map((item) => {
           const Icon = item.icon;
-          const fullLabel = navLabel(item.id);
+          const fullLabel = navLabel(item.id, item.label);
           // Return to where the reader last stood in this section rather than its
           // root, so switching tabs and coming back restores the exact page and
           // its URL state. The active section's own button resolves to the
@@ -94,7 +96,7 @@ export const SidebarRail = ({
               className={`admin-rail-btn ${isActive ? 'active' : ''}`}
               key={item.id}
               title={fullLabel}
-              to={navigation?.sectionTarget(item.id, item.to) ?? item.to}
+              to={item.section ? item.to : navigation?.sectionTarget(item.id as NavSectionId, item.to) ?? item.to}
             >
               <span className="admin-rail-btn-icon">
                 <Icon />

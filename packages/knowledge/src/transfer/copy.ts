@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { KnowledgeConflictError } from '../errors.js'
 
 import { copySpreadsheetHead } from '../spreadsheet/copy.js'
 import type { TransferCopyAttachmentWork } from './copy-files.js'
@@ -52,6 +53,7 @@ export type PlanTransferCopyInput = {
   targetSpace: TransferSpaceScope
   nodes: readonly TransferSubtreeNode[]
   parentPageId: string | null
+  taskId?: string
   startPosition: number
   actor: { actorId: string; actorType: 'user' | 'agent' }
   /** Names the source in the copied version's change comment. */
@@ -117,10 +119,26 @@ export const planTransferCopy = async (
     where: { id: input.parentPageId, organizationId: input.organizationId, spaceId: space.id, deletedAt: null },
     select: { taskId: true },
   }) : null
-  const destinationTask = destinationFolder?.taskId ? await tx.task.findFirst({
-    where: { id: destinationFolder.taskId, organizationId: input.organizationId, projectId: space.projectId },
+  const taskId = input.taskId ?? destinationFolder?.taskId
+  if (input.taskId && (space.visibility !== 'project' || input.parentPageId)) {
+    throw new KnowledgeConflictError('Ticket documents require a project Documents space.')
+  }
+  if (input.taskId) {
+    const documents = await tx.knowledgeSpace.findFirst({ where: {
+      id: space.id, organizationId: input.organizationId, projectId: space.projectId,
+      deletedAt: null, metadata: { path: ['projectDocuments'], equals: true },
+    }, select: { id: true } })
+    if (!documents) throw new KnowledgeConflictError('Ticket copies require the project Documents root.')
+    await tx.$queryRaw(Prisma.sql`
+      SELECT id FROM tasks WHERE id = ${input.taskId}::uuid
+        AND organization_id = ${input.organizationId}::uuid AND project_id = ${space.projectId}::uuid FOR SHARE
+    `)
+  }
+  const destinationTask = taskId ? await tx.task.findFirst({
+    where: { id: taskId, organizationId: input.organizationId, projectId: space.projectId },
     select: { id: true },
   }) : null
+  if (input.taskId && !destinationTask) throw new KnowledgeConflictError('The destination ticket is unavailable.')
   const destinationTaskId = destinationTask?.id ?? null
   const idMap: TransferCopyPlan['idMap'] = []
   const newIdBySourceId = new Map(input.copiedPageIds)

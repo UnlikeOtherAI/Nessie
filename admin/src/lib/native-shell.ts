@@ -10,6 +10,7 @@
  */
 
 export type NativeShellInfo = {
+  navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
   tabletToolbar?: boolean
   platform?: string

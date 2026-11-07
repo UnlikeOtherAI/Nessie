@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
-import { useSectionFeatures } from '../../navigation/useSectionFeatures';
+import { useSectionFeatures } from '../../providers/useSectionFeatures';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { useNavLabel } from '../../navigation/useNavLabel';
@@ -28,7 +28,7 @@ export const MobileTabBar = () => {
   const menuId = useId();
   const { close, isOpen, toggle } = useTransientMenu();
   const [collapsed, setCollapsed] = useState(false);
-  const labels = items.map((item) => navLabel(item.id)).join('\0');
+  const labels = items.map((item) => navLabel(item.id, item.label)).join('\0');
 
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -57,7 +57,7 @@ export const MobileTabBar = () => {
       <div aria-hidden="true" className="mobile-tabbar-measure" ref={measureRef}>
         {items.map((item) => <div className="mobile-tabbar-item" key={item.id}>
           <span className="mobile-tabbar-icon" />
-          <span className="mobile-tabbar-label">{navLabel(item.id)}</span>
+          <span className="mobile-tabbar-label">{navLabel(item.id, item.label)}</span>
         </div>)}
       </div>
       {tabItems.map((item) => {
@@ -66,7 +66,7 @@ export const MobileTabBar = () => {
         return (
           <button
             aria-current={active ? 'page' : undefined}
-            aria-label={navLabel(item.id)}
+            aria-label={navLabel(item.id, item.label)}
             className={`mobile-tabbar-item${active ? ' active' : ''}`}
             key={item.id}
             onClick={() => {
@@ -78,7 +78,7 @@ export const MobileTabBar = () => {
             <span className="mobile-tabbar-icon">
               <Icon className="h-[22px] w-[22px]" />
             </span>
-            <span className="mobile-tabbar-label">{navLabel(item.id)}</span>
+            <span className="mobile-tabbar-label">{navLabel(item.id, item.label)}</span>
           </button>
         );
       })}

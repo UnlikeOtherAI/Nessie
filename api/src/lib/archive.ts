@@ -20,6 +20,17 @@ export type ArchiveEntry = {
   isText: boolean
 }
 
+/** Only materialize directory ancestors of files, never empty archive scaffolding. */
+export const archiveExtractionPlan = (entries: readonly ArchiveEntry[]) => {
+  const files = entries.filter((entry) => !entry.isDirectory)
+  const folders = new Set<string>()
+  for (const file of files) {
+    const parts = file.name.split('/')
+    for (let depth = 1; depth < parts.length; depth += 1) folders.add(parts.slice(0, depth).join('/'))
+  }
+  return { files, folders: [...folders].sort((left, right) => left.split('/').length - right.split('/').length) }
+}
+
 const textExtensions = new Set([
   'txt', 'md', 'csv', 'tsv', 'json', 'xml', 'yml', 'yaml', 'log', 'js', 'ts', 'py', 'html', 'css', 'sql',
 ])

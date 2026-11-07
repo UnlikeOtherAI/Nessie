@@ -107,6 +107,26 @@ try {
   })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-direct.png') })
 
+  // A reported context is the provider's own and asks nothing. A model whose
+  // computer reports none asks its owner once, then the choice saves with it.
+  assert.equal(await designer.getByTestId('local-model-context').count(), 0)
+  await designer.getByRole('combobox').fill('Mystery')
+  await page.getByRole('option', { name: /Mystery 7B/ }).click()
+  const contextField = designer.getByTestId('local-model-context')
+  await contextField.getByText('Your computer doesn’t report this model’s context window.', { exact: false }).waitFor()
+  const saveContext = contextField.getByRole('button', { name: 'Save context', exact: true })
+  assert.equal(await saveContext.isDisabled(), true)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-context-missing.png') })
+  await contextField.getByLabel('Context window (tokens)').fill('16384')
+  await saveContext.click()
+  await designer.getByTestId('local-model-context-entered')
+    .getByText('Context window: 16,384 tokens, entered by you.', { exact: false }).waitFor()
+  const contextCalls = (await page.evaluate(() => window.localOllamaFixtureCalls))
+    .filter((call) => call.path.endsWith('/model-context'))
+  assert.deepEqual(contextCalls, [{ method: 'PUT', body: { modelName: 'mystery:7b', contextTokens: 16_384 },
+    path: '/api/local-inference/hosts/00000000-0000-4000-8000-0000000000e1/model-context' }])
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-context-entered.png') })
+
   // A ChatGPT selection stays in Your AI plans, names OpenAI cloud processing,
   // and saves only its exact computer binding. No opaque profile appears in UI.
   await designer.getByRole('combobox').fill('GPT-6.1')

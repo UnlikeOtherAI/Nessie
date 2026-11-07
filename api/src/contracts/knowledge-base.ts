@@ -278,6 +278,9 @@ export const MyDocsSpaceResponseSchema = z.object({
 export const CreateTaskDocumentBodySchema = z.object({
   title: NonEmptyStringSchema.max(240),
   body: z.string().nullable().optional(),
+  kind: z.enum(['document', 'spreadsheet']).optional(),
+}).refine((input) => input.kind !== 'spreadsheet' || input.body == null, {
+  message: 'Spreadsheet documents do not accept note bodies',
 })
 
 // GET /api/knowledge-base/recent-pages — "what was written down lately in this

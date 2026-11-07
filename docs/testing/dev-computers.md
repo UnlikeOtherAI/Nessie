@@ -1,5 +1,8 @@
 # Computers menu and monitor
 
+On-demand collection and the real-host, signed-relay browser journey follow
+[computer monitoring](../executor-protocol/computer-monitoring.md).
+
 Run `pnpm --filter @nessie/admin test:e2e:dev` locally and headless, with
 a free worktree port pair. This fixture uses mock API responses and needs no
 database. It covers desktop (1280) and phone (390) menu states, individual

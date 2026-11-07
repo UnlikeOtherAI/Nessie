@@ -5,6 +5,7 @@ import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllo
   personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
+import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
 /**
  * The model picker only sees observations from the caller's own live host.
@@ -74,23 +75,25 @@ export const listLocalInferenceModelOptions = async (
     }
     const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
     if (!inventory.success) return []
-    return inventory.data.flatMap((model) => (
-      isExecutorLocalWeightsSource(model)
-      && model.remoteHost === null
-      && model.remoteModel === null
-      && model.capabilities.includes('text')
-        ? [{
-          description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,
-          displayName: model.name,
-          localInferenceHostId: host.id,
-          localManifestDigest: model.manifestDigest,
-          model: model.name,
-          provider: 'local/ollama',
-          providerDisplayName: model.identitySource === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
-          source: 'local' as const,
-        }]
-        : []
-    ))
+    const entered = await enteredModelContexts(prisma, host.id)
+    return inventory.data.flatMap((model) => {
+      if (!isExecutorLocalWeightsSource(model) || model.remoteHost !== null || model.remoteModel !== null
+        || !model.capabilities.includes('text')) return []
+      const context = modelContext(model, entered)
+      return [{
+        description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,
+        displayName: model.name,
+        localInferenceHostId: host.id,
+        localManifestDigest: model.manifestDigest,
+        model: model.name,
+        provider: 'local/ollama',
+        providerDisplayName: model.identitySource === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
+        source: 'local' as const,
+        // Unknown context leaves both absent: choosing the model asks its owner to enter it.
+        ...(context === null ? {} : { contextWindowTokens: context,
+          localContextSource: model.numCtxCap === null ? 'entered' as const : 'reported' as const }),
+      }]
+    })
   }))
   return options.flat()
 }

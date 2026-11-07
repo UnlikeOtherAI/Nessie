@@ -1,5 +1,5 @@
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
-import { useSectionFeatures } from '../navigation/useSectionFeatures'
+import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'

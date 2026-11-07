@@ -86,10 +86,9 @@ requires updating the private manifest.
 
 `vision: true` declares that the configured server has its image encoder loaded.
 It is optional and off when absent. Its value participates in the model manifest
-digest, but adding it never expands an existing binding silently: a saved choice
-of the same model keeps working for text and follows the new digest at the next
-heartbeat (`followOwnerReconfiguredBindings`), with its saved capability snapshot
-unchanged, so images reach the model only after the owner chooses it again. An
+digest, and a saved choice of the model follows the new digest and capabilities
+at the next heartbeat (`followRunningLocalModels`), so images reach it as soon
+as the configuration declares vision. An
 unchanged older text-only manifest keeps its digest. The heartbeat advertises
 `vision`, the selected binding retains it, and the worker prepares images only
 for that exact owner-configured selection.
@@ -115,10 +114,11 @@ an actual photograph; do not infer support from `/v1/models` alone.
 
 ### Context and output limits
 
-The owner-declared served context and output ceiling are pinned at model
-consent and run admission. OpenAI hosts use that effective served window,
-bounded by the protocol's one-million-token maximum; Ollama retains its
-existing 8192-context policy. The worker's compaction plan uses the pinned
+The owner-declared served context and output ceiling are pinned at run
+admission and mirrored onto the saved choice at every heartbeat. A saved
+choice uses the context its provider reports for that model (for Ollama, the
+model's own limit or a lower owner-set `num_ctx`), or the one its owner entered
+when the provider reports none. The worker's compaction plan uses the pinned
 window, subtracts output reserve and tool schemas, and retains its existing
 85% estimator safety factor. Context estimates remain approximate, not the
 model's exact tokenizer. No new binding is activated merely by configuration.
