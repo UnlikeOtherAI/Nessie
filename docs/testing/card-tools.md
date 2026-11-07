@@ -13,3 +13,9 @@ The browser SDK `test` covers single-owner first-party/drop-in publication and
 bridge disposal. Its local `test:e2e:capabilities` gate with
 `SITE_AGENT_NATIVE_WEBMCP=1` and `CHROMIUM_PATH` requires a real native WebMCP
 implementation; a browser lacking the API is not a native conformance pass.
+
+The local headless `test:e2e:site-agent-host-bridge` gate uses the real first-party
+host and embed page with controlled authentication HTTP. It proves public bridge
+publication, protected-frame handoff, a normal field write and retirement of the
+old bridge on a selected-team change. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside
+the checkout. It does not claim a live identity-provider sign-in or a model run.

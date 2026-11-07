@@ -13,9 +13,7 @@ export const verifyAdmissionDismissal = async ({ page, directory, origin, width 
     if (outcome === 'pending') await new Promise((resolve) => { release = resolve })
     await route.fulfill(outcome === 'failed'
       ? { headers: { 'x-fixture-admission-failed': '1' }, json: {} }
-      : { json: { enabled: false, canTeach: false } }).catch(() => {
-      // Dismissal/navigation may cancel this intentionally held request; the visible-state assertions still gate the flow.
-    })
+      : { json: { enabled: false, canTeach: false } })
   })
   try {
     for (const hasHelp of [false, true]) {
