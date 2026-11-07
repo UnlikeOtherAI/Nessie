@@ -1,8 +1,8 @@
 # Startup appearance verification — 7 November 2026
 
-Application source: `eb9dd594600f48d41cfb6e45700f127845d34099`.
-Base source: `56e48b2be8cc520b91bebb2fa3948aff9db75d83`.
-The following evidence commit adds screenshots and this record only.
+Application source: `5f1376f4e5046cec1ef5985e75e7102216c2c47a`.
+Browser base source: `2683d745e89fd737e30901ac142d00853a4635c4`.
+Following evidence commits change screenshots and this record only.
 
 ## Browser and WebView checks on Maxis
 
@@ -42,6 +42,9 @@ the WebView. Base mobile source rejects it as a theme mark and shows AE; final
 mobile source draws the green personal picture. The shared fixture and steady
 Agents page are identical. Later web menu-layer changes do not alter this page
 with its menus closed.
+The native pair uses base mobile source `56e48b2be8cc520b91bebb2fa3948aff9db75d83`,
+whose mobile inputs are unchanged in the newer browser base. Final mobile source
+is unchanged from `eb9dd594600f48d41cfb6e45700f127845d34099`.
 
 dictator reused the existing iPad Air 13 M3 simulator on iPadOS 26.5, in portrait.
 Its compatible native container was built from
@@ -77,7 +80,7 @@ installation does not silently accept a new hosted admin release.
 On Maxis, with `DATABASE_URL` exported for Turbo:
 
 - Root `pnpm lint`: passed, including translations and navigation/layer gates.
-- Admin Turbo typecheck/test: passed, 3024 unit tests plus 2 archive tests.
+- Admin Turbo typecheck/test: passed, 3027 unit tests plus 2 archive tests.
 - Mobile Turbo lint/typecheck/test: passed, 228 tests.
 - Final admin lint and all named headless journeys: passed.
 
