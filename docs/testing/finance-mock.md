@@ -45,11 +45,18 @@ Changes are in memory for the current tab and admitted team context. Navigation
 retains them; reloading, signing out or changing the selected team resets them.
 Reset mock data restores the authored defaults. Mock team and access scenarios
 change only the fictional screen context, never UOA membership or permissions.
+The shared Finance menu preserves each authored Studio, Retail or view-only
+destination map, including when a phone returns to the section root. Header
+controls use the same visibility and binding rules as the page body. Explicit
+Save and Discard actions retain or restore the local form checkpoint; Clear
+filters resets that form's fields. These checkpoints remain in memory only.
 
 The user explicitly approved keeping imported wireframe copy in English for
 this mock. The Nessie navigation, mock-mode controls and notices are translated
 into all seven supported languages. Production Finance remains a separate
 implementation with its own access, money and agent contracts.
+This includes the contextual Switch team and Finance menu controls; the
+fictional team names and imported financial screen copy remain authored data.
 
 ## Local verification
 
