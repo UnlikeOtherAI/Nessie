@@ -68,8 +68,7 @@ export const readPersonalAutomationSource = async (prisma: Client, input: Person
   const principal = live.principal
   if (!principal) refusePersonalAutomation()
   if (hashJsonValue(principal) !== hashJsonValue(prepared)
-    || await personalInferenceScopePolicyRefusal(prisma, { ...input, policyVersion: binding.policyVersion,
-      entitlements: live.entitlements })
+    || await personalInferenceScopePolicyRefusal(prisma, { ...input, entitlements: live.entitlements })
     || !await personalInferenceHostSourceIsCurrent(prisma, { ...input, hostId: binding.hostId, source })) {
     refusePersonalAutomation()
   }

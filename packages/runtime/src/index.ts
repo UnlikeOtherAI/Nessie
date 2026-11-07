@@ -168,6 +168,7 @@ export * from './uoa-live-cache.js'
 export * from './uoa-principal-reference.js'
 
 export * from './uoa-human-admission.js'
+export * from './uoa-open-sign-ins.js'
 export * from './actor-human-authority.js'
 export * from './captured-human-authority.js'
 export * from './saved-actor-authority.js'

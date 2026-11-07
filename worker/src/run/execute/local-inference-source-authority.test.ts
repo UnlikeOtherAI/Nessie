@@ -16,7 +16,7 @@ const fixture = () => {
   const deps = { prisma: new Proxy({}, { get() {
     throw new Error('Database must not authorize missing run proof')
   } }) } as ExecutionDependencies
-  const input = { bindingId: randomUUID(), ownerUserId, teamId, policyVersion: 1, editorWasBound: true }
+  const input = { bindingId: randomUUID(), ownerUserId, teamId, editorWasBound: true }
   return { deps, context, input }
 }
 
