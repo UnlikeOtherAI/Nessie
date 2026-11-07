@@ -79,7 +79,7 @@ export const SectionsPanel = () => {
         <DataTable columns={[
           { key: 'section', header: t('appearance.sections.section'), render: row => {
             return <div className="flex min-w-0 items-center gap-3">
-              <span className="shrink-0 text-[color:var(--tx2)]"><NavigationItemIcon item={row} /></span>
+              <span className="flex shrink-0 text-[color:var(--tx2)]"><NavigationItemIcon item={row} /></span>
               <span className="min-w-0 break-words">{label(row.id, row.label)}</span></div>
           } },
           { key: 'order', header: t('appearance.sections.order'), headerSrOnly: true, align: 'right', compact: true, width: '1px',
