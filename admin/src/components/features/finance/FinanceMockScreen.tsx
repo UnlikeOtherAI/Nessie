@@ -75,7 +75,8 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
   }))
   const overlayContent = screen?.overlays.find(item => item.id === overlay)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
-    <ScreenHeader title={title ?? t('notFound')} onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
+    <ScreenHeader title={title ?? t('notFound')} flowOwnsBack={Boolean(back)}
+      onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
       leading={<Icon name={screenId.startsWith('receipt') ? 'fileText' : 'credits'} size="lg" />}
       actions={[...actions, ...(help ? [{ id: 'finance-help', label: t('help'), priority: 0,
         onSelect: () => act(help.interaction ?? []) }] : [])]} />
