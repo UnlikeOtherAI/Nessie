@@ -43,7 +43,8 @@ restore selected reads before the authenticated app mounts.
 `lib/read-query-cache.ts` persists the explicit product-only allowlist in
 `providers/read-cache-policy.ts`: projects, paged project directory metadata,
 board definitions, favourites, agent menu records, channel navigation, scoped
-people display records, computer navigation and the first page of each Channels conversation summary. Shared schemas in
+people display records, computer navigation, document navigation and the first
+page of each Channels conversation summary. Shared schemas in
 `saved-product-reads.ts` define the narrow menu and directory contracts. Full
 Agent, Channel, Personal Assistant and board-task DTOs are never hydrated from a
 partial saved record. Their complete screens continue to read the live API.
@@ -86,7 +87,10 @@ transient failures retain it. Other teams and accounts use their own snapshots.
 Only changed eligible projections schedule a throttled write;
 unrelated events and unchanged metadata write nothing. An unchanged successful
 read renews its saved timestamp after half the maximum age so deduplication does
-not prevent renewal. Writes defer during mutations and flush on page hide.
+not prevent renewal. Pending mutations cannot pause independent successful reads
+or the page-hide flush. During a mutation, persistence uses the last confirmed
+projection; a new canonical fetch and its matching derived projection may advance
+it, while manual optimistic changes wait for settlement.
 Quota/private-mode failures remove the old file and leave memory reads working.
 A 401 clears all saved data; 403/404 clears the refused query family, including
 its menu projection. A polled agent availability refusal clears only that
@@ -105,6 +109,11 @@ Cross-project task arrays (the aggregate list, listed IDs and ticket searches)
 retire with it because they can contain the same rows. Transient errors do not
 retire successful reads or disable ordinary rollback.
 
+A channel-detail 403/404 retires that room and its bound conversation summaries.
+It removes the room from navigation without withdrawing other channels or agent
+menus, including while another mutation is pending. A channel search refusal
+does not revoke a room. A refused canonical channel list still retires its family.
+
 The Channels summary preserves names, destinations, grouping, unread counts and
 its first-page continuation, without messages or run state. Expanded agent IDs
 remain a per-device display preference. The rich DM browser is not saved.
@@ -120,8 +129,25 @@ from matching cards' actual titles. Other saved epic headings show translated
 loading text until the live read answers; hierarchy and progress still restore.
 Unknown remote/unassigned filters show loading or unavailable/Retry until the
 live read answers, rather than claiming there are no matching cards.
-Knowledge bodies, linked accounts, mail, credentials and authority are never
-saved. No document metadata family is added by this change.
+Documents saves narrow display projections for its root, selected space and
+project Documents address, page-summary tree, and first Latest/Shared page.
+Names, stable destinations, hierarchy, file types, sizes and timestamps restore
+without seeding canonical space/page queries. Bodies, arbitrary metadata,
+versions, grants and membership lists are excluded. Saved space/page data cannot
+enable creation, upload, rename or sharing; those actions wait for live facts.
+The action area uses the existing loading state while those facts are pending,
+without claiming that the folder is read-only. Empty successful reads replace
+the saved rows. A transient initial read retries every 30 seconds; a refusal
+retires its display projection. Knowledge bodies, linked accounts, mail,
+credentials and authority are never saved.
+
+Directory events still read and patch the exact changed row. Transient failures
+retry through that same coalescer with exponential delay capped at 30 seconds;
+team retirement cancels queued work. A WebSocket reconnection, browser return,
+native foreground event or online event reconciles mounted Channels/Documents
+queries and marks inactive reads stale. It keeps successful rows mounted while
+reads run. Startup and gap recovery use full entitled reads; there is no server
+delta cursor or event replay guarantee.
 
 Unused in-memory reads still survive for 30 minutes, independently of freshness.
 Existing realtime invalidations and navigation prewarming remain active. A

@@ -245,6 +245,26 @@ test('a scoped Finder without a destination never offers a no-op space creation'
   assert.equal(actions.some((action) => action.id === 'new'), false)
 })
 
+test('a restored destination keeps New disabled until its live read authorizes writes', () => {
+  const input = {
+    agentDraftCount: 0, canManageSpace: false, canWrite: false,
+    isRootColumn: false, isVirtualColumn: false, needsReviewOnly: false,
+    onCreateDocument: () => undefined, onOpenSettings: () => undefined,
+    onSelectSort: () => undefined, onSelectView: () => undefined,
+    onToggleNeedsReview: () => undefined, onUploadFile: () => undefined,
+    showViewAction: true, sort: 'name' as const, view: 'columns' as const,
+  }
+  const pending = buildFinderToolbarActions({ ...input, spaceReadPending: true })
+    .find(action => action.id === 'new')
+  assert.equal(pending?.disabled, true)
+  assert.equal(pending?.kind === 'menu' ? pending.items.length : -1, 0)
+  const live = buildFinderToolbarActions({ ...input, canWrite: true, spaceReadPending: false })
+    .find(action => action.id === 'new')
+  assert.equal(live?.disabled, false)
+  assert(live?.kind === 'menu' && live.items.length > 0)
+  assert(!buildFinderToolbarActions({ ...input, spaceReadPending: false }).some(action => action.id === 'new'))
+})
+
 test('exactly one action is primary, and it is the creation', () => {
   const actions = buildFinderToolbarActions({
     agentDraftCount: 0,
