@@ -76,12 +76,13 @@ const cases = [
       await page.getByRole('button', { name: 'Help / chat', exact: true }).first().click()
       await page.getByRole('dialog').getByRole('button', { name: 'Ask agent', exact: true }).click()
       await page.locator('[data-finance-screen="agent_request"]').waitFor()
-      await page.getByLabel('Message', { exact: true }).fill('Which receipts need review?')
+      const userMessage = 'Které účtenky mám zkontrolovat? 金曜日の領収書も pls'
+      await page.getByLabel('Message', { exact: true }).fill(userMessage)
       await click('Send message', 'agent_received')
       const text = await page.locator('[data-finance-screen]').innerText()
       const agent = text.split('\n').map(line => line.trim()).filter(Boolean)
       const actor = agent[agent.indexOf('Agent:') + 1]
-      const message = text.includes('Which receipts need review?')
+      const message = text.includes(userMessage)
       return { pass: actor === 'CFO' && message,
         detail: `Conversation opened from the CFO request names "${actor}"; sent text echoed: ${message}` }
     },
