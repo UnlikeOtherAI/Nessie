@@ -11,9 +11,15 @@ export const NativeAdminUpdatePrompt = () => {
   const update = useSyncExternalStore(subscribeNativeAdminUpdate, nativeAdminUpdateSnapshot, nativeAdminUpdateSnapshot)
   if (!update.release) return null
   return (
-    <Dialog description={t('adminUpdate.description')} dismissDisabled={update.updating}
+    <Dialog description={t(update.apiFailure ? 'adminUpdate.apiFailure' : 'adminUpdate.description')} dismissDisabled={update.updating}
       onClose={() => { void dismissNativeAdminUpdate() }} open title={t('adminUpdate.title')}>
       <div className="flex flex-col gap-4">
+        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <dt>{t('adminUpdate.currentVersion')}</dt>
+          <dd className="m-0 text-right font-medium">{update.currentReleaseVersion ?? t('adminUpdate.earlierVersion')}</dd>
+          <dt>{t('adminUpdate.newVersion')}</dt>
+          <dd className="m-0 text-right font-medium">{update.release.releaseVersion ?? t('adminUpdate.earlierVersion')}</dd>
+        </dl>
         {update.failed ? <p className="m-0 text-sm text-[color:var(--danger)]" role="alert">
           {t('adminUpdate.failed')}
         </p> : null}
