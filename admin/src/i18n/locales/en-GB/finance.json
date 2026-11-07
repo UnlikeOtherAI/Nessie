@@ -18,5 +18,8 @@
     "reports": "Reports",
     "preferences": "Preferences",
     "review_map": "All mock screens"
-  }
+  },
+  "switchTeam": "Switch team",
+  "financeMenu": "Finance menu",
+  "uploadNotice": "Files stay on this device. This mock continues with the sample files listed below."
 }

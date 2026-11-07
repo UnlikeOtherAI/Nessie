@@ -19,7 +19,8 @@ export const ProductUsageProvider = ({ children }: { children: ReactNode }) => {
   const userId = me?.user.id
   const organizationId = me?.context.organizationId
   const teamId = me?.context.teamId
-  const area = matchSurface(pathname)?.surface.section ?? null
+  const section = matchSurface(pathname)?.surface.section ?? null
+  const area = section === 'finance' ? null : section
 
   useEffect(() => {
     const readPlatform = () => setPlatform(readUsagePlatform())

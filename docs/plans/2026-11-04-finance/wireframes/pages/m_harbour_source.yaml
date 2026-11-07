@@ -228,6 +228,14 @@ page:
               scope: app
               stateKey: finance_context
               value: Harbour Cafe · original · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
         - id: button_18312

@@ -110,7 +110,7 @@ page:
                 - id: section_2862
                   component: section
                   props:
-                    title: Selected files
+                    title: Sample files used by this mock
                   surface: false
                   layout:
                     type: stack
