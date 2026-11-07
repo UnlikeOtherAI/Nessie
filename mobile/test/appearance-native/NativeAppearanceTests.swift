@@ -41,7 +41,8 @@ final class NativeTabletTests: XCTestCase {
         capture("native-after-reorder")
         app.buttons["Add project"].tap()
         app.buttons["Choose a project"].tap()
-        let option = app.descendants(matching: .any).matching(label: "Website launch").allElementsBoundByIndex.first {
+        let option = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "Website launch")).allElementsBoundByIndex.first {
             $0.isHittable
         }
         try XCTUnwrap(option).tap()
