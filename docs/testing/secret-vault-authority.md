@@ -102,6 +102,12 @@ semantics. Run through Turbo with explicit isolated `DATABASE_URL`, bounded
 concurrency one, and the worker's separate target where the selected graph
 requires it. A run with skipped database tests is not acceptance evidence.
 
+The existing `infisical-vault.test.ts` adapter regressions use the actual local
+human-admission factory through `secret-vault-authority-local-route-fixture.ts`.
+Its scope fake evaluates AND/OR/scalar filters and rejects unknown predicates.
+Those adapter checks still capture synthetic transport requests and verify the
+original immutable namespace across create, rotate and revoke.
+
 The implementation worktree initially has no dependencies or heavy verification
 slot. Package checks and migrated-database execution are pending the
 coordinator's explicit resource handoff. This document does not claim those

@@ -144,7 +144,7 @@ dbTest('card placement uses the same human admission, pinned subject and final s
   assert.equal(JSON.stringify(outcomes).includes('infisical://'), false)
 })
 
-dbTest('a lock created after card preparation closes the metadata door and leaves the card retryable', async t => {
+dbTest('a lock created after card preparation refuses the metadata commit', async t => {
   const f = await vaultAuthorityFixture(t)
   const actor = await f.actor()
   t.mock.method(InfisicalVault.prototype, 'put', async () => 'infisical://fixture/candidate')
