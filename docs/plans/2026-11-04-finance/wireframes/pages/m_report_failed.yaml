@@ -149,6 +149,14 @@ page:
               scope: app
               stateKey: finance_context
               value: Income and spending did not load · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
         - id: button_16991

@@ -31,6 +31,7 @@ export type MockRuntime = {
   fields: Record<string, string>
   act: (actions: MockAction[], nodeId?: string) => void
   labels?: Record<string, string>
+  compactControls?: boolean
   field: (id: string, value: string) => void
   navigate: (route: string) => void
 }

@@ -20,5 +20,6 @@
     "review_map": "Todas las pantallas de ejemplo"
   },
   "switchTeam": "Cambiar de equipo",
-  "financeMenu": "Menú de Finanzas"
+  "financeMenu": "Menú de Finanzas",
+  "uploadNotice": "Los archivos permanecen en este dispositivo. Esta demostración continúa con los archivos de ejemplo de abajo."
 }

@@ -114,6 +114,10 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
                     - type: navigation
                       targetRoute: agent_received
                 - id: row_1620

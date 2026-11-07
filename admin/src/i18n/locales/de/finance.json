@@ -20,5 +20,6 @@
     "review_map": "Alle Beispielansichten"
   },
   "switchTeam": "Team wechseln",
-  "financeMenu": "Finanzmenü"
+  "financeMenu": "Finanzmenü",
+  "uploadNotice": "Die Dateien bleiben auf diesem Gerät. Diese Demo fährt mit den unten aufgeführten Beispieldateien fort."
 }
