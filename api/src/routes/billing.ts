@@ -1,5 +1,6 @@
 import { EmptyBodySchema, FixedSeatCheckoutBodySchema, StatementQuerySchema, CreditPurchaseStatusQuerySchema,
-  OfferParamsSchema, OptionParamsSchema, SubscriptionParamsSchema, AddonCancellationConfirmSchema,
+  OfferParamsSchema, OptionParamsSchema, SubscriptionParamsSchema,
+  AddonCancellationConfirmSchema, BillingActionBodySchema,
 } from './billing-request-schemas.js'
 import type { FastifyInstance } from 'fastify'
 
@@ -139,14 +140,15 @@ export const registerBillingRoutes = (
     if (!locale) return reply
     const params = parseInput(OfferParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+    const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
         await createUoaBillingCreditTopUp(
           prisma,
           actorContext,
-          params.offerId,
+          { ...body, offerId: params.offerId },
           billingPresentation(locale, deps.uoaAssuranceResolver),
         ),
       )
@@ -166,14 +168,15 @@ export const registerBillingRoutes = (
       if (!locale) return reply
       const params = parseInput(OptionParamsSchema, request.params, reply, 'params')
       if (!params) return reply
-      if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+      const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+      if (!body) return reply
       try {
         reply.header('Cache-Control', 'private, no-store')
         return createApiResponse(
           await createUoaBillingAutoTopUpSetup(
             prisma,
             actorContext,
-            params.optionId,
+            { ...body, optionId: params.optionId },
             billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
@@ -194,12 +197,13 @@ export const registerBillingRoutes = (
       if (!locale) return reply
       const params = parseInput(OptionParamsSchema, request.params, reply, 'params')
       if (!params) return reply
-      if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+      const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+      if (!body) return reply
       try {
         await updateUoaBillingAutoTopUp(
           prisma,
           actorContext,
-          params.optionId,
+          { ...body, optionId: params.optionId },
           billingPresentation(locale, deps.uoaAssuranceResolver),
         )
         return reply
@@ -219,9 +223,11 @@ export const registerBillingRoutes = (
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
     if (!locale) return reply
-    if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+    const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
-      await disableUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale, deps.uoaAssuranceResolver))
+      await disableUoaBillingAutoTopUp(prisma, actorContext, body,
+        billingPresentation(locale, deps.uoaAssuranceResolver))
       return reply
         .header('Cache-Control', 'private, no-store')
         .status(204)
@@ -238,11 +244,13 @@ export const registerBillingRoutes = (
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
     if (!locale) return reply
-    if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+    const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
-        await recoverUoaBillingAutoTopUp(prisma, actorContext, billingPresentation(locale, deps.uoaAssuranceResolver)),
+        await recoverUoaBillingAutoTopUp(prisma, actorContext, body,
+          billingPresentation(locale, deps.uoaAssuranceResolver)),
       )
     } catch (error) {
       const response = sendBillingError(reply, error)
@@ -260,14 +268,15 @@ export const registerBillingRoutes = (
       if (!locale) return reply
       const params = parseInput(OfferParamsSchema, request.params, reply, 'params')
       if (!params) return reply
-      if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+      const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+      if (!body) return reply
       try {
         reply.header('Cache-Control', 'private, no-store')
         return createApiResponse(
           await createUoaBillingRecurringAddonCheckout(
             prisma,
             actorContext,
-            params.offerId,
+            { ...body, offerId: params.offerId },
             billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
@@ -293,14 +302,15 @@ export const registerBillingRoutes = (
         'params',
       )
       if (!params) return reply
-      if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+      const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+      if (!body) return reply
       try {
         reply.header('Cache-Control', 'private, no-store')
         return createApiResponse(
           await createUoaBillingRecurringAddonCancellationPreview(
             prisma,
             actorContext,
-            params.subscriptionId,
+            { ...body, subscriptionId: params.subscriptionId },
             billingPresentation(locale, deps.uoaAssuranceResolver),
           ),
         )
@@ -371,7 +381,7 @@ export const registerBillingRoutes = (
       if (!actorContext) return reply
       const locale = parseBillingLocale(request, reply)
       if (!locale) return reply
-      const body = parseInput(id === 'upgrade' ? FixedSeatCheckoutBodySchema : EmptyBodySchema,
+      const body = parseInput(id === 'upgrade' ? FixedSeatCheckoutBodySchema : BillingActionBodySchema,
         request.body ?? {}, reply)
       if (!body) return reply
       try {
@@ -380,11 +390,9 @@ export const registerBillingRoutes = (
           await executeUoaBillingHostedAction(
             prisma,
             actorContext,
-            id,
+            { ...body, id, fixedSeatQuantity: id === 'upgrade'
+              ? FixedSeatCheckoutBodySchema.parse(body).fixed_seat_quantity : undefined },
             billingPresentation(locale, deps.uoaAssuranceResolver),
-            id === 'upgrade'
-              ? FixedSeatCheckoutBodySchema.parse(body).fixed_seat_quantity
-              : undefined,
           ),
         )
       } catch (error) {
@@ -403,13 +411,15 @@ export const registerBillingRoutes = (
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
     if (!locale) return reply
-    if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
+    const body = parseInput(BillingActionBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(
         await createUoaBillingCancellationPreview(
           prisma,
           actorContext,
+          body,
           billingPresentation(locale, deps.uoaAssuranceResolver),
         ),
       )

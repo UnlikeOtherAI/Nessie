@@ -1,8 +1,11 @@
 import { z } from 'zod'
-import { BILLING_CUSTOMER_LOCALES } from '@unlikeotherai/billing-statement-protocol'
+import { BILLING_CONTEXT_MAX_LENGTH, BILLING_CUSTOMER_LOCALES } from '@unlikeotherai/billing-statement-protocol'
 
 export const EmptyBodySchema = z.object({}).strict()
-export const FixedSeatCheckoutBodySchema = z.object({
+export const BillingActionBodySchema = z.object({
+  billing_context: z.string().min(1).max(BILLING_CONTEXT_MAX_LENGTH).optional(),
+}).strict()
+export const FixedSeatCheckoutBodySchema = BillingActionBodySchema.extend({
   fixed_seat_quantity: z.number().int().min(1).max(1_000_000).optional(),
 }).strict()
 export const StatementQuerySchema = z

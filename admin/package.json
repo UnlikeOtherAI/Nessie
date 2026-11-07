@@ -304,6 +304,7 @@
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:billing-access": "node e2e/billing-access/run.mjs",
+    "test:e2e:billing-mode": "node e2e/billing-mode/run.mjs",
     "test:e2e:billing-region-creation": "node e2e/billing-region/create-organisation.mjs",
     "test:e2e:billing-region-credits": "node e2e/billing-region/credits.mjs",
     "test:e2e:agent-mentions": "node e2e/agent-mentions/run.mjs",

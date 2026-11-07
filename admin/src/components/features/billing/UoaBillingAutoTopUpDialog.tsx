@@ -61,9 +61,10 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
             <button className="admin-button admin-button-primary w-full" disabled={!action.enabled || pending}
               onClick={() => {
                 if (!selected) return
-                const optionId = selected.setup_action.request.body.option_id
-                if (action === selected.setup_action) setup.mutate(optionId, { onSuccess: onClose })
-                else select.mutate(optionId)
+                const selection = { optionId: selected.setup_action.request.body.option_id,
+                  billing_context: action.request.body.billing_context }
+                if (action === selected.setup_action) setup.mutate(selection, { onSuccess: onClose })
+                else select.mutate(selection)
               }} type="button">{action.label}</button>
           </>
         )}
@@ -73,13 +74,17 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           {automatic.recover_action?.enabled && (
             <button className="admin-button admin-button-secondary admin-button-compact" disabled={pending}
-              onClick={() => recover.mutate(undefined, { onSuccess: onClose })} type="button">
+              onClick={() => recover.mutate({ billing_context: automatic.recover_action?.request.body.billing_context },
+                { onSuccess: onClose })} type="button">
               {automatic.recover_action.label}
             </button>
           )}
           {automatic.disable_action?.enabled && (
             <button className="admin-button admin-button-secondary admin-button-compact" disabled={pending}
-              onClick={() => disable.mutate()} type="button">{automatic.disable_action.label}</button>
+              onClick={() => disable.mutate({
+                billing_context: automatic.disable_action?.request.body.billing_context,
+              })}
+              type="button">{automatic.disable_action.label}</button>
           )}
         </div>
       )}
