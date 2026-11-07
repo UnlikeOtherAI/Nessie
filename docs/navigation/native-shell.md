@@ -53,7 +53,8 @@ wrappers advertising Finance receive its actual section. Browser and desktop
 navigation keep Finance immediately after Clients. Finance and Dev are visible
 only when the shared superuser section flag admits the reader. Native overflow
 filters those flags before listing destinations and excludes the wrapper’s four
-fixed tabs by identity; browser overflow slices its already-filtered tab list.
+fixed tabs and the existing Clients-owned Finance doorway by identity; browser
+overflow slices its already-filtered tab list.
 An unsupported Finance list column retires the previous section's native
 creation controls instead of leaving them over the mock menu.
 

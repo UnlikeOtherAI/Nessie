@@ -22,9 +22,10 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
   const navigation = usePhoneNavigation()
   const location = useLocation()
   const { items } = useSectionFeatures()
-  // Installed wrappers own four fixed tabs; browser tabs use the filtered order.
+  // Installed wrappers own four fixed tabs and reach Finance through Clients.
+  // Browser tabs use the filtered order.
   const sections = native
-    ? items.filter(item => !['channels', 'comms', 'projects', 'knowledge'].includes(item.id))
+    ? items.filter(item => !['channels', 'comms', 'finance', 'projects', 'knowledge'].includes(item.id))
     : items.slice(4)
   const published = toPublishedBar({ title: '', leading: null, onBack: null, navigate: () => {},
     actions: sections.map((item) => ({
