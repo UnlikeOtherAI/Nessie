@@ -4,6 +4,7 @@ import { PageFooter } from './PageBody'
 import { ScreenHeader } from './ScreenHeader'
 import type { PageHeaderAction } from './ResponsivePageHeader'
 import { useAdminContentFrame } from './AdminContentFrame'
+import { PageArrival } from './PageArrival'
 
 /**
  * A settings page that is one tab of a larger screen. The host owns the
@@ -43,6 +44,12 @@ interface SettingsPanelProps {
    */
   host?: SettingsTabHostProps
   onBack?: () => void
+  /**
+   * The page is still deciding what its body is (a scope not yet resolved),
+   * so the body is held like a first read (`PageArrival`) rather than shown
+   * and then replaced.
+   */
+  pending?: boolean
   /** The header's own description line, not a paragraph inside the body. */
   subtitle?: ReactNode
   /** The page's `TabBar`, as the header's tabs slot rather than a second bar. */
@@ -64,6 +71,7 @@ export const SettingsPanel = ({
   footer,
   host,
   onBack,
+  pending = false,
   subtitle,
   tabs,
   title,
@@ -87,10 +95,12 @@ export const SettingsPanel = ({
         title={host?.title ?? title}
       />
       <div className={`admin-page-body min-h-0 flex-1 overflow-y-auto ${isAdminOwnedRoute ? 'admin-content-page-body px-0' : 'px-[var(--page-gutter)]'} py-5`}>
-        <div className="settings-panel-content">
-          {children}
-          {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
-        </div>
+        <PageArrival pending={pending}>
+          <div className="settings-panel-content">
+            {children}
+            {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
+          </div>
+        </PageArrival>
       </div>
       {footer ? <PageFooter>{footer}</PageFooter> : null}
     </section>

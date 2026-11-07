@@ -210,6 +210,16 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   FontAwesome directly and moves over area by area.
   `pnpm --filter @nessie/admin test:e2e:icon-library` draws each mark the
   menus name, beside what it is used for.
+- **Loading: a screen arrives once.** Nothing on a screen moves because a read
+  landed. A page body built on `PageBody` or `SettingsPanel` is held unpainted
+  by `PageArrival` until its first reads answer, then appears whole; a new
+  hand-rolled scrolling body wraps its content in `PageArrival` too, and a
+  page still deciding what to show passes `pending` rather than painting a
+  state it will replace. Inside an arrived body, a section that loads later
+  holds the height of what replaces it: a table's skeleton rows are its own
+  56 px rows, and a placeholder that is shorter than its content belongs only
+  where nothing sits below it. The rules, the 2 s limit and the measurements
+  are in [arriving with content](../navigation/content-and-drafts.md#prewarming-and-placeholder-surfaces).
 - **Content system (proposal, 2026-09-01).** Tables, lists, pagination, forms,
   validation, feedback, loading/empty/error states, chips, key-value views and
   confirm flows were audited across every content page; the primitives mostly
