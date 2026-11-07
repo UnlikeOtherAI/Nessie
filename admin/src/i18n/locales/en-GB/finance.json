@@ -45,7 +45,7 @@
   },
   "ledgerValidation": {
     "required": "Complete the required fields.",
-    "amount": "Enter a finite amount with the currency’s supported decimal places.",
+    "amount": "Enter a valid amount with the decimal places supported by this currency.",
     "date": "Enter a valid date.",
     "account": "Choose an active account with a compatible currency.",
     "split": "The category amounts must add up to the transaction total.",

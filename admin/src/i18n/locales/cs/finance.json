@@ -45,7 +45,7 @@
   },
   "ledgerValidation": {
     "required": "Vyplňte povinná pole.",
-    "amount": "Zadejte konečnou částku s počtem desetinných míst podporovaným měnou.",
+    "amount": "Zadejte platnou částku s počtem desetinných míst podporovaným měnou.",
     "date": "Zadejte platné datum.",
     "account": "Vyberte aktivní účet s odpovídající měnou.",
     "split": "Součet částek kategorií musí odpovídat celkové částce transakce.",
@@ -54,8 +54,8 @@
     "mapping": "Vybrané mapování neodpovídá dostupným zdrojovým sloupcům."
   },
   "ledgerControls": {
-    "reviewCardPayment": "Zkontrolovat platbu kartě",
-    "recordCardPayment": "Zaznamenat platbu kartě",
+    "reviewCardPayment": "Zkontrolovat úhradu karty",
+    "recordCardPayment": "Zaznamenat úhradu karty",
     "recordPurchase": "Zaznamenat nákup",
     "matchRefund": "Spárovat zbývající vratku",
     "reviewMatching": "Zkontrolovat párování",

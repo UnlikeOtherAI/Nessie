@@ -45,7 +45,7 @@
   },
   "ledgerValidation": {
     "required": "Compila i campi obbligatori.",
-    "amount": "Inserisci un importo finito con il numero di decimali consentito dalla valuta.",
+    "amount": "Inserisci un importo valido con il numero di decimali consentito da questa valuta.",
     "date": "Inserisci una data valida.",
     "account": "Scegli un conto attivo con una valuta compatibile.",
     "split": "La somma degli importi delle categorie deve corrispondere al totale della transazione.",
