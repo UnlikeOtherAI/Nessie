@@ -200,6 +200,14 @@ attempt timed out, so the final comparison used independent loopback origins;
 Android update recovery is not claimed. No emulator restart or app-data reset
 was used to obtain the captures.
 
+The final Sections-table baseline correction passed the browser journey and
+the iOS XCTest journey at `2c20565aec`. Android's icon code is unchanged from
+the verified candidate, but its cached-fixture update timed out again, so a
+final Android table-alignment recapture is not claimed. The PR uses matching
+web and iOS pairs. A repeat Android bundle preparation/install command was
+blocked by automatic approval review; the supported Update flow was tried
+instead. The previous iOS simulator app was restored after verification.
+
 Before captures use actual main `fb8e7bf570` with matching fixture projects,
 themes and viewports. The visual review prompted normal-sized More icons,
 larger navigation emoji and darker default folders. The link arrow remains 6 px
