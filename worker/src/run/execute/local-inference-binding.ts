@@ -21,6 +21,8 @@ export type RunLocalInferenceBinding = {
   modelName: string
   maxOutputTokens?: number
   supportsVision?: boolean
+  /** False only when the computer reports the model without tool calling. */
+  supportsTools?: boolean
   numCtx: number
   revision: number
 }
@@ -195,6 +197,7 @@ const resolveLocalInferenceBinding = async (
       modelName: binding.modelName,
       numCtx: binding.numCtx,
       supportsVision: localBindingSupportsVision(binding.capabilitySnapshot),
+      supportsTools: localBindingSupportsTools(binding.capabilitySnapshot),
       ...(localOutputCap(binding.capabilitySnapshot) === undefined ? {}
         : { maxOutputTokens: localOutputCap(binding.capabilitySnapshot) }),
       revision: binding.revision,
@@ -203,13 +206,19 @@ const resolveLocalInferenceBinding = async (
   }
 }
 
-/** Only an explicitly consented owner-configured endpoint can receive image bytes. */
-export const localBindingSupportsVision = (snapshot: unknown): boolean => {
-  if (!snapshot || typeof snapshot !== 'object') return false
-  const model = snapshot as { identitySource?: unknown; capabilities?: unknown }
-  return model.identitySource === 'owner_configuration' && Array.isArray(model.capabilities)
-    && model.capabilities.includes('vision')
+const snapshotCapabilities = (snapshot: unknown): unknown[] | null => {
+  if (!snapshot || typeof snapshot !== 'object') return null
+  const capabilities = (snapshot as { capabilities?: unknown }).capabilities
+  return Array.isArray(capabilities) ? capabilities : null
 }
+
+/** Images reach any local model whose computer reports it can see them. */
+export const localBindingSupportsVision = (snapshot: unknown): boolean =>
+  snapshotCapabilities(snapshot)?.includes('vision') === true
+
+/** A model its computer reports without tool calling still answers, just without tools. */
+export const localBindingSupportsTools = (snapshot: unknown): boolean =>
+  snapshotCapabilities(snapshot)?.includes('tools') !== false
 
 export const resolveRunLocalInferenceBinding = (
   deps: ExecutionDependencies, context: RunContext,

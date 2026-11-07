@@ -8,9 +8,8 @@ import type { ObservedLocalModel } from '@nessie/schemas'
 import { followRunningLocalModels } from '../src/services/local-inference-binding-reconfiguration.js'
 
 /**
- * A saved local-model choice uses whatever its computer runs under that name
- * (docs/standards/local-ollama-agents.md → "Selection and Save"), without
- * widening what the choice consented to. Real database.
+ * A saved local-model choice uses whatever its computer runs
+ * (docs/standards/local-ollama-agents.md → "Selection and Save"). Real database.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -19,8 +18,8 @@ const OLLAMA = 'qwen3:8b'
 const SAVED = 'a'.repeat(64)
 const CURRENT = 'b'.repeat(64)
 const strataSnapshot = { identitySource: 'owner_configuration', modelRevision: 'ed59f920-IQ3_S',
-  capabilities: ['text', 'tools', 'thinking'], maxOutputTokens: 8192 }
-const ollamaSnapshot = { capabilities: ['text', 'tools', 'thinking'] }
+  capabilities: ['text', 'tools', 'thinking'], maxOutputTokens: 8192, reportedAt: '2026-11-03T12:46:46.383Z' }
+const ollamaSnapshot = { capabilities: ['text', 'tools', 'thinking'], reportedAt: '2026-11-03T12:46:46.383Z' }
 
 const strata = (overrides: Partial<ObservedLocalModel> = {}): ObservedLocalModel => ({
   name: STRATA, manifestDigest: CURRENT, identitySource: 'owner_configuration', modelRevision: 'ed59f920-IQ3_S',
@@ -43,7 +42,7 @@ const seed = async (t: TestContext, choice: Choice) => {
   const project = await prisma.project.create({ data: { name: 'Local anchor', organizationId } })
   const team = await prisma.team.create({ data: { name: 'Local team', projectId: project.id } })
   const agent = await prisma.agent.create({ data: { name: 'Maxis Research', organizationId, ownerUserId: ownerId,
-    projectId: project.id, role: 'assistant', teamId: team.id } })
+    projectId: project.id, role: 'assistant', teamId: team.id, provider: 'local/ollama', model: choice.modelName } })
   const host = await prisma.localInferenceHost.create({ data: { custodianUserId: ownerId,
     displayLabel: 'Owner computer', organizationId, transport: 'desktop',
     publicKey: `public-key-${organizationId}`, publicKeyFingerprint: `fingerprint-${organizationId}` } })
@@ -51,7 +50,9 @@ const seed = async (t: TestContext, choice: Choice) => {
     hostId: host.id, modelName: choice.modelName, manifestDigest: SAVED, capabilitySnapshot: choice.snapshot,
     numCtx: choice.numCtx, agentEditRevision: agent.updatedAt, policyVersion: 0, preparedEditorUserId: ownerId,
     status: 'active' } })
+  await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: binding.id } })
   t.after(async () => {
+    await prisma.agent.updateMany({ where: { organizationId }, data: { localInferenceBindingId: null } })
     await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId } })
     await prisma.localInferenceHost.deleteMany({ where: { organizationId } })
     await prisma.agent.deleteMany({ where: { organizationId } })
@@ -63,45 +64,69 @@ const seed = async (t: TestContext, choice: Choice) => {
     follow: (inventory: ObservedLocalModel[]) => prisma.$transaction(tx =>
       followRunningLocalModels(tx, { hostId: host.id, inventory })),
     read: () => prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id: binding.id } }),
+    agentModel: async () => (await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).model,
+    enter: (modelName: string, contextTokens: number) => prisma.localInferenceModelContext.create({
+      data: { hostId: host.id, modelName, contextTokens, setByUserId: ownerId } }),
   }
 }
 
-dbTest('turning on vision for Strata keeps the saved choice, without adopting vision', async t => {
+dbTest('Strata with vision turned on is used with images and its full context', async t => {
   const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 32_768 })
   assert.equal(await f.follow([strata()]), 1)
   const followed = await f.read()
   assert.deepEqual([followed.manifestDigest, followed.revision, followed.status], [CURRENT, 2, 'active'])
-  assert.deepEqual(followed.capabilitySnapshot, strataSnapshot, 'vision stays off until the owner chooses again')
-  assert.equal(followed.numCtx, 32_768)
-  assert.equal(await f.follow([strata()]), 0, 'an unchanged model is not followed twice')
+  assert.deepEqual((followed.capabilitySnapshot as { capabilities: string[] }).capabilities,
+    ['text', 'tools', 'thinking', 'vision'])
+  assert.equal(followed.numCtx, 262_144)
+  assert.equal(await f.follow([strata()]), 0, 'every later heartbeat leaves an unchanged model alone')
+  assert.equal((await f.read()).revision, 2)
 })
 
-dbTest('newer Ollama weights under the same name are used, with limits narrowed to what they offer', async t => {
+dbTest('newer Ollama weights are used with the full context the model reports', async t => {
   const f = await seed(t, { modelName: OLLAMA, snapshot: ollamaSnapshot, numCtx: 8192 })
-  assert.equal(await f.follow([ollama({ capabilities: ['text', 'tools'], numCtxCap: 4096 })]), 1)
+  assert.equal(await f.follow([ollama()]), 1)
   const followed = await f.read()
-  assert.equal(followed.manifestDigest, CURRENT)
-  assert.deepEqual(followed.capabilitySnapshot, { capabilities: ['text', 'tools'] })
-  assert.equal(followed.numCtx, 4096)
+  assert.deepEqual([followed.manifestDigest, followed.numCtx], [CURRENT, 40_960])
+  assert.equal(await f.follow([ollama()]), 0)
 })
 
-dbTest('a changed Strata revision is used and its output ceiling shrinks to the new model', async t => {
-  const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 32_768 })
-  assert.equal(await f.follow([strata({ modelRevision: 'next-IQ3_S', maxOutputTokens: 4096 })]), 1)
-  assert.deepEqual((await f.read()).capabilitySnapshot,
-    { ...strataSnapshot, modelRevision: 'next-IQ3_S', maxOutputTokens: 4096 })
+dbTest('a model without tools is still used, reported without tools', async t => {
+  const f = await seed(t, { modelName: OLLAMA, snapshot: ollamaSnapshot, numCtx: 8192 })
+  assert.equal(await f.follow([ollama({ capabilities: ['text'] })]), 1)
+  assert.deepEqual((await f.read()).capabilitySnapshot, { capabilities: ['text'], reportedAt: ollamaSnapshot.reportedAt })
 })
 
-dbTest('a remote model, lost tools, another name or another kind of model stays fenced', async t => {
+dbTest('a changed Strata revision and output ceiling are mirrored', async t => {
   const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 32_768 })
-  const cases: Array<[string, ObservedLocalModel]> = [
-    ['served remotely', strata({ remoteHost: 'https://example.test' })],
-    ['tools withdrawn', strata({ capabilities: ['text', 'thinking'] })],
-    ['text withdrawn', strata({ capabilities: ['tools'] })],
-    ['another model name', strata({ name: 'another-model' })],
-    ['observed Ollama weights under the Strata name', ollama({ name: STRATA })],
-  ]
-  for (const [label, model] of cases) assert.equal(await f.follow([model]), 0, label)
+  assert.equal(await f.follow([strata({ modelRevision: 'next-IQ3_S', maxOutputTokens: 16_384 })]), 1)
+  const snapshot = (await f.read()).capabilitySnapshot as Record<string, unknown>
+  assert.deepEqual([snapshot.modelRevision, snapshot.maxOutputTokens], ['next-IQ3_S', 16_384])
+})
+
+dbTest('when the saved name is gone, the one model the computer runs is used and named', async t => {
+  const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 32_768 })
+  assert.equal(await f.follow([strata({ name: 'qwen3.9-next' })]), 1)
+  const followed = await f.read()
+  assert.deepEqual([followed.modelName, followed.manifestDigest], ['qwen3.9-next', CURRENT])
+  assert.equal(await f.agentModel(), 'qwen3.9-next')
+})
+
+dbTest('several other models, a remote model or one without text never replace the saved model', async t => {
+  const f = await seed(t, { modelName: STRATA, snapshot: strataSnapshot, numCtx: 32_768 })
+  assert.equal(await f.follow([ollama(), ollama({ name: 'gemma3:12b' })]), 0, 'two candidates: no guess')
+  assert.equal(await f.follow([strata({ remoteHost: 'https://ollama.com' })]), 0, 'served remotely')
+  assert.equal(await f.follow([strata({ name: 'embed-only', capabilities: ['json_schema'] })]), 0, 'no text')
   const unchanged = await f.read()
-  assert.deepEqual([unchanged.manifestDigest, unchanged.revision], [SAVED, 1])
+  assert.deepEqual([unchanged.modelName, unchanged.manifestDigest, unchanged.revision], [STRATA, SAVED, 1])
+})
+
+dbTest('a model reporting no context uses the one its owner entered; a report always wins', async t => {
+  const f = await seed(t, { modelName: OLLAMA, snapshot: ollamaSnapshot, numCtx: 8192 })
+  assert.equal(await f.follow([ollama({ numCtxCap: null })]), 1, 'new weights, context unknown')
+  assert.equal((await f.read()).numCtx, 8192, 'nothing known: the binding keeps what it had')
+  await f.enter(OLLAMA, 32_768)
+  assert.equal(await f.follow([ollama({ numCtxCap: null })]), 1)
+  assert.equal((await f.read()).numCtx, 32_768)
+  assert.equal(await f.follow([ollama()]), 1)
+  assert.equal((await f.read()).numCtx, 40_960, 'the provider\'s own report replaces the entered one')
 })

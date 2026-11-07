@@ -1,24 +1,30 @@
 import { Prisma } from '@prisma/client'
 import { isExecutorLocalWeightsSource, type ObservedLocalModel } from '@nessie/schemas'
+import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
-type SavedCapabilities = { identitySource?: unknown; modelRevision?: unknown; capabilities?: unknown;
-  maxOutputTokens?: unknown }
+type Snapshot = Record<string, unknown>
+const MIRRORED = ['capabilities', 'maxOutputTokens', 'identitySource', 'modelRevision'] as const
+
+/** What the binding mirrors from the running model; jsonb does not keep key order, so compare fields. */
+const mirrored = (snapshot: Snapshot) => JSON.stringify(MIRRORED.map((key) => key === 'capabilities'
+  ? [...(Array.isArray(snapshot.capabilities) ? snapshot.capabilities as unknown[] : [])].map(String).sort()
+  : snapshot[key] ?? null))
 
 /**
- * A saved local-model choice uses whatever its computer is running under that
- * model name. A digest names exact weights (Ollama) or an exact owner
- * configuration (Strata), so pulling newer weights, turning on vision or
- * raising a limit used to change it and leave every saved choice refused as
- * "model changed" until someone chose it again.
+ * A saved local-model choice uses whatever its computer runs. Every heartbeat
+ * mirrors the running model onto each active local binding on that host: its
+ * digest, its context (the provider's report for that model, or the one its
+ * owner entered when the provider reports none), every capability it offers (vision included, so
+ * images reach a model that can see them) and its output ceiling. Pulling
+ * newer Ollama weights, editing a Strata endpoint or changing a limit
+ * therefore never leaves an agent red as "model changed".
  *
- * The heartbeat moves an active binding to the digest its host now reports
- * for the same name and kind of model, still local, and advances its revision
- * so a run pinned to the old model is fenced. It never widens what the choice
- * consented to: the saved capabilities keep only those the model still offers,
- * so a capability added later (vision) is used only after choosing again, and
- * the saved context and output shrink to what the model now allows. It stays
- * fenced only when the model is no longer local or has lost text or tools the
- * agent depends on.
+ * The model is matched by the saved name. When that name is gone and the
+ * computer runs exactly one local model, the choice moves to that model and
+ * the agent's (or a built-in's private) model name follows it. A model served
+ * remotely is never chosen: local inference keeps prompts on the computer.
+ * Any change advances the binding's revision, so a run pinned to the previous
+ * model is fenced rather than sent to a different one.
  */
 export const followRunningLocalModels = async (tx: Prisma.TransactionClient, input: {
   hostId: string; inventory: readonly ObservedLocalModel[]
@@ -27,34 +33,40 @@ export const followRunningLocalModels = async (tx: Prisma.TransactionClient, inp
     && model.remoteHost === null && model.remoteModel === null && model.capabilities.includes('text'))
   if (running.length === 0) return 0
   const bindings = await tx.agentLocalInferenceBinding.findMany({
-    where: { hostId: input.hostId, status: 'active', inferenceSource: { equals: Prisma.DbNull },
-      modelName: { in: running.map((model) => model.name) },
-      manifestDigest: { notIn: running.map((model) => model.manifestDigest) } },
+    where: { hostId: input.hostId, status: 'active', inferenceSource: { equals: Prisma.DbNull } },
     select: { id: true, modelName: true, manifestDigest: true, numCtx: true, capabilitySnapshot: true },
   })
+  if (bindings.length === 0) return 0
+  const entered = await enteredModelContexts(tx, input.hostId)
   let followed = 0
   for (const binding of bindings) {
-    const saved = (binding.capabilitySnapshot ?? {}) as SavedCapabilities
-    const capabilities = Array.isArray(saved.capabilities)
-      ? saved.capabilities.filter((capability): capability is string => typeof capability === 'string') : null
-    const model = running.find((candidate) => candidate.name === binding.modelName
-      && (candidate.identitySource ?? null) === (saved.identitySource ?? null))
-    if (!model || !capabilities
-      || (capabilities.includes('tools') && !model.capabilities.includes('tools'))) continue
-    const offered = new Set<string>(model.capabilities)
-    const maxOutputTokens = typeof saved.maxOutputTokens === 'number' && model.maxOutputTokens !== undefined
-      ? Math.min(saved.maxOutputTokens, model.maxOutputTokens) : saved.maxOutputTokens
-    const snapshot = { ...(binding.capabilitySnapshot as Record<string, unknown>),
-      capabilities: capabilities.filter((capability) => offered.has(capability)),
-      ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
-      ...(model.modelRevision ? { modelRevision: model.modelRevision } : {}) }
+    const model = running.find((candidate) => candidate.name === binding.modelName)
+      ?? (running.length === 1 ? running[0] : undefined)
+    if (!model) continue
+    const saved = (binding.capabilitySnapshot ?? {}) as Snapshot
+    const snapshot: Snapshot = Object.fromEntries(Object.entries(saved)
+      .filter(([key]) => key !== 'identitySource' && key !== 'modelRevision'))
+    Object.assign(snapshot, { capabilities: model.capabilities },
+      model.maxOutputTokens === undefined ? {} : { maxOutputTokens: model.maxOutputTokens },
+      model.identitySource ? { identitySource: model.identitySource } : {},
+      model.modelRevision ? { modelRevision: model.modelRevision } : {})
+    // The provider's report, else the owner's entry; with neither, the binding keeps what it had.
+    const numCtx = modelContext(model, entered) ?? binding.numCtx
+    if (model.name === binding.modelName && model.manifestDigest === binding.manifestDigest
+      && numCtx === binding.numCtx && mirrored(snapshot) === mirrored(saved)) continue
     const moved = await tx.agentLocalInferenceBinding.updateMany({
-      where: { id: binding.id, status: 'active', manifestDigest: binding.manifestDigest },
-      data: { manifestDigest: model.manifestDigest, capabilitySnapshot: snapshot as Prisma.InputJsonValue,
-        numCtx: model.numCtxCap === null ? binding.numCtx : Math.min(binding.numCtx, model.numCtxCap),
-        revision: { increment: 1 } },
+      where: { id: binding.id, status: 'active', manifestDigest: binding.manifestDigest, modelName: binding.modelName },
+      data: { modelName: model.name, manifestDigest: model.manifestDigest, numCtx,
+        capabilitySnapshot: snapshot as Prisma.InputJsonValue, revision: { increment: 1 } },
     })
-    followed += moved.count
+    if (moved.count !== 1) continue
+    if (model.name !== binding.modelName) {
+      await tx.agent.updateMany({ where: { localInferenceBindingId: binding.id, model: binding.modelName },
+        data: { model: model.name } })
+      await tx.modelSubscriptionAgentGrant.updateMany({
+        where: { localInferenceBindingId: binding.id, model: binding.modelName }, data: { model: model.name } })
+    }
+    followed += 1
   }
   return followed
 }
