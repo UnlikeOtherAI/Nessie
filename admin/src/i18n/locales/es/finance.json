@@ -34,7 +34,14 @@
     "jpyPrecision": "Introduce un número entero de yenes.",
     "receiptTax": "Comprueba el impuesto en el original: £20.00.",
     "scheduleInterval": "Introduce un intervalo de al menos 1.",
-    "scheduleEnd": "La fecha de fin debe ser posterior a la primera aparición."
+    "scheduleEnd": "La fecha de fin debe ser posterior a la primera aparición.",
+    "settingsRequired": "Introduce un nombre antes de guardar.",
+    "settingsSchedule": "Revisa el nombre, el importe positivo, la cuenta activa y las fechas de recurrencia.",
+    "settingsRate": "Introduce un tipo decimal positivo finito, una fecha válida, divisas distintas y una fuente.",
+    "settingsCategory": "Introduce un nombre de categoría y elige una sustitución activa del mismo tipo.",
+    "settingsPeriod": "Introduce fechas válidas, con Desde anterior o igual a Hasta.",
+    "settingsTemplate": "Revisa el nombre de la plantilla, el importe y las cuentas de la transferencia.",
+    "settingsMovement": "Revisa el importe, la cuenta, la fecha y el beneficiario. Las transferencias requieren otra cuenta de destino y el importe recibido."
   },
   "list": {
     "records": "Registros",

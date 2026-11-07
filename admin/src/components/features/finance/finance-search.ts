@@ -2,6 +2,7 @@ import { appendFinanceContent, financeButton, financeParagraph, mapFinanceScreen
 import { financeNodeText, financeRecordNodes, replaceFinanceRecords } from './finance-collections'
 import { projectFinanceRecords } from './finance-record-presentation'
 import type { MockScreen } from './mock-types'
+import { settingsFieldChange } from './settings-runtime'
 
 const pageSizes: Record<string, number> = { receipts: 5, transactions: 8, invoices: 3, suppliers: 3, schedules: 3 }
 const variants: Record<string, string[]> = {
@@ -14,9 +15,11 @@ const variants: Record<string, string[]> = {
 export const financeListHome = (screen: string): string | undefined => Object.keys(variants)
   .find(home => variants[home]!.includes(screen))
 export const financeSearchFields: Record<string, string> = { input_2: 'receipts', input_559: 'transactions',
-  input_906: 'invoices', input_1073: 'suppliers' }
+  input_906: 'invoices', input_1073: 'suppliers', input_2296: 'schedules' }
 export const setFinanceSearch = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession => {
+  const settings = settingsFieldChange(session, screen, id, value)
+  if (settings) return settings
   const home = financeSearchFields[id]
   return !home ? { ...session, fields: { ...session.fields, [`${screen}:${id}`]: value } }
     : { ...session, state: { ...session.state, [`finance_search_${home}`]: value } }

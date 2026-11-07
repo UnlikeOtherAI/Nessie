@@ -1,13 +1,15 @@
 import type { MockFormState } from './mock-form-state'
 import type { MockAction, MockNode, MockScreen, MockState } from './mock-types'
+import { initialFinanceCategories, initialFinanceSettings, type FinanceSettings } from './settings-model'
 
 export type ReceiptLine = { description: string; quantity: string; price: string; tax: string }
 export type FinanceCategory = {
-  id: string; name: string; kind: string; parent: string; archived: boolean
+  id: string; name: string; kind: string; parent: string; archived: boolean; replacementId?: string
 }
 export type FinanceMovement = {
   id: string; payee: string; reference: string; date: string; account: string
   amount: string; currency: string; category: string
+  kind?: string; note?: string; tags?: string[]
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
@@ -17,6 +19,7 @@ export type FinanceRecords = {
   invoiceNotes: string
   movements: Record<string, FinanceMovement>
   rates: FinanceRate[]
+  settings: FinanceSettings
 }
 export type FinanceSession = MockFormState & {
   state: MockState; records: FinanceRecords; epoch: number; menuScreen: string
@@ -28,7 +31,8 @@ export const initialFinanceRecords = (): FinanceRecords => ({
   office: { type: 'Receipt', supplier: 'OfficeLab', reference: 'OL-1082', date: '2026-11-02',
     currency: 'GBP — British pound', net: '100.00', tax: '20.00', total: '120.00',
     category: 'Office supplies', tags: 'Studio, November' },
-  receiptLines: [], categories: [], invoiceNotes: '', movements: {}, rates: [],
+  receiptLines: [], categories: initialFinanceCategories(), invoiceNotes: '', movements: {}, rates: [],
+  settings: initialFinanceSettings(),
 })
 
 export const financeField = (session: FinanceSession, screen: string, id: string, initial = ''): string =>

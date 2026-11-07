@@ -34,7 +34,14 @@
     "jpyPrecision": "Inserisci un numero intero di yen.",
     "receiptTax": "Verifica l’imposta sull’originale: £20.00.",
     "scheduleInterval": "Inserisci un intervallo di almeno 1.",
-    "scheduleEnd": "La data di fine deve seguire la prima occorrenza."
+    "scheduleEnd": "La data di fine deve seguire la prima occorrenza.",
+    "settingsRequired": "Inserisci un nome prima di salvare.",
+    "settingsSchedule": "Controlla nome, importo positivo, conto attivo e date di ricorrenza.",
+    "settingsRate": "Inserisci un tasso decimale positivo finito, una data valida, valute diverse e una fonte.",
+    "settingsCategory": "Inserisci un nome di categoria e scegli una sostituzione attiva dello stesso tipo.",
+    "settingsPeriod": "Inserisci date valide, con Da non successivo ad A.",
+    "settingsTemplate": "Controlla nome del modello, importo e conti del trasferimento.",
+    "settingsMovement": "Controlla importo, conto, data e beneficiario. I trasferimenti richiedono un conto di destinazione diverso e l’importo ricevuto."
   },
   "list": {
     "records": "Record",

@@ -34,7 +34,14 @@
     "jpyPrecision": "Enter a whole number of yen.",
     "receiptTax": "Check the tax against the original: £20.00.",
     "scheduleInterval": "Enter an interval of at least 1.",
-    "scheduleEnd": "The end date must follow the first occurrence."
+    "scheduleEnd": "The end date must follow the first occurrence.",
+    "settingsRequired": "Enter a name before saving.",
+    "settingsSchedule": "Check the name, positive amount, active account and recurrence dates.",
+    "settingsRate": "Enter a finite positive decimal rate, valid date, different currencies and a source.",
+    "settingsCategory": "Enter a category name and choose an active replacement of the same type.",
+    "settingsPeriod": "Enter valid dates with From no later than To.",
+    "settingsTemplate": "Check the template name, amount and transfer accounts.",
+    "settingsMovement": "Check the amount, account, date and payee. Transfers need a different destination and received amount."
   },
   "list": {
     "records": "Records",

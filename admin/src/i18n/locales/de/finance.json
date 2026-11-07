@@ -34,7 +34,14 @@
     "jpyPrecision": "Geben Sie einen ganzen Yen-Betrag ein.",
     "receiptTax": "Prüfen Sie die Steuer am Original: £20.00.",
     "scheduleInterval": "Geben Sie ein Intervall von mindestens 1 ein.",
-    "scheduleEnd": "Das Enddatum muss nach dem ersten Termin liegen."
+    "scheduleEnd": "Das Enddatum muss nach dem ersten Termin liegen.",
+    "settingsRequired": "Geben Sie vor dem Speichern einen Namen ein.",
+    "settingsSchedule": "Prüfen Sie Namen, positiven Betrag, aktives Konto und Wiederholungsdaten.",
+    "settingsRate": "Geben Sie einen endlichen positiven Dezimalkurs, ein gültiges Datum, verschiedene Währungen und eine Quelle ein.",
+    "settingsCategory": "Geben Sie einen Kategorienamen ein und wählen Sie einen aktiven Ersatz desselben Typs.",
+    "settingsPeriod": "Geben Sie gültige Daten ein. Von darf nicht nach Bis liegen.",
+    "settingsTemplate": "Prüfen Sie Vorlagenname, Betrag und Überweisungskonten.",
+    "settingsMovement": "Prüfen Sie Betrag, Konto, Datum und Zahlungsempfänger. Überweisungen benötigen ein anderes Zielkonto und den empfangenen Betrag."
   },
   "list": {
     "records": "Einträge",

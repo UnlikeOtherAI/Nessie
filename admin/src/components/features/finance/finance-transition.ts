@@ -4,6 +4,11 @@ import { ledgerDestination, reduceLedgerRecord } from './ledger-record'
 import { receiptDestination, reduceReceiptRecord } from './receipt-record'
 import { reduceReportRecord } from './report-record'
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
+import { reduceScheduleRecord, scheduleDestination } from './schedule-record'
+import { reduceTemplateRecord } from './template-record'
+import { reduceCategoryRecord } from './category-record'
+import { reduceRateRecord } from './rate-record'
+import { reducePreferencesRecord } from './preferences-record'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -22,7 +27,8 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   if (command.screen === 'accounts' && destination === 'account') state.report_category_scope = false
   let result: FinanceTransition = { destination,
     session: { ...current, ...applyMockFormAction(current, command.nodeId), state } }
-  for (const reduce of [reduceReceiptRecord, reduceLedgerRecord, reduceBusinessRecord, reduceReportRecord]) {
+  for (const reduce of [reduceReceiptRecord, reduceLedgerRecord, reduceBusinessRecord, reduceReportRecord,
+    reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord, reduceRateRecord, reducePreferencesRecord]) {
     result = reduce(command, result)
   }
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
@@ -31,5 +37,6 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
 
 export const resolveFinanceDestination = (route: string, session: FinanceSession): string => {
   const id = route.replace(/^m_/, '')
-  return receiptDestination(ledgerDestination(businessDestination(id, session), session), session)
+  return scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
+    session), session), session)
 }
