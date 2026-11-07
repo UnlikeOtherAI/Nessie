@@ -84,7 +84,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     label?: string
     labelNode?: ReactNode
     localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
-    leading: SidebarMenuRow['leading']
+    leading: ReactNode
     name: string
     onSelect: () => void
     /** Where the row leads when the agent has no DM to warm. */
