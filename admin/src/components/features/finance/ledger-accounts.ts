@@ -75,7 +75,7 @@ export const reduceLedgerAccounts = (command: FinanceCommand, result: FinanceTra
   if (nodeId === 'button_2310' && screen === 'account_archive_confirm') {
     const account = selectedLedgerAccount(session)
     const replacement = financeAccounts(session).find(item => item.id === 'reserve' && !item.archived)
-    if (!replacement || account.id === replacement.id) return ledgerFailure(session, screen, 'account')
+    if (account.id === 'main' && !replacement) return ledgerFailure(session, screen, 'account')
     saveAccount({ ...account, archived: true })
     if (account.id === 'main') session = { ...session, state: { ...session.state, rent_replaced: true } }
   }
