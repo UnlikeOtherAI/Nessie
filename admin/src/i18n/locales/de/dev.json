@@ -130,7 +130,7 @@
     "retry": "Erneut versuchen",
     "statusError": "Der Zustellstatus konnte nicht geladen werden.",
     "unavailable": "Aus Nessie können Sie keine Nachrichten an diese Sitzung senden. Fahren Sie im ursprünglichen Client auf {{computer}} fort.",
-    "readOnly": "Nur lesen. Nur die Person, die {{computer}} verbunden hat, kann Eingaben senden.",
+    "readOnly": "Nur lesen. Nur die Person, die {{computer}} verbunden hat, kann Anfragen beantworten oder Eingaben senden.",
     "role": {
       "user": "Eingabe",
       "assistant": "Assistent",
@@ -151,7 +151,8 @@
       "managed": "Sendet Ihre Nachricht an den Programmieragenten. Seine Berechtigungen bleiben erhalten.",
       "queue": "Fügt eine Nachricht zur Warteschlange des ursprünglichen Codex-Clients hinzu. Nessie kann nicht bestätigen, wann sie gelesen wird.",
       "push": "Sendet eine experimentelle Nachricht an die laufende Claude-Code-Sitzung. Nessie kann das Lesen nicht bestätigen.",
-      "decline": "Mit dem Senden lehnen Sie die Anfrage oben ab, und {{program}} erhält Ihre Nachricht als nächste Anweisung."
+      "decline": "Mit dem Senden lehnen Sie die Anfrage oben ab, und {{program}} erhält Ihre Nachricht als nächste Anweisung.",
+      "secret": "Fügen Sie ein Geheimnis nur in sein eigenes Feld oben ein: Eine Nachricht wird Teil der Unterhaltung."
     },
     "delivery": {
       "pending": "Warten auf die Zustellbestätigung von {{computer}}…",
@@ -178,7 +179,9 @@
       "elsewhere": "Wartet",
       "answered": "Beantwortet",
       "cancelled": "Abgebrochen",
-      "expired": "Abgelaufen"
+      "expired": "Abgelaufen",
+      "sending": "Wird gesendet",
+      "sent": "Gesendet"
     },
     "asks": {
       "command": "{{program}} möchte einen Befehl ausführen",
@@ -188,7 +191,7 @@
       "secret": "{{program}} braucht ein Geheimnis"
     },
     "command": {
-      "folder": "In {{folder}}"
+      "folder": "Ordner: {{folder}}"
     },
     "files": {
       "label": "Dateien",
@@ -228,14 +231,13 @@
       "approval": "Wartet auf Freigabe in {{program}} auf {{computer}}. Antworten Sie dort.",
       "answer": "Wartet auf eine Antwort in {{program}} auf {{computer}}. Antworten Sie dort."
     },
-    "ownerOnly": "Nur die Person, die {{computer}} verbunden hat, kann antworten.",
     "offline": "Sie können antworten, wenn {{computer}} wieder verbunden ist.",
     "delivery": {
       "pending": "Warten, bis {{computer}} Ihre Antwort bestätigt …",
       "accepted": "{{computer}} hat Ihre Antwort angenommen.",
-      "failed": "{{computer}} hat Ihre Antwort abgelehnt. Sie wurde nicht zugestellt.",
-      "outcome_unknown": "Nessie konnte nicht bestätigen, dass {{computer}} Ihre Antwort erhalten hat. Prüfen Sie die Sitzung dort, bevor Sie erneut antworten.",
-      "expired": "Ihre Antwort ist abgelaufen, bevor {{computer}} sie bestätigt hat."
+      "failed": "{{computer}} hat Ihre Antwort abgelehnt, daher wurde nichts angewendet. Antworten Sie erneut oder prüfen Sie die Sitzung auf {{computer}}.",
+      "outcome_unknown": "Nessie konnte nicht bestätigen, dass {{computer}} Ihre Antwort erhalten hat. Wenn die Anfrage hier noch wartet, antworten Sie erneut; {{computer}} nimmt nur eine Antwort an.",
+      "expired": "Ihre Antwort ist abgelaufen, bevor {{computer}} sie bestätigt hat. Wenn die Anfrage hier noch wartet, antworten Sie erneut."
     },
     "settled": {
       "accept": "Sie haben das freigegeben.",
@@ -251,7 +253,9 @@
       "providerExited": "Abgelaufen, weil {{program}} beendet wurde.",
       "computerRestarted": "Abgelaufen, weil {{computer}} neu gestartet wurde.",
       "expired": "Abgelaufen."
-    }
+    },
+    "earlier_one": "{{count}} frühere Anfrage",
+    "earlier_other": "{{count}} frühere Anfragen"
   },
   "notice": {
     "approval": "{{program}} braucht Ihre Freigabe",
@@ -260,6 +264,7 @@
     "finished": "{{program}} ist fertig",
     "failed": "{{program}} wurde mit einem Fehler beendet",
     "body": "{{title}} · {{computer}}",
-    "open": "Sitzung öffnen"
+    "open": "Sitzung öffnen",
+    "turnEnded": "{{program}} wartet auf Ihre nächste Nachricht"
   }
 }

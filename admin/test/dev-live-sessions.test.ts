@@ -90,7 +90,8 @@ test('a session tells its owner once when it starts waiting, finishes or fails',
     'the same wait re-reported is not news')
   assert.equal(sessionNotice(undefined, change('unknown', approval(waiting.since, false))), null,
     'a wait held by another client is not a call to act here')
-  assert.equal(sessionNotice({ pendingSince: null, status: 'working' }, change('waiting_for_input')), 'finished')
+  assert.equal(sessionNotice({ pendingSince: null, status: 'working' }, change('waiting_for_input')), 'turnEnded')
+  assert.equal(sessionNotice({ pendingSince: null, status: 'working' }, change('closed')), 'finished')
   assert.equal(sessionNotice(undefined, change('waiting_for_input')), null, 'a first hearing says nothing about a turn')
   assert.equal(sessionNotice({ pendingSince: null, status: 'working' }, change('failed')), 'failed')
   assert.equal(sessionNotice({ pendingSince: null, status: 'failed' }, change('failed')), null)

@@ -8,7 +8,7 @@ import {
 } from './ExecutorSessionRequestFrame'
 
 const codeClass = [
-  'max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md border border-[color:var(--sep)]',
+  'max-h-60 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-md border border-[color:var(--sep)]',
   'bg-[var(--overlay-weak)] p-2 font-mono text-xs text-[color:var(--tx)]',
 ].join(' ')
 

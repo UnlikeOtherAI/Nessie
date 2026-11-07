@@ -21,7 +21,8 @@ export const REQUEST_SCREENS = [
   { headline: 'Question 1 of 3', name: 'request-question', query: 'page=watch&requests=question' },
   { headline: 'Add the OpenAI API key', name: 'request-secret', query: 'page=watch&requests=secret' },
   { headline: 'Answer it there', name: 'request-elsewhere', query: 'page=watch&requests=elsewhere&conversation=queue' },
-  { headline: 'Studio Mac restarted', name: 'request-settled', query: 'page=watch&requests=mixed' },
+  { headline: 'Studio Mac restarted', name: 'request-settled', open: '4 earlier requests',
+    query: 'page=watch&requests=mixed' },
   { headline: 'Only the person who connected', name: 'request-readonly',
     query: 'page=watch&requests=two&conversation=readonly' },
   { headline: 'Waiting for approval in Codex', name: 'list-pending', query: 'state=pending' },
@@ -54,6 +55,8 @@ const checkWhoAnswers = async (page) => {
   await card(page, 'req-command').waitFor()
   assert.equal(await page.locator('[data-testid^="dev-request-req-"] button').count(), 0,
     'a shared viewer reads the cards without buttons')
+  await page.getByText('Only the person who connected Studio Mac can answer requests or send input.',
+    { exact: false }).waitFor()
   await watch(page, 'requests=elsewhere&conversation=queue')
   await card(page, 'req-command').getByText('Waiting for approval in Codex on Studio Mac. Answer it there.').waitFor()
   assert.equal(await card(page, 'req-command').locator('button').count(), 0,
@@ -166,7 +169,7 @@ const checkRealtime = async (page, output) => {
   const reads = await page.evaluate(() => window.devFixture.listReads)
   await emit(OWN, { status: 'working' })
   await emit(OWN, { status: 'waiting_for_input' })
-  await page.getByText('Claude Code finished', { exact: true }).waitFor()
+  await page.getByText('Claude Code is waiting for your next message', { exact: true }).waitFor()
   await emit(TENDER, { requests: 'question' })
   await tender.getByText('Has a question · Studio Mac · salesnerd', { exact: true }).waitFor({ timeout: 5_000 })
   assert.equal(await page.evaluate(() => window.devFixture.listReads), reads,

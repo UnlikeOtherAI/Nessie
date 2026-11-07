@@ -64,6 +64,8 @@ try {
       // Older work is behind the page that was read, so its button closes
       // Finished, the section that starts folded.
       if (screen.name === 'list-paged') await openSection(surface, 'Finished sessions')
+      // A fold the picture is about is opened first.
+      if (screen.open) await surface.getByText(screen.open, { exact: true }).click({ timeout: 60_000 })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       if (screen.name === 'list-paged') {
         await surface.getByText('Waiting for input', { exact: false }).waitFor()

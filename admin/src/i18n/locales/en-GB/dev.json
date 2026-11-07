@@ -130,7 +130,7 @@
     "retry": "Retry",
     "statusError": "The delivery status could not be loaded.",
     "unavailable": "You can’t send messages to this session from Nessie. Continue in its original client on {{computer}}.",
-    "readOnly": "Read only. Only the person who connected {{computer}} can send input.",
+    "readOnly": "Read only. Only the person who connected {{computer}} can answer requests or send input.",
     "role": {
       "user": "Input",
       "assistant": "Assistant",
@@ -151,7 +151,8 @@
       "managed": "Sends your message to the coding agent. It keeps its existing permissions.",
       "queue": "Adds a message to the original Codex client’s queue. Nessie can’t confirm when it is read.",
       "push": "Sends an experimental message to the running Claude Code session. Nessie can’t confirm it is read.",
-      "decline": "Sending declines the request above and gives {{program}} your message as its next instruction."
+      "decline": "Sending declines the request above and gives {{program}} your message as its next instruction.",
+      "secret": "Paste a secret only into its own field above: a message becomes part of the conversation."
     },
     "delivery": {
       "pending": "Waiting for {{computer}} to confirm delivery…",
@@ -178,7 +179,9 @@
       "elsewhere": "Waiting",
       "answered": "Answered",
       "cancelled": "Cancelled",
-      "expired": "Expired"
+      "expired": "Expired",
+      "sending": "Sending",
+      "sent": "Sent"
     },
     "asks": {
       "command": "{{program}} wants to run a command",
@@ -188,7 +191,7 @@
       "secret": "{{program}} needs a secret"
     },
     "command": {
-      "folder": "In {{folder}}"
+      "folder": "Folder: {{folder}}"
     },
     "files": {
       "label": "Files",
@@ -228,14 +231,13 @@
       "approval": "Waiting for approval in {{program}} on {{computer}}. Answer it there.",
       "answer": "Waiting for an answer in {{program}} on {{computer}}. Answer it there."
     },
-    "ownerOnly": "Only the person who connected {{computer}} can answer.",
     "offline": "You can answer when {{computer}} reconnects.",
     "delivery": {
       "pending": "Waiting for {{computer}} to confirm your answer…",
       "accepted": "{{computer}} accepted your answer.",
-      "failed": "{{computer}} refused your answer. It wasn’t delivered.",
-      "outcome_unknown": "Nessie couldn’t confirm that {{computer}} received your answer. Check the session there before answering again.",
-      "expired": "Your answer expired before {{computer}} confirmed it."
+      "failed": "{{computer}} refused your answer, so nothing was applied. Answer again, or check the session on {{computer}}.",
+      "outcome_unknown": "Nessie couldn’t confirm that {{computer}} received your answer. If the request is still waiting here, answer it again; {{computer}} takes only one answer.",
+      "expired": "Your answer expired before {{computer}} confirmed it. If the request is still waiting here, answer it again."
     },
     "settled": {
       "accept": "You approved this.",
@@ -251,7 +253,9 @@
       "providerExited": "Expired because {{program}} stopped.",
       "computerRestarted": "Expired because {{computer}} restarted.",
       "expired": "Expired."
-    }
+    },
+    "earlier_one": "{{count}} earlier request",
+    "earlier_other": "{{count}} earlier requests"
   },
   "notice": {
     "approval": "{{program}} needs your approval",
@@ -260,6 +264,7 @@
     "finished": "{{program}} finished",
     "failed": "{{program}} stopped with an error",
     "body": "{{title}} · {{computer}}",
-    "open": "Open session"
+    "open": "Open session",
+    "turnEnded": "{{program}} is waiting for your next message"
   }
 }
