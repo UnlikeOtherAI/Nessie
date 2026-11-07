@@ -195,6 +195,10 @@ runDatabaseTest('an echo advances the mirror and cannot suppress later upstream 
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'inbox')
     assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: created.taskId } }))
       .outboundFingerprint, null)
+    // Existing rows affected by the old deduplication bug recover on the same item.
+    await prisma.task.update({ where: { id: created.taskId }, data: { status: 'done' } })
+    await applyInboundItem(prisma, ctx, item({ updatedAt: '2026-09-03T00:00:00Z' }))
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'inbox')
     const closedAgain = await applyInboundItem(prisma, ctx, { ...done, updatedAt: '2026-09-04T00:00:00Z' })
     assert.equal(closedAgain.applied, 'updated')
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'done')
