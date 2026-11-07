@@ -11,8 +11,7 @@ import { isNavigationStyle } from '../../../lib/navigation-style'
  * the moment the choice changes and says so; a write that fails puts the
  * control back where it was and says that instead.
  *
- * The first card on the page, above the colours: how the app is laid out is
- * the choice everything else on this page is dressed over
+ * Appearance's Styles tab groups this with text and app icon choices
  * (docs/done/2026-09-29-navigation-style-preference.md).
  */
 export const NavigationStylePanel = () => {

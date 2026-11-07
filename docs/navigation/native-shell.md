@@ -654,6 +654,19 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
 
 ## Native shell localization
 
+### Personal section order
+
+Shells advertising `navigationTabs: true` accept `nessie:navigation-tabs` with
+the authorized ordered list of `{ id, path, title }`. Built-in destinations and
+project UUID shortcuts are validated against fixed internal route shapes; icons
+come from the native library. The selected key survives reordering, and project
+detail paths select their shortcut when present. Native sign-out clears the list.
+The first four entries appear on iPhone with More for the rest. Android adds More
+after four direct entries when the list exceeds six. Tablets use the same web
+rail as desktop. This supersedes the fixed-order presentation above only on
+updated shells; older installations keep their accepted fixed tabs. See
+[Appearance navigation](../testing/appearance-navigation.md) for persistence and checks.
+
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
 `desktop/src-tauri/locales/<language>/native.json`. The mobile bridge publishes

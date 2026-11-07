@@ -6,10 +6,11 @@ import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
-import { nativeTabTitles } from '../lib/tabs'
+import { nativeTabTitles, TABS, type TabDef } from '../lib/tabs'
 import { useNativeCopy } from '../i18n/native'
 
 type AndroidTabletTabBarProps = {
+  tabs?: TabDef[]
   activeIndex: number
   badgeCounts: NativeAttentionBadges
   blurTarget: RefObject<View | null>
@@ -24,6 +25,7 @@ type AndroidTabletTabBarProps = {
   landscape: boolean
   onAccentColor: string
   onIndexChange: (index: number) => void
+  onMore?: () => void
   rippleColor: string
   surfaceColor: string
 }
@@ -42,6 +44,8 @@ export const AndroidTabletTabBar = ({
   onIndexChange,
   rippleColor,
   surfaceColor,
+  tabs: destinations = TABS,
+  onMore,
 }: AndroidTabletTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const { width, fontScale } = useWindowDimensions()
@@ -50,7 +54,11 @@ export const AndroidTabletTabBar = ({
   // the type or clipping destinations. Larger text reaches this layout sooner.
   const dockWidth = Math.min(width * 0.96, 700)
   const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
-  const tabs = nativeTabTitles(copy.tabs)
+  const tabs = nativeTabTitles(copy.tabs, destinations)
+  const overflow = tabs.length > 6
+  const visibleTabs = overflow ? [...tabs.slice(0, 4), {
+    key: 'more', title: copy.tabs.more, materialIcon: 'more-horiz' as const,
+  }] : tabs
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
     <View
@@ -88,10 +96,12 @@ export const AndroidTabletTabBar = ({
             { backgroundColor: withOpacity(surfaceColor, Number(Platform.Version) < 31 ? 0.92 : 0.5) },
           ]}
         />
-        {tabs.map((tab, index) => {
-          const active = index === activeIndex
+        {visibleTabs.map((tab, index) => {
+          const more = tab.key === 'more'
+          const active = more ? activeIndex >= 4 : index === activeIndex
           const color = active ? activeTintColor : inactiveTintColor
-          const badge = badgeCounts[tab.key] ?? 0
+          const badge = more ? tabs.slice(4).reduce((total, item) => total + (badgeCounts[item.key] ?? 0), 0)
+            : badgeCounts[tab.key as TabDef['key']] ?? 0
 
           return (
             <Pressable
@@ -102,8 +112,8 @@ export const AndroidTabletTabBar = ({
               android_ripple={{ borderless: false, color: rippleColor }}
               hitSlop={2}
               key={tab.key}
-              onAccessibilityTap={() => onIndexChange(index)}
-              onPress={() => onIndexChange(index)}
+              onAccessibilityTap={() => more ? onMore?.() : onIndexChange(index)}
+              onPress={() => more ? onMore?.() : onIndexChange(index)}
               style={({ pressed }) => [
                 styles.tab,
                 landscape ? styles.tabLandscape : null,

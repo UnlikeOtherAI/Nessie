@@ -1,0 +1,63 @@
+import XCTest
+
+final class NativeTabletTests: XCTestCase {
+    private let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func nativeButton(_ title: String) -> XCUIElement? {
+        app.buttons.matching(identifier: title).allElementsBoundByIndex.first {
+            $0.isHittable && $0.frame.midY > app.frame.height * 0.8
+        }
+    }
+
+    private func waitForOrder(_ titles: [String]) {
+        let ready = NSPredicate { [self] _, _ in
+            let buttons = titles.compactMap { nativeButton($0) }
+            return buttons.count == titles.count && zip(buttons, buttons.dropFirst()).allSatisfy { pair in
+                pair.0.frame.midX < pair.1.frame.midX
+            }
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: ready, evaluatedWith: app)], timeout: 90), .completed,
+                       app.debugDescription)
+    }
+
+    func testAppearanceNativeTabs() throws {
+        continueAfterFailure = false
+        app.launch()
+        let retry = app.buttons["Retry"]
+        if retry.waitForExistence(timeout: 3) { retry.tap() }
+        waitForOrder(["Admin", "Channels", "Clients", "Projects", "More"])
+        capture("native-before-reorder")
+        let move = app.buttons["Move Clients up"]
+        XCTAssertTrue(move.waitForExistence(timeout: 30))
+        move.tap()
+        waitForOrder(["Admin", "Clients", "Channels", "Projects", "More"])
+        capture("native-after-reorder")
+        app.buttons["Add project"].tap()
+        app.buttons["Choose a project"].tap()
+        let option = app.descendants(matching: .any).matching(label: "Website launch").allElementsBoundByIndex.first {
+            $0.isHittable
+        }
+        try XCTUnwrap(option).tap()
+        app.buttons["Add shortcut"].tap()
+        let up = app.buttons["Move Website launch up"]
+        XCTAssertTrue(up.waitForExistence(timeout: 30))
+        for _ in 0..<6 {
+            XCTAssertTrue(up.isEnabled)
+            up.tap()
+            let saved = NSPredicate { _, _ in up.isEnabled }
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: saved, evaluatedWith: app)], timeout: 15), .completed)
+        }
+        waitForOrder(["Website launch", "Admin", "Clients", "Channels", "More"])
+        capture("native-project-shortcut")
+        try XCTUnwrap(nativeButton("Website launch")).tap()
+        XCTAssertTrue(app.buttons["More"].isHittable)
+        capture("native-project-opened")
+    }
+}

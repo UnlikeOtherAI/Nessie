@@ -1,12 +1,27 @@
 import { useMemo } from 'react'
 import { useAuthSession } from '../providers/auth-session-context'
-import { NAV_ITEMS } from './nav-items'
+import { NAV_ITEMS, type NavigationItem } from './nav-items'
 import { sectionFeatureEnabled } from './section-feature-flags'
+import { useProjects } from '../facades/projects/hooks'
+import { orderedNavigation } from './section-order'
+import { FolderSymlink } from 'lucide-react'
 
 export const useSectionFeatures = () => {
-  const isSuperAdmin = useAuthSession().me?.user.superAdmin === true
+  const { me } = useAuthSession()
+  const isSuperAdmin = me?.user.superAdmin === true
+  const order = me?.context.teamId ? me.user.preferences?.navigationSections?.[me.context.teamId] : undefined
+  const { data: projects } = useProjects(Boolean(order?.some(id => id.startsWith('project:'))))
   return useMemo(() => ({
     enabled: (section: string | null | undefined) => sectionFeatureEnabled(section, isSuperAdmin),
-    items: NAV_ITEMS.filter(item => sectionFeatureEnabled(item.id, isSuperAdmin)),
-  }), [isSuperAdmin])
+    items: orderedNavigation<NavigationItem>([
+      ...NAV_ITEMS.filter(item => sectionFeatureEnabled(item.id, isSuperAdmin)),
+      ...(projects ?? []).filter(project => !project.archivedAt && order?.includes(`project:${project.id}`)).map(project => ({
+        id: `project:${project.id}` as const, section: 'projects' as const,
+        label: project.name, to: `/projects/${project.id}`, icon: FolderSymlink,
+        isActive: (path: string) => path === `/projects/${project.id}` || path.startsWith(`/projects/${project.id}/`),
+      })),
+    ], order).map((item, _, all) => item.id === 'projects' ? { ...item,
+      isActive: (path: string) => item.isActive(path) && !all.some(shortcut => shortcut.section === 'projects' && shortcut.isActive(path)),
+    } : item),
+  }), [isSuperAdmin, order, projects])
 }
