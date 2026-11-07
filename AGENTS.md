@@ -4,8 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
-Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
-for all copy and composition.
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
 ## Rule zero — a capability is not done until a person can reach it
 
@@ -63,8 +62,7 @@ Navigation, overlays and Back use one framework, including Admin's Agents tabs
 and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 Finance and Dev superuser rollout flags and their focused checks follow [navigation](docs/navigation/overview.md#superuser-section-rollout).
-Route composition/action and browser-prerequisite gates run with
-`pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
+Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
 redirects use `useRedirect`, as defined in the navigation guide.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
@@ -148,6 +146,8 @@ before changing a port, a resolver or a dev script.
   admin HTML.
 
 ## Build (production / CI)
+
+- Admin releases use [SemVer](docs/standards/admin-releases.md): deployments from `main` automatically bump PATCH only for changed admin bundles; set `admin/release-version.json` to the next `MAJOR.MINOR.0` for features or `MAJOR.0.0` for breaking changes.
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.

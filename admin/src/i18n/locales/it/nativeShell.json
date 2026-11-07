@@ -5,6 +5,10 @@
     "retry": "Riprova"
   },
   "adminUpdate": {
+    "currentVersion": "Versione attuale",
+    "newVersion": "Nuova versione",
+    "earlierVersion": "Versione precedente",
+    "apiFailure": "Impossibile caricare alcuni contenuti. È disponibile una nuova versione di Nessie. Prova ad aggiornare Nessie, poi riprova.",
     "title": "Aggiornare Nessie?",
     "description": "È disponibile una nuova versione. L’aggiornamento ricarica Nessie. Annulla mantiene la versione attuale.",
     "update": "Aggiorna",

@@ -5,6 +5,7 @@ import { extname, resolve, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { gzipSync } from 'node:zlib'
 import { menuSavedReadFixture } from '../read-cache/menu-fixture.mjs'
+import { agents, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { MeResponseSchema, NEWSLETTER_SIGNUP_PUBLIC_PATHS } from '@nessie/schemas'
 
 export const nativeCachePublicFormId = '11111111-1111-4111-8111-000000000901'
@@ -29,6 +30,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
   let releaseSession
   let refusedSession = false
   const barriers = new Map()
+  const apiFailures = new Map()
   const nginx = await readFile(new URL('../../../infrastructure/docker/admin-nginx.conf', import.meta.url), 'utf8')
   const csp = `${/set \$csp_base "([^"]+)";/.exec(nginx)[1]}; frame-ancestors 'none'`
   const requests = []
@@ -52,6 +54,26 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       await delay(latencyMs)
       if (response.destroyed) return
       if (record.api) {
+        if (apiFailures.has(path)) {
+          const status = apiFailures.get(path)
+          record.status = status
+          response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ error: { code: 'TEST_LOAD_FAILURE', message: 'Content could not load' } }))
+          return
+        }
+        const active = conversation(agents[0], 0)
+        const readbacks = {
+          [`/api/threads/${active.id}/reminders`]: { reminders: [], nextCursor: null },
+          [`/api/threads/${active.id}/document-streams`]: { sessions: [] },
+          [`/api/threads/${active.id}/thinking`]: { runs: [] },
+          [`/api/agents/${agents[0].id}/conversations`]: [active],
+          '/api/executor-leases': [],
+        }
+        if (Object.hasOwn(readbacks, path)) {
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ data: readbacks[path], meta: { hasMore: false, nextCursor: null } }))
+          return
+        }
         if (path === NEWSLETTER_SIGNUP_PUBLIC_PATHS.form(nativeCachePublicFormId)) {
           record.status = 404
           response.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
@@ -216,6 +238,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
   const origin = `http://app.localhost:${server.address().port}`
   return {
     origin, requests,
+    failApi: (path, status) => { if (status) apiFailures.set(path, status); else apiFailures.delete(path) },
     useDirectory: (directory) => { root = resolve(directory) },
     setOffline: (value) => { offline = value },
     corrupt: (path) => { corrupt = path },

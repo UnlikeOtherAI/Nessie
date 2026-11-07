@@ -221,6 +221,24 @@ the local session context, and a roster for another team still sends to that
 named team at desktop and phone widths. See
 [member management](member-management-e2e.md).
 
+## Admin release versions and native updates
+
+Run `pnpm exec turbo run test:native-admin-cache --filter=@nessie/admin
+--concurrency=2` with `DATABASE_URL` exported. It covers bundle identity,
+archive publication, API error classification and deployment allocation. The
+allocator test requires Linux/POSIX `flock` (Windows explicitly skips that test).
+It checks concurrent replicas, patch/minor/major sequencing, restarts, rollback,
+interrupted metadata publication and corrupt-state refusal. Root scope checks
+include `node --test scripts/ci-scope.test.mjs`.
+
+For the rendered app, build the production fixture with normal admin build
+prerequisites, then run local headless `@nessie/admin test:e2e:native-admin-cache`
+with `NATIVE_ADMIN_CACHE_DIST` and an external `NATIVE_ADMIN_CACHE_EVIDENCE`
+directory. The real HTTP fixture covers Update/Cancel, integrity-failure retry
+and process restart. Run `@nessie/admin test:e2e:admin-release-versions` with the
+same variables for desktop/phone version labels and API-failure recovery.
+Browser suites remain outside CI. See [admin release versions](../standards/admin-releases.md).
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs

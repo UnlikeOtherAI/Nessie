@@ -5,6 +5,10 @@
     "retry": "Zkusit znovu"
   },
   "adminUpdate": {
+    "currentVersion": "Aktuální verze",
+    "newVersion": "Nová verze",
+    "earlierVersion": "Starší verze",
+    "apiFailure": "Některý obsah se nepodařilo načíst. Je dostupná novější verze Nessie. Zkuste aplikaci aktualizovat a potom akci zopakovat.",
     "title": "Aktualizovat Nessie?",
     "description": "Je dostupná nová verze. Aktualizace znovu načte Nessie. Zrušením ponecháte současnou verzi.",
     "update": "Aktualizovat",
