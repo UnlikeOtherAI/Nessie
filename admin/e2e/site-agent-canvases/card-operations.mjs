@@ -2,6 +2,12 @@ import assert from 'node:assert/strict'
 
 /** Exercise the real card owner through the same page MCP bridge the SDK exposes. */
 export const verifyCardOperations = async ({ page, url, width, inspect, invoke, semantic, clickObserved }) => {
+  await page.goto(`${url}&readonly=1`)
+  const epic = (await semantic(page, 'kanban_inspect')).groups[0]
+  assert.ok(epic)
+  assert.equal((await invoke(page, 'kanban_open', { ref: epic.ref })).status, 'dispatched')
+  assert.equal((await page.evaluate(() => window.__canvasFixture.calls)).at(-1).taskId,
+    '17000000-0000-4000-8000-000000000012')
   await page.goto(`${url}&long=1&readonly=1`)
   let board = await semantic(page, 'kanban_inspect')
   assert.equal((await inspect(page)).capabilities.some(tool => tool.name === 'kanban_move'), false)
