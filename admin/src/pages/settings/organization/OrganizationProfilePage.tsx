@@ -69,7 +69,7 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
         <SettingsGroup title={t('organization.name')}>
-          <div className="settings-group-inset grid min-w-0 gap-1">
+          <div className="settings-group-inset grid min-w-0 gap-3">
             <FormField
               className="min-w-0"
               error={nameError}
