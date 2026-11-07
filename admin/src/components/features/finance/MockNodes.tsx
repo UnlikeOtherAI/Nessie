@@ -27,7 +27,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   const { t } = useTranslation('finance')
   if (!visibleNode(node, runtime.state)) return null
   const props = boundProps(node, runtime.state)
-  const text = props.textKey ? t(mockText(props.textKey)) : mockText(props.text)
+  const text = props.textKey ? t(mockText(props.textKey), props.textValues as Record<string, unknown> ?? {})
+    : mockText(props.text)
   const children = <MockNodes nodes={node.children ?? []} runtime={runtime} />
   const actions = node.interaction ?? []
   const press = () => runtime.act(actions, node.id)
@@ -45,7 +46,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       {runtime.labels?.[node.id] ?? (props.labelKey ? t(mockText(props.labelKey)) : mockText(props.label))}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
       : <h2 className="text-lg font-semibold">{text}</h2>
-    case 'paragraph': return <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{text}</p>
+    case 'paragraph': return <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)]">{text}</p>
     case 'text': return <span className={props.variant === 'meta' ? 'text-sm text-[color:var(--tx2)]' : 'text-sm'}>{text}</span>
     case 'divider': return <hr className="border-[color:var(--line)]" />
     case 'icon': return <Icon name={props.name === 'chevron-right' ? 'chevronRight'

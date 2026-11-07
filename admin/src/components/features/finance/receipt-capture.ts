@@ -1,5 +1,6 @@
 import type { FinanceCommand, FinanceTransition } from './finance-records'
 import { getReceipt, putReceipt, updateReceiptDomain } from './receipt-model'
+import { receiptForScreen } from './receipt-editor'
 
 /** Finite authored captures retain page identities; this does not claim camera/OCR execution. */
 export const reduceReceiptCapture = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
@@ -28,7 +29,7 @@ export const reduceReceiptCapture = (command: FinanceCommand, transition: Financ
     destination = 'receipt_processing'
   }
   if (['receipt-processing-check', 'button_3580', 'button_3591'].includes(nodeId)) {
-    const receipt = getReceipt(session, 'office')!
+    const receipt = receiptForScreen(command.screen, session)
     session = putReceipt(session, { ...receipt, status: receipt.status === 'Processing' ? 'Needs review' : receipt.status })
     destination = 'receipt_review'
   }

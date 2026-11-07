@@ -34,6 +34,7 @@ export type MockRuntime = {
   labels?: Record<string, string>
   compactControls?: boolean
   field: (id: string, value: string) => void
+  files?: (id: string, files: File[]) => void
   navigate: (route: string) => void
 }
 

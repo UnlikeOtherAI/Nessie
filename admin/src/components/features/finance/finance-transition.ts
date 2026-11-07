@@ -9,6 +9,8 @@ import { reduceTemplateRecord } from './template-record'
 import { reduceCategoryRecord } from './category-record'
 import { reduceRateRecord } from './rate-record'
 import { reducePreferencesRecord } from './preferences-record'
+import { reduceReceiptFiles } from './receipt-files'
+import { reduceIntakeRule } from './intake-rules'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -28,7 +30,8 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   let result: FinanceTransition = { destination,
     session: { ...current, ...applyMockFormAction(current, command.nodeId), state } }
   for (const reduce of [reduceReceiptRecord, reduceLedgerRecord, reduceBusinessRecord, reduceReportRecord,
-    reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord, reduceRateRecord, reducePreferencesRecord]) {
+    reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord, reduceRateRecord, reducePreferencesRecord,
+    reduceReceiptFiles, reduceIntakeRule]) {
     result = reduce(command, result)
   }
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
