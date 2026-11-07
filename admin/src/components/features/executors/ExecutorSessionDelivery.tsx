@@ -26,9 +26,9 @@ export const ExecutorSessionDelivery = ({ action, describe, describeRefusal, ext
   const { t } = useTranslation('dev')
   const state = action.outcome?.state
   return <>
+    {/* A refused message is still in its field, so the notice does not repeat it. */}
     {action.refused ? <Notice data-testid="dev-refusal" role="alert" tone="warning">
       {describeRefusal(action.refused)}
-      {extra?.('failed')}
     </Notice> : null}
     {state ? <Notice data-testid="dev-delivery" role={state === 'failed' ? 'alert' : 'status'}
       tone={state === 'failed' ? 'danger' : state === 'outcome_unknown' || state === 'expired' ? 'warning' : 'neutral'}>
