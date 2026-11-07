@@ -85,7 +85,8 @@ export const UoaBillingBuyCreditsDialog = ({
           onClick={() => {
             if (!selected) return
             if (checkoutWindow) checkoutWindow.current = window.open('about:blank', '_blank')
-            topUp.mutate(selected.id, { onSuccess: onClose, onError: () => checkoutWindow?.current?.close() })
+            topUp.mutate({ offerId: selected.id, billing_context: selected.action.request.body.billing_context },
+              { onSuccess: onClose, onError: () => checkoutWindow?.current?.close() })
           }}
           type="button"
         >

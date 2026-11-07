@@ -46,10 +46,10 @@ Its identity is explicitly an owner configuration pin, not an observed Ollama
 weight manifest. The local/ollama provider ID remains the existing signed
 local-device lane identifier; it does not select the executor transport.
 
-Owner-configured OpenAI endpoints may declare vision explicitly. The selected
-binding, worker image preparation and host transport retain that same model
-capability; only admitted inline image bytes reach the endpoint. Configuration
-and verification are in [Images](../plans/2026-10-09-executor-openai-endpoints.md#images).
+Owner-configured OpenAI endpoints declare vision in their configuration, and
+Ollama reports it per model. Either way the binding mirrors the reported
+capability and only admitted inline image bytes reach the model. Endpoint
+configuration and verification are in [Images](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
 ## Shared computers
 
@@ -117,16 +117,32 @@ re-pins anything.
   metadata and empty official Ollama `remote_host` and `remote_model` markers.
   The same locality and digest checks run again immediately before and after
   generation. Unknown locality is ineligible; a tag name is never proof.
-- **A saved choice follows its owner's edits of the same configured model.** An
-  owner-configured endpoint's digest hashes its whole configuration, so turning
-  on vision or raising a limit changes it. The inventory heartbeat
-  (`followOwnerReconfiguredBindings`) moves an active binding to the new digest
-  and advances its revision when the host reports the same model name, an
-  owner configuration with the same weights revision, still local, still
-  offering every saved capability and at least the saved context and output.
-  The saved capability snapshot is kept, so a capability added later, such as
-  vision, is used only after the owner chooses the model again. A different
-  revision, a narrower configuration or new Ollama weights stay `model_changed`.
+- **A saved choice uses whatever its computer runs.** Every inventory
+  heartbeat (`followRunningLocalModels`) mirrors the running model onto each
+  active local binding on that host: its digest, its full context, every
+  capability it reports and its output ceiling. Pulling newer Ollama weights,
+  editing a Strata endpoint or changing a limit never leaves an agent red as
+  `model_changed`. The model is matched by the saved name; when that name is
+  gone and the computer runs exactly one local model, the choice moves to it
+  and the agent's (or a built-in's private) model name follows. A model
+  without tool calling is still used and is offered no tools. Any change
+  advances the binding's revision, so a run pinned to the previous model is
+  fenced rather than sent to a different one. A model served remotely is never
+  chosen, because local inference keeps prompts on the computer.
+- **Context is what the provider reports for that model, or what its owner
+  enters.** Ollama's report is the model's own `context_length`, or a lower
+  `num_ctx` its owner set for the model in Ollama; an owner-configured endpoint
+  reports its configured window; a personal plan reports its plan's. Never a
+  provider- or protocol-wide maximum. When the provider reports nothing, the
+  computer's owner enters the context once for that model on that computer
+  (`PUT /api/local-inference/hosts/:hostId/model-context`,
+  `local_inference_model_contexts`), from the field under the model in the
+  agent's Settings → Model; until then Save refuses with `CONTEXT_REQUIRED`
+  rather than guessing. A reported context always wins over an entered one.
+  Save and the heartbeat both apply this rule.
+- **Images reach any local model that reports vision.** Worker image
+  preparation follows the binding's mirrored capabilities; the Ollama and
+  owner-configured transports both deliver admitted inline image bytes.
 - **There is no machine-side approval.** Picking a model on one's own paired
   computer and pressing **Save** pins it. Owner-host-only is enforced on the
   server, twice: `POST /api/agents/:agentId/local-inference/prepare` creates

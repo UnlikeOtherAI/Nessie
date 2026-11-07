@@ -6,6 +6,19 @@ import { uoaBillingRefusal } from '../src/services/uoa-billing-errors.js'
 const respond = (status: number, body: unknown) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { status, headers: { 'content-type': 'application/json' } })
 
+test('mode-context refusals retain their exact status without becoming authentication failures', async () => {
+  for (const [status, code] of [[409, 'BILLING_CONTEXT_REQUIRED'], [409, 'BILLING_CONTEXT_STALE'],
+    [400, 'BILLING_CONTEXT_INVALID']] as const) {
+    const error = await uoaBillingRefusal(respond(status, { code, error: 'Request failed' }),
+      '/billing/v1/credits/top-up-checkout')
+    assert.equal(error.code, code)
+    assert.equal(error.statusCode, status)
+    assert.doesNotMatch(error.message, /renew|sign out/i)
+    const wrongStatus = await uoaBillingRefusal(respond(500, { code }), '/billing/v1/credits/top-up-checkout')
+    assert.equal(wrongStatus.code, 'UOA_BILLING_UPSTREAM_REJECTED')
+  }
+})
+
 test('an SMS billing refusal is relayed by its own code and status', async () => {
   const error = await uoaBillingRefusal(respond(409, { error: 'Request failed',
     code: 'BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE' }), BILLING_SMS_PATHS.numberBegin)

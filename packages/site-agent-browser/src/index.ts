@@ -6,6 +6,7 @@ export { captureSiteAgentScreenshot, SITE_AGENT_SCREENSHOT_MAX_BYTES, SITE_AGENT
   SITE_AGENT_SCREENSHOT_MAX_WIDTH } from './screenshot.js'
 export type { SiteAgentScreenshot } from './screenshot.js'
 export { registerPageWebMcp } from './webmcp.js'
+export { publishSiteAgentHost } from './host-publication.js'
 export { loadSiteAgentHost } from './host.js'
 export type { SiteAgentHostOptions, SiteAgentHostHandle } from './host.js'
 export type { SiteLearningPolicy, SiteLearningPage } from './learning-page.js'

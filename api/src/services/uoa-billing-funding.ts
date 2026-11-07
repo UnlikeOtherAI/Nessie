@@ -45,6 +45,7 @@ import {
 import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
 import { recordUoaBillingFundingRequest } from './uoa-billing-alerts.js'
 import { parseBillingCreditFundingRequestV1 } from './uoa-billing-protocol.js'
+import { displayedBillingActionBody, type DisplayedBillingAction } from './uoa-billing-displayed-action.js'
 
 const NESSIE_PRODUCT = 'nessie'
 
@@ -190,29 +191,32 @@ const hostedAction = async (
       path: string
     }
   },
+  displayed: DisplayedBillingAction,
 ): Promise<BillingHostedRedirectResponse> =>
   parseUoaBillingHostedRedirect(
-    await client.post(action.request.path, action.request.body),
+    await client.post(action.request.path, displayedBillingActionBody(action.request.body, displayed)),
   )
 
 export const createUoaBillingCreditTopUp = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
-  offerId: string,
+  selection: DisplayedBillingAction & { offerId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
   const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const { offerId } = selection
   const credits = managerCredits(await loadCredits(client))
   const matches = credits.funding_policy.offers
     .filter((offer) => offer.id === offerId)
     .map((offer) => offer.action)
   const action = requireUoaFrozenAction(matches, {
     body: { ...createUoaBillingSubjectBody(client.subject), offer_id: offerId },
+    allowBillingContext: true,
     id: 'top_up',
     kind: 'hosted_redirect',
     path: BILLING_CREDITS_TOP_UP_PATH,
   })
-  return hostedAction(client, action)
+  return hostedAction(client, action, selection)
 }
 
 const autoTopUpOptionAction = async (
@@ -231,6 +235,7 @@ const autoTopUpOptionAction = async (
     .filter((action) => action.request.body.option_id === optionId)
   const action = requireUoaFrozenAction(matches, {
     body: { ...createUoaBillingSubjectBody(client.subject), option_id: optionId },
+    allowBillingContext: true,
     id: actionKind === 'setup' ? 'auto_top_up_setup' : 'auto_top_up_update',
     kind: actionKind === 'setup' ? 'hosted_redirect' : 'mutation',
     path: actionKind === 'setup'
@@ -243,33 +248,33 @@ const autoTopUpOptionAction = async (
 export const createUoaBillingAutoTopUpSetup = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
-  optionId: string,
+  selection: DisplayedBillingAction & { optionId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
   const { action, client } = await autoTopUpOptionAction(
     prisma,
     actorContext,
-    optionId,
+    selection.optionId,
     'setup',
     deps,
   )
-  return hostedAction(client, action)
+  return hostedAction(client, action, selection)
 }
 
 export const updateUoaBillingAutoTopUp = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
-  optionId: string,
+  selection: DisplayedBillingAction & { optionId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<void> => {
   const { action, client } = await autoTopUpOptionAction(
     prisma,
     actorContext,
-    optionId,
+    selection.optionId,
     'update',
     deps,
   )
-  await client.postNoContent(action.request.path, action.request.body)
+  await client.postNoContent(action.request.path, displayedBillingActionBody(action.request.body, selection))
 }
 
 const topLevelAutoTopUpAction = async (
@@ -285,6 +290,7 @@ const topLevelAutoTopUpAction = async (
     : credits.automatic_top_up.recover_action
   const action = requireUoaFrozenAction(candidate ? [candidate] : [], {
     body: createUoaBillingSubjectBody(client.subject),
+    allowBillingContext: true,
     id: kind === 'disable' ? 'auto_top_up_disable' : 'auto_top_up_recover',
     kind: kind === 'disable' ? 'mutation' : 'hosted_redirect',
     path: kind === 'disable'
@@ -297,6 +303,7 @@ const topLevelAutoTopUpAction = async (
 export const disableUoaBillingAutoTopUp = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
+  displayed: DisplayedBillingAction,
   deps?: UoaBillingClientDeps,
 ): Promise<void> => {
   const { action, client } = await topLevelAutoTopUpAction(
@@ -305,12 +312,13 @@ export const disableUoaBillingAutoTopUp = async (
     'disable',
     deps,
   )
-  await client.postNoContent(action.request.path, action.request.body)
+  await client.postNoContent(action.request.path, displayedBillingActionBody(action.request.body, displayed))
 }
 
 export const recoverUoaBillingAutoTopUp = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
+  displayed: DisplayedBillingAction,
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
   const { action, client } = await topLevelAutoTopUpAction(
@@ -319,16 +327,17 @@ export const recoverUoaBillingAutoTopUp = async (
     'recover',
     deps,
   )
-  return hostedAction(client, action)
+  return hostedAction(client, action, displayed)
 }
 
 export const createUoaBillingRecurringAddonCheckout = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
-  offerId: string,
+  selection: DisplayedBillingAction & { offerId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
   const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const { offerId } = selection
   const addons = managerAddons(await loadRecurringAddons(client))
   const matches = addons.offers
     .filter((offer) => offer.id === offerId)
@@ -336,20 +345,22 @@ export const createUoaBillingRecurringAddonCheckout = async (
     .filter((action) => action.id === 'subscribe')
   const action = requireUoaFrozenAction(matches, {
     body: { ...createUoaBillingSubjectBody(client.subject), offer_id: offerId },
+    allowBillingContext: true,
     id: 'subscribe',
     kind: 'hosted_redirect',
     path: BILLING_RECURRING_ADDONS_CHECKOUT_PATH,
   })
-  return hostedAction(client, action)
+  return hostedAction(client, action, selection)
 }
 
 export const createUoaBillingRecurringAddonCancellationPreview = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
-  subscriptionId: string,
+  selection: DisplayedBillingAction & { subscriptionId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingRecurringAddonCancellationPreviewV1> => {
   const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const { subscriptionId } = selection
   const addons = managerAddons(await loadRecurringAddons(client))
   const matches = addons.offers
     .flatMap((offer) => offer.actions)
@@ -361,12 +372,13 @@ export const createUoaBillingRecurringAddonCancellationPreview = async (
       ...createUoaBillingSubjectBody(client.subject),
       subscription_id: subscriptionId,
     },
+    allowBillingContext: true,
     id: 'cancel',
     kind: 'confirmation_dialog',
     path: BILLING_RECURRING_ADDONS_CANCELLATION_PREVIEW_PATH,
   })
   const preview = parseBillingRecurringAddonCancellationPreviewV1(
-    await client.post(action.request.path, action.request.body),
+    await client.post(action.request.path, displayedBillingActionBody(action.request.body, selection)),
   )
   if (
     !preview

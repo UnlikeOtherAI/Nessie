@@ -282,16 +282,8 @@ attachment viewer's separate headless journey verifies its web doorway.
 
 ## MCP endpoint sign-in
 
-The MCP endpoint's OAuth 2.1 authorization server (registration, PKCE code
-exchange, refresh rotation, revocation, discovery), the Server Card and AI
-Catalog, the alias origin, the request size, the device grant and tool effect
-declarations and titles use `test:mcp-oauth` on `@nessie/api` through Turbo with an
-exclusive migrated `DATABASE_URL`; see
-[paired agents](../standards/paired-agents.md). The HTTP per-tool team admission regression uses
-`test:mcp-team-admission` on `@nessie/api` through Turbo. Its synthetic UOA
-transport checks exact-team proof, retry after an outage and revocation without
-a database or live provider. The consent screen is verified
-headless against the local admin at `/settings/security?authorize=<request>`.
+OAuth, discovery, consent and per-tool team admission checks follow
+[the MCP endpoint gate](mcp-endpoint.md).
 
 ## Runs, budgets and recovery
 
@@ -503,7 +495,7 @@ Build the admin's workspace dependencies first through Turbo
 (`pnpm exec turbo run build --filter='@nessie/admin^...' --concurrency=2`);
 the journey starts the source-based API and Vite server from its own checkout.
 
-- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Card opening, per-column scrolling and paired-MCP assignment checks follow [card tools](card-tools.md).
 - Ticket documents and automatic folders: `pnpm exec turbo run test:empty-document-folders --filter=@nessie/api --concurrency=2` covers database-free route fixtures and archive planning. Run local headless admin `test:e2e:empty-document-folders`; see [the folder audit](automatic-document-folders.md). For document/folder links, run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
@@ -601,7 +593,7 @@ input, and makes no hosted billing request. Credit-budget creation saves only
 when Add budget is clicked. Clicking it with the required cap blank now shows a
 shared inline field error and sends no write; the same journey then adds a
 valid budget. It verifies desktop and mobile layouts, field ARIA and write
-blocking. Billing access and retry use `@nessie/admin test:e2e:billing-access`; see [customer billing](../standards/customer-billing.md).
+blocking. Billing uses `test:billing-mode` (API/team-admin), `@nessie/admin test:e2e:billing-mode` and `test:e2e:billing-access`; see [customer billing](../standards/customer-billing.md).
 
 `pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
 plan, add-on, statement and credit-refusal surfaces as each shell publishes
@@ -961,13 +953,12 @@ employment-link policy, local browser journey and manual follow-up checks.
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
-Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).
+Appearance tabs, personal team navigation and shortcuts: [Appearance navigation](appearance-navigation.md). Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).
 
 ## Live Computers and conversations
 
-The three SysMon layouts and account pooling follow [the dashboard guide](computer-dashboard.md);
-[computer and conversation checks](dev-computers.md#computer-data-and-conversation-gates)
-cover signed telemetry, inventory and human input, including the public executor gates.
+See [computer and conversation gates](focused-gates/live-computers.md) for the
+focused Turbo command, local browser journey and native verification scope.
 
 ## Superuser section rollout
 

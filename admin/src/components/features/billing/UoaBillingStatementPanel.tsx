@@ -71,8 +71,8 @@ export const UoaBillingPlanSummary = () => {
     const quantity = fixedSeats(data.plan) ? validFixedSeatQuantity(seatQuantity) : null
     if (fixedSeats(data.plan) && quantity === null) { setSeatError(true); return }
     setSeatError(false)
-    hostedAction.mutate(quantity !== null
-      ? { id: 'upgrade', fixedSeatQuantity: quantity } : 'upgrade')
+    hostedAction.mutate({ id: 'upgrade', fixedSeatQuantity: quantity ?? undefined,
+      billing_context: upgrade.request.body.billing_context })
   }
 
   return (
@@ -151,7 +151,7 @@ export const UoaBillingStatementPanel = () => {
   const runAction = async (action: BillingStatementAction) => {
     if (!action.enabled) return
     if (action.id === 'cancel') {
-      const result = await previewAction.mutateAsync()
+      const result = await previewAction.mutateAsync({ billing_context: action.request.body.billing_context })
       setConfirmation(null)
       setPreview(result)
       return
@@ -163,8 +163,8 @@ export const UoaBillingStatementPanel = () => {
       return
     }
     setSeatError(false)
-    await hostedAction.mutateAsync(quantity !== null
-      ? { id: 'upgrade', fixedSeatQuantity: quantity } : action.id)
+    await hostedAction.mutateAsync({ id: action.id, fixedSeatQuantity: quantity ?? undefined,
+      billing_context: action.request.body.billing_context })
   }
 
   const confirmCancellation = async (
@@ -293,7 +293,8 @@ export const UoaBillingStatementPanel = () => {
                         data-testid={`uoa-billing-action-${action.id}`}
                         disabled={!action.enabled || actionPending}
                         onClick={() => {
-                          void runAction(action)
+                          // The mutation renders the refusal here; consume its rejected promise too.
+                          void runAction(action).catch(() => undefined)
                         }}
                         type="button"
                       >

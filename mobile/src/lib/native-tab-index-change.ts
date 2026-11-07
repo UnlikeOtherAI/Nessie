@@ -1,7 +1,8 @@
 import { nativeSelectTabScript } from './native-phone-navigation'
-import { TABS } from './tabs'
+import { TABS, type TabDef } from './tabs'
 
 type Input = {
+  tabs?: TabDef[]
   closeSearchOverlay: () => void
   closeTransientMenus: () => void
   dismissNativeMenus: () => void
@@ -15,15 +16,17 @@ type Input = {
 
 /** Keep the native tab bar's select/reselect behavior outside the shell component. */
 export const applyNativeTabIndexChange = (input: Input): void => {
+  const tabs = input.tabs ?? TABS
+  if (!tabs[input.next]) return
   input.dismissNativeMenus()
   input.closeTransientMenus()
   input.setIndex(input.next)
-  if (input.isIpad && TABS[input.next]?.key === 'search') {
+  if (input.isIpad && tabs[input.next]?.key === 'search') {
     input.openSearchOverlay()
     return
   }
   input.closeSearchOverlay()
-  const tab = TABS[input.next]
+  const tab = tabs[input.next]
   if (!tab) return
   if (input.isIpad) {
     input.navigateTo(tab.path)

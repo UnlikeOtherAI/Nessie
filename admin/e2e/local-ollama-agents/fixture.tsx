@@ -75,6 +75,18 @@ const localOption: AgentModelOption = {
   provider: 'local/ollama',
   providerDisplayName: 'Local Ollama',
   source: 'local',
+  contextWindowTokens: 131_072,
+  localContextSource: 'reported',
+}
+
+/** A model whose computer's provider reports no context window: its owner enters it. */
+const unknownContextOption: AgentModelOption = {
+  ...localOption,
+  displayName: 'Mystery 7B',
+  localManifestDigest: 'e'.repeat(64),
+  model: 'mystery:7b',
+  contextWindowTokens: undefined,
+  localContextSource: undefined,
 }
 
 const openAiOption: AgentModelOption = {
@@ -174,6 +186,7 @@ const client = {
   },
   put: async (path: string, body: unknown) => {
     calls.push({ body, method: 'PUT', path })
+    if (path.endsWith('/model-context')) return { ok: true }
     if (path.endsWith('/inference.localAgents.enabled') && body && typeof body === 'object' && 'value' in body) {
       teamEnabled = (body as { value: unknown }).value === true
     }
@@ -219,7 +232,7 @@ const Designer = () => {
             void save(option)
           }
         }}
-        options={[localOption, openAiOption, personalOption]}
+        options={[localOption, openAiOption, unknownContextOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}

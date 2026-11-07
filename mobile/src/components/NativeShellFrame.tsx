@@ -31,12 +31,14 @@ import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { NativeScreenBar } from './NativeScreenBar'
+import type { TabDef } from '../lib/tabs'
 
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 type Props = PropsWithChildren<{
+  navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
   dismissCreationMenuVersion: number
@@ -57,7 +59,7 @@ type Props = PropsWithChildren<{
 export const NativeShellFrame = ({
   blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
-  presentation, runScript, screenBarState,
+  presentation, runScript, screenBarState, navigationTabs,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
@@ -158,7 +160,7 @@ export const NativeShellFrame = ({
     top: webviewInsets.top,
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
-  const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs)
+  const navigationState = createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs)
   const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
@@ -182,6 +184,8 @@ export const NativeShellFrame = ({
           what puts it there on Android without relying on `zIndex` alone. */}
       {showBar && IS_ANDROID && !tablet ? (
         <AndroidTabletTabBar
+          tabs={navigationTabs}
+          onMore={nativeActions.toggleTabMenu}
           activeIndex={index}
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
@@ -200,6 +204,7 @@ export const NativeShellFrame = ({
 
       {showBar && !IS_IPAD && !IS_ANDROID ? (
         <IphoneNativeTabBar
+          tabs={navigationTabs}
           activeTintColor={accent}
           bottomInset={insets.bottom}
           inactiveTintColor={inactive}

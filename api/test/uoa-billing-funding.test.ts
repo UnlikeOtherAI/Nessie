@@ -120,7 +120,7 @@ test('re-fetches and relays the exact frozen credit top-up action', async () => 
   const result = await createUoaBillingCreditTopUp(
     prisma() as never,
     actorContext as never,
-    offer.id,
+    { offerId: offer.id },
     {
       env,
       fetchImpl: (async (input, init) => {
@@ -175,7 +175,7 @@ test('credits are read and bought in the region currency under the credits proto
 
   const read = await getUoaBillingCredits(prisma() as never, actorContext as never, { env, fetchImpl })
   assert.deepEqual(read.funding_policy.offers.map((offer) => offer.payment_amount.currency), ['EUR'])
-  const result = await createUoaBillingCreditTopUp(prisma() as never, actorContext as never, eur.id,
+  const result = await createUoaBillingCreditTopUp(prisma() as never, actorContext as never, { offerId: eur.id },
     { env, fetchImpl })
   assert.equal(result.redirect_url, 'https://checkout.stripe.com/c/pay/credits-eur')
   assert.deepEqual(requests.map((request) => request.path),
@@ -193,7 +193,7 @@ test('localized credit reads and actions negotiate presentation without changing
   await createUoaBillingCreditTopUp(
     prisma() as never,
     actorContext as never,
-    offer.id,
+    { offerId: offer.id },
     {
       env,
       presentationLocale: 'de',
@@ -229,7 +229,7 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
   await updateUoaBillingAutoTopUp(
     prisma() as never,
     actorContext as never,
-    optionId,
+    { optionId },
     {
       env,
       fetchImpl: (async (input, init) => {
@@ -261,7 +261,7 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
     updateUoaBillingAutoTopUp(
       prisma() as never,
       actorContext as never,
-      'forged-option',
+      { optionId: 'forged-option' },
       {
         env,
         fetchImpl: (async () =>
@@ -310,10 +310,10 @@ test('an automatic reload in the region currency is read, set up and updated und
     const read = await getUoaBillingCredits(prisma() as never, actorContext as never, { env, fetchImpl })
     assert.ok('options' in read.automatic_top_up)
     assert.equal(read.automatic_top_up.options[1]?.threshold_value?.display, '€2.00')
-    const setup = await createUoaBillingAutoTopUpSetup(prisma() as never, actorContext as never, eurId,
+    const setup = await createUoaBillingAutoTopUpSetup(prisma() as never, actorContext as never, { optionId: eurId },
       { env, fetchImpl })
     assert.equal(setup.redirect_url, 'https://checkout.stripe.com/c/pay/reload-eur')
-    await updateUoaBillingAutoTopUp(prisma() as never, actorContext as never, eurId, { env, fetchImpl })
+    await updateUoaBillingAutoTopUp(prisma() as never, actorContext as never, { optionId: eurId }, { env, fetchImpl })
     assert.deepEqual(requests.map((request) => request.path), ['/billing/v1/credits', '/billing/v1/credits',
       '/billing/v1/credits/auto-top-up/setup', '/billing/v1/credits', '/billing/v1/credits/auto-top-up/update'])
     for (const request of requests) {
@@ -335,7 +335,7 @@ test('relays only the frozen add-on cancellation and opaque confirmation', async
     await createUoaBillingRecurringAddonCancellationPreview(
       prisma() as never,
       actorContext as never,
-      subscriptionId,
+      { subscriptionId },
       {
         env,
         fetchImpl: (async (input, init) => {
