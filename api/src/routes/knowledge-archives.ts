@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { archiveFolderName } from '@nessie/schemas'
 import { z } from 'zod'
-import { ARCHIVE_MAX_BYTES, archiveKind, readArchive } from '../lib/archive.js'
+import { ARCHIVE_MAX_BYTES, archiveKind, archiveExtractionPlan, readArchive } from '../lib/archive.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { actorAuthorType, createKnowledgeAccess, requireKnowledgePolicy,
@@ -95,6 +95,8 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     } catch {
       return sendApiError(reply, 400, 'ARCHIVE_UNREADABLE', 'Archive cannot be extracted')
     }
+    const { files, folders: paths } = archiveExtractionPlan(unpacked.entries)
+    if (files.length === 0) return sendApiError(reply, 400, 'ARCHIVE_UNREADABLE', 'Archive cannot be extracted')
     const createdPages: string[] = []
     const createdAttachments: string[] = []
     const base = { organizationId: actor.tenant.organizationId, projectId: space.projectId,
@@ -105,13 +107,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
         parentPageId: page.parentPageId })
       createdPages.push(root.id)
       const folders = new Map<string, string>([['', root.id]])
-      const paths = new Set<string>()
-      for (const entry of unpacked.entries) {
-        const parts = entry.name.replace(/\/$/, '').split('/')
-        if (entry.isDirectory) paths.add(parts.join('/'))
-        for (let index = 1; index < parts.length; index += 1) paths.add(parts.slice(0, index).join('/'))
-      }
-      for (const path of [...paths].sort((a, b) => a.split('/').length - b.split('/').length)) {
+      for (const path of paths) {
         const parts = path.split('/')
         const parent = parts.slice(0, -1).join('/')
         const folder = await provider.createPage({ ...base, kind: 'folder', title: parts.at(-1) ?? path,
@@ -119,8 +115,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
         createdPages.push(folder.id)
         folders.set(path, folder.id)
       }
-      for (const entry of unpacked.entries) {
-        if (entry.isDirectory) continue
+      for (const entry of files) {
         const parts = entry.name.split('/')
         const filename = parts.at(-1) ?? entry.name
         const bytes = unpacked.files.get(entry.name)

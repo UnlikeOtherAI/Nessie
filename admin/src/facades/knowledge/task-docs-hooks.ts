@@ -24,7 +24,7 @@ export const useCreateTaskPage = (taskId?: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { title: string; body?: string }) =>
+    mutationFn: (input: { title: string; body?: string; kind?: 'document' | 'spreadsheet' }) =>
       apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/tasks/${taskId}/pages`, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.documents(taskId) })

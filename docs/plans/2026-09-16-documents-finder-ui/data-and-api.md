@@ -102,9 +102,9 @@ SELECT count(*) FROM knowledge_pages p
   `status: 'published'` (a folder has no draft state). `CreateKnowledgePageBodySchema`
   gains `kind: z.enum(['document', 'folder']).optional()` (default
   `document`); files keep their own upload route.
-- `ensureTaskFolder` creates `kind: 'folder'` and looks up by
-  `(kind: 'folder', metadata.taskId)`; it still writes `metadata.taskId` and
-  `taskId`. It stops writing `metadata.folder`.
+- Ticket reads create no folder. New ticket documents carry `taskId` at the
+  project Documents root. Retained folders remain ordinary folders; the
+  automatic `ensureTaskFolder` provisioner is retired.
 - `createPage`, `movePage`, and transfers require a non-root parent to be
   `kind = 'folder'`. Folders may contain folders and documents; documents are
   leaves. The editor's Location picker and Finder offer the same choices.

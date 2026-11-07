@@ -80,7 +80,7 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
     if (path === linkPath) {
       if (failLink) { failLink = false; throw new ApiClientError('Please retry linking this document', 'INTERNAL', 500) }
       const selected = pages.find((entry) => entry.id === body?.pageId)!
-      if (selected.spaceId === PRIVATE) return { status: 'copy_required', destination: { spaceId: SPACE, parentPageId: id(80) } }
+      if (selected.spaceId === PRIVATE) return { status: 'copy_required', destination: { spaceId: SPACE, parentPageId: null, taskId } }
       if (!links.some((entry) => entry.pageId === selected.id)) links.push({ pageId: selected.id,
         page: params.has('unavailable') ? null : selected })
       return { status: 'linked' }

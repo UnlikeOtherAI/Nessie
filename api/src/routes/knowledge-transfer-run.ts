@@ -74,6 +74,7 @@ export type RunTransferInput = {
   operation: 'move' | 'copy'
   pageIds: string[]
   parentPageId: string | null
+  taskId?: string
   providerOptions: NativeKnowledgeProviderOptions
   sourceSpace: KnowledgeSpaceRecord
   targetSpaceId: string
@@ -247,6 +248,7 @@ export const runTransferTransaction = async (
     targetSpace: targetScope,
     nodes,
     parentPageId: input.parentPageId,
+    taskId: input.taskId,
     startPosition,
     actor: {
       actorId: input.actorContext.actor.actorId,
