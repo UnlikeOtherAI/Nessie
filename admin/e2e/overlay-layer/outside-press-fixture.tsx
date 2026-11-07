@@ -1,3 +1,7 @@
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { TopBarSearch } from '../../src/layouts/admin-shell/TopBarSearch'
 import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
@@ -5,12 +9,14 @@ import { Popover } from '../../src/components/overlays/Popover'
 import { ContextMenu } from '../../src/components/overlays/ContextMenu'
 import { useContextMenu } from '../../src/components/overlays/useContextMenu'
 import { Dialog } from '../../src/components/shared/Dialog'
+import { RecentChannelsControl } from '../../src/layouts/admin-shell/topbar-navigation'
+import { TransientMenuProvider } from '../../src/layouts/admin-shell/TransientMenuContext'
 import { TabBar } from '../../src/components/primitives/TabBar'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
-const panelClass = 'rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 shadow-lg'
+const panelClass = 'grid max-w-[260px] gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 shadow-lg'
 const Fixture = () => {
   const [menu, setMenu] = useState(false)
   const [child, setChild] = useState(false)
@@ -39,6 +45,9 @@ const Fixture = () => {
         <button className="admin-btn" onClick={act}>Child choice</button>
       </Popover>
     </Popover> : null}
+    <section className="space-y-4" style={{ marginTop: 240 }}>
+    <RecentChannelsControl />
+    <TopBarSearch />
     <div style={{ width: 180 }}><TabBar ariaLabel="Sections" items={[
       { label: 'First long section', value: 'one' }, { label: 'Second long section', value: 'two' },
     ]} onChange={setChoice} value={choice} /></div>
@@ -53,6 +62,7 @@ const Fixture = () => {
     <ContextMenu anchor={context.anchor} items={[
       { id: 'action', kind: 'item', label: 'Context choice', onSelect: act },
     ]} label="Row actions" onClose={context.close} returnFocusRef={contextAnchor} />
+    </section>
     <output data-count>{count}</output><output data-presses>{presses}</output><output data-choice>{choice}</output>
     <Dialog onClose={() => setDialog(false)} open={dialog} title="Owner dialog">
       <button className="admin-btn" onClick={() => setModalMenu(!modalMenu)} ref={modalAnchor}>Dialog menu</button>
@@ -68,6 +78,10 @@ const Fixture = () => {
   </main>
 }
 await initializeLocalization()
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const client = { get: async () => ({ data: [] }) } as unknown as ApiClient
 createRoot(document.getElementById('root')!).render(
-  <MemoryRouter><LocalBackProvider><Fixture /></LocalBackProvider></MemoryRouter>,
+  <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={client}>
+    <MemoryRouter><LocalBackProvider><TransientMenuProvider><Fixture /></TransientMenuProvider></LocalBackProvider></MemoryRouter>
+  </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
 )

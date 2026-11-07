@@ -240,7 +240,8 @@ menus underneath; a second tap performs that action. The trigger still toggles
 its own menu, and choices inside it remain active. A higher dialog keeps its
 controls; a menu inside a dialog dismisses before controls in that dialog can
 act. Covered popovers own no outside-press listener. This applies to anchored
-menus and pickers, not the persistent Help/Chat rail. Native select popups keep
+menus and pickers, including the inline top-bar search and recent-channel
+menus through the same outside-press hook, not the persistent Help/Chat rail. Native select popups keep
 the browser/OS dismissal behavior.
 
 The rail's Create menu passes `anchorOrigin` to `Popover`. After the shared
