@@ -99,6 +99,8 @@ loading state uses the existing list skeleton.
 `node admin/e2e/finance-mock/entry-run.mjs` additionally clicks the real desktop
 rail, phone browser bar and installed-shell Clients menu. It supplies unrelated
 shell reads with fixture responses; it does not verify SSO or a native install.
+`node admin/e2e/finance-mock/menu-run.mjs` verifies the flat menu, one shared icon
+per row, desktop/phone entry to Receipts and the restricted Clients return.
 `node admin/e2e/finance-mock/evidence.mjs` makes the labelled contact sheets and
 PR screenshot table from the external capture directory. Its committed index
 records the full sweep, focused follow-up and navigation revisions separately.
