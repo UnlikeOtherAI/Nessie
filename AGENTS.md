@@ -241,10 +241,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
-Popover outside-press behavior and local mouse/touch checks follow [the focused gate](docs/testing/focused-gates.md#popover-outside-press).
-
 The per-feature focused Turbo gates and headless journeys are catalogued in
-[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
+[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.
 
