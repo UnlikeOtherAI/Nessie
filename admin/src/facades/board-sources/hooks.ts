@@ -173,6 +173,7 @@ const invalidateSources = (
   projectId: string,
 ) => {
   void queryClient.invalidateQueries({ queryKey: projectKeys.sources(projectId) })
+  void queryClient.invalidateQueries({ queryKey: projectKeys.boards(projectId) })
   void queryClient.invalidateQueries({ queryKey: taskKeys.all })
 }
 

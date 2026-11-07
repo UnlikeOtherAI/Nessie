@@ -1,3 +1,4 @@
+import { applyRepositoryIssueChange } from './repository-write.js'
 import { createGitHubAuth } from './oauth.js'
 import {
   type AssetStream,
@@ -12,7 +13,6 @@ import {
   SourceAuthError,
   SourceContainerGoneError,
   SourceHttpError,
-  SourceRejectedError,
   type SyncCheckpoint,
   type SyncPage,
   type WebhookDelivery,
@@ -28,7 +28,6 @@ import {
   deleteGitHubComment,
   describeRepositoryLabels,
   fetchGitHubAsset,
-  labelNamesFor,
   updateGitHubComment,
 } from './activity.js'
 import {
@@ -41,7 +40,7 @@ import {
   repoApi,
   restHeaders,
 } from './http.js'
-import { fetchCommentsLane, fetchIssueComments, fetchIssuesLane } from './lanes.js'
+import { fetchCommentsLane, fetchIssueComments, fetchIssuesLane, GITHUB_REPOSITORY_IMPORT_VERSION } from './lanes.js'
 import {
   GITHUB_ASSET_HOSTS,
   GITHUB_ISSUE_STATES,
@@ -222,7 +221,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       if (isRepository(container)) {
         // Two lanes over one checkpoint, Linear's state machine: issues, then
         // the repository's comments flat on their own clock.
-        return checkpoint.lane === 'comments' && checkpoint.githubClosedStatesBackfilled
+        return checkpoint.lane === 'comments' && checkpoint.githubRepositoryImportVersion === GITHUB_REPOSITORY_IMPORT_VERSION
           ? fetchCommentsLane(http, ctx, container, checkpoint)
           : fetchIssuesLane(http, ctx, container, checkpoint, options)
       }
@@ -383,50 +382,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       item: { externalId: string; externalKey: string },
       change: OutboundChange,
     ): Promise<NormalisedItem> => {
-      if (!isRepository(container)) {
-        throw new SourceRejectedError(
-          'GITHUB_PROJECT_READ_ONLY',
-          'Writing back to a GitHub Projects board is not supported yet — change it in GitHub.',
-        )
-      }
-      const number = item.externalKey.replace('#', '')
-
-      const body: Record<string, unknown> = {}
-      if (change.title !== undefined) body.title = change.title
-      if (change.description !== undefined) body.body = change.description
-      if (change.stateId !== undefined) {
-        body.state = change.stateId === 'open' ? 'open' : 'closed'
-        if (change.stateId === 'closed:not_planned') body.state_reason = 'not_planned'
-        if (change.stateId === 'closed:completed') body.state_reason = 'completed'
-      }
-      if (change.assigneeExternalUserId !== undefined) {
-        // GitHub assigns by login, and the id is what identity links store, so
-        // the login is resolved rather than guessed from a display name.
-        const login = change.assigneeExternalUserId
-          ? (
-              await http.json<{ login: string }>({
-                url: `https://${GITHUB_API_HOST}/user/${change.assigneeExternalUserId}`,
-                allowedHosts: GITHUB_ALLOWED_HOSTS,
-                assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-                headers: restHeaders(ctx),
-              })
-            ).login
-          : null
-        body.assignees = login ? [login] : []
-      }
-      if (change.labelIds !== undefined) {
-        body.labels = await labelNamesFor(http, ctx, container, change.labelIds)
-      }
-
-      const echo = await http.json<GitHubIssue>({
-        url: `${repoApi(container)}/issues/${number}`,
-        method: 'PATCH',
-        allowedHosts: GITHUB_ALLOWED_HOSTS,
-        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      return normaliseGitHubIssue(echo)
+      return applyRepositoryIssueChange(http, ctx, container, item, change)
     },
 
     fetchAsset: (ctx: ConnectionContext, asset: { url: string }): Promise<AssetStream | null> =>
