@@ -47,7 +47,7 @@ export const IphoneNativeTabBar = ({
   return <View style={[styles.host, { height: getIphoneTabBarHostHeight(bottomInset) }]}>
     <TabView
       getIcon={({ route }) => {
-        if (route.image) return { uri: route.image }
+        if (route.image) return { uri: route.image, width: 24, height: 24, scale: 3 }
         if (route.key.startsWith('project:')) return { sfSymbol: 'folder' }
         if (route.key === 'more') return { sfSymbol: 'ellipsis' }
         const tab = tabs.find((item) => item.key === route.key)
