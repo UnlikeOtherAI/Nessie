@@ -44,6 +44,13 @@ const server = createServer(async (incoming, response) => {
     recentRequests.push(url.pathname)
     if (recentRequests.length > 30) recentRequests.shift()
     if (url.pathname.startsWith('/api/')) {
+      if (process.env.TABLET_NATIVE_PERSON_AVATAR === '1' && /^\/api\/users\/[^/]+\/avatar$/.test(url.pathname)) {
+        response.writeHead(200, { 'content-type': 'image/svg+xml' })
+        response.end('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+          + '<rect width="64" height="64" fill="#15803d"/><circle cx="32" cy="24" r="12" fill="#fff"/>'
+          + '<path d="M12 64v-6a20 20 0 0140 0v6" fill="#fff"/></svg>')
+        return
+      }
       const chunks = []
       for await (const chunk of incoming) chunks.push(chunk)
       const body = Buffer.concat(chunks).toString('utf8')

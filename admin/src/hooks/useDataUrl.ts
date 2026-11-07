@@ -19,11 +19,11 @@ import { useEffect, useState } from 'react'
  * then posts null and the native side draws initials, exactly as before.
  */
 export const useDataUrl = (objectUrl: string | null): string | null => {
-  const [dataUrl, setDataUrl] = useState<string | null>(null)
+  const [resolved, setResolved] = useState<{ objectUrl: string; dataUrl: string } | null>(null)
 
   useEffect(() => {
     if (!objectUrl) {
-      setDataUrl(null)
+      setResolved(null)
       return
     }
     let cancelled = false
@@ -39,15 +39,15 @@ export const useDataUrl = (objectUrl: string | null): string | null => {
           }),
       )
       .then((result) => {
-        if (!cancelled) setDataUrl(result)
+        if (!cancelled) setResolved({ objectUrl, dataUrl: result })
       })
       .catch(() => {
-        if (!cancelled) setDataUrl(null)
+        if (!cancelled) setResolved(null)
       })
     return () => {
       cancelled = true
     }
   }, [objectUrl])
 
-  return dataUrl
+  return resolved?.objectUrl === objectUrl ? resolved.dataUrl : null
 }

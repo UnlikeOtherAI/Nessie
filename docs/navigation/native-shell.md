@@ -174,6 +174,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed
   organisation wordmark; neither image creates a second identity store.
+  Personal account pictures travel as bounded PNG, JPEG, WebP or SVG data URIs
+  read from the authenticated UOA relay. Their native decoder is separate from
+  the theme mark's PNG-only validation. Document-local blob URLs never cross
+  the bridge, and a new picture cannot reuse the previous picture's conversion.
 
 - **`nessie:screen-transition { from, to, direction, durationMs }`** — the
   stack is moving, so the bar moves with it. Posted from

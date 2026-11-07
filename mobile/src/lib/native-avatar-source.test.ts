@@ -102,3 +102,21 @@ test('a bounded wide theme PNG preserves its proportions directly without fetchi
   await assert.rejects(loadNativeAvatar('data:image/svg+xml;base64,PHN2Zy8+', { fetchImpl }))
   await assert.rejects(loadNativeAvatar(`data:image/png;base64,iVBORw0KGgo${'A'.repeat(50_000)}`, { fetchImpl }))
 })
+
+test('personal UOA pictures accept the WebView byte relay without the theme-mark PNG restriction', async () => {
+  const fetchImpl = (() => { throw new Error('Inline account pictures must not refetch credentials') }) as typeof fetch
+  for (const type of ['jpeg', 'webp', 'png']) {
+    const uri = `data:image/${type};base64,AQID`
+    assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl, purpose: 'person' }),
+      { kind: 'raster', uri, fit: 'cover' })
+  }
+  const xml = '<svg xmlns="http://www.w3.org/2000/svg"><text>Ž</text></svg>'
+  const uri = `data:image/svg+xml;base64,${Buffer.from(xml).toString('base64')}`
+  assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl, purpose: 'person' }), { kind: 'svg', xml })
+  assert.deepEqual(await loadNativeAvatar(uri.replace(';base64,', ';charset=utf-8;base64,'), { purpose: 'person' }),
+    { kind: 'svg', xml })
+  const photo = `data:image/jpeg;base64,${'A'.repeat(400_000)}`
+  assert.deepEqual(await loadNativeAvatar(photo, { purpose: 'person' }), { kind: 'raster', uri: photo, fit: 'cover' })
+  await assert.rejects(loadNativeAvatar('data:text/html;base64,PHNjcmlwdC8+', { purpose: 'person' }))
+  await assert.rejects(loadNativeAvatar(`data:image/jpeg;base64,${'A'.repeat(7_000_000)}`, { purpose: 'person' }))
+})
