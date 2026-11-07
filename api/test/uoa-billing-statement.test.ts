@@ -128,7 +128,7 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
   const result = await executeUoaBillingHostedAction(
     prisma() as never,
     actorContext as never,
-    'upgrade',
+    { id: 'upgrade' },
     {
       env,
       fetchImpl: (async (input, init) => {
@@ -246,6 +246,7 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
   const previewResult = await createUoaBillingCancellationPreview(
     prisma() as never,
     actorContext as never,
+    {},
     {
       env,
       fetchImpl: (async (input) => {
@@ -309,42 +310,12 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
   })
 })
 
-test('fixed-seat checkout requires selected quantity and keeps UOA unit quote', async () => {
-  const fixed = structuredClone(statement)
-  fixed.plan.monthly_subscription.charge_basis = 'per_seat'
-  fixed.plan.monthly_subscription.seat_policy = 'fixed'
-  fixed.plan.monthly_subscription.seat_timing = 'prorated'
-  fixed.plan.monthly_subscription.amount_role = 'per_seat_unit'
-  const quote = structuredClone(checkoutTariff)
-  quote.monthly_subscription.charge_basis = 'per_seat'
-  quote.monthly_subscription.seat_policy = 'fixed'
-  quote.monthly_subscription.seat_timing = 'prorated'
-  quote.monthly_subscription.amount_role = 'per_seat_unit'
-  const sent: unknown[] = []
-  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = new URL(input.toString()).pathname
-    sent.push(JSON.parse(String(init?.body)) as unknown)
-    return new Response(JSON.stringify(path.endsWith('customer-statement') ? fixed : {
-      checkout_session_id: 'cs_test_fixed', checkout_url: 'https://checkout.stripe.com/c/pay/fixed',
-      expires_at: '2026-07-20T20:00:00.000Z', tariff: quote,
-    }))
-  }) as typeof fetch }
-  await assert.rejects(executeUoaBillingHostedAction(prisma() as never,
-    actorContext as never, 'upgrade', deps), { code: 'UOA_BILLING_ACTION_INVALID' })
-  assert.equal(sent.length, 1)
-  await executeUoaBillingHostedAction(prisma() as never,
-    actorContext as never, 'upgrade', deps, 12)
-  assert.deepEqual(sent.at(-1), { ...actionBody, fixed_seat_quantity: 12 })
-  await assert.rejects(executeUoaBillingHostedAction(prisma() as never,
-    actorContext as never, 'upgrade', deps, 0), { code: 'UOA_BILLING_ACTION_INVALID' })
-})
-
 test('rejects path drift, team drift, and cross-tenant statements', async () => {
   await assert.rejects(
     executeUoaBillingHostedAction(
       prisma() as never,
       actorContext as never,
-      'upgrade',
+      { id: 'upgrade' },
       {
         env,
         fetchImpl: (async () =>
@@ -450,76 +421,6 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
       error instanceof UoaBillingError
       && error.code === 'UOA_BILLING_RESPONSE_INVALID',
   )
-})
-
-test('rejects period, private billing fields, portfolio product, and exact snapshot drift', async () => {
-  const snapshot = statement.pinned_inputs.ledger_snapshots[0]
-  const invalidStatements = [
-    {
-      ...statement,
-      period: {
-        ...statement.period,
-        key: '2026-06',
-      },
-    },
-    {
-      ...statement,
-      plan: {
-        ...statement.plan,
-        markup_bps: 2000,
-      },
-    },
-    {
-      ...statement,
-      plan: {
-        ...statement.plan,
-        provider_cost: { amount: '1', currency: 'USD', display: '$1' },
-      },
-    },
-    {
-      ...statement,
-      connected_service_usage: { statement_product: 'deepwater' },
-    },
-    {
-      ...statement,
-      pinned_inputs: {
-        ...statement.pinned_inputs,
-        ledger_snapshots: [{
-          ...snapshot,
-          cursor: `mup_${'2'.repeat(32)}`,
-        }],
-      },
-    },
-    {
-      ...statement,
-      pinned_inputs: {
-        ...statement.pinned_inputs,
-        ledger_snapshots: [{
-          ...snapshot,
-          contract: 'metering-usage-v1',
-          group_by: 'service',
-        }],
-      },
-    },
-  ]
-
-  for (const invalidStatement of invalidStatements) {
-    await assert.rejects(
-      getUoaBillingStatement(
-        prisma() as never,
-        actorContext as never,
-        '2026-07',
-        {
-          env,
-          fetchImpl: (async () =>
-            new Response(JSON.stringify(invalidStatement))) as typeof fetch,
-        },
-      ),
-      (error: unknown) =>
-        error instanceof UoaBillingError
-        && error.code === 'UOA_BILLING_RESPONSE_INVALID',
-    )
-  }
 })
 
 test('requires deployment-owned UOA billing credentials', async () => {

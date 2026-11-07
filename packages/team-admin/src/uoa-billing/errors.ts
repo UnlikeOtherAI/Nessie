@@ -1,4 +1,4 @@
-import { BILLING_CREDITS_TOP_UP_PATH } from '@unlikeotherai/billing-statement-protocol'
+import { BILLING_CONTEXT_ERROR_CODES, BILLING_CREDITS_TOP_UP_PATH } from '@unlikeotherai/billing-statement-protocol'
 
 /** UnlikeOtherAI billing's refusals as Nessie relays them: a code of a closed vocabulary and a safe status. */
 export class UoaBillingError extends Error {
@@ -14,6 +14,7 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_SSO_REQUIRED'
       | 'UOA_BILLING_UNCONFIGURED'
       | 'UOA_BILLING_UPSTREAM_REJECTED'
+      | (typeof BILLING_CONTEXT_ERROR_CODES)[number]
       // UOA's own refusal of an SMS or billing-region action, relayed by its code
       // (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`, `BILLING_REGION_REQUIRED`, `BILLING_ORG_MANAGER_REQUIRED`).
       | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED'
@@ -86,6 +87,11 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
       'UnlikeOtherAI billing returned an invalid SMS prepaid refusal.', 502)
   }
   const reauthRequired = response.status === 401
+  const sourceCode = [400, 409].includes(response.status) ? await readCode(response) : undefined
+  const contextCode = BILLING_CONTEXT_ERROR_CODES.find((code) => code === sourceCode)
+  if (contextCode && response.status === (contextCode === 'BILLING_CONTEXT_INVALID' ? 400 : 409)) {
+    return new UoaBillingError(contextCode, 'Refresh billing details before trying this action again.', response.status)
+  }
   // A region choice by somebody who is not an owner or admin is UOA's own refusal, said as such.
   const managerRequired = response.status === 403 && path === '/billing/v1/organisation-billing/region'
     && await readCode(response) === 'BILLING_ORG_MANAGER_REQUIRED'

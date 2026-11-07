@@ -37,7 +37,9 @@
     "test:e2e:help-header": "node e2e/help-header/run.mjs",
     "test:e2e:site-agent-pilot": "node --max-old-space-size=5120 e2e/site-agent-pilot/run.mjs",
     "test:e2e:site-agent-recovery": "node --max-old-space-size=5120 e2e/site-agent-pilot/recovery-run.mjs",
+    "test:e2e:site-agent-host-bridge": "node --max-old-space-size=5120 e2e/site-agent-pilot/host-bridge-run.mjs",
     "test:e2e:site-agent-frame": "node --max-old-space-size=5120 e2e/site-agent-pilot/global-run.mjs",
+    "test:e2e:site-agent-cards": "node --max-old-space-size=5120 e2e/site-agent-canvases/cards-run.mjs",
     "test:e2e:site-agent-canvases": "node --max-old-space-size=5120 e2e/site-agent-canvases/run.mjs",
     "test:e2e:site-agent-editors": "node --max-old-space-size=5120 e2e/site-agent-editors/run.mjs",
     "test:e2e:site-agent-workbook": "node --max-old-space-size=5120 e2e/site-agent-pilot/workbook-run.mjs",
@@ -302,6 +304,7 @@
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:billing-access": "node e2e/billing-access/run.mjs",
+    "test:e2e:billing-mode": "node e2e/billing-mode/run.mjs",
     "test:e2e:billing-region-creation": "node e2e/billing-region/create-organisation.mjs",
     "test:e2e:billing-region-credits": "node e2e/billing-region/credits.mjs",
     "test:e2e:agent-mentions": "node e2e/agent-mentions/run.mjs",
@@ -387,7 +390,10 @@
     "test:project-archives": "node scripts/run-tests.mjs unit test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs",
     "test:computer-data": "node scripts/run-tests.mjs unit test/computer-page-data.test.ts test/computer-dashboard.test.ts",
-    "test:e2e:computer-dashboard": "node e2e/dev/dashboard-run.mjs"
+    "test:e2e:computer-dashboard": "node e2e/dev/dashboard-run.mjs",
+    "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts",
+    "test:e2e:appearance": "node e2e/appearance/run.mjs",
+    "test:e2e:appearance:live": "node e2e/appearance/live.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

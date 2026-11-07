@@ -9,6 +9,7 @@ import {
 } from './connection-teams.js'
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
+import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
 import { clientsCrmTools } from './tools/clients-crm.js'
@@ -44,6 +45,7 @@ import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
 export const nessieMcpTools = (): McpToolDefinition[] => [
   ...projectTools(),
   ...boardTools(),
+  ...taskAssignmentTools(),
   ...taskActivityTools(),
   ...taskChecklistTools(),
   ...labelTools(),

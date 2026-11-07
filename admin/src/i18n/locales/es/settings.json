@@ -241,7 +241,8 @@
       "description": "Establece el icono de Nessie en la pantalla de inicio de este teléfono.",
       "dark": "Oscuro",
       "light": "Claro",
-      "group": "Pantalla de inicio"
+      "group": "Pantalla de inicio",
+      "availableInApp": "Cambia el icono de la pantalla de inicio en una versión compatible de Nessie para iPhone o iPad."
     },
     "custom": {
       "upload": "Subir tema personalizado",
@@ -266,6 +267,35 @@
       "failed": "No se pudo guardar el tema.",
       "reading": "Leyendo…",
       "uploading": "Subiendo…"
+    },
+    "tabs": {
+      "colours": "Colores",
+      "sections": "Secciones",
+      "styles": "Estilos"
+    },
+    "sections": {
+      "description": "Organiza la navegación de este equipo. El orden y los accesos directos a proyectos te siguen en todos tus dispositivos.",
+      "addProject": "Añadir proyecto",
+      "addShortcut": "Añadir acceso directo",
+      "chooseProject": "Elegir un proyecto",
+      "searchProjects": "Buscar proyectos",
+      "noProjects": "No hay proyectos disponibles.",
+      "loadFailed": "No se han podido cargar los proyectos.",
+      "nativeUpdate": "Actualiza la aplicación Nessie para aplicar este orden a las pestañas nativas.",
+      "section": "Sección",
+      "order": "Orden",
+      "table": "Secciones de navegación",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "reorder": "Reordenar {{name}}",
+      "remove": "Quitar acceso directo a {{name}}",
+      "dragInstructions": "Pulsa Espacio para seleccionar una sección, usa las flechas para moverla y pulsa Espacio para soltarla. Pulsa Escape para cancelar.",
+      "dragging": "Moviendo {{name}}.",
+      "position": "Posición {{position}}.",
+      "orderUpdated": "Orden de las secciones actualizado.",
+      "cancelled": "Reordenación cancelada.",
+      "saveFailed": "No se ha podido guardar el orden de las secciones. Se ha restaurado el orden anterior.",
+      "allProjectsAdded": "Todos tus proyectos ya están en la navegación."
     }
   },
   "statuses": {

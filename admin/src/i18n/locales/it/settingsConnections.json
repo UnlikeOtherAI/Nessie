@@ -499,6 +499,17 @@
       "shared": "{{computer}} è condiviso con tutto il team, quindi tutti possono parlare con questo agente su di esso. Risponde a un messaggio alla volta; gli altri aspettano il loro turno.",
       "notShared": "Solo tu puoi parlare con questo agente su {{computer}}. Per farlo usare al tuo team, condividi il computer con tutto il team.",
       "share": "Condividi {{computer}}"
+    },
+    "context": {
+      "missing": "Il tuo computer non indica la finestra di contesto di questo modello. Inseriscila per usare il modello.",
+      "edit": "Modifica la finestra di contesto che hai inserito per questo modello.",
+      "label": "Finestra di contesto (token)",
+      "save": "Salva contesto",
+      "entered": "Finestra di contesto: {{tokens}} token, inserita da te.",
+      "change": "Modifica",
+      "invalid": "Inserisci un numero intero di token, fino a 1.000.000.",
+      "failed": "Non è stato possibile salvare la finestra di contesto. Riprova.",
+      "required": "Inserisci qui sotto la finestra di contesto di questo modello per usarlo."
     }
   },
   "accountsPresentation": {

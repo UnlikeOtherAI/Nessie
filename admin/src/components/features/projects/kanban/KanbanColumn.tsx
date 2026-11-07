@@ -77,6 +77,7 @@ export const KanbanColumn = ({
           'kanban-track rounded-t-lg p-2 transition-colors',
           isOver ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--sb)]',
         ].join(' ')}
+        data-kanban-scroll={columnId}
         data-drop-over={isOver ? '' : undefined}
         data-kanban-dropzone={droppable ? columnId : undefined}
       >

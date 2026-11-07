@@ -402,6 +402,9 @@
     "BILLING_REGION_REQUIRED": "Wählen Sie zuerst die Abrechnungsregion dieser Organisation.",
     "BILLING_REGION_IMMUTABLE": "Die Abrechnungsregion ist bereits festgelegt und kann nicht geändert werden.",
     "BILLING_ORG_MANAGER_REQUIRED": "Nur Inhaber oder Administratoren der Organisation können die Abrechnungsregion wählen.",
-    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Der heutige Wechselkurs lässt sich gerade nicht abrufen, daher kann diese Aufladung nicht starten. Versuchen Sie es in ein paar Minuten erneut."
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Der heutige Wechselkurs lässt sich gerade nicht abrufen, daher kann diese Aufladung nicht starten. Versuchen Sie es in ein paar Minuten erneut.",
+    "BILLING_CONTEXT_REQUIRED": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut.",
+    "BILLING_CONTEXT_STALE": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut.",
+    "BILLING_CONTEXT_INVALID": "Diese Zahlungsoptionen sind nicht mehr gültig. Prüfen Sie die aktualisierten Optionen und versuchen Sie es erneut."
   }
 }

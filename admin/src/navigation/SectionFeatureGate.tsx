@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { RedirectRoute } from './RedirectRoute'
 import { matchSurface } from './surfaces'
-import { useSectionFeatures } from './useSectionFeatures'
+import { useSectionFeatures } from '../providers/useSectionFeatures'
 
 /** Gate the whole section, including contextual phone roots and retained pages. */
 export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {

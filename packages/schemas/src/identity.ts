@@ -12,6 +12,7 @@ import { OrganizationThemeSchema } from './organization-theme.js'
 import { ThemeChoiceSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
+import { TeamNavigationPreferencesSchema } from './navigation-preferences.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
   'oidc',
@@ -79,6 +80,8 @@ export const UiLanguageSchema = z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it'
 export type UiLanguage = z.infer<typeof UiLanguageSchema>
 
 export const UserPreferencesSchema = z.object({
+  // Product-only choices, personal to each selected team and shared across devices.
+  navigationSections: TeamNavigationPreferencesSchema.optional(),
   language: UiLanguageSchema.optional(),
   /** Languages this operator can personally use with clients. */
   clientsSpokenLanguages: z.array(ClientLanguageTagSchema).max(16).optional(),
@@ -162,7 +165,8 @@ export const MeUserSchema = z.object({
 })
 export type MeUser = z.infer<typeof MeUserSchema>
 
-export const UpdatePreferencesSchema = UserPreferencesSchema
+// Team navigation has its own selected-team admission and atomic nested write.
+export const UpdatePreferencesSchema = UserPreferencesSchema.omit({ navigationSections: true })
 
 // Set or clear the signed-in user's local avatar. `null` clears it, reverting
 // to the provider picture / initials. Refused for a UOA session, whose profile
