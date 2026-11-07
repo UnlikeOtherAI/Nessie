@@ -123,7 +123,7 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
   if (save || issue) {
     const current = session.records.business
     const source = issue ? current.invoices.inv015 : current.invoiceDraft
-    if (issue && source.status !== 'draft' || save && current.invoices.inv015.status !== 'draft'
+    if (issue && (source.status !== 'draft' || source.deleted) || save && current.invoices.inv015.status !== 'draft'
       && !current.invoices.inv015.deleted) return { session, destination: invoiceHome(session) }
     const error = validateInvoice(source)
     if (error) return { session: updateBusiness(session, { error }), destination: issue ? 'invoice_new' : screen }
@@ -139,7 +139,8 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
     destination = invoiceHome(session)
   }
   if (nodeId === 'finance-delete-draft-confirm' && b.invoices.inv015.status === 'draft') {
-    session = updateBusiness(session, { invoices: { ...b.invoices, inv015: { ...b.invoices.inv015, deleted: true } } })
+    session = updateBusiness(session, { invoices: { ...b.invoices, inv015: { ...b.invoices.inv015, deleted: true } },
+      invoiceDraft: { ...b.invoices.inv015, deleted: true }, preview: undefined })
     destination = 'invoices'
   }
   if (nodeId === 'finance-restore-draft' && b.invoices.inv015.status === 'draft') {

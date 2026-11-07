@@ -351,3 +351,40 @@ test('saved numbering seeds the next draft and issuing snapshots the issuer exac
   assert.match(view(session, 'invoice_issued_preview'), /Original issuer/)
   assert.doesNotMatch(view(session, 'invoice_issued_preview'), /Later issuer/)
 })
+
+test('new invoice after deletion has a fresh editor boundary and retires old draft document aliases', () => {
+  let session = execute(initial(), 'invoice_draft', 'finance-delete-draft-confirm', 'invoices').session
+  assert.equal(resolveFinanceDestination('invoice_remainder_draft_pdf', session), 'invoices')
+  assert.equal(resolveFinanceDestination('invoice_preview', session), 'invoices')
+  assert.equal(resolveFinanceDestination('invoice_new', session), 'invoices')
+  const entry = execute(session, 'invoices', 'button_6764')
+  assert.equal(entry.destination, 'invoice_new')
+  session = field(entry.session, 'invoice_new', 'input_930', 'INV-RECOVERED')
+  session = execute(session, 'invoice_new', 'button_2075').session
+  session = execute(session, 'invoice_lines', 'button_2091').session
+  assert.equal(selectInvoice(session, 'inv015').reference, 'INV-RECOVERED')
+  assert.equal(selectInvoice(session, 'inv015').deleted, false)
+  assert.match(view(session, 'invoices'), /INV-RECOVERED/)
+})
+
+test('deleting the supplier purchase keeps its separate credit document and refund cash', () => {
+  const session = initial()
+  session.state.office_deleted = true
+  const supplier = view(session, 'supplier')
+  assert.doesNotMatch(supplier, /business-office-document/)
+  assert.match(supplier, /business-office-credit/)
+  assert.equal(session.records.movements['office-refund']?.amount, '12.00')
+})
+
+test('remaining candidate cash gets a separate allocation after moving a partial allocation elsewhere', () => {
+  let session = execute(initial(), 'payment_link_confirm', 'button_1886').session
+  session = reallocateBusinessPayment(session, 'allocation-oak014-existing', 'inv013', '300.00')
+  const count = Object.keys(session.records.movements).length
+  session = execute(session, 'payment_pick', 'section_1881').session
+  session = execute(session, 'payment_link_confirm', 'button_1886').session
+  assert.equal(settlements(session, 'inv013').paid, 30000)
+  assert.equal(settlements(session, 'inv014').paid, 90000)
+  assert.equal(Object.keys(session.records.movements).length, count)
+  assert.equal(Object.values(session.records.business.allocations)
+    .filter(item => item.movementId === 'oak014-existing' && item.linked).length, 2)
+})

@@ -221,7 +221,7 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
       layout: { separators: 'between' }, children: suppliers.map(item => financeRecordRow(
         `${id === 'supplier_picker' ? 'business-pick-supplier-' : 'business-supplier-'}${item.id}`, item.name,
         `${item.category} · ${item.currency}`, item.id === 'power' ? `${money(settlements(session, 'sp224').due)} due`
-          : item.id === 'office' && officeAvailable ? officeAmount === undefined ? '—'
+          : item.id === 'office' ? !officeAvailable ? `${money(-1200)} after credits` : officeAmount === undefined ? '—'
             : currencyCode(office.currency) === 'GBP' ? `${money(officeAmount - 1200)} after credits`
               : `${receiptMoney(office.total, office.currency)} · credit £12.00 GBP` : '',
         id === 'supplier_picker' ? b.pickerOrigin ?? 'receipt_review'
@@ -240,8 +240,9 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
     if (supplierId === 'office' && officeAvailable) rows.push(financeRecordRow('receipt-open:office',
       `${office.supplier} · ${office.reference}`, `${office.date} · ${office.category}`,
       receiptMoney(office.total, office.currency),
-      officeReceipt.status === 'Ready' ? 'receipt_ready_linked' : 'receipt_review'),
-    financeRecordRow('business-office-credit', 'OfficeLab · CN-1082', 'Credit note', '-£12.00', 'credit_note'))
+      officeReceipt.status === 'Ready' ? 'receipt_ready_linked' : 'receipt_review'))
+    if (supplierId === 'office') rows.push(financeRecordRow('business-office-credit',
+      'OfficeLab · CN-1082', 'Credit note', '-£12.00', 'credit_note'))
     if (supplierId === 'power') rows.push(financeRecordRow('business-power-bill', 'SP-224', 'Studio Power',
       `${money(settlements(session, 'sp224').due)} due`, 'supplier_bill'))
     const cafe = getReceipt(session, 'harbour')!, eurotrain = getReceipt(session, 'eurotrain')!
