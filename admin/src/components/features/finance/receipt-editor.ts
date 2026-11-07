@@ -26,6 +26,8 @@ export const receiptFields: Record<string, Record<string, keyof ReceiptFields>> 
     input_3012: 'total', input_3013: 'due' },
 }
 const fixed: Record<string, string[]> = {
+  office: ['readonly_source', 'readonly_source_2', 'readonly_source_download', 'readonly_source_2_download',
+    'permission_readonly'],
   eurotrain: ['receipt_fx', 'receipt_fx_ready', 'supplier_eurotrain'],
   tokyo: ['receipt_jpy', 'receipt_jpy_ready', 'receipt_precision_error'],
   kuwait: ['receipt_kwd', 'receipt_kwd_ready', 'kwd_precision_error'],

@@ -1,4 +1,5 @@
 import type { FinanceSession } from './finance-records'
+import { initialReceiptIntake, type ReceiptIntake } from './intake-model'
 
 export type ReceiptFields = {
   type: string; supplier: string; reference: string; date: string; currency: string
@@ -6,7 +7,9 @@ export type ReceiptFields = {
 }
 export type ReceiptLine = { id: string; description: string; quantity: string; price: string; tax: string }
 export type ReceiptStatus = 'Needs review' | 'Ready' | 'Processing' | 'Failed' | 'Duplicate' | 'Deleted'
-export type ReceiptSource = { id: string; filename: string; pages: string[]; available: boolean }
+export type ReceiptSource = { id: string; filename: string; pages: string[]; available: boolean
+  blob?: Blob; mime?: string; size?: number; lastModified?: number; origin?: 'picked' | 'capture'
+}
 export type ReceiptRecord = {
   id: string; values: ReceiptFields; status: ReceiptStatus; sources: ReceiptSource[]; sourceId?: string
   reviewMethod: 'source' | 'manual'
@@ -16,6 +19,7 @@ export type ReceiptRecord = {
 export type ReceiptDraft = { values: ReceiptFields; errors: Partial<Record<keyof ReceiptFields, string>> }
 export type ReceiptLineEditor = { line: ReceiptLine; net?: string; errors: Record<string, string> }
 export type ReceiptDomain = {
+  intake: ReceiptIntake
   byId: Record<string, ReceiptRecord>; drafts: Record<string, ReceiptDraft>; selectedId: string; nextId: number
   duplicate: { kind: 'pending' | 'duplicate' | 'separate'; canonicalId: string; reason: string; revision: number }
   decisionDraft?: { canonicalId: string; reason: string }
@@ -39,6 +43,7 @@ const record = (id: string, values: Partial<ReceiptFields>, status: ReceiptStatu
   lines: [], revision: 0, history: [], reviewMethod: 'source' })
 
 export const initialReceiptDomain = (): ReceiptDomain => ({
+  intake: initialReceiptIntake(),
   byId: {
     office: { ...record('office', {}, 'Needs review', 'OfficeLab.pdf', ['front', 'items']), movementId: 'office',
       lines: [{ id: 'office-paper', description: 'Paper', quantity: '2', price: '50.00', tax: '20%' }] },

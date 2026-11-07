@@ -16,7 +16,7 @@ import { FinanceHelpLayout } from './FinanceHelpLayout'
 import { financePresentationText } from './finance-presentation-copy'
 import { applyFinanceCommand } from './finance-transition'
 import { projectFinanceRecords } from './finance-record-presentation'
-import { editReceiptField, receiptFieldValues, receiptSourceImage, receiptViewState } from './receipt-record'
+import { editReceiptField, receiptFieldValues, receiptViewState } from './receipt-record'
 import { receiptSourceScreenId } from './receipt-projection'
 import { ReceiptRecordActions } from './ReceiptRecordActions'
 import { editReceiptLineField } from './receipt-lines'
@@ -25,7 +25,6 @@ import { setFinanceSearch, presentFinanceList, financeSearchFields } from './fin
 import { FinanceRecordActions } from './FinanceRecordActions'
 import { businessFieldValues, setBusinessField } from './business-record'
 import { invoiceFieldErrors } from './invoice-editor'
-import { financeSourceBlob } from './finance-source-assets'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { saveDownloadBlob } from '../../../lib/uploads'
 import { readTeamContentContext } from '../../../lib/team-content-context'
@@ -37,6 +36,9 @@ import { settingsError, settingsFieldDestination, settingsFieldValues } from './
 import { ledgerFieldValues } from './ledger-record'
 import { ledgerMatchingLabel } from './ledger-reconciliation'
 import { ledgerMovementForScreen } from './ledger-identity'
+import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
+import { editIntakeField, intakeFieldValues } from './intake-rules'
+import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -54,6 +56,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
   const stored = useFinanceMock()
+  const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
     const scoped = withReceiptRoute(stored, receiptId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
@@ -75,32 +78,37 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   const rawScreen = loaded?.phone === phone
     ? loaded.screens[`${phone ? 'm_' : ''}${receiptSourceScreenId(screenId, snapshot)}`] : undefined
   const view = useMemo(() => rawScreen && loaded ? presentFinanceList(
-    projectFinanceRecords(rawScreen, screenId, snapshot), screenId, snapshot, loaded.screens,
+    projectFinanceRecords(rawScreen, screenId, snapshot, loaded.screens), screenId, snapshot, loaded.screens,
     { empty: t('noMatches'), clear: t('clearSearch'), count: count => t('matchingCount', { count }) }, page, pageSize)
     : undefined, [rawScreen, loaded, screenId, snapshot, t, page, pageSize])
   const screen = view?.screen
   const presentation = useMemo(() => screen ? financePresentation(screen) : undefined, [screen])
   const navigate = (route: string) => act([{ type: 'navigation', targetRoute: route }])
   const act = (actions: MockAction[], nodeId?: string) => {
+    if (teamContext.signal.aborted) return
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
       void open('/finance')
       return
     }
     const target = actions.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
-    if (target?.endsWith('_download') && screen) {
-      const image = receiptSourceImage(screen)
-      if (typeof image?.props?.src === 'string') {
-        const blob = financeSourceBlob(image.props.src)
-        const filename = `original-page-${screenId.endsWith('_2') ? '2' : '1'}.svg`
+    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? ''))
+      && isReceiptSourceScreen(screenId) && loaded) {
+      const original = receiptOriginal(snapshot, screenId, loaded.screens)
+      if (original.blob) {
+        const { blob, filename } = original
         setDownloadFailed(false)
-        openAttachment({ id: `finance-${screenId}`, filename, mime: blob.type, localBlob: blob })
-        void saveDownloadBlob(blob, filename, readTeamContentContext()).catch(() => setDownloadFailed(true))
-        return
-      }
+        if (nodeId === 'receipt-original-view') {
+          openAttachment({ id: `finance-${original.source?.id}-${original.page}`, filename,
+            mime: original.source?.mime ?? blob.type, localBlob: blob })
+        } else void saveDownloadBlob(blob, filename, teamContext).catch(() => {
+          if (!teamContext.signal.aborted) setDownloadFailed(true)
+        })
+      } else setDownloadFailed(true)
+      return
     }
     if (nodeId === 'button_1534') {
-      const address = snapshot.fields['intake:input_1532'] ?? 'studio.receipts@example.nessie.works'
+      const address = snapshot.records.receipts.intake.address
       // The destination always provides a selected address, including when clipboard permission is refused.
       void navigator.clipboard?.writeText(address).catch(() => undefined)
     }
@@ -141,10 +149,28 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     fields: { ...receiptFieldValues(screenId, snapshot), ...businessFieldValues(screenId, snapshot),
       ...ledgerFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
-        .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId) },
+        .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
+      ...intakeFieldValues(snapshot, screenId) },
     act, navigate,
+    files: fileScreens.has(screenId) ? (_id, files) => {
+      const epoch = snapshot.epoch
+      let sourceStart = 0
+      updateFinanceMock(current => {
+        sourceStart = current.records.receipts.intake.nextSource
+        return beginFileSelection(withReceiptRoute(current, receiptId), screenId, files.length)
+      })
+      void Promise.all(files.map((file, index) => inspectReceiptFile(file, `file-${sourceStart + index}`)))
+        .then(choices => {
+          if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
+            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, choices, sourceStart) : current)
+        }).catch(() => {
+          if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
+            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, [], sourceStart) : current)
+        })
+    } : undefined,
     field: (id, value) => {
-      updateFinanceMock(current => editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
+      updateFinanceMock(current => editIntakeField(current, screenId, id, value)
+        ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value))
@@ -158,7 +184,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   const sourceTitle = (manifest.titles as Record<string, string>)[screenId]
   const content = presentation?.content ?? []
   const heading = content[0]?.children?.find(node => node.component === 'heading')?.props?.text
-  const title = typeof heading === 'string' ? financePresentationText(heading)
+  const headingKey = content[0]?.children?.find(node => node.component === 'heading')?.props?.textKey
+  const title = typeof headingKey === 'string' ? t(headingKey)
+    : typeof heading === 'string' ? financePresentationText(heading)
     : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'
   const header = visibleHeaderControls(hasHeader ? content[0]!.children ?? [] : [], snapshot.state)
