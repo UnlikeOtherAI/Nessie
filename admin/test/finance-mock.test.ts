@@ -7,12 +7,36 @@ import { boundProps, visibleNode, visibleHeaderControls,
 import { applyMockFormAction } from '../src/components/features/finance/mock-form-state'
 import { withNativeFinanceDoorway } from '../src/components/features/finance/native-menu'
 import type { SidebarMenuModel } from '../src/components/shared/sidebar-menu/model'
+import { financePresentation } from '../src/components/features/finance/mock-presentation'
 
 const root = new URL('../src/components/features/finance/data/', import.meta.url)
 const load = (name: string) => JSON.parse(readFileSync(new URL(`${name}.json`, root), 'utf8'))
 const manifest = load('manifest') as {
   routes: Record<string, string>; titles: Record<string, string>; hashes: Record<string, string>
 }
+
+test('every authored help pane moves guidance to shared Help and removes only template chrome', () => {
+  let panes = 0
+  for (const file of ['desktop', 'mobile']) {
+    const screens = load(file) as Record<string, MockScreen>
+    for (const screen of Object.values(screens)) {
+      const view = financePresentation(screen)
+      const visit = (nodes: MockNode[]): void => {
+        for (const node of nodes) { assert.equal(node.pane?.side, undefined); visit(node.children ?? []) }
+      }
+      visit(view.content)
+      if (screen.overlays.length || JSON.stringify(screen.content).includes('"side":"right"')) {
+        panes += 1
+        assert.equal(view.helpControlIds.size, 1, screen.id)
+      }
+      assert.ok(view.help.every(node => node.component !== 'button' && node.props?.text !== 'Chat about this page'))
+      if (screen.id.replace(/^m_/, '') === 'overview') {
+        assert.match(String(view.help[0]?.props?.text), /Reports count each transaction once/)
+      }
+    }
+  }
+  assert.equal(panes, 812)
+})
 
 test('phone Overview has an address beyond the contextual Finance menu', () => {
   assert.equal(financeMockPath('overview'), '/finance/overview')
