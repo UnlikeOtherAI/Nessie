@@ -2,6 +2,9 @@ import { DataTable } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
 import { TabBar } from '../../primitives/TabBar'
 import { Icon } from '../../primitives/icons'
+import { Notice, type NoticeTone } from '../../primitives/Notice'
+import { Pill } from '../../primitives/Pill'
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { MockFields } from './MockFields'
 import { boundProps, mockText, visibleNode, type MockNode, type MockRuntime } from './mock-types'
 
@@ -23,7 +26,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   const actions = node.interaction ?? []
   const press = () => runtime.act(actions, node.id)
   const interactive = actions.length > 0
-  const buttonClass = 'min-h-11 rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 '
+  const buttonClass = 'min-h-11 rounded-lg py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 '
+    + (runtime.compactControls ? 'px-2 ' : 'px-4 ')
     + (props.variant === 'primary' ? 'bg-[color:var(--tx)] text-[color:var(--main)]'
       : 'border border-[color:var(--line)] hover:bg-[color:var(--main-hover)]')
   const fieldComponents = ['checkbox', 'input', 'select', 'textarea', 'upload']
@@ -39,8 +43,13 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'divider': return <hr className="border-[color:var(--line)]" />
     case 'icon': return <Icon name={props.name === 'chevron-right' ? 'chevronRight'
       : props.name === 'receipt' ? 'fileText' : 'credits'} />
-    case 'badge': return <span className="w-fit rounded-full border border-[color:var(--line)] px-2 py-1 text-xs">{text}</span>
-    case 'alert': return <p role="status" className="rounded-lg border border-[color:var(--line)] p-4 text-sm">{text}</p>
+    case 'badge': return <Pill tone="outline" className="w-fit">{text}</Pill>
+    case 'alert': {
+      const tones: Record<string, NoticeTone> = { error: 'danger', warning: 'warning', success: 'success', info: 'info' }
+      const tone = tones[mockText(props.variant)] ?? 'neutral'
+      return <Notice tone={tone} role={tone === 'danger' ? 'alert' : tone === 'success' ? 'status' : undefined}>
+        {text}</Notice>
+    }
     case 'stat': {
       const content = <><span className="text-sm text-[color:var(--tx2)]">{mockText(props.label)}</span>
         <span className="text-xl font-semibold">{mockText(props.value)}</span></>
@@ -104,7 +113,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'empty_state': return <div className="grid gap-3 py-8 text-center">
       <h2 className="text-lg font-semibold">{mockText(props.title)}</h2><p>{text}</p>{children}</div>
     case 'skeleton': return <div aria-busy="true" className="grid gap-3">{Array.from({ length: Number(props.lines ?? 3) }, (_, index) =>
-      <div key={index} className="h-6 rounded bg-[color:var(--main-hover)]" />)}</div>
+      <SkeletonBlock key={index} className="h-6" />)}</div>
     case 'image': return typeof props.src === 'string' && props.src.startsWith('data:image/')
       ? <img src={props.src} alt={mockText(props.alt)} className="max-h-[600px] w-full object-contain" />
       : <figure className="grid min-h-40 place-content-center gap-2 rounded-lg border border-dashed border-[color:var(--line)] p-6">

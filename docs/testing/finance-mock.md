@@ -37,6 +37,11 @@ their prescribed sample outcomes; they do not calculate or store arbitrary
 financial records. File inputs retain filenames only. Sending, connecting,
 importing, paying, exporting and agent requests never invoke an API or provider.
 No new backend routes, migrations, storage, tools or financial authority exist.
+The upload picker explicitly distinguishes locally selected filenames from the
+sample files used by the authored outcome. Phone agent handoffs carry their
+desktop counterpart's actor and task, and sent text is displayed as the local
+requested action. Error alerts retain their severity through the shared Notice;
+badges, loading blocks and checkboxes use the shared primitives.
 The existing current-page route catalogue recognises the two Finance browser
 routes. Its generic page controls operate the same mock actions; this adds no
 financial tool or provider access.
@@ -57,6 +62,10 @@ into all seven supported languages. Production Finance remains a separate
 implementation with its own access, money and agent contracts.
 This includes the contextual Switch team and Finance menu controls; the
 fictional team names and imported financial screen copy remain authored data.
+The mock is deliberately available to all signed-in teams for this greenfield
+review, as requested. The production flag/superuser rollout contract remains a
+future implementation requirement. The ordinary phone Finance-menu control
+uses Nessie's contextual root; authored menu screens stay in the review catalog.
 
 ## Local verification
 
