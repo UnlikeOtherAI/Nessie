@@ -4,6 +4,7 @@ import test from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import { readMcpTaskAssignees } from '../src/mcp/task-assignees.js'
@@ -39,14 +40,15 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   const directory = createUoaIdentityDirectory({ loadPage: async () => { throw new Error('No UOA for local fixture') } })
   const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: s.user.id },
     tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'mcp-assignment' } })
+  const personDisplays = createLivePersonDisplayResolver()
   const published: unknown[] = []
   let reachable = true
-  const context: McpToolContext = { actorContext, prisma: s.prisma,
+  const context: McpToolContext = { actorContext, prisma: s.prisma, personDisplays,
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'synthetic-assignment-key' } },
     scopes: ['boards_read', 'boards_write'], taskEventOrigin: { kind: 'token', keyId: 'paired-assignment' },
     taskAssignees: () => readMcpTaskAssignees(s.prisma, context.actorContext, directory),
     getTask: id => reachable ? getTask(s.prisma, id, s.org.id, { accessibleProjectIds: [s.project.id],
-      actorUserId: s.user.id, teamId: s.team.id }, s.user.id) : Promise.resolve(null),
+      actorUserId: s.user.id, teamId: s.team.id }, s.user.id, undefined, personDisplays) : Promise.resolve(null),
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
     isProjectAccessibleToActor: async () => true, knowledge: null, spreadsheet: null,
     realtime: { publishWs: async (_scope, event) => { published.push(event); return {} as never } } }
