@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSiteAgentDrawer } from '../../providers/site-agent-context'
 import { SiteAgentChat } from './SiteAgentChat'
+import { SiteAgentLoading } from './SiteAgentLoading'
 
 /** The SDK-owned frame stays in the persistent global rail; Help/Chat only hides its slot. */
 export const SiteAgentChatSurface = () => {
@@ -16,9 +17,9 @@ export const SiteAgentChatSurface = () => {
   }, [mount])
   if (!drawer || !('mount' in drawer)) return <SiteAgentChat />
   return <>
-    {drawer.connection ? <div className="mt-auto grid gap-3" data-nessie-site-agent-ignore>
-      <p role={drawer.connection.loading ? 'status' : 'alert'}>
-        {t(drawer.connection.loading ? 'siteAgent.connecting' : 'siteAgent.connectionRefused')}
+    {drawer.connection?.loading ? <SiteAgentLoading /> : drawer.connection ? <div className="mt-auto grid gap-3 p-3" data-nessie-site-agent-ignore>
+      <p role="alert">
+        {t('siteAgent.connectionRefused')}
       </p>
       {!drawer.connection.loading ? <button className="admin-button admin-button-secondary min-h-11"
         onClick={drawer.connection.retry} type="button">{t('siteAgent.retry')}</button> : null}
