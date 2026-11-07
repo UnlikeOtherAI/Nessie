@@ -502,7 +502,7 @@ Build the admin's workspace dependencies first through Turbo
 (`pnpm exec turbo run build --filter='@nessie/admin^...' --concurrency=2`);
 the journey starts the source-based API and Vite server from its own checkout.
 
-- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Card opening, per-column scrolling and paired-MCP assignment checks follow [card tools](card-tools.md).
 - Ticket document/folder links: run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
@@ -997,19 +997,3 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
-
-## Board card tool coverage
-
-Run `pnpm exec turbo run test:mcp-ticket-operations --filter=@nessie/api` with an
-exclusive migrated `DATABASE_URL` for paired-MCP discovery, selected-team human
-and agent assignment, unassignment, denied scope/access, directory failure and
-managed-source refusal. The local headless admin
-`test:e2e:site-agent-cards` journey drives the production page MCP dispatcher
-for card opening and independent column scrolling on desktop and phone, including
-read-only boards and stale/private/hidden targets. Keep
-`SITE_AGENT_CANVAS_EVIDENCE_DIR` outside the checkout.
-
-The browser SDK `test` covers single-owner first-party/drop-in publication and
-bridge disposal. Its local `test:e2e:capabilities` gate with
-`SITE_AGENT_NATIVE_WEBMCP=1` and `CHROMIUM_PATH` requires a real native WebMCP
-implementation; a browser lacking the API is not a native conformance pass.
