@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -15,18 +16,20 @@ await mkdir(evidence, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 let browser
 const records = []
+const native = process.env.SITE_AGENT_CARDS_NATIVE === '1'
 try {
-  browser = await launchBrowser()
+  browser = native ? await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true,
+    args: ['--enable-features=WebMCP,WebMCPTesting'] }) : await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await verifyCardOperations({ page, width, inspect, invoke, semantic, clickObserved,
-      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban` })
+      url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban${native ? '&native=1' : ''}` })
     assert.deepEqual(errors, [])
     await page.screenshot({ path: resolve(evidence, `cards-${width}.png`) })
-    records.push({ width, pageMcp: true, cardOpen: true, independentColumnScroll: true, readOnly: true })
+    records.push({ width, transport: native ? 'native WebMCP' : 'page MCP', cardOpen: true, independentColumnScroll: true, readOnly: true })
     await context.close()
   }
   await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ records }, null, 2))
