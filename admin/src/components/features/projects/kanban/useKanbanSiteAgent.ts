@@ -52,14 +52,18 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
         }))
       return { status: 'observed', readOnly: input.readOnly, columns, tickets, groups }
     }, true),
-    definition('kanban_open', 'Open an inspected ticket in its normal details dialog. Inspect again to operate its fields, '
+    definition('kanban_open', 'Open an inspected ticket or epic group through its normal details entry point. Inspect again to operate its fields, '
       + 'assignment, comments, checklist and attachments through the visible controls.', schema({ ref }, ['ref']),
     (args, options) => {
       const id = refs.current.resolve(root.current, args.ref, 'data-kanban-card')
-      if (!id || !input.tasks.has(id) || options.signal.aborted) {
+      const groupId = refs.current.resolve(root.current, args.ref, 'data-kanban-group')
+      const groupOpen = groupId ? [...(root.current?.querySelectorAll<HTMLElement>('[data-kanban-group]') ?? [])]
+        .find(group => group.dataset.kanbanGroup === groupId)?.querySelector<HTMLElement>('[data-kanban-group-open]') : null
+      if ((!groupOpen && (!id || !input.tasks.has(id))) || options.signal.aborted) {
         return { status: 'failed', error: 'current_kanban_ticket_required' }
       }
-      input.open({ id })
+      if (groupOpen) groupOpen.click()
+      else input.open({ id: id! })
       refs.current.clear()
       return { status: 'dispatched' }
     }, true),
