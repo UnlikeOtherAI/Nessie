@@ -144,7 +144,8 @@ try {
     stage = 'kanban-open-and-independent-scroll'
     await verifyCardOperations({ page, width, inspect, invoke, semantic, clickObserved,
       url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban` })
-    records.push({ width, cardOpenAndColumnScroll: true, dashboard: true, kanbanReorderGroupUngroupMove: true, managedRefused: true, readOnly: true })
+    records.push({ width, cardOpenAndColumnScroll: true, dashboard: true,
+      kanbanReorderGroupUngroupMove: true, managedRefused: true, readOnly: true })
 
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=saved`)
     stage = 'workflow-admission'
