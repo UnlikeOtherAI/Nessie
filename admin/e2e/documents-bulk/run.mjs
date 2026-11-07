@@ -21,6 +21,10 @@ try {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, acceptDownloads: true })
       const { documentFixture } = await installDocumentFixtures(context, { includeArchive: true,
         projectDocuments: view === 'project' })
+      // Writers must receive the displayed latest upload, even if an older version is published.
+      const upload = documentFixture.listedPages.find(page => page.id === archiveId)
+      upload.publishedVersion = { ...upload.latestVersion, id: '00000000-0000-4000-8000-000000000199' }
+      upload.publishedVersionId = upload.publishedVersion.id
       const deletes = []
       const moves = []
       let refuseDelete = true

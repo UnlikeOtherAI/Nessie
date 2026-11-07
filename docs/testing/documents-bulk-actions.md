@@ -22,8 +22,9 @@ readable descendants and empty folders; a selected ancestor includes a selected
 child only once. Uploaded files retain their bytes, documents export their
 readable current body as Markdown or HTML, and spreadsheets export the selected
 version as XLSX. Paths are sanitized and duplicate names receive suffixes.
-File and spreadsheet version downloads retain their existing version choice;
-original single-file context-menu Download still saves the original file.
+File downloads use the latest readable version, matching the viewer; the server
+projects read-only records onto their published version. Original single-file
+context-menu Download still saves the original file.
 That action now uses authenticated byte fetching and the shared download owner,
 including file rows in virtual lists. It never opens a bare API URL in a new
 window, which omitted the bearer token and could land on the hosted sign-in
@@ -64,15 +65,17 @@ retain successful move receipts when another item fails; retain selection when
 cancelling a dialog; name the folder in the picker; distinguish destructive
 Delete; show each item's kind and explain read-only selections. Archive names
 now normalize Unicode, avoid reserved Windows names and truncate at code-point
-boundaries before trimming trailing dots/spaces.
+boundaries before trimming trailing dots/spaces. Follow-up review corrected
+phone footer alignment and made uploaded-file downloads use the displayed latest
+version when an older version is published; the browser fixture covers this.
 
 The suggestion to silently omit busy descendants was not adopted: the selected
 folder must not yield an apparently complete ZIP with missing items. A refusal
 produces no archive. Sequential deletion still stops on refusal; the person
 can return to the retained selection and deselect the refused item. Source
 bytes remain capped at 60 MiB, including streaming enforcement; metadata sizes
-are not treated as authoritative. Existing per-kind version choices are
-preserved. There is no single-document context-menu Download entry to regress;
+are not treated as authoritative. There is no single-document context-menu
+Download entry to regress;
 original uploaded-file Download remains an ordinary file rather than a ZIP.
 
 The final local journey passed at 1280 px (columns, list, tree and project Docs)
