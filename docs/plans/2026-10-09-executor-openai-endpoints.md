@@ -86,10 +86,13 @@ requires updating the private manifest.
 
 `vision: true` declares that the configured server has its image encoder loaded.
 It is optional and off when absent. Its value participates in the model manifest
-digest: adding it requires choosing the model again, rather than expanding an
-existing binding silently. An unchanged older text-only manifest keeps its digest.
-The heartbeat advertises `vision`, the selected binding retains it, and the
-worker prepares images only for that exact owner-configured selection.
+digest, but adding it never expands an existing binding silently: a saved choice
+of the same model keeps working for text and follows the new digest at the next
+heartbeat (`followOwnerReconfiguredBindings`), with its saved capability snapshot
+unchanged, so images reach the model only after the owner chooses it again. An
+unchanged older text-only manifest keeps its digest. The heartbeat advertises
+`vision`, the selected binding retains it, and the worker prepares images only
+for that exact owner-configured selection.
 
 Admitted runtime image bytes become typed image parts before request hashing,
 schema parsing and encrypted storage. The executor sends these as OpenAI
