@@ -358,6 +358,7 @@ export const TransferPagesBodySchema = z.object({
   target: z.object({
     spaceId: UuidSchema,
     parentPageId: UuidSchema.nullable(), // null = the target root
+    taskId: UuidSchema.optional(), // explicit ticket association for a confirmed copy
   }),
   acknowledged: z.literal(true),
 })

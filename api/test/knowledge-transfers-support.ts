@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
+import { projectTaskVisibilityFor } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
@@ -196,6 +197,11 @@ export const buildTransferApp = (seeded: TransferSeed): FastifyInstance => {
     prisma: seeded.prisma,
     fileService: seeded.fileService,
     sharedModelClient: null,
+    requireUserActor: () => true,
+    taskVisibilityFor: async (context: AuthorizedActionContext) => projectTaskVisibilityFor(seeded.prisma, {
+      organizationId: context.tenant.organizationId, userId: context.actor.actorId,
+      teamId: seeded.teamId, isOrganizationAdmin: context.actor.roles.includes('owner'),
+    }),
     knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
     requireActorContext: (request: { headers: Record<string, unknown> }) => {
       const actor = request.headers['x-transfer-actor']

@@ -23,7 +23,6 @@ import {
   useTaskPages,
   useUploadTaskFile,
 } from '../../../../facades/knowledge/task-docs-hooks'
-import { useCreateSpreadsheet } from '../../../../facades/knowledge/spreadsheet-hooks'
 import { TaskDocumentLinkPicker } from './TaskDocumentLinkPicker'
 import { TaskDocumentLinks } from './TaskDocumentLinks'
 
@@ -49,12 +48,6 @@ export const TaskDocuments = ({
   const createPage = useCreateTaskPage(taskId)
   const uploadFile = useUploadTaskFile(taskId)
 
-  // The ticket's own "New spreadsheet", beside "New note" — the same doorway
-  // the space header carries, so a person never has to leave the ticket to make
-  // one. The space is whichever one this task's documents already live in.
-  const spaceId = pagesQuery.data?.[0]?.spaceId
-  const createSpreadsheet = useCreateSpreadsheet(spaceId)
-
   const [addingNote, setAddingNote] = useState(false)
   const [linking, setLinking] = useState(false)
   const [addingKind, setAddingKind] = useState<'note' | 'spreadsheet'>('note')
@@ -78,9 +71,9 @@ export const TaskDocuments = ({
       setAddingNote(false)
       return
     }
-    const created = addingKind === 'spreadsheet' && spaceId
-      ? await createSpreadsheet.mutateAsync({ taskId, title: trimmed })
-      : await createPage.mutateAsync({ title: trimmed })
+    const created = await createPage.mutateAsync({
+      title: trimmed, kind: addingKind === 'spreadsheet' ? 'spreadsheet' : 'document',
+    })
     setNoteTitle('')
     setAddingNote(false)
     openPage(created.spaceId, created.id)
@@ -119,12 +112,11 @@ export const TaskDocuments = ({
           <button
             className="admin-button admin-button-secondary admin-button-compact gap-1.5"
             data-testid="task-new-spreadsheet"
-            disabled={!spaceId}
+            disabled={!projectId}
             onClick={() => {
               setAddingKind('spreadsheet')
               setAddingNote(true)
             }}
-            title={spaceId ? undefined : t('taskDocuments.createSpreadsheetDisabled')}
             type="button"
           >
             <FontAwesomeIcon icon={faTable} />
@@ -176,7 +168,7 @@ export const TaskDocuments = ({
           />
           <button
             className="admin-button admin-button-primary admin-button-compact"
-            disabled={!noteTitle.trim() || createPage.isPending || createSpreadsheet.isPending}
+            disabled={!noteTitle.trim() || createPage.isPending}
             onClick={() => void submitNote()}
             type="button"
           >

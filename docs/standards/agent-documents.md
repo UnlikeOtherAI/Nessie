@@ -265,9 +265,9 @@ payload; agent homes may be destinations but are never duplicated among normal
 spaces. Existing uploads, folder trees, document previews and history reuse the
 shared Knowledge components rather than an agent-only browser.
 
-A folder remains a page of kind `folder`. `ensureTaskFolder` creates one and
-finds it again by `(kind: 'folder', metadata.taskId)`; it is a published node with
-no content version or publication step, and is never indexed. No writer or reader may revive the
+A folder remains a page of kind `folder`: a published node with no content
+version or publication step, never indexed. Ticket reads and document creation
+do not automatically create folders; see the [automatic folder audit](../testing/automatic-document-folders.md). No writer or reader may revive the
 retired `metadata.folder` flag or infer folder-ness merely from having
 children.
 
