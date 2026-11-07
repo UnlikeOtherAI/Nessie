@@ -79,13 +79,10 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
   }
 
   return <div className="flex min-h-0 flex-1 flex-col gap-3" data-nessie-site-agent-chat data-presentation={presentation} data-nessie-site-agent-ignore>
-    {agent.canTeach ? <p className="shrink-0 text-xs leading-relaxed text-[color:var(--tx2)]"
+    {agent.canTeach ? <p className="shrink-0 border-b border-[var(--sep)] px-3 pb-3 text-xs leading-relaxed text-[color:var(--tx2)]"
       data-testid="site-agent-teaching">{t('siteAgent.teaching')}</p> : null}
-    {agent.messages.length === 0 && presentation !== 'product' ? <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
-      {t('siteAgent.intro')}
-    </p> : null}
     <div aria-live="polite" aria-relevant="additions text"
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-1"
+      className={`flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain ${presentation === 'product' ? 'pr-1' : 'px-3'}`}
       onScroll={() => {
         const node = transcript.current
         if (!node) return
@@ -93,6 +90,14 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
         if (following.current) { setHasNewMessages(false); history?.readLatest() }
       }} ref={transcript} role="log" tabIndex={-1}>
       {presentation === 'product' && agent.messages.length === 0 ? <div data-site-agent-hero><p>{t('siteAgent.intro')}</p></div> : null}
+      {presentation !== 'product' && agent.messages.length === 0 ? <article aria-label={assistantName ?? t('siteAgent.agent')}
+        className="flex max-w-[92%] shrink-0 flex-col items-start gap-1 self-start" data-site-agent-message="assistant">
+        <span className="px-1 text-[11px] font-medium text-[color:var(--tx2)]">{assistantName ?? t('siteAgent.agent')}</span>
+        <div data-site-agent-message-body
+          className="rounded-2xl rounded-bl-sm bg-[var(--panel-soft)] px-3 py-2.5 text-sm leading-relaxed text-[color:var(--tx)]">
+          {t('siteAgent.intro')}
+        </div>
+      </article> : null}
       {history?.hasEarlier ? <button className="admin-button admin-button-secondary min-h-11 shrink-0 self-center"
         disabled={history.loading || agent.busy} type="button" onClick={() => {
           following.current = false
@@ -153,7 +158,7 @@ export const SiteAgentChat = ({ creditRecovery, onReconnect, assistantName, pres
       onClick={onReconnect} type="button">{t('siteAgent.retry')}</button> : null}
     {history?.runningElsewhere ? <p role="status" className="text-sm text-[color:var(--tx2)]">
       {t('siteAgent.runningElsewhere')}</p> : null}
-    <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] pt-3" onSubmit={submit}>
+    <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] p-3" onSubmit={submit}>
       <label className="sr-only" htmlFor={messageId}>{t('siteAgent.message')}</label>
       <textarea className="admin-input min-h-11 max-h-36 w-full resize-none text-sm leading-relaxed" id={messageId}
         maxLength={4000} onChange={(event) => setDraft(event.target.value)} onKeyDown={keyDown}
