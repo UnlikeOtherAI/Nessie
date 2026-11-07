@@ -134,7 +134,7 @@
     "retry": "Zkusit znovu",
     "statusError": "Stav doručení se nepodařilo načíst.",
     "unavailable": "Z Nessie nelze do této relace odesílat zprávy. Pokračujte v původním klientovi na počítači {{computer}}.",
-    "readOnly": "Pouze pro čtení. Vstup může odesílat jen člověk, který připojil počítač {{computer}}.",
+    "readOnly": "Pouze pro čtení. Na žádosti odpovídat a odesílat vstup může jen člověk, který připojil počítač {{computer}}.",
     "role": {
       "user": "Zadání",
       "assistant": "Asistent",
@@ -155,7 +155,8 @@
       "managed": "Odešle zprávu kódovacímu agentovi. Jeho oprávnění se nemění.",
       "queue": "Přidá zprávu do fronty původního klienta Codex. Nessie nedokáže potvrdit, kdy bude přečtena.",
       "push": "Odešle experimentální zprávu do spuštěné relace Claude Code. Nessie nedokáže potvrdit přečtení.",
-      "decline": "Odesláním žádost výše odmítnete a {{program}} dostane vaši zprávu jako další pokyn."
+      "decline": "Odesláním žádost výše odmítnete a {{program}} dostane vaši zprávu jako další pokyn.",
+      "secret": "Tajný údaj vkládejte jen do jeho pole výše: zpráva se stane součástí konverzace."
     },
     "delivery": {
       "pending": "Čeká se na potvrzení doručení počítačem {{computer}}…",
@@ -182,7 +183,9 @@
       "elsewhere": "Čeká",
       "answered": "Zodpovězeno",
       "cancelled": "Zrušeno",
-      "expired": "Vypršelo"
+      "expired": "Vypršelo",
+      "sending": "Odesílá se",
+      "sent": "Odesláno"
     },
     "asks": {
       "command": "{{program}} chce spustit příkaz",
@@ -192,7 +195,7 @@
       "secret": "{{program}} potřebuje tajný údaj"
     },
     "command": {
-      "folder": "Ve složce {{folder}}"
+      "folder": "Složka: {{folder}}"
     },
     "files": {
       "label": "Soubory",
@@ -232,14 +235,13 @@
       "approval": "Čeká na schválení v {{program}} na počítači {{computer}}. Odpovězte tam.",
       "answer": "Čeká na odpověď v {{program}} na počítači {{computer}}. Odpovězte tam."
     },
-    "ownerOnly": "Odpovědět může jen člověk, který připojil počítač {{computer}}.",
     "offline": "Odpovědět můžete, až se počítač {{computer}} znovu připojí.",
     "delivery": {
       "pending": "Čeká se, až počítač {{computer}} potvrdí vaši odpověď…",
       "accepted": "Počítač {{computer}} vaši odpověď přijal.",
-      "failed": "Počítač {{computer}} vaši odpověď odmítl. Nebyla doručena.",
-      "outcome_unknown": "Nessie nedokázala potvrdit, že počítač {{computer}} vaši odpověď obdržel. Než odpovíte znovu, zkontrolujte relaci přímo tam.",
-      "expired": "Vaše odpověď vypršela dřív, než ji počítač {{computer}} potvrdil."
+      "failed": "Počítač {{computer}} vaši odpověď odmítl, takže se nic neprovedlo. Odpovězte znovu, nebo zkontrolujte relaci na počítači {{computer}}.",
+      "outcome_unknown": "Nessie nedokázala potvrdit, že počítač {{computer}} vaši odpověď obdržel. Pokud tu žádost stále čeká, odpovězte znovu; počítač {{computer}} přijme jen jednu odpověď.",
+      "expired": "Vaše odpověď vypršela dřív, než ji počítač {{computer}} potvrdil. Pokud tu žádost stále čeká, odpovězte znovu."
     },
     "settled": {
       "accept": "Schválili jste to.",
@@ -255,7 +257,10 @@
       "providerExited": "Vypršelo, protože se {{program}} zastavil.",
       "computerRestarted": "Vypršelo, protože se počítač {{computer}} restartoval.",
       "expired": "Vypršelo."
-    }
+    },
+    "earlier_one": "{{count}} starší žádost",
+    "earlier_few": "{{count}} starší žádosti",
+    "earlier_other": "{{count}} starších žádostí"
   },
   "notice": {
     "approval": "{{program}} čeká na vaše schválení",
@@ -264,6 +269,7 @@
     "finished": "{{program}} skončil",
     "failed": "{{program}} skončil s chybou",
     "body": "{{title}} · {{computer}}",
-    "open": "Otevřít relaci"
+    "open": "Otevřít relaci",
+    "turnEnded": "{{program}} čeká na vaši další zprávu"
   }
 }

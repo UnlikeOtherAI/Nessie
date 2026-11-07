@@ -130,7 +130,7 @@
     "retry": "Riprova",
     "statusError": "Impossibile caricare lo stato di consegna.",
     "unavailable": "Non puoi inviare messaggi a questa sessione da Nessie. Continua nel suo client originale su {{computer}}.",
-    "readOnly": "Sola lettura. Solo chi ha collegato {{computer}} può inviare input.",
+    "readOnly": "Sola lettura. Solo chi ha collegato {{computer}} può rispondere alle richieste o inviare input.",
     "role": {
       "user": "Input",
       "assistant": "Assistente",
@@ -151,7 +151,8 @@
       "managed": "Invia il messaggio all’agente di programmazione. Le sue autorizzazioni restano invariate.",
       "queue": "Aggiunge un messaggio alla coda del client Codex originale. Nessie non può confermare quando verrà letto.",
       "push": "Invia un messaggio sperimentale alla sessione Claude Code in esecuzione. Nessie non può confermare la lettura.",
-      "decline": "Inviando rifiuti la richiesta qui sopra e {{program}} riceve il tuo messaggio come prossima istruzione."
+      "decline": "Inviando rifiuti la richiesta qui sopra e {{program}} riceve il tuo messaggio come prossima istruzione.",
+      "secret": "Incolla un segreto solo nel suo campo qui sopra: un messaggio entra a far parte della conversazione."
     },
     "delivery": {
       "pending": "In attesa della conferma di consegna da {{computer}}…",
@@ -178,7 +179,9 @@
       "elsewhere": "In attesa",
       "answered": "Risposta data",
       "cancelled": "Annullata",
-      "expired": "Scaduta"
+      "expired": "Scaduta",
+      "sending": "Invio in corso",
+      "sent": "Inviata"
     },
     "asks": {
       "command": "{{program}} vuole eseguire un comando",
@@ -188,7 +191,7 @@
       "secret": "{{program}} ha bisogno di un segreto"
     },
     "command": {
-      "folder": "In {{folder}}"
+      "folder": "Cartella: {{folder}}"
     },
     "files": {
       "label": "File",
@@ -228,14 +231,13 @@
       "approval": "In attesa di approvazione in {{program}} su {{computer}}. Rispondi lì.",
       "answer": "In attesa di una risposta in {{program}} su {{computer}}. Rispondi lì."
     },
-    "ownerOnly": "Solo chi ha collegato {{computer}} può rispondere.",
     "offline": "Potrai rispondere quando {{computer}} si riconnetterà.",
     "delivery": {
       "pending": "In attesa che {{computer}} confermi la tua risposta…",
       "accepted": "{{computer}} ha accettato la tua risposta.",
-      "failed": "{{computer}} ha rifiutato la tua risposta. Non è stata consegnata.",
-      "outcome_unknown": "Nessie non ha potuto confermare che {{computer}} abbia ricevuto la tua risposta. Controlla la sessione lì prima di rispondere di nuovo.",
-      "expired": "La tua risposta è scaduta prima che {{computer}} la confermasse."
+      "failed": "{{computer}} ha rifiutato la tua risposta, quindi non è stato applicato nulla. Rispondi di nuovo o controlla la sessione su {{computer}}.",
+      "outcome_unknown": "Nessie non ha potuto confermare che {{computer}} abbia ricevuto la tua risposta. Se la richiesta è ancora in attesa qui, rispondi di nuovo; {{computer}} accetta una sola risposta.",
+      "expired": "La tua risposta è scaduta prima che {{computer}} la confermasse. Se la richiesta è ancora in attesa qui, rispondi di nuovo."
     },
     "settled": {
       "accept": "L’hai approvato.",
@@ -251,7 +253,9 @@
       "providerExited": "Scaduta perché {{program}} si è fermato.",
       "computerRestarted": "Scaduta perché {{computer}} si è riavviato.",
       "expired": "Scaduta."
-    }
+    },
+    "earlier_one": "{{count}} richiesta precedente",
+    "earlier_other": "{{count}} richieste precedenti"
   },
   "notice": {
     "approval": "{{program}} ha bisogno della tua approvazione",
@@ -260,6 +264,7 @@
     "finished": "{{program}} ha finito",
     "failed": "{{program}} si è fermato con un errore",
     "body": "{{title}} · {{computer}}",
-    "open": "Apri sessione"
+    "open": "Apri sessione",
+    "turnEnded": "{{program}} aspetta il tuo prossimo messaggio"
   }
 }

@@ -27,7 +27,12 @@ export const ExecutorConversation = ({
   const action = useTrackedSessionAction(executorId, sessionId)
   const { busy, submitted } = action
   const requests = conversation.requests ?? []
-  const declines = canInteract ? approvalDeclinedByMessage(requests) : null
+  // An approval answered from its card is not declined a second time here.
+  const declines = canInteract
+    ? approvalDeclinedByMessage(requests.filter((request) => !answered[request.id])) : null
+  // A message is part of the conversation; a secret pasted into it would be too.
+  const secretWaits = canInteract && requests.some((request) => request.status === 'pending' && request.answerable
+    && (request.kind === 'secret' || request.questions?.some((question) => question.secret)))
   const sendKind = declines ? 'answer' : conversation.sendMode
   const remember = (requestId: string, answer: LocalAnswer) =>
     setAnswered((current) => ({ ...current, [requestId]: answer }))
@@ -92,7 +97,8 @@ export const ExecutorConversation = ({
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
         {!online ? t('chat.offlineHint', { computer: computerLabel })
-          : declines ? t('chat.hint.decline', { program }) : t(`chat.hint.${conversation.sendMode ?? 'managed'}`)}</p>
+          : declines ? t('chat.hint.decline', { program }) : t(`chat.hint.${conversation.sendMode ?? 'managed'}`)}
+        {secretWaits ? ` ${t('chat.hint.secret')}` : ''}</p>
     </form> : <p className="text-sm text-[color:var(--tx2)]">{t(canInteract ? 'chat.unavailable' : 'chat.readOnly', { computer: computerLabel })}</p>}
   </section>
 }

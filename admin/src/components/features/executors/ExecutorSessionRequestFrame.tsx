@@ -32,10 +32,11 @@ export const requestButtonClass = (style: 'primary' | 'secondary'): string => [
     : 'border border-[color:var(--sep)] bg-[var(--overlay-weak)] text-[color:var(--tx2)]',
 ].join(' ')
 
-const pillFor = (request: ExecutorSessionRequest, canInteract: boolean) => {
+const pillFor = (request: ExecutorSessionRequest, canInteract: boolean, delivery: 'sending' | 'sent' | null) => {
   if (request.status === 'answered') return { key: 'answered', tone: 'success' } as const
   if (request.status !== 'pending') return { key: request.status, tone: 'muted' } as const
   if (!request.answerable) return { key: 'elsewhere', tone: 'muted' } as const
+  if (delivery) return { key: delivery, tone: 'info' } as const
   return canInteract ? { key: 'needsYou', tone: 'warning' } as const : { key: 'waiting', tone: 'info' } as const
 }
 
@@ -56,7 +57,6 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
   request: ExecutorSessionRequest
 }) => {
   const { t } = useTranslation('dev')
-  const pill = pillFor(request, context.canInteract)
   const pending = request.status === 'pending'
   const params = {
     computer: context.computer, destination: request.destination ?? '', program: context.program,
@@ -68,6 +68,10 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
   // while the request still waits, because the computer answers each request
   // once and refuses a second answer.
   const answering = action.busy || action.unconfirmed || state === 'accepted'
+  const pill = pillFor(request, context.canInteract, action.busy ? 'sending' : state === 'accepted' ? 'sent' : null)
+  // A shared viewer is told once, under the conversation, that only the owner
+  // answers; a card of theirs has nothing to add below its body.
+  const quiet = pending && request.answerable && !context.canInteract
   return (
     <ChatCardShell className="dev-request-card" testId={`dev-request-${request.id}`}>
       <header className="agent-card-header">
@@ -80,7 +84,7 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
         </div>
       </header>
       {pending && children ? <div className="agent-card-body">{children}</div> : null}
-      <footer className={`agent-card-footer${pending ? '' : ' !mt-1'}`} data-testid="dev-request-footer">
+      {quiet ? null : <footer className={`agent-card-footer${pending ? '' : ' !mt-1'}`} data-testid="dev-request-footer">
         {!pending ? (
           <span className="text-xs text-[color:var(--tx2)]">
             {t(`request.settled.${settledOutcomeKey(request, context.answered[request.id])}`, params)}
@@ -89,8 +93,6 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
           <span className="text-xs text-[color:var(--tx2)]">
             {t(APPROVAL_KINDS.has(request.kind) ? 'request.elsewhere.approval' : 'request.elsewhere.answer', params)}
           </span>
-        ) : !context.canInteract ? (
-          <span className="text-xs text-[color:var(--tx2)]">{t('request.ownerOnly', params)}</span>
         ) : answering ? null : (
           <>
             {actions(!context.online)}
@@ -99,7 +101,7 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
             )}
           </>
         )}
-      </footer>
+      </footer>}
       {pending && action.submitted ? (
         <div className="mt-2.5 grid gap-2">
           <ExecutorSessionDelivery action={action}

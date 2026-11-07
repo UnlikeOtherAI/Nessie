@@ -7,7 +7,7 @@ import type { ExecutorCodingSessionStatus, ExecutorSessionChanged } from '@nessi
  * what this tab last heard about the same session, never from content — the
  * event carries none.
  */
-export type SessionNotice = 'approval' | 'question' | 'secret' | 'finished' | 'failed'
+export type SessionNotice = 'approval' | 'question' | 'secret' | 'turnEnded' | 'finished' | 'failed'
 
 /** What a tab last heard about one session. */
 export type SessionHeard = { pendingSince: string | null; status: ExecutorCodingSessionStatus }
@@ -23,12 +23,11 @@ export const sessionNotice = (
     return change.pending.answerable && change.pending.since !== previous?.pendingSince ? change.pending.kind : null
   }
   if (change.status === 'failed') return previous?.status === 'failed' ? null : 'failed'
-  // A turn that ended on its own: the agent is waiting for its next message,
-  // or it closed while it was working.
-  if ((change.status === 'waiting_for_input' || change.status === 'closed') && previous && WORKING.has(previous.status)) {
-    return 'finished'
-  }
-  return null
+  // Work that ended on its own: a turn, after which the agent waits for its
+  // next message, or the session, which closed while it was working.
+  if (!previous || !WORKING.has(previous.status)) return null
+  if (change.status === 'waiting_for_input') return 'turnEnded'
+  return change.status === 'closed' ? 'finished' : null
 }
 
 export const heardOf = (change: ExecutorSessionChanged): SessionHeard => ({
