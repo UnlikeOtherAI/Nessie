@@ -1,0 +1,41 @@
+{
+  "baseRevision": "a18ffeb1d824366be32cdbd379e318d133e92863",
+  "rounds": [
+    {
+      "round": 1,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "security",
+          "branch": "t3/review-security",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-a200e8f2",
+          "commit": "d11191637856e1bacd66f4029dbad76ce144de79"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/client-finance-authority",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-403a85d5",
+          "commit": "cb8afaa3eb81038f0cafaa4f24c79fe4b272dc9b"
+        },
+        {
+          "area": "experience",
+          "branch": "t3/956dcba5",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-956dcba5",
+          "commit": "a9b5ed056c62e16d1a72fed975a112c450747a74"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/accounting-finance-discovery",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-f0feb880",
+          "commit": "f226690b836cffce00d413a26e71c8416ab3bac0"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/crm-finance-forecasting",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-a2e27cf1",
+          "commit": "0e44f70d554f4b642356b4b2d74653804420e5cd"
+        }
+      ]
+    }
+  ]
+}
