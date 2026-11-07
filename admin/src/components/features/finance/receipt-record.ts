@@ -156,8 +156,7 @@ export const receiptDestination = (route: string, session: FinanceSession): stri
     'receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_source', 'receipt_source_2',
     'linked_receipt_source', 'linked_receipt_source_2', 'receipt_processing', 'scan_single_source',
     'scan_reordered_source', 'scan_single_review', 'scan_reordered_review']
-  const owner = id.startsWith('evidence_view') || id.startsWith('transaction_evidence') ? 'office'
-    : receiptIdForScreen(id, session)
+  const owner = receiptIdForScreen(id, session)
   const receipt = getReceipt(session, owner)
   if (!receipt && generic.includes(id)) return 'receipt_deleted'
   if (receiptFields[id] && session.records.receipts.drafts[owner]) return id
