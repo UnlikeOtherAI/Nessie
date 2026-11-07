@@ -54,7 +54,7 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
  * held before it was drawn here.
  */
 export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, shape }: SidebarMenuRowShellProps) => {
-  const { expansion, prewarm, touch } = useSidebarMenu()
+  const { expansion, prewarm, starActionsInMenu, touch } = useSidebarMenu()
   const hasDisclosure = rowHasDisclosure(row)
   const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
@@ -64,11 +64,11 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const current = row.selection === 'current'
   const unread = (row.unread ?? 0) > 0
   // Starred already names the state. Keep its removal action in the row menu.
-  const starInMenu = row.star?.starred && (!row.menu || 'items' in row.menu)
+  const starInMenu = starActionsInMenu && (!row.menu || 'items' in row.menu)
   const menu = starInMenu && row.star ? {
     items: [
       ...(row.menu && 'items' in row.menu ? row.menu.items : []),
-      { icon: 'star' as const, id: 'unstar', label: row.star.label, onPress: row.star.onToggle },
+      { icon: 'star' as const, id: 'toggle-star', label: row.star.label, onPress: row.star.onToggle },
     ],
     label: row.menu?.label ?? row.star.label,
   } : row.menu
