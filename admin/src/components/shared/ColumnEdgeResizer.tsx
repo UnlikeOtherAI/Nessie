@@ -55,6 +55,8 @@ export const ColumnEdgeResizer = ({ edge, label, max, min, onResize, width }: Co
   const startResize = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
     event.preventDefault()
+    // Keep receiving the gesture when it crosses the assistant's iframe.
+    event.currentTarget.setPointerCapture(event.pointerId)
     revealHandle()
     setIsResizing(true)
     const startX = event.clientX

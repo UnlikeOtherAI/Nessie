@@ -20,6 +20,12 @@ The doorway is labelled **Assistant** (**Pomocník** in Czech); the assistant-on
 panel is titled **Page assistant** (**Pomocník stránky**). Written Help remains
 separate from the Assistant tab. The existing `assistant` URL parameter and mode
 values do not change with these presentation labels.
+The docked panel uses the shared column-edge resize control, including its hover,
+touch reveal and keyboard paths, and remembers the chosen width. Phone drawers
+keep their viewport sizing. The composer and teaching rules span the panel;
+their content has a single compact gutter. An empty first-party conversation
+starts with the helper's greeting bubble. Admission and protected-frame bootstrap
+share a centred, indeterminate connection indicator on the chat background.
 Connection errors use the same Assistant name and leave the retry instruction
 to the existing button. The frame fixture explicitly controls the Documents
 activity WebSocket alongside its synthetic HTTP services; it never depends on
