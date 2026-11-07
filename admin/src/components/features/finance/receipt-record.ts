@@ -58,6 +58,12 @@ const ready = new Set(['button_302', 'button_4104', 'button_1995', 'button_2016'
 export const reduceReceiptRecord = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
   const { nodeId = '', screen } = command
+  if (nodeId === 'button_321' || ['damaged_replace', 'locked_replace'].includes(destination ?? '')) {
+    const id = nodeId === 'button_321' ? receiptIdForScreen(screen, session)
+      : destination === 'damaged_replace' ? 'damaged' : 'locked'
+    session = updateReceiptDomain(session, { sourceTask: { receiptId: id,
+      mode: nodeId === 'button_321' ? 'attach' : 'replace', returnRoute: screen } })
+  }
   if (destination === 'receipt_edit_ready' && receiptIdForScreen(screen, session) !== session.records.receipts.selectedId) {
     session = updateReceiptDomain(session, { selectedId: receiptIdForScreen(screen, session) })
   }
