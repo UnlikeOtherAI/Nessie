@@ -306,13 +306,13 @@
     "ci": "Failing CI",
     "ciWaiting": "Waiting for GitHub readings.",
     "ciClear": "No failing checks reported.",
-    "ciIncomplete": "Some computer readings are unavailable.",
+    "ciIncomplete": "Some GitHub readings are unavailable.",
     "ciTruncated": "Showing the newest 30 pull requests.",
     "ciChecked": "GitHub checked {{time}}",
     "layouts": {
-      "1a": "1a · Gauges",
-      "1b": "1b · Bars",
-      "1c": "1c · History"
+      "1a": "Gauges",
+      "1b": "Bars",
+      "1c": "History"
     },
     "state": {
       "live": "Live",
@@ -333,9 +333,9 @@
       "minutes": "{{minutes}}m {{seconds}}s"
     },
     "quotaLoading": "Reading account quotas…",
-    "noAccounts": "No account readings yet. Sign in to Claude, Codex, Cursor or another coding app on a connected computer. Grok website quotas use your SysMon sign-in.",
-    "accountsUnavailable": "Account readings are unavailable. Try again when the computer reconnects.",
-    "grokSource": "Open SysMon on {{computer}} and sign in to Grok to read its quota.",
+    "noAccounts": "No account readings yet. Sign in to your coding apps on a connected computer.",
+    "accountsUnavailable": "Account readings couldn’t be loaded.",
+    "grokSource": "Open the SysMon app on {{computer}} and sign in to Grok to read its website limits.",
     "back": "Back to Computers",
     "resetCredits": "Available resets: {{count}}",
     "accountsIncomplete": "Some account readings could not be shown. Check the provider setup on your computers.",
@@ -343,6 +343,20 @@
       "totalPercentUsed": "Overall",
       "autoPercentUsed": "Cursor models",
       "apiPercentUsed": "Other models"
-    }
+    },
+    "connectBody": "See each computer’s CPU, memory and disk, and how much of your Claude, Codex and other AI plans is left.",
+    "accessDenied": "You don’t have access to readings from {{computers}}.",
+    "readingsFailed": "Couldn’t load computer readings from {{computers}}.",
+    "accountsDenied": "You don’t have access to these account readings.",
+    "accountsOffline": "Account quotas return when your computers reconnect.",
+    "accountsOfflineComputer": "Account quotas return when {{computer}} reconnects.",
+    "privateComputer": "Only the person who connected {{computer}} can see its account quotas.",
+    "offlineNumbers": "{{computer}} isn’t answering; numbers are from the last reading {{time}}.",
+    "offlineComputer": "{{computer}} isn’t answering. Readings return when it reconnects.",
+    "lastReading": "From last reading {{time}}",
+    "accountUnnamed": "Account name unavailable",
+    "accountUnknown": "Account unknown · shown per computer",
+    "windowResetsIn": "{{window}} · reset in",
+    "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again."
   }
 }

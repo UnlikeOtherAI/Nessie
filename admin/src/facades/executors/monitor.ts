@@ -14,9 +14,11 @@ const visible = () => document.visibilityState !== 'hidden'
 const useMonitorForeground = () => useSyncExternalStore(subscribeVisibility, visible, () => false)
 
 /** Network outages retain last readings; an authoritative access denial retires them immediately. */
+export const monitorAccessDenied = (error: unknown): boolean =>
+  error instanceof ApiClientError && [401, 403, 404].includes(error.status)
 export const monitorDataAfterError = (
   data: ReturnType<typeof ExecutorMonitorViewSchema.parse> | undefined, error: unknown,
-) => error instanceof ApiClientError && [401, 403, 404].includes(error.status) ? undefined : data
+) => monitorAccessDenied(error) ? undefined : data
 
 /** One query contract for the fleet board and the individual computer page. */
 const monitorOptions = (api: ReturnType<typeof useApiClient>, executorId: string, enabled: boolean) => ({

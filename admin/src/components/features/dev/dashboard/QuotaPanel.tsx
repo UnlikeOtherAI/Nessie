@@ -26,10 +26,14 @@ export const QuotaPanel = ({ readings, layout, now }: {
     }
     return window.label ?? t(`subscriptions.window.${window.kind}`)
   }
-  const emptyKey = readings.some(reading => reading.loading || (reading.subscriptionsVisible && !reading.snapshot))
-    ? 'dashboard.quotaLoading'
-    : readings.some(reading => reading.error) ? 'dashboard.accountsUnavailable'
-      : readings.some(reading => reading.subscriptionsVisible) ? 'dashboard.noAccounts' : 'dashboard.privateAccounts'
+  const computerNames = new Intl.ListFormat(locale, { type: 'conjunction' }).format(readings.map(reading => reading.computer.label))
+  const emptyKey = readings.some(reading => reading.error)
+    ? readings.some(reading => reading.accessDenied) ? 'dashboard.accountsDenied' : 'dashboard.accountsUnavailable'
+    : readings.every(reading => !reading.online && !reading.loading)
+      ? readings.length === 1 ? 'dashboard.accountsOfflineComputer' : 'dashboard.accountsOffline'
+      : readings.some(reading => reading.loading || (reading.subscriptionsVisible && !reading.snapshot))
+        ? 'dashboard.quotaLoading' : readings.some(reading => reading.subscriptionsVisible)
+          ? 'dashboard.noAccounts' : readings.length === 1 ? 'dashboard.privateComputer' : 'dashboard.privateAccounts'
   const countdown = (window?: ExecutorUsageWindow): string => {
     if (!window?.resetsAt) return '—'
     const seconds = Math.max(0, Math.floor((Date.parse(window.resetsAt) - now) / 1000))
@@ -44,27 +48,34 @@ export const QuotaPanel = ({ readings, layout, now }: {
       <h2 className="monitor-section-title">{t('dashboard.accounts')}</h2>
       {readings.some(reading => reading.subscriptionsVisible && reading.snapshot?.subscriptionsIncomplete)
         ? <p className="monitor-empty" role="status">{t('dashboard.accountsIncomplete')}</p> : null}
-      {!accounts.length ? <p className="monitor-empty">{t(emptyKey)}</p> : accounts.map(account => {
+      {!accounts.length ? <p className="monitor-empty">{t(emptyKey, { computer: computerNames })}</p> : accounts.map(account => {
         const { subscription } = account
         const primary = headlineWindow(subscription)
         const creditExpiry = subscription.resetCredits?.nextExpiresAt
         const left = primary?.remainingPercent ?? null
+        const email = subscription.status === 'signed_out' ? null : subscription.account
+        const names = new Intl.ListFormat(locale, { type: 'conjunction' }).format(account.computers.map(computer => computer.label))
+        const due = primary?.resetsAt && Date.parse(primary.resetsAt) <= now
+        const resetLabel = primary ? due ? label(subscription, primary)
+          : t('dashboard.windowResetsIn', { window: label(subscription, primary) }) : ''
         const stale = account.stale || subscription.status !== 'ready' || now - Date.parse(subscription.checkedAt) > 90_000
         return <article className="monitor-account" data-stale={stale} data-testid="dashboard-account" key={account.key}>
           <div className="monitor-account-heading"><h3>{t(`subscriptions.program.${subscription.provider}`)}
-            {layout === '1c' && subscription.account ? <span className="monitor-heading-email"
-              title={subscription.account}>{subscription.account}</span> : null}</h3>
+            {layout === '1c' && email ? <span className="monitor-heading-email"
+              title={email}>{email}</span> : null}</h3>
             {subscription.plan ? <span>{subscription.plan}</span> : null}</div>
-          {subscription.account ? <p className="monitor-account-identity">{subscription.account}</p> : null}
+          {email ? <p className="monitor-account-identity">{email}</p> : subscription.status !== 'signed_out'
+            ? <p className="monitor-account-identity">{t(subscription.accountKey
+              ? 'dashboard.accountUnnamed' : 'dashboard.accountUnknown')}</p> : null}
           <p className="monitor-account-computers">{account.computers.map(computer => computer.label).join(' · ')}</p>
           <div className="monitor-quota-primary">
             {layout === '1a' ? <MonitorRing label={t('dashboard.left')} value={left} remaining>
               <FontAwesomeIcon aria-hidden="true" className="monitor-provider-glyph"
                 icon={PROVIDER_GLYPHS[subscription.provider]} />
             </MonitorRing> : null}
-            {layout === '1c' ? <div className="monitor-reset-countdown" title={primary?.resetsAt
-              ? formatDateTime(primary.resetsAt, locale) : undefined}>
-              <span className="monitor-reset-label">{t('dashboard.resetIn')}</span> {countdown(primary)}</div> : null}
+            {layout === '1c' && primary?.resetsAt ? <div className="monitor-reset-countdown"
+              title={formatDateTime(primary.resetsAt, locale)}>
+              <span className="monitor-reset-label">{resetLabel}</span> {countdown(primary)}</div> : null}
             <div><strong style={{ color: metricColor(left, true) }}>{left === null ? '—'
               : t('subscriptions.remaining', { value: Math.round(left) })}</strong>
               {primary ? <p>{label(subscription, primary)}</p> : null}</div>
@@ -75,21 +86,23 @@ export const QuotaPanel = ({ readings, layout, now }: {
               <span>{label(subscription, window)}</span>
               <span>{t('subscriptions.remaining', { value: Math.round(window.remainingPercent) })}</span>
               {window.resetsAt ? <time title={formatDateTime(window.resetsAt, locale)}>
-                {t('dashboard.resetIn')} {countdown(window)}</time> : null}
+                {Date.parse(window.resetsAt) <= now ? t('dashboard.resetDue')
+                  : `${t('dashboard.resetIn')} ${countdown(window)}`}</time> : null}
             </div>
           ))}
           {(subscription.resetCredits?.availableCount ?? 0) > 0 ? <p className="monitor-quota-extra"
             title={creditExpiry ? formatDateTime(creditExpiry, locale) : undefined}>
             {t('dashboard.resetCredits', { count: subscription.resetCredits!.availableCount })}</p> : null}
-          {layout !== '1c' ? <div className="monitor-quota-reset"><span>{t('dashboard.resetIn')}</span>
-            <strong title={primary?.resetsAt ? formatDateTime(primary.resetsAt, locale) : undefined}>
+          {layout !== '1c' && primary?.resetsAt ? <div className="monitor-quota-reset"><span>{resetLabel}</span>
+            <strong title={formatDateTime(primary.resetsAt, locale)}>
               {countdown(primary)}</strong></div> : null}
           {subscription.status !== 'ready' ? <p className="monitor-account-message">{
             subscription.source === 'sysmon' ? t('dashboard.grokSource', {
-              computer: account.computers.map(computer => computer.label).join(' · '),
-            }) : t(`subscriptions.status.${subscription.status}`, { program: t(`subscriptions.program.${subscription.provider}`),
-              computer: account.computers.map(computer => computer.label).join(' · ') })}</p> : null}
-          {stale && subscription.windows.length ? <p className="monitor-state">{
+              computer: names,
+            }) : t(subscription.status === 'signed_out' && subscription.account
+              ? 'dashboard.accountReadFailed' : `subscriptions.status.${subscription.status}`, {
+              program: t(`subscriptions.program.${subscription.provider}`), computer: names })}</p> : null}
+          {now - Date.parse(subscription.checkedAt) > 90_000 && subscription.windows.length ? <p className="monitor-state">{
             t('dashboard.accountStale', { time: formatRelativeTime(subscription.checkedAt, locale) })}</p> : null}
         </article>
       })}

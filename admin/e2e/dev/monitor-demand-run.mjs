@@ -53,9 +53,12 @@ try {
     assert.ok(first.memoryTotalBytes > 0)
     assert.equal(await page.locator('.monitor-computer-link').getAttribute('title'), first.processor)
     await press(page.getByTestId('dashboard-layout-1c'))
+    await page.waitForFunction(() => document.querySelector('.computers-dashboard')?.dataset.layout === '1c')
     const curve = page.getByRole('img', { name: 'CPU and GPU usage over 60 seconds' }).locator('path').last()
     assert.match(await curve.getAttribute('d'), /L/, 'the CPU chart draws the measured history')
-    await page.screenshot({ path: resolve(output, `live-${width}.png`), fullPage: true })
+    await page.screenshot({ path: resolve(output, `live-${width}.png`), fullPage: true, animations: 'disabled' })
+    const table = page.getByRole('table', { name: 'Top processes' })
+    assert(!await table.innerText().then(text => /#\d+\b/u.test(text)), 'Windows counter instances are not process names')
     if (width === 1280) {
       // Drive the document visibility event consumed by the actual query hook.
       await page.evaluate(() => {

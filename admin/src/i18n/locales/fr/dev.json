@@ -306,13 +306,13 @@
     "ci": "Échecs CI",
     "ciWaiting": "En attente des données GitHub.",
     "ciClear": "Aucun contrôle en échec signalé.",
-    "ciIncomplete": "Les relevés de certains ordinateurs sont indisponibles.",
+    "ciIncomplete": "Certaines données GitHub sont indisponibles.",
     "ciTruncated": "Les 30 pull requests les plus récentes sont affichées.",
     "ciChecked": "GitHub vérifié {{time}}",
     "layouts": {
-      "1a": "1a · Jauges",
-      "1b": "1b · Barres",
-      "1c": "1c · Historique"
+      "1a": "Jauges",
+      "1b": "Barres",
+      "1c": "Historique"
     },
     "state": {
       "live": "En direct",
@@ -333,9 +333,9 @@
       "minutes": "{{minutes}} min {{seconds}} s"
     },
     "quotaLoading": "Lecture des quotas des comptes…",
-    "noAccounts": "Aucune donnée de compte pour le moment. Connectez-vous à Claude, Codex, Cursor ou une autre application de programmation sur un ordinateur connecté. Les quotas Web de Grok utilisent votre connexion SysMon.",
-    "accountsUnavailable": "Les données des comptes sont indisponibles. Réessayez lorsque l’ordinateur sera reconnecté.",
-    "grokSource": "Ouvrez SysMon sur {{computer}} et connectez-vous à Grok pour lire son quota.",
+    "noAccounts": "Aucune donnée de compte pour le moment. Connectez-vous à vos applications de programmation sur un ordinateur connecté.",
+    "accountsUnavailable": "Impossible de charger les données des comptes.",
+    "grokSource": "Ouvrez l’application SysMon sur {{computer}} et connectez-vous à Grok pour lire les limites du site.",
     "back": "Retour aux ordinateurs",
     "resetCredits": "Réinitialisations disponibles : {{count}}",
     "accountsIncomplete": "Certaines données de compte n’ont pas pu être affichées. Vérifiez la configuration des fournisseurs sur vos ordinateurs.",
@@ -343,6 +343,20 @@
       "totalPercentUsed": "Global",
       "autoPercentUsed": "Modèles Cursor",
       "apiPercentUsed": "Autres modèles"
-    }
+    },
+    "connectBody": "Consultez le CPU, la mémoire et le disque de chaque ordinateur, ainsi que les quotas restants de vos forfaits Claude, Codex et autres services d’IA.",
+    "accessDenied": "Vous n’avez pas accès aux mesures de {{computers}}.",
+    "readingsFailed": "Impossible de charger les mesures de {{computers}}.",
+    "accountsDenied": "Vous n’avez pas accès à ces données de compte.",
+    "accountsOffline": "Les quotas des comptes reviendront lorsque vos ordinateurs se reconnecteront.",
+    "accountsOfflineComputer": "Les quotas des comptes reviendront lorsque {{computer}} se reconnectera.",
+    "privateComputer": "Seule la personne qui a connecté {{computer}} peut voir les quotas de ses comptes.",
+    "offlineNumbers": "{{computer}} ne répond pas ; les chiffres proviennent de la dernière mesure {{time}}.",
+    "offlineComputer": "{{computer}} ne répond pas. Les mesures reviendront après sa reconnexion.",
+    "lastReading": "Dernière mesure {{time}}",
+    "accountUnnamed": "Nom du compte indisponible",
+    "accountUnknown": "Compte inconnu · affiché par ordinateur",
+    "windowResetsIn": "{{window}} · réinitialisation dans",
+    "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez."
   }
 }

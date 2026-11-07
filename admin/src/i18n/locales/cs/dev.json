@@ -311,13 +311,13 @@
     "ci": "Neúspěšné kontroly CI",
     "ciWaiting": "Čeká se na údaje z GitHubu.",
     "ciClear": "Nejsou hlášeny žádné neúspěšné kontroly.",
-    "ciIncomplete": "Údaje z některých počítačů nejsou dostupné.",
+    "ciIncomplete": "Některé údaje z GitHubu nejsou dostupné.",
     "ciTruncated": "Zobrazuje se 30 nejnovějších pull requestů.",
     "ciChecked": "GitHub zkontrolován {{time}}",
     "layouts": {
-      "1a": "1a · Ukazatele",
-      "1b": "1b · Pruhy",
-      "1c": "1c · Historie"
+      "1a": "Ukazatele",
+      "1b": "Pruhy",
+      "1c": "Historie"
     },
     "state": {
       "live": "Živě",
@@ -338,9 +338,9 @@
       "minutes": "{{minutes}} min {{seconds}} s"
     },
     "quotaLoading": "Načítání limitů účtů…",
-    "noAccounts": "Údaje o účtech zatím nejsou k dispozici. Přihlaste se do Claude, Codex, Cursor nebo jiné aplikace pro programování na připojeném počítači. Webové limity Groku používají přihlášení v SysMon.",
-    "accountsUnavailable": "Údaje o účtech nejsou dostupné. Zkuste to znovu, až se počítač připojí.",
-    "grokSource": "Otevřete SysMon na {{computer}} a přihlaste se do Groku pro načtení limitu.",
+    "noAccounts": "Zatím nemáme údaje o účtech. Přihlaste se ke svým programovacím aplikacím na připojeném počítači.",
+    "accountsUnavailable": "Údaje o účtech se nepodařilo načíst.",
+    "grokSource": "Otevřete aplikaci SysMon na {{computer}} a přihlaste se ke Groku pro načtení limitů webového účtu.",
     "back": "Zpět na počítače",
     "resetCredits": "Dostupná obnovení: {{count}}",
     "accountsIncomplete": "Některé údaje o účtech se nepodařilo zobrazit. Zkontrolujte nastavení poskytovatelů na svých počítačích.",
@@ -348,6 +348,20 @@
       "totalPercentUsed": "Celkem",
       "autoPercentUsed": "Modely Cursor",
       "apiPercentUsed": "Ostatní modely"
-    }
+    },
+    "connectBody": "Sledujte CPU, paměť a disk každého počítače i zbývající limity tarifů Claude, Codex a dalších AI služeb.",
+    "accessDenied": "Nemáte přístup k údajům z počítačů {{computers}}.",
+    "readingsFailed": "Údaje z počítačů {{computers}} se nepodařilo načíst.",
+    "accountsDenied": "Nemáte přístup k těmto údajům o účtech.",
+    "accountsOffline": "Limity účtů se zobrazí, až se počítače znovu připojí.",
+    "accountsOfflineComputer": "Limity účtů se zobrazí, až se {{computer}} znovu připojí.",
+    "privateComputer": "Limity účtů na {{computer}} vidí jen osoba, která tento počítač připojila.",
+    "offlineNumbers": "{{computer}} neodpovídá; čísla pocházejí z posledního měření {{time}}.",
+    "offlineComputer": "{{computer}} neodpovídá. Údaje se zobrazí, až se znovu připojí.",
+    "lastReading": "Z posledního měření {{time}}",
+    "accountUnnamed": "Název účtu není dostupný",
+    "accountUnknown": "Účet není známý · zobrazeno pro každý počítač zvlášť",
+    "windowResetsIn": "{{window}} · obnova za",
+    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu."
   }
 }

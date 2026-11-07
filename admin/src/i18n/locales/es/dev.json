@@ -306,13 +306,13 @@
     "ci": "Comprobaciones CI fallidas",
     "ciWaiting": "Esperando datos de GitHub.",
     "ciClear": "No se han notificado comprobaciones fallidas.",
-    "ciIncomplete": "Los datos de algunos ordenadores no están disponibles.",
+    "ciIncomplete": "Algunos datos de GitHub no están disponibles.",
     "ciTruncated": "Se muestran las 30 pull requests más recientes.",
     "ciChecked": "GitHub comprobado {{time}}",
     "layouts": {
-      "1a": "1a · Indicadores",
-      "1b": "1b · Barras",
-      "1c": "1c · Historial"
+      "1a": "Indicadores",
+      "1b": "Barras",
+      "1c": "Historial"
     },
     "state": {
       "live": "En directo",
@@ -333,9 +333,9 @@
       "minutes": "{{minutes}} min {{seconds}} s"
     },
     "quotaLoading": "Leyendo cuotas de las cuentas…",
-    "noAccounts": "Todavía no hay datos de cuentas. Inicia sesión en Claude, Codex, Cursor u otra aplicación de programación en un ordenador conectado. Las cuotas web de Grok usan tu sesión de SysMon.",
-    "accountsUnavailable": "Los datos de las cuentas no están disponibles. Inténtalo de nuevo cuando el ordenador se conecte.",
-    "grokSource": "Abre SysMon en {{computer}} e inicia sesión en Grok para leer su cuota.",
+    "noAccounts": "Aún no hay datos de cuentas. Inicia sesión en tus aplicaciones de programación en un ordenador conectado.",
+    "accountsUnavailable": "No se pudieron cargar los datos de las cuentas.",
+    "grokSource": "Abre la aplicación SysMon en {{computer}} e inicia sesión en Grok para leer los límites del sitio web.",
     "back": "Volver a Ordenadores",
     "resetCredits": "Restablecimientos disponibles: {{count}}",
     "accountsIncomplete": "No se pudieron mostrar algunos datos de cuentas. Revisa la configuración de los proveedores en tus ordenadores.",
@@ -343,6 +343,20 @@
       "totalPercentUsed": "Total",
       "autoPercentUsed": "Modelos de Cursor",
       "apiPercentUsed": "Otros modelos"
-    }
+    },
+    "connectBody": "Consulta la CPU, la memoria y el disco de cada ordenador, y los límites restantes de tus planes de Claude, Codex y otros servicios de IA.",
+    "accessDenied": "No tienes acceso a las lecturas de {{computers}}.",
+    "readingsFailed": "No se pudieron cargar las lecturas de {{computers}}.",
+    "accountsDenied": "No tienes acceso a estos datos de cuentas.",
+    "accountsOffline": "Los límites de las cuentas volverán cuando tus ordenadores se reconecten.",
+    "accountsOfflineComputer": "Los límites de las cuentas volverán cuando {{computer}} se reconecte.",
+    "privateComputer": "Solo quien conectó {{computer}} puede ver los límites de sus cuentas.",
+    "offlineNumbers": "{{computer}} no responde; los números proceden de la última lectura {{time}}.",
+    "offlineComputer": "{{computer}} no responde. Las lecturas volverán cuando se reconecte.",
+    "lastReading": "De la última lectura {{time}}",
+    "accountUnnamed": "Nombre de cuenta no disponible",
+    "accountUnknown": "Cuenta desconocida · mostrada por ordenador",
+    "windowResetsIn": "{{window}} · se restablece en",
+    "accountReadFailed": "No se pudieron leer los límites de {{program}} en {{computer}}. Inicia sesión allí e inténtalo de nuevo."
   }
 }

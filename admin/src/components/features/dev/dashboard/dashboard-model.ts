@@ -6,7 +6,7 @@ export type DashboardComputer = Pick<ExecutorRecordResponse, 'id' | 'label' | 's
 export type DashboardReading = {
   computer: DashboardComputer; snapshot?: ExecutorMonitorSnapshot | null
   online: boolean; stale: boolean; loading: boolean; error: boolean; subscriptionsVisible: boolean
-  retry?: () => void
+  retry?: () => void; accessDenied?: boolean
 }
 export const capacityPercent = (used?: number | null, total?: number | null): number | null =>
   used == null || total == null || total <= 0 ? null : Math.min(100, 100 * used / total)
@@ -66,7 +66,7 @@ export const dashboardAccounts = (readings: readonly DashboardReading[]): Dashbo
       const key = identity && !ambiguous ? `${identity}:${workspace ?? ''}` : `${isolated}:${identity ?? ''}:${index}`
       const previous = groups.get(key)
       const candidate = { key, subscription, computers: [reading.computer],
-        stale: reading.stale || subscription.status !== 'ready' }
+        stale: subscription.status !== 'ready' }
       if (!previous) { groups.set(key, candidate); continue }
       const newer = Date.parse(subscription.checkedAt) > Date.parse(previous.subscription.checkedAt)
       const equallyFresh = subscription.checkedAt === previous.subscription.checkedAt
@@ -85,6 +85,16 @@ export const dashboardAccounts = (readings: readonly DashboardReading[]): Dashbo
     }
   }
   return [...groups.values()]
+}
+
+/** Windows performance counters suffix duplicate instances; the PID already distinguishes rows. */
+export const processDisplayName = (name: string, os?: string): string =>
+  os === 'windows' ? name.replace(/#\d+$/u, '') : name
+export const processMemory = (bytes: number, locale: string): string => {
+  const gib = bytes >= 1024 ** 3
+  const value = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+    .format(bytes / 1024 ** (gib ? 3 : 2))
+  return `${value} ${gib ? 'GiB' : 'MiB'}`
 }
 
 /** A shared timestamp scale preserves gaps and a fixed 0–100% comparison. */

@@ -14,9 +14,20 @@ const errors = []
 const manifest = []
 const studio = '11111111-0000-4000-8000-000000000001'
 const maxis = '11111111-0000-4000-8000-000000000002'
+const settleLayout = async (page, layout) => {
+  await page.waitForFunction(value => document.querySelector('.computers-dashboard')?.dataset.layout === value, layout)
+  await page.waitForFunction(() => {
+    const selected = document.querySelector('.monitor-toolbar [aria-checked="true"]')?.getBoundingClientRect()
+    const pill = document.querySelector('.monitor-toolbar .tabbar-indicator')?.getBoundingClientRect()
+    return selected && pill && Math.abs(selected.x - pill.x) < 1 && Math.abs(selected.width - pill.width) < 1
+  })
+  const machines = await page.locator('.monitor-machine').count()
+  assert.equal(await page.locator('.monitor-numerals').count(), layout === '1c' ? machines : 0)
+  assert.equal(await page.locator('.monitor-compute-bar').count(), layout === '1b' ? machines * 2 : 0)
+}
 const capture = async (page, name) => {
   const file = `${name}.png`
-  await page.screenshot({ path: join(output, file), fullPage: true })
+  await page.screenshot({ path: join(output, file), fullPage: true, animations: 'disabled' })
   manifest.push(file)
 }
 const open = async (width, query = '') => {
@@ -39,7 +50,7 @@ try {
     assert.equal(await page.locator('.monitor-ci-pull').count(), 1, 'One PR shared by two computers appears once')
     for (const layout of ['1a', '1b', '1c']) {
       await page.getByTestId(`dashboard-layout-${layout}`).click()
-      await page.waitForFunction(value => document.querySelector('[data-testid="computers-dashboard"]')?.dataset.layout === value, layout)
+      await settleLayout(page, layout)
       assert(await page.getByTestId(`dashboard-layout-${layout}`).getAttribute('aria-checked') === 'true')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal page overflow')
       if (width > 390) {
@@ -75,6 +86,7 @@ try {
     assert.match(await cursor.innerText(), /Other models/)
     for (const layout of ['1a', '1b', '1c']) {
       await providers.getByTestId(`dashboard-layout-${layout}`).click()
+      await settleLayout(providers, layout)
       assert(await providers.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await capture(providers, `providers-${layout}-${width}`)
     }
@@ -83,6 +95,8 @@ try {
     await partial.getByText('Some account readings could not be shown.', { exact: false }).waitFor()
     const failedCursor = partial.getByTestId('dashboard-account').filter({ has: partial.getByRole('heading', { name: 'Cursor', exact: true }) })
     assert(!await failedCursor.innerText().then(text => text.includes('35% left')))
+    assert(!await failedCursor.innerText().then(text => text.includes('owner@example.test')))
+    assert.equal(await failedCursor.locator('.monitor-quota-reset').count(), 0)
     await capture(partial, `providers-incomplete-${width}`)
     await partial.close()
     for (const [name, query] of [
@@ -96,7 +110,12 @@ try {
       await page.getByTestId('computers-dashboard').waitFor()
       await page.waitForFunction(() => !document.querySelector('.monitor-machine[data-state="connecting"]'))
       if (name === 'first') await page.getByRole('button', { name: 'Connect a computer', exact: true }).waitFor()
+      if (name === 'first') assert.equal(await page.locator('.monitor-toolbar').count(), 0)
       if (name === 'private') assert.equal(await page.getByTestId('dashboard-account').count(), 0)
+      if (name === 'stale') assert.equal(await page.locator('.monitor-account[data-stale="true"]').count(), 0,
+        'fresh quota readings do not inherit stale CPU status')
+      if (name === 'offline') assert(!await page.locator('main').innerText().then(text => text.includes('Reading account quotas…')))
+      assert(!await page.locator('main').innerText().then(text => text.includes('Reset in Reset due')))
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await capture(page, `${name}-${width}`)
       if (name === 'first') {
@@ -111,11 +130,14 @@ try {
     await page.evaluate(() => { window.devFixture.monitorError = 403 })
     await page.waitForFunction(() => !document.querySelector('[data-testid="dashboard-account"]'), null, { timeout: 8000 })
     assert(!await page.locator('main').innerText().then(text => text.includes('owner@example.test')), 'Access denial retires private readings')
+    assert.equal(await page.locator('main [data-computer-presence="offline"]').count(), 0, 'access errors do not imply a powered-off computer')
+    assert.equal(await page.getByRole('button', { name: 'Try again', exact: true }).count(), 1)
     await capture(page, `denied-${width}`)
     await page.evaluate(() => { window.devFixture.monitorError = 0 })
     await page.getByRole('button', { name: 'Try again', exact: true }).first().click()
     await page.getByTestId('dashboard-account').first().waitFor()
     await page.getByTestId('dashboard-layout-1c').click()
+    await settleLayout(page, '1c')
     await page.reload()
     await page.getByTestId('computers-dashboard').waitFor()
     assert.equal(await page.getByTestId('computers-dashboard').getAttribute('data-layout'), '1c', 'Layout survives reload')

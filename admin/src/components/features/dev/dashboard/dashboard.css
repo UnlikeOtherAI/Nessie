@@ -18,8 +18,8 @@
 .monitor-identity p { margin: 2px 0; font-size: 11px; line-height: 1.25; color: var(--tx2); overflow-wrap: anywhere; }
 .monitor-processor { font-size: 10px !important; }
 .monitor-computer-link { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; color: var(--tx); text-align: left; font-weight: 700; overflow-wrap: anywhere; }
-.monitor-computer-link > span:last-child { margin-left: auto; color: var(--tx3); }
-.monitor-computer-link:hover { color: var(--accent); }
+button.monitor-computer-link > span:last-child { margin-left: auto; color: var(--tx3); }
+button.monitor-computer-link:hover { color: var(--accent); }
 .monitor-computer-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .monitor-compute { display: flex; min-width: 0; justify-content: space-around; gap: 12px; }
 .monitor-ring { position: relative; max-width: 88px; aspect-ratio: 1; flex: 1 1 72px; }
@@ -71,6 +71,7 @@
 .monitor-compute-bar small { font-size: 13px; }
 .monitor-numerals { width: 100%; }
 .monitor-numerals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.monitor-numerals > div > .monitor-label { display: flex; align-items: baseline; gap: 12px; }
 .monitor-numerals strong { font-size: 38px; font-variant-numeric: tabular-nums; }
 .monitor-numerals small { font-size: 16px; }
 .monitor-gpu { font-size: 11px; color: var(--info); }
@@ -93,6 +94,10 @@
 .monitor-first { padding: 48px 16px; display: grid; justify-items: start; gap: 16px; }
 .monitor-first h2 { font-size: 20px; }
 .monitor-first p, .monitor-inventory-error { font-family: var(--font-family-body); color: var(--tx2); }
+.monitor-empty, .monitor-account-message, .monitor-notice, .monitor-detail-status { font-family: var(--font-family-body); }
+.monitor-notice { color: var(--warning-text); font-size: 12px; margin: 0; padding: 12px 0; }
+.monitor-detail-status { margin: 0 0 16px; color: var(--tx2); font-size: 13px; }
+.monitor-inventory-error .admin-button, .monitor-first .admin-button { min-height: 44px; }
 @container (min-width: 900px) {
   .monitor-board { grid-template-columns: minmax(0, 1fr) 400px; }
   .computers-dashboard:not([data-layout="1c"]) .monitor-accounts { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
@@ -132,6 +137,9 @@
   .monitor-board { grid-template-columns: minmax(0, 1fr); }
   .monitor-machines, .monitor-accounts, .monitor-ci { grid-column: 1; grid-row: auto; }
   .monitor-accounts { border-left: 0; }
+  .monitor-section-title, .monitor-account, .monitor-ci-pull { padding-left: 0; padding-right: 0; }
+  .monitor-empty, .monitor-ci-source, .monitor-ci > .monitor-state { padding-left: 0; padding-right: 0; }
+  .monitor-ci-pull { padding-left: 12px; }
   .monitor-machine { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 16px 0; }
   .monitor-identity { grid-column: 1 / -1; }
   .monitor-compute { grid-column: 1; }
