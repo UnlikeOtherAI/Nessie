@@ -184,7 +184,7 @@ dbTest('a current target without a product anchor is materialized by subject onl
   assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
 })
 
-dbTest('malformed non-NULL binding, expired operation and mutated source never become local authority', async t => {
+dbTest('malformed non-NULL binding and expired operation never become local authority', async t => {
   const f = await vaultAuthorityFixture(t)
   const actor = await f.actor()
   const authority = await prepareSecretVaultAuthority(f.prisma, actor, { rosterDeps: f.transport })
