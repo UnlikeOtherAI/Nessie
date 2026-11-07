@@ -1,0 +1,187 @@
+import { financeField, type FinanceCommand, type FinanceSession,
+  type FinanceTransition } from './finance-records'
+import { financeAccount, financeAccounts, financeMovement, ledgerAmount, ledgerMinor, ledgerDate,
+  updateLedger, commitLedgerMovement, ledgerFailure, ledgerDraftId, finishLedgerDraft, clearLedgerFields } from './ledger-model'
+import { ledgerDetailRoute, ledgerMovementForScreen } from './ledger-identity'
+
+export const ledgerAccountOption = (session: FinanceSession, id: string): string => {
+  const account = financeAccount(session, id)
+  return account ? `${account.name} · ${account.currency}` : ''
+}
+export const ledgerAccountFromOption = (session: FinanceSession, value: string) =>
+  financeAccounts(session).find(item => `${item.name} · ${item.currency}` === value || item.name === value)
+export const ledgerTransactionFields = (screen: string, session: FinanceSession): Record<string, string> => {
+  if (screen === 'transaction_new') {
+    const accounts = financeAccounts(session).filter(item => !item.archived)
+    const account = accounts.find(item => item.id === 'main') ?? accounts[0]
+    return { select_619: account ? ledgerAccountOption(session, account.id) : '' }
+  }
+  const movement = ledgerMovementForScreen(session, screen)
+  if (!movement) return {}
+  if (screen === 'transaction_edit') return { input_638: String(Math.abs(Number(movement.amount))),
+    input_639: movement.date, select_641: movement.category,
+    select_642: ledgerAccountOption(session, movement.accountId ?? 'main'), input_643: movement.note ?? '',
+    input_644: movement.tags ?? '' }
+  if (screen === 'transaction_location') return { input_665: movement.location ?? '' }
+  if (['office_split', 'transaction_split'].includes(screen)) {
+    const splits = movement.splits ?? [{ amount: movement.id === 'office' ? '100.00'
+      : movement.id === 'harbour' ? '20.00' : String(Math.abs(Number(movement.amount))), category: movement.category },
+    { amount: movement.id === 'office' ? '20.00' : movement.id === 'harbour' ? '4.60' : '0.00', category: movement.category }]
+    return { input_654: splits[0]!.amount, select_655: splits[0]!.category,
+      input_657: splits[1]!.amount, select_658: splits[1]!.category }
+  }
+  return {}
+}
+const field = (session: FinanceSession, screen: string, id: string, fallback = ''): string =>
+  financeField(session, screen, id, ledgerTransactionFields(screen, session)[id] ?? fallback)
+const activeAccount = (session: FinanceSession, option: string) => {
+  const account = ledgerAccountFromOption(session, option)
+  return account && !account.archived ? account : undefined
+}
+const positive = (value: string, currency: string): number | undefined => {
+  const amount = ledgerMinor(value, currency)
+  return amount !== undefined && amount > 0 ? amount : undefined
+}
+export const movementLocked = (session: FinanceSession, id: string): boolean =>
+  Boolean(financeMovement(session, id)?.locked)
+  || Object.values(session.records.ledger.statements).some(statement => statement.status === 'complete'
+    && statement.snapshot.some(item => item.id === id))
+
+export const reduceLedgerTransactions = (command: FinanceCommand, result: FinanceTransition): FinanceTransition => {
+  let { session, destination } = result
+  const { screen, nodeId } = command
+  const ledger = session.records.ledger
+  let movement = ledgerMovementForScreen(session, screen)
+  if (screen === 'transaction_new' && nodeId === 'button_636') {
+    const account = activeAccount(session, field(session, screen, 'select_619', ledgerAccountOption(session, 'main')))
+    if (!account) return ledgerFailure(session, screen, 'account')
+    const amount = positive(field(session, screen, 'input_621', '120.00'), account.currency)
+    if (amount === undefined) return ledgerFailure(session, screen, 'amount')
+    const income = field(session, screen, 'select_617', 'Expense') === 'Income'
+    session = updateLedger(session, { splitDraft: { id: ledgerDraftId(session, screen),
+      payee: field(session, screen, 'input_618', 'OfficeLab'), date: field(session, screen, 'input_622', '2026-11-02'),
+      accountId: account.id, account: account.name, currency: account.currency,
+      amount: ledgerAmount(income ? amount : -amount, account.currency), reference: '',
+      category: field(session, screen, 'select_624', 'Office supplies') } })
+  }
+  if (screen === 'transaction_new' && nodeId === 'button_634') {
+    const type = field(session, screen, 'select_617', 'Expense')
+    if (type === 'Transfer') return { session, destination: 'transfer_new' }
+    if (type === 'Balance adjustment') return { session, destination: 'balance_adjust' }
+    const account = activeAccount(session, field(session, screen, 'select_619', ledgerAccountOption(session, 'main')))
+    if (!account) return ledgerFailure(session, screen, 'account')
+    const payee = field(session, screen, 'input_618', 'OfficeLab').trim()
+    const date = field(session, screen, 'input_622', '2026-11-02')
+    const amount = positive(field(session, screen, 'input_621', '120.00'), account.currency)
+    const category = field(session, screen, 'select_624', type === 'Income' ? 'Client income' : 'Office supplies')
+    if (!payee) return ledgerFailure(session, screen, 'required')
+    if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
+    if (amount === undefined) return ledgerFailure(session, screen, 'amount')
+    if ((type === 'Income') !== (category === 'Client income')) return ledgerFailure(session, screen, 'review')
+    const id = ledgerDraftId(session, screen)
+    movement = { id, payee, date, amount: ledgerAmount(type === 'Income' ? amount : -amount, account.currency),
+      accountId: account.id, account: account.name, currency: account.currency, category,
+      kind: type === 'Income' ? 'income' : 'expense', reference: field(session, screen, 'input_625', 'OL-1082'),
+      note: field(session, screen, 'input_626'), tags: field(session, screen, 'input_627', 'November'),
+      history: ['Recorded locally'] }
+    if (ledger.splitDraft?.id === id && ledger.splitDraft.splits) {
+      if (ledger.splitDraft.amount !== movement.amount || ledger.splitDraft.currency !== movement.currency) {
+        return ledgerFailure(session, screen, 'split')
+      }
+      movement.splits = ledger.splitDraft.splits
+    }
+    if (!ledger.submissions[screen]) session = commitLedgerMovement(session, movement)
+    session = finishLedgerDraft(updateLedger(session, { selectedMovementId: id, splitDraft: undefined,
+      movementOrigin: 'transactions' }), screen, id)
+    destination = 'transaction'
+  }
+  if (['income_new', 'child_transaction_new'].includes(screen)
+    && ['button_2208', 'button_3372'].includes(nodeId ?? '')) {
+    const income = screen === 'income_new'
+    const account = financeAccount(session, income ? 'main' : ledger.childAccountId ?? '')
+    if (!account || account.archived) return ledgerFailure(session, screen, 'account')
+    const payee = field(session, screen, income ? 'input_2204' : 'input_3369', income ? 'Harbour Studio' : 'Corner Shop').trim()
+    const amount = positive(field(session, screen, income ? 'input_2205' : 'input_3370', income ? '300.00' : '8.00'),
+      account.currency)
+    const date = income ? field(session, screen, 'input_2206', '2026-10-28') : '2026-11-04'
+    if (!payee) return ledgerFailure(session, screen, 'required')
+    if (amount === undefined) return ledgerFailure(session, screen, 'amount')
+    if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
+    const id = ledgerDraftId(session, screen)
+    if (!ledger.submissions[screen]) session = commitLedgerMovement(session, { id, payee, date, accountId: account.id,
+      account: account.name, currency: account.currency,
+      amount: ledgerAmount(income ? amount : -amount, account.currency),
+      category: income ? 'Client income' : 'Other expenses', kind: income ? 'income' : 'expense', reference: '',
+      history: ['Recorded locally'] })
+    session = finishLedgerDraft(updateLedger(session, { selectedMovementId: id }), screen, id)
+    destination = income ? 'income_saved' : 'child_transactions'
+  }
+  if (screen === 'transaction_edit' && nodeId === 'button_645') {
+    if (!movement) return ledgerFailure(session, screen, 'review')
+    if (movementLocked(session, movement.id)) return { session, destination: 'locked_transaction' }
+    const account = activeAccount(session, field(session, screen, 'select_642'))
+    if (!account || account.currency !== movement.currency) return ledgerFailure(session, screen, 'account')
+    const amount = positive(field(session, screen, 'input_638'), account.currency)
+    const date = field(session, screen, 'input_639')
+    if (amount === undefined) return ledgerFailure(session, screen, 'amount')
+    if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
+    const next = { ...movement, date,
+      amount: ledgerAmount(Number(movement.amount) < 0 ? -amount : amount, account.currency),
+      accountId: account.id, account: account.name, category: field(session, screen, 'select_641'),
+      note: field(session, screen, 'input_643'), tags: field(session, screen, 'input_644') }
+    if (next.splits && Math.abs(ledgerMinor(next.amount, next.currency)!)
+      !== next.splits.reduce((sum, row) => sum + ledgerMinor(row.amount, next.currency)!, 0)) delete next.splits
+    if (JSON.stringify(next) !== JSON.stringify(movement)) session = commitLedgerMovement(session,
+      { ...next, history: [...movement.history ?? [], `Corrected ${date}: ${next.amount} ${next.currency}`] })
+    session = updateLedger(session, { error: undefined })
+    destination = ledgerDetailRoute(movement.id)
+  }
+  if (['office_split', 'transaction_split'].includes(screen) && nodeId === 'button_662') {
+    if (!movement) return ledgerFailure(session, screen, 'review')
+    if (movementLocked(session, movement.id)) return { session, destination: 'locked_transaction' }
+    const splits = [['input_654', 'select_655'], ['input_657', 'select_658']].map(([amount, category]) => ({
+      amount: field(session, screen, amount!), category: field(session, screen, category!),
+    }))
+    const amounts = splits.map(row => ledgerMinor(row.amount, movement!.currency))
+    if (amounts.some(amount => amount === undefined || amount < 0)
+      || amounts.reduce<number>((sum, amount) => sum + (amount ?? 0), 0)
+        !== Math.abs(ledgerMinor(movement.amount, movement.currency)!)) {
+      return ledgerFailure(session, screen, 'split')
+    }
+    if (ledger.splitDraft?.id === movement.id) {
+      session = updateLedger(session, { splitDraft: { ...movement, splits }, error: undefined })
+      return { session: clearLedgerFields(session, screen), destination: 'transaction_new' }
+    }
+    if (JSON.stringify(splits) !== JSON.stringify(movement.splits)) {
+      session = commitLedgerMovement(session, { ...movement, splits })
+    }
+    session = updateLedger(session, { error: undefined })
+    destination = ledgerDetailRoute(movement.id)
+  }
+  if (screen === 'transaction_location' && ['button_668', 'button_669'].includes(nodeId ?? '')) {
+    if (!movement) return ledgerFailure(session, screen, 'review')
+    if (movementLocked(session, movement.id)) return { session, destination: 'locked_transaction' }
+    session = commitLedgerMovement(session, { ...movement,
+      location: nodeId === 'button_669' ? '' : field(session, screen, 'input_665').trim() })
+    session = clearLedgerFields(session, screen)
+    destination = ledgerDetailRoute(movement.id)
+  }
+  if (screen === 'transaction_delete' && nodeId === 'button_650') {
+    if (!movement) return { session, destination: 'transactions' }
+    if (movementLocked(session, movement.id)) return { session, destination: 'locked_transaction' }
+    session = commitLedgerMovement(session, { ...movement, deleted: true })
+    if (movement.id === 'office') session = { ...session, state: { ...session.state, evidence_linked: false } }
+  }
+  if (screen === 'transaction_edit' && (nodeId === 'button_646'
+    || destination === 'transaction' && nodeId !== 'button_645')) {
+    session = clearLedgerFields(session, screen)
+    destination = ledgerDetailRoute(movement?.id ?? 'office')
+  }
+  if (['office_split', 'transaction_split', 'transaction_location'].includes(screen)
+    && destination && !['transaction_edit', 'transaction_delete'].includes(destination)
+    && !['button_662', 'button_668', 'button_669'].includes(nodeId ?? '')) {
+    session = clearLedgerFields(session, screen)
+    if (screen === 'office_split' && ledger.splitDraft) destination = 'transaction_new'
+  }
+  return { session, destination }
+}

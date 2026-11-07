@@ -42,5 +42,23 @@
     "details": "Podrobnosti",
     "amountStatus": "Částka / stav",
     "range": "{{start}}–{{end}} z {{total}}"
+  },
+  "ledgerValidation": {
+    "required": "Vyplňte povinná pole.",
+    "amount": "Zadejte konečnou částku s počtem desetinných míst podporovaným měnou.",
+    "date": "Zadejte platné datum.",
+    "account": "Vyberte aktivní účet s odpovídající měnou.",
+    "split": "Součet částek kategorií musí odpovídat celkové částce transakce.",
+    "difference": "Před dokončením se zůstatek výpisu musí shodovat se spárovaným zůstatkem.",
+    "review": "Před zaúčtováním tento záznam zkontrolujte.",
+    "mapping": "Vybrané mapování neodpovídá dostupným zdrojovým sloupcům."
+  },
+  "ledgerControls": {
+    "reviewCardPayment": "Zkontrolovat platbu kartě",
+    "recordCardPayment": "Zaznamenat platbu kartě",
+    "recordPurchase": "Zaznamenat nákup",
+    "matchRefund": "Spárovat zbývající vratku",
+    "reviewMatching": "Zkontrolovat párování",
+    "reopenAndEdit": "Znovu otevřít a upravit {{name}}"
   }
 }

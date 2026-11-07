@@ -27,6 +27,9 @@ import { readTeamContentContext } from '../../../lib/team-content-context'
 import { financeInventory } from './finance-inventory'
 import { financePageIcon } from './finance-navigation'
 import { IdentityTile } from '../../primitives/IdentityTile'
+import { ledgerFieldValues } from './ledger-record'
+import { ledgerMatchingLabel } from './ledger-reconciliation'
+import { ledgerMovementForScreen } from './ledger-identity'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -100,11 +103,15 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
   const runtime: MockRuntime = {
     screenId,
     state: snapshot.state,
-    labels: Object.fromEntries((screen?.context ?? []).flatMap(node => {
+    labels: { button_2916: t('ledgerControls.reviewCardPayment'), button_2919: t('ledgerControls.recordCardPayment'),
+      button_2652: t(`ledgerControls.${ledgerMatchingLabel(snapshot)}`),
+      button_3237: t('ledgerControls.reopenAndEdit', { name: ledgerMovementForScreen(snapshot, screenId)?.payee ?? '' }),
+      button_3372: t('ledgerControls.recordPurchase'), button_3379: t('ledgerControls.recordPurchase'),
+      ...Object.fromEntries((screen?.context ?? []).flatMap(node => {
       const key = (navigation.controls as Record<string, string>)[node.id]
       return key ? [[node.id, t(key)]] : []
-    })),
-    fields: { ...receiptFieldValues(screenId, snapshot),
+    })) },
+    fields: { ...receiptFieldValues(screenId, snapshot), ...ledgerFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])) },
     act, navigate,
@@ -140,6 +147,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
     <PageBody>
       <div className="grid min-w-0 gap-3">
       {downloadFailed ? <p role="alert">{t('downloadFailed')}</p> : null}
+      {snapshot.records.ledger.error?.screen === screenId
+        ? <p role="alert">{t(`ledgerValidation.${snapshot.records.ledger.error.key}`)}</p> : null}
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">

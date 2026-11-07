@@ -42,5 +42,23 @@
     "details": "Details",
     "amountStatus": "Betrag / Status",
     "range": "{{start}}–{{end}} von {{total}}"
+  },
+  "ledgerValidation": {
+    "required": "Füllen Sie die Pflichtfelder aus.",
+    "amount": "Geben Sie einen endlichen Betrag mit den für die Währung zulässigen Dezimalstellen ein.",
+    "date": "Geben Sie ein gültiges Datum ein.",
+    "account": "Wählen Sie ein aktives Konto mit einer passenden Währung.",
+    "split": "Die Kategoriebeträge müssen zusammen den Gesamtbetrag der Transaktion ergeben.",
+    "difference": "Vor dem Abschluss müssen der Auszugssaldo und der abgeglichene Saldo übereinstimmen.",
+    "review": "Prüfen Sie diesen Eintrag vor dem Buchen.",
+    "mapping": "Die gewählte Zuordnung passt nicht zu den verfügbaren Quellspalten."
+  },
+  "ledgerControls": {
+    "reviewCardPayment": "Kartenzahlung prüfen",
+    "recordCardPayment": "Kartenzahlung buchen",
+    "recordPurchase": "Einkauf buchen",
+    "matchRefund": "Verbleibende Erstattung abgleichen",
+    "reviewMatching": "Abgleich prüfen",
+    "reopenAndEdit": "Erneut öffnen und {{name}} bearbeiten"
   }
 }

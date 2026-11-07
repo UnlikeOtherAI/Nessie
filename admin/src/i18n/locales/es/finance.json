@@ -42,5 +42,23 @@
     "details": "Detalles",
     "amountStatus": "Importe / estado",
     "range": "{{start}}–{{end}} de {{total}}"
+  },
+  "ledgerValidation": {
+    "required": "Completa los campos obligatorios.",
+    "amount": "Introduce un importe finito con los decimales permitidos para la moneda.",
+    "date": "Introduce una fecha válida.",
+    "account": "Elige una cuenta activa con una moneda compatible.",
+    "split": "La suma de los importes por categoría debe coincidir con el total de la transacción.",
+    "difference": "El saldo del extracto y el saldo conciliado deben coincidir antes de finalizar.",
+    "review": "Revisa este registro antes de contabilizarlo.",
+    "mapping": "La asignación seleccionada no coincide con las columnas disponibles en el archivo de origen."
+  },
+  "ledgerControls": {
+    "reviewCardPayment": "Revisar el pago de la tarjeta",
+    "recordCardPayment": "Registrar el pago de la tarjeta",
+    "recordPurchase": "Registrar la compra",
+    "matchRefund": "Conciliar el reembolso restante",
+    "reviewMatching": "Revisar la conciliación",
+    "reopenAndEdit": "Reabrir y editar {{name}}"
   }
 }

@@ -25,7 +25,7 @@ export const financeRecordNodes = (screen: MockScreen, state: MockState): MockNo
 }
 
 /** Replace once; projected replacement rows must not be visited again. */
-export const replaceFinanceRecords = (screen: MockScreen, rows: MockNode[]): MockScreen => {
+export const replaceFinanceRecords = (screen: MockScreen, rows: MockNode[], unconditional = false): MockScreen => {
   let inserted = false
   const walk = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => {
     if (node.pane) return [node]
@@ -33,9 +33,13 @@ export const replaceFinanceRecords = (screen: MockScreen, rows: MockNode[]): Moc
       if (inserted) return []
       inserted = true
       return [{ ...node, interaction: undefined, component: 'section', props: {},
+        ...unconditional ? { visibility: undefined } : {},
         layout: { type: 'stack', gap: 0, separators: 'between' }, children: rows }]
     }
-    return [{ ...node, ...node.children ? { children: walk(node.children) } : {} }]
+    const before = inserted
+    const children = node.children ? walk(node.children) : undefined
+    return [{ ...node, ...children ? { children } : {},
+      ...unconditional && !before && inserted ? { visibility: undefined } : {} }]
   })
   return { ...screen, content: walk(screen.content) }
 }

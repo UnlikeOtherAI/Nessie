@@ -1,5 +1,6 @@
 import type { MockFormState } from './mock-form-state'
 import type { MockAction, MockNode, MockScreen, MockState } from './mock-types'
+import { initialLedgerRecords, type LedgerRecords } from './ledger-model'
 
 export type ReceiptLine = { description: string; quantity: string; price: string; tax: string }
 export type FinanceCategory = {
@@ -8,6 +9,11 @@ export type FinanceCategory = {
 export type FinanceMovement = {
   id: string; payee: string; reference: string; date: string; account: string
   amount: string; currency: string; category: string
+  accountId?: string; kind?: 'expense' | 'income' | 'refund' | 'transfer' | 'fee' | 'adjustment'
+  tags?: string; note?: string; location?: string; evidenceId?: string; transferId?: string; importId?: string
+  deleted?: boolean; revision?: number; locked?: boolean
+  splits?: { amount: string; category: string }[]
+  history?: string[]
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
@@ -17,6 +23,7 @@ export type FinanceRecords = {
   invoiceNotes: string
   movements: Record<string, FinanceMovement>
   rates: FinanceRate[]
+  ledger: LedgerRecords
 }
 export type FinanceSession = MockFormState & {
   state: MockState; records: FinanceRecords; epoch: number; menuScreen: string
@@ -28,7 +35,7 @@ export const initialFinanceRecords = (): FinanceRecords => ({
   office: { type: 'Receipt', supplier: 'OfficeLab', reference: 'OL-1082', date: '2026-11-02',
     currency: 'GBP — British pound', net: '100.00', tax: '20.00', total: '120.00',
     category: 'Office supplies', tags: 'Studio, November' },
-  receiptLines: [], categories: [], invoiceNotes: '', movements: {}, rates: [],
+  receiptLines: [], categories: [], invoiceNotes: '', movements: {}, rates: [], ledger: initialLedgerRecords(),
 })
 
 export const financeField = (session: FinanceSession, screen: string, id: string, initial = ''): string =>
