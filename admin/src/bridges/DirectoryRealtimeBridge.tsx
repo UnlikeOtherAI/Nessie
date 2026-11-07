@@ -1,7 +1,7 @@
 import { refreshPersonDirectory } from '../facades/users/directory-realtime'
 import { userKeys } from '../facades/users/keys'
 import type { UserRecord } from '../lib/api-client'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -10,6 +10,9 @@ import { refreshAgentRecord } from '../facades/agents/record-realtime'
 import { refreshDirectoryRecord } from '../facades/navigation-directory/refresh'
 import { refreshClientsDirectory } from '../facades/comms/directory'
 import { refreshKnowledgeDirectory } from '../facades/knowledge/directory-realtime'
+import { reconcileChannelDocuments } from '../facades/navigation-directory/recovery'
+import { subscribeToAppForeground } from '../lib/native-app-foreground'
+import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 
 /** One directory subscriber for every admitted team cache, including document windows. */
 export const DirectoryRealtimeBridge = () => {
@@ -19,12 +22,22 @@ export const DirectoryRealtimeBridge = () => {
   const organizationId = me?.context.organizationId
   const userId = me?.user.id
   const teamId = me?.context.teamId
+  const connected = useRef(false)
   useEffect(() => {
     if (!token || !organizationId || !userId) return
+    const context = readTeamContentContext()
+    const reconcile = () => { if (isCurrentTeamContent(context)) void reconcileChannelDocuments(cache) }
+    const stopForeground = subscribeToAppForeground(reconcile)
+    window.addEventListener('online', reconcile)
     const subscription = subscribeAgentActivity(token, {
       scope: { organizationId, userId, channelIds: [], dashboardIds: [] },
       onState: () => undefined,
       onMessage: (message) => {
+        if (message.type === 'subscribed') {
+          if (connected.current) reconcile()
+          connected.current = true
+          return
+        }
         if (message.type !== 'event' || message.event !== 'directory.updated') return
         const event = message.data
         if (event.kind === 'person') {
@@ -42,7 +55,11 @@ export const DirectoryRealtimeBridge = () => {
         void refresh.catch(() => undefined)
       },
     })
-    return () => subscription.unsubscribe()
+    return () => {
+      stopForeground()
+      window.removeEventListener('online', reconcile)
+      subscription.unsubscribe()
+    }
   }, [api, cache, organizationId, refreshSession, token, userId, teamId])
   return null
 }

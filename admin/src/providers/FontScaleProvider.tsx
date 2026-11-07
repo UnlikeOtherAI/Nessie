@@ -3,8 +3,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type PropsWithChildren,
 } from 'react'
@@ -33,7 +33,7 @@ const SCALES = [
 
 // Root html font-size per scale. All type is rem-based (Tailwind text-* and
 // --font-size-base), so changing this scales every page's typography.
-// Mirrored by the pre-paint bootstrap in admin/index.html; change both together.
+// Applied in a layout effect after live session preferences, before content paints.
 const ROOT_FONT_SIZE: Record<FontScale, string> = {
   small: '14px',
   medium: '16px',
@@ -72,35 +72,23 @@ const writeLocalFontScale = (scale: FontScale): void => {
   }
 }
 
-const getStoredFontScale = (serverFontScale?: FontScale): FontScale =>
-  serverFontScale ?? getLocalFontScale() ?? 'medium'
+const getStoredFontScale = (serverFontScale: FontScale | undefined, signedIn: boolean): FontScale =>
+  serverFontScale ?? (signedIn ? 'medium' : getLocalFontScale() ?? 'medium')
 
 export const FontScaleProvider = ({ children }: PropsWithChildren) => {
   const { me } = useAuthSession()
   const { mutate: updatePreferences } = useUpdatePreferences()
   const serverFontScale = me?.user.preferences?.fontScale
-  const [fontScale, setFontScaleState] = useState<FontScale>(() => getStoredFontScale(serverFontScale))
+  const userId = me?.user.id
+  const signedIn = !!me
+  const [fontScale, setFontScaleState] = useState<FontScale>(() => getStoredFontScale(serverFontScale, !!me))
 
   useEffect(() => {
-    const nextScale = getStoredFontScale(serverFontScale)
+    const nextScale = getStoredFontScale(serverFontScale, signedIn)
     setFontScaleState((current) => (current === nextScale ? current : nextScale))
-  }, [serverFontScale])
+  }, [serverFontScale, signedIn, userId])
 
-  // Transfer a pre-login choice to the account on first sign-in (mirrors theme).
-  const transferred = useRef(false)
-  useEffect(() => {
-    if (!me || transferred.current || serverFontScale !== undefined) {
-      return
-    }
-
-    const localFontScale = getLocalFontScale()
-    if (localFontScale) {
-      transferred.current = true
-      updatePreferences({ fontScale: localFontScale })
-    }
-  }, [me, serverFontScale, updatePreferences])
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     writeLocalFontScale(fontScale)
     if (typeof document !== 'undefined') {
       document.documentElement.style.fontSize = ROOT_FONT_SIZE[fontScale]

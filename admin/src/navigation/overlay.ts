@@ -31,6 +31,7 @@ export const OVERLAY_LAYER = Object.freeze({
   sheetPopover: 65,
   modal: 70,
   modalPopover: 75,
+  nativePopover: 76,
   blocking: 80,
 })
 
@@ -43,6 +44,7 @@ export const OVERLAY_BACK_PRIORITY = Object.freeze({
   sheetPopover: 85,
   modal: 90,
   modalPopover: 95,
+  nativePopover: 96,
   blocking: 100,
 })
 

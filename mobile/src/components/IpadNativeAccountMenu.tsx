@@ -79,6 +79,7 @@ export const IpadNativeAccountButton = ({
       imageUrl={avatarUrl}
       initialsFallback="U"
       label={name ?? ''}
+      purpose="person"
       shape="circle"
       size={ACCOUNT_AVATAR_SIZE}
       textColor="#ffffff"

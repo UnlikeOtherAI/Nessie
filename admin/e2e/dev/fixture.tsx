@@ -22,6 +22,7 @@ import { dropActivitySockets, emitSessionChange, installFakeActivitySocket } fro
 import { REQUESTS, settle } from './requests'
 import { AttentionSession, answerAttention, attention, BellBar } from './attention'
 import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
+import { computerCacheResponse, installComputerCache } from './computer-cache'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -292,8 +293,18 @@ const answer = (url: string, init?: RequestInit): unknown => {
       snapshot: params.get('readings') === 'none' ? null : snapshot } }
   }
   if (url.includes('/access')) return { data: { canManage: false, executorId: STUDIO } }
-  if (url.startsWith('/api/executors')) return { data: state === 'first' ? [] : COMPUTERS.map((computer) =>
-    computer.id === STUDIO && !online ? { ...computer, status: 'offline' } : computer) }
+  if (url.startsWith('/api/executors')) {
+    if (params.get('inventory') === 'unavailable') return new Response(JSON.stringify({
+      error: { code: 'UNAVAILABLE', message: 'Fixture inventory is temporarily unavailable' },
+    }), { status: 503, headers: { 'content-type': 'application/json' } })
+    const computers = params.get('inventory') === 'changed'
+      ? [...COMPUTERS.filter((row) => row.id !== STUDIO).map((row) => row.id === MAXIS
+        ? { ...row, label: 'Maxis renamed', status: 'offline' } : row),
+      { ...COMPUTERS[0]!, id: '11111111-0000-4000-8000-000000000004', label: 'Build Mac' }]
+      : COMPUTERS
+    return { data: state === 'first' ? [] : computers.map((computer) =>
+      computer.id === STUDIO && !online ? { ...computer, status: 'offline' } : computer) }
+  }
   throw new Error(`Dev fixture has no answer for ${url}`)
 }
 
@@ -303,9 +314,10 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
   const result = answer(pathname + search, init)
-  return Promise.resolve(result instanceof Response ? result : new Response(JSON.stringify(result), {
+  const response = result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
-  }))
+  })
+  return computerCacheResponse(response, pathname === '/api/executors' && params.get('cache') === 'hold')
 }) as typeof window.fetch
 
 const noAction = () => undefined
@@ -343,6 +355,7 @@ const Fixture = () => {
 if (params.get('live') === '1') installFakeActivitySocket()
 const client = createApiClient({ baseUrl: '', token: 'dev-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+installComputerCache(queries, params)
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Dev fixture root is missing.')
 document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'

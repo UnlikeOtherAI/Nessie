@@ -1,4 +1,4 @@
-import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
+import { hashKey, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { z } from 'zod'
 
 export const READ_CACHE_KEY = 'nessie.read-cache.v2'
@@ -29,32 +29,45 @@ const SnapshotSchema = z.object({
 type Entry = z.infer<typeof SnapshotSchema>['entries'][number]
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 type Projection = { json: string; updatedAt: number }
+type Confirmed = Projection & { data: unknown }
+export type ReadRetirement = {
+  families: QueryKey[]
+  revisions: { key: QueryKey; update: (data: unknown) => unknown }[]
+}
 
 /** A bounded disk projection of selected React Query reads, never authority. */
-export const createReadQueryCache = ({ queryClient, storage, project, deniedFamilies, now = Date.now }: {
+export const createReadQueryCache = ({
+  queryClient, storage, project, deniedFamilies, retireDenied, retain, now = Date.now,
+}: {
   queryClient: QueryClient
   storage: () => Store
   project: (key: QueryKey, data: unknown) => unknown | undefined
   deniedFamilies?: (key: QueryKey) => QueryKey[]
+  retireDenied?: (key: QueryKey) => ReadRetirement
+  /** Durable navigation metadata, still subject to scope retirement and live refusal. */
+  retain?: (key: QueryKey) => boolean
   now?: () => number
 }) => {
   let scope: string | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let unsubscribe: (() => void) | undefined
+  let unsubscribeMutations: (() => void) | undefined
   let lastSerialized: string | undefined
   const persisted = new Map<string, Projection>()
   const observed = new Map<string, Projection>()
+  const confirmed = new Map<string, Confirmed>()
+  const serverReads = new WeakMap<Query, { data: unknown; updatedAt: number }>()
   const remove = () => {
     lastSerialized = undefined
     persisted.clear()
     try { storage().removeItem(READ_CACHE_KEY) } catch { /* Storage is optional. */ }
   }
   const cancelSave = () => { clearTimeout(timer); timer = undefined }
-  const fresh = (at: number) => at <= now() && now() - at < READ_CACHE_MAX_AGE
+  const fresh = (key: QueryKey, at: number) => at <= now() && (retain?.(key) || now() - at < READ_CACHE_MAX_AGE)
   const projectQuery = (
     key: QueryKey, data: unknown, updatedAt: number,
   ): (Projection & { data: unknown }) | undefined => {
-    if (data === undefined || !fresh(updatedAt)) return undefined
+    if (data === undefined || !fresh(key, updatedAt)) return undefined
     const projected = project(key, data)
     return projected === undefined ? undefined : { json: JSON.stringify(projected), data: projected, updatedAt }
   }
@@ -62,22 +75,24 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
   const flush = () => {
     cancelSave()
     if (!scope) return
-    if (queryClient.isMutating()) { timer = setTimeout(flush, 1_000); return }
     try {
       const entries: Entry[] = []
       const next = new Map<string, Projection>()
       let size = JSON.stringify({ version: READ_CACHE_VERSION, scope, entries: [] }).length
       const queries = queryClient.getQueryCache().getAll()
-        .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+        .sort((a, b) => Number(Boolean(retain?.(b.queryKey))) - Number(Boolean(retain?.(a.queryKey)))
+          || b.state.dataUpdatedAt - a.state.dataUpdatedAt)
       for (const query of queries) {
-        const value = projectQuery(query.queryKey, query.state.data, query.state.dataUpdatedAt)
+        const value = queryClient.isMutating() ? confirmed.get(query.queryHash)
+          : projectQuery(query.queryKey, query.state.data, query.state.dataUpdatedAt)
         if (!value) { observed.delete(query.queryHash); continue }
+        if (!fresh(query.queryKey, value.updatedAt)) continue
         observed.set(query.queryHash, value)
         if (entries.length === MAX_ENTRIES) continue
         const previous = persisted.get(query.queryHash)
         // An identical successful refresh renews age only when needed. Ordinary
         // realtime notifications must not rewrite an otherwise identical file.
-        const updatedAt = previous?.json === value.json && fresh(previous.updatedAt)
+        const updatedAt = previous?.json === value.json && fresh(query.queryKey, previous.updatedAt)
           && value.updatedAt - previous.updatedAt < RENEW_AFTER ? previous.updatedAt : value.updatedAt
         const entry = { key: [...query.queryKey], data: value.data, updatedAt }
         const length = JSON.stringify(entry).length + 1
@@ -101,6 +116,16 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
 
   const start = () => {
     unsubscribe?.()
+    unsubscribeMutations?.()
+    // An already restored projection is acknowledged display data. A pending
+    // optimistic write cannot replace it until its mutation has settled.
+    if (!queryClient.isMutating()) for (const query of queryClient.getQueryCache().getAll()) {
+      const value = projectQuery(query.queryKey, query.state.data, query.state.dataUpdatedAt)
+      if (value) confirmed.set(query.queryHash, value)
+    }
+    unsubscribeMutations = queryClient.getMutationCache().subscribe(() => {
+      if (scope && !queryClient.isMutating()) schedule()
+    })
     unsubscribe = queryClient.getQueryCache().subscribe((event) => {
       if (!scope || (event.type !== 'updated' && event.type !== 'removed')) return
       if (event.type === 'updated' && event.action.type === 'error') {
@@ -110,10 +135,23 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
           // A refused canonical family also clears its display projections.
           // A 401 ends all saved reads; narrower refusals stay in their family.
           const families = deniedFamilies?.(event.query.queryKey) ?? [event.query.queryKey]
+          if (status === 401) confirmed.clear()
+          else {
+            const retirement = retireDenied?.(event.query.queryKey)
+            families.push(...retirement?.families ?? [])
+            for (const { key, update } of retirement?.revisions ?? []) {
+              const hash = hashKey(key)
+              const previous = confirmed.get(hash)
+              const value = previous && projectQuery(key, update(previous.data), previous.updatedAt)
+              if (value) confirmed.set(hash, value)
+              else confirmed.delete(hash)
+              queryClient.setQueryData(key, update)
+            }
+          }
           const queries = status === 401 ? queryClient.getQueryCache().getAll()
             : families.flatMap((queryKey) => queryClient.getQueryCache().findAll({ queryKey }))
           // A known-refused file cannot wait for an unrelated pending mutation.
-          // Discard it synchronously; only the replacement write is deferred.
+          // Discard it synchronously before writing the remaining confirmed reads.
           remove()
           for (const query of queries) {
             // Cancellation is synchronous; suppress its normal rollback so it
@@ -130,6 +168,18 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
       const previous = observed.get(event.query.queryHash)
       const value = event.type === 'removed' ? undefined
         : projectQuery(event.query.queryKey, event.query.state.data, event.query.state.dataUpdatedAt)
+      if (event.type === 'updated' && event.action.type === 'success' && !event.action.manual) {
+        serverReads.set(event.query, { data: event.query.state.data, updatedAt: event.query.state.dataUpdatedAt })
+      }
+      const sourceKey = event.query.meta?.savedReadSource
+      const source = Array.isArray(sourceKey)
+        ? queryClient.getQueryCache().find({ queryKey: sourceKey, exact: true }) : undefined
+      const receipt = source && serverReads.get(source)
+      const fromServer = event.type === 'updated' && event.action.type === 'success' && (!event.action.manual
+        || (receipt && source?.state.data === receipt.data && source.state.dataUpdatedAt === receipt.updatedAt
+          && value?.updatedAt === receipt.updatedAt))
+      if (!value) confirmed.delete(event.query.queryHash)
+      else if (!queryClient.isMutating() || fromServer) confirmed.set(event.query.queryHash, value)
       if (value) observed.set(event.query.queryHash, value)
       else observed.delete(event.query.queryHash)
       if (previous?.json !== value?.json
@@ -147,7 +197,7 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
       queryClient.clear()
     }
     lastSerialized = undefined
-    persisted.clear(); observed.clear()
+    persisted.clear(); observed.clear(); confirmed.clear()
     scope = nextScope
     try {
       const raw = storage().getItem(READ_CACHE_KEY)
@@ -162,6 +212,7 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
         const hash = hashKey(entry.key)
         persisted.set(hash, projected)
         observed.set(hash, projected)
+        confirmed.set(hash, projected)
         const existing = queryClient.getQueryState(entry.key)
         if (existing && existing.dataUpdatedAt >= entry.updatedAt) continue
         queryClient.setQueryData(entry.key, projected.data, { updatedAt: entry.updatedAt })
@@ -173,8 +224,11 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
   }
   return {
     activate,
-    clear: () => { scope = null; cancelSave(); observed.clear(); remove() },
+    clear: () => { scope = null; cancelSave(); observed.clear(); confirmed.clear(); remove() },
     flush, start,
-    stop: () => { flush(); cancelSave(); unsubscribe?.(); unsubscribe = undefined },
+    stop: () => {
+      flush(); cancelSave(); unsubscribe?.(); unsubscribe = undefined
+      unsubscribeMutations?.(); unsubscribeMutations = undefined
+    },
   }
 }

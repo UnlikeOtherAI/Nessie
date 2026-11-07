@@ -86,6 +86,17 @@ test('the owner is linked straight to the agent’s Settings → Model; others a
   assert.doesNotMatch(other, /admin\/agents/)
 })
 
+test('an owner with no open sign-in is told to sign in, never to choose the model again', () => {
+  const reason = 'This agent’s local model needs its owner signed in to Nessie in this team'
+  const owner = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true, reason,
+    remedy: 'owner-sign-in' })
+  assert.match(owner, /Sign in to Nessie in this team, then send your message again\.$/)
+  const teammate = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false, reason,
+    remedy: 'owner-sign-in' })
+  assert.match(teammate, /It works again as soon as they sign in\.$/)
+  for (const notice of [owner, teammate]) assert.doesNotMatch(notice, /Choose again|Settings → Model|repair/i)
+})
+
 test('a computer not shared with the team names who can share it', () => {
   const notice = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false,
     reason: 'This agent’s model runs on a computer that is not shared with this team', remedy: 'share' })

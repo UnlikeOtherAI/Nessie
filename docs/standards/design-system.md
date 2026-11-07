@@ -26,15 +26,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
 - Switcher: `ThemeProvider` (`admin/src/providers/`) + Appearance page
   (`/settings/appearance`); the choice persists on `User.preferences.theme` for
   signed-in users, so web, desktop, and mobile use the same account theme, and
-  in **three** `localStorage` keys for the logged-out screen and for a themed
-  first paint — `nessie.theme.choice` (what the person picked, written only by
-  the picker), `nessie.theme.applied` (what was last on screen) and
-  `nessie.theme.css` (the organisation palette's rule, a hint the API's answer
-  replaces on every load). They replaced the single `nessie.theme`, which
-  conflated a choice with a default: the apply effect wrote its own default
-  back as though it were a pick, and first sign-in copied it onto the account,
-  so every row read `'sandstone'` and no organisation default could ever reach
-  an existing person.
+  the account remains authoritative. Cached names in `nessie.theme.choice`,
+  `nessie.theme.applied` and `nessie.theme.css` never select a new document's
+  first theme. The blocking bootstrap paints the existing waiting surface in
+  neutral colours; the live session and required appearance reads resolve
+  before screens mount. Only an explicit signed-out pick staged in
+  `nessie.theme.pending-choice` may transfer to an account without a choice.
+  An old global name cannot overwrite the account or its team default.
+  Ordering, outage recovery and native avatar checks follow
+  [startup appearance](../testing/startup-appearance.md).
 - The Appearance page opens with the **Navigation style** card
   (`NavigationStylePanel`): a `Select`, Classic or Tree, that saves the moment
   it changes and says so (`useNavigationStyleSetting`), stored on
@@ -44,7 +44,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   [reply-threads.md](reply-threads.md) ("Navigation style").
 - Adding a theme = add a `[data-theme]` block (redeclare every token) + register
   the id in `ThemeProvider`. See [docs/plans/2026-06-10-design-system-theming.md](../plans/2026-06-10-design-system-theming.md).
-  The id is also listed in `admin/index.html` (first paint), `theme-storage.ts`,
+  The id is also listed in `theme-storage.ts`,
   `UserPreferencesSchema` in `@nessie/schemas`, and `SsoThemeSchema` +
   `UOA_SIGN_IN_THEMES` in the API, which hand the hosted sign-in page concrete
   colours.
@@ -66,7 +66,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   separation, using flat navigation tokens instead of copying its gradient.
   Shared typography and each person’s text-size preference remain unchanged. The Appearance swatch and hosted
   sign-in use the same white content palette. System follows Midnight in dark
-  mode and Daylight in light mode, including first paint and hosted sign-in
+  mode and Daylight in light mode after appearance resolution, and hosted sign-in
   counterparts for uploaded dark palettes.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
@@ -700,6 +700,10 @@ rules.
   (the theme strip) under the row's words. A row that leads to another page is
   `SettingsLinkRow`: the whole row is the link and ends in a chevron. A home's
   child destinations are one group of those rows, never a button per row.
+  Multi-field identity forms (team name/address and organisation name) use
+  `settings-group-inset` with the shared `FormField` labels above their inputs.
+  Do not place these forms inside a trailing `SettingsRow` control: its
+  intrinsic width can squeeze the row label and push fields outside the card.
 - **A record with something to change** is a `Row` in a `RowList` whose
   `trailing` holds the control — People shows each person's role as the
   dropdown that changes it. What is done rarely to a record (deactivate, hand

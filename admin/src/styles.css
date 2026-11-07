@@ -1,6 +1,19 @@
 @import 'tailwindcss';
 @import './components/shared/site-agent-product.css';
 
+/* A neutral waiting surface while live account/team appearance is resolved.
+   Cached theme names never color startup or an account/team transition. */
+:root[data-appearance='pending'] {
+  color-scheme: light;
+  --rail: #f4f5f7 !important;
+  --main: #f4f5f7 !important;
+  --panel: #f4f5f7 !important;
+  --tx: #606875 !important;
+  --tx2: #606875 !important;
+  --overlay: #dde1e7 !important;
+  --accent: #606875 !important;
+}
+
 /* The diagram shares the work surface palette, including organization themes.
    Generated Mermaid styles never choose product colors or download resources. */
 .team-diagram { min-width: 0; width: 100%; }
@@ -170,6 +183,7 @@
   --layer-sheet-popover: 65;
   --layer-modal: 70;
   --layer-modal-popover: 75;
+  --layer-native-popover: 76;
   --layer-blocking: 80;
 }
 

@@ -29,7 +29,9 @@ export type MockScreen = {
 export type MockRuntime = {
   state: MockState
   fields: Record<string, string>
-  act: (actions: MockAction[]) => void
+  act: (actions: MockAction[], nodeId?: string) => void
+  labels?: Record<string, string>
+  compactControls?: boolean
   field: (id: string, value: string) => void
   navigate: (route: string) => void
 }
@@ -53,3 +55,8 @@ export const visibleNode = (node: MockNode, state: MockState): boolean => {
   if (condition.type !== 'state_equals') throw new Error(`Unsupported Finance condition ${condition.type}`)
   return state[condition.key ?? ''] === condition.equals
 }
+
+/** Header containers retain the same conditions as controls in the page body. */
+export const visibleHeaderControls = (nodes: MockNode[], state: MockState): MockNode[] =>
+  nodes.flatMap(node => !visibleNode(node, state) ? [] : node.component === 'button'
+    ? [{ ...node, props: boundProps(node, state) }] : visibleHeaderControls(node.children ?? [], state))

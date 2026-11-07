@@ -443,7 +443,9 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
-See [executor focused gates](executor-focused-gates.md) and [Computers menu and monitor checks](dev-computers.md).
+See [executor focused gates](executor-focused-gates.md) and [Computers menu and monitor checks](dev-computers.md),
+including the scoped saved-read `test:menu-loading` gate and local headless
+`test:e2e:computer-cache` reload/reconciliation journey.
 
 ## Folder sync
 
@@ -629,6 +631,14 @@ follow [the return-visit startup guide](startup-snapshot.md).
 
 ## Chat transcripts
 
+Channel first-history rendering uses admin `test:chat-virtualization` (unit),
+`test:ui:channel-history` (local rendering), and local headless
+`test:e2e:channel-history-loading`. Run the first two through Turbo with
+`--filter=@nessie/admin`. The browser gate covers 55 delayed initial messages,
+newest-message positioning and cached Back/Forward at desktop/phone widths;
+see [Channels menu loading](channel-menu-loading.md). It uses a controlled HTTP
+boundary and needs no database or native build. UI tasks never run in CI.
+
 Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
 through Turbo on `@nessie/api` and `@nessie/runtime`, with an exclusive migrated `DATABASE_URL`, UTC
 and the hosted test encryption ring. The local headless
@@ -680,6 +690,16 @@ The [original-source gates](uoa-authority-gates.md#board-source-original-credent
 cover Board, Dashboard, Clients, native withdrawal and worker continuations.
 
 ## Live directory rows
+
+Channels/Documents cache restoration and recovery use admin
+`test:channel-doc-cache` (unit), `test:ui:channel-doc-cache` (local component
+rendering), and local headless `test:e2e:channel-doc-cache`. The first two run
+through Turbo with `--filter=@nessie/admin`. The browser fixture runs on the
+assigned worktree ports and exercises 1280/390 px plus iOS/Android bridge touch
+refresh. No database, native build or production access is needed for this
+client-only gate. See [Documents menu loading](document-menu-loading.md) and
+[screenshot evidence](../evidence/channel-doc-cache/README.md). UI tasks never
+run in CI.
 
 `test:live-directory` through Turbo on `@nessie/admin` and `@nessie/api`, with
 `DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
@@ -913,7 +933,7 @@ with `DATABASE_URL` exported. The two route suites cover the team profile and
 legacy project settings doorway, the signed upstream PUT and normalized name,
 provider refusals and outages, missing identity, selected-team isolation,
 organisation administration, unchanged names and ordinary local project edits.
-No admin rendering or native inputs change in this backend gate.
+No admin rendering or native inputs change in this backend gate. The local headless [profile forms journey](team-organization-profile.md) covers layout and rename controls.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility
@@ -940,6 +960,7 @@ employment-link policy, local browser journey and manual follow-up checks.
 Board connected sources: see [board source settings](board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
 
 Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navigation.md).
+Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).
 
 ## Live Computers and conversations
 
@@ -966,3 +987,13 @@ process flow with a scripted provider. Invoke it through Turbo (public checkout:
 //#test:conversation-control with scripts/turbo.public.json). Source Windows
 launches can be rejected by installed custody; do not bypass that refusal or
 claim installed inference from the read-only probes.
+
+## Superuser section rollout
+
+`pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
+Finance/Dev flag decision (export `DATABASE_URL`; this gate has no database calls).
+`pnpm --filter @nessie/admin test:e2e:section-features` runs locally and headlessly
+against the Finance entry fixture: member, owner, admin and superuser navigation,
+desktop and phone, native overflow and Clients doorway, and denied direct links.
+Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
+section gate and navigation controls; unrelated backend reads are synthetic.

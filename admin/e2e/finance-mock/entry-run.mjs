@@ -14,6 +14,14 @@ try {
   for (const { width, native } of views) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const page = await context.newPage()
+    let releaseMenu
+    const menuGate = new Promise(resolve => { releaseMenu = resolve })
+    let menuRequested = false
+    await page.route('**/FinanceSidebarContent.tsx*', async route => {
+      menuRequested = true
+      await menuGate
+      await route.continue()
+    })
     const errors = []
     page.on('pageerror', error => { errors.push(String(error)); console.error(String(error)) })
     page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
@@ -31,11 +39,18 @@ try {
       assert.equal(await navigation.getByRole('link', { name: 'Finance', exact: true }).count(), 0)
     } else {
       const control = navigation.getByRole(width === 1280 || native ? 'link' : 'button', { name: 'Finance', exact: true })
+      assert.equal(menuRequested, false, 'Finance data must not load before opening Finance')
       await control.click()
+      await page.locator('[data-skeleton="list"]').waitFor()
+      assert.equal(menuRequested, true)
+      await page.screenshot({ path: resolve(output, `finance-menu-loading-${width}${native ? '-native' : ''}.png`),
+        animations: 'disabled' })
+      releaseMenu()
       if (width === 390) await page.getByRole('navigation', { name: 'Finance', exact: true })
         .getByRole('link', { name: 'Overview', exact: true }).click()
       await page.locator('[data-finance-screen="overview"]').waitFor()
       await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
+      await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor({ state: width === 1280 ? 'visible' : 'hidden' })
       await page.screenshot({ path: resolve(output, `finance-entry-${width}${native ? '-native' : ''}.png`), animations: 'disabled' })
     }
     assert.deepEqual(errors, [])

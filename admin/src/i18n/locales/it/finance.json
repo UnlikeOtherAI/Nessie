@@ -18,5 +18,8 @@
     "reports": "Report",
     "preferences": "Preferenze",
     "review_map": "Tutte le schermate di esempio"
-  }
+  },
+  "switchTeam": "Cambia team",
+  "financeMenu": "Menu Finanze",
+  "uploadNotice": "I file restano su questo dispositivo. La demo prosegue con i file di esempio elencati sotto."
 }

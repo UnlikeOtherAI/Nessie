@@ -1,3 +1,5 @@
+import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
+import { useSectionFeatures } from '../navigation/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
@@ -124,7 +126,7 @@ const AdminShellGate = () => {
   }
 
   return (
-    <HostedBrowserEntry>
+    <SectionFeatureGate><HostedBrowserEntry>
     <TeamQueryProvider key={contentContext.generation}>
     <LocalBackProvider>
       {/* One persistent provider for the whole authenticated shell: its
@@ -139,7 +141,7 @@ const AdminShellGate = () => {
       </PhoneNavigationProvider>
     </LocalBackProvider>
     </TeamQueryProvider>
-    </HostedBrowserEntry>
+    </HostedBrowserEntry></SectionFeatureGate>
   );
 };
 
@@ -147,6 +149,7 @@ const AdminShellGate = () => {
 // useAdminShell starts several API queries; mounting it while an expired access
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
+  const sectionFeatures = useSectionFeatures();
   const { focusModeEnabled, toggleFocusMode, updating: focusUpdating } = useFocusMode();
   const { t: shellT } = useTranslation('shell');
   const { t: inboxT } = useTranslation('inbox');
@@ -385,7 +388,7 @@ const AuthenticatedAdminShellLayout = () => {
       <PushSurfacePresenceHeartbeat />
       <ToastProvider>
         <NewsNotificationBridge />
-        <DevSessionNotificationBridge />
+        {sectionFeatures.enabled('dev') ? <DevSessionNotificationBridge /> : null}
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>

@@ -1,3 +1,5 @@
+import { SectionFeatureGate } from '../../src/navigation/SectionFeatureGate'
+import { NativeTabMenu } from '../../src/layouts/admin-shell/NativeTabMenu'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
@@ -22,11 +24,20 @@ import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import '../../src/styles.css'
 
 const noop = () => undefined
-const native = new URLSearchParams(location.search).get('native') === '1'
+const params = new URLSearchParams(location.search)
+const native = params.get('native') === '1'
 if (native) Object.assign(window, { ReactNativeWebView: { postMessage: noop },
   __nessieNativeShell: { platform: 'ios', formFactor: 'phone',
     screenSections: ['channels', 'comms', 'projects', 'knowledge', 'admin', 'search'] } })
-const session = { me: null, token: null, sessionMode: 'local', listSignedInAccounts: async () => [],
+const session = { me: {
+  auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
+  session: { issuedAt: '2026-11-07T12:00:00Z', sessionId: 'section-feature-preview' },
+  memberships: [],
+  user: { id: 'feature-flag-reader', displayName: 'Preview reader', email: 'preview@example.test',
+    roleIds: [params.get('role') ?? 'member'], superAdmin: params.get('super') !== '0', preferences: {} },
+  context: { organizationId: 'preview-org', projectId: 'preview-project', teamId: 'preview-team' },
+  teams: [],
+}, token: null, sessionMode: 'local', listSignedInAccounts: async () => [],
   refreshSession: async () => undefined, applyMeResponse: async () => undefined } as unknown as AuthSessionContextValue
 const nativeFetch = window.fetch.bind(window)
 window.fetch = (input, init) => {
@@ -45,16 +56,18 @@ const Entry = () => {
     {!phone ? <SidebarRail pathname={pathname} onLogout={noop} onCreateAgent={noop}
       onCreateChannel={noop} onCreateMessage={noop} onCreateProject={noop} /> : null}
     {finance && !phone ? <div className="w-60 shrink-0"><FinanceSidebarNav /></div> : null}
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col pb-16 md:pb-0">
+    <main data-pathname={pathname} className="flex min-h-0 min-w-0 flex-1 flex-col pb-16 md:pb-0">
       {menu ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot>
         : finance ? <FinancePage /> : native ? <PhoneContextualRoot><CommsSidebarNav /></PhoneContextualRoot>
-          : <ScreenHeader title="Clients" />}
+          : <ScreenHeader title={pathname.startsWith('/dev') ? 'Computers' : 'Clients'} />}
     </main>
     {phone && !native ? <MobileTabBar /> : null}
+    {native ? <NativeTabMenu /> : null}
   </div></TeamOpeningProvider>
 }
-const router = createMemoryRouter([{ element: <NavigationFixtureFrame />,
-  children: [{ path: '*', element: <Entry /> }] }], { initialEntries: ['/comms'] })
+const router = createMemoryRouter([{ element: <SectionFeatureGate><NavigationFixtureFrame /></SectionFeatureGate>,
+  children: [{ path: '/finance/:screen', element: <Entry /> }, { path: '*', element: <Entry /> }] }],
+{ initialEntries: [params.get('path') ?? '/comms'] })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<AuthSessionContext.Provider value={session}>
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

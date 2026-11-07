@@ -50,7 +50,11 @@ The frontend-only Finance mock is reached from the native Clients menu on
 installed wrappers with fixed tabs. Its screen message uses their accepted
 Clients section while retaining the Finance path, title and Back action;
 wrappers advertising Finance receive its actual section. Browser and desktop
-navigation keep Finance immediately after Clients.
+navigation keep Finance immediately after Clients. Finance and Dev are visible
+only when the shared superuser section flag admits the reader. Native overflow
+filters those flags before listing destinations and excludes the wrapper’s four
+fixed tabs and the existing Clients-owned Finance doorway by identity; browser
+overflow slices its already-filtered tab list.
 An unsupported Finance list column retires the previous section's native
 creation controls instead of leaving them over the mock menu.
 
@@ -174,6 +178,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed
   organisation wordmark; neither image creates a second identity store.
+  Personal account pictures travel as bounded PNG, JPEG, WebP or SVG data URIs
+  read from the authenticated UOA relay. Their native decoder is separate from
+  the theme mark's PNG-only validation. Document-local blob URLs never cross
+  the bridge, and a new picture cannot reuse the previous picture's conversion.
 
 - **`nessie:screen-transition { from, to, direction, durationMs }`** — the
   stack is moving, so the bar moves with it. Posted from
