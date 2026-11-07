@@ -35,6 +35,8 @@ type ConfirmDialogProps = {
    */
   blocking?: boolean
   confirmLabel: string
+  /** Keeps a newly opened follow-up confirmation from accepting the opening gesture. */
+  confirmDisabled?: boolean
   /** Renders the confirm control as the danger action rather than the primary one. */
   destructive?: boolean
   /** Escape, the scrim and the close cross all land here, as does Cancel. */
@@ -48,6 +50,8 @@ type ConfirmDialogProps = {
    * pass its pending flag.
    */
   pending?: boolean
+  /** Full-width actions on narrow screens when translated labels need more room. */
+  stackActionsOnPhone?: boolean
   title: string
 }
 
@@ -55,12 +59,14 @@ export const ConfirmDialog = ({
   blocking = false,
   body,
   cancelLabel = 'Cancel',
+  confirmDisabled = false,
   confirmLabel,
   destructive = false,
   onCancel,
   onConfirm,
   open,
   pending = false,
+  stackActionsOnPhone = false,
   title,
 }: ConfirmDialogProps) => {
   // Focus opens on Cancel, not on the destructive control: a confirm reached by
@@ -78,7 +84,9 @@ export const ConfirmDialog = ({
     >
       {body ? <div className="text-sm text-[color:var(--tx3)]">{body}</div> : null}
 
-      <div className="flex justify-end gap-2 pt-5">
+      <div className={stackActionsOnPhone
+        ? 'flex select-none flex-col-reverse gap-2 pt-5 sm:flex-row sm:justify-end'
+        : 'flex select-none justify-end gap-2 pt-5'}>
         <button
           ref={cancelRef}
           className="admin-button admin-button-secondary"
@@ -95,7 +103,7 @@ export const ConfirmDialog = ({
             destructive ? 'admin-button-danger' : 'admin-button-primary',
           ].join(' ')}
           data-testid="confirm-dialog-confirm"
-          disabled={pending}
+          disabled={pending || confirmDisabled}
           onClick={onConfirm}
           type="button"
         >

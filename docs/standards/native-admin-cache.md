@@ -12,6 +12,11 @@ release, offer its update dialog or reload to enforce its accepted version.
 
 ## Release and activation
 
+Human-facing versions follow [admin release versions](admin-releases.md).
+Deployment allocates SemVer numbers in the durable archive; the content hash
+continues to own cache selection and integrity. The dialog shows both release
+numbers and can offer an update after failed API reads when the client is stale.
+
 `admin/scripts/native-admin-bundle.mjs` inventories the final Vite output before
 precompression. It includes the entry document, public boot scripts, all lazy
 screens, locale catalogs, fonts, images, workers and WASM. Preview fixtures,

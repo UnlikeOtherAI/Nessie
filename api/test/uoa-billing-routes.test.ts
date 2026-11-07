@@ -34,6 +34,32 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
   return app
 }
 
+test('money action bodies accept only an optional original context and independently permitted seats', async () => {
+  const app = makeApp('owner')
+  try {
+    const paths = ['/api/billing/credits/top-ups/offer-1',
+      '/api/billing/credits/auto-top-up/options/option-1/setup',
+      '/api/billing/credits/auto-top-up/options/option-1/select',
+      '/api/billing/credits/auto-top-up/disable', '/api/billing/credits/auto-top-up/recover',
+      '/api/billing/recurring-addons/offers/offer-1/subscribe',
+      '/api/billing/recurring-addons/subscriptions/sub-1/cancellation/preview',
+      '/api/billing/cancellation/preview', '/api/billing/actions/upgrade', '/api/billing/actions/portal']
+    for (const url of paths) {
+      for (const payload of [{ billing_context: '' }, { billing_context: 'x'.repeat(2049) },
+        { billing_context: null }, { billing_context: 'opaque', stripe_mode: 'live' },
+        { billing_context: 'opaque', body: {} }]) {
+        const response = await app.inject({ method: 'POST', url, payload })
+        assert.equal(response.statusCode, 400, `${url} ${JSON.stringify(payload)}`)
+        assert.equal(response.json().error.code, 'VALIDATION_ERROR')
+      }
+      for (const payload of [{}, { billing_context: 'original-display-context' }]) {
+        const response = await app.inject({ method: 'POST', url, payload })
+        assert.equal(response.statusCode, 503, `${url} reaches unconfigured UOA`)
+      }
+    }
+  } finally { await app.close() }
+})
+
 test('legacy summary and direct action routes are removed', async () => {
   const app = makeApp('owner')
   try {

@@ -10,4 +10,3 @@ exclusive migrated `DATABASE_URL`; see
 transport checks exact-team proof, retry after an outage and revocation without
 a database or live provider. The consent screen is verified
 headless against the local admin at `/settings/security?authorize=<request>`.
-

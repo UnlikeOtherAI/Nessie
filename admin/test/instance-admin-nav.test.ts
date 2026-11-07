@@ -113,6 +113,7 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
       ['/admin/advanced/agent-store-review', 'Agent Store review'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
+      ['/admin/advanced/danger', 'Danger'],
     ],
   )
   assert.equal(advanced().collapsedByDefault, true)
@@ -125,6 +126,17 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
   assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), true)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isSuperAdmin: true })), true)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), true)
+})
+
+test('Danger is last, red, and available only to a UOA organisation owner or admin', () => {
+  const danger = navItem('/admin/advanced/danger')
+  assert.equal(advanced().items.at(-1), danger)
+  assert.equal(danger.tone, 'danger')
+  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true, isOwner: true })), true)
+  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true, isAdmin: true })), true)
+  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true })), false)
+  assert.equal(isAdminNavItemVisible(danger, viewer({ isUoaSession: true, isSuperAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(danger, viewer({ isOwner: true })), false)
 })
 
 test('the organisation page is also reachable by an organisation admin', () => {

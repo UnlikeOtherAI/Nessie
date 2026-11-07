@@ -18,6 +18,7 @@ import { QueryProvider } from './QueryProvider'
 import { ShellEnvironmentProvider } from './ShellEnvironmentProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
+import { teamArchiveReceiptBasename } from '../lib/team-archive'
 
 // DesktopWindowFrame wraps the router rather than a layout: on the frameless
 // Windows and Linux shells the window controls and the resize border have to
@@ -65,6 +66,9 @@ const TenantRouterBootstrap = ({ renderTeamOpening, router }: TeamOpeningRendere
     const timer = window.setTimeout(() => setExpired(true), 30_000)
     return () => window.clearTimeout(timer)
   }, [host.isLoading])
+  const receiptBasename = teamArchiveReceiptBasename(window.location.pathname)
+  if (receiptBasename !== null) return <RoutedProviders basename={receiptBasename}
+    entryOrigin={null} routerSlot={router} />
   if (host.isError || (host.isLoading && expired)) {
     return <TenantRoutingUnavailable retry={() => window.location.reload()} />
   }

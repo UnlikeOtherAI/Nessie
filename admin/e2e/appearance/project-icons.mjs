@@ -115,19 +115,19 @@ try {
     await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204,
       headers: { 'access-control-allow-origin': '*' } }))
     await context.addInitScript(platform => {
-      window.__nessieNativeShell = { platform, formFactor: 'phone', navigation: 'tabs', navigationTabs: true,
+      window.__nessieNativeShell = { platform, formFactor: 'phone', navigation: 'tabs', navigationTabs: true, projectShortcuts: true,
         screenSections: ['channels', 'comms', 'projects', 'finance', 'dev', 'knowledge', 'admin', 'search'] }
       window.__projectIconMessages = []
       window.ReactNativeWebView = { postMessage: raw => window.__projectIconMessages.push(JSON.parse(raw)) }
     }, platform)
     try {
       await page.goto(`${adminUrl}/settings/appearance?tab=sections`)
-      await page.waitForFunction(() => window.__projectIconMessages.some(message => message.type === 'nessie:navigation-tabs'
-        && message.tabs.length >= 3
-        && message.tabs.slice(0, 3).every(tab => tab.iconDataUri?.startsWith('data:image/png;base64,'))
-        && new Set(message.tabs.slice(0, 3).map(tab => tab.iconDataUri)).size === 3))
+      await page.waitForFunction(() => window.__projectIconMessages.some(message => message.type === 'nessie:project-shortcuts'
+        && message.shortcuts.length >= 3
+        && message.shortcuts.slice(0, 3).every(tab => tab.image?.startsWith('data:image/png;base64,'))
+        && new Set(message.shortcuts.slice(0, 3).map(tab => tab.image)).size === 3))
       const icons = await page.evaluate(() => window.__projectIconMessages.filter(message =>
-        message.type === 'nessie:navigation-tabs').at(-1).tabs.slice(0, 3).map(tab => tab.iconDataUri))
+        message.type === 'nessie:project-shortcuts').at(-1).shortcuts.slice(0, 3).map(tab => tab.image))
       assert.equal(new Set(icons).size, 3)
       for (const icon of icons) {
         const png = Buffer.from(icon.split(',')[1], 'base64')
@@ -137,13 +137,12 @@ try {
       await changeProjectEmoji(page, () => page.evaluate(path => window.__nessieSelectTab(path),
         `/projects/${fixture.projectId}`), fixture)
       await page.waitForFunction(previous => window.__projectIconMessages.filter(message =>
-        message.type === 'nessie:navigation-tabs').at(-1)?.tabs[0].iconDataUri !== previous, icons[0])
+        message.type === 'nessie:project-shortcuts').at(-1)?.shortcuts[0].image !== previous, icons[0])
     } catch (error) {
       console.error(JSON.stringify({ platform, project: fixture.state.projects[0],
         body: (await page.locator('body').innerText()).slice(0, 700), messages: await page.evaluate(() =>
-        window.__projectIconMessages.filter(message => message.type === 'nessie:navigation-tabs').slice(-4)
-          .map(message => message.tabs.map(tab => ({ id: tab.id, bytes: tab.iconDataUri?.length,
-            suffix: tab.iconDataUri?.slice(-40) })))) }, null, 2))
+        window.__projectIconMessages.filter(message => message.type === 'nessie:project-shortcuts').slice(-4)
+          .map(message => message.shortcuts.map(tab => ({ id: tab.id, bytes: tab.image?.length })))) }, null, 2))
       throw error
     } finally { await context.close() }
   }

@@ -10,10 +10,11 @@ section has its navigation icon and name, up/down buttons, and a trailing
 three-bar pointer/touch/keyboard drag handle. Search participates in the desktop
 rail as well as the tabs. Projects can be added through the custom searchable
 dropdown in Add project, moved alongside sections and removed as shortcuts.
-Shortcuts use the emoji or uploaded picture from Project settings, with a 6 px
-corner link arrow. Unconfigured projects keep the standard folder. The section
-table, picker, rail, browser tabs and More menu reuse the existing ProjectAvatar.
-Removing a shortcut never deletes the project.
+The table, picker and navigation use the saved project picture or emoji. A small
+6 px corner arrow marks shortcuts; an unconfigured project uses the standard folder.
+Shortcuts show the project's picture or emoji, or a folder when neither is set.
+Project settings → General offers the same personal shortcut choice through its
+Add to sidebar/tab bar switch. Removing one never deletes the project.
 
 The account holds only product preferences: `navigationSections[teamId]` is an
 ordered list of section keys and `project:<uuid>` references. Each person has
@@ -42,12 +43,6 @@ Wrappers advertising `navigationTabs: true` consume the validated
 destinations. Native selection follows the stable section/project key when an
 order changes. iPhone keeps the first four items plus More; Android uses the same
 overflow when more than six destinations exist. Tablets use the shared web rail.
-The WebView resolves protected project pictures with the existing authenticated
-attachment cache and renders 72 × 72 PNG tab images, including the small arrow.
-Only project shortcuts may carry these inline images; native validation limits
-them to 48 KiB and 96 × 96 pixels. Attachment URLs and credentials stay in the
-WebView. A picture change republishes the icon; a failed picture read falls back
-to the emoji or folder.
 Sign-out retires the native list. Older installed wrappers retain their fixed
 tabs and the settings explain that a native app update is needed.
 
@@ -76,16 +71,15 @@ The shared table's existing rendering checks run locally through
 `node scripts/run-tests.mjs ui test/admin-data-table-interactions.test.tsx` in admin.
 No browser or React rendering tests run in CI.
 
-`pnpm --filter @nessie/admin test:e2e:project-navigation-icons` exercises configured
-emoji, uploaded pictures, unconfigured projects, the picker and phone More menu
-at 1280/390 px. It changes an emoji through Project settings, checks navigation
-updates and reload, refuses a picture read, and checks iOS/Android bridge image
-updates. Use `PROJECT_ICONS_EVIDENCE_DIR` for screenshot output and
-`PROJECT_ICONS_BASELINE=1` with `PROJECT_ICONS_SOURCE_ROOT` pointing to the actual
-base checkout for matching Before captures. `PROJECT_ICONS_NATIVE_FIXTURE=1`
-selects the same project data in the native fixture. The local XCTest journey
-`mobile/test/appearance-native/NativeProjectIconsTests.swift` checks tab order,
-opens the uploaded-picture project and captures the actual iPhone tab bar.
+`pnpm --filter @nessie/admin test:e2e:project-navigation-icons` checks the configured
+emoji, uploaded picture, default mark, picker and phone More menu at 1280/390 px.
+It changes an emoji through Project settings, checks immediate navigation updates
+and reload, refuses an image read and checks iOS/Android bridge image updates.
+Use `PROJECT_ICONS_EVIDENCE_DIR` for captures and `PROJECT_ICONS_BASELINE=1` with
+`PROJECT_ICONS_SOURCE_ROOT` pointing to the actual base for matching Before images.
+`PROJECT_ICONS_NATIVE_FIXTURE=1` selects the same projects in the native fixture;
+`mobile/test/appearance-native/NativeProjectIconsTests.swift` opens the picture
+project and captures the real iPhone tab bar.
 
 Screenshot evidence is written beneath `~/.nessie/testing/appearance-navigation`
 (or `APPEARANCE_EVIDENCE_DIR`) and attached to the PR rather than committed.

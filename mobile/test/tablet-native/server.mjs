@@ -6,14 +6,16 @@ import { resolve, sep, extname } from 'node:path'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
 import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
+import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
 
 const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
 const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
+const projectShortcuts = process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
 const fixtures = projectIcons ? await createProjectIconsFixture()
+  : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
+  identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
   : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
-if (appearance && !projectIcons) fixtures.preferences[0].navigationSections = {
-  [fixtures.teamId]: ['admin', 'channels', 'comms'],
-}
+if (appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
 const clientErrors = []
@@ -21,7 +23,8 @@ const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(projectShortcuts
+    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
