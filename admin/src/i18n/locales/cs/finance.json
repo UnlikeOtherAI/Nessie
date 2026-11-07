@@ -59,6 +59,8 @@
     "recordPurchase": "Zaznamenat nákup",
     "matchRefund": "Spárovat zbývající vratku",
     "reviewMatching": "Zkontrolovat párování",
-    "reopenAndEdit": "Znovu otevřít a upravit {{name}}"
+    "reopenAndEdit": "Znovu otevřít a upravit {{name}}",
+    "continueTransfer": "Pokračovat k převodu",
+    "continueAdjustment": "Pokračovat k úpravě zůstatku"
   }
 }

@@ -3,7 +3,7 @@ import { appendFinanceContent, financeField, financeMoney, financeRecordRow, map
 import { replaceFinanceRecords, isFinanceRecord } from './finance-collections'
 import { financeAccount, financeAccounts, financeMovements, ledgerAmount, ledgerMinor } from './ledger-model'
 import { ledgerMovementRoutes, ledgerMovementForScreen, ledgerDetailRoute } from './ledger-identity'
-import { selectedLedgerAccount } from './ledger-accounts'
+import { selectedLedgerAccount, ledgerAccountRoute } from './ledger-accounts'
 import { ledgerAccountFromOption, ledgerAccountOption, ledgerTransactionFields, movementLocked } from './ledger-transactions'
 import { ledgerTransferFields } from './ledger-transfers'
 import type { MockNode, MockScreen } from './mock-types'
@@ -11,7 +11,8 @@ import type { MockNode, MockScreen } from './mock-types'
 export const ledgerMovementRow = (session: FinanceSession, movement: FinanceMovement): MockNode => {
   const transfer = movement.transferId && session.records.ledger.transfers[movement.transferId]
   const category = movement.splits?.map(split => split.category).join(' / ') ?? movement.category
-  return financeRecordRow(`movement-${movement.id}`, `${movement.payee}${movement.reference ? ` · ${movement.reference}` : ''}`,
+  const reference = movement.reference && !movement.transferId ? ` · ${movement.reference}` : ''
+  return financeRecordRow(`movement-${movement.id}`, `${movement.payee}${reference}`,
     `${movement.date} · ${movement.account} · ${category}`,
     financeMoney(movement.amount, movement.currency), transfer ? 'transfer' : ledgerDetailRoute(movement.id), movement.id)
 }
@@ -67,6 +68,13 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
   const headingId = screen.content[0]?.children?.find(node => node.component === 'heading')?.id
   const detail = detailScreens.includes(id) && movement
   screen = mapFinanceScreen(screen, node => {
+    const kind = financeField(session, id, 'select_617', 'Expense')
+    if (id === 'transaction_new' && ['Transfer', 'Balance adjustment'].includes(kind)) {
+      if (['input_618', 'select_624', 'input_625', 'input_627', 'button_636', 'button_3408'].includes(node.id)) return null
+      if (kind === 'Transfer' && node.id === 'input_626') return null
+      if (kind === 'Balance adjustment' && node.id === 'input_626') return { ...node,
+        props: { ...node.props, label: 'Reason' } }
+    }
     const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
     if (id === 'transactions_calendar_day' && node.id === 'paragraph_3706') return ledgerListMovements(id, session).length
       ? null : { ...node, visibility: undefined }
@@ -173,10 +181,15 @@ const projectTransfer = (screen: MockScreen, id: string, session: FinanceSession
     if (node.id === heading && id === 'transfer') return { ...node, props: { ...node.props, text: `${from.name} → ${to.name}` } }
     if (node.id === 'badge_693') return { ...node, props: { ...node.props, text: `Linked transfer · ${transfer.date}` } }
     if (['paragraph_695', 'paragraph_2924'].includes(node.id)) return { ...node, props: { ...node.props,
-      text: `${transfer.id} · ${transfer.date} · ${from.currency} / ${to.currency}`
+      text: `${transfer.date} · ${from.currency} / ${to.currency}`
         + (from.currency !== to.currency ? ` · Rate ${(Number(transfer.received) / Number(transfer.sent)).toFixed(6)}` : '') } }
-    if (node.id === 'button_698') return { ...node, props: { ...node.props, label: `View ${to.name}` },
-      interaction: [{ type: 'navigation', targetRoute: to.id === 'card' ? 'account_card' : to.id === 'eur' ? 'account_eur' : 'account' }] }
+    if (['button_697', 'button_698'].includes(node.id)) {
+      const account = node.id === 'button_697' ? from : to
+      return { ...node, props: { ...node.props, label: `View ${account.name}` }, interaction: [
+        { type: 'set_state', stateKey: 'finance_account', value: account.id },
+        { type: 'navigation', targetRoute: ledgerAccountRoute(account.id) },
+      ] }
+    }
     return node
   })
 }

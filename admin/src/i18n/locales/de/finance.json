@@ -59,6 +59,8 @@
     "recordPurchase": "Einkauf buchen",
     "matchRefund": "Verbleibende Erstattung abgleichen",
     "reviewMatching": "Abgleich prüfen",
-    "reopenAndEdit": "Erneut öffnen und {{name}} bearbeiten"
+    "reopenAndEdit": "Erneut öffnen und {{name}} bearbeiten",
+    "continueTransfer": "Weiter zur Umbuchung",
+    "continueAdjustment": "Weiter zur Saldoanpassung"
   }
 }

@@ -62,10 +62,12 @@ export const reduceLedgerAccounts = (command: FinanceCommand, result: FinanceTra
     const minor = ledgerMinor(amount, account.currency)
     if (minor === undefined) return ledgerFailure(session, screen, 'amount')
     if (!reason) return ledgerFailure(session, screen, 'required')
+    const date = get('ledger-adjustment-date', '2026-11-04')
+    if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
     const id = ledgerDraftId(session, screen)
     if (!ledger.submissions[screen]) session = commitLedgerMovement(session, { id, payee: reason, reference: '',
-      date: '2026-11-04', accountId: account.id, account: account.name, currency: account.currency,
-      amount: ledgerAmount(minor - accountBalanceMinor(session, account.id), account.currency),
+      date, accountId: account.id, account: account.name, currency: account.currency,
+      amount: ledgerAmount(minor - accountBalanceMinor(session, account.id, date), account.currency),
       category: 'Balance adjustment', kind: 'adjustment', note: reason, history: [`Balance corrected to ${amount}: ${reason}`] })
     session = finishLedgerDraft(session, screen, id)
   }

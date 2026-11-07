@@ -59,6 +59,8 @@
     "recordPurchase": "Enregistrer l’achat",
     "matchRefund": "Rapprocher le remboursement restant",
     "reviewMatching": "Vérifier le rapprochement",
-    "reopenAndEdit": "Rouvrir et modifier {{name}}"
+    "reopenAndEdit": "Rouvrir et modifier {{name}}",
+    "continueTransfer": "Continuer vers le transfert",
+    "continueAdjustment": "Continuer vers l’ajustement du solde"
   }
 }
