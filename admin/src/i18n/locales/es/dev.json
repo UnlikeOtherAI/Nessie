@@ -252,5 +252,14 @@
       "computerRestarted": "Caducó porque {{computer}} se reinició.",
       "expired": "Caducada."
     }
+  },
+  "notice": {
+    "approval": "{{program}} necesita tu aprobación",
+    "question": "{{program}} tiene una pregunta para ti",
+    "secret": "{{program}} necesita un secreto tuyo",
+    "finished": "{{program}} ha terminado",
+    "failed": "{{program}} se detuvo con un error",
+    "body": "{{title}} · {{computer}}",
+    "open": "Abrir sesión"
   }
 }

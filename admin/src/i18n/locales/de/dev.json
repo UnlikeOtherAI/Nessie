@@ -252,5 +252,14 @@
       "computerRestarted": "Abgelaufen, weil {{computer}} neu gestartet wurde.",
       "expired": "Abgelaufen."
     }
+  },
+  "notice": {
+    "approval": "{{program}} braucht Ihre Freigabe",
+    "question": "{{program}} hat eine Frage an Sie",
+    "secret": "{{program}} braucht ein Geheimnis von Ihnen",
+    "finished": "{{program}} ist fertig",
+    "failed": "{{program}} wurde mit einem Fehler beendet",
+    "body": "{{title}} · {{computer}}",
+    "open": "Sitzung öffnen"
   }
 }
