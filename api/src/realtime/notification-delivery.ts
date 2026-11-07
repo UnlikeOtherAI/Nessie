@@ -18,6 +18,7 @@ import {
 import type { ThreadSseConnection, UserSseConnection, WsConnection } from './connection-types.js'
 import { writeThreadSseEvent, formatLiveUserSseEvent, formatUserSseEvent } from './sse-frames.js'
 import { shouldDeliverWsNotification } from './notification-scopes.js'
+import { canDeliverExecutorSessionEvent } from './executor-session-delivery.js'
 export type { ThreadSseConnection, AddThreadSseConnectionInput, UserSseConnection, SseConnection,
   WsConnection, AddUserSseConnectionInput } from './connection-types.js'
 export type { DocumentSseConnection } from './document-lane.js'
@@ -384,6 +385,8 @@ export const createWsNotificationDelivery = (input: {
       })
 
       if (!shouldDeliver) continue
+      if (!await canDeliverExecutorSessionEvent(notification.message, connection, input.entitlements,
+        notification.scopes.some(scope => scope?.kind === 'executor_session'))) continue
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
@@ -446,6 +449,8 @@ export const createWsNotificationDelivery = (input: {
       })
 
       if (!shouldDeliver) continue
+      if (!await canDeliverExecutorSessionEvent(notification.message, connection, input.entitlements,
+        notification.scopes.some(scope => scope?.kind === 'executor_session'))) continue
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,

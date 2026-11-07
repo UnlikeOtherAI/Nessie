@@ -7,6 +7,7 @@ import {
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -40,35 +41,66 @@ export const sessionAccessWhere = async (
   prisma: Client, actor: AuthorizedActionContext,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   if (actor.actor.actorType !== 'user') throw sessionNotFound()
-  return sessionWatcherWhere(prisma, {
-    userId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
-  })
+  const userId = actor.actor.actorId
+  const role = await executorHumanOrganizationRole(prisma, actor.tenant.organizationId, userId, actor)
+  if (!role || (actor.actionContext.uoaIdentity && !await executorHumanSharingScope(prisma, actor))) {
+    return { sessionId: { in: [] } }
+  }
+  return sessionGrantWhere(prisma, { ...actor.tenant, userId })
 }
 
 /**
- * Who may watch a session, as one person standing in one team: the predicate
- * `GET /api/executor-sessions` and every session read apply, also used to
- * address a session's realtime change to exactly that audience.
+ * Product grants only, for addressing an internal invalidation or owner alert.
+ * This is NOT human admission. Realtime delivery must apply sessionAccessWhere
+ * using the recipient connection's own current authority before disclosing it.
  */
-export const sessionWatcherWhere = async (
+export const sessionGrantWhere = async (
   prisma: Client, viewer: { userId: string; organizationId: string; teamId?: string | null },
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   const userId = viewer.userId
+  const team = await executorInSelectedTeamWhere(prisma, viewer)
+  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return { sessionId: { in: [] } }
+  // A bound grant cannot follow a computer into another owner's custody or team.
+  // Legacy grants with no provenance require explicit renewal, never a backfill
+  // from today's owner/team. Local-only installations keep their original grants.
+  const grants = organization.externalOrgId && viewer.teamId
+    ? await prisma.executorHostSessionShare.findMany({
+      where: { userId, teamId: viewer.teamId, grantedByUserId: { not: null },
+        session: { executor: { organizationId: viewer.organizationId, AND: [team] } } },
+      distinct: ['grantedByUserId'], select: { grantedByUserId: true },
+    }) : []
+  // Recheck the actual grant and owner in the final content query. A grant
+  // removed or a computer reassigned after the preliminary lookup cannot leak.
+  // Prisma prunes some empty compound filters; denial needs a scalar predicate.
+  const boundShared: Prisma.ExecutorHostSessionWhereInput = grants.length === 0
+    ? { sessionId: { in: [] } } : { OR: grants
+    .map(grant => ({ executor: { pairingOwnerUserId: grant.grantedByUserId! },
+      shares: { some: { userId, teamId: viewer.teamId!, grantedByUserId: grant.grantedByUserId! } } })) }
+  const shared: Prisma.ExecutorHostSessionWhereInput = organization.externalOrgId
+    ? boundShared : { shares: { some: { userId } } }
   return {
     executor: {
-      AND: [await executorInSelectedTeamWhere(prisma, viewer)],
+      AND: [team],
       organizationId: viewer.organizationId, removedAt: null, scopeKind: 'private',
       status: { not: 'revoked' },
-      organization: { members: { some: { userId, deactivatedAt: null } } },
     },
     OR: [
       { executor: { pairingOwnerUserId: userId, privateAssignments: {
         some: { principalKind: 'user', userId, role: 'admin' },
       } } },
-      { ownerKey: { not: EXISTING_CODING_SESSION_OWNER_KEY }, shares: { some: { userId } } },
+      { ownerKey: { not: EXISTING_CODING_SESSION_OWNER_KEY }, AND: [shared] },
     ],
   }
 }
+
+/** Every content, existence and realtime disclosure uses the same admission. */
+export const canReadExecutorSession = async (
+  prisma: Client, actor: AuthorizedActionContext, input: HostSessionId,
+): Promise<boolean> => actor.actor.actorType === 'user' && await prisma.executorHostSession.count({
+  where: { AND: [await sessionAccessWhere(prisma, actor), input] },
+}) > 0
 
 export const requireHostSession = async (
   prisma: Client, actor: AuthorizedActionContext, input: HostSessionId, ownerOnly = false,
