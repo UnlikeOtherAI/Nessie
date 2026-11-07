@@ -26,7 +26,7 @@ export const taskAssignmentTools = (): McpToolDefinition[] => [{
   name: 'nessie_task_assign', title: 'Assign a ticket', effect: 'write',
   description: 'Assign one current person or accessible agent from nessie_task_assignee_list, '
     + 'or pass assignee null to unassign. Uses the normal assignment rules and external-source write-back; '
-    + 'read-only sources, missing provider identity links and revoked access are refused.',
+    + 'provider writes respect read-only sources, identity links and current access.',
   inputSchema: { taskId: z.string().uuid(), assignee: Assignee },
   run: async (context, input) => {
     requireScope(context.scopes, 'boards_write')
