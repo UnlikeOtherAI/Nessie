@@ -73,17 +73,19 @@ export const TeamArchiveReceiptPage = () => {
   if (pending && state === 'done') return <TeamArchivedNotice teamName={pending.teamName} onContinue={() => continueToSignIn(true)} />
   return <main className="flex min-h-dvh items-center justify-center bg-[color:var(--main)] p-6">
     <div className="w-full max-w-lg space-y-6">
-      <h1 className="text-2xl font-semibold text-[color:var(--tx)]">{t('danger.pendingTitle')}</h1>
+      <h1 className="text-2xl font-semibold text-[color:var(--tx)]">
+        {t(pending && state !== 'failed' ? 'danger.pendingTitle' : 'danger.failedTitle', { team: pending?.teamName })}
+      </h1>
       {pending ? <>
         <Notice tone={state === 'failed' ? 'danger' : 'info'} role={state === 'failed' ? 'alert' : 'status'}>
           {state === 'failed' ? t('danger.failed', { team: pending.teamName }) : t('danger.pendingBody')}
         </Notice>
         <p className="text-sm text-[color:var(--tx2)]">{t('danger.retention')}</p>
-        {state === 'failed' ? <div className="flex flex-wrap gap-3">
+        {state === 'failed' ? <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button className="admin-button admin-button-primary" type="button"
             onClick={() => setRetry(value => value + 1)}>{t('danger.retry')}</button>
           <button className="admin-button" type="button" onClick={() => continueToSignIn(false)}>
-            {t('danger.continue')}
+            {t('danger.leaveUnconfirmed')}
           </button>
         </div> : null}
       </> : <>

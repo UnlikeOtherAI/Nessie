@@ -2,7 +2,7 @@
   "danger": {
     "title": "Danger",
     "deleteTeam": "Delete team",
-    "description": "Stop billing and archive {{team}}. Everyone will lose access, including connected computers and MCP agents.",
+    "description": "Deleting {{team}} stops its billing and archives it. Everyone loses access, including connected computers and MCP agents.",
     "retention": "The team will be marked for permanent deletion. Nothing is erased while deletion is on hold.",
     "firstTitle": "Are you sure?",
     "firstBody": "You are about to delete {{team}}. Everyone in the team will lose access.",
@@ -19,10 +19,12 @@
     "deletionHeld": "The team is marked for permanent deletion. Deletion is on hold; no data has been erased.",
     "continue": "Continue to sign in",
     "sharedScope": "This archives the shared team in UnlikeOtherAI and every connected product.",
-    "pendingTitle": "Archiving team",
+    "pendingTitle": "Archiving {{team}}",
     "pendingBody": "Archiving the shared team and stopping its billing across connected products. This can take a few minutes.",
     "retry": "Try again",
-    "unavailable": "Sign in to this team with UnlikeOtherAI as an organisation owner or admin to archive it."
+    "unavailable": "Sign in to this team with UnlikeOtherAI as an organisation owner or admin to archive it.",
+    "failedTitle": "Archive not confirmed",
+    "leaveUnconfirmed": "Leave without confirming"
   },
   "common": {
     "user": "User",
