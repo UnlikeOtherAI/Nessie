@@ -8,6 +8,7 @@ import { invoiceTotals, settlements, selectInvoice, selectSupplier } from '../sr
 import { reallocateBusinessPayment } from '../src/components/features/finance/business-settlement'
 import { presentFinanceList } from '../src/components/features/finance/finance-search'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { editReceiptField } from '../src/components/features/finance/receipt-editor'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
 const screens = JSON.parse(readFileSync(new URL('desktop.json', data), 'utf8')) as Record<string, MockScreen>
@@ -371,10 +372,9 @@ test('new invoice after deletion has a fresh editor boundary and retires old dra
 })
 
 test('deleting the supplier purchase keeps its separate credit document and refund cash', () => {
-  const session = initial()
-  session.state.office_deleted = true
+  const session = execute(initial(), 'receipt_delete', 'button_393').session
   const supplier = view(session, 'supplier')
-  assert.doesNotMatch(supplier, /business-office-document/)
+  assert.doesNotMatch(supplier, /receipt-open:office/)
   assert.match(supplier, /business-office-credit/)
   assert.equal(session.records.movements['office-refund']?.amount, '12.00')
 })
@@ -390,4 +390,23 @@ test('remaining candidate cash gets a separate allocation after moving a partial
   assert.equal(Object.keys(session.records.movements).length, count)
   assert.equal(Object.values(session.records.business.allocations)
     .filter(item => item.movementId === 'oak014-existing' && item.linked).length, 2)
+})
+
+
+test('supplier receipt doorways use committed currency and identity across other receipt selections', () => {
+  let session = initial()
+  session = editReceiptField(session, 'receipt_review', 'select_289', 'EUR — Euro')!
+  session = execute(session, 'receipt_review', 'button_301').session
+  session.records.receipts.selectedId = 'eurotrain'
+  const supplier = view(session, 'supplier')
+  assert.match(supplier, /€120.00/)
+  assert.match(supplier, /receipt-open:office/)
+  session = execute(session, 'supplier', 'receipt-open:office').session
+  assert.equal(session.records.receipts.selectedId, 'office')
+  session = execute(session, 'receipt_delete', 'button_393').session
+  assert.doesNotMatch(view(session, 'supplier'), /receipt-open:office/)
+  assert.match(view(session, 'supplier'), /CN-1082/)
+  assert.match(view(session, 'supplier_cafe'), /receipt-open:harbour/)
+  session = execute(session, 'supplier_cafe', 'receipt-open:harbour').session
+  assert.equal(session.records.receipts.selectedId, 'harbour')
 })
