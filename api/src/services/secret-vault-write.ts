@@ -6,7 +6,7 @@ import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { InfisicalVault, type InfisicalSecretNamespace } from './infisical-vault.js'
 import {
-  readSecretVaultAuthority, type SecretVaultAuthority, type VaultAuthorityDb,
+  readSecretVaultAuthority, SecretVaultAuthorityError, type SecretVaultAuthority, type VaultAuthorityDb,
 } from './secret-vault-authority/context.js'
 
 export const SecretScopeSchema = z.enum(['personal', 'team', 'project', 'organization'])
@@ -148,6 +148,16 @@ export const admitSecretCreation = async (input: ScopedInput & {
   if (lock) throw new SecretVaultAdmissionError(409, 'SECRET_LOCKED_ABOVE',
     `"${input.name}" is locked at the ${lock.scopeType} level and cannot be overridden here.`)
   return scope
+}
+
+/** A refreshed admission cannot retarget material already written under the initial namespace. */
+export const assertSameSecretCreationScope = (
+  original: { scopeId: string; ownerUoaSubject: string | null },
+  current: { scopeId: string; ownerUoaSubject: string | null },
+): void => {
+  if (original.scopeId !== current.scopeId || original.ownerUoaSubject !== current.ownerUoaSubject) {
+    throw new SecretVaultAuthorityError()
+  }
 }
 
 /** All creates, including an upper-level lock, serialize the final decision for this name. */

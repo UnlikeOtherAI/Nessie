@@ -12,6 +12,7 @@ import {
 import {
   canManageSecret,
   admitSecretCreation,
+  assertSameSecretCreationScope,
   lockSecretCreation,
   secretInTeamWhere,
   SecretVaultAdmissionError,
@@ -102,7 +103,9 @@ export const registerSecretRoutes = (
     app.setErrorHandler((error, _request, reply) => {
       if (error instanceof SecretVaultAuthorityError) return sendApiError(reply, error.status,
         error.status === 503 ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_ACCESS_REVOKED', error.message)
-      if (error instanceof SecretVaultAdmissionError) return sendApiError(reply, error.status, error.code, error.message)
+      if (error instanceof SecretVaultAdmissionError) {
+        return sendApiError(reply, error.status, error.code, error.message)
+      }
       throw error
     })
     const { prisma, requireActorContext } = deps
@@ -164,8 +167,9 @@ export const registerSecretRoutes = (
         const finalAuthority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
         secret = await prisma.$transaction(async tx => {
           await lockSecretCreation(tx, finalAuthority, body.name)
-          await admitSecretCreation({ authority: finalAuthority, prisma: tx, name: body.name,
+          const finalScope = await admitSecretCreation({ authority: finalAuthority, prisma: tx, name: body.name,
             scopeId: scope.scopeId, scopeType: body.scopeType })
+          assertSameSecretCreationScope(scope, finalScope)
           return tx.secret.create({
             data: {
               createdById: actorContext.actor.actorId,
@@ -178,7 +182,7 @@ export const registerSecretRoutes = (
               reference,
               scopeId: scope.scopeId,
               scopeType: body.scopeType,
-              ownerUoaSubject: scope.ownerUoaSubject,
+              ownerUoaSubject: finalScope.ownerUoaSubject,
               vaultReference,
             },
           })

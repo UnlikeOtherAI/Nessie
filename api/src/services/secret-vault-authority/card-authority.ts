@@ -1,5 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaRosterDeps } from '@nessie/team-admin'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { prepareSecretVaultAuthority, readSecretVaultAuthority, SecretVaultAuthorityError,
   type SecretVaultAuthority, type VaultAuthorityDb } from './context.js'
 
@@ -30,4 +31,7 @@ export const consumeVaultCardAuthority = async (
     || JSON.stringify(source.actionContext.uoaIdentity) !== JSON.stringify(authority.actor.actionContext.uoaIdentity)) {
     throw new SecretVaultAuthorityError()
   }
+  const current = await consumeActorHumanAuthority(prisma, source)
+  if (current.status !== 'allowed') throw new SecretVaultAuthorityError(
+    current.status === 'unavailable' ? 503 : 403)
 }
