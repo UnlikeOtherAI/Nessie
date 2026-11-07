@@ -82,7 +82,8 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
         }
         if (/^\/api\/agents\/[^/]+\/availability$/.test(path)) {
           const data = AgentAvailabilityProjectionSchema.parse({ availability: 'unknown', reason: 'unconfigured',
-            revision: 0, serverTime: new Date().toISOString(), validUntil: new Date(Date.now() + 86_400_000).toISOString() })
+            revision: 0, serverTime: new Date().toISOString(),
+            validUntil: new Date(Date.now() + 86_400_000).toISOString() })
           response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
             .end(JSON.stringify({ data }))
           return

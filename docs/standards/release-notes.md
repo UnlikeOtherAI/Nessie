@@ -75,5 +75,10 @@ the width at 80% of the viewport. Notes have English
 language markup; all controls, loading, empty and recovery messages are translated
 in every supported locale. There is no machine translation of note content.
 
+An accepted bundle from before this feature keeps its existing update prompt.
+The new controls appear after the person accepts a bundle containing them, and
+are then available for subsequent update offers. The cache never replaces an
+accepted interface without that decision.
+
 The focused gates and desktop/phone headless journey are listed in
 [focused gates](../testing/focused-gates.md#admin-release-versions-and-native-updates).
