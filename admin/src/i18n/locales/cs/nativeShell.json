@@ -8,13 +8,13 @@
     "currentVersion": "Aktuální verze",
     "newVersion": "Nová verze",
     "earlierVersion": "Starší verze",
-    "apiFailure": "Některý obsah se nepodařilo načíst. Je dostupná novější verze Nessie. Zkuste aplikaci aktualizovat a potom akci zopakovat.",
+    "apiFailure": "Některý obsah se nepodařilo načíst. Je dostupná novější verze Nessie. Aktualizace aplikaci znovu načte. Zrušením zachováte aktuální verzi.",
     "title": "Aktualizovat Nessie?",
     "description": "Je dostupná nová verze. Aktualizace znovu načte Nessie. Zrušením ponecháte současnou verzi.",
     "update": "Aktualizovat",
     "cancel": "Zrušit",
     "updating": "Aktualizuje se…",
-    "failed": "Aktualizaci se nepodařilo dokončit. Současná verze je stále dostupná. Zkuste to znovu."
+    "failed": "Aktualizace se nedokončila. Vaše aktuální verze se nezměnila. Zkuste to znovu, nebo aktualizaci zrušte a pokračujte v používání současné verze."
   },
   "desktopUpdate": {
     "title": "Aktualizovat Nessie?",

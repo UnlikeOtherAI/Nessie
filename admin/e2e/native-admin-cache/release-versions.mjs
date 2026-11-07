@@ -80,7 +80,7 @@ for (const [device, options] of Object.entries({
     await advanceCooldown()
     await row().click()
     await popup().waitFor()
-    await popup().getByText('Some content could not load. A newer version of Nessie is available. Try updating, then retry.',
+    await popup().getByText('Some content could not load. A newer version of Nessie is available. Update reloads Nessie. Cancel keeps your current version.',
       { exact: true }).waitFor()
     await shot('api-failure-update')
     await popup().getByRole('button', { name: 'Cancel', exact: true }).click()

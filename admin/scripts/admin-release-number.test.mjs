@@ -47,6 +47,11 @@ test('deployment allocates SemVer once per bundle across replicas, restarts, rol
     await unlink(join(archive, 'releases', `${'e'.repeat(64)}.json`))
     assert.equal(await deploy(e), '2.0.0', 'a crash after ledger commit repairs metadata without consuming a number')
     assert.equal(await deploy(await seed('f')), '2.0.1')
+    const ledger = await readFile(join(archive, '.release-ledger'), 'utf8')
+    await unlink(join(archive, '.release-ledger'))
+    await assert.rejects(deploy(b), /without their ledger/)
+    await writeFile(join(archive, '.release-ledger'), `${ledger}${'a'.repeat(64)} 2.0.2\n`)
+    await assert.rejects(deploy(b), 'duplicate identities fail closed')
     await writeFile(join(archive, '.release-ledger'), 'corrupt state\n')
     await assert.rejects(deploy(b), 'invalid state fails closed')
   } finally { await rm(root, { recursive: true, force: true }) }

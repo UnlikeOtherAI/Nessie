@@ -33,6 +33,10 @@ export const writeNativeAdminBundle = async (root, { versionBase } = {}) => {
   await writeFile(join(root, 'native-admin-cache-copy.js'),
     `self.nessieNativeAdminCacheCopy = ${JSON.stringify(copies).replaceAll('<', '\\u003c')};\n`)
   const paths = await inventory(root)
+  // Cache controllers update independently, but their changed bytes still define a new admin release.
+  const controls = (await readdir(root)).filter((path) => path === 'sw.js'
+    || path.startsWith('native-admin-cache-') && path.endsWith('.js')).sort()
+  const controlHashes = await Promise.all(controls.map(async (path) => [path, digest(await readFile(join(root, path)))]))
   if (!paths.includes('index.html')) throw new Error('Admin bundle has no index.html')
   const content = new Map(await Promise.all(paths.map(async (path) => [path, await readFile(join(root, path))])))
   const html = content.get('index.html').toString('utf8').replace(RELEASE_META, '')
@@ -41,7 +45,7 @@ export const writeNativeAdminBundle = async (root, { versionBase } = {}) => {
     .replace('</head>', `<meta name="nessie-admin-release-base" content="${base}"></head>`)
   if (!html.includes('</head>')) throw new Error('Admin entry has no head')
   content.set('index.html', Buffer.from(html))
-  const version = digest(JSON.stringify(paths.map((path) => [path, digest(content.get(path))])))
+  const version = digest(JSON.stringify({ runtime: paths.map((path) => [path, digest(content.get(path))]), controls: controlHashes }))
   const entry = html.replace('</head>', `<meta name="nessie-admin-release" content="${version}"></head>`)
   content.set('index.html', Buffer.from(entry))
   const manifest = JSON.stringify({ schema: 1, version, files: paths.map((path) => ({

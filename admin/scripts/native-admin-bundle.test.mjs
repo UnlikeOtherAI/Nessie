@@ -42,8 +42,13 @@ test('inventories the entire runtime and public files; regenerates the exact sam
       assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, 'old releases remain repairable')
     }
     const patch = await writeNativeAdminBundle(root)
+    await writeFile(join(root, 'sw.js'), 'updated cache controller')
+    const controllerUpdate = await writeNativeAdminBundle(root)
+    assert.notEqual(controllerUpdate.version, patch.version, 'controller-only changes receive a new admin release')
+    await writeFile(join(root, 'e2e/fixture.html'), 'changed preview only')
+    assert.deepEqual(await writeNativeAdminBundle(root), controllerUpdate, 'preview changes do not create a release')
     const minor = await writeNativeAdminBundle(root, { versionBase: '1.1.0' })
-    assert.notEqual(minor.version, patch.version, 'a changed release series is a distinct bundle')
+    assert.notEqual(minor.version, controllerUpdate.version, 'a changed release series is a distinct bundle')
     assert.deepEqual(await writeNativeAdminBundle(root, { versionBase: '1.1.0' }), minor)
     await assert.rejects(writeNativeAdminBundle(root, { versionBase: '1.1.1' }), /MAJOR.MINOR.0/)
   } finally { await rm(root, { recursive: true, force: true }) }
