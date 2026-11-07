@@ -18,7 +18,8 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   for (const width of (process.env.DOCUMENTS_BULK_WIDTH ? [Number(process.env.DOCUMENTS_BULK_WIDTH)] : [1280, 390])) {
     for (const view of width === 390 ? ['columns', 'project'] : ['columns', 'list', 'tree', 'project']) {
-      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, acceptDownloads: true })
+      const context = await browser.newContext({ viewport: { width, height: 900 },
+        hasTouch: width === 390, acceptDownloads: true })
       const { documentFixture } = await installDocumentFixtures(context, { includeArchive: true,
         projectDocuments: view === 'project' })
       // Writers must receive the displayed latest upload, even if an older version is published.
