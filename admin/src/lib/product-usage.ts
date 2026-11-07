@@ -1,5 +1,5 @@
 /** Optional product counts. No identifiers, URLs, titles, content or arbitrary parameters. */
-export const USAGE_AREAS = ['channels', 'comms', 'finance', 'projects', 'dev', 'knowledge', 'admin', 'search'] as const
+export const USAGE_AREAS = ['channels', 'comms', 'projects', 'dev', 'knowledge', 'admin', 'search'] as const
 export type UsageArea = typeof USAGE_AREAS[number]
 export type UsageOperation = 'chat_send' | 'task_create' | 'document_create'
 export type UsagePlatform = 'android' | 'ios' | 'windows' | 'macos' | 'linux' | 'web'

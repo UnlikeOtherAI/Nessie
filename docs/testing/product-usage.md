@@ -7,7 +7,10 @@ preserved across reloads and upgrades. It belongs to this browser/app installati
 QA and production; it is not a UOA profile or account preference.
 
 `ProductUsageProvider` owns the signed-in lifecycle. It maps the existing
-navigation surface registry to six fixed areas. The pure `ProductUsage` counter
+navigation surface registry to seven fixed areas: Channels, Clients, Projects,
+Dev, Docs, Admin and Search. The Finance mock adds no collector category;
+financial prototype screens are excluded from area counts until a production
+contract is verified with the collector. The pure `ProductUsage` counter
 accepts only those areas and three named operations. Message-send, task-create
 and document-create facades record their actual promise outcome; neither input
 nor response content enters the counter. Retried operations count attempts,
