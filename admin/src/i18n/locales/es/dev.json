@@ -252,7 +252,11 @@
       "cancelled": "Cancelada.",
       "providerExited": "Caducó porque {{program}} se detuvo.",
       "computerRestarted": "Caducó porque {{computer}} se reinició.",
-      "expired": "Caducada."
+      "expired": "Caducada.",
+      "approved": "Aprobado.",
+      "approvedForSession": "Aprobado para el resto de la sesión.",
+      "declined": "Rechazado.",
+      "declinedAndStopped": "Rechazado, y el turno se detuvo."
     },
     "earlier_one": "{{count}} solicitud anterior",
     "earlier_other": "{{count}} solicitudes anteriores"

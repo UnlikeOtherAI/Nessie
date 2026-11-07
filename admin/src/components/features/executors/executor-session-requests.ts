@@ -47,6 +47,10 @@ export const approvalDeclinedByMessage = (
 export type LocalAnswer = { decision: ExecutorSessionDecision } | { kind: 'answers' } | { kind: 'secret' }
 
 /** The translation key (under `dev:request.settled`) for what happened to a settled request. */
+const SETTLED_DECISION = {
+  accept: 'approved', accept_for_session: 'approvedForSession', cancel: 'declinedAndStopped', decline: 'declined',
+} as const
+
 export const settledOutcomeKey = (request: ExecutorSessionRequest, local?: LocalAnswer): string => {
   if (request.status === 'cancelled') return request.reason === 'turn_interrupted' ? 'interrupted' : 'cancelled'
   if (request.status === 'expired') {
@@ -56,7 +60,9 @@ export const settledOutcomeKey = (request: ExecutorSessionRequest, local?: Local
   }
   if (request.reason === 'answered_elsewhere') return 'answeredElsewhere'
   if (local && 'decision' in local) return local.decision
-  if (request.kind === 'secret' && local) return request.destination ? 'secretSaved' : 'secretSent'
+  // Read back after a reload, or answered by somebody else: said without "you".
+  if (request.decision) return SETTLED_DECISION[request.decision]
+  if (request.kind === 'secret') return request.destination ? 'secretSaved' : 'secretSent'
   return 'answered'
 }
 

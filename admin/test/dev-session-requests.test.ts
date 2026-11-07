@@ -48,6 +48,10 @@ test('a settled card says what happened, from the computer’s reason or the ans
   assert.equal(settledOutcomeKey(request('f', { status: 'answered' })), 'answered', 'after a reload nothing is guessed')
   assert.equal(settledOutcomeKey(request('g', { destination: '.env', kind: 'secret', status: 'answered' }),
     { kind: 'secret' }), 'secretSaved')
+  assert.equal(settledOutcomeKey(request('h', { decision: 'decline', status: 'answered' })), 'declined',
+    'a decision the computer recorded is said without "you"')
+  assert.equal(settledOutcomeKey(request('i', { decision: 'cancel', status: 'answered' })), 'declinedAndStopped')
+  assert.equal(settledOutcomeKey(request('j', { destination: '.env', kind: 'secret', status: 'answered' })), 'secretSaved')
 })
 
 test('a question’s answer is the chosen labels and the person’s own words, in the question’s order', () => {

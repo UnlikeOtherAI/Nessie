@@ -252,7 +252,11 @@
       "cancelled": "Canceled.",
       "providerExited": "Expired because {{program}} stopped.",
       "computerRestarted": "Expired because {{computer}} restarted.",
-      "expired": "Expired."
+      "expired": "Expired.",
+      "approved": "Approved.",
+      "approvedForSession": "Approved for the rest of the session.",
+      "declined": "Declined.",
+      "declinedAndStopped": "Declined, and the turn was stopped."
     },
     "earlier_one": "{{count}} earlier request",
     "earlier_other": "{{count}} earlier requests"
