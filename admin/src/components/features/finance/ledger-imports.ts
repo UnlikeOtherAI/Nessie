@@ -90,6 +90,9 @@ export const reduceLedgerImports = (command: FinanceCommand, result: FinanceTran
   if (screen === 'import_errors' && nodeId === 'button_1255') {
     if (!ledgerDate(get('input_1254', '2026-11-03'))) return ledgerFailure(session, screen, 'date')
   }
+  if (screen === 'import_duplicates' && nodeId === 'button_1267') destination = get('select_1266', 'Keep excluded')
+    === 'Treat as a separate transaction after review' ? 'import_duplicate_included' : 'import_preview'
+  if (screen === 'import_duplicates' && nodeId === 'button_1268') session = clearLedgerFields(session, screen)
   if (screen === 'import_template' && nodeId === 'button_1224') {
     const name = get('input_1222', 'Main bank CSV').trim()
     if (!name) return ledgerFailure(session, screen, 'required')

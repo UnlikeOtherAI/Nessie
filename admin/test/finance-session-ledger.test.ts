@@ -313,6 +313,14 @@ test('a new import excludes retained references and cannot create or undo anothe
   assert.deepEqual(result.session.records.movements, original)
 })
 
+test('the duplicate decision opens its chosen review without recording anything before confirmation', () => {
+  const session = fields(initial(), 'import_duplicates', { select_1266: 'Treat as a separate transaction after review' })
+  const result = execute(session, 'import_duplicates', 'button_1267')
+  assert.equal(result.destination, 'import_duplicate_included')
+  assert.equal(Object.keys(result.session.records.movements).length, 0)
+  assert.ok(result.session.records.ledger.importReview?.rows.some(item => item.reference === 'OL-1082-B'))
+})
+
 test('separate submissions to the same payee remain separate rows after shared paging deduplication', () => {
   let session = initial()
   for (const amount of ['10.00', '20.00']) {
