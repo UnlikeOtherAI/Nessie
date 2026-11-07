@@ -25,3 +25,9 @@ reload, Back/Forward, project and agent roots and fixed embedded state. The
 navigation browser journeys additionally exercise real retained layers,
 folder/document Back and cross-navigation. See
 [focused verification](../../testing/focused-gates.md).
+
+The folder header's Select documents doorway opens one shared, transient checkbox
+picker in every Finder view. Its selection belongs to that folder and closes
+when the folder or space changes; it does not write navigation state. Download,
+Move and Delete share the existing page-action and dialog owners. See
+[bulk document actions](../../testing/documents-bulk-actions.md).

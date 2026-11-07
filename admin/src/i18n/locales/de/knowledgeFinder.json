@@ -387,5 +387,20 @@
   "syncPaused": "Synchronisierung auf {{name}} pausiert",
   "newWireframe": "Neues Wireframe",
   "wireframe": "Wireframe",
-  "familyWireframe": "Wireframe"
+  "familyWireframe": "Wireframe",
+  "bulk": {
+    "select": "Dokumente auswählen",
+    "selectAll": "Alle auswählen",
+    "selected": "Ausgewählt: {{count}}",
+    "download": "ZIP herunterladen",
+    "preparing": "ZIP wird erstellt…",
+    "hint": "Wählen Sie Elemente zum Herunterladen, Verschieben oder Löschen aus. Ordner enthalten auch die für Sie zugänglichen Inhalte.",
+    "downloadFailed": "Die Auswahl konnte nicht heruntergeladen werden",
+    "downloadLimit": "Wählen Sie bis zu 500 Elemente mit einer Gesamtgröße von 60 MiB aus.",
+    "deleteFailed": "Einige Elemente konnten nicht gelöscht werden. Bereits gelöschte Elemente bleiben gelöscht; versuchen Sie es für die übrigen erneut.",
+    "title": "Elemente in {{folder}} auswählen",
+    "readHint": "Wählen Sie Elemente zum Herunterladen aus. Ordner enthalten auch die für Sie zugänglichen Inhalte.",
+    "readOnly": "Veröffentlichte schreibgeschützte Elemente können nicht verschoben oder gelöscht werden. Heben Sie ihre Auswahl auf, um fortzufahren.",
+    "moveRemaining": "Verschoben: {{count}}. Erneut versucht werden nur die verbleibenden Elemente."
+  }
 }

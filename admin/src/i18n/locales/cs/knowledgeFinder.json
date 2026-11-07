@@ -388,5 +388,20 @@
   "syncPaused": "Synchronizace na počítači {{name}} je pozastavená",
   "newWireframe": "Nový drátěný model",
   "wireframe": "Drátěný model",
-  "familyWireframe": "Drátěný model"
+  "familyWireframe": "Drátěný model",
+  "bulk": {
+    "select": "Vybrat dokumenty",
+    "selectAll": "Vybrat vše",
+    "selected": "Vybráno: {{count}}",
+    "download": "Stáhnout ZIP",
+    "preparing": "Připravuji ZIP…",
+    "hint": "Vyberte položky ke stažení, přesunutí nebo smazání. Složky zahrnují i obsah, ke kterému máte přístup.",
+    "downloadFailed": "Výběr se nepodařilo stáhnout",
+    "downloadLimit": "Vyberte nejvýše 500 položek o celkové velikosti do 60 MiB.",
+    "deleteFailed": "Některé položky se nepodařilo smazat. Dokončená smazání platí; zkuste zbývající položky znovu.",
+    "title": "Vybrat položky ve složce {{folder}}",
+    "readHint": "Vyberte položky ke stažení. Složky zahrnují i obsah, ke kterému máte přístup.",
+    "readOnly": "Publikované položky pouze pro čtení nelze přesunout ani smazat. Pro pokračování zrušte jejich výběr.",
+    "moveRemaining": "Přesunuto: {{count}}. Opakování se týká pouze zbývajících položek."
+  }
 }

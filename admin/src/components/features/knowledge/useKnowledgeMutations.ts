@@ -169,9 +169,10 @@ export const useKnowledgeMutations = ({
     await archivePageMutation.mutateAsync({ pageId })
     const currentPath = readPagePath()
     const pageIndex = currentPath.indexOf(pageId)
-    const nextPath = pageIndex >= 0 ? currentPath.slice(0, pageIndex) : []
-    browseTo(nextPath)
-    closeOverlays()
+    if (pageIndex >= 0) {
+      browseTo(currentPath.slice(0, pageIndex))
+      closeOverlays()
+    }
   }, [archivePageMutation, browseTo, closeOverlays, readPagePath])
 
   // Memoized so the provider's context value can be memoized in turn: this

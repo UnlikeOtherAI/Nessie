@@ -217,6 +217,14 @@ export type MovePagesInput = {
   revisions?: Record<string, number | undefined>
 }
 
+export class MovePagesFailure extends Error {
+  readonly code?: string
+  constructor(readonly moved: KnowledgePageRecord[], cause: unknown) {
+    super(cause instanceof Error ? cause.message : 'Move failed', { cause })
+    this.code = (cause as { code?: string } | null)?.code
+  }
+}
+
 /**
  * Moving rows inside one root folder. Sequential rather than parallel: the
  * server assigns `position` on each write, and two concurrent moves into one
@@ -233,13 +241,13 @@ export const useMovePages = () => {
       const moved: KnowledgePageRecord[] = []
       for (const pageId of pageIds) {
         const revision = revisions?.[pageId]
-        moved.push(
+        try { moved.push(
           await apiClient.post<KnowledgePageRecord>(
             `${BASE}/pages/${pageId}/move`,
             { parentPageId },
             revision === undefined ? undefined : { 'If-Match': String(revision) },
           ),
-        )
+        ) } catch (error) { throw new MovePagesFailure(moved, error) }
       }
       return moved
     },
@@ -256,8 +264,10 @@ export const useMovePages = () => {
       }
       return { key, previous }
     },
-    onError: (_error, _input, context) => {
-      if (context?.previous) queryClient.setQueryData(context.key, context.previous)
+    onError: (error, _input, context) => {
+      if (!context?.previous) return
+      const moved = new Map(error instanceof MovePagesFailure ? error.moved.map(page => [page.id, page]) : [])
+      queryClient.setQueryData(context.key, context.previous.map(page => moved.get(page.id) ?? page))
     },
     onSettled: (_pages, _error, input) => {
       void refreshWrittenKnowledgePages(queryClient, apiClient, input.spaceId, input.pageIds)

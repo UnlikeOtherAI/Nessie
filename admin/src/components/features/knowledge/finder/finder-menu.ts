@@ -349,13 +349,12 @@ const selectionItems = (
   caps: FinderMenuCapabilities,
   on: FinderMenuHandlers,
 ): ContextMenuItem[] => {
-  const files = pages.filter((page) => page.kind === 'file')
-  const owned = pages.every((page) => page.access === undefined)
+  const owned = pages.every((page) => page.access === undefined && !page.publishedReadOnly)
   return tidy([
     item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
     // The design's words, not a count: the confirm and the toast carry the
     // number, and a menu item that changes width with the selection is noise.
-    ...(files.length > 0
+    ...(pages.length > 0
       ? [item('download', finderText('download', 'Download'), on.download, { icon: KNOWLEDGE_ICONS.download })]
       : []),
     ...(caps.canWrite && on.moveTo && owned
