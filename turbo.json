@@ -10,6 +10,7 @@
   "tasks": {
     "@nessie/api#test:empty-document-folders": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:section-features": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:appearance-navigation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/team-admin#test:project-archives": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
     "test:project-archives": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
     "@nessie/admin#test:boards-only": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

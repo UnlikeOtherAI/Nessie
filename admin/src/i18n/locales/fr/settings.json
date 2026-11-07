@@ -241,7 +241,8 @@
       "description": "Définit l’icône Nessie sur l’écran d’accueil de ce téléphone.",
       "dark": "Sombre",
       "light": "Claire",
-      "group": "Écran d’accueil"
+      "group": "Écran d’accueil",
+      "availableInApp": "Modifiez l’icône de l’écran d’accueil dans une version compatible de Nessie sur iPhone ou iPad."
     },
     "custom": {
       "upload": "Importer un thème personnalisé",
@@ -266,6 +267,35 @@
       "failed": "Impossible d’enregistrer le thème.",
       "reading": "Lecture…",
       "uploading": "Importation…"
+    },
+    "tabs": {
+      "colours": "Couleurs",
+      "sections": "Sections",
+      "styles": "Styles"
+    },
+    "sections": {
+      "description": "Organisez votre navigation pour cette équipe. Votre ordre et vos raccourcis de projets vous suivent sur tous vos appareils.",
+      "addProject": "Ajouter un projet",
+      "addShortcut": "Ajouter le raccourci",
+      "chooseProject": "Choisir un projet",
+      "searchProjects": "Rechercher des projets",
+      "noProjects": "Aucun projet disponible.",
+      "loadFailed": "Impossible de charger les projets.",
+      "nativeUpdate": "Mettez à jour l’application Nessie pour appliquer cet ordre aux onglets natifs.",
+      "section": "Section",
+      "order": "Ordre",
+      "table": "Sections de navigation",
+      "moveUp": "Monter {{name}}",
+      "moveDown": "Descendre {{name}}",
+      "reorder": "Réordonner {{name}}",
+      "remove": "Supprimer le raccourci {{name}}",
+      "dragInstructions": "Appuyez sur Espace pour saisir une section, sur les flèches pour la déplacer, puis sur Espace pour la déposer. Appuyez sur Échap pour annuler.",
+      "dragging": "Déplacement de {{name}}.",
+      "position": "Position {{position}}.",
+      "orderUpdated": "Ordre des sections mis à jour.",
+      "cancelled": "Réorganisation annulée.",
+      "saveFailed": "Impossible d’enregistrer l’ordre des sections. L’ordre précédent a été rétabli.",
+      "allProjectsAdded": "Tous vos projets sont déjà dans votre navigation."
     }
   },
   "statuses": {
