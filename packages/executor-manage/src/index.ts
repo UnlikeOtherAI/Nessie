@@ -1,6 +1,9 @@
 export * from './executor-status-realtime.js'
 export { executorAccessVerificationBinding } from './executor-access-verification.js'
 export * from './executor-session-views.js'
+export * from './executor-daemon-socket.js'
+export * from './executor-session-changes.js'
+export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
 
 export {
@@ -280,4 +283,6 @@ export {
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
 
-export { requestExecutorSessionAction, readExecutorSessionAction } from './executor-session-actions.js'
+export {
+  expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
+} from './executor-session-actions.js'

@@ -418,13 +418,15 @@ file's path.
 
 ## The agents
 
-### Claude Code (verified against 2.1.280)
+### Claude Code (verified against 2.1.280; permission prompts against 2.1.319)
 
 One process per live host:
 `-p --input-format stream-json --output-format stream-json --verbose
---replay-user-messages (--session-id|--resume) <uuid> --permission-prompts none
-[--permission-mode] [--allowedTools …] [--disallowedTools …] [--model]
-[--max-budget-usd] [args] --append-system-prompt <text>`.
+--replay-user-messages (--session-id|--resume) <uuid> --permission-prompts host
+--permission-prompt-tool stdio [--permission-mode] [--allowedTools …]
+[--disallowedTools …] [--model] [--max-budget-usd] [args]
+[--mcp-config <the session's request_secret server>] --append-system-prompt <text>`
+(`claudeArguments` in `executor/src/coding-session/claude-adapter.ts`).
 
 - Ready is the `initialize` control response. The answer is dropped; its
   account's e-mail and organisation become redactions in the host's memory
@@ -455,23 +457,46 @@ One process per live host:
   is kept, because a restart would end them. Whether 2.1.280 applies the
   budget per process or per turn was not measured; the restart is right either
   way.
-- `--permission-prompts none` was verified live: anything that would prompt is
-  denied without a control request, and the denial arrives in the result's
-  `permission_denials`, which the session reports as `permissionDenials`. The
-  driving model never answers a prompt. `total_cost_usd` is a per-process
-  running total, so each result carries its delta.
+- A permission prompt arrives as a `can_use_tool` control request
+  (`--permission-prompt-tool stdio`, verified on 2.1.319) and becomes a request
+  for the session's owner (`claude-requests.ts`): Bash is a `command`, Write,
+  Edit, MultiEdit and NotebookEdit a `file_change`, any other tool a
+  `permission`, and `AskUserQuestion` a `question`. The turn waits for the
+  owner's answer, which goes back as the control response; nothing is denied
+  on the owner's behalf, and the driving model never answers a prompt. A
+  denial the owner chose still arrives in the result's `permission_denials`,
+  which the session reports as `permissionDenials`. `total_cost_usd` is a
+  per-process running total, so each result carries its delta.
 
-### Codex (failure path verified against 0.155.1)
+### Codex (app-server verified against 0.166.0)
 
-One `exec --json` process per turn, the prompt on stdin, resumed with
-`exec [args] -C <folder> resume <threadId> --json -`. The owner's `args` go
-before `resume`: 0.155.1 refuses `--sandbox` after it. With the ChatGPT quota
-spent, a turn prints `thread.started`, `turn.started`, `error` and
-`turn.failed`, and exits 1; resuming an unknown thread prints only to stderr.
-Messages sent during a turn start the next one; interrupt kills the turn's
-tree. Item shapes other than the failure path stay unverified until a live
-turn can run, and unrecognised events are kept as `system` events naming only
-their type.
+One long-lived `codex [args] app-server` process per live host, JSON-RPC over
+stdio (`codex-adapter.ts`, `codex-driver.ts`). `thread/start` — or
+`thread/resume` for a session that already has a thread — carries the
+reviewed sandbox and approval policy as parameters rather than `exec` flags;
+an argument the mapping does not know refuses the start rather than being
+dropped. `turn/start` begins a turn, `turn/interrupt` stops it, and a turn
+reports `item/started` and `item/completed` for its commands, file changes,
+tool calls and messages before `turn/completed` with its status (`completed`,
+`interrupted`, or `failed` with an `error`). The server's own requests are its
+approval prompts and questions (`codex-requests.ts`); each becomes a request
+for the session's owner with the decisions Codex offers. Messages sent during
+a turn start the next one. A request still open when its turn ends or the
+process exits is withdrawn as `expired`. Unrecognised notifications are kept as
+`system` events naming only their type. The `exec --json` reader
+(`codex-exec-events.ts`, failure path verified against 0.155.1) now serves only
+DeepTest inference's own `exec` runs.
+
+### Requests wait for the owner
+
+A turn the agent drives — Claude Code or Codex alike — no longer meets an
+automatic denial when its provider asks for approval, a question's answer or a
+secret. The request is reported in the session's `pending` summary and its
+conversation's `requests`, the owner is alerted (the bell and a push, once per
+wait), and the turn waits until the owner answers or turns it down from the
+session's page, answers at the computer, or the turn or the process ends it.
+The answering, alerting and sealing contract is
+[live coding sessions](live-sessions.md).
 
 ### Environment and self-check
 
@@ -525,7 +550,9 @@ gains is required with it:
 
 - Claude Code (`claude --help`): `-p`, `--input-format`, `--output-format`,
   `--verbose`, `--replay-user-messages`, `--session-id`, `--resume`,
-  `--permission-prompts` and `--append-system-prompt`; then
+  `--permission-prompts`, `--mcp-config` and `--append-system-prompt` (not
+  `--permission-prompt-tool`, the Agent SDK's own option, which no help
+  lists); then
   `--permission-mode`, `--allowedTools`, `--disallowedTools`, `--model` and
   `--max-budget-usd` when the configuration turns each on; and every flag in
   the owner's `args`. A configured `permissionMode` must be one of the
@@ -535,12 +562,10 @@ gains is required with it:
   list at all (commander prints one exactly when the CLI checks the value).
   A list it cannot read (unquoted) leaves the mode unchecked, as the host
   log says; that CLI still checks it.
-- Codex (`codex exec --help` and `codex exec resume --help`): each help's
-  `Usage:` line must name its subcommand (a codex without `exec resume`
-  answers that help with the `exec` one); `-C` and `--json` on `exec`,
-  `--json` on `exec resume`, which parses it there; `-m` with a `model`; and
-  the owner's `args`. codex-cli 0.155.1's `exec` lists no `--full-auto`, so a
-  configuration that still passes it is refused this way too.
+- Codex (`codex app-server --help`): its `Usage:` line must name
+  `app-server`. The owner's reviewed `args` become the server's thread
+  parameters rather than flags, and one the mapping cannot carry refuses the
+  start.
 
 Only option lines are read — a flag a description merely mentions (2.1.280
 names `--permission-prompt-tool` only inside `--permission-prompts`'s text)

@@ -11,6 +11,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
 import { triggerUrl } from './trigger-url'
 import { DEEP_CRM_APP_PATH } from '../integrations/deep-crm-hooks'
+import { devTaskPath } from '../../lib/dev-work'
 
 // The server-enforced shape (`UserAlertRecordSchema`, parsed on every
 // response in `api/src/routes/alerts.ts`) rather than a hand-copied type —
@@ -165,6 +166,12 @@ export const getAlertLink = (
     // has its button. Spelled as navigation/computers.ts `computerPath` spells
     // it: a facade sits below the navigation layer and cannot import it.
     return { to: `/admin/computers/${encodeURIComponent(alert.executorId)}?tab=sync` }
+  }
+  if (alert.kind === 'executor_session') {
+    // The session's own page, where what it asks is answered. A row whose
+    // summary could not be read still opens Dev rather than nothing.
+    const sessionId = alert.executorSession?.sessionId
+    return { to: alert.executorId && sessionId ? devTaskPath(alert.executorId, sessionId) : '/dev' }
   }
   if (alert.kind === 'trigger_machine_access' && alert.triggerId) {
     // The ticket trigger an agent set up for the reader, at its Machine access

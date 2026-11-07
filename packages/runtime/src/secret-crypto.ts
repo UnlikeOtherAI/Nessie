@@ -81,6 +81,10 @@ export const AT_REST_SECRET_PURPOSE = {
   commsMetaDiscovery: 'comms.meta.discovery',
   dashboardCredential: 'dashboard.credential',
   executorCommand: 'executor.command',
+  // A secret a person typed to answer a coding session's request, until it is
+  // handed to the computer once. Outside the rotation inventory for the same
+  // reason as `browserSecretFill`: it lives ten minutes at most.
+  executorSessionAnswer: 'executor.session-answer',
   kelpieJob: 'kelpie.job',
   mailboxCredential: 'mailbox.credential',
   localInferenceAttempt: 'local-inference.attempt',

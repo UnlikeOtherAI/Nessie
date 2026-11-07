@@ -24,7 +24,8 @@ import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
  * implementation of this view would be the defect Rule zero names, so there
  * is one, parameterised by where Back goes.
  *
- * The pairing owner may send the input this provider advertises. Shared viewers only read.
+ * The pairing owner may send the input this provider advertises and answer
+ * what the session asks of them; shared viewers read both.
  */
 
 type ExecutorSessionWatchProps = {
@@ -105,7 +106,13 @@ export const ExecutorSessionWatch = ({
                 </Notice>
               ) : null}
               <div className="flex flex-wrap items-center gap-2">
-                {status && view.data.online ? <Pill tone={status.tone} uppercase={false}>{status.label}</Pill> : null}
+                {status && view.data.online ? session?.pending ? (
+                  // What it waits on its owner for says more than "working".
+                  <Pill tone={session.pending.answerable && view.data.canInteract ? 'warning' : 'muted'} uppercase={false}>
+                    {session.pending.answerable ? dev(`row.pending.${session.pending.kind}`)
+                      : dev('row.pendingElsewhere', { program: EXECUTOR_CODING_AGENT_LABELS[session.agent] })}
+                  </Pill>
+                ) : <Pill tone={status.tone} uppercase={false}>{status.label}</Pill> : null}
                 <span className="text-sm text-[color:var(--tx2)]" role="status">
                   {dev(view.data.online ? 'chat.connected' : 'chat.disconnected', { computer: computerLabel })}
                 </span>
@@ -136,7 +143,7 @@ export const ExecutorSessionWatch = ({
               {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
                 key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
-                computerLabel={computerLabel}
+                computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
               /> : view.data.screen ? <>
                 <ExecutorTerminalScreen screen={view.data.screen} plainText={external} />
                 <p className="text-xs text-[color:var(--tx3)]">

@@ -103,6 +103,8 @@
     "scheduledFailuresDescription": "Una tarea programada dejó de ejecutarse y requiere atención.",
     "clientsAttention": "Clientes que requieren atención",
     "clientsAttentionDescription": "Hay que volver a conectar un canal de Clientes, un agente necesita ayuda con un cliente o las respuestas automáticas están en pausa.",
+    "codingSessions": "Sesiones de programación",
+    "codingSessionsDescription": "Una sesión de programación en tu ordenador espera tu respuesta, termina su turno, falla o se cierra.",
     "assignedWork": "Trabajo asignado",
     "assignedWorkDescription": "Trabajo del proyecto que otra persona te ha asignado.",
     "publishedKnowledge": "Conocimiento publicado",

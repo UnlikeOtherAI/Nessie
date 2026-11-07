@@ -3372,6 +3372,11 @@ enum UserAlertKind {
   /// reported (one per row). Written before any bell arm reads it: an older
   /// replica's visibility predicate has no arm for it, so it never surfaces there.
   executor_folder_sync
+  /// A coding session on a private computer, for its pairing owner: it waits
+  /// on them (once per wait), or a turn ended, it failed or it closed (once
+  /// per transition). Written before any bell arm reads it: an older replica's
+  /// visibility predicate has no arm for it, so it never surfaces there.
+  executor_session
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3415,8 +3420,10 @@ model UserAlert {
   agentListingVersionId     String?                  @map("agent_listing_version_id") @db.Uuid
   /// The number application an `sms_application_decision` row is about.
   smsApplicationId          String?                  @map("sms_application_id") @db.Uuid
-  /// The computer an `executor_folder_sync` row is about; deleting it deletes the row.
+  /// The computer an `executor_folder_sync` or `executor_session` row is about; deleting it deletes the row.
   executorId                String?                  @map("executor_id") @db.Uuid
+  /// The coding session an `executor_session` row is about, on `executorId`'s computer.
+  executorSessionId         String?                  @map("executor_session_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3458,6 +3465,7 @@ model UserAlert {
   agentListingVersion       AgentListingVersion?     @relation("AgentStoreAlert", fields: [agentListingVersionId], references: [id], onDelete: Cascade)
   smsApplication            SmsApplication?          @relation("SmsApplicationDecisionAlert", fields: [smsApplicationId], references: [id], onDelete: Cascade)
   executor                  Executor?                @relation("ExecutorFolderSyncAlert", fields: [executorId], references: [id], onDelete: Cascade)
+  executorHostSession       ExecutorHostSession?     @relation("ExecutorSessionAlert", fields: [executorId, executorSessionId], references: [executorId, sessionId], onDelete: Cascade, map: "user_alerts_executor_session_fkey")
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -3479,6 +3487,7 @@ model UserAlert {
   @@index([agentListingVersionId])
   @@index([smsApplicationId])
   @@index([executorId])
+  @@index([executorId, executorSessionId], map: "user_alerts_executor_session_idx")
   @@map("user_alerts")
 }
 
@@ -7633,9 +7642,17 @@ model ExecutorHostSession {
   lastTurnEndedAt DateTime? @map("last_turn_ended_at")
   inventoryId      String?  @map("inventory_id") @db.Uuid
   inventoryObservedAt DateTime? @map("inventory_observed_at")
+  /// What the session waits on its owner for, as its latest report summarised
+  /// it (`ExecutorSessionPendingSummary`): all four set, or none (a CHECK).
+  /// `approval` | `question` | `secret`.
+  pendingKind      String?  @map("pending_kind")
+  pendingCount     Int?     @map("pending_count")
+  pendingAnswerable Boolean? @map("pending_answerable")
+  pendingSince     DateTime? @map("pending_since")
   executor         Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
   shares           ExecutorHostSessionShare[]
   actions          ExecutorSessionAction[]
+  alerts           UserAlert[] @relation("ExecutorSessionAlert")
 
   @@id([executorId, sessionId])
   @@index([requestedUntil])
@@ -16452,6 +16469,15 @@ model ExecutorSessionAction {
   payloadCiphertext String? @map("payload_ciphertext")
   state String @default("pending")
   code String?
+  /// An `answer`'s request; one open (`pending` or `accepted`) answer per
+  /// request — a partial unique index, last rebuilt in
+  /// `20261107000300_executor_session_answer_uncertain_release`.
+  requestId String? @map("request_id")
+  /// A secret answer's value and a masked question's answers, sealed apart
+  /// from the payload until handed to the executor once, and never readable
+  /// through any route.
+  sealedSecret Bytes? @map("sealed_secret")
+  secretKeyVersion String? @map("secret_key_version")
   createdAt DateTime @default(now()) @map("created_at")
   expiresAt DateTime @map("expires_at")
   session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
