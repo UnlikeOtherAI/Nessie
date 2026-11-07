@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { gzipSync } from 'node:zlib'
 import { menuSavedReadFixture } from '../read-cache/menu-fixture.mjs'
 import { agents, conversation } from '../channel-menu-loading/fixtures.mjs'
-import { MeResponseSchema, NEWSLETTER_SIGNUP_PUBLIC_PATHS } from '@nessie/schemas'
+import { AgentAvailabilityProjectionSchema, MeResponseSchema, NEWSLETTER_SIGNUP_PUBLIC_PATHS } from '@nessie/schemas'
 
 export const nativeCachePublicFormId = '11111111-1111-4111-8111-000000000901'
 
@@ -81,9 +81,10 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
           return
         }
         if (/^\/api\/agents\/[^/]+\/availability$/.test(path)) {
-          record.status = 404
-          response.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-            .end(JSON.stringify({ error: { code: 'AGENT_NOT_FOUND', message: 'Agent not found' } }))
+          const data = AgentAvailabilityProjectionSchema.parse({ availability: 'unknown', reason: 'unconfigured',
+            revision: 0, serverTime: new Date().toISOString(), validUntil: new Date(Date.now() + 86_400_000).toISOString() })
+          response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+            .end(JSON.stringify({ data }))
           return
         }
         if (path === '/api/brand/logo') { record.status = 204; response.writeHead(204).end(); return }
