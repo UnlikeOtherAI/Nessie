@@ -10,7 +10,9 @@ section has its navigation icon and name, up/down buttons, and a trailing
 three-bar pointer/touch/keyboard drag handle. Search participates in the desktop
 rail as well as the tabs. Projects can be added through the custom searchable
 dropdown in Add project, moved alongside sections and removed as shortcuts.
-Shortcuts have a distinct icon. Removing one never deletes the project.
+Shortcuts show the project's picture or emoji, or a folder when neither is set.
+Project settings → General offers the same personal shortcut choice through its
+Add to sidebar/tab bar switch. Removing one never deletes the project.
 
 The account holds only product preferences: `navigationSections[teamId]` is an
 ordered list of section keys and `project:<uuid>` references. Each person has

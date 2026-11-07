@@ -53,7 +53,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules', '/admin/advanced/skills',
     '/admin/advanced/pricing', '/admin/advanced/model-levels', '/admin/advanced/telemetry', '/admin/advanced/announcements',
     '/admin/advanced/health', '/admin/advanced/tool-feedback', '/admin/advanced/agent-store-review',
-    '/admin/advanced/push', '/admin/advanced/debug',
+    '/admin/advanced/push', '/admin/advanced/debug', '/admin/advanced/danger',
     '/comms/accounts', '/comms/saved-replies', '/comms/translation-settings',
   ]
   const paths = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.path))

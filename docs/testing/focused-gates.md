@@ -1,5 +1,7 @@
 # Focused verification gates
 
+Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
+
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
@@ -220,6 +222,23 @@ the request names the current team even when UOA's active team ID differs from
 the local session context, and a roster for another team still sends to that
 named team at desktop and phone widths. See
 [member management](member-management-e2e.md).
+
+## Admin release versions and native updates
+
+Run `pnpm exec turbo run test:native-admin-cache --filter=@nessie/admin
+--concurrency=2` with `DATABASE_URL` exported. It covers bundle identity,
+archive publication, API error classification and deployment allocation. The
+allocator test requires Linux/POSIX `flock` (Windows explicitly skips that test).
+It checks concurrent replicas, patch/minor/major sequencing, restarts, rollback,
+interrupted metadata publication and corrupt-state refusal. Root scope checks
+include `node --test scripts/ci-scope.test.mjs`.
+
+For the rendered app, build the production fixture with normal admin build
+prerequisites, then run local headless `@nessie/admin test:e2e:admin-release-versions`
+with `NATIVE_ADMIN_CACHE_DIST` and an external `NATIVE_ADMIN_CACHE_EVIDENCE`
+directory. The real HTTP fixture covers desktop/phone version labels,
+API-failure recovery, Update/Cancel, integrity-failure retry and process restart.
+Browser suites remain outside CI. See [admin release versions](../standards/admin-releases.md).
 
 ## Native build and release scope
 
@@ -921,12 +940,8 @@ For shared source changes also run Turbo lint/typecheck for
 
 ### Team rename from General settings
 
-Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
-with `DATABASE_URL` exported. The two route suites cover the team profile and
-legacy project settings doorway, the signed upstream PUT and normalized name,
-provider refusals and outages, missing identity, selected-team isolation,
-organisation administration, unchanged names and ordinary local project edits.
-No admin rendering or native inputs change in this backend gate. The local headless [profile forms journey](team-organization-profile.md) covers layout and rename controls.
+Team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
+[profile forms](team-organization-profile.md) lists the backend and rendered checks.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility
@@ -969,3 +984,4 @@ against the Finance entry fixture: member, owner, admin and superuser navigation
 desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
+Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
