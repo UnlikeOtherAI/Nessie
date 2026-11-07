@@ -6,6 +6,7 @@ import { Notice } from '../../../primitives/Notice'
 import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { PageArrival } from '../../../shared/PageArrival'
 import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
 import { ComputersHelpRail } from './ComputersHelpRail'
 import { ComputersTable } from './ComputersTable'
@@ -80,7 +81,8 @@ export const ComputersHome = ({
       />
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5" onScroll={scroll.onScroll}
         ref={scroll.ref}>
-        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
+        <PageArrival>
+        <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
             {drafts && drafts.count > 0 ? (
               <Notice role="status" tone="info">
                 <span className="flex flex-wrap items-center justify-between gap-3">
@@ -122,6 +124,7 @@ export const ComputersHome = ({
               </SettingsGroup>
             ) : null}
         </div>
+        </PageArrival>
       </div>
       {hasComputers ? footer : null}
     </HelpRailLayout>
