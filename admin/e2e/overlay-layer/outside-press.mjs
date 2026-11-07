@@ -18,7 +18,9 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('response', async (response) => {
-      if (response.status() >= 500) console.error(response.status(), response.url(), (await response.text()).slice(0,1200))
+      if (response.status() >= 500) {
+        console.error(response.status(), response.url(), (await response.text()).slice(0, 1200))
+      }
     })
     page.setDefaultTimeout(15_000)
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(error) })
