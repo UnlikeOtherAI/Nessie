@@ -179,7 +179,8 @@
     "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/task-document-links.test.ts test/knowledge-tasks.test.ts test/knowledge-transfers.test.ts test/knowledge-transfers-refusals.test.ts test/knowledge-transfers-copy.test.ts",
     "test:project-archives": "node --test --test-concurrency=1 --import tsx test/project-archive.test.ts",
     "test:computer-data": "node --test --import tsx test/executor-computer-data-routes.test.ts test/executor-daemon-socket.test.ts test/executor-daemon-socket-db.test.ts test/executor-session-realtime.test.ts",
-    "test:appearance-navigation": "node --test --import tsx test/navigation-sections.test.ts test/preferences-merge.test.ts"
+    "test:appearance-navigation": "node --test --import tsx test/navigation-sections.test.ts test/preferences-merge.test.ts",
+    "test:secret-uoa-subject-authority": "node --test --test-concurrency=1 --import tsx test/secret-uoa-subject-migration.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",
