@@ -1,5 +1,9 @@
 # Focused verification gates
 
+Security secret subject references: [migration and authority boundary](security-secret-subjects.md).
+Run `test:secret-uoa-subject-authority --filter=@nessie/api --concurrency=1`
+through Turbo with an isolated migrated `DATABASE_URL`.
+
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
