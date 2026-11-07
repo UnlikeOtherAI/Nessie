@@ -26,7 +26,7 @@ for (const [name, options] of Object.entries({
 })) {
   const directory = resolve(output, name, 'server')
   await cp(resolve(process.env.NATIVE_ADMIN_CACHE_DIST), directory, { recursive: true })
-  const fixture = await serveAdminCache({ directory })
+  const fixture = await serveAdminCache({ directory, latencyMs: 0, bytesPerSecond: 100_000_000 })
   const profile = resolve(output, name, 'profile')
   let context
   let page
@@ -47,7 +47,7 @@ for (const [name, options] of Object.entries({
   const version = () => page.locator('meta[name="nessie-admin-release"]').getAttribute('content')
   const row = () => page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first()
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
-  const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
+  const shot = (state) => page?.screenshot({ path: resolve(output, `${name}-${state}.png`) }) ?? Promise.resolve()
   const deploy = async (label) => {
     await writeFile(resolve(directory, 'native-cache-release.txt'), label)
     const release = await writeNativeAdminBundle(directory)
@@ -57,6 +57,7 @@ for (const [name, options] of Object.entries({
     const file = manifest.files.find((file) => file.url === '/native-cache-release.txt')
     return { ...release, object: `/.nessie-native-admin/objects/${file.sha256}${extname(file.url)}` }
   }
+  await numberRelease(JSON.parse(await readFile(resolve(directory, '.nessie-native-admin-version.json'), 'utf8')).version, '1.0.0')
   try {
     // A real, HTTP-cached prior protocol: replacing its imported worker must
     // bypass the worker cache, not just reload URLs in the document cache.
