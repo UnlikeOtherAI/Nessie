@@ -222,6 +222,7 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
         provider: source.provider,
         stateMapping,
         fieldMappings,
+        writeBackEcho: true,
         sourceAuthority: boardSourceResultAuthorityFor(context),
     identityByExternalUserId: await loadIdentityLinks(prisma, {
           organizationId: source.organizationId,
