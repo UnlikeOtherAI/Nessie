@@ -1,7 +1,7 @@
 # Channels and Documents cache verification
 
 The Before images use base `2683d745e8`; After images exercise application source
-`22c2e5c9a8`. Both
+`92c10945a3`. Both
 captures run the real admin through headless Chromium on Maxis with matching
 1280×900 and 390×900 viewports, English, the default theme and deterministic HTTP
 fixtures. Each screenshot follows a successful first visit and reload while all
@@ -53,6 +53,7 @@ No server delta cursor, offline editing or native asset-cache change is claimed.
 
 ## Cold channel history
 
+These captures also compare base `2683d745e8` with source `92c10945a3`.
 The `history/` captures use 1280×800 and 390×844 viewports and a fresh browser
 context, entering the channel from Appearance. Metadata requests wait 150–1300 ms
 and a 55-message history remains held for a further 1300 ms. The outer message
@@ -63,3 +64,10 @@ history-release shift is zero at both widths, and cached Back/Forward still
 shows the latest message. Full traces retain the separate 0.0151 phone header
 action-row shift that occurs before history arrives. No shared header change is
 included. Held and settled screenshots use matching states and viewports.
+
+Focused checks passed: admin typecheck, `test:chat-virtualization` (8),
+`test:ui:channel-history` (3), and `test:ui:channel-doc-cache` (38). The broader
+`test:ui:chat-virtualization` command has one mailbox-only failure in
+`mailbox-workspace.test.ts`: its server-rendered email body calls `useLocation`
+without a Router. The same failure reproduces on base `2683d745e8` (6 passed,
+1 failed); mailbox code and that test are unchanged here.
