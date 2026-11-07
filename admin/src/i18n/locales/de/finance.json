@@ -14,5 +14,33 @@
     "preferences": "Einstellungen"
   },
   "switchTeam": "Team wechseln",
-  "financeMenu": "Finanzmenü"
+  "financeMenu": "Finanzmenü",
+  "notes": "Notizen",
+  "discardChanges": "Änderungen verwerfen",
+  "deleteDraft": "Entwurf löschen",
+  "deleteDraftTitle": "Diesen Entwurf löschen?",
+  "deleteDraftBody": "INV-015 löschen, ohne andere Rechnungen oder Zahlungen zu ändern.",
+  "keepDraft": "Entwurf behalten",
+  "relinkPayment": "Zahlung der Rechnung zuordnen",
+  "unlinkPayment": "Zahlungszuordnung aufheben",
+  "allocationBody": "Die Banktransaktion bleibt im Konto. Nur ihre Zuordnung zu dieser Rechnung ändert sich.",
+  "cancel": "Abbrechen",
+  "noMatches": "Keine passenden Einträge.",
+  "clearSearch": "Suche löschen",
+  "matchingCount": "Passende Einträge: {{count}}",
+  "downloadFailed": "Die Datei konnte nicht gespeichert werden. Versuchen Sie im Dateibetrachter erneut Herunterladen.",
+  "validation": {
+    "kwdPrecision": "Geben Sie höchstens drei Dezimalstellen ein.",
+    "jpyPrecision": "Geben Sie einen ganzen Yen-Betrag ein.",
+    "receiptTax": "Prüfen Sie die Steuer am Original: £20.00.",
+    "scheduleInterval": "Geben Sie ein Intervall von mindestens 1 ein.",
+    "scheduleEnd": "Das Enddatum muss nach dem ersten Termin liegen."
+  },
+  "list": {
+    "records": "Einträge",
+    "record": "Eintrag",
+    "details": "Details",
+    "amountStatus": "Betrag / Status",
+    "range": "{{start}}–{{end}} von {{total}}"
+  }
 }

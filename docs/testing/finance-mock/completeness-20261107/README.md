@@ -68,6 +68,26 @@ retains its frontend-only data and behavior, without banners, reset controls,
 the screen-catalog menu item, prototype-state selectors or implementation notes.
 This is a presentation requirement, not authorization for API work.
 
+## Functional code re-review
+
+The user requested a second review round focused on code-level functional
+comparison with Receipts in Order and ezBookkeeping. The same 20 ownership
+areas will examine every included page's handlers, state, validation,
+calculation and readback paths, with immutable source citations and failing
+examples. Layout judgments remain part of the original delivery scope.
+The [179-item delivery ledger](delivery.md) tracks prior findings; adding a
+reducer or opening a success route does not close an item by itself.
+
+The implementation checkpoint adds shared browser-local records, cross-surface
+projections, real search and footer paging, responsive shared records/forms,
+scoped invoice recovery controls and local original-file downloads. On Maxis,
+21 focused unit checks and the admin typecheck pass. The headless local state
+smoke passed 12 desktop/phone journeys, including receipt corrections across
+navigation, selected inbox address, a downloaded original/shared viewer and
+team retirement, dated rate readback, category edit/readback and invoice notes.
+The 30-presentation copy check also passed. These are focused results, not a
+claim that all 179 items or all financial forms are complete.
+
 ### Copy cleanup verification
 
 The copy cleanup was exercised on Maxis in local headless Chromium through

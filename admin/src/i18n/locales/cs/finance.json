@@ -14,5 +14,33 @@
     "preferences": "Předvolby"
   },
   "switchTeam": "Přepnout tým",
-  "financeMenu": "Nabídka financí"
+  "financeMenu": "Nabídka financí",
+  "notes": "Poznámky",
+  "discardChanges": "Zahodit změny",
+  "deleteDraft": "Smazat koncept",
+  "deleteDraftTitle": "Smazat tento koncept?",
+  "deleteDraftBody": "Smažte INV-015 bez změny ostatních faktur nebo plateb.",
+  "keepDraft": "Ponechat koncept",
+  "relinkPayment": "Přiřadit platbu k faktuře",
+  "unlinkPayment": "Zrušit přiřazení platby",
+  "allocationBody": "Bankovní transakce zůstane na účtu. Změní se pouze její přiřazení k této faktuře.",
+  "cancel": "Zrušit",
+  "noMatches": "Žádné odpovídající záznamy.",
+  "clearSearch": "Vymazat hledání",
+  "matchingCount": "Odpovídající záznamy: {{count}}",
+  "downloadFailed": "Soubor se nepodařilo uložit. Zkuste znovu tlačítko Stáhnout v prohlížeči souboru.",
+  "validation": {
+    "kwdPrecision": "Zadejte nejvýše tři desetinná místa.",
+    "jpyPrecision": "Zadejte celé číslo jenů.",
+    "receiptTax": "Ověřte daň podle originálu: £20.00.",
+    "scheduleInterval": "Zadejte interval alespoň 1.",
+    "scheduleEnd": "Datum ukončení musí být po prvním výskytu."
+  },
+  "list": {
+    "records": "Záznamy",
+    "record": "Záznam",
+    "details": "Podrobnosti",
+    "amountStatus": "Částka / stav",
+    "range": "{{start}}–{{end}} z {{total}}"
+  }
 }

@@ -1,3 +1,5 @@
+import { financeSourceImage } from './finance-source-assets'
+
 // Exact authored template copy, adapted at presentation time. The source inventory
 // stays intact for coverage checks; implementation notes do not belong in the UI.
 const copy: Record<string, string> = {
@@ -34,13 +36,22 @@ const copy: Record<string, string> = {
     'Selected team: Retail. File: Retail-parking.jpg. This upload belongs only to Retail.',
   'Upload Retail sample': 'Upload receipt',
   'Sample files used by this mock': 'Selected files',
+  'Existing Clients section. Finance uses these customer records.': 'Customer records for this team.',
+  'This entry was reconciled after the illustrated import. Undo retains it and its original evidence.':
+    'This entry was reconciled after import. Undo retains it and its original evidence.',
+  'CN-1082.pdf · original retained. The production shared attachment viewer downloads these original bytes.':
+    'CN-1082 · original retained.',
+  'OfficeLab.pdf · original retained. The production shared attachment viewer downloads these original bytes.':
+    'OfficeLab · original retained.',
+  'Original OfficeLab.pdf · retained source, downloaded through the shared attachment viewer in production.':
+    'OfficeLab · retained original.',
 }
 
 export const financePresentationText = (value: string): string => copy[value] ?? value
 
 /** Props include nested table columns and rows, not just top-level text. */
 export const financePresentationValue = (value: unknown): unknown => {
-  if (typeof value === 'string') return financePresentationText(value)
+  if (typeof value === 'string') return financeSourceImage(financePresentationText(value))
   if (Array.isArray(value)) return value.map(financePresentationValue)
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)
     .map(([key, item]) => [key, financePresentationValue(item)]))

@@ -24,7 +24,8 @@ const Fixture = () => {
       {phone ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot> : <FinanceSidebarNav />}
     </div>
     <main className={`${menuOnly ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 flex-col`} data-pathname={pathname}>
-      <Routes><Route path="/finance/:screen" element={<FinancePage />} /><Route path="*" element={<FinancePage />} /></Routes>
+      <Routes><Route path="/finance/:screen" element={<FinancePage allowCatalog />} />
+        <Route path="*" element={<FinancePage allowCatalog />} /></Routes>
     </main>
   </div>
 }

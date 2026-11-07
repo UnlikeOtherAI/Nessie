@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useViewport } from '../../../hooks/useViewport'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { PageBody } from '../../shared/PageBody'
+import { PageBody, PageFooter } from '../../shared/PageBody'
+import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Icon } from '../../primitives/icons'
 import { MockNodes } from './MockNodes'
 import { financeMockPath } from './mock-routes'
@@ -11,21 +12,40 @@ import { updateFinanceMock, useFinanceMock } from './mock-store'
 import { mockText, visibleHeaderControls, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
 import manifest from './data/manifest.json'
 import navigation from './data/navigation.json'
-import { applyMockFormAction } from './mock-form-state'
 import { financePresentation } from './mock-presentation'
 import { FinanceHelpLayout } from './FinanceHelpLayout'
 import { financePresentationText } from './finance-presentation-copy'
+import { applyFinanceCommand, resolveFinanceDestination } from './finance-transition'
+import { projectFinanceRecords } from './finance-record-presentation'
+import { receiptFieldValues, receiptSourceImage } from './receipt-record'
+import { setFinanceSearch, presentFinanceList, financeSearchFields } from './finance-search'
+import { FinanceRecordActions } from './FinanceRecordActions'
+import { financeSourceBlob } from './finance-source-assets'
+import { useAttachmentViewer } from '../../shared/AttachmentViewer'
+import { saveDownloadBlob } from '../../../lib/uploads'
+import { readTeamContentContext } from '../../../lib/team-content-context'
+import { financeInventory } from './finance-inventory'
+import { financePageIcon } from './finance-navigation'
+import { IdentityTile } from '../../primitives/IdentityTile'
 
-const loadScreens = (phone: boolean) => phone ? import('./data/mobile.json') : import('./data/desktop.json')
-const messageFields: Record<string, string> = { agent_request: 'textarea_1615', agent_personal: 'textarea_2507' }
+const loadScreens = async (phone: boolean) => {
+  const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
+    phone ? import('./data/mobile.json') : Promise.resolve(undefined)])
+  return financeInventory(desktop.default as unknown as Record<string, MockScreen>,
+    mobile?.default as unknown as Record<string, MockScreen> | undefined)
+}
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */
-export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
+export const FinanceMockScreen = ({ screenId, page, pageSize }: {
+  screenId: string; page?: number; pageSize?: number
+}) => {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
   const snapshot = useFinanceMock()
+  const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
+  const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
     if (Object.hasOwn(navigation.destinations, screenId)) {
       updateFinanceMock(current => current.menuScreen === screenId ? current : { ...current, menuScreen: screenId })
@@ -33,64 +53,93 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
   }, [screenId])
   useEffect(() => {
     let current = true
-    void loadScreens(phone).then(module => {
-      if (current) setLoaded({ phone, screens: module.default as unknown as Record<string, MockScreen> })
+    void loadScreens(phone).then(screens => {
+      if (current) setLoaded({ phone, screens })
     })
     return () => { current = false }
   }, [phone])
-  const screen = loaded?.phone === phone ? loaded.screens[`${phone ? 'm_' : ''}${screenId}`] : undefined
+  const rawScreen = loaded?.phone === phone ? loaded.screens[`${phone ? 'm_' : ''}${screenId}`] : undefined
+  const view = useMemo(() => rawScreen && loaded ? presentFinanceList(
+    projectFinanceRecords(rawScreen, screenId, snapshot), screenId, snapshot, loaded.screens,
+    { empty: t('noMatches'), clear: t('clearSearch'), count: count => t('matchingCount', { count }) }, page, pageSize)
+    : undefined, [rawScreen, loaded, screenId, snapshot, t, page, pageSize])
+  const screen = view?.screen
   const presentation = useMemo(() => screen ? financePresentation(screen) : undefined, [screen])
-  const navigate = (route: string) => { void open(financeMockPath(route)) }
+  const navigate = (route: string) => { void open(financeMockPath(resolveFinanceDestination(route, snapshot))) }
   const act = (actions: MockAction[], nodeId?: string) => {
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
       void open('/finance')
       return
     }
+    const target = actions.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
+    if (target?.endsWith('_download') && screen) {
+      const image = receiptSourceImage(screen)
+      if (typeof image?.props?.src === 'string') {
+        const blob = financeSourceBlob(image.props.src)
+        const filename = `original-page-${screenId.endsWith('_2') ? '2' : '1'}.svg`
+        setDownloadFailed(false)
+        openAttachment({ id: `finance-${screenId}`, filename, mime: blob.type, localBlob: blob })
+        void saveDownloadBlob(blob, filename, readTeamContentContext()).catch(() => setDownloadFailed(true))
+        return
+      }
+    }
+    if (nodeId === 'button_1534') {
+      const address = snapshot.fields['intake:input_1532'] ?? 'studio.receipts@example.nessie.works'
+      // The destination always provides a selected address, including when clipboard permission is refused.
+      void navigator.clipboard?.writeText(address).catch(() => undefined)
+    }
     let destination: string | undefined
     updateFinanceMock(current => {
-      const state = { ...current.state }
-      for (const action of actions) {
-        if (action.type === 'set_state' && action.stateKey) state[action.stateKey] = action.value ?? null
-        if (action.type === 'toggle' && action.stateKey) state[action.stateKey] = !state[action.stateKey]
-        if (action.type === 'navigation') destination = action.targetRoute
-      }
-      const messageField = messageFields[screenId]
-      const message = messageField ? current.fields[`${screenId}:${messageField}`] : undefined
-      if (destination?.replace(/^m_/, '') === 'agent_received' && message?.trim()) state.finance_task = message
-      return { ...current, ...applyMockFormAction(current, nodeId), state }
+      const result = applyFinanceCommand(current, { screen: screenId, nodeId, actions })
+      destination = result.destination
+      return result.session
     })
-    if (destination) navigate(destination)
+    if (destination) void open(financeMockPath(destination))
   }
   const runtime: MockRuntime = {
+    screenId,
     state: snapshot.state,
     labels: Object.fromEntries((screen?.context ?? []).flatMap(node => {
       const key = (navigation.controls as Record<string, string>)[node.id]
       return key ? [[node.id, t(key)]] : []
     })),
-    fields: Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
-      .map(([key, value]) => [key.slice(screenId.length + 1), value])),
+    fields: { ...receiptFieldValues(screenId, snapshot),
+      ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
+        .map(([key, value]) => [key.slice(screenId.length + 1), value])) },
     act, navigate,
-    field: (id, value) => updateFinanceMock(current => ({ ...current, fields: { ...current.fields, [`${screenId}:${id}`]: value } })),
+    field: (id, value) => {
+      updateFinanceMock(current => setFinanceSearch(current, screenId, id, value))
+      if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {
+        void open(`/finance/${financeSearchFields[id]}`, { replace: true })
+      }
+    },
   }
   const sourceTitle = (manifest.titles as Record<string, string>)[screenId]
-  const title = sourceTitle ? financePresentationText(sourceTitle) : undefined
   const content = presentation?.content ?? []
+  const heading = content[0]?.children?.find(node => node.component === 'heading')?.props?.text
+  const title = typeof heading === 'string' ? financePresentationText(heading)
+    : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'
   const header = visibleHeaderControls(hasHeader ? content[0]!.children ?? [] : [], snapshot.state)
     .filter(node => !presentation?.helpControlIds.has(node.id))
   const back = header.find(node => node.props?.label === 'Back')
   const actions = header.filter(node => node.component === 'button' && node !== back).map(node => ({
     id: node.id, label: mockText(node.props?.label), priority: 1, primary: node.props?.variant === 'primary',
+    icon: 'plus' as const, compact: phone,
     onSelect: () => act(node.interaction ?? [], node.id),
   }))
-  const page = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
+  const actor = screenId === 'agent_personal' ? 'Personal assistant' : String(snapshot.state.finance_actor ?? 'CFO')
+  const pageView = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
     <ScreenHeader title={title ?? t('notFound')} wrapTitle flowOwnsBack={Boolean(back)}
       onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
-      leading={<Icon name={screenId.startsWith('receipt') ? 'fileText' : 'credits'} size="lg" />}
+      leading={screenId.startsWith('agent_') ? <IdentityTile size={24} imageUrl={null}
+        label={actor} fallback={{ kind: 'initials', text: actor === 'Personal assistant' ? 'PA' : 'CFO' }} />
+        : <Icon name={financePageIcon(screenId)} size="lg" />}
       actions={actions} />
     <PageBody>
       <div className="grid min-w-0 gap-3">
+      {downloadFailed ? <p role="alert">{t('downloadFailed')}</p> : null}
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -98,9 +147,22 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
           <MockNodes key={snapshot.epoch}
           nodes={hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content}
           runtime={runtime} /></div>}
+      {screen ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
+        command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
       </div>
     </PageBody>
+    {view?.pagination ? <PageFooter><PaginationFooter canNext={view.pagination.page + 1 < view.pagination.pageCount}
+      canPrevious={view.pagination.page > 0} page={view.pagination.page} pageCount={view.pagination.pageCount}
+      pageSize={view.pagination.pageSize}
+      label={t('list.range', { start: view.pagination.total ? view.pagination.page * view.pagination.pageSize + 1 : 0,
+        end: Math.min((view.pagination.page + 1) * view.pagination.pageSize, view.pagination.total),
+        total: view.pagination.total })}
+      onPageChange={next => { void open(`/finance/${view.pagination!.home}?page=${next + 1}`
+        + `&limit=${view.pagination!.pageSize}`, { replace: true }) }}
+      onPageSizeChange={next => { void open(`/finance/${view.pagination!.home}?page=1&limit=${next}`, { replace: true }) }}
+    /></PageFooter> : null}
+    {attachmentViewer}
   </div>
   return presentation?.help.length ? <FinanceHelpLayout screenId={screenId}
-    help={<MockNodes nodes={presentation.help} runtime={runtime} />}>{page}</FinanceHelpLayout> : page
+    help={<MockNodes nodes={presentation.help} runtime={runtime} />}>{pageView}</FinanceHelpLayout> : pageView
 }

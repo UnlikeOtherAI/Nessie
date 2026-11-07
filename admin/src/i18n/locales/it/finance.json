@@ -14,5 +14,33 @@
     "preferences": "Preferenze"
   },
   "switchTeam": "Cambia team",
-  "financeMenu": "Menu Finanze"
+  "financeMenu": "Menu Finanze",
+  "notes": "Note",
+  "discardChanges": "Scarta modifiche",
+  "deleteDraft": "Elimina bozza",
+  "deleteDraftTitle": "Eliminare questa bozza?",
+  "deleteDraftBody": "Elimina INV-015 senza modificare altre fatture o pagamenti.",
+  "keepDraft": "Mantieni bozza",
+  "relinkPayment": "Associa pagamento alla fattura",
+  "unlinkPayment": "Rimuovi associazione del pagamento",
+  "allocationBody": "La transazione bancaria resta nel conto. Cambia solo la sua associazione a questa fattura.",
+  "cancel": "Annulla",
+  "noMatches": "Nessun record corrispondente.",
+  "clearSearch": "Cancella ricerca",
+  "matchingCount": "Record corrispondenti: {{count}}",
+  "downloadFailed": "Impossibile salvare il file. Riprova con Scarica nel visualizzatore di file.",
+  "validation": {
+    "kwdPrecision": "Inserisci al massimo tre cifre decimali.",
+    "jpyPrecision": "Inserisci un numero intero di yen.",
+    "receiptTax": "Verifica l’imposta sull’originale: £20.00.",
+    "scheduleInterval": "Inserisci un intervallo di almeno 1.",
+    "scheduleEnd": "La data di fine deve seguire la prima occorrenza."
+  },
+  "list": {
+    "records": "Record",
+    "record": "Record",
+    "details": "Dettagli",
+    "amountStatus": "Importo / stato",
+    "range": "{{start}}–{{end}} di {{total}}"
+  }
 }

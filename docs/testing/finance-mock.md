@@ -33,6 +33,13 @@ UI. Unit tests also prove that both review maps can reach every authored screen.
 The wireframe template's simulated Nessie chrome is replaced by the real Nessie
 shell, shared sidebar, screen header, navigation framework and overlay system.
 The authored mock screens use the shared table, sections, tabs and icons.
+Both widths now render one responsive financial body from the desktop inventory;
+phones retain their authored contextual doorways. Every distinct phone financial
+field and navigation action is represented in that canonical body. Tables keep
+their row boundaries and numeric alignment through the shared DataTable;
+non-tabular records use RowList. Fields and commit actions use the shared form
+primitives. Financial list paging sits in PageFooter and retains `page` and
+`limit` in the route; authored second-page routes remain accepted entry points.
 The source review maps remain in the compiled inventory for local coverage
 checks; the product menu contains only the nine financial destinations.
 Presentation removes reviewer-only state selectors and replaces implementation
@@ -74,6 +81,12 @@ importing, paying, exporting and fictional CFO workflow requests never invoke a
 financial API or provider. The automatic page assistant remains the existing
 Nessie service, rather than another mock conversation embedded in these pages.
 No new backend routes, migrations, storage, tools or financial authority exist.
+Record transitions share browser-local state across their list, detail and
+recovery surfaces. Local receipt corrections/lines, imported movements, invoice
+allocations/notes and categories/rates have explicit reducers and projections.
+The current implementation and remaining checks are tracked in the
+[delivery ledger](finance-mock/completeness-20261107/delivery.md); a success
+route alone is not evidence that a finding is fixed.
 The upload picker displays locally selected filenames. Phone agent handoffs carry their
 desktop counterpart's actor and task, and sent text is displayed as the local
 requested action. Error alerts retain their severity through the shared Notice;

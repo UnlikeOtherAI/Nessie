@@ -14,5 +14,33 @@
     "preferences": "Preferences"
   },
   "switchTeam": "Switch team",
-  "financeMenu": "Finance menu"
+  "financeMenu": "Finance menu",
+  "notes": "Notes",
+  "discardChanges": "Discard changes",
+  "deleteDraft": "Delete draft",
+  "deleteDraftTitle": "Delete this draft?",
+  "deleteDraftBody": "Delete INV-015 without affecting other invoices or payments.",
+  "keepDraft": "Keep draft",
+  "relinkPayment": "Link payment to invoice",
+  "unlinkPayment": "Remove payment allocation",
+  "allocationBody": "The bank transaction stays in the account. Only its association with this invoice changes.",
+  "cancel": "Cancel",
+  "noMatches": "No matching records.",
+  "clearSearch": "Clear search",
+  "matchingCount": "{{count}} matching records",
+  "downloadFailed": "The file could not be saved. Try Download again in the file viewer.",
+  "validation": {
+    "kwdPrecision": "Enter no more than three decimal places.",
+    "jpyPrecision": "Enter a whole number of yen.",
+    "receiptTax": "Check the tax against the original: £20.00.",
+    "scheduleInterval": "Enter an interval of at least 1.",
+    "scheduleEnd": "The end date must follow the first occurrence."
+  },
+  "list": {
+    "records": "Records",
+    "record": "Record",
+    "details": "Details",
+    "amountStatus": "Amount / status",
+    "range": "{{start}}–{{end}} of {{total}}"
+  }
 }

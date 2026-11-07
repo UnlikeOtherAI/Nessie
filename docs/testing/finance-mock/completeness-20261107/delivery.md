@@ -1,0 +1,332 @@
+# Finance delivery ledger
+
+Status: in progress. This is the ordered list of every finding from the four
+benchmark comparisons and twenty page-layout reviews. All twenty assigned layout
+reports are integrated; their assignment inventory covers 495 financial pages
+and excludes 52 review-index pages. There are 179 reported findings below.
+
+The user requested the reviews again, with the rerun focused on functional CODE
+comparison against Receipts in Order and ezBookkeeping. The next reviewers must
+trace handlers, local state, projections, validation and navigation readback;
+text presence and a success destination alone do not prove completion.
+
+## Verification checkpoint
+
+- Maxis: the source-preserving copy cleanup has paired full-scroll captures for
+  all 990 financial layouts (495 pages at 1280 and 390 px), under the external
+  finance-completeness-20261107/layout directory. These precede the record/layout
+  refactor and do not approve its final UI.
+- The new unit-only Finance session gate passed 21 cases through Turbo. It makes
+  no database calls; DATABASE_URL was exported only to satisfy the runner contract.
+- The first admin typecheck needed the existing billing statement protocol's
+  generated declarations. That prerequisite was built; follow-up checks are in
+  progress. Final browser verification and green CI remain required.
+- The follow-up admin typecheck passed after the missing protocol declarations
+  were built. The focused state smoke passed 12 desktop/phone journeys; the
+  copy check passed 30 presentations. Results are outside Git under
+  `D:\BuildArtifacts\nessie\finance-completeness-20261107\state-smoke` and `record-state`.
+- No financial backend, provider call, native build or identity authority was added.
+
+Items stay open until their concrete behavior and relevant recovery have been
+exercised at the implementation revision. Overlapping reports retain their IDs
+so a shared fix can close every affected item with the same verification receipt.
+
+## 01-receipts
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [01-001](01-receipts.md) | P1 — Deleted receipt and original remain reachable | Open: implementation and browser verification in progress. |
+| [01-002](01-receipts.md) | P1 — Canonical selection always keeps the first upload | Open: implementation and browser verification in progress. |
+| [01-003](01-receipts.md) | P1 — Corrections disagree across review, list and reviewed editor | Open: implementation and browser verification in progress. |
+| [01-004](01-receipts.md) | P1 — A Ready scanned receipt is lost on ordinary reopening | Open: implementation and browser verification in progress. |
+| [01-005](01-receipts.md) | P1 — Conflict recovery ignores the offered latest value | Open: implementation and browser verification in progress. |
+| [01-006](01-receipts.md) | P2 — Copy address neither copies nor selects it | Open: implementation and browser verification in progress. |
+| [01-007](01-receipts.md) | P2 — Saving an added receipt line does not add it | Open: implementation and browser verification in progress. |
+| [01-008](01-receipts.md) | P2 — Download original opens implementation text, no attachment | Open: implementation and browser verification in progress. |
+| [01-009](01-receipts.md) | P2 — Receipt-specific implementation copy survives inside pages and images | Open: implementation and browser verification in progress. |
+
+## 02-ledger
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [02-001](02-ledger.md) | P1 — reconciliation completion is forgotten and ordinary edit bypasses correction | Open: implementation and browser verification in progress. |
+| [02-002](02-ledger.md) | P1 — confirmed removal leaves the transaction in the ordinary list | Open: implementation and browser verification in progress. |
+| [02-003](02-ledger.md) | P1 — imported transactions cannot be inspected from the import result | Open: implementation and browser verification in progress. |
+| [02-004](02-ledger.md) | P1 — paused and repaired schedules revert through their owning list | Open: implementation and browser verification in progress. |
+| [02-005](02-ledger.md) | P2 — balance adjustment promises history but writes no illustrated history | Open: implementation and browser verification in progress. |
+| [02-006](02-ledger.md) | P2 — saved split has no resulting breakdown in transaction detail | Open: implementation and browser verification in progress. |
+| [02-007](02-ledger.md) | P2 — matching checkboxes do not affect the reviewed match result | Open: implementation and browser verification in progress. |
+| [02-008](02-ledger.md) | P1 — selecting a GBP transfer destination still asks for EUR and reviews another account | Open: implementation and browser verification in progress. |
+| [02-009](02-ledger.md) | P2 — ledger-specific implementation copy remains after the removal instruction | Open: implementation and browser verification in progress. |
+
+## 03-business
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [03-001](03-business.md) | P1 · INV-013 forgets both completed payment paths | Open: implementation and browser verification in progress. |
+| [03-002](03-business.md) | P1 · Clients reopens stale invoice lifecycles | Open: implementation and browser verification in progress. |
+| [03-003](03-business.md) | P1 · Lost-send reconciliation contradicts the invoice | Open: implementation and browser verification in progress. |
+| [03-004](03-business.md) | P1 · Supplier credit-note refund linking has no result | Open: implementation and browser verification in progress. |
+| [03-005](03-business.md) | P2 · Saved drafts have no scoped discard/delete recovery | Open: implementation and browser verification in progress. |
+| [03-006](03-business.md) | P2 · An incorrect payment allocation cannot be corrected | Open: implementation and browser verification in progress. |
+| [03-007](03-business.md) | P2 · Business content still exposes implementation copy | Open: implementation and browser verification in progress. |
+| [03-008](03-business.md) | P1 · Creating the illustrated supplier payment leaves no cash entry | Open: implementation and browser verification in progress. |
+| [03-009](03-business.md) | P2 · Invoice-specific notes have no authored control or preview | Open: implementation and browser verification in progress. |
+
+## 04-reports-agent
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [04-001](04-reports-agent.md) | P1 · Report-specific agent question has no send/reply path | Open: implementation and browser verification in progress. |
+| [04-002](04-reports-agent.md) | P1 · Saving the offered missing rate does not resolve it | Open: implementation and browser verification in progress. |
+| [04-003](04-reports-agent.md) | P2 · Office supplies drill-down opens unrelated account entries | Open: implementation and browser verification in progress. |
+| [04-004](04-reports-agent.md) | P1 · Search fields accept input without searching | Open: implementation and browser verification in progress. |
+| [04-007](04-reports-agent.md) | P2 · Archive category performs the same transition as Keep category | Open: implementation and browser verification in progress. |
+| [04-008](04-reports-agent.md) | P2 · Default New category does not create a usable category | Open: implementation and browser verification in progress. |
+| [04-009](04-reports-agent.md) | P2 · File preview/download screens still advertise implementation scope | Open: implementation and browser verification in progress. |
+
+## 01-home-access
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L01-001](layout/01-home-access.md) | P1: remaining review copy and image watermark still reach the customer | Open: implementation and browser verification in progress. |
+| [L01-002](layout/01-home-access.md) | P2: overview labels and metric layout are hard to scan | Open: implementation and browser verification in progress. |
+| [L01-003](layout/01-home-access.md) | P2: authored Finance menus fork the existing flat icon menu | Open: implementation and browser verification in progress. |
+| [L01-004](layout/01-home-access.md) | P2: small tasks consume a whole route instead of a shared dialog | Open: implementation and browser verification in progress. |
+| [L01-005](layout/01-home-access.md) | P2: body actions and fields bypass the normal control system | Open: implementation and browser verification in progress. |
+| [L01-006](layout/01-home-access.md) | P2: record lists use ad hoc sections or navigation buttons | Open: implementation and browser verification in progress. |
+| [L01-007](layout/01-home-access.md) | P2: the page header loses the owning destination's mark | Open: implementation and browser verification in progress. |
+| [L01-008](layout/01-home-access.md) | P2: original-document controls and feedback need the shared viewer frame | Open: implementation and browser verification in progress. |
+
+## 02-receipt-review
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L02-001](layout/02-receipt-review.md) | P1: body controls lose the shared action hierarchy and destructive tone | Open: implementation and browser verification in progress. |
+| [L02-002](layout/02-receipt-review.md) | P1: receipt pagination scrolls with content and has a different contract | Open: implementation and browser verification in progress. |
+| [L02-003](layout/02-receipt-review.md) | P1: compact decisions and outcomes occupy full pages | Open: implementation and browser verification in progress. |
+| [L02-004](layout/02-receipt-review.md) | P1: the source receipt image still announces a wireframe | Open: implementation and browser verification in progress. |
+| [L02-005](layout/02-receipt-review.md) | P2: fields bypass shared geometry and accessible invalid-state wiring | Open: implementation and browser verification in progress. |
+| [L02-006](layout/02-receipt-review.md) | P2: receipt records reimplement the shared list geometry | Open: implementation and browser verification in progress. |
+| [L02-007](layout/02-receipt-review.md) | P2: phone reviewed facts repeat column headings as prose | Open: implementation and browser verification in progress. |
+| [L02-008](layout/02-receipt-review.md) | P2: form actions and secondary row actions need one composed home | Open: implementation and browser verification in progress. |
+| [L02-009](layout/02-receipt-review.md) | P2: receipt siblings change icon because their IDs have different prefixes | Open: implementation and browser verification in progress. |
+| [L02-010](layout/02-receipt-review.md) | P2: first-receipt actions are detached from the empty-state prompt | Open: implementation and browser verification in progress. |
+| [L02-011](layout/02-receipt-review.md) | P2: desktop source comparison stretches its short section vertically | Open: implementation and browser verification in progress. |
+
+## 03-receipt-currency-lines
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L03-001](layout/03-receipt-currency-lines.md) | Precision errors do not identify their invalid field | Open: implementation and browser verification in progress. |
+| [L03-002](layout/03-receipt-currency-lines.md) | Fields and actions bypass the shared control contract | Open: implementation and browser verification in progress. |
+| [L03-003](layout/03-receipt-currency-lines.md) | Three compact tasks use full-page editing surfaces | Open: implementation and browser verification in progress. |
+| [L03-004](layout/03-receipt-currency-lines.md) | The Line items collection is presented only as an expanded edit form | Open: implementation and browser verification in progress. |
+| [L03-005](layout/03-receipt-currency-lines.md) | KWD correction changes the receipt's icon to a generic money mark | Open: implementation and browser verification in progress. |
+| [L03-006](layout/03-receipt-currency-lines.md) | Removed prototype selectors leave their separator in the presentation | Open: implementation and browser verification in progress. |
+
+## 04-receipt-duplicates-conflicts
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L04-001](layout/04-receipt-duplicates-conflicts.md) | P1: wireframe announcement remains inside both receipt images | Open: implementation and browser verification in progress. |
+| [L04-002](layout/04-receipt-duplicates-conflicts.md) | P2: four short decisions use full pages instead of the existing dialog family | Open: implementation and browser verification in progress. |
+| [L04-003](layout/04-receipt-duplicates-conflicts.md) | P2: Finance controls bypass the shared control contract | Open: implementation and browser verification in progress. |
+| [L04-004](layout/04-receipt-duplicates-conflicts.md) | P2: duplicate and match candidates hand-build record rows | Open: implementation and browser verification in progress. |
+| [L04-005](layout/04-receipt-duplicates-conflicts.md) | P3: duplicate pages lose their authored receipt icon | Open: implementation and browser verification in progress. |
+| [L04-006](layout/04-receipt-duplicates-conflicts.md) | P2, reproduction required: phone title beginnings are cropped in supplied captures | Open: implementation and browser verification in progress. |
+
+## 05-intake-upload
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L05-001](layout/05-intake-upload.md) | P1: the retained original still announces itself as a wireframe | Open: implementation and browser verification in progress. |
+| [L05-002](layout/05-intake-upload.md) | P1: the picker and “Selected files” disagree | Open: implementation and browser verification in progress. |
+| [L05-003](layout/05-intake-upload.md) | P2: small intake tasks should stay with their owner | Open: implementation and browser verification in progress. |
+| [L05-004](layout/05-intake-upload.md) | P2: use the shared field and action contracts | Open: implementation and browser verification in progress. |
+| [L05-005](layout/05-intake-upload.md) | P2: short records should use `RowList`, not interactive layout sections | Open: implementation and browser verification in progress. |
+| [L05-006](layout/05-intake-upload.md) | P3: the page icon should identify the object | Open: implementation and browser verification in progress. |
+
+## 06-scan-damaged-locked
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L06-001](layout/06-scan-damaged-locked.md) | P1: remove wireframe announcements embedded in the OfficeLab image | Open: implementation and browser verification in progress. |
+| [L06-002](layout/06-scan-damaged-locked.md) | P2: use shared button styling and task-sized action groups | Open: implementation and browser verification in progress. |
+| [L06-003](layout/06-scan-damaged-locked.md) | P2: keep the large editors as pages, with shared fields and a responsive form grid | Open: implementation and browser verification in progress. |
+| [L06-004](layout/06-scan-damaged-locked.md) | P2: compact tasks should use the shared dialog over their originating page | Open: implementation and browser verification in progress. |
+| [L06-005](layout/06-scan-damaged-locked.md) | P2: captured pages need record grouping and actions attached to the affected page | Open: implementation and browser verification in progress. |
+| [L06-006](layout/06-scan-damaged-locked.md) | P2: render the damaged-source sentence as a sentence | Open: implementation and browser verification in progress. |
+| [L06-007](layout/06-scan-damaged-locked.md) | P3: map document headers to their authored object icon | Open: implementation and browser verification in progress. |
+
+## 07-source-evidence
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L07-001](layout/07-source-evidence.md) | P1: the retained receipt artwork still announces a wireframe | Open: implementation and browser verification in progress. |
+| [L07-002](layout/07-source-evidence.md) | P1: nine download outcomes still describe the implementation | Open: implementation and browser verification in progress. |
+| [L07-003](layout/07-source-evidence.md) | P2: fifteen compact tasks/outcomes occupy entire pages | Open: implementation and browser verification in progress. |
+| [L07-004](layout/07-source-evidence.md) | P2: fields bypass the shared form control contract | Open: implementation and browser verification in progress. |
+| [L07-005](layout/07-source-evidence.md) | P2: shared button roles and action layout are lost | Open: implementation and browser verification in progress. |
+| [L07-006](layout/07-source-evidence.md) | P2: evidence records imitate a shared row with a generic section | Open: implementation and browser verification in progress. |
+| [L07-007](layout/07-source-evidence.md) | P2: document page navigation scrolls with the document | Open: implementation and browser verification in progress. |
+| [L07-008](layout/07-source-evidence.md) | P2: page 2 looks like a wireframe placeholder rather than a file state | Open: implementation and browser verification in progress. |
+| [L07-009](layout/07-source-evidence.md) | P3: the same document acquires a coin icon in other origins | Open: implementation and browser verification in progress. |
+
+## 08-accounts
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L08-001](layout/08-accounts.md) | P1: Archive loses the authored destructive treatment | Open: implementation and browser verification in progress. |
+| [L08-002](layout/08-accounts.md) | P1: Restored-account screens highlight Transactions | Open: implementation and browser verification in progress. |
+| [L08-003](layout/08-accounts.md) | P2: Compact tasks occupy entire pages | Open: implementation and browser verification in progress. |
+| [L08-004](layout/08-accounts.md) | P2: Finance fields/actions bypass the shared control system | Open: implementation and browser verification in progress. |
+| [L08-005](layout/08-accounts.md) | P2: History/payment tables lose numeric alignment and phone record boundaries | Open: implementation and browser verification in progress. |
+| [L08-006](layout/08-accounts.md) | P2: Account records duplicate list behavior and spacing | Open: implementation and browser verification in progress. |
+| [L08-007](layout/08-accounts.md) | P2: The balance chart is scaled like a document image | Open: implementation and browser verification in progress. |
+
+## 09-transaction-editors
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L09-001](layout/09-transaction-editors.md) | P1: destructive transaction removal loses its semantic treatment | Open: implementation and browser verification in progress. |
+| [L09-002](layout/09-transaction-editors.md) | P2: Finance bypasses the shared field and action contract | Open: implementation and browser verification in progress. |
+| [L09-003](layout/09-transaction-editors.md) | P2: five compact tasks are routed as oversized full pages | Open: implementation and browser verification in progress. |
+| [L09-004](layout/09-transaction-editors.md) | P2: the Amount helper stretches and lowers Date | Open: implementation and browser verification in progress. |
+| [L09-005](layout/09-transaction-editors.md) | P2: the child account list is prose rather than records and a balance | Open: implementation and browser verification in progress. |
+| [L09-006](layout/09-transaction-editors.md) | P2: phone transfer summaries discard shared record grouping | Open: implementation and browser verification in progress. |
+| [L09-007](layout/09-transaction-editors.md) | P3: the location editor reserves a map-sized hole without a map | Open: implementation and browser verification in progress. |
+| [L09-008](layout/09-transaction-editors.md) | P2: receipt evidence appears after the editor's final decision | Open: implementation and browser verification in progress. |
+
+## 10-transaction-lists-calendar
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L10-001](layout/10-transaction-lists-calendar.md) | P1: Filter actions precede three editable criteria | Open: implementation and browser verification in progress. |
+| [L10-002](layout/10-transaction-lists-calendar.md) | P1: Transactions' paging has no owning footer | Open: implementation and browser verification in progress. |
+| [L10-003](layout/10-transaction-lists-calendar.md) | P2: Phone tables lose fact and record grouping | Open: implementation and browser verification in progress. |
+| [L10-004](layout/10-transaction-lists-calendar.md) | P2: Transaction records bypass the shared row contract | Open: implementation and browser verification in progress. |
+| [L10-005](layout/10-transaction-lists-calendar.md) | P2: Finance form controls and primary actions have a separate skin | Open: implementation and browser verification in progress. |
+| [L10-006](layout/10-transaction-lists-calendar.md) | P2: Two small decisions should reuse a dialog | Open: implementation and browser verification in progress. |
+| [L10-007](layout/10-transaction-lists-calendar.md) | P2: Dynamic sentences become disconnected blocks | Open: implementation and browser verification in progress. |
+| [L10-008](layout/10-transaction-lists-calendar.md) | P2: Harbour's original image still announces the wireframe | Open: implementation and browser verification in progress. |
+| [L10-009](layout/10-transaction-lists-calendar.md) | P3: Receipt-related headers get a money icon | Open: implementation and browser verification in progress. |
+
+## 11-statement-import
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L11-001](layout/11-statement-import.md) | P2: phone transaction records flatten into paragraphs | Open: implementation and browser verification in progress. |
+| [L11-002](layout/11-statement-import.md) | P2: one reviewed dataset has multiple visual owners | Open: implementation and browser verification in progress. |
+| [L11-003](layout/11-statement-import.md) | P2: compact tasks occupy full pages | Open: implementation and browser verification in progress. |
+| [L11-004](layout/11-statement-import.md) | P2: fields and actions bypass the normal shared contract | Open: implementation and browser verification in progress. |
+| [L11-005](layout/11-statement-import.md) | P2: monetary columns do not use the table's numeric alignment | Open: implementation and browser verification in progress. |
+| [L11-006](layout/11-statement-import.md) | P2: interactive records retain a second row renderer | Open: implementation and browser verification in progress. |
+| [L11-007](layout/11-statement-import.md) | P3: one implementation-description phrase remains after cleanup | Open: implementation and browser verification in progress. |
+
+## 12-reconciliation
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L12-001](layout/12-reconciliation.md) | High: the Statements creation action breaks the phone title | Open: implementation and browser verification in progress. |
+| [L12-002](layout/12-reconciliation.md) | Medium: entry and statement records bypass shared row layouts | Open: implementation and browser verification in progress. |
+| [L12-003](layout/12-reconciliation.md) | Medium: setup/reopen fields use a parallel form contract | Open: implementation and browser verification in progress. |
+| [L12-004](layout/12-reconciliation.md) | Medium: Finance buttons use text colour as primary fill and stretch by accident | Open: implementation and browser verification in progress. |
+| [L12-005](layout/12-reconciliation.md) | Medium: compact setup and confirmation decisions occupy full route pages | Open: implementation and browser verification in progress. |
+
+## 13-invoice-create-lines
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L13-001](layout/13-invoice-create-lines.md) | P1: use the ordinary footer for the authored second invoice page | Open: implementation and browser verification in progress. |
+| [L13-002](layout/13-invoice-create-lines.md) | P1: put the known validation outcome beside its correction | Open: implementation and browser verification in progress. |
+| [L13-003](layout/13-invoice-create-lines.md) | P2: Finance bypasses the shared field, button and form-action system | Open: implementation and browser verification in progress. |
+| [L13-004](layout/13-invoice-create-lines.md) | P2: keep populated, empty, no-match and older invoices in one shared list layout | Open: implementation and browser verification in progress. |
+| [L13-005](layout/13-invoice-create-lines.md) | P2: use a dialog for compact filters and local feedback for line removal | Open: implementation and browser verification in progress. |
+| [L13-006](layout/13-invoice-create-lines.md) | P2: make line summaries comparable on desktop and compact on phones | Open: implementation and browser verification in progress. |
+| [L13-007](layout/13-invoice-create-lines.md) | P2: give New invoice one clear editing and totals sequence | Open: implementation and browser verification in progress. |
+| [L13-008](layout/13-invoice-create-lines.md) | P3: use the invoice's existing icon in its header | Open: implementation and browser verification in progress. |
+
+## 14-invoice-design-remainder
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L14-001](layout/14-invoice-design-remainder.md) | Put the ten compact tasks in shared dialogs | Open: implementation and browser verification in progress. |
+| [L14-002](layout/14-invoice-design-remainder.md) | Reuse shared field and action roles instead of full-width custom controls | Open: implementation and browser verification in progress. |
+| [L14-003](layout/14-invoice-design-remainder.md) | Keep invoice-line records structured and align money to the right | Open: implementation and browser verification in progress. |
+| [L14-004](layout/14-invoice-design-remainder.md) | Give invoices the existing invoice mark | Open: implementation and browser verification in progress. |
+| [L14-005](layout/14-invoice-design-remainder.md) | Give the twelve file summaries readable document hierarchy | Open: implementation and browser verification in progress. |
+
+## 15-invoice-issue-delivery
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L15-001](layout/15-invoice-issue-delivery.md) | P2: compact decisions leave their invoice context for full pages | Open: implementation and browser verification in progress. |
+| [L15-002](layout/15-invoice-issue-delivery.md) | P2: Finance actions bypass shared styles and stretch into bars | Open: implementation and browser verification in progress. |
+| [L15-003](layout/15-invoice-issue-delivery.md) | P2: the settings editor and small forms miss shared field behavior | Open: implementation and browser verification in progress. |
+| [L15-004](layout/15-invoice-issue-delivery.md) | P2: invoice lines lose numeric hierarchy and a shared phone row shape | Open: implementation and browser verification in progress. |
+| [L15-005](layout/15-invoice-issue-delivery.md) | P2: failed-delivery recovery puts an action before its explanation | Open: implementation and browser verification in progress. |
+
+## 16-payments-credits-refunds
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L16-001](layout/16-payments-credits-refunds.md) | P2 · Compact payment decisions occupy full pages | Open: implementation and browser verification in progress. |
+| [L16-002](layout/16-payments-credits-refunds.md) | P2 · Six compact forms bypass the shared field contract | Open: implementation and browser verification in progress. |
+| [L16-003](layout/16-payments-credits-refunds.md) | P2 · Body actions use a second button system and inconsistent action grouping | Open: implementation and browser verification in progress. |
+| [L16-004](layout/16-payments-credits-refunds.md) | P2 · Phone review facts lose the desktop hierarchy | Open: implementation and browser verification in progress. |
+| [L16-005](layout/16-payments-credits-refunds.md) | P2 · Receipt and transaction records use bespoke interactive sections | Open: implementation and browser verification in progress. |
+| [L16-006](layout/16-payments-credits-refunds.md) | P3 · Credit note receives the generic money icon | Open: implementation and browser verification in progress. |
+
+## 17-suppliers
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L17-001](layout/17-suppliers.md) | P1: the source invoice still announces the wireframe inside the image | Open: implementation and browser verification in progress. |
+| [L17-002](layout/17-suppliers.md) | P2: bounded tasks use full pages instead of the shared dialog | Open: implementation and browser verification in progress. |
+| [L17-003](layout/17-suppliers.md) | P2: phone tables become verbose paragraphs and desktop amounts lose alignment | Open: implementation and browser verification in progress. |
+| [L17-004](layout/17-suppliers.md) | P2: record rows bypass the shared table/list presentation | Open: implementation and browser verification in progress. |
+| [L17-005](layout/17-suppliers.md) | P2: the authored second supplier page has a content button for paging | Open: implementation and browser verification in progress. |
+| [L17-006](layout/17-suppliers.md) | P2: body fields and buttons use a separate control skin | Open: implementation and browser verification in progress. |
+| [L17-007](layout/17-suppliers.md) | P3: every assigned header uses a money glyph instead of the owning mark | Open: implementation and browser verification in progress. |
+
+## 18-schedules-templates
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L18-001](layout/18-schedules-templates.md) | P1: invalid schedule fields are not shared field errors | Open: implementation and browser verification in progress. |
+| [L18-002](layout/18-schedules-templates.md) | P2: Finance body controls bypass the normal control system | Open: implementation and browser verification in progress. |
+| [L18-003](layout/18-schedules-templates.md) | P2: schedule/template records recreate the shared list row | Open: implementation and browser verification in progress. |
+| [L18-004](layout/18-schedules-templates.md) | P2: the existing second-page control is in the content scroller | Open: implementation and browser verification in progress. |
+| [L18-005](layout/18-schedules-templates.md) | P2: inactive recurrence-limit fields compete with the chosen end rule | Open: implementation and browser verification in progress. |
+| [L18-006](layout/18-schedules-templates.md) | P2: two compact tasks deserve the shared dialog shell | Open: implementation and browser verification in progress. |
+| [L18-007](layout/18-schedules-templates.md) | P2: the missed-entry amount/date controls do not share a baseline | Open: implementation and browser verification in progress. |
+| [L18-008](layout/18-schedules-templates.md) | P2: template editors contribute the wrong Help guidance | Open: implementation and browser verification in progress. |
+| [L18-009](layout/18-schedules-templates.md) | P3: schedule page marks disagree with their menu owner | Open: implementation and browser verification in progress. |
+| [L18-010](layout/18-schedules-templates.md) | P3: schedule facts become repetitive column-label prose on phone | Open: implementation and browser verification in progress. |
+
+## 19-reports-preferences
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L19-001](layout/19-reports-preferences.md) | P1: phone activity loses the calendar | Open: implementation and browser verification in progress. |
+| [L19-002](layout/19-reports-preferences.md) | P1: the negative report amount splits across lines | Open: implementation and browser verification in progress. |
+| [L19-003](layout/19-reports-preferences.md) | P2: phone tables become ungrouped prose, and numeric columns lack alignment | Open: implementation and browser verification in progress. |
+| [L19-004](layout/19-reports-preferences.md) | P2: compact creation/edit/archive tasks need shared dialogs | Open: implementation and browser verification in progress. |
+| [L19-005](layout/19-reports-preferences.md) | P2: form/control styling forks the shared system | Open: implementation and browser verification in progress. |
+| [L19-006](layout/19-reports-preferences.md) | P2: chart artwork scales text down too far on phone | Open: implementation and browser verification in progress. |
+| [L19-007](layout/19-reports-preferences.md) | P2: navigation records duplicate the shared row system | Open: implementation and browser verification in progress. |
+
+## 20-agents-scenarios
+
+| Item | Finding | Status |
+| --- | --- | --- |
+| [L20-001](layout/20-agents-scenarios.md) | P1: preserve record boundaries in phone reviews | Open: implementation and browser verification in progress. |
+| [L20-002](layout/20-agents-scenarios.md) | P2: use named facts for the send preview and conversation context | Open: implementation and browser verification in progress. |
+| [L20-003](layout/20-agents-scenarios.md) | P2: adopt the existing control and record-row contracts | Open: implementation and browser verification in progress. |
+| [L20-004](layout/20-agents-scenarios.md) | P2: compact choices and confirmations should retain their parent | Open: implementation and browser verification in progress. |
+| [L20-005](layout/20-agents-scenarios.md) | P2: explain the rejected Xero request before its recovery action | Open: implementation and browser verification in progress. |
+| [L20-006](layout/20-agents-scenarios.md) | P3: actor-owned screens need their actor's shared identity | Open: implementation and browser verification in progress. |
+| [L20-007](layout/20-agents-scenarios.md) | P3: align numeric columns through the shared table metadata | Open: implementation and browser verification in progress. |
+| [L20-008](layout/20-agents-scenarios.md) | P3: remove the separator left by a removed reviewer-only section | Open: implementation and browser verification in progress. |
+

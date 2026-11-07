@@ -112,7 +112,8 @@ export const PaginationFooter = ({
             size="compact"
             value={pageSize}
           >
-            {PAGE_SIZE_OPTIONS.filter((size) => !maxPageSize || size <= maxPageSize)
+            {[...new Set([pageSize, ...PAGE_SIZE_OPTIONS])].sort((left, right) => left - right)
+              .filter((size) => !maxPageSize || size <= maxPageSize)
               .map((size) => <option key={size} value={size}>{size}</option>)}
           </Select>
         </label> : null}
