@@ -11,7 +11,13 @@ create another entry on repeated Save.
 - Branch: `t3/finance-settings-record-repair`.
 - Confirmed clean starting HEAD: `a7fc3f39f6b78f5c4f119d01f241f4ca16827b98`,
   the requested parent integration base.
-- Implemented revision: **COMMITTED_REVISION_PENDING**.
+- Implemented and browser-exercised revision:
+  `7483d81497db508cf2696cdd7ef50b78ee451bbb` (clean working tree).
+- Pushed implementation commits, in order:
+  `c996c4e93ea3f1618aaac6163bc9dce87de2aa26`,
+  `620cb31ca9804d1b523ea39025507c64a2740746`,
+  `7483d81497db508cf2696cdd7ef50b78ee451bbb`.
+  The final follow-up commit updates this report only.
 - Host: Maxis, Windows, Node 24.19.0, pnpm 10.22.0, installed Chrome headless.
 - Historical review target remains `2b95de5b0118f879d9f94ef9ac20a95d52c14790`.
   No historical probe or benchmark was changed. No other checkout was created,
@@ -149,7 +155,18 @@ Evidence root: `D:\BuildArtifacts\nessie\finance-completeness-20261107\implement
 Git by a Vite load hook. No checkout switch or copied source tree is involved.
 `after/results.json` records the implementation revision and dirty flag.
 `unit-check.log`, `navigation-check.log` and the browser logs retain outcomes.
-Screenshots stay outside Git. **FINAL_BROWSER_RECEIPTS_PENDING**.
+Screenshots stay outside Git. The final run passed **42 After captures across
+21 states**, at both widths, with **zero runtime errors and zero Finance API
+requests**. The clean source revision above is recorded with `dirty: false`.
+The pinned-base run passed **34 Before captures across 17 states**, also with
+zero errors/Finance API requests. `pairs.json` maps every After capture to its
+matching Before image or explains the new reachable state. The four states
+without a prior equivalent are the rent-scoped reviewed occurrence result,
+the newly created yearly definition reached through Repeats, Pause after
+software repair, and the inspectable scheduled transfer. The coordinator can
+use those explanations in the PR's Before cells. This worker opens no PR.
+The owned server closed after the journeys; port 6657 had no listener at the
+final checkpoint. API port 6656 was never started.
 
 The journey enters through the real fixture Finance menu, edits/saves rent,
 pauses/reopens/resumes it with a reviewed occurrence, corrects invalid recurrence,
@@ -164,6 +181,8 @@ balance adjustment. Results record runtime errors and Finance API requests.
 The first browser attempts exposed harness prerequisite/timing issues (the
 protocol source export, lazy menu loading, header Back naming and paging settle),
 which were corrected in the owned journey. Screenshot review found a clipped
-phone date list and tiny chart text; the final financial body uses separate
-occurrence rows and a readable chart viewport. No live SSO, actual connector,
+phone date list, tiny chart text, an unscoped occurrence-result title and stale
+search-field readback; the final body uses separate occurrence rows, a readable
+chart viewport, the owning record's title and the displayed query that produced
+the results. These repairs have focused regression assertions. No live SSO, actual connector,
 provider, backend, persistence across reloads or native behavior is claimed.
