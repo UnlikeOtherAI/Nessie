@@ -259,6 +259,13 @@ changed inline/More states on matching simulator sizes. This native UI gate
 runs locally only, never in CI. The exact exercised matrix and exclusions live
 in [header actions](../design-system/header-actions-audit.md).
 
+## iOS device update identity
+
+Direct-install identity checks use `node --test scripts/install-ios-device.test.mjs`.
+The [device update guide](ios-device-updates.md) covers read-only physical-device
+preflight, same-identity updates and the legacy/current app boundary. No native
+compilation is needed for changes limited to this installer.
+
 ## Native attachment downloads
 
 The bounded authenticated file-export bridge uses `test:file-download` on
