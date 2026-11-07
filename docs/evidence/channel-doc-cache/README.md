@@ -1,12 +1,14 @@
 # Channels and Documents cache verification
 
-The Before images use base `2683d745e8`; After images use this change. Both
+The Before images use base `2683d745e8`; After images exercise application source
+`22c2e5c9a8`. Both
 captures run the real admin through headless Chromium on Maxis with matching
 1280×900 and 390×900 viewports, English, the default theme and deterministic HTTP
 fixtures. Each screenshot follows a successful first visit and reload while all
 Knowledge API responses remain held. Before has no restored document row; After
 has the saved row before those responses finish. `results.json` records the
-held paths, visible row counts and browser errors for each capture.
+held paths, visible row counts and browser errors for each capture. The separate
+base agent capture is in `before/results-selected.json`.
 
 The changed loading states are Documents root, a space tree, Project Docs,
 Latest, Shared with me and the Docs panel in an agent's Instructions tab.

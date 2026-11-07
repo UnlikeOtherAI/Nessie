@@ -2,9 +2,8 @@
   {
     "state": "agent",
     "width": 1280,
-    "visibleRows": 1,
+    "visibleRows": 0,
     "pending": [
-      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/document-triggers",
       "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098",
       "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/page-summaries"
     ],
@@ -13,9 +12,8 @@
   {
     "state": "agent",
     "width": 390,
-    "visibleRows": 1,
+    "visibleRows": 0,
     "pending": [
-      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/document-triggers",
       "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098",
       "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/page-summaries"
     ],
