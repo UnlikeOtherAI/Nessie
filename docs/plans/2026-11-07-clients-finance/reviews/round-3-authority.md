@@ -2,7 +2,7 @@
 
 No new blocking authority finding is established at revised base 26fcb7b462e0aca0c7d16b01264b28aa81e37214. The three Round 2 findings are design-closed by explicit operational rules and remain release-gated pending implementation evidence. This is a closed contract review, not approval to enable Finance writers.
 
-Worktree: C:/Users/ondre/.t3/worktrees/Nessie/t3-1502820f. Branch: t3/1502820f. Reviewed AGENTS.md, all eight plan files, both prior authority reports and their dispositions in decisions.md. Used the Unslop skill from UnlikeOtherAI/nessie-skills through the GitHub connector. Only this report changes.
+Worktree: C:/Users/ondre/.t3/worktrees/Nessie/t3-1502820f. Branch: t3/client-finance-authority-review. Reviewed AGENTS.md, all eight plan files, both prior authority reports and their dispositions in decisions.md. Used the Unslop skill from UnlikeOtherAI/nessie-skills through the GitHub connector. Only this report changes.
 
 ## Prior issues and concrete challenges
 
