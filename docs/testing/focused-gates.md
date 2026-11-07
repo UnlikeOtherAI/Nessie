@@ -593,7 +593,7 @@ input, and makes no hosted billing request. Credit-budget creation saves only
 when Add budget is clicked. Clicking it with the required cap blank now shows a
 shared inline field error and sends no write; the same journey then adds a
 valid budget. It verifies desktop and mobile layouts, field ARIA and write
-blocking. Billing access and retry use `@nessie/admin test:e2e:billing-access`; see [customer billing](../standards/customer-billing.md).
+blocking. Billing uses `test:billing-mode` (API/team-admin), `@nessie/admin test:e2e:billing-mode` and `test:e2e:billing-access`; see [customer billing](../standards/customer-billing.md).
 
 `pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
 plan, add-on, statement and credit-refusal surfaces as each shell publishes
