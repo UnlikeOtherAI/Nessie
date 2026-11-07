@@ -1,5 +1,9 @@
 # Focused verification gates
 
+Team Danger UI preparation: local-only headless `test:e2e:team-danger` checks the
+two confirmations and synthetic completion at desktop/phone widths. It does not
+verify lifecycle effects; see [scope, upstream dependency and reproduction](../plans/2026-11-07-team-danger.md).
+
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).

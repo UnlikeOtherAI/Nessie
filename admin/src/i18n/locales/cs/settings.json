@@ -1,4 +1,24 @@
 {
+  "danger": {
+    "title": "Nebezpečí",
+    "deleteTeam": "Smazat tým",
+    "description": "Zastaví se účtování a tým {{team}} se archivuje. Přístup ztratí všichni, včetně připojených počítačů a MCP agentů.",
+    "retention": "Tým se označí k trvalému smazání. Jeho data zatím zůstanou zachována.",
+    "firstTitle": "Opravdu chcete pokračovat?",
+    "firstBody": "Chystáte se smazat tým {{team}}. Tato změna se týká všech členů týmu.",
+    "firstConfirm": "Ano, pokračovat",
+    "finalTitle": "Opravdu, ale opravdu chcete pokračovat?!",
+    "finalBody": "Tým {{team}} se archivuje, veškeré jeho účtování se zastaví a všichni lidé, počítače i MCP agenti ztratí přístup. Trvalé smazání zůstane pozastavené.",
+    "finalConfirm": "Ano, smazat tým",
+    "keepTeam": "Ponechat tým",
+    "stopping": "Zastavování účtování a přístupu…",
+    "failed": "Archivaci se nepodařilo potvrdit. Zkontrolujte připojení a zkuste to znovu. Dokončení se zobrazí až po zastavení účtování a přístupu.",
+    "doneTitle": "Tým {{team}} je archivován",
+    "billingStopped": "Veškeré účtování tohoto týmu bylo zastaveno.",
+    "accessStopped": "Všichni byli odhlášeni. Lidé, připojené počítače ani MCP agenti už nemají k týmu přístup. Tým se už nezobrazuje ve výběru týmů.",
+    "deletionHeld": "Tým je označen k trvalému smazání. Žádná data nebyla trvale smazána a mazání je pozastavené.",
+    "continue": "Pokračovat k přihlášení"
+  },
   "common": {
     "user": "Uživatel",
     "saving": "Ukládání…",
