@@ -49,6 +49,57 @@ const checkDelivery = async (page, output, width) => {
   }
 }
 
+/**
+ * Each way Nessie refuses an answer outright: what the card says, and what the
+ * page finds once it reads the session again. None offers Retry — the same
+ * answer would be refused again.
+ */
+const REFUSALS = [
+  { code: 'EXECUTOR_SESSION_REQUEST_NOT_PENDING', name: 'not-pending', approve: 'gone',
+    notice: 'This request had already been answered, cancelled or expired', then: 'Answered in Claude Code on Studio Mac.' },
+  { code: 'EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE', name: 'not-answerable', approve: 'gone',
+    notice: 'Only Claude Code on Studio Mac can answer this request',
+    then: 'Waiting for approval in Claude Code on Studio Mac. Answer it there.' },
+  { code: 'EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED', name: 'already-answered', approve: 'enabled',
+    notice: 'Another answer to this request is already on its way to Studio Mac' },
+  { code: 'EXECUTOR_SESSION_ANSWER_INVALID', name: 'invalid', approve: 'enabled',
+    notice: 'That answer doesn’t fit what was asked' },
+  { code: 'EXECUTOR_STATE_TRANSITION_INVALID', name: 'offline', approve: 'disabled',
+    notice: 'Studio Mac isn’t answering right now', then: 'You can answer when Studio Mac reconnects.' },
+]
+
+const checkRefusals = async (page, output, width) => {
+  for (const refusal of REFUSALS) {
+    await watch(page, `requests=command&refuse=${refusal.code}`)
+    const request = card(page, 'req-command')
+    await request.getByRole('button', { name: 'Approve', exact: true }).click()
+    await request.getByTestId('dev-refusal').getByText(refusal.notice, { exact: false }).waitFor()
+    if (refusal.then) await request.getByText(refusal.then, { exact: true }).waitFor({ timeout: 5_000 })
+    const approve = request.getByRole('button', { name: 'Approve', exact: true })
+    if (refusal.approve === 'gone') assert.equal(await approve.count(), 0, `${refusal.name}: nothing left to press`)
+    else await approve.waitFor()
+    if (refusal.approve !== 'gone') {
+      assert.equal(await approve.isDisabled(), refusal.approve === 'disabled', `${refusal.name}: Approve state`)
+    }
+    assert.equal(await request.getByRole('button', { name: 'Retry', exact: true }).count(), 0, `${refusal.name}: no Retry`)
+    assert.equal(await request.getByText('You approved this.').count(), 0, `${refusal.name}: never claims the answer`)
+    await page.screenshot({ fullPage: true, path: resolve(output, `request-refused-${refusal.name}-${width}.png`) })
+    if (refusal.approve === 'disabled') {
+      // Once the computer answers again, so do the buttons.
+      await page.evaluate(() => window.devFixture.reconnectComputer())
+      await page.waitForFunction(() => !document.querySelector('[data-testid="dev-request-accept"]')?.disabled)
+    }
+  }
+  // Declining with a message is an answer too: refused, the message stays to send again.
+  await watch(page, 'requests=command&refuse=EXECUTOR_SESSION_REQUEST_NOT_PENDING')
+  await page.getByLabel('Message', { exact: true }).fill('Run the focused lint for boards instead.')
+  await page.getByRole('button', { name: 'Decline and send', exact: true }).click()
+  await page.getByTestId('dev-refusal').getByText('This request had already been answered', { exact: false }).waitFor()
+  await card(page, 'req-command').getByText('Answered in Claude Code on Studio Mac.', { exact: true }).waitFor()
+  assert.equal(await card(page, 'req-command').getByText('You declined this.').count(), 0)
+  assert.equal(await page.getByLabel('Message', { exact: true }).inputValue(), 'Run the focused lint for boards instead.')
+}
+
 /** Owner and viewer, answerable and held elsewhere: who gets buttons. */
 const checkWhoAnswers = async (page) => {
   await watch(page, 'requests=two&conversation=readonly')
@@ -190,6 +241,23 @@ const checkRealtime = async (page, output) => {
     'nothing is said about the session already on screen')
 }
 
+/**
+ * A change made while the socket was down is never replayed: the column reads
+ * the list again as soon as the socket is back, long before its ten-second
+ * fallback would.
+ */
+const checkReconnect = async (page) => {
+  await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some&live=1`, { timeout: 90_000 })
+  const tender = page.getByTestId(`dev-task-${TENDER}`)
+  await tender.waitFor({ timeout: 60_000 })
+  await page.waitForTimeout(1_000)
+  const reads = await page.evaluate(() => window.devFixture.listReads)
+  await page.evaluate(() => window.devFixture.drop())
+  await page.evaluate((id) => window.devFixture.emit(id, { requests: 'secret' }, true), TENDER)
+  await tender.getByText('Asks for a secret · Studio Mac · salesnerd', { exact: true }).waitFor({ timeout: 5_000 })
+  assert.ok(await page.evaluate(() => window.devFixture.listReads) > reads, 'the reconnect read the list again')
+}
+
 export const checkLiveSessions = async (browser, output) => {
   const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
   const page = await context.newPage()
@@ -202,9 +270,11 @@ export const checkLiveSessions = async (browser, output) => {
     await checkSecret(page)
     await checkRetry(page)
     await checkRealtime(page, output)
+    await checkReconnect(page)
     for (const width of [1280, 390]) {
       await page.setViewportSize({ height: 900, width })
       await checkDelivery(page, output, width)
+      await checkRefusals(page, output, width)
     }
     assert.deepEqual(errors, [])
   } finally {

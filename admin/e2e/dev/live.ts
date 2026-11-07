@@ -52,3 +52,8 @@ export const emitSessionChange = (change: ExecutorSessionChanged): void => {
     }
   }
 }
+
+/** Every open stub socket closes, as a dropped connection does; the shell reconnects on its own. */
+export const dropActivitySockets = (): void => {
+  for (const socket of [...sockets]) socket.close()
+}
