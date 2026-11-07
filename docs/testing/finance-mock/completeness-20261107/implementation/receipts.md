@@ -15,8 +15,9 @@ movement references belong to that record. The former `records.office` and
   benchmark or parent worktree was written. No PR, merge or watch was requested.
 - Historical code-round-2 probes remain pinned to `2b95de5b`; none was rewritten.
 - Headless acceptance exercised the clean implementation revision
-  `82d25e80f19dafee11cdff87b7c8e273c41d8d12`; the follow-up adds only the typed
-  source handoff and its unit coverage/report. Final revision is also recorded
+  `82d25e80f19dafee11cdff87b7c8e273c41d8d12`; follow-ups bind the source handoff
+  and keep Harbour's generic evidence viewer independent of OfficeLab deletion.
+  Final revision is also recorded
   in external `browser-results.json` and the delivery response.
 
 Read AGENTS, UI design, Unslop, navigation/overlays/native-shell, testing,
@@ -124,7 +125,7 @@ its focused Turbo dependency build restored a matching cached artifact locally.
 No admin bundle, full project build/typecheck, API/worker/DB or native build ran.
 
 - `DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/finance_pure pnpm exec turbo
-  run test:finance-session --filter=@nessie/admin --concurrency=2`: **51 pass**,
+  run test:finance-session --filter=@nessie/admin --concurrency=2`: **52 pass**,
   zero failures/skips. This is a pure local gate with **no database coverage**.
 - Focused ESLint over all changed code/tests: passed. Receipt-module TypeScript
   diagnostics: zero; this was not the full admin/project typecheck.
