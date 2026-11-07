@@ -14,5 +14,33 @@
     "preferences": "Préférences"
   },
   "switchTeam": "Changer d’équipe",
-  "financeMenu": "Menu Finances"
+  "financeMenu": "Menu Finances",
+  "notes": "Notes",
+  "discardChanges": "Abandonner les modifications",
+  "deleteDraft": "Supprimer le brouillon",
+  "deleteDraftTitle": "Supprimer ce brouillon ?",
+  "deleteDraftBody": "Supprimez INV-015 sans modifier les autres factures ou paiements.",
+  "keepDraft": "Conserver le brouillon",
+  "relinkPayment": "Associer le paiement à la facture",
+  "unlinkPayment": "Retirer l’affectation du paiement",
+  "allocationBody": "La transaction bancaire reste dans le compte. Seule son affectation à cette facture change.",
+  "cancel": "Annuler",
+  "noMatches": "Aucun enregistrement correspondant.",
+  "clearSearch": "Effacer la recherche",
+  "matchingCount": "Enregistrements correspondants : {{count}}",
+  "downloadFailed": "Le fichier n’a pas pu être enregistré. Réessayez Télécharger dans la visionneuse de fichiers.",
+  "validation": {
+    "kwdPrecision": "Saisissez au maximum trois décimales.",
+    "jpyPrecision": "Saisissez un nombre entier de yens.",
+    "receiptTax": "Vérifiez la taxe sur l’original : £20.00.",
+    "scheduleInterval": "Saisissez un intervalle d’au moins 1.",
+    "scheduleEnd": "La date de fin doit suivre la première occurrence."
+  },
+  "list": {
+    "records": "Enregistrements",
+    "record": "Enregistrement",
+    "details": "Détails",
+    "amountStatus": "Montant / état",
+    "range": "{{start}}–{{end}} sur {{total}}"
+  }
 }

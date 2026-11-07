@@ -1,12 +1,25 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { FinanceMockScreen } from '../components/features/finance/FinanceMockScreen'
 import { useFinanceMock } from '../components/features/finance/mock-store'
 import navigation from '../components/features/finance/data/navigation.json'
+import { resolveFinanceDestination } from '../components/features/finance/finance-transition'
 
-export const FinancePage = () => {
+export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }) => {
   const { screen } = useParams<{ screen: string }>()
-  const { menuScreen } = useFinanceMock()
+  const [params] = useSearchParams()
+  const readNumber = (key: string): number | undefined => {
+    const value = Number(params.get(key))
+    return Number.isInteger(value) && value > 0 && value <= 1000000 ? value : undefined
+  }
+  const requestedPage = readNumber('page')
+  const requestedSize = readNumber('limit')
+  const snapshot = useFinanceMock()
+  const { menuScreen } = snapshot
   const home = (navigation.destinations as Record<string, Record<string, string>>)[menuScreen]?.overview ?? 'overview'
-  const screenId = screen ?? home
-  return <FinanceMockScreen key={screenId} screenId={screenId} />
+  const target = screen ?? home
+  const catalog = target.startsWith('review_') && target !== 'review_queue'
+  const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
+  return <FinanceMockScreen key={screenId} screenId={screenId}
+    page={requestedPage ? requestedPage - 1 : undefined}
+    pageSize={requestedSize ? Math.min(requestedSize, 100) : undefined} />
 }

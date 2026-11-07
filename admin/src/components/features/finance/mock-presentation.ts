@@ -4,7 +4,8 @@ import { financePresentationValue } from './finance-presentation-copy'
 /** Adapt authored chrome to Nessie's page help without changing the source inventory. */
 export const financePresentation = (screen: MockScreen) => {
   const panes: MockNode[] = []
-  const removePanes = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => {
+  const removePanes = (nodes: MockNode[]): MockNode[] => nodes.flatMap((node, index) => {
+    if (node.component === 'divider' && nodes[index + 1]?.props?.title === 'Prototype only: show another state') return []
     // These exact template sections are reviewer controls, not financial actions.
     if (node.props?.title === 'Prototype only: show another state'
       || node.props?.text === 'Clickable wireframes · fictional data · no live financial actions. Review the design before production implementation.') return []

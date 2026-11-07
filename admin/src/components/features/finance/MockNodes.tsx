@@ -5,6 +5,9 @@ import { Icon } from '../../primitives/icons'
 import { Notice, type NoticeTone } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
+import { FormActions } from '../../shared/FormActions'
+import { FinanceRecordRows } from './FinanceRecordRows'
+import { isFinanceRecordGroup } from './finance-collections'
 import { MockFields } from './MockFields'
 import { boundProps, mockText, visibleNode, type MockNode, type MockRuntime } from './mock-types'
 
@@ -26,14 +29,15 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   const actions = node.interaction ?? []
   const press = () => runtime.act(actions, node.id)
   const interactive = actions.length > 0
-  const buttonClass = 'min-h-11 rounded-lg py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 '
-    + (runtime.compactControls ? 'px-2 ' : 'px-4 ')
-    + (props.variant === 'primary' ? 'bg-[color:var(--tx)] text-[color:var(--main)]'
-      : 'border border-[color:var(--line)] hover:bg-[color:var(--main-hover)]')
+  const buttonClass = 'admin-button min-h-11 w-fit max-w-full justify-self-start '
+    + (runtime.compactControls ? 'px-2 ' : '')
+    + (props.variant === 'primary' ? 'admin-button-primary'
+      : props.variant === 'danger' ? 'admin-button-danger' : 'admin-button-secondary')
   const fieldComponents = ['checkbox', 'input', 'select', 'textarea', 'upload']
   if (fieldComponents.includes(node.component)) return <MockFields node={node} props={props} runtime={runtime} />
   switch (node.component) {
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass}
+      style={{ whiteSpace: 'normal' }}
       onClick={event => { event.stopPropagation(); press() }}>
       {runtime.labels?.[node.id] ?? mockText(props.label)}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
@@ -52,24 +56,34 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     }
     case 'stat': {
       const content = <><span className="text-sm text-[color:var(--tx2)]">{mockText(props.label)}</span>
-        <span className="text-xl font-semibold">{mockText(props.value)}</span></>
+        <span className="whitespace-nowrap text-xl font-semibold tabular-nums">{mockText(props.value)}</span></>
       const className = 'grid min-h-20 flex-1 gap-2 rounded-lg border border-[color:var(--line)] p-4 text-left'
       return interactive ? <button type="button" onClick={press} className={className}>{content}</button>
         : <div className={className}>{content}</div>
     }
     case 'section': {
-      if (interactive) return <div role="button" tabIndex={0} data-finance-node={node.id}
-        onClick={press} onKeyDown={event => {
-          if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); press() }
-        }} className="flex min-h-11 cursor-pointer flex-wrap items-center gap-3 border-b border-[color:var(--line)] py-3">
-        {props.title ? <h3 className="font-semibold">{mockText(props.title)}</h3> : null}{children}
-      </div>
+      if (interactive || node.layout?.separators === 'between' && isFinanceRecordGroup(node, runtime.state)) {
+        return <FinanceRecordRows
+        nodes={interactive ? [node] : node.children ?? []} runtime={runtime}
+        render={items => <MockNodes nodes={items} runtime={runtime} />} />
+      }
       return props.title ? <Section title={mockText(props.title)}>
         <div className="grid min-w-0 content-start gap-3">{children}</div></Section>
         : <div className={node.layout?.type === 'row' ? 'flex min-w-0 flex-wrap items-center gap-3'
           : 'grid min-w-0 content-start gap-3'}>{children}</div>
     }
-    case 'row': return <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+    case 'row': {
+      const items = node.children ?? []
+      if (items.length && items.every(item => item.component === 'button')
+        && items.some(item => item.props?.variant === 'primary')) return <FormActions className="flex-wrap">
+        <MockNodes nodes={[...items.filter(item => item.props?.variant !== 'primary'),
+          ...items.filter(item => item.props?.variant === 'primary')]} runtime={runtime} />
+      </FormActions>
+      if (items.length && items.every(item => fieldComponents.includes(item.component))) {
+        return <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:grid-cols-2">{children}</div>
+      }
+      return <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+    }
     case 'stack': return <div className="grid min-w-0 flex-1 content-start gap-4">{children}</div>
     case 'split': return <div className={(node.children ?? []).filter(child => visibleNode(child, runtime.state)).length > 1
       ? 'grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]'
@@ -81,9 +95,13 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'table': {
       const columns = props.columns as { key: string; label: string }[]
       const rows = props.rows as Record<string, unknown>[]
+      const numeric = (key: string) => rows.length > 0 && rows.every(row =>
+        typeof row[key] === 'number' || /^[+−-]?[£€$]?\d[\d,.]*(?:\s(?:GBP|EUR|KWD|JPY|CZK|USD|%))?$/.test(mockText(row[key])))
       return <DataTable<Record<string, unknown>> label={columns.map(column => column.label).join(' · ')} expandable={false}
-        layout={columns.length === 7 ? "fixed" : "auto"}
+        layout={columns.length === 7 ? 'fixed' : 'auto'} minWidth={columns.length >= 6 ? '720px' : undefined}
+        stackBelowSm={columns.length > 2 && columns.length < 6}
         columns={columns.map(column => ({ key: column.key, header: column.label,
+          align: numeric(column.key) ? 'right' : 'left',
           render: row => mockText(row[column.key]) }))}
         rows={rows} rowKey={row => `${node.id}-${rows.indexOf(row)}`} />
     }

@@ -1,0 +1,41 @@
+import { boundProps, visibleNode, type MockNode, type MockScreen, type MockState } from './mock-types'
+
+export const isFinanceRecord = (node: MockNode): boolean => node.component === 'section'
+  && Boolean(node.interaction?.some(action => action.type === 'navigation'))
+export const financeNodeText = (node: MockNode, state: MockState): string =>
+  [boundProps(node, state).text ?? '', ...node.children?.map(child => financeNodeText(child, state)) ?? []].join(' ')
+
+export const isFinanceRecordGroup = (node: MockNode, state: MockState): boolean => {
+  const children = node.children?.filter(child => visibleNode(child, state)) ?? []
+  return children.length > 0 && children.every(child => isFinanceRecord(child)
+    || ['stack', 'section'].includes(child.component) && isFinanceRecordGroup(child, state))
+}
+
+export const financeRecordNodes = (screen: MockScreen, state: MockState): MockNode[] => {
+  const records: MockNode[] = []
+  const walk = (nodes: MockNode[]) => {
+    for (const node of nodes) {
+      if (node.pane || !visibleNode(node, state)) continue
+      if (isFinanceRecord(node)) records.push(node)
+      else walk(node.children ?? [])
+    }
+  }
+  walk(screen.content)
+  return records
+}
+
+/** Replace once; projected replacement rows must not be visited again. */
+export const replaceFinanceRecords = (screen: MockScreen, rows: MockNode[]): MockScreen => {
+  let inserted = false
+  const walk = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => {
+    if (node.pane) return [node]
+    if (node.component === 'section' && node.children?.some(isFinanceRecord) || isFinanceRecord(node)) {
+      if (inserted) return []
+      inserted = true
+      return [{ ...node, interaction: undefined, component: 'section', props: {},
+        layout: { type: 'stack', gap: 0, separators: 'between' }, children: rows }]
+    }
+    return [{ ...node, ...node.children ? { children: walk(node.children) } : {} }]
+  })
+  return { ...screen, content: walk(screen.content) }
+}

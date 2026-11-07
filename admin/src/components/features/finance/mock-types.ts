@@ -13,7 +13,7 @@ export type MockNode = {
   component: string
   props?: Record<string, unknown>
   children?: MockNode[]
-  layout?: { type?: string; columns?: number; gap?: number }
+  layout?: { type?: string; columns?: number; gap?: number; separators?: string }
   state?: Record<string, MockValue>
   pane?: { side?: string; state?: { collapsedKey?: string } }
   stateBindings?: Record<string, string>
@@ -27,6 +27,7 @@ export type MockScreen = {
   overlays: { id: string; content: MockNode[] }[]
 }
 export type MockRuntime = {
+  screenId?: string
   state: MockState
   fields: Record<string, string>
   act: (actions: MockAction[], nodeId?: string) => void
