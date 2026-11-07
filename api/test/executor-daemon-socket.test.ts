@@ -180,6 +180,28 @@ test('viewer wakes are coalesced to one a second per socket; other wakes go at o
   ])
 })
 
+test('a silent socket beats, and any other frame restarts the wait for the next beat', async (t) => {
+  const { app, listener } = await replica(t, { beatIntervalMs: 80 })
+  const executorId = randomUUID()
+  const daemon = await open(app)
+  const arrived: number[] = []
+  daemon.socket.on('message', () => { arrived.push(Date.now()) })
+  await pause(120)
+  assert.deepEqual(daemon.frames, [], 'nothing beats before the connect is admitted')
+  daemon.socket.send(connect(executorId))
+  await daemon.until(3, 1_000)
+  assert.deepEqual(daemon.frames.slice(0, 3), [{ type: 'ready', pollSeconds: 15 }, { type: 'beat' }, { type: 'beat' }])
+  listener.emit(EXECUTOR_DAEMON_WAKE_CHANNEL, wake(executorId, ['commands']))
+  const woken = () => daemon.frames.findIndex((frame) => frame.type === 'wake')
+  const deadline = Date.now() + 1_000
+  while (woken() < 0 || daemon.frames.length <= woken() + 1) {
+    assert(Date.now() < deadline, `expected a beat after the wake, saw ${JSON.stringify(daemon.frames)}`)
+    await pause(5)
+  }
+  assert.deepEqual(daemon.frames[woken() + 1], { type: 'beat' })
+  assert(arrived[woken() + 1]! - arrived[woken()]! >= 70, 'the beat after a wake waits a whole beat interval')
+})
+
 test('a newer socket of the same executor replaces the older one on its replica', async (t) => {
   const { app } = await replica(t)
   const executorId = randomUUID()

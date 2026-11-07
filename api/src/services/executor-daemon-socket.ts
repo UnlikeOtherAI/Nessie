@@ -1,7 +1,7 @@
 import type { WebSocket } from '@fastify/websocket'
 import {
-  ExecutorDaemonSocketConnectSchema, type ExecutorDaemonSocketConnect, type ExecutorDaemonSocketServerFrame,
-  type ExecutorDaemonWakeTopic,
+  EXECUTOR_DAEMON_SOCKET_BEAT_SECONDS, ExecutorDaemonSocketConnectSchema, type ExecutorDaemonSocketConnect,
+  type ExecutorDaemonSocketServerFrame, type ExecutorDaemonWakeTopic,
 } from '@nessie/schemas'
 
 import type { ExecutorDaemonWakeHub } from './executor-daemon-wake.js'
@@ -30,6 +30,7 @@ export type ExecutorDaemonSocketDeps = {
   pingIntervalMs?: number
   recheckIntervalMs?: number
   viewerWakeIntervalMs?: number
+  beatIntervalMs?: number
   now?: () => number
 }
 
@@ -46,6 +47,10 @@ export type ExecutorDaemonSocketDeps = {
  * - A ping every twenty seconds; a socket that did not answer the last one is
  *   terminated. Every minute the admission is asked again, so a revoked,
  *   paused or re-claimed machine loses its socket on this replica too.
+ * - A `beat` frame after every `EXECUTOR_DAEMON_SOCKET_BEAT_SECONDS` in which
+ *   no other frame went out, so the daemon, which cannot see the server's
+ *   pings from every WebSocket library, can tell a half-open socket by three
+ *   missed beats and reconnect.
  */
 export const attachExecutorDaemonSocket = (socket: WebSocket, deps: ExecutorDaemonSocketDeps): void => {
   const now = deps.now ?? Date.now
@@ -57,6 +62,7 @@ export const attachExecutorDaemonSocket = (socket: WebSocket, deps: ExecutorDaem
   let identity: { executorId: string; connectionEpoch: bigint } | null = null
   let lastViewerWakeAt = Number.NEGATIVE_INFINITY
   let viewerTimer: ReturnType<typeof setTimeout> | null = null
+  let beatTimer: ReturnType<typeof setTimeout> | null = null
   const timers: Array<ReturnType<typeof setInterval>> = []
 
   const cleanup = (): void => {
@@ -64,6 +70,8 @@ export const attachExecutorDaemonSocket = (socket: WebSocket, deps: ExecutorDaem
     timers.length = 0
     if (viewerTimer) clearTimeout(viewerTimer)
     viewerTimer = null
+    if (beatTimer) clearTimeout(beatTimer)
+    beatTimer = null
     removeFromHub?.()
     removeFromHub = null
   }
@@ -78,6 +86,11 @@ export const attachExecutorDaemonSocket = (socket: WebSocket, deps: ExecutorDaem
     // A daemon that stops reading would otherwise buffer every wake here.
     if (socket.bufferedAmount > MAX_BUFFERED_BYTES) { close(1013, 'Daemon is not reading.'); return }
     socket.send(JSON.stringify(frame))
+    // Silence is what a beat fills: every frame restarts the wait for the next one.
+    if (beatTimer) clearTimeout(beatTimer)
+    beatTimer = setTimeout(() => send({ type: 'beat' }),
+      deps.beatIntervalMs ?? EXECUTOR_DAEMON_SOCKET_BEAT_SECONDS * 1_000)
+    beatTimer.unref?.()
   }
   const sendViewerWake = (): void => {
     viewerTimer = null
