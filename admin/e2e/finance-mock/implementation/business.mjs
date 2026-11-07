@@ -5,6 +5,7 @@ import { launchBrowser } from '../../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../../navigation/lib/config.mjs'
 import { startBusinessServer } from './business-server.mjs'
 import { runBusinessRecovery } from './business-recovery.mjs'
+import { execFileSync } from 'node:child_process'
 
 const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
@@ -14,10 +15,13 @@ const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
 assert.ok(health.ok && (await health.text()).includes('@vite/client'))
 const browser = await launchBrowser()
 const receipts = []
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+let currentPage
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const page = await context.newPage()
+    currentPage = page
     page.setDefaultTimeout(15000)
     page.setDefaultNavigationTimeout(120000)
     const errors = [], requests = []
@@ -245,9 +249,16 @@ try {
     assert.deepEqual(requests, [])
     await context.close()
   }
-  await writeFile(resolve(output, 'results.json'), JSON.stringify({ revision: process.env.FINANCE_SOURCE_REVISION,
+  await writeFile(resolve(output, 'results.json'), JSON.stringify({ revision,
+    workingDiff: execFileSync('git', ['diff', '--stat'], { encoding: 'utf8' }).trim(),
     host: 'Maxis', browser: 'headless Chrome', receipts, noFinancialRequests: true }, null, 2))
   console.log(`Verified ${receipts.length} business states across desktop and phone`)
+} catch (error) {
+  if (currentPage && !currentPage.isClosed()) {
+    await currentPage.screenshot({ path: resolve(output, 'failure.png') })
+    await writeFile(resolve(output, 'failure.txt'), `${error}\n${await currentPage.locator('body').ariaSnapshot()}`)
+  }
+  throw error
 } finally {
   await browser.close()
   await server.close()
