@@ -6,6 +6,7 @@ export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
 export { canReadExecutorSession } from './executor-session-access.js'
+export { readExecutorSessionMetadata } from './executor-session-metadata.js'
 
 export {
   canManagePrivateAssignments,

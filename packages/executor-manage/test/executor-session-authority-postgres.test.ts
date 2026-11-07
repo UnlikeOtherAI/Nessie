@@ -3,10 +3,10 @@ import { createPublicKey, generateKeyPairSync, randomUUID, verify } from 'node:c
 import test from 'node:test'
 import { createUoaAssuranceResolver, createUoaHumanAdmission, encryptWithKeyRing,
   prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
-import { EXISTING_CODING_SESSION_OWNER_KEY } from '@nessie/schemas'
+import { EXISTING_CODING_SESSION_OWNER_KEY, type ExecutorLocalMcpReport } from '@nessie/schemas'
 import { canReadExecutorSession, changeExecutorSessionShare, listExecutorHostSessions,
   listExecutorSessionShares, prepareExecutorSharingPeople, readExecutorSessionView,
-  requestExecutorSessionAction, readExecutorSessionAction, getExecutorForUser } from '../src/index.js'
+  requestExecutorSessionAction, readExecutorSessionAction, getExecutorForUser, getExecutorAccessView } from '../src/index.js'
 import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
 
@@ -78,6 +78,18 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
       title: 'Synthetic session', agent: 'codex', root: 'fixture', status: 'working', reportedAt: new Date(),
       requestedUntil: new Date(0),
     })) })
+    const localMcp: ExecutorLocalMcpReport = [{ server: 'coding-sessions', available: true, observedAt: new Date().toISOString(),
+      codingSessions: [sessionId, siblingId, externalId].map(id => ({ sessionId: id,
+        ownerKey: id === externalId ? EXISTING_CODING_SESSION_OWNER_KEY : `sha256:${'a'.repeat(64)}`,
+        title: id === sessionId ? 'Shared synthetic title' : 'Private sibling title', agent: 'codex', root: 'fixture',
+        status: 'working', updatedAt: new Date().toISOString(),
+      })) }]
+    await prisma.executor.update({ where: { id: world.executorId }, data: { localMcp } })
+    const metadata = async (actor: typeof owner, client = prisma) => (
+      await getExecutorAccessView(client, actor, world.executorId)
+    )?.localMcp?.flatMap(entry => entry.codingSessions ?? []).map(session => session.sessionId)
+    assert.deepEqual(await metadata(owner), [sessionId, siblingId, externalId])
+    assert.deepEqual(await metadata(admin), [], 'explicit computer admin has no private metadata grant')
     assert.equal(await canReadExecutorSession(prisma, owner, input), true)
     assert.equal(await canReadExecutorSession(prisma, admin, input), false, 'machine administration is not session access')
     await assert.rejects(readExecutorSessionView(prisma, encryption, admin, input), /Session not found/u)
@@ -113,6 +125,21 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
     assert.equal(shared.canInteract, false)
     assert.deepEqual((await listExecutorHostSessions(prisma, member)).data.map(row => row.sessionId), [sessionId])
     assert.equal(await getExecutorForUser(prisma, member, world.executorId), null, 'no whole-computer read grant')
+    assert.equal(await getExecutorAccessView(prisma, member, world.executorId), null)
+    await prisma.executorPrivateAssignment.create({ data: {
+      executorId: world.executorId, principalKind: 'user', userId: world.memberId, role: 'admin',
+    } })
+    assert.deepEqual(await metadata(member), [sessionId], 'one read share never exposes sibling or external summaries')
+    const revokedDuringRead = prisma.$extends({ query: { executor: { findUnique: async ({ args, query }) => {
+      const row = await query(args)
+      if (args.select?.localMcp) await prisma.uoaAssuranceCredential.update({
+        where: { id: proofs.get(world.memberId)! }, data: { revokedAt: new Date() },
+      })
+      return row
+    } } } })
+    assert.deepEqual(await metadata(member, revokedDuringRead as unknown as typeof prisma), [],
+      'UOA credential revocation during snapshot hydration defeats the earlier computer admission')
+    await prisma.uoaAssuranceCredential.update({ where: { id: proofs.get(world.memberId)! }, data: { revokedAt: null } })
     assert.equal(await canReadExecutorSession(prisma, member, { ...input, sessionId: siblingId }), false)
     await assert.rejects(requestExecutorSessionAction(prisma, encryption, member, input,
       { id: randomUUID(), kind: 'managed', text: 'Synthetic input' }), /Session not found/u)
@@ -131,6 +158,9 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
     } } } })
     assert.equal(await canReadExecutorSession(revoking as unknown as typeof prisma, member, input), false,
       'revocation between grant discovery and the final content query wins')
+    await changeExecutorSessionShare(prisma, owner, input, { userId: world.memberId }, prepared)
+    assert.deepEqual(await metadata(member, revoking as unknown as typeof prisma), [],
+      'management snapshot admission rechecks bound share provenance in its final query')
     await changeExecutorSessionShare(prisma, owner, input, { userId: world.memberId }, prepared)
     await assert.rejects(changeExecutorSessionShare(prisma, owner, { ...input, sessionId: externalId },
       { userId: world.memberId }, prepared), /Session not found/u)
@@ -157,6 +187,8 @@ databaseTest('bound session reads and grants need live UOA authority, with no du
       where: { id: proofs.get(world.memberId)! }, data: { revokedAt: new Date() },
     })
     assert.equal(await canReadExecutorSession(prisma, member, input), false, 'revocation beats an unexpired admission')
+    assert.equal((await getExecutorAccessView(prisma, member, world.executorId)), null,
+      'withdrawn UOA authority cannot reuse computer or session grants')
     await changeExecutorSessionShare(prisma, owner, input, { removeUserId: world.memberId })
     assert.equal(await prisma.executorHostSessionShare.count({ where: input }), 0)
     assert.equal(await prisma.organizationMember.count({ where: { organizationId: world.organizationId } }), 0)
