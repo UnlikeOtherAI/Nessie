@@ -125,8 +125,7 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       model.personalBackgroundConsentRevision ?? null)
     if (!liveAuthority.allowed
       || await personalInferenceScopePolicyRefusal(tx, { organizationId: principal.organizationId,
-        teamId: principal.teamId, ownerUserId: principal.ownerUserId, policyVersion: binding.policyVersion,
-          entitlements: originalSources.entitlements })
+        teamId: principal.teamId, ownerUserId: principal.ownerUserId, entitlements: originalSources.entitlements })
       || !await personalInferenceCloudPolicyAllows(tx, { organizationId: principal.organizationId,
         teamId: principal.teamId, modelName: model.name, providerModelId: model.providerModelId })) return false
     const root = await tx.run.findFirst({ where: { id: authority.data.rootRunId,

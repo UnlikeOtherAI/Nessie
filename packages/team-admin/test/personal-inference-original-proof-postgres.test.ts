@@ -28,7 +28,7 @@ async function fixture(t: TestContext) {
     externalTeamId: randomUUID(), name: null } })
   const config = loadConfig({ argv: [], env: {} })
   const deployment = { ...config, mode: 'selfHosted' as const, api: { ...config.api, publicUrl: 'https://nessie.test' } }
-  const proofIds: string[] = []
+  const proofIds: string[] = [], people: string[] = []
   t.after(async () => {
     await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: org.id } })
     await prisma.localInferenceHost.deleteMany({ where: { organizationId: org.id } })
@@ -36,7 +36,7 @@ async function fixture(t: TestContext) {
     await prisma.executor.deleteMany({ where: { organizationId: org.id } })
     await prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: proofIds } } })
     await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [user.id, ...people] } } })
     await prisma.$disconnect()
   })
   const identity = async () => {
@@ -67,7 +67,7 @@ async function fixture(t: TestContext) {
   const agent = await prisma.agent.create({ data: { organizationId: org.id, ownerUserId: user.id,
     teamId: team.id, visibility: 'private', name: 'Private binding source test agent' } })
   let inside = false, outage = false, requests = 0
-  const references = new Set<string>()
+  const references = new Set<string>(), denied = new Set<string>()
   const admission = () => createUoaHumanAdmission(prisma, { settings, resolveHost: async () => ['93.184.216.34'],
     assuranceResolver: createUoaAssuranceResolver(prisma, encryption), fetchImpl: async (url: URL,
       init?: RequestInit) => {
@@ -77,6 +77,7 @@ async function fixture(t: TestContext) {
       if (url.pathname === '/org/assurance/validate') {
         const body = JSON.parse(String(init?.body)) as { assurance_ref: string }
         references.add(body.assurance_ref)
+        if (denied.has(body.assurance_ref)) return new Response(JSON.stringify({ ok: false }), { status: 200 })
         return new Response(JSON.stringify({ ok: true, active: true, assurance_id: 'upstream-proof', method: 'sso',
           policy_generation: 1, expires_at: new Date(Date.now() + 600_000).toISOString(),
           recheck_by: new Date(Date.now() + 60000).toISOString() }), { status: 200 })
@@ -94,9 +95,51 @@ async function fixture(t: TestContext) {
     try { return await prisma.$transaction(action) } finally { inside = false }
   }
 
+  /** A sign-in that is still open: a live session family whose current proof is this custody row. */
+  const openSignIn = async (owner: { id: string; uoaSub: string | null } = user, teamId = team.externalTeamId!) => {
+    const id = randomUUID(), familyId = randomUUID(), tokenId = randomUUID(); proofIds.push(id)
+    const expiresAt = new Date(Date.now() + 600_000)
+    const source = { subject: owner.uoaSub!, organizationId: org.externalOrgId!, teamId, tokenVersion: 3,
+      assuranceCredentialId: id }
+    await prisma.uoaAssuranceCredential.create({ data: { id, familyId, assuranceId: `upstream-${id}`,
+      subject: source.subject, organizationId: source.organizationId, teamId, tokenVersion: 3,
+      clientDomain: settings.sourceDomain, expiresAt,
+      ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', `original-${id}`) } })
+    await prisma.refreshToken.create({ data: { id: tokenId, userId: owner.id, familyId, sessionId: randomUUID(),
+      providerId: 'uoa', providerType: 'oidc', tokenHash: `local-${tokenId}`, expiresAt } })
+    await prisma.uoaSessionCredential.create({ data: { familyId, userId: owner.id, providerId: 'uoa',
+      subject: source.subject, organizationId: source.organizationId, teamId, tokenVersion: 3,
+      assuranceCredentialId: id, configUrl: settings.configUrl, refreshTokenHash: `upstream-${tokenId}`,
+      refreshTokenCiphertext: 'sealed', refreshTokenIv: 'iv', refreshTokenAuthTag: 'tag',
+      refreshTokenExpiresAt: expiresAt, lastLocalTokenId: tokenId } })
+    return source
+  }
+
+  const person = async () => {
+    const created = await prisma.user.create({ data: { uoaSub: randomUUID(), email: null, displayName: null } })
+    people.push(created.id)
+    return created
+  }
+
   return { prisma, org, user, team, agent, host, executor, hostProof, editorProof, input, hostInput, humanAuthority,
-    admission, identity, references, transaction, requests: () => requests, outage: () => { outage = true },
-    recover: () => { outage = false } }
+    admission, identity, openSignIn, person, references, denied, transaction, requests: () => requests,
+    outage: () => { outage = true }, recover: () => { outage = false } }
+}
+
+/** An active choice of a model on the owner's own computer, as Strata on Maxis or Ollama on Minis. */
+async function standingChoice(f: Awaited<ReturnType<typeof fixture>>, saved?: { assuranceCredentialId: string }) {
+  const host = await f.prisma.localInferenceHost.create({ data: { organizationId: f.org.id,
+    custodianUserId: f.user.id, transport: 'executor', executorId: f.executor.id, displayLabel: 'Owner computer' } })
+  const agent = await f.prisma.agent.create({ data: { organizationId: f.org.id, ownerUserId: f.user.id,
+    teamId: f.team.id, visibility: 'team', name: 'Standing local choice test agent' } })
+  const row = await f.prisma.agentLocalInferenceBinding.create({ data: { organizationId: f.org.id,
+    agentId: agent.id, hostId: host.id, modelName: 'strata', manifestDigest: 'b'.repeat(64),
+    capabilitySnapshot: {}, numCtx: 8192, agentEditRevision: agent.updatedAt, policyVersion: 0,
+    preparedEditorUserId: f.user.id, preparedEditorTokenVersion: f.user.tokenVersion,
+    preparedEditorUoaSubject: f.user.uoaSub, preparedEditorUoaTokenVersion: 3, status: 'active',
+    ...(saved ? { preparedEditorUoaIdentity: saved } : {}) } })
+  return { bindingId: row.id, organizationId: f.org.id, editorUserId: f.user.id, teamId: f.team.id,
+    config: f.input.config, status: 'active' as const }
 }
 
 databaseTest('editor and host consume distinct original encrypted proofs with no transaction HTTP or identity mirrors', async t => {
@@ -142,6 +185,57 @@ databaseTest('bound legacy editor null cannot borrow a valid host or be reconstr
   await assert.rejects(prepareLocalInferenceBindingActivation(f.prisma, { ...input, bindingId: explicit.id },
     { humanAuthority: f.humanAuthority }), /EDITOR_PROOF_REQUIRED/u)
 
+})
+
+databaseTest('a saved choice outlives the sign-in that saved it and a sign-out everywhere', async t => {
+  const f = await fixture(t)
+  const saved = { ...f.editorProof }
+  const input = await standingChoice(f, saved)
+  // The saving sign-in has ended: no live session holds it, and UOA now refuses it.
+  f.denied.add(`original-${saved.assuranceCredentialId}`)
+  const current = await f.openSignIn()
+  const prepared = await prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority })
+  assert.ok(f.references.has(`original-${current.assuranceCredentialId}`))
+  assert.equal(f.references.has(`original-${saved.assuranceCredentialId}`), false, 'a closed sign-in is not asked')
+  const requests = f.requests()
+  const admitted = await f.transaction(tx => consumeLocalInferenceBindingAuthority(tx, input, prepared))
+  assert.equal(admitted.entitlements.kind, 'uoa')
+  assert.equal(f.requests(), requests)
+  await f.prisma.user.update({ where: { id: f.user.id }, data: { tokenVersion: { increment: 1 } } })
+  const again = await prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority })
+  assert.ok(await f.transaction(tx => consumeLocalInferenceBindingAuthority(tx, input, again)))
+  // Revoking the chosen proof between preparation and use is still caught under the lock.
+  await f.prisma.uoaAssuranceCredential.update({ where: { id: current.assuranceCredentialId },
+    data: { revokedAt: new Date() } })
+  await assert.rejects(f.transaction(tx => consumeLocalInferenceBindingAuthority(tx, input, again)),
+    /LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED/u)
+})
+
+databaseTest('a legacy choice saved before proofs were captured is admitted from its owner’s open sign-in', async t => {
+  const f = await fixture(t)
+  const input = await standingChoice(f)
+  await assert.rejects(prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority }),
+    /LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED/u)
+  await f.openSignIn()
+  const prepared = await prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority })
+  assert.ok(await f.transaction(tx => consumeLocalInferenceBindingAuthority(tx, input, prepared)))
+})
+
+databaseTest('only the owner’s own open sign-in in the agent’s team speaks for a saved choice', async t => {
+  const f = await fixture(t)
+  const input = await standingChoice(f)
+  await f.openSignIn(await f.person())
+  await f.openSignIn(f.user, randomUUID())
+  const refused = await f.openSignIn()
+  f.denied.add(`original-${refused.assuranceCredentialId}`)
+  await assert.rejects(prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority }),
+    /LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED/u)
+  f.outage()
+  await assert.rejects(prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.admission() }),
+    /AUTHORITY_UNAVAILABLE/u)
+  f.recover()
+  await f.openSignIn()
+  assert.ok(await prepareLocalInferenceBindingActivation(f.prisma, input, { humanAuthority: f.humanAuthority }))
 })
 
 databaseTest('bound authority refuses missing factory, mixed proof, upstream outage, key and epoch replacement', async t => {
