@@ -62,9 +62,11 @@ into all seven supported languages. Production Finance remains a separate
 implementation with its own access, money and agent contracts.
 This includes the contextual Switch team and Finance menu controls; the
 fictional team names and imported financial screen copy remain authored data.
-The mock is deliberately available to all signed-in teams for this greenfield
-review, as requested. The production flag/superuser rollout contract remains a
-future implementation requirement. The ordinary phone Finance-menu control
+The Finance and Dev sections are now behind the shared superuser rollout flags
+in `admin/src/navigation/section-feature-flags.ts`. Only the platform
+`user.superAdmin` flag enables them; organisation owners and admins without it
+do not see their doorways. Direct section links return to Channels before the
+section mounts. Production financial permissions remain a separate contract. The ordinary phone Finance-menu control
 uses Nessie's contextual root; authored menu screens stay in the review catalog.
 
 ## Local verification

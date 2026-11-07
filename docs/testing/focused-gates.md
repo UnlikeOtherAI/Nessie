@@ -985,3 +985,13 @@ process flow with a scripted provider. Invoke it through Turbo (public checkout:
 //#test:conversation-control with scripts/turbo.public.json). Source Windows
 launches can be rejected by installed custody; do not bypass that refusal or
 claim installed inference from the read-only probes.
+
+## Superuser section rollout
+
+`pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
+Finance/Dev flag decision (export `DATABASE_URL`; this gate has no database calls).
+`pnpm --filter @nessie/admin test:e2e:section-features` runs locally and headlessly
+against the Finance entry fixture: member, owner, admin and superuser navigation,
+desktop and phone, native overflow and Clients doorway, and denied direct links.
+Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
+section gate and navigation controls; unrelated backend reads are synthetic.
