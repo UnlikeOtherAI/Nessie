@@ -1,0 +1,61 @@
+import { identityTileRadius } from './identity-shape'
+
+export const PROJECT_FOLDER_PATH = 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z'
+export const PROJECT_SHORTCUT_ARROW_PATH = 'M3 21 21 3M4 3h17v17'
+export const PROJECT_SHORTCUT_ARROW_SIZE = 6
+
+/** A small, bounded native tab image; protected attachment URLs never leave the WebView. */
+export const renderProjectTabIcon = async (imageUrl: string | null, emoji: string | null): Promise<string> => {
+  const size = 24
+  const canvas = document.createElement('canvas')
+  canvas.width = size * 3
+  canvas.height = size * 3
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Project icon canvas is unavailable')
+  context.scale(3, 3)
+  if (imageUrl) {
+    const image = new Image()
+    image.src = imageUrl
+    await image.decode()
+    const scale = Math.max(size / image.naturalWidth, size / image.naturalHeight)
+    context.save()
+    context.beginPath()
+    context.roundRect(0, 0, size, size, identityTileRadius(size))
+    context.clip()
+    context.drawImage(image, (size - image.naturalWidth * scale) / 2,
+      (size - image.naturalHeight * scale) / 2, image.naturalWidth * scale, image.naturalHeight * scale)
+    context.restore()
+  } else if (emoji) {
+    context.font = '12px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    context.fillText(emoji, size / 2, size / 2)
+  } else {
+    context.save()
+    context.translate(size * 0.14, size * 0.14)
+    context.scale(0.72, 0.72)
+    context.strokeStyle = '#64748b'
+    context.lineWidth = 1.8
+    context.lineCap = 'round'
+    context.lineJoin = 'round'
+    context.stroke(new Path2D(PROJECT_FOLDER_PATH))
+    context.restore()
+  }
+  context.fillStyle = '#ffffff'
+  context.strokeStyle = '#cbd5e1'
+  context.lineWidth = 0.5
+  context.beginPath()
+  context.roundRect(16, 16, 8, 8, 2)
+  context.fill()
+  context.stroke()
+  context.save()
+  context.translate(17, 17)
+  context.scale(PROJECT_SHORTCUT_ARROW_SIZE / 24, PROJECT_SHORTCUT_ARROW_SIZE / 24)
+  context.strokeStyle = '#475569'
+  context.lineWidth = 3.5
+  context.lineCap = 'round'
+  context.lineJoin = 'round'
+  context.stroke(new Path2D(PROJECT_SHORTCUT_ARROW_PATH))
+  context.restore()
+  return canvas.toDataURL('image/png')
+}

@@ -1,5 +1,6 @@
 import { useAuthedObjectUrl } from '../../hooks/useAuthedFile'
 import { IdentityTile } from '../primitives/IdentityTile'
+import { PROJECT_FOLDER_PATH } from '../../lib/project-icon'
 
 type ProjectAvatarProps = {
   avatarAttachmentId?: string | null
@@ -20,7 +21,7 @@ const FolderMark = ({ size }: { size: number }) => (
     width={Math.round(size * 0.72)}
   >
     <path
-      d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
+      d={PROJECT_FOLDER_PATH}
       strokeLinecap="round"
       strokeLinejoin="round"
     />

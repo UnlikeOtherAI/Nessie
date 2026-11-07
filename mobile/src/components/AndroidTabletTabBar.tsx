@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 import type { RefObject } from 'react'
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
@@ -100,6 +100,7 @@ export const AndroidTabletTabBar = ({
           const more = tab.key === 'more'
           const active = more ? activeIndex >= 4 : index === activeIndex
           const color = active ? activeTintColor : inactiveTintColor
+          const iconDataUri = 'iconDataUri' in tab ? tab.iconDataUri : undefined
           const badge = more ? tabs.slice(4).reduce((total, item) => total + (badgeCounts[item.key] ?? 0), 0)
             : badgeCounts[tab.key as TabDef['key']] ?? 0
 
@@ -125,11 +126,12 @@ export const AndroidTabletTabBar = ({
               ]}
               testID={`android-tab-${tab.key}`}
             >
-              <MaterialIcons
+              {iconDataUri ? <Image accessible={false} resizeMode="contain" source={{ uri: iconDataUri }}
+                style={{ height: landscape ? 20 : 24, width: landscape ? 20 : 24 }} /> : <MaterialIcons
                 color={color}
                 name={tab.materialIcon}
                 size={landscape ? 20 : 24}
-              />
+              />}
               {!iconsOnly ? (
                 <Text
                   numberOfLines={1}
