@@ -236,16 +236,23 @@ completes and the daemon's retry lands on a new replica. No data is lost.
 
 ## Verification
 
-Focused gates (the [focused gates](../testing/focused-gates.md) catalogue is at
-its line cap, so they are listed here):
+The live-session paths ride the existing focused gates. Export an isolated,
+migrated `DATABASE_URL` for each:
 
-- `pnpm exec turbo run test --filter=@nessie/executor-manage` with
-  `DATABASE_URL` exported — `test/executor-live-sessions.test.ts`: the audience
-  of a change and once-per-transition publishing, alerts and the bell, answer
-  authorization, refusals, lifetimes and secret handling.
-- `pnpm exec turbo run test --filter=@nessie/api` with `DATABASE_URL` exported
-  — `test/executor-daemon-socket.test.ts` (socket admission, framing, viewer
+- `pnpm exec turbo run test:computer-data --filter=@nessie/executor-manage
+  --filter=@nessie/api --concurrency=2` — the gate the
+  [focused gates](../testing/focused-gates.md#live-computers-and-conversations)
+  catalogue already names. It now also runs
+  `executor-manage/test/executor-live-sessions.test.ts` (who a change reaches
+  and once-per-transition publishing, alerts and the bell, answer authorization,
+  refusals, lifetimes and secret handling),
+  `executor-session-alert-reasons.test.ts` (the alert rules, no database),
+  `api/test/executor-daemon-socket.test.ts` (admission, framing, viewer
   coalescing, replacement, recheck, shutdown, two replicas over a shared
-  notification) and `test/executor-daemon-socket-db.test.ts` (the triggers ring
-  only the replica holding the executor, at commit; the real poll admission
-  accepts and refuses).
+  notification), `executor-daemon-socket-db.test.ts` (the triggers ring only the
+  replica holding the executor, at commit; the real poll admission accepts and
+  refuses) and `executor-session-realtime.test.ts` (the event reaches only its
+  addressed watcher and team, and is delivered by address alone).
+- `test:alerts` on `@nessie/db` and `@nessie/api` for the bell predicate and
+  record, and `test:executor-sessions` on `@nessie/api`, whose
+  `test/executor-*.test.ts` glob takes the same API files.
