@@ -42,5 +42,29 @@
     "details": "Dettagli",
     "amountStatus": "Importo / stato",
     "range": "{{start}}–{{end}} di {{total}}"
+  },
+  "receipts": {
+    "addManual": "Inserisci una ricevuta manualmente",
+    "checkProcessing": "Controlla il risultato dell’elaborazione",
+    "removeLine": "Rimuovi riga",
+    "removeLineTitle": "Rimuovere questa riga?",
+    "leaveTitle": "Salvare la ricevuta prima di uscire?",
+    "leaveBody": "Le modifiche non sono state salvate.",
+    "keepEditing": "Continua a modificare",
+    "saveAndLeave": "Salva ed esci",
+    "sourceUnavailable": "Nessun originale disponibile per questa ricevuta.",
+    "validation": {
+      "required": "Inserisci un valore.",
+      "date": "Inserisci una data valida.",
+      "currency": "Scegli una valuta supportata.",
+      "amount": "Inserisci un importo finito e non negativo con la precisione di questa valuta.",
+      "totals": "L’importo netto più l’imposta deve essere uguale al totale.",
+      "lineTax": "Definisci il trattamento fiscale di ogni riga prima di contrassegnare la ricevuta come pronta.",
+      "lines": "Gli importi delle righe devono corrispondere a quelli della ricevuta prima di contrassegnarla come pronta.",
+      "quantity": "Inserisci una quantità positiva e finita con al massimo sei decimali.",
+      "lineNet": "Il netto deve essere uguale alla quantità moltiplicata per il prezzo unitario.",
+      "choice": "Scegli un valore prima di continuare."
+    },
+    "editReceipt": "Modifica la ricevuta"
   }
 }

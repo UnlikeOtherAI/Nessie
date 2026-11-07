@@ -7,7 +7,6 @@ import { PageBody, PageFooter } from '../../shared/PageBody'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Icon } from '../../primitives/icons'
 import { MockNodes } from './MockNodes'
-import { financeMockPath } from './mock-routes'
 import { updateFinanceMock, useFinanceMock } from './mock-store'
 import { mockText, visibleHeaderControls, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
 import manifest from './data/manifest.json'
@@ -15,9 +14,13 @@ import navigation from './data/navigation.json'
 import { financePresentation } from './mock-presentation'
 import { FinanceHelpLayout } from './FinanceHelpLayout'
 import { financePresentationText } from './finance-presentation-copy'
-import { applyFinanceCommand, resolveFinanceDestination } from './finance-transition'
+import { applyFinanceCommand } from './finance-transition'
 import { projectFinanceRecords } from './finance-record-presentation'
-import { receiptFieldValues, receiptSourceImage } from './receipt-record'
+import { editReceiptField, receiptFieldValues, receiptSourceImage, receiptViewState } from './receipt-record'
+import { receiptSourceScreenId } from './receipt-projection'
+import { ReceiptRecordActions } from './ReceiptRecordActions'
+import { editReceiptLineField } from './receipt-lines'
+import { receiptNavigationPath, withReceiptRoute } from './receipt-route'
 import { setFinanceSearch, presentFinanceList, financeSearchFields } from './finance-search'
 import { FinanceRecordActions } from './FinanceRecordActions'
 import { financeSourceBlob } from './finance-source-assets'
@@ -36,14 +39,16 @@ const loadScreens = async (phone: boolean) => {
 }
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */
-export const FinanceMockScreen = ({ screenId, page, pageSize }: {
-  screenId: string; page?: number; pageSize?: number
+export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
+  screenId: string; page?: number; pageSize?: number; receiptId?: string
 }) => {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
-  const snapshot = useFinanceMock()
+  const stored = useFinanceMock()
+  const snapshot = useMemo(() => ({ ...withReceiptRoute(stored, receiptId),
+    state: receiptViewState(stored, screenId) }), [stored, receiptId, screenId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
@@ -58,14 +63,15 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
     })
     return () => { current = false }
   }, [phone])
-  const rawScreen = loaded?.phone === phone ? loaded.screens[`${phone ? 'm_' : ''}${screenId}`] : undefined
+  const rawScreen = loaded?.phone === phone
+    ? loaded.screens[`${phone ? 'm_' : ''}${receiptSourceScreenId(screenId, snapshot)}`] : undefined
   const view = useMemo(() => rawScreen && loaded ? presentFinanceList(
     projectFinanceRecords(rawScreen, screenId, snapshot), screenId, snapshot, loaded.screens,
     { empty: t('noMatches'), clear: t('clearSearch'), count: count => t('matchingCount', { count }) }, page, pageSize)
     : undefined, [rawScreen, loaded, screenId, snapshot, t, page, pageSize])
   const screen = view?.screen
   const presentation = useMemo(() => screen ? financePresentation(screen) : undefined, [screen])
-  const navigate = (route: string) => { void open(financeMockPath(resolveFinanceDestination(route, snapshot))) }
+  const navigate = (route: string) => act([{ type: 'navigation', targetRoute: route }])
   const act = (actions: MockAction[], nodeId?: string) => {
     if (phone && nodeId !== 'finance-menu-doorway'
       && (navigation.controls as Record<string, string>)[nodeId ?? ''] === 'financeMenu') {
@@ -90,12 +96,14 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
       void navigator.clipboard?.writeText(address).catch(() => undefined)
     }
     let destination: string | undefined
+    let nextSession = snapshot
     updateFinanceMock(current => {
-      const result = applyFinanceCommand(current, { screen: screenId, nodeId, actions })
+      const result = applyFinanceCommand(withReceiptRoute(current, receiptId), { screen: screenId, nodeId, actions })
       destination = result.destination
+      nextSession = result.session
       return result.session
     })
-    if (destination) void open(financeMockPath(destination))
+    if (destination) void open(receiptNavigationPath(destination, nextSession))
   }
   const runtime: MockRuntime = {
     screenId,
@@ -109,7 +117,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
         .map(([key, value]) => [key.slice(screenId.length + 1), value])) },
     act, navigate,
     field: (id, value) => {
-      updateFinanceMock(current => setFinanceSearch(current, screenId, id, value))
+      updateFinanceMock(current => editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
+        ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
+        ?? setFinanceSearch(current, screenId, id, value))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {
         void open(`/finance/${financeSearchFields[id]}`, { replace: true })
       }
@@ -148,6 +158,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
           nodes={hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content}
           runtime={runtime} /></div>}
       {screen ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
+        command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
+      {screen ? <ReceiptRecordActions screenId={screenId} session={snapshot}
         command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
       </div>
     </PageBody>

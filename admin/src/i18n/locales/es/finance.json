@@ -42,5 +42,29 @@
     "details": "Detalles",
     "amountStatus": "Importe / estado",
     "range": "{{start}}–{{end}} de {{total}}"
+  },
+  "receipts": {
+    "addManual": "Introducir un recibo manualmente",
+    "checkProcessing": "Comprobar el resultado del procesamiento",
+    "removeLine": "Eliminar línea",
+    "removeLineTitle": "¿Eliminar esta línea?",
+    "leaveTitle": "¿Guardar este recibo antes de salir?",
+    "leaveBody": "Los cambios no se han guardado.",
+    "keepEditing": "Seguir editando",
+    "saveAndLeave": "Guardar y salir",
+    "sourceUnavailable": "No hay un original disponible para este recibo.",
+    "validation": {
+      "required": "Introduce un valor.",
+      "date": "Introduce una fecha válida.",
+      "currency": "Elige una moneda compatible.",
+      "amount": "Introduce un importe finito y no negativo con la precisión de esta moneda.",
+      "totals": "El importe neto más el impuesto debe ser igual al total.",
+      "lineTax": "Resuelve el tratamiento fiscal de cada línea antes de marcar el recibo como listo.",
+      "lines": "Los importes de las líneas deben coincidir con los del recibo antes de marcarlo como listo.",
+      "quantity": "Introduce una cantidad positiva y finita con un máximo de seis decimales.",
+      "lineNet": "El neto debe ser igual a la cantidad multiplicada por el precio unitario.",
+      "choice": "Elige un valor antes de continuar."
+    },
+    "editReceipt": "Editar recibo"
   }
 }

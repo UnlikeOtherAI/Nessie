@@ -2,6 +2,8 @@ import { appendFinanceContent, financeButton, financeParagraph, mapFinanceScreen
 import { financeNodeText, financeRecordNodes, replaceFinanceRecords } from './finance-collections'
 import { projectFinanceRecords } from './finance-record-presentation'
 import type { MockScreen } from './mock-types'
+import { getReceipt } from './receipt-model'
+import { receiptMatchesFilter } from './receipt-collections'
 
 const pageSizes: Record<string, number> = { receipts: 5, transactions: 8, invoices: 3, suppliers: 3, schedules: 3 }
 const variants: Record<string, string[]> = {
@@ -39,6 +41,10 @@ export const presentFinanceList = (screen: MockScreen, id: string, session: Fina
   })
   const seen = new Set<string>()
   const matches = combined.filter(node => {
+    if (home === 'receipts' && session.records.receipts.filter) {
+      const receipt = getReceipt(session, node.id.slice('receipt-open:'.length))
+      if (!receipt || !receiptMatchesFilter(receipt, session)) return false
+    }
     const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
     const text = financeNodeText(node, session.state)
     const identity = `${route}:${text.split(' · ')[0]}`

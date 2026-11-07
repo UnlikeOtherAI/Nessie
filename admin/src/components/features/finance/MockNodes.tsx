@@ -9,6 +9,7 @@ import { FormActions } from '../../shared/FormActions'
 import { FinanceRecordRows } from './FinanceRecordRows'
 import { isFinanceRecordGroup } from './finance-collections'
 import { MockFields } from './MockFields'
+import { useTranslation } from 'react-i18next'
 import { boundProps, mockText, visibleNode, type MockNode, type MockRuntime } from './mock-types'
 
 export const MOCK_COMPONENTS = [
@@ -22,9 +23,10 @@ export const MockNodes = ({ nodes, runtime }: { nodes: MockNode[]; runtime: Mock
 </>
 
 const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime }) => {
+  const { t } = useTranslation('finance')
   if (!visibleNode(node, runtime.state)) return null
   const props = boundProps(node, runtime.state)
-  const text = mockText(props.text)
+  const text = props.textKey ? t(mockText(props.textKey)) : mockText(props.text)
   const children = <MockNodes nodes={node.children ?? []} runtime={runtime} />
   const actions = node.interaction ?? []
   const press = () => runtime.act(actions, node.id)
@@ -39,7 +41,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass}
       style={{ whiteSpace: 'normal' }}
       onClick={event => { event.stopPropagation(); press() }}>
-      {runtime.labels?.[node.id] ?? mockText(props.label)}</button>
+      {runtime.labels?.[node.id] ?? (props.labelKey ? t(mockText(props.labelKey)) : mockText(props.label))}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
       : <h2 className="text-lg font-semibold">{text}</h2>
     case 'paragraph': return <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{text}</p>

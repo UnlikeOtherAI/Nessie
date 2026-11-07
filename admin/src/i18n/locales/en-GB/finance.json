@@ -42,5 +42,29 @@
     "details": "Details",
     "amountStatus": "Amount / status",
     "range": "{{start}}–{{end}} of {{total}}"
+  },
+  "receipts": {
+    "addManual": "Add receipt manually",
+    "checkProcessing": "Check processing outcome",
+    "removeLine": "Remove line",
+    "removeLineTitle": "Remove this line?",
+    "leaveTitle": "Save this receipt before leaving?",
+    "leaveBody": "Your changes have not been saved.",
+    "keepEditing": "Keep editing",
+    "saveAndLeave": "Save and leave",
+    "sourceUnavailable": "No original is available for this receipt.",
+    "validation": {
+      "required": "Enter a value.",
+      "date": "Enter a valid date.",
+      "currency": "Choose a supported currency.",
+      "amount": "Enter a finite, non-negative amount using this currency’s decimal precision.",
+      "totals": "Net plus tax must equal the total.",
+      "lineTax": "Resolve the tax treatment for every line before marking Ready.",
+      "lines": "Line amounts must match the receipt amounts before marking Ready.",
+      "quantity": "Enter a positive, finite quantity with up to six decimal places.",
+      "lineNet": "Net must equal quantity multiplied by unit price.",
+      "choice": "Choose a value before continuing."
+    },
+    "editReceipt": "Edit receipt"
   }
 }

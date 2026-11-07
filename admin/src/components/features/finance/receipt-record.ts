@@ -1,114 +1,168 @@
-import { appendFinanceContent, financeField, financeParagraph, financeMoney, mapFinanceScreen,
-  type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import type { MockNode, MockScreen } from './mock-types'
+import type { FinanceCommand, FinanceSession, FinanceTransition } from './finance-records'
+import type { MockNode, MockScreen, MockState } from './mock-types'
+import { commitReceipt, discardReceiptDraft, receiptDirty, receiptFields,
+  receiptForScreen, receiptIdForScreen } from './receipt-editor'
+import { associateReceiptMovement, getReceipt, receiptsForMovement, updateReceiptDomain } from './receipt-model'
+import { reduceReceiptDecisions } from './receipt-decisions'
+import { reduceReceiptCapture } from './receipt-capture'
+import { reduceReceiptLines } from './receipt-lines'
+import { reduceReceiptCollections } from './receipt-collections'
+import { reduceReceiptDelivery } from './receipt-delivery'
+export { receiptFieldValues, editReceiptField } from './receipt-editor'
+export { projectReceiptRecord } from './receipt-projection'
 
-const fields: Record<string, Record<string, string>> = {
-  receipt_review: { select_285: 'type', input_286: 'supplier', input_287: 'reference', input_288: 'date',
-    select_289: 'currency', input_291: 'net', input_292: 'tax', input_293: 'total', select_294: 'category', input_295: 'tags' },
-  receipt_edit_ready: { select_374: 'type', input_375: 'supplier', input_376: 'reference', input_377: 'date',
-    select_378: 'currency', input_380: 'net', input_381: 'tax', input_382: 'total', select_383: 'category', input_384: 'tags' },
+export const receiptViewState = (session: FinanceSession, screen = ''): MockState => {
+  const { byId, duplicate, conflicts } = session.records.receipts
+  const scoped = screen.startsWith('receipt_') || screen.startsWith('linked_receipt') || screen === 'agent_xero'
+  const current = scoped ? receiptForScreen(screen, session) : byId.office!
+  const newTransaction = screen.startsWith('new_transaction_') || screen === 'transaction_new'
+  const evidence = newTransaction ? Boolean(session.records.receipts.movementTask?.evidenceReceiptId)
+    : screen.startsWith('transaction_evidence') ? receiptsForMovement(session,
+      String(session.state.finance_movement || 'office')).length > 0 : Boolean(current.movementId)
+  return { ...session.state, office_ready: current.status === 'Ready',
+    office_deleted: byId.office!.status === 'Deleted', office_category_saved: current.revision > 0,
+    office_review_linked: Boolean(current.movementId), evidence_linked: evidence,
+    office_duplicate_decision: duplicate.kind, office_canonical: duplicate.canonicalId === 'office' ? 'First upload' : 'Email copy',
+    office_email_is_ready: byId['office-email']!.status === 'Ready', euro_ready: byId.eurotrain!.status === 'Ready',
+    internet_is_ready: byId.internet!.status === 'Ready', harbour_category: byId.harbour!.values.category,
+    damaged_stage: byId.damaged!.status, locked_stage: byId.locked!.status,
+    damaged_source: byId.damaged!.sources.find(source => source.id === byId.damaged!.sourceId)?.filename ?? '',
+    scan_single_status: byId.office!.status, scan_reordered_status: byId.office!.status,
+    receipt_conflict_resolved: conflicts.office?.status === 'resolved',
+  }
 }
-const saveIds = new Set(['button_301', 'button_302', 'button_4104', 'button_387', 'button_442'])
-const officeRoutes = new Set(['receipt_review', 'receipt_ready', 'receipt_ready_linked', 'receipt_ready_unlinked',
-  'receipt_edit_ready', 'receipt_source', 'receipt_source_2', 'linked_receipt_source', 'linked_receipt_source_2'])
-
-export const receiptFieldValues = (screen: string, session: FinanceSession): Record<string, string> =>
-  Object.fromEntries(Object.entries(fields[screen] ?? {}).map(([id, key]) => [id, session.records.office[key]!]))
+export const receiptHome = (id: string, session: FinanceSession, editing = false): string => {
+  const receipt = getReceipt(session, id)
+  if (!receipt || receipt.status === 'Deleted') return 'receipt_deleted'
+  if (receipt.status === 'Duplicate') return 'receipt_duplicate'
+  const special: Record<string, string> = { harbour: 'receipt_ready', eurotrain: 'receipt_fx', tokyo: 'receipt_jpy',
+    kuwait: 'receipt_kwd', internet: 'internet_review', damaged: 'damaged_review',
+    locked: receipt.reviewMethod === 'manual' ? 'locked_manual_review' : 'locked_review',
+    'office-email': 'office_email_review' }
+  const review = special[id] ?? 'receipt_review'
+  if (editing || receipt.status !== 'Ready') return receipt.status === 'Processing'
+    ? id === 'damaged' ? 'damaged_processing' : id === 'locked' ? 'locked_processing' : 'receipt_processing'
+    : receipt.status === 'Failed' ? id === 'damaged' ? 'receipt_failed' : 'locked_manual' : review
+  return ({ eurotrain: 'receipt_fx_ready', tokyo: 'receipt_jpy_ready', kuwait: 'receipt_kwd_ready',
+    internet: 'internet_ready', damaged: 'damaged_ready',
+    locked: receipt.reviewMethod === 'manual' ? 'locked_manual_ready' : 'locked_ready',
+    'office-email': 'office_email_ready', harbour: 'receipt_ready' } as Record<string, string>)[id]
+    ?? (receipt.movementId ? 'receipt_ready_linked' : 'receipt_ready_unlinked')
+}
+const saves = new Set(['button_301', 'button_302', 'button_4104', 'button_387', 'button_320',
+  'button_1995', 'button_2016', 'button_2006', 'button_2381', 'button_2984', 'button_3015', 'button_3070',
+  'button_2992', 'button_3075', 'button_4307', 'button_3584', 'button_3595'])
+const ready = new Set(['button_302', 'button_4104', 'button_1995', 'button_2016', 'button_2006',
+  'button_2381', 'button_3015', 'button_2992', 'button_3075', 'button_4307', 'button_3584', 'button_3595'])
 
 export const reduceReceiptRecord = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
-  const { nodeId, screen } = command
-  if (nodeId && saveIds.has(nodeId)) {
-    const source = screen === 'unsaved_receipt' ? 'receipt_review' : screen
-    const office = { ...session.records.office }
-    for (const [id, key] of Object.entries(fields[source] ?? {})) {
-      office[key] = financeField(session, source, id, office[key] ?? '')
+  const { nodeId = '', screen } = command
+  if (destination === 'receipt_edit_ready' && receiptIdForScreen(screen, session) !== session.records.receipts.selectedId) {
+    session = updateReceiptDomain(session, { selectedId: receiptIdForScreen(screen, session) })
+  }
+  if (nodeId.startsWith('receipt-target:')) {
+    session = updateReceiptDomain(session, { selectedId: nodeId.slice('receipt-target:'.length) })
+  }
+  if (nodeId.startsWith('receipt-open:')) {
+    const id = nodeId.slice('receipt-open:'.length)
+    session = updateReceiptDomain(session, { selectedId: id })
+    destination = receiptHome(id, session)
+  }
+  if (destination === 'receipt_manual' && (screen === 'upload' || nodeId === 'receipt-add-manual')) {
+    session = updateReceiptDomain(session, { selectedId: `manual-${session.records.receipts.nextId}` })
+  }
+  if (['button_4275', 'button_4276', 'button_4277'].includes(nodeId)) {
+    session = updateReceiptDomain(session, { selectedId: session.records.receipts.duplicate.canonicalId })
+    destination = receiptHome(session.records.receipts.duplicate.canonicalId, session)
+  }
+  if (saves.has(nodeId)) {
+    const committed = commitReceipt(session, screen, ready.has(nodeId))
+    session = committed.session
+    destination = committed.ok ? ready.has(nodeId) ? receiptHome(receiptIdForScreen(screen, session), session)
+      : 'receipt_saved' : screen
+  }
+  if (nodeId === 'button_2446' || nodeId === 'button_3499' || nodeId === 'button_1930') {
+    const committed = commitReceipt(session, screen, false)
+    session = committed.session
+    destination = committed.ok ? screen === 'receipt_precision_error' ? 'receipt_jpy'
+      : screen === 'kwd_precision_error' ? 'receipt_kwd' : 'receipt_review' : screen
+  }
+  if (nodeId === 'button_388') {
+    const receipt = receiptForScreen(screen, session)
+    session = discardReceiptDraft(session, receipt.id)
+    destination = receiptHome(receipt.id, session)
+  }
+  const pending = session.records.receipts.pendingLeave
+  if (pending && ['button_442', 'button_443', 'button_444', 'receipt-leave-save', 'receipt-leave-discard',
+    'receipt-leave-keep'].includes(nodeId)) {
+    if (['button_442', 'receipt-leave-save'].includes(nodeId)) {
+      const result = commitReceipt(session, pending.screen, false)
+      session = result.session
+      destination = result.ok ? pending.destination : pending.screen
+    } else if (['button_443', 'receipt-leave-discard'].includes(nodeId)) {
+      session = discardReceiptDraft(session, pending.receiptId); destination = pending.destination
+    } else destination = pending.screen
+    session = updateReceiptDomain(session, { pendingLeave: undefined })
+  } else if (!saves.has(nodeId) && nodeId !== 'button_388' && destination && destination !== screen
+    && receiptDirty(session, screen) && !['receipt_lines', 'receipt_history', 'receipt_source', 'linked_receipt_source',
+      'receipt_conflict', 'supplier_picker', 'supplier_defaults', 'receipt_invalid'].includes(destination)) {
+    session = updateReceiptDomain(session, { pendingLeave: { receiptId: receiptIdForScreen(screen, session),
+      screen, destination: destination === 'unsaved_receipt' ? 'receipts' : destination } })
+    destination = screen
+  }
+  for (const reduce of [reduceReceiptDecisions, reduceReceiptCapture, reduceReceiptLines,
+    reduceReceiptCollections, reduceReceiptDelivery]) {
+    const next = reduce(command, { session, destination }); session = next.session; destination = next.destination
+  }
+  if (nodeId === 'button_539') {
+    const receipt = receiptForScreen(screen, session)
+    session = associateReceiptMovement(session, receipt.id, 'office')
+    session = { ...session, state: { ...session.state, finance_movement: 'office' } }
+  }
+  if (['button_3393', 'section_3400', 'button_3404'].includes(nodeId)) {
+    const unlink = nodeId === 'button_3393'
+    if (screen.startsWith('new_transaction_')) {
+      const task = session.records.receipts.movementTask
+      session = updateReceiptDomain(session, { movementTask: {
+        receiptId: task?.receiptId ?? 'office', mode: 'create', returnRoute: task?.returnRoute ?? 'transaction_new',
+        evidenceReceiptId: unlink ? undefined : getReceipt(session, 'office')?.status === 'Deleted' ? undefined : 'office',
+      } })
+    } else {
+      const movementId = String(session.state.finance_movement || 'office')
+      const id = unlink ? receiptsForMovement(session, movementId)[0]?.id : 'office'
+      if (id) session = associateReceiptMovement(session, id, unlink ? undefined : movementId)
     }
-    const retained = Object.fromEntries(Object.entries(session.fields)
-      .filter(([key]) => !key.startsWith('receipt_review:') && !key.startsWith('receipt_edit_ready:')))
-    session = { ...session, fields: retained, savedFields: Object.fromEntries(Object.entries(session.savedFields)
-      .filter(([key]) => !key.startsWith('receipt_review:') && !key.startsWith('receipt_edit_ready:'))),
-    records: { ...session.records, office }, state: { ...session.state, office_category_saved: true } }
   }
-  if (nodeId === 'button_393') session = { ...session,
-    state: { ...session.state, office_deleted: true, evidence_linked: false } }
-  if (nodeId === 'button_477' || nodeId === 'button_481') session = { ...session, state: {
-    ...session.state, office_canonical: financeField(session, 'duplicate_compare', 'select_2386', 'First upload'),
-  } }
-  if (nodeId === 'button_438' || nodeId === 'button_439') {
-    const latest = nodeId === 'button_439'
-      || financeField(session, 'receipt_conflict', 'select_437') === 'Latest value: £126.00'
-    session = { ...session, records: { ...session.records,
-      office: { ...session.records.office, total: latest ? '126.00' : '120.00' } },
-    fields: Object.fromEntries(Object.entries(session.fields).filter(([key]) => !key.startsWith('receipt_review:'))) }
+  if (['receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_match_confirm'].includes(screen)
+    && destination === 'transaction') {
+    const movementId = receiptForScreen(screen, session).movementId
+    session = { ...session, state: { ...session.state, finance_movement: movementId ?? 'office' } }
   }
-  if (nodeId === 'button_342') {
-    const line = { description: financeField(session, screen, 'input_336'),
-      quantity: financeField(session, screen, 'input_337', '1'), price: financeField(session, screen, 'input_338'),
-      tax: financeField(session, screen, 'select_340', 'Standard VAT') }
-    if (line.description.trim() && Number(line.quantity) > 0 && line.price.trim() && Number(line.price) >= 0) {
-      session = { ...session, records: { ...session.records, receiptLines: [...session.records.receiptLines, line] },
-        fields: Object.fromEntries(Object.entries(session.fields).filter(([key]) => !key.startsWith('receipt_line_new:'))) }
-    } else destination = screen
-  }
-  if (['scan_single_review', 'scan_reordered_review'].includes(screen)
-    && command.actions.some(action => action.type === 'set_state' && action.value === 'Ready')) {
-    session = { ...session, state: { ...session.state, office_ready: true, office_category_saved: true,
-      office_capture: screen === 'scan_single_review' ? 'single' : 'reordered' } }
-  }
-  return { session, destination }
+  return { session: { ...session, state: receiptViewState(session) }, destination }
 }
 
 export const receiptDestination = (route: string, session: FinanceSession): string => {
   const id = route.replace(/^m_/, '')
-  if (session.state.office_deleted && officeRoutes.has(id)) return 'receipt_deleted'
-  if (session.state.office_capture && ['receipt_review', 'receipt_ready_linked', 'receipt_ready_unlinked'].includes(id)) {
-    return session.state.office_capture === 'single' ? 'scan_single_review' : 'scan_reordered_review'
-  }
-  if (session.state.office_capture && id === 'receipt_source') {
-    return session.state.office_capture === 'single' ? 'scan_single_source' : 'scan_reordered_source'
-  }
+  if (['duplicate_compare', 'duplicate_confirm', 'duplicate_separate'].includes(id)
+    && ['office', 'office-email'].some(key => getReceipt(session, key)?.status === 'Deleted')) return 'duplicates'
+  const generic = ['receipt_review', 'receipt_edit_ready', 'linked_receipt_edit', 'receipt_history', 'receipt_delete',
+    'receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_source', 'receipt_source_2',
+    'linked_receipt_source', 'linked_receipt_source_2', 'receipt_processing', 'scan_single_source',
+    'scan_reordered_source', 'scan_single_review', 'scan_reordered_review']
+  const owner = id.startsWith('evidence_view') || id.startsWith('transaction_evidence') ? 'office'
+    : receiptIdForScreen(id, session)
+  const receipt = getReceipt(session, owner)
+  if (!receipt && generic.includes(id)) return 'receipt_deleted'
+  if (receiptFields[id] && session.records.receipts.drafts[owner]) return id
+  if (receipt?.status === 'Deleted' && (generic.includes(id) || id.startsWith('evidence_view')
+    || id === 'office_email_source')) return 'receipt_deleted'
+  if (['receipt_review', 'receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_ready', 'receipt_fx',
+    'receipt_jpy', 'receipt_kwd', 'internet_review', 'damaged_review', 'locked_review', 'locked_manual_review',
+    'office_email_review', 'scan_single_review', 'scan_reordered_review'].includes(id)) return receiptHome(owner, session)
+  if (id === 'receipt_failed' && receipt?.status !== 'Failed') return receiptHome('damaged', session)
   return id
 }
-
-export const projectReceiptRecord = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
-  const office = session.records.office
-  const emailKept = session.state.office_canonical === 'Email copy'
-  let result = mapFinanceScreen(screen, node => {
-    const route = node.interaction?.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
-    if (session.state.office_deleted && route && officeRoutes.has(route) && node.component === 'section') return null
-    if (session.state.office_capture && route === 'receipt_processing' && node.component === 'section') return null
-    let props = node.props
-    if (id === 'duplicate_confirm' && emailKept && node.component === 'heading') props = { ...props, text: 'Keep the email copy?' }
-    if (emailKept && id === 'receipt_duplicate' && node.component === 'heading') props = { ...props, text: 'OfficeLab · first upload' }
-    if (emailKept && node.id === 'paragraph_490') props = { ...props,
-      text: 'You chose Email copy as the document to keep. The first upload is excluded from spending totals.' }
-    if (emailKept && node.id === 'paragraph_4272') props = { ...props,
-      text: 'OfficeLab · email copy kept; first upload marked Duplicate and excluded. No financial transaction deleted.' }
-    if (emailKept && node.id === 'text_4286') props = { ...props, text: 'Retained alternate · email copy kept' }
-    if (emailKept && id === 'duplicate_confirm' && node.component === 'paragraph') props = { ...props,
-      text: 'Keep Email copy as the receipt. Retain the first upload as an alternate and exclude it from spending totals.' }
-    if (id === 'receipts' && typeof props?.text === 'string') {
-      if (['text_4105', 'text_4111', 'text_4118', 'text_4124'].includes(node.id)) {
-        props = { ...props, text: `${office.supplier} · ${office.reference}` }
-      }
-      if (['text_4106', 'text_4112', 'text_4119', 'text_4125'].includes(node.id)) {
-        props = { ...props, text: `${office.date} · ${office.category} · compare source` }
-      }
-      if (['text_4108', 'text_4114', 'text_4121', 'text_4127'].includes(node.id)) props = { ...props,
-        text: `${financeMoney(office.total!)} · ${session.state.office_ready ? 'Ready' : 'Needs review'}` }
-    }
-    if (emailKept && ['button_4275', 'button_4276', 'button_4277'].includes(node.id)) return { ...node, props,
-      interaction: [{ type: 'navigation',
-        targetRoute: session.state.office_email_is_ready ? 'office_email_ready' : 'office_email_review' }] }
-    return props === node.props ? node : { ...node, props }
-  })
-  if (id === 'receipt_lines' && session.records.receiptLines.length) result = appendFinanceContent(result,
-    session.records.receiptLines.map((line, index) => financeParagraph(`receipt-added-line-${index}`,
-      `${line.description} · ${line.quantity} × ${financeMoney(line.price)} · ${line.tax}`)))
-  return result
-}
-
 export const receiptSourceImage = (screen: MockScreen): MockNode | undefined => {
   const visit = (nodes: MockNode[]): MockNode | undefined => {
     for (const node of nodes) {

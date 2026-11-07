@@ -12,13 +12,12 @@ export const MockFields = ({ node, props, runtime }: {
   const id = `finance-${node.id}`
   const value = runtime.fields[node.id] ?? mockText(node.component === 'textarea' ? props.value : props.value ?? props.placeholder)
   const change = (next: string) => runtime.field(node.id, next)
-  const invalid: Record<string, string> = { input_3498: 'kwdPrecision', input_2445: 'jpyPrecision',
-    input_2401: 'receiptTax', input_2403: 'scheduleInterval', input_2405: 'scheduleEnd' }
+  const invalid: Record<string, string> = { input_2403: 'scheduleInterval', input_2405: 'scheduleEnd' }
   if (node.component === 'checkbox') return <Checkbox label={label} target="touch"
     checked={runtime.fields[node.id] === undefined ? Boolean(props.checked) : value === 'true'}
     onChange={checked => { change(String(checked)); runtime.act(node.interaction ?? [], node.id) }} />
   return <FormField className="min-w-0" id={id} label={label}
-    error={invalid[node.id] ? t(`validation.${invalid[node.id]}`) : undefined}
+    error={props.errorKey ? t(mockText(props.errorKey)) : invalid[node.id] ? t(`validation.${invalid[node.id]}`) : undefined}
     help={props.help || props.hint ? mockText(props.help ?? props.hint) : undefined}>
     {node.component === 'select' ? <Select value={value}
       onChange={event => change(event.target.value)}>
