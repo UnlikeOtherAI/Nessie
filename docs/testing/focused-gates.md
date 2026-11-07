@@ -931,7 +931,7 @@ with `DATABASE_URL` exported. The two route suites cover the team profile and
 legacy project settings doorway, the signed upstream PUT and normalized name,
 provider refusals and outages, missing identity, selected-team isolation,
 organisation administration, unchanged names and ordinary local project edits.
-No admin rendering or native inputs change in this backend gate.
+No admin rendering or native inputs change in this backend gate. The local headless [profile forms journey](team-organization-profile.md) covers layout and rename controls.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility

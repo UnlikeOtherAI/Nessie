@@ -690,6 +690,10 @@ rules.
   (the theme strip) under the row's words. A row that leads to another page is
   `SettingsLinkRow`: the whole row is the link and ends in a chevron. A home's
   child destinations are one group of those rows, never a button per row.
+  Multi-field identity forms (team name/address and organisation name) use
+  `settings-group-inset` with the shared `FormField` labels above their inputs.
+  Do not place these forms inside a trailing `SettingsRow` control: its
+  intrinsic width can squeeze the row label and push fields outside the card.
 - **A record with something to change** is a `Row` in a `RowList` whose
   `trailing` holds the control — People shows each person's role as the
   dropdown that changes it. What is done rarely to a record (deactivate, hand
