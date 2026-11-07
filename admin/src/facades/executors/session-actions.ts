@@ -26,10 +26,11 @@ export const useExecutorSessionAction = (executorId: string, sessionId: string, 
     // Every failure is said beside the action (`ExecutorSessionDelivery`), not
     // in the app-wide toast. A refusal also means the page's picture of the
     // session was wrong — the request was answered, the computer went quiet —
-    // so the session is read again and its cards show where things stand.
+    // so the session and the Dev list are read again and show where things stand.
     onError: (error) => {
       if (actionRefusal(error)) {
         void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(executorId, sessionId) })
+        void queryClient.invalidateQueries({ queryKey: executorKeys.devTasks() })
       }
     },
   })
