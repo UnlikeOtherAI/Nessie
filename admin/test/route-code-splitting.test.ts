@@ -163,7 +163,10 @@ test('the Suspense fallback renders Skeleton and never a second <h1>', () => {
   assert.ok(fallbackMatch, 'lazyElement wrapper definition not found in router.tsx')
   const body = fallbackMatch[0]
   assert.match(body, /<Suspense fallback=\{routeLoading\(variant\)\}>/)
-  assert.match(source, /const routeLoading = \(variant: SkeletonVariant\): ReactElement => <RouteLoading variant=\{variant\} \/>/)
+  assert.match(
+    source,
+    /const routeLoading = \(variant: SkeletonVariant\): ReactElement => <RouteLoading variant=\{variant\} \/>/,
+  )
   // The fallback's markup is `RouteLoading`, which also marks it as a page
   // placeholder for `PageArrival`'s hand-off.
   const fallback = readFileSync(new URL('../src/components/shared/RouteLoading.tsx', import.meta.url), 'utf8')
