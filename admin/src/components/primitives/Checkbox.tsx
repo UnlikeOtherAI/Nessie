@@ -43,7 +43,7 @@ export const Checkbox = ({
       checked={checked}
       // In a row the box follows the label in the document, so it paints above the label's stretched box and is
       // pressed directly too; `order-first` keeps it on the left.
-      className={`${row || touch ? 'relative order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
+      className={`${row || touch ? 'relative z-[1] order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
       disabled={disabled}
       id={id}
       onChange={(event) => onChange(event.target.checked)}
@@ -52,8 +52,8 @@ export const Checkbox = ({
   )
 
   return (
-    <div className={row ? 'relative flex min-h-11 items-center gap-3 rounded-md border border-[color:var(--sep)] px-3'
-      : touch ? 'relative flex min-h-11 items-start gap-3 py-3' : 'flex items-start gap-2'}>
+    <div className={row ? 'relative isolate flex min-h-11 items-center gap-3 rounded-md border border-[color:var(--sep)] px-3'
+      : touch ? 'relative isolate flex min-h-11 items-start gap-3 py-3' : 'flex items-start gap-2'}>
       {row || touch ? null : box}
       <div className="min-w-0">
         <label
