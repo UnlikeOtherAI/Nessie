@@ -18,8 +18,12 @@ const PERSON_CLOSE_WINDOW_MS = 86_400_000
  * → "Alerts"):
  *
  * - `waiting`: the session began waiting on its owner for something they can
- *   answer — a new wait is a new `since`, so a second request joining the same
- *   wait rings nothing;
+ *   answer, having waited on nothing answerable before. One wait rings once:
+ *   a second request joining it rings nothing, and neither does answering the
+ *   first of several, though that moves `since` to the next one's. The
+ *   summary names no request, so a wait that ended and began again between
+ *   two reports reads as one; the daemon reports each request opening and
+ *   settling at once, so that takes two events inside one exchange;
  * - `failed`, `closed`: a session that was running stopped that way;
  * - `turn_finished`: a session that was running is back waiting for input with
  *   nothing pending, or a turn began and ended between two reports.
@@ -34,7 +38,7 @@ export const executorSessionAlertReason = (
   const { before, pending } = transition
   if (transition.ownerKey === EXISTING_CODING_SESSION_OWNER_KEY) return null
   if (pending?.answerable && transition.status !== 'closed' && transition.status !== 'failed'
-    && (!before?.pending?.answerable || before.pending.since !== pending.since)) return 'waiting'
+    && !before?.pending?.answerable) return 'waiting'
   if (!before || !EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(before.status)) return null
   if (transition.status === 'failed') return 'failed'
   if (transition.status === 'closed') return 'closed'

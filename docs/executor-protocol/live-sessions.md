@@ -41,8 +41,10 @@ admits exactly who a poll admits.
 
 **Frames.** On admission the server sends `{ "type": "ready", "pollSeconds": 15 }`;
 while the socket stays open the daemon polls at that pace instead of every
-second. After that the server only sends `{ "type": "wake", "topics": [...] }`.
-The daemon sends nothing more: any further message closes the socket.
+second. After that the server sends `{ "type": "wake", "topics": [...] }`, and
+`{ "type": "beat" }` after every `EXECUTOR_DAEMON_SOCKET_BEAT_SECONDS` (twenty)
+in which no other frame went out. The daemon sends nothing more: any further
+message closes the socket.
 
 | Close code | Meaning | Daemon should |
 | --- | --- | --- |
@@ -53,7 +55,11 @@ The daemon sends nothing more: any further message closes the socket.
 | `1013` | The daemon stopped reading and frames piled up | Reconnect |
 
 **Liveness.** The server pings every twenty seconds and terminates a socket
-that did not answer the previous ping. Every minute it asks again whether the
+that did not answer the previous ping. The beat is the daemon's half of the
+same check: a WebSocket ping is answered by the client library and is not
+visible to every daemon, so a daemon that hears nothing for three beats knows
+the socket is half-open (a silent NAT drop) and reconnects. Every frame
+restarts the server's wait for the next beat, so a busy socket carries none. Every minute it asks again whether the
 admitted connection still stands (`executorDaemonSocketIsCurrent`: not removed,
 not revoked or paused, same connection epoch) and closes it with `4401` if not,
 so a re-claimed or revoked machine loses its socket on every replica even if it
@@ -153,12 +159,15 @@ retried after a lost response writes nothing twice
 
 | Reason | When |
 | --- | --- |
-| `waiting` | The session began waiting on the owner for something they can answer. A new wait has a new `since`; a second request joining the same wait rings nothing. An earlier unread wait of the same session is marked read. |
+| `waiting` | The session began waiting on the owner for something they can answer, having waited on nothing answerable in the previous report. One wait rings once: a second request joining it rings nothing, and neither does answering the first of several, though that moves `since` to the next one's. An earlier unread wait of the same session is marked read. |
 | `turn_finished` | A session that was running is back waiting for input with nothing pending, or a turn began and ended between two reports (`lastTurnEndedAt` moved). |
 | `failed` | A running session failed. |
 | `closed` | A running session closed — unless the owner pressed Close on it in the last day. |
 
-Nobody else is alerted: only the owner can act on a session. A session found
+The summary names no request, so a wait that ended and a new one that began
+between two reports read as one wait and ring once; the daemon runs its
+exchange the moment a request opens or settles, so that takes both inside one
+exchange. Nobody else is alerted: only the owner can act on a session. A session found
 already open on the computer belongs to its own app, where its owner is sitting,
 so it never alerts; a session first seen in a report alerts only for a wait.
 The owner is alerted only while they may still watch the session, and the row
@@ -194,23 +203,38 @@ mode and quiet hours apply, and so does the person's own switch,
   shared with, and anyone else, gets `404 EXECUTOR_CODING_SESSION_NOT_FOUND`,
   exactly as for typed input.
 - **What.** The request must be in the latest stored conversation, `pending`
-  and `answerable`. An approval (`command`, `file_change`, `permission`) takes
-  a `decision` among those it offers; a `question` takes one entry per question
-  (one value unless `multiSelect`, an option label unless `allowCustomAnswer`);
-  a `secret` takes `secret`.
+  and `answerable`, and the answer must fit it by the protocol's one rule,
+  `executorSessionAnswerProblem` (`executor-session-requests.ts`), which the
+  executor applies again when the answer arrives. An approval (`command`,
+  `file_change`, `permission`) takes a `decision` among those it offers; a
+  `question` takes one entry per question (one value unless `multiSelect`, an
+  option label unless `allowCustomAnswer`); a `secret` takes `secret`. A
+  question or a secret may instead take a `decision` it offers — `decline` or
+  `cancel` — so the owner can turn it down rather than leave the agent waiting.
+  The rule's `request_not_pending`, `request_not_answerable` and
+  `answer_shape_mismatch` are the first, second and fourth refusals below.
 - **When.** The computer must be online and a conversation stored, but the
   snapshot need not be from the last thirty seconds, as typed input's must. An
   answer lives ten minutes (typed input lives one).
 - **Once.** One open answer per request: a partial unique index on
-  `(executor_id, session_id, request_id)` while `pending`, `accepted` or
-  `outcome_unknown`. A failed or expired answer frees the request. The same
-  action `id` sent again with the same body returns its state.
+  `(executor_id, session_id, request_id)` while `pending` or `accepted`
+  (`20261107000300_executor_session_answer_uncertain_release`). A failed,
+  expired or `outcome_unknown` answer frees the request: an uncertain delivery
+  has had its payload erased, so nothing could deliver it again, and the
+  request may still be waiting on the computer. A double answer is the
+  executor's to prevent — it claims each request once, and reports `accepted`
+  only once the provider has the answer. The same action `id` sent again with
+  the same body returns its state; the comparison is a keyed digest
+  (`keyedDigest` in `@nessie/runtime`, an HMAC under a key derived from the
+  at-rest ring, purpose `executor.session-action`), so nothing typed into a
+  message or an answer can be recovered from the stored fingerprint by
+  guessing.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `EXECUTOR_SESSION_REQUEST_NOT_PENDING` | 409 | The request is not in the latest conversation, or is answered, cancelled or expired |
 | `EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE` | 409 | It belongs to the app the session runs in and can only be answered there |
-| `EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED` | 409 | Another answer to it is waiting, accepted, or of unknown outcome |
+| `EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED` | 409 | Another answer to it is waiting or accepted |
 | `EXECUTOR_SESSION_ANSWER_INVALID` | 400 | The answer does not fit what was asked |
 | `EXECUTOR_STATE_TRANSITION_INVALID` | 409 | The computer is offline or no conversation is stored, or the same `id` was reused for a different body |
 
@@ -218,21 +242,76 @@ The answer reaches the daemon as an `actions` offer on its next session-views
 exchange, which the action's insert rings for. Its receipt settles it as for
 any action (`GET …/actions/:id`).
 
-**A secret.** Its value is sealed apart from the action payload
-(`sealSessionAnswerSecret`, purpose `executor.session-answer`; the same sealing
-as a secure-entry card's `browser_field` value, and like it outside the
-rotation inventory because it lives ten minutes at most). It never enters the
-payload ciphertext, the action fingerprint, a log line, a realtime frame or any
-read route. It is opened once, in the exchange that offers it, and that same
-transaction erases the sealed value and the payload, so no later exchange can
-offer it again; the action stays `pending` until the daemon's receipt or its
-expiry. If that one response is lost, the answer expires and the owner answers
-again — the request is still pending on the computer.
+**A secret.** A secret request's value, and the answers to a question that
+asks anything masked (`secret: true` on any of its questions — the whole
+`answers` list then, so their order survives), are sealed apart from the
+action payload (`splitSessionAnswer` and `sealSessionAnswer`, purpose
+`executor.session-answer`; the same sealing as a secure-entry card's
+`browser_field` value, and like it outside the rotation inventory because it
+lives ten minutes at most). They never enter the payload ciphertext, a log
+line, a realtime frame or any read route. A secret request's value stays out
+of the action fingerprint too; a masked question's answers enter it only
+through the keyed digest above. What is sealed is opened once, in the exchange
+that offers it, and that same transaction erases the sealed value and the
+payload, so no later exchange can offer it again; the action stays `pending`
+until the daemon's receipt or its expiry. If that one response is lost, the
+answer expires and the owner answers again — the request is still pending on
+the computer.
+
+**Its lifetime does not depend on the computer.** The exchange erases what it
+settles, but only for the executor it serves, so a computer that never
+reports again would keep a sealed value forever. The worker's
+`executor-session-answer-expiry` sweep (`startExecutorSessionAnswerSweep`,
+every minute, under `withSweepLock`) calls `expireSessionActionSecrets`: any
+action past its expiry becomes `expired`, and any expired or settled one keeps
+no sealed value and no payload — at most two hundred a pass, oldest first. A
+sealed value therefore outlives its ten minutes by at most a minute. The page
+holds what was typed masked only until the server has the action
+(`withoutSecrets` in `admin/src/facades/executors/session-actions.ts`), then
+resets the mutation so its variables do not keep it either.
 
 **Mixed-version deploys.** A previous-build replica that serves a daemon's
 exchange while an answer is pending cannot parse the `answer` kind if its
 executor pin predates the contract; that exchange fails until the swap
 completes and the daemon's retry lands on a new replica. No data is lost.
+
+## Release order and older clients
+
+An executor sends a session summary's `pending` and a conversation's
+`requests` only after a doorbell `ready` on its current connection epoch. Only
+this API build has the socket, so `ready` is the executor's evidence that the
+API will read them.
+
+- **This API accepts both.** Both fields are optional in
+  `ExecutorSessionViewExchange`: a summary without `pending` means waiting on
+  nobody, a conversation without `requests` shows no requests, and either may
+  appear on one session and not another in the same report
+  (`executor-live-session-answers.test.ts`).
+- **The API ships first.** A build from before live sessions parses the
+  session-views exchange with `.strict()` schemas that know neither field, so
+  it refuses an exchange that carries one with `400` and that computer's
+  sessions stop updating. This API must therefore be in production before an
+  executor release that sends them. The `ready` gate covers an executor that
+  meets an older API, not a mixed fleet: during a blue-green swap a daemon whose
+  socket is on a new replica while its exchange lands on an old one gets that
+  `400` and its next exchange retries, and rolling the API back below this
+  build after such an executor release refuses that executor's exchanges for
+  as long as it keeps sending the fields.
+- **An older admin breaks on them.** An admin bundle built before this release
+  parses `GET /api/executor-sessions` with a strict
+  `ExecutorHostSessionListSchema` and the session view with a strict
+  `ExecutorSessionViewResponseSchema`, neither of which knows `pending` or
+  `requests`. Nothing changes for it until a computer runs an executor that
+  sends them — the API emits `pending` only from columns that executor fills,
+  and `requests` only as the executor sent them. From then on such a tab fails
+  to load the whole Dev list, and the session list on that computer's page,
+  whenever any listed session is waiting on its owner; and fails to load a
+  session's page while that session waits or its conversation carries any
+  request, settled ones included. The realtime event is dropped unparsed, as
+  above. A browser tab recovers when reloaded. A native desktop or mobile
+  shell that holds an accepted older admin release
+  ([native admin cache](../standards/native-admin-cache.md)) keeps failing on
+  those screens until the person accepts the update.
 
 ## Verification
 
@@ -246,8 +325,11 @@ migrated `DATABASE_URL` for each:
   `executor-manage/test/executor-live-sessions.test.ts` (who a change reaches
   and once-per-transition publishing, alerts and the bell, answer authorization,
   refusals, lifetimes and secret handling),
-  `executor-session-alert-reasons.test.ts` (the alert rules, no database),
-  `api/test/executor-daemon-socket.test.ts` (admission, framing, viewer
+  `executor-live-session-answers.test.ts` (turning a question or a secret down,
+  a masked question's sealing and keyed fingerprint, an uncertain delivery
+  freeing its request, the expiry sweep, reports with and without the newer
+  fields), `executor-session-alert-reasons.test.ts` (the alert rules, no
+  database), `api/test/executor-daemon-socket.test.ts` (admission, framing, beats, viewer
   coalescing, replacement, recheck, shutdown, two replicas over a shared
   notification), `executor-daemon-socket-db.test.ts` (the triggers ring only the
   replica holding the executor, at commit; the real poll admission accepts and
