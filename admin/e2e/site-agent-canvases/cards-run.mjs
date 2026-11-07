@@ -32,7 +32,9 @@ try {
       url: `${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban${native ? '&native=1' : ''}` })
     assert.deepEqual(errors, [])
     await page.screenshot({ path: resolve(evidence, `cards-${width}.png`) })
-    records.push({ width, transport: native ? 'native WebMCP' : 'page MCP', cardOpen: true, archivedScrollAndOpen: true, archivedDestinationRefused: true, independentColumnScroll: true, columnMove: true, managedRefused: true, readOnly: true })
+    records.push({ width, transport: native ? 'native WebMCP' : 'page MCP', cardOpen: true,
+      archivedScrollAndOpen: true, archivedDestinationRefused: true, independentColumnScroll: true,
+      columnMove: true, managedRefused: true, readOnly: true })
     await context.close()
   }
   await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ records }, null, 2))
