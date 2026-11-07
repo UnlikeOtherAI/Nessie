@@ -36,6 +36,18 @@
           "commit": "0e44f70d554f4b642356b4b2d74653804420e5cd"
         }
       ]
+    },
+    {
+      "round": 2,
+      "status": "in_progress",
+      "reviewers": [
+        {
+          "area": "forecasting",
+          "branch": "t3/review-forecasting",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bb8739b6",
+          "commit": "094b0a42393851f965cb141c1dd78c8240a102e1"
+        }
+      ]
     }
   ]
 }
