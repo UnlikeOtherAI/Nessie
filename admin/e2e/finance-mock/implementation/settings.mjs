@@ -125,7 +125,10 @@ try {
     }
     await start('schedules_no_matches')
     await page.getByLabel('Search', { exact: true }).fill('Studio rent')
-    if (!base) await screen('schedules_no_matches').getByText('Studio rent', { exact: true }).waitFor()
+    if (!base) {
+      await screen('schedules_no_matches').getByText('Studio rent', { exact: true }).waitFor()
+      assert.equal(await page.getByLabel('Search', { exact: true }).inputValue(), 'Studio rent')
+    }
     await capture('schedule-search-recovered')
     await page.getByRole('button', { name: 'Clear filters', exact: true }).click(); await wait('schedules')
     await row('Weekly entry'); await wait('schedule_weekly_saved')

@@ -262,6 +262,7 @@ test('schedule no-match search recovers actual rows and Clear preserves committe
   const view = presentFinanceList(projected(session, 'schedules_no_matches'), 'schedules_no_matches', session, screens,
     { empty: 'No matching records', clear: 'Clear search', count: count => `${count} records` })
   assert.equal(view.pagination?.total, 1)
+  assert.equal(flatten(view.screen.content).find(node => node.id === 'input_2296')?.props?.value, 'Studio rent')
   assert.match(JSON.stringify(view.screen), /Studio rent/)
   session = act(session, 'schedules_no_matches', 'button_2298').session
   assert.equal(session.state.finance_search_schedules, '')

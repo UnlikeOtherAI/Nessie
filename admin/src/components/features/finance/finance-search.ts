@@ -54,7 +54,7 @@ export const presentFinanceList = (screen: MockScreen, id: string, session: Fina
   const page = Math.min(requestedPage ?? (id.endsWith('_page_2') ? 1 : 0), pageCount - 1)
   let result = replaceFinanceRecords(screen, matches.slice(page * pageSize, (page + 1) * pageSize))
   result = mapFinanceScreen(result, node => {
-    if (node.component === 'input' && node.props?.inputType === 'search') return {
+    if (node.component === 'input' && (node.props?.inputType === 'search' || financeSearchFields[node.id] === home)) return {
       ...node, props: { ...node.props, value: String(session.state[`finance_search_${home}`] ?? '') },
     }
     if (node.component === 'row' && node.children?.some(child => child.component === 'button'
