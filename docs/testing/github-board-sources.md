@@ -82,3 +82,5 @@ Echo suppression tracks the latest observed provider fingerprint. A genuine
 upstream change clears the previous outbound fingerprint, so closing or reopening
 back to an earlier state is applied rather than mistaken for an old write-back.
 `board-source-apply.test.ts` exercises both reversals after a confirmed echo.
+Existing mismatched lifecycle projections are repaired on the next observation,
+even with an unchanged fingerprint; echo repair records no duplicate move event.
