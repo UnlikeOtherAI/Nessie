@@ -239,6 +239,14 @@
       "outcome_unknown": "Nessie no pudo confirmar que {{computer}} recibiera tu respuesta. Si la solicitud sigue esperando aquí, respóndela otra vez; {{computer}} solo acepta una respuesta.",
       "expired": "Tu respuesta caducó antes de que {{computer}} la confirmara. Si la solicitud sigue esperando aquí, respóndela otra vez."
     },
+    "refusal": {
+      "notPending": "Esta solicitud ya se respondió, se canceló o caducó, así que tu respuesta no se aplicó.",
+      "notAnswerable": "Solo {{program}} en {{computer}} puede responder a esta solicitud, así que tu respuesta no se aplicó. Respóndela allí.",
+      "alreadyAnswered": "Ya hay otra respuesta a esta solicitud en camino a {{computer}}, quizá desde otra pestaña, así que la tuya no se envió. Si la solicitud sigue esperando después, responde de nuevo.",
+      "invalid": "Esa respuesta no encaja con lo que se pidió, así que no se envió. Revisa la solicitud y responde de nuevo.",
+      "unavailable": "{{computer}} no responde ahora mismo, así que tu respuesta no se envió. Responde de nuevo cuando vuelva a conectarse.",
+      "other": "Nessie rechazó tu respuesta, así que no se aplicó nada. Revisa la solicitud y responde de nuevo si sigue esperando."
+    },
     "settled": {
       "accept": "Lo aprobaste.",
       "accept_for_session": "Lo aprobaste para el resto de la sesión.",

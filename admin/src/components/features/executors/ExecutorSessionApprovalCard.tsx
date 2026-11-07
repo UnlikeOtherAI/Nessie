@@ -63,7 +63,7 @@ export const ExecutorSessionApprovalCard = ({ context, request }: {
   context: SessionRequestContext; request: ExecutorSessionRequest
 }) => {
   const { t } = useTranslation('dev')
-  const action = useTrackedSessionAction(context.executorId, context.sessionId)
+  const action = useTrackedSessionAction(context.executorId, context.sessionId, context.onRefused)
   const decide = (decision: ExecutorSessionDecision) => {
     context.onAnswered(request.id, { decision })
     action.submit({ answer: { decision, requestId: request.id }, id: crypto.randomUUID(), kind: 'answer' })

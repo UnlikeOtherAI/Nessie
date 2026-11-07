@@ -43,8 +43,17 @@ export const approvalDeclinedByMessage = (
   APPROVAL_KINDS.has(request.kind) && request.answerable && approvalDecisions(request).includes('decline')
 )) ?? null
 
-/** What the person answered on this page, remembered so the settled card can say it. */
-export type LocalAnswer = { decision: ExecutorSessionDecision } | { kind: 'answers' } | { kind: 'secret' }
+/**
+ * What the person answered on this page, remembered so the settled card can
+ * say it. An answer Nessie refused is remembered as refused: its card keeps
+ * its place, but says what really happened to the request.
+ */
+export type LocalAnswer =
+  | { decision: ExecutorSessionDecision } | { kind: 'answers' } | { kind: 'secret' } | { kind: 'refused' }
+
+/** This page answered the request, and Nessie did not refuse the answer. */
+export const answeredHere = (local: LocalAnswer | undefined): boolean =>
+  local !== undefined && !('kind' in local && local.kind === 'refused')
 
 /** The translation key (under `dev:request.settled`) for what happened to a settled request. */
 const SETTLED_DECISION = {
@@ -91,3 +100,20 @@ export const questionAnswer = (
   })),
   requestId: request.id,
 })
+
+/**
+ * What the server's refusal of an answer means for the person, as a key under
+ * `dev:request.refusal`: the request ended or is held by its own client (the
+ * card shows which once the session is read again), another answer is on its
+ * way, the answer does not fit, or the computer is not answering. Any other
+ * code reads as a plain refusal.
+ */
+const ANSWER_REFUSALS: Readonly<Record<string, string>> = {
+  EXECUTOR_SESSION_ANSWER_INVALID: 'invalid',
+  EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED: 'alreadyAnswered',
+  EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE: 'notAnswerable',
+  EXECUTOR_SESSION_REQUEST_NOT_PENDING: 'notPending',
+  EXECUTOR_STATE_TRANSITION_INVALID: 'unavailable',
+}
+
+export const answerRefusalKey = (code: string): string => ANSWER_REFUSALS[code] ?? 'other'
