@@ -84,6 +84,14 @@ C01's canonical UOA session admission and sharing repair is integrated from
 PostgreSQL cases with no skips. Full API typecheck and live UOA/browser/provider
 verification remain open. Neither foundation advertises T3 session parity.
 
+T19A's source-only mounted-URL patch is integrated from public commits
+`8946c753087357ef66e33433bf8b91fb1731c791` and
+`22bd1496404df3d8661c9b132904f2f1adff5b0f`. Ten actual-source Node checks passed.
+Nine upstream files change at shared URL/connection boundaries; no session
+screen, reducer, queue or command semantics changed. Full Effect HTTP/auth
+checks and account/bootstrap integration remain open. This is not evidence of
+a running compatible gateway or installed mobile client.
+
 All R01–R20 reports were read, after `coordinator-decisions.md`. Their read-only
 location is
 `C:\Users\ondre\.t3\worktrees\Nessie\t3-7a4698a9\.artifacts\t3-session-research`.
