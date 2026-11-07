@@ -33,6 +33,12 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       actorId: userId, actorType: 'user', roles: ['owner'],
     }, tenant: { organizationId, teamId: team.id, projectId: project.id }, actionContext: { requestId: randomUUID() } })
     const fileService = memoryFileService(prisma)
+    const readRanges: Array<{ start: number; end: number } | undefined> = []
+    const openStream = fileService.openStream
+    fileService.openStream = async (id, org, range) => {
+      readRanges.push(range)
+      return openStream(id, org, range)
+    }
     const provider = createNativeKnowledgeProvider(prisma, { readMarkdownAttachment: async (id, org) => {
       const opened = await fileService.openStream(id, org)
       return opened?.stream ?? null
@@ -76,6 +82,12 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       const read = await call('nessie_doc_source_read', { pageId: page.id, limit: 4 })
       assert.equal(read.versionId, page.latestVersion!.id)
       assert.deepEqual(Buffer.from(read.contentBase64 as string, 'base64'), Buffer.from(initial!, 'utf8').subarray(0, 4))
+      assert.deepEqual(readRanges.at(-1), { start: 0, end: 3 })
+      const continuation = await call('nessie_doc_source_read', { pageId: page.id, versionId: read.versionId,
+        offset: 4, limit: 4 })
+      assert.deepEqual(Buffer.from(continuation.contentBase64 as string, 'base64'),
+        Buffer.from(initial!, 'utf8').subarray(4, 8))
+      assert.deepEqual(readRanges.at(-1), { start: 4, end: 7 }, 'Continuation never reopens the preceding bytes')
       assert.equal((await call('nessie_doc_source_read', { pageId: page.id, offset: 4 })).error,
         'Continuation requires the versionId from the first read.')
       const update = await call('nessie_doc_source_update', { pageId: page.id, baseVersionId: read.versionId,
