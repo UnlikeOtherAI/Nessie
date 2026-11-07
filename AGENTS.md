@@ -555,7 +555,7 @@ when one changes, the same turn updates it, not this section.
   labels belong to the ticket's home board (`Task.boardId ??` the project
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
-  For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
+  Ticket reads never create folders; the [folder audit](docs/testing/automatic-document-folders.md) records other producers. For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,

@@ -240,6 +240,7 @@ const runCopy = async (
         nodes: batch,
         copiedPageIds,
         parentPageId: payload.target.parentPageId,
+        taskId: payload.target.taskId,
         startPosition: prepared.startPosition + progress.done,
         actor: payload.actor,
         sourceSpaceName: prepared.sourceScope.name,

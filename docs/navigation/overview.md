@@ -144,6 +144,11 @@ grant access. See [saved reads](content-and-drafts.md#saved-reads-and-freshness)
 
 The monitor follows SysMon's CPU/GPU history, memory, disk, uptime and top
 process readings from signed executor reports. Distinct per-machine samples
+are collected locally over the last minute and uploaded only while an entitled
+person views that computer. The first requested upload includes that history;
+updates follow every five seconds. Hidden tabs and covered retained screens stop
+renewing the 15-second request, so abandoned views expire without a stop message.
+The normal heartbeat omits readings while idle. Synthetic samples
 exist only in the opt-in Dev fixture. Normal product pages show an explicit
 unavailable state when no readings exist, and retained readings are marked stale.
 Admin retains its
