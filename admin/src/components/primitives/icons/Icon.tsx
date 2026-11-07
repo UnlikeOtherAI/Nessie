@@ -1,4 +1,5 @@
-import { ICONS, PROJECT_SHORTCUT_ARROW_SIZE, type IconBadgeName, type IconName } from './registry'
+import { ICONS, type IconBadgeName, type IconName } from './registry'
+import { PROJECT_SHORTCUT_ARROW_SIZE } from '../../../lib/project-icon-geometry'
 
 /**
  * The sizes a mark is drawn at. `xs` is a disclosure chevron, `md` a mark

@@ -99,7 +99,8 @@ test('the list of files still drawing their own marks only shrinks', () => {
 test('the library owns navigation strokes and the smaller corner badge', () => {
   const registry = readFileSync(`${sourceRoot}${LIBRARY}registry.ts`, 'utf8')
   const imports = [...registry.matchAll(/from '([^']+)'/g)].map((match) => match[1])
-  assert.deepEqual(imports, ['lucide-react'], 'the registry draws from lucide alone')
+  assert.deepEqual(imports, ['lucide-react', '../../../lib/project-icon-geometry'],
+    'the registry draws from lucide with the shared web/native shortcut geometry')
 
   // The design system's 1.8 stroke on a 24-unit grid, at the 16px it names.
   assert.equal(ICON_SIZES.md, 16)
