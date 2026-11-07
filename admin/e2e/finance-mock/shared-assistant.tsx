@@ -8,6 +8,9 @@ import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobal
 import { useSiteAgentDrawer } from '../../src/providers/site-agent-context'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { financeControlInventory } from './control-inventory'
+import { usePhoneNavigation } from '../../src/navigation/PhoneNavigationContext'
+import { useViewport } from '../../src/hooks/useViewport'
+import { prepareSiteAgentPageAction } from '../../src/providers/site-agent-presentation'
 
 // No host authentication or inference is emulated. Chat exercises the ordinary
 // connection-recovery state; browser control uses the real SDK with fixture WebMCP.
@@ -20,8 +23,10 @@ const session = { me: null, token: null, sessionMode: 'local' } as unknown as Au
 const NativePageTools = () => {
   const route = useLocation()
   const drawer = useSiteAgentDrawer()
-  const current = useRef({ route, drawer })
-  current.current = { route, drawer }
+  const navigation = usePhoneNavigation()
+  const wide = useViewport().atLeast.lg
+  const current = useRef({ route, drawer, navigation, wide })
+  current.current = { route, drawer, navigation, wide }
   useEffect(() => {
     const registered = new Map<string, unknown>()
     Object.defineProperty(document, 'modelContext', { configurable: true, value: {
@@ -32,7 +37,13 @@ const NativePageTools = () => {
     } })
     const tools = createPageTools({ document, roots: () => siteAgentHostRoots(document),
       epoch: () => current.current.route.key, showHelp: mode => current.current.drawer?.show(mode),
-      back: () => window.history.back() })
+      back: () => current.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
+      beforeAction: () => {
+        const { drawer, route, wide } = current.current
+        return prepareSiteAgentPageAction({ rail: drawer?.railStore?.rail(route.pathname), wide,
+          fallbackOpen: drawer?.fallbackOpen ?? false, chatOpen: drawer?.chatOpen,
+          closeFallback: () => drawer?.closeFallback(), hideChat: () => drawer?.suspend?.() })
+      } })
     let disposed = false
     let release: (() => void) | undefined
     void registerPageWebMcp(document, tools).then(dispose => { if (disposed) dispose(); else release = dispose })

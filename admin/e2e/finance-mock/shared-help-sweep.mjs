@@ -17,7 +17,7 @@ const browser = await launchBrowser()
 const results = []
 try {
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     for (const id of ids) {
       const page = await context.newPage()
       const errors = [], requests = []
