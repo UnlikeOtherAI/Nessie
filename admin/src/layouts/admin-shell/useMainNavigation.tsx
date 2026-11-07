@@ -1,8 +1,8 @@
-import { ProjectAvatar } from '../components/shared/ProjectAvatar'
-import { useSectionFeatures } from './useSectionFeatures'
-import { useProjectShortcuts } from './useProjectShortcuts'
-import { useNavLabel } from './useNavLabel'
-import type { NavItem, NavSectionId } from './nav-items'
+import { ProjectAvatar } from '../../components/shared/ProjectAvatar'
+import { useSectionFeatures } from '../../navigation/useSectionFeatures'
+import { useProjectShortcuts } from '../../facades/projects/shortcuts'
+import { useNavLabel } from '../../navigation/useNavLabel'
+import type { NavItem, NavSectionId } from '../../navigation/nav-items'
 
 export type MainNavigationItem = Omit<NavItem, 'id'> & { id: string; sectionId: NavSectionId | null }
 

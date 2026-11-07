@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useProjectShortcuts } from '../navigation/useProjectShortcuts'
+import { useProjectShortcuts } from '../facades/projects/shortcuts'
 import { useAuthedObjectUrl } from '../hooks/useAuthedFile'
 import { useDataUrl } from '../hooks/useDataUrl'
 import type { ProjectRecord } from '../lib/api-client'
