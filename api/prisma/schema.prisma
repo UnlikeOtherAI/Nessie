@@ -9682,6 +9682,8 @@ model Secret {
   provider       String?
   scopeType      SecretScopeType @map("scope_type")
   scopeId        String          @map("scope_id") @db.Uuid
+  /// Bound personal authority reference. The UUID scope and vault namespace stay unchanged.
+  ownerUoaSubject String? @map("owner_uoa_subject")
   /// Stops every narrower scope overriding this name, the same way a locked
   /// `ScopedSetting` row does (docs/standards/scoped-settings.md). Resolution
   /// walks organisation → team → project → personal and halts here; a lower
@@ -9701,6 +9703,7 @@ model Secret {
 
   @@unique([organizationId, scopeType, scopeId, name])
   @@index([organizationId, scopeType, scopeId])
+  @@index([organizationId, ownerUoaSubject])
   @@index([organizationId, status])
   @@map("secrets")
 }
@@ -9712,6 +9715,8 @@ model SecretGrant {
   secretId      String              @map("secret_id") @db.Uuid
   principalType SecretPrincipalType @map("principal_type")
   principalId   String              @map("principal_id") @db.Uuid
+  /// Bound user authority reference only. Resolve current membership through UOA.
+  principalUoaSubject String? @map("principal_uoa_subject")
   permissions   SecretPermission[]
   expiresAt     DateTime?           @map("expires_at")
   createdById   String              @map("created_by_id") @db.Uuid
@@ -9722,6 +9727,7 @@ model SecretGrant {
 
   @@unique([secretId, principalType, principalId])
   @@index([principalType, principalId])
+  @@index([principalUoaSubject])
   @@map("secret_grants")
 }
 
