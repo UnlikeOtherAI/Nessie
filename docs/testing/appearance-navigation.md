@@ -80,6 +80,10 @@ Use `PROJECT_ICONS_EVIDENCE_DIR` for captures and `PROJECT_ICONS_BASELINE=1` wit
 `PROJECT_ICONS_NATIVE_FIXTURE=1` selects the same projects in the native fixture;
 `mobile/test/appearance-native/NativeProjectIconsTests.swift` opens the picture
 project and captures the real iPhone tab bar.
+When switching native fixture builds, list the previous static bundle roots in
+`TABLET_NATIVE_ARCHIVE_DIRS` (the host's path delimiter). This retains immutable
+objects for an already accepted release, matching hosting. Accept the fixture's
+Update prompt before capturing the new build; do not clear the app's saved cache.
 
 Screenshot evidence is written beneath `~/.nessie/testing/appearance-navigation`
 (or `APPEARANCE_EVIDENCE_DIR`) and attached to the PR rather than committed.
