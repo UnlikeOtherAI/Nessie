@@ -5,7 +5,7 @@ The 30 assigned pages are readable at 1280 and 390 pixels, but their shared rend
 ## Ownership, revisions and evidence
 
 - Reviewer worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-660880c8`.
-- Reviewer branch: `t3/660880c8`; initial HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
+- Reviewer branch: `t3/finance-scan-layout-review` (initial T3 name `t3/660880c8`); initial HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
 - Product base requested: `edfd19611e5fc4f5a8ca204300c59ac8f636d802`.
 - Finance source reviewed: committed `28ae7f94a73a8b2800e1033e348d0b7837ee99d8`, read through `git show` against the coordinator repository. No mutable coordinator files were used as final source.
 - Both authored JSON variants were parsed for every assigned page, including node IDs, fields, image data, state bindings, context controls and navigation actions. Large image strings were decoded selectively, rather than printed as JSON inventories.
@@ -252,4 +252,4 @@ Missing after captures, all segments under `D:\BuildArtifacts\nessie\finance-com
 | `scan_single_review` | `scan_single_review-1280-*.png` | `scan_single_review-390-*.png` |
 | `scan_single_source` | `scan_single_source-1280-*.png` | `scan_single_source-390-*.png` |
 
-The four C captures provide visible copy-cleaned editor evidence with the metadata caveat above; they do not fill this exact-revision after-sweep gap. The coordinator must inspect the eventual after captures and run the changed user/recovery flows after implementing these findings. This report does not claim that any finding is fixed.
+The four C captures provide visible copy-cleaned editor evidence with the metadata caveat above; they do not fill this exact-revision after-sweep gap. A final post-push check found that the after directory had started, with 50 unrelated layouts indexed and **no assigned-page files or results yet**. All 60 assigned after layouts therefore remain unverified. The coordinator must inspect the eventual after captures and run the changed user/recovery flows after implementing these findings. This report does not claim that any finding is fixed.
