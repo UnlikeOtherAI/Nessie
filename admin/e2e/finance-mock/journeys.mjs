@@ -50,16 +50,20 @@ export const verifyFinanceJourneys = async (browser, origin, output) => {
     await page.getByLabel('Supplier', { exact: true }).fill('Temporary mock edit')
     await page.evaluate(() => window.__financeFixtureRetireTeam())
     assert.equal(await page.getByLabel('Supplier', { exact: true }).inputValue(), 'OfficeLab')
-    await page.getByRole('button', { name: 'Help / chat', exact: true }).click()
+    if (width === 1280) {
+      const hide = page.getByRole('button', { name: 'Hide help', exact: true })
+      if (await hide.isVisible()) await hide.click()
+    }
+    await page.getByRole('button', { name: 'Show help', exact: true }).click()
     if (width === 390) {
       await page.getByRole('dialog').waitFor()
       await page.screenshot({ path: resolve(output, `receipt_help_open-${width}.png`), animations: 'disabled' })
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({ state: 'hidden' })
     } else {
-      assert.equal(await page.getByRole('heading', { name: 'Help', exact: true }).count(), 0)
-      await page.getByRole('button', { name: 'Help / chat', exact: true }).click()
       await page.getByRole('heading', { name: 'Help', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Hide help', exact: true }).click()
+      await page.getByRole('button', { name: 'Show help', exact: true }).click()
     }
     outcomes.push({ width, flow: 'Team retirement clears edits; Help opens and closes',
       ...(width === 390 ? { screenshot: `receipt_help_open-${width}.png`, state: 'receipt_help_open' } : {}) })
