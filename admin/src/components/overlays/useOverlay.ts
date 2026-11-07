@@ -36,6 +36,8 @@ export type UseOverlayOptions = {
   // An anchored popover owned by a modal remains above and closes before that
   // modal, while still yielding to a blocking overlay.
   ownerKind?: 'modal' | 'sheet'
+  /** Menus opened by controls outside the WebView also clear the help drawer. */
+  nativeChrome?: boolean
   escapeAnchorRef?: RefObject<HTMLElement | null>
   initialFocusRef?: RefObject<HTMLElement | null>
   side?: SheetSide
@@ -68,6 +70,7 @@ export const useOverlay = ({
   onClose,
   dismissDisabled = false,
   ownerKind,
+  nativeChrome = false,
   escapeAnchorRef,
   initialFocusRef,
   side,
@@ -83,7 +86,8 @@ export const useOverlay = ({
   const effectiveKind = kind === 'popover' && ownerKind ? `${ownerKind}Popover` as const : kind
   // A modal's phone action sheet keeps sheet motion and focus ownership while
   // using the same layer and Back precedence as its desktop menu.
-  const layerKind = kind === 'sheet' && ownerKind === 'modal' ? 'modalPopover' : effectiveKind
+  const layerKind = nativeChrome && kind === 'popover' ? 'nativePopover'
+    : kind === 'sheet' && ownerKind === 'modal' ? 'modalPopover' : effectiveKind
   // Opened from a screen something is now pushed over: the overlay stays
   // mounted (its state and draft survive) but is dormant — no Back, no focus
   // trap, no Escape, no native-chrome hold — until its screen is on top again.
@@ -111,7 +115,7 @@ export const useOverlay = ({
   // before any route change. A modal-owned popover stays above its owner on
   // every layout; an ordinary popover owns Back on a single column only.
   useLocalBack({
-    active: live && (kind !== 'popover' || Boolean(ownerKind) || layout === 'single'),
+    active: live && (kind !== 'popover' || Boolean(ownerKind) || nativeChrome || layout === 'single'),
     id: `overlay:${id}`,
     label,
     onBack: requestClose,
@@ -141,7 +145,7 @@ export const useOverlay = ({
       const top = [...popoverEscapes].filter((entry) => entry.document === document)
         .reduce((highest, entry) => entry.layer >= highest.layer ? entry : highest, registration)
       if (top !== registration) return
-      if (ownerKind) {
+      if (ownerKind || nativeChrome) {
         const target = event.target
         const panel = panelRef.current
         const domNode = panel?.ownerDocument.defaultView?.Node
@@ -159,12 +163,12 @@ export const useOverlay = ({
     // A portalled popover can be owned by a modal while focus remains on its
     // trigger inside that modal. Capture closes that focused menu before the
     // modal's focus trap sees Escape; a blocking panel owns focus, so it wins.
-    document.addEventListener('keydown', onKeyDown, Boolean(ownerKind))
+    document.addEventListener('keydown', onKeyDown, Boolean(ownerKind) || nativeChrome)
     return () => {
       popoverEscapes.delete(registration)
-      document.removeEventListener('keydown', onKeyDown, Boolean(ownerKind))
+      document.removeEventListener('keydown', onKeyDown, Boolean(ownerKind) || nativeChrome)
     }
-  }, [escapeAnchorRef, layerKind, live, ownerKind, requestClose, trapsFocus])
+  }, [escapeAnchorRef, layerKind, live, nativeChrome, ownerKind, requestClose, trapsFocus])
 
   const scrimProps = useOverlayDismiss(requestClose)
 

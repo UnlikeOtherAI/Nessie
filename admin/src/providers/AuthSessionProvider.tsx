@@ -72,6 +72,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   // a return visit with a fresh bearer paints from its session snapshot.
   const [startup] = useState(() => activateStartupSession(readStartupSession()))
   const [sessionState, setSessionState] = useState<AuthSessionState>(startup.sessionState)
+  const [startupSettled, setStartupSettled] = useState(startup.sessionState === 'unauthenticated')
+  const settleStartup = useCallback(() => setStartupSettled(true), [])
   const [signedOutReason, setSignedOutReason] = useState(startup.signedOutReason)
   const [token, setToken] = useState<string | null>(startup.token)
   // Which of this device's sign-ins the session is (lib/account-slots.ts).
@@ -348,7 +350,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   )
 
   useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor,
-    startupRestore: incomingSession?.restore })
+    startupRestore: incomingSession?.restore, onStartupSettled: settleStartup })
 
   useAccessTokenRenewal({ clearImportedSession, refreshAccessToken, sessionMode, token })
   useSessionSnapshotPersistence({ accountSlotRef, me, sessionMode, sessionState, token })
@@ -454,6 +456,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       setUoaLocale,
       sessionMode,
       sessionState,
+      startupSettled,
       signedOutReason,
       switchAccount: switchToAccount,
       switchContext,
@@ -483,6 +486,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       setUoaLocale,
       sessionMode,
       sessionState,
+      startupSettled,
       signedOutReason,
       switchToAccount,
       switchContext,
