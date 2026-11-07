@@ -34,6 +34,9 @@ type AvatarFetch = (
 // Sent before an ETag is known. It never matches, so the server always answers
 // with the image, but its presence still bypasses the stale local cache.
 const UNKNOWN_ETAG = '"nessie-native-avatar-unknown"'
+// Match the authenticated avatar relay's 5 MiB response ceiling, including
+// base64 expansion. A personal photo is not a small uploaded theme mark.
+const MAX_ACCOUNT_PICTURE_BASE64 = 4 * Math.ceil(5 * 1024 * 1024 / 3)
 
 const loaded = new Map<string, CachedAvatar>()
 const listeners = new Set<() => void>()
@@ -79,8 +82,9 @@ export const loadNativeAvatar = async (
     // Account pictures are authenticated UOA bytes relayed by the WebView.
     // They include JPEG, WebP and generated SVG, unlike uploaded theme marks.
     if (options.purpose === 'person') {
-      const match = /^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/]+={0,2})$/.exec(url)
-      if (!match || url.length > 350_000) throw new Error('Invalid inline account picture')
+      const match = /^data:(image\/(?:png|jpeg|webp|svg\+xml))(?:;charset=utf-8)?;base64,([A-Za-z0-9+/]+={0,2})$/
+        .exec(url)
+      if (!match || match[2].length > MAX_ACCOUNT_PICTURE_BASE64) throw new Error('Invalid inline account picture')
       if (match[1] === 'image/svg+xml') {
         const bytes = atob(match[2])
         const xml = decodeURIComponent(Array.from(bytes, (byte) =>

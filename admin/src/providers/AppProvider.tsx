@@ -17,6 +17,7 @@ import { LocalizationProvider } from './LocalizationProvider'
 import { QueryProvider } from './QueryProvider'
 import { ShellEnvironmentProvider } from './ShellEnvironmentProvider'
 import { ThemeProvider } from './ThemeProvider'
+import { AppearancePending } from '../layouts/AppearancePending'
 
 // DesktopWindowFrame wraps the router rather than a layout: on the frameless
 // Windows and Linux shells the window controls and the resize border have to
@@ -103,8 +104,8 @@ const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
   return (
         <ExternalAuthProvider>
           <ApiClientProvider>
-            <ThemeProvider>
-              <LocalizationProvider>
+            <ThemeProvider renderPending={(state) => <AppearancePending {...state} />}>
+              <LocalizationProvider pending={<AppearancePending />}>
                 <FontScaleProvider>
                   <FocusModeProvider>
                     <DesktopWindowFrame>

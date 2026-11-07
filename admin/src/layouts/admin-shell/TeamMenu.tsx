@@ -20,6 +20,7 @@ import {
 type TeamMenuProps = {
   anchorRef: RefObject<HTMLElement | null>
   placement?: PopoverPlacement
+  nativeChrome?: boolean
   teams: Team[]
   activeTeamId: string | null
   ssoProviderId: string | null
@@ -59,6 +60,7 @@ const panelClassName = [
 export const TeamMenu = ({
   anchorRef,
   placement = 'right',
+  nativeChrome = false,
   teams,
   activeTeamId,
   ssoProviderId,
@@ -85,6 +87,7 @@ export const TeamMenu = ({
       anchorRef={anchorRef}
       className={panelClassName}
       label={t('teams.title')}
+      layer={nativeChrome ? 'native' : undefined}
       onClose={onClose}
       open={open}
       placement={placement}

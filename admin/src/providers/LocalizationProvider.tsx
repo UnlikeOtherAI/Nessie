@@ -1,4 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
+import {
+  createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
+  type PropsWithChildren, type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUpdatePreferences } from '../facades/auth/hooks'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from '../i18n/languages'
@@ -18,7 +21,7 @@ const storeLanguage = (language: Language): void => {
   }
 }
 
-export const LocalizationProvider = ({ children }: PropsWithChildren) => {
+export const LocalizationProvider = ({ children, pending = null }: PropsWithChildren<{ pending?: ReactNode }>) => {
   const { me, setUoaLocale } = useAuthSession()
   const { mutate: updatePreferences } = useUpdatePreferences()
   const { i18n: activeI18n } = useTranslation()
@@ -30,6 +33,14 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
   const pendingFailures = useRef(0)
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [retryRevision, setRetryRevision] = useState(0)
+  const scope = me?.user.id ?? 'signed-out'
+  const intendedLanguage = me
+    ? readPendingLanguage() ?? pendingLanguage.current ?? (isLanguage(savedLanguage) ? savedLanguage : language)
+    : language
+  const [paintedScope, setPaintedScope] = useState<string | null>(null)
+  useLayoutEffect(() => {
+    if (language === intendedLanguage) setPaintedScope(scope)
+  }, [language, intendedLanguage, scope])
 
   useEffect(() => () => {
     if (retryTimer.current) clearTimeout(retryTimer.current)
@@ -125,7 +136,9 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
   }, [language, me, setUoaLocale, updatePreferences])
 
   const value = useMemo(() => ({ language, setLanguage }), [language, setLanguage])
-  return <LocalizationContext.Provider value={value}>{children}</LocalizationContext.Provider>
+  return <LocalizationContext.Provider value={value}>
+    {paintedScope === scope || language === intendedLanguage ? children : pending}
+  </LocalizationContext.Provider>
 }
 
 export const useLocalization = (): LocalizationValue => {

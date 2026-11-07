@@ -1,5 +1,5 @@
 import type { KeyboardEvent, RefObject } from 'react'
-import { Popover } from '../overlays/Popover'
+import { Popover, type PopoverLayer } from '../overlays/Popover'
 import type { PopoverPlacement } from '../overlays/placePopover'
 import { PageHeaderMenu } from './PageHeaderMenu'
 import type { HeaderRenderItem } from './page-header-render-types'
@@ -9,6 +9,7 @@ type Props = {
   anchorRef: RefObject<HTMLElement | null>
   id?: string
   label: string
+  layer?: PopoverLayer
   onClose: () => void
   onSelect: (id: string, itemId?: string) => void
   open: boolean
