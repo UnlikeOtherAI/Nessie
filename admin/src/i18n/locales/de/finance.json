@@ -49,5 +49,29 @@
     "details": "Details",
     "amountStatus": "Betrag / Status",
     "range": "{{start}}–{{end}} von {{total}}"
+  },
+  "receipts": {
+    "addManual": "Beleg manuell erfassen",
+    "checkProcessing": "Verarbeitungsergebnis prüfen",
+    "removeLine": "Position entfernen",
+    "removeLineTitle": "Diese Position entfernen?",
+    "leaveTitle": "Diesen Beleg vor dem Verlassen speichern?",
+    "leaveBody": "Ihre Änderungen wurden nicht gespeichert.",
+    "keepEditing": "Weiter bearbeiten",
+    "saveAndLeave": "Speichern und verlassen",
+    "sourceUnavailable": "Für diesen Beleg ist kein Original verfügbar.",
+    "validation": {
+      "required": "Geben Sie einen Wert ein.",
+      "date": "Geben Sie ein gültiges Datum ein.",
+      "currency": "Wählen Sie eine unterstützte Währung.",
+      "amount": "Geben Sie einen endlichen, nicht negativen Betrag mit der Genauigkeit dieser Währung ein.",
+      "totals": "Nettobetrag plus Steuer muss dem Gesamtbetrag entsprechen.",
+      "lineTax": "Klären Sie die steuerliche Behandlung jeder Position, bevor Sie den Beleg als bereit markieren.",
+      "lines": "Die Positionsbeträge müssen vor dem Markieren als bereit den Belegbeträgen entsprechen.",
+      "quantity": "Geben Sie eine positive, endliche Menge mit höchstens sechs Nachkommastellen ein.",
+      "lineNet": "Der Nettobetrag muss der Menge mal Einzelpreis entsprechen.",
+      "choice": "Wählen Sie einen Wert, bevor Sie fortfahren."
+    },
+    "editReceipt": "Beleg bearbeiten"
   }
 }

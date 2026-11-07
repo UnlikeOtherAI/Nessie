@@ -3,6 +3,7 @@ import { FinanceMockScreen } from '../components/features/finance/FinanceMockScr
 import { useFinanceMock } from '../components/features/finance/mock-store'
 import navigation from '../components/features/finance/data/navigation.json'
 import { resolveFinanceDestination } from '../components/features/finance/finance-transition'
+import { withReceiptRoute } from '../components/features/finance/receipt-route'
 
 export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }) => {
   const { screen } = useParams<{ screen: string }>()
@@ -13,13 +14,15 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   }
   const requestedPage = readNumber('page')
   const requestedSize = readNumber('limit')
-  const snapshot = useFinanceMock()
+  const stored = useFinanceMock()
+  const receiptId = params.get('receipt') ?? undefined
+  const snapshot = withReceiptRoute(stored, receiptId)
   const { menuScreen } = snapshot
   const home = (navigation.destinations as Record<string, Record<string, string>>)[menuScreen]?.overview ?? 'overview'
   const target = screen ?? home
   const catalog = target.startsWith('review_') && target !== 'review_queue'
   const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
-  return <FinanceMockScreen key={screenId} screenId={screenId}
+  return <FinanceMockScreen key={`${screenId}:${receiptId ?? ''}`} screenId={screenId} receiptId={receiptId}
     page={requestedPage ? requestedPage - 1 : undefined}
     pageSize={requestedSize ? Math.min(requestedSize, 100) : undefined} />
 }
