@@ -150,7 +150,8 @@
     "hint": {
       "managed": "Sends your message to the coding agent. It keeps its existing permissions.",
       "queue": "Adds a message to the original Codex client’s queue. Nessie can’t confirm when it is read.",
-      "push": "Sends an experimental message to the running Claude Code session. Nessie can’t confirm it is read."
+      "push": "Sends an experimental message to the running Claude Code session. Nessie can’t confirm it is read.",
+      "decline": "Sending declines the request above and gives {{program}} your message as its next instruction."
     },
     "delivery": {
       "pending": "Waiting for {{computer}} to confirm delivery…",
@@ -166,6 +167,90 @@
     "remoteComputer": "the remote computer",
     "connected": "Connected to {{computer}}",
     "disconnected": "{{computer}} is not answering. You can send when it reconnects.",
-    "interruptRequested": "Interrupt requested on {{computer}}."
+    "interruptRequested": "Interrupt requested on {{computer}}.",
+    "declinePlaceholder": "Tell {{program}} what to do instead",
+    "declineSend": "Decline and send"
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Needs you",
+      "waiting": "Waiting",
+      "elsewhere": "Waiting",
+      "answered": "Answered",
+      "cancelled": "Canceled",
+      "expired": "Expired"
+    },
+    "asks": {
+      "command": "{{program}} wants to run a command",
+      "file_change": "{{program}} wants to change files",
+      "permission": "{{program}} asks to use a tool",
+      "question": "{{program}} has a question",
+      "secret": "{{program}} needs a secret"
+    },
+    "command": {
+      "folder": "In {{folder}}"
+    },
+    "files": {
+      "label": "Files",
+      "add": "New",
+      "update": "Changed",
+      "delete": "Deleted",
+      "move": "Moved",
+      "diff": "Show the changes"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Approve",
+        "accept_for_session": "Approve for this session"
+      },
+      "allow": {
+        "accept": "Allow",
+        "accept_for_session": "Allow for this session"
+      },
+      "decline": "Decline",
+      "cancel": "Stop the turn"
+    },
+    "question": {
+      "previous": "Previous",
+      "next": "Next",
+      "submit": "Submit",
+      "progress": "Question {{index}} of {{count}}",
+      "secretHelp": "Hidden as you type. Nessie won’t show it again."
+    },
+    "secret": {
+      "where": "Saved to {{destination}} on {{computer}}. It never appears in this conversation, and Nessie doesn’t keep it.",
+      "whereEnv": "Saved as {{envName}} in {{destination}} on {{computer}}. It never appears in this conversation, and Nessie doesn’t keep it.",
+      "whereComputer": "Sent straight to {{computer}}. It never appears in this conversation, and Nessie doesn’t keep it.",
+      "save": "Save to {{destination}}",
+      "send": "Send"
+    },
+    "elsewhere": {
+      "approval": "Waiting for approval in {{program}} on {{computer}}. Answer it there.",
+      "answer": "Waiting for an answer in {{program}} on {{computer}}. Answer it there."
+    },
+    "ownerOnly": "Only the person who connected {{computer}} can answer.",
+    "offline": "You can answer when {{computer}} reconnects.",
+    "delivery": {
+      "pending": "Waiting for {{computer}} to confirm your answer…",
+      "accepted": "{{computer}} accepted your answer.",
+      "failed": "{{computer}} refused your answer. It wasn’t delivered.",
+      "outcome_unknown": "Nessie couldn’t confirm that {{computer}} received your answer. Check the session there before answering again.",
+      "expired": "Your answer expired before {{computer}} confirmed it."
+    },
+    "settled": {
+      "accept": "You approved this.",
+      "accept_for_session": "You approved this for the rest of the session.",
+      "decline": "You declined this.",
+      "cancel": "You declined this and stopped the turn.",
+      "answered": "Answered.",
+      "answeredElsewhere": "Answered in {{program}} on {{computer}}.",
+      "secretSaved": "Saved to {{destination}}.",
+      "secretSent": "Sent to {{computer}}.",
+      "interrupted": "Canceled because the turn was interrupted.",
+      "cancelled": "Canceled.",
+      "providerExited": "Expired because {{program}} stopped.",
+      "computerRestarted": "Expired because {{computer}} restarted.",
+      "expired": "Expired."
+    }
   }
 }

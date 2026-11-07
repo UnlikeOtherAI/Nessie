@@ -24,7 +24,8 @@ import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
  * implementation of this view would be the defect Rule zero names, so there
  * is one, parameterised by where Back goes.
  *
- * The pairing owner may send the input this provider advertises. Shared viewers only read.
+ * The pairing owner may send the input this provider advertises and answer
+ * what the session asks of them; shared viewers read both.
  */
 
 type ExecutorSessionWatchProps = {
@@ -136,7 +137,7 @@ export const ExecutorSessionWatch = ({
               {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
                 key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
-                computerLabel={computerLabel}
+                computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
               /> : view.data.screen ? <>
                 <ExecutorTerminalScreen screen={view.data.screen} plainText={external} />
                 <p className="text-xs text-[color:var(--tx3)]">

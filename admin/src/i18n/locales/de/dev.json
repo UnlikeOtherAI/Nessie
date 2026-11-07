@@ -150,7 +150,8 @@
     "hint": {
       "managed": "Sendet Ihre Nachricht an den Programmieragenten. Seine Berechtigungen bleiben erhalten.",
       "queue": "Fügt eine Nachricht zur Warteschlange des ursprünglichen Codex-Clients hinzu. Nessie kann nicht bestätigen, wann sie gelesen wird.",
-      "push": "Sendet eine experimentelle Nachricht an die laufende Claude-Code-Sitzung. Nessie kann das Lesen nicht bestätigen."
+      "push": "Sendet eine experimentelle Nachricht an die laufende Claude-Code-Sitzung. Nessie kann das Lesen nicht bestätigen.",
+      "decline": "Mit dem Senden lehnen Sie die Anfrage oben ab, und {{program}} erhält Ihre Nachricht als nächste Anweisung."
     },
     "delivery": {
       "pending": "Warten auf die Zustellbestätigung von {{computer}}…",
@@ -166,6 +167,90 @@
     "remoteComputer": "der entfernte Computer",
     "connected": "Mit {{computer}} verbunden",
     "disconnected": "{{computer}} antwortet nicht. Sie können senden, wenn die Verbindung wiederhergestellt ist.",
-    "interruptRequested": "Unterbrechung auf {{computer}} angefordert."
+    "interruptRequested": "Unterbrechung auf {{computer}} angefordert.",
+    "declinePlaceholder": "Sagen Sie {{program}}, was es stattdessen tun soll",
+    "declineSend": "Ablehnen und senden"
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Braucht Sie",
+      "waiting": "Wartet",
+      "elsewhere": "Wartet",
+      "answered": "Beantwortet",
+      "cancelled": "Abgebrochen",
+      "expired": "Abgelaufen"
+    },
+    "asks": {
+      "command": "{{program}} möchte einen Befehl ausführen",
+      "file_change": "{{program}} möchte Dateien ändern",
+      "permission": "{{program}} möchte ein Werkzeug verwenden",
+      "question": "{{program}} hat eine Frage",
+      "secret": "{{program}} braucht ein Geheimnis"
+    },
+    "command": {
+      "folder": "In {{folder}}"
+    },
+    "files": {
+      "label": "Dateien",
+      "add": "Neu",
+      "update": "Geändert",
+      "delete": "Gelöscht",
+      "move": "Verschoben",
+      "diff": "Änderungen anzeigen"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Freigeben",
+        "accept_for_session": "Für diese Sitzung freigeben"
+      },
+      "allow": {
+        "accept": "Erlauben",
+        "accept_for_session": "Für diese Sitzung erlauben"
+      },
+      "decline": "Ablehnen",
+      "cancel": "Zug stoppen"
+    },
+    "question": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "submit": "Absenden",
+      "progress": "Frage {{index}} von {{count}}",
+      "secretHelp": "Beim Tippen verborgen. Nessie zeigt es nicht noch einmal an."
+    },
+    "secret": {
+      "where": "Wird in {{destination}} auf {{computer}} gespeichert. Es erscheint nie in dieser Unterhaltung, und Nessie behält es nicht.",
+      "whereEnv": "Wird als {{envName}} in {{destination}} auf {{computer}} gespeichert. Es erscheint nie in dieser Unterhaltung, und Nessie behält es nicht.",
+      "whereComputer": "Geht direkt an {{computer}}. Es erscheint nie in dieser Unterhaltung, und Nessie behält es nicht.",
+      "save": "In {{destination}} speichern",
+      "send": "Senden"
+    },
+    "elsewhere": {
+      "approval": "Wartet auf Freigabe in {{program}} auf {{computer}}. Antworten Sie dort.",
+      "answer": "Wartet auf eine Antwort in {{program}} auf {{computer}}. Antworten Sie dort."
+    },
+    "ownerOnly": "Nur die Person, die {{computer}} verbunden hat, kann antworten.",
+    "offline": "Sie können antworten, wenn {{computer}} wieder verbunden ist.",
+    "delivery": {
+      "pending": "Warten, bis {{computer}} Ihre Antwort bestätigt …",
+      "accepted": "{{computer}} hat Ihre Antwort angenommen.",
+      "failed": "{{computer}} hat Ihre Antwort abgelehnt. Sie wurde nicht zugestellt.",
+      "outcome_unknown": "Nessie konnte nicht bestätigen, dass {{computer}} Ihre Antwort erhalten hat. Prüfen Sie die Sitzung dort, bevor Sie erneut antworten.",
+      "expired": "Ihre Antwort ist abgelaufen, bevor {{computer}} sie bestätigt hat."
+    },
+    "settled": {
+      "accept": "Sie haben das freigegeben.",
+      "accept_for_session": "Sie haben das für den Rest der Sitzung freigegeben.",
+      "decline": "Sie haben das abgelehnt.",
+      "cancel": "Sie haben das abgelehnt und den Zug gestoppt.",
+      "answered": "Beantwortet.",
+      "answeredElsewhere": "In {{program}} auf {{computer}} beantwortet.",
+      "secretSaved": "In {{destination}} gespeichert.",
+      "secretSent": "An {{computer}} gesendet.",
+      "interrupted": "Abgebrochen, weil der Zug unterbrochen wurde.",
+      "cancelled": "Abgebrochen.",
+      "providerExited": "Abgelaufen, weil {{program}} beendet wurde.",
+      "computerRestarted": "Abgelaufen, weil {{computer}} neu gestartet wurde.",
+      "expired": "Abgelaufen."
+    }
   }
 }
