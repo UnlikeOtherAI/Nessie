@@ -14,7 +14,9 @@ const where = relative(resolve(root, '..'), resolve(evidence))
 if (!where || (!where.startsWith('..') && !isAbsolute(where))) throw new Error('Evidence must be outside the worktree.')
 await mkdir(evidence, { recursive: true })
 const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const sourceOrigin = 'https://document-source.example.test'
 const server = await createServer({ configFile: resolve(root, 'vite.config.ts'), root,
+  define: { 'import.meta.env.VITE_API_BASE_URL': JSON.stringify(sourceOrigin) },
   server: { host: '127.0.0.1', port: resolveAdminPort(), strictPort: true, hmr: false }, logLevel: 'error' })
 const pageId = '78000000-0000-4000-8000-000000000032'
 const spaceId = '78000000-0000-4000-8000-000000000031'
@@ -47,10 +49,15 @@ try {
     let sourceName = 'Original-source.txt'
     const uploads = []
     let conflictNextUpload = false
-    await page.route(`**/api/knowledge-base/pages/${pageId}/versions/*/download`, route =>
-      route.fulfill({ contentType: sourceMime, headers: {
+    await page.route(`**/api/knowledge-base/pages/${pageId}/versions/*/download`, route => {
+      assert.equal(new URL(route.request().url()).origin, sourceOrigin)
+      return route.fulfill({ contentType: sourceMime, headers: {
         'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(sourceName)}`,
-      }, body: source }))
+        'access-control-allow-origin': origin,
+        'access-control-allow-headers': 'Authorization',
+        'access-control-expose-headers': 'Retry-After, Content-Disposition',
+      }, body: source })
+    })
     await page.route(`**/api/knowledge-base/pages/${pageId}/file-version`, async route => {
       const request = route.request()
       const body = request.postDataBuffer()
@@ -155,7 +162,8 @@ try {
     await page.evaluate(() => window.__documentWindowFixture.retireTeamContent())
     await page.getByTestId('wireframe-preview').waitFor({ state: 'detached' })
     assert.deepEqual(errors, [])
-    receipts.push({ width, originalFileSavedThroughUpload: true, sourceConflictRefused: true,
+    receipts.push({ width, originalFileSavedThroughUpload: true, crossOriginFilenamePreserved: true,
+      sourceConflictRefused: true,
       htmlHeadPreserved: true, pendingHtmlDraftProtected: true,
       concurrentServerEditPreservedAndRecoverySaved: true,
       packageEditedThroughOwner: true, actualPreviewUpdated: true, teamRetirementClearedDocument: true })

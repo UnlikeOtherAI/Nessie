@@ -11,7 +11,7 @@ and retired owners, and the existing live workbook tools.
 `pnpm --filter @nessie/admin test:e2e:document-agents` runs the real standalone
 Documents route and registered WebMCP tools at 1280 and 390 px. Set
 `CHROMIUM_PATH` and an external `DOCUMENT_AGENTS_EVIDENCE_DIR`. It verifies a
-source-file edit through the normal upload, actual preview refresh, stale save
+source-file edit through the normal upload, cross-origin original filenames, actual preview refresh, stale save
 refusal, recovery after a concurrent server edit, HTML preview/head preservation, pending HTML draft protection,
 wireframe source edits and selected-team retirement. Authentication
 and HTTP persistence are controlled; no live model or production write is claimed.
