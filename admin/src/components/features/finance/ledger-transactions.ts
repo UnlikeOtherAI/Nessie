@@ -66,10 +66,28 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
   }
   if (screen === 'transaction_new' && nodeId === 'button_634') {
     const type = field(session, screen, 'select_617', 'Expense')
-    if (type === 'Transfer') return { session, destination: 'transfer_new' }
-    if (type === 'Balance adjustment') return { session, destination: 'balance_adjust' }
     const account = activeAccount(session, field(session, screen, 'select_619', ledgerAccountOption(session, 'main')))
     if (!account) return ledgerFailure(session, screen, 'account')
+    if (['Transfer', 'Balance adjustment'].includes(type)) {
+      const amount = field(session, screen, 'input_621', '120.00'), date = field(session, screen, 'input_622', '2026-11-02')
+      const minor = ledgerMinor(amount, account.currency)
+      if (minor === undefined || type === 'Transfer' && minor <= 0) return ledgerFailure(session, screen, 'amount')
+      if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
+      const scope = type === 'Transfer' ? 'transfer_new' : 'balance_adjust'
+      const id = `${ledgerDraftId(session, screen)}-${scope}`
+      const submissions = { ...ledger.submissions }
+      delete submissions[scope]
+      session = updateLedger(clearLedgerFields(session, scope), { selectedAccountId: account.id,
+        draftIds: { ...ledger.draftIds, [scope]: id }, submissions, error: undefined })
+      if (type === 'Transfer') {
+        const to = financeAccounts(session).find(item => !item.archived && item.id !== account.id)
+        if (!to) return ledgerFailure(session, screen, 'account')
+        session = updateLedger(session, { transferReview: { id, fromId: account.id, toId: to.id,
+          sent: amount, received: to.currency === account.currency ? amount : '', fee: '0.00', date, movementIds: [] } })
+      } else session = { ...session, fields: { ...session.fields, 'balance_adjust:input_823': amount,
+        'balance_adjust:input_824': field(session, screen, 'input_626'), 'balance_adjust:ledger-adjustment-date': date } }
+      return { session, destination: scope }
+    }
     const payee = field(session, screen, 'input_618', 'OfficeLab').trim()
     const date = field(session, screen, 'input_622', '2026-11-02')
     const amount = positive(field(session, screen, 'input_621', '120.00'), account.currency)

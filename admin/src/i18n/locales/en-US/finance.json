@@ -109,6 +109,8 @@
     "recordPurchase": "Record purchase",
     "matchRefund": "Match remaining refund",
     "reviewMatching": "Review matching",
-    "reopenAndEdit": "Reopen and edit {{name}}"
+    "reopenAndEdit": "Reopen and edit {{name}}",
+    "continueTransfer": "Continue to transfer",
+    "continueAdjustment": "Continue to balance adjustment"
   }
 }

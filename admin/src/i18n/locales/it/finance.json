@@ -109,6 +109,8 @@
     "recordPurchase": "Registra l’acquisto",
     "matchRefund": "Riconcilia il rimborso rimanente",
     "reviewMatching": "Controlla la riconciliazione",
-    "reopenAndEdit": "Riapri e modifica {{name}}"
+    "reopenAndEdit": "Riapri e modifica {{name}}",
+    "continueTransfer": "Continua al trasferimento",
+    "continueAdjustment": "Continua alla rettifica del saldo"
   }
 }

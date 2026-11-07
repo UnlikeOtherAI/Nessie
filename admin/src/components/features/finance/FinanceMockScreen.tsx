@@ -127,6 +127,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       'business-refund-entry': t('recordRefund'), ...Object.fromEntries(['inv012', 'inv013', 'inv014', 'inv015']
         .map(id => [`business-history-${id}`, t('history')])),
       button_2916: t('ledgerControls.reviewCardPayment'), button_2919: t('ledgerControls.recordCardPayment'),
+      ...screenId === 'transaction_new' && snapshot.fields['transaction_new:select_617'] === 'Transfer'
+        ? { button_634: t('ledgerControls.continueTransfer') }
+        : screenId === 'transaction_new' && snapshot.fields['transaction_new:select_617'] === 'Balance adjustment'
+          ? { button_634: t('ledgerControls.continueAdjustment') } : {},
       button_2652: t(`ledgerControls.${ledgerMatchingLabel(snapshot)}`),
       button_3237: t('ledgerControls.reopenAndEdit', { name: ledgerMovementForScreen(snapshot, screenId)?.payee ?? '' }),
       button_3372: t('ledgerControls.recordPurchase'), button_3379: t('ledgerControls.recordPurchase'),

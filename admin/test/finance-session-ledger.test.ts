@@ -60,6 +60,27 @@ test('new transactions consume all supported fields, retain identity and repeate
   assert.ok(ledgerListMovements('transactions_tag', session).some(item => item.id === movement.id))
 })
 
+test('new transaction type handoffs carry their explicit account, amount and date into the owning editor', () => {
+  let session = fields(initial(), 'transaction_new', { select_617: 'Transfer', select_619: 'Euro account · EUR',
+    input_621: '20.00', input_622: '2026-11-06' })
+  let result = execute(session, 'transaction_new', 'button_634')
+  assert.equal(result.destination, 'transfer_new')
+  assert.equal(result.session.records.ledger.transferReview?.fromId, 'eur')
+  assert.equal(result.session.records.ledger.transferReview?.sent, '20.00')
+  assert.equal(result.session.records.ledger.transferReview?.date, '2026-11-06')
+  assert.equal(Object.keys(result.session.records.movements).length, 0)
+  session = fields(initial(), 'transaction_new', { select_617: 'Balance adjustment', select_619: 'Euro account · EUR',
+    input_621: '2301.00', input_622: '2026-11-06', input_626: 'Recounted Euro balance' })
+  result = execute(session, 'transaction_new', 'button_634')
+  assert.equal(result.destination, 'balance_adjust')
+  session = execute(result.session, 'balance_adjust', 'button_826').session
+  const movement = financeMovements(session).find(item => item.kind === 'adjustment')!
+  assert.equal(movement.accountId, 'eur')
+  assert.equal(movement.date, '2026-11-06')
+  assert.equal(movement.amount, '1.00')
+  assert.equal(movement.note, 'Recounted Euro balance')
+})
+
 test('editing saves the chosen movement and Cancel restores its committed defaults', () => {
   let session = fields(initial(), 'transaction_edit', { input_638: '135.25', input_639: '2026-11-04',
     select_642: 'Company card · GBP', select_641: 'Travel', input_643: 'Correction', input_644: 'Studio' })
