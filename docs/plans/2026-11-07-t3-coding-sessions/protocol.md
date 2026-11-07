@@ -442,6 +442,22 @@ references and erasure of delivery material on delivery/expiry. That erasure
 does not delete the canonical saved secret. Reuse, rotation, deletion and access
 remain governed by the internal secret store and fresh UOA-backed authority.
 
+The G02 source audit confirms that this port is not ready-made. Canonical bytes
+live in Infisical; `Secret`/`SecretRecord`/`SecretGrant` contain metadata only.
+`putSecretInVault` is a low-level write with a fresh random reference per call,
+not an authorized or idempotent session Save operation. The existing Secrets
+route performs human admission, scope/lock checks, vault write, metadata write
+and metadata-only audit. Its legacy team/organisation membership readers must
+be repaired through UOA APIs before reuse by session requests.
+
+The current vault API has put/replace/remove/reference operations and no
+saved-secret read/use/delivery broker. T13 must implement that scoped boundary
+and idempotent session save above the canonical storage; temporary sealed
+executor answers alone do not satisfy persistence. Cover both T3's cardless
+`request_secret(value)` save path and provider-reference answers. An unresolved
+rollback cleanup must remain recoverable evidence rather than a false clean
+result. Keep the engine port required until these real services are integrated.
+
 Preserve `attachments.createUploadUrl` and raw-byte POST, exact byte count/digest,
 expiry, idempotent identical upload and conflicting-byte refusal. Claim pending
 files into the exact thread for initial sends, queue edits and question answers.
