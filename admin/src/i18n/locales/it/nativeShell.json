@@ -5,12 +5,16 @@
     "retry": "Riprova"
   },
   "adminUpdate": {
+    "currentVersion": "Versione attuale",
+    "newVersion": "Nuova versione",
+    "earlierVersion": "Versione precedente",
+    "apiFailure": "Impossibile caricare alcuni contenuti. È disponibile una nuova versione di Nessie. L’aggiornamento ricarica Nessie. Annulla mantiene la versione attuale.",
     "title": "Aggiornare Nessie?",
     "description": "È disponibile una nuova versione. L’aggiornamento ricarica Nessie. Annulla mantiene la versione attuale.",
     "update": "Aggiorna",
     "cancel": "Annulla",
     "updating": "Aggiornamento…",
-    "failed": "Impossibile completare l’aggiornamento. La versione attuale è ancora disponibile. Riprova."
+    "failed": "L’aggiornamento non è stato completato. La versione attuale non è cambiata. Riprova oppure annulla per continuare a usarla."
   },
   "desktopUpdate": {
     "title": "Aggiornare Nessie?",

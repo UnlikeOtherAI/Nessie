@@ -283,6 +283,12 @@ export const PushCredentialsPage = lazy(() =>
 export const SessionDebugPage = lazy(() =>
   import('./pages/admin/SessionDebugPage').then((m) => ({ default: m.SessionDebugPage })),
 )
+export const TeamDangerPage = lazy(() =>
+  import('./pages/admin/TeamDangerPage').then(m => ({ default: m.TeamDangerPage })),
+)
+export const TeamArchiveReceiptPage = lazy(() =>
+  import('./pages/TeamArchiveReceiptPage').then(m => ({ default: m.TeamArchiveReceiptPage })),
+)
 export const UsagePage = lazy(() =>
   import('./pages/admin/UsagePage').then((m) => ({ default: m.UsagePage })),
 )

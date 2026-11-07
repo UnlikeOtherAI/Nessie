@@ -4,6 +4,14 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Shared team archive (2026-11-07)
+
+Advanced → Danger archives the selected shared UOA team across connected
+products after two confirmations. Billing stops and access is revoked;
+permanent deletion remains on hold. UOA owns the lifecycle and archive intent.
+The [team archive contract](testing/team-archives.md) describes authority,
+signed-out recovery and the upstream deployment prerequisite.
+
 ## Public MCP catalog (2026-10-13)
 
 Public MCP discovery now uses the separate public Nessie source catalog, with
