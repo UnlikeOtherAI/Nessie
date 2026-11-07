@@ -68,6 +68,8 @@ dbTest('the doorbell triggers wake the replica holding the executor, at commit, 
         executorId, ownerKey: `sha256:${'a'.repeat(64)}`, sessionId, reason: 'person',
       } })
       const now = Date.now()
+      await prisma.executor.update({ where: { id: executorId }, data: { monitorRequestedUntil: new Date(now + 15_000) } })
+      await prisma.executor.update({ where: { id: executorId }, data: { monitorRequestedUntil: new Date(now + 16_000) } })
       const view = (offsetMs: number) => prisma.executorHostSession.update({
         where: { executorId_sessionId: { executorId, sessionId } },
         data: { requestedUntil: new Date(now + offsetMs) },
@@ -88,6 +90,7 @@ dbTest('the doorbell triggers wake the replica holding the executor, at commit, 
       assert.deepEqual(mine.map((wake) => [wake.topics.join(','), wake.viewer]), [
         ['commands', false],
         ['heartbeat', false],
+        ['heartbeat', false], // monitor opened; renewing it did not create another stream
         ['session_views', true],
         ['session_views', true],
         ['session_views', false],

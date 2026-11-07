@@ -283,7 +283,7 @@ export type TransferPagesInput = {
   pageIds: string[]
   /** Where they are leaving, so the cache entry they are leaving is refreshed. */
   sourceSpaceId: string
-  target: { spaceId: string; parentPageId: string | null }
+  target: { spaceId: string; parentPageId: string | null; taskId?: string }
 }
 
 /**
