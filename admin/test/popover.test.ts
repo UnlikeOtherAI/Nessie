@@ -155,7 +155,7 @@ test('the primitive composes useOverlay, and nothing else composes the internals
 // navigating. The precedence itself is asserted in navigation-overlay.test.ts.
 test('an ordinary popover owns Back only on a single-column layout, while its modal-owned child outranks the owner', () => {
   const hook = read('components/overlays/useOverlay.ts')
-  assert.match(hook, /active: live && \(kind !== 'popover' \|\| Boolean\(ownerKind\) \|\| layout === 'single'\)/)
+  assert.match(hook, /active: live && \(kind !== 'popover' \|\| Boolean\(ownerKind\) \|\| nativeChrome \|\| layout === 'single'\)/)
   assert.ok(OVERLAY_BACK_PRIORITY.popover < OVERLAY_BACK_PRIORITY.sheet)
   assert.ok(OVERLAY_BACK_PRIORITY.modal < OVERLAY_BACK_PRIORITY.modalPopover)
   assert.ok(OVERLAY_BACK_PRIORITY.modalPopover < OVERLAY_BACK_PRIORITY.blocking)
