@@ -534,6 +534,9 @@ importers:
       '@typescript-eslint/parser':
         specifier: ^8.58.0
         version: 8.58.0(eslint@10.2.0(jiti@2.6.1))(typescript@5.9.3)
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
       esbuild:
         specifier: ^0.25.12
         version: 0.25.12
@@ -570,6 +573,12 @@ importers:
 
   executor/packages/protocol:
     dependencies:
+      '@nessie/t3-session-source':
+        specifier: workspace:*
+        version: link:../t3-session-source
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -582,6 +591,19 @@ importers:
       undici:
         specifier: ^8.11.2
         version: 8.11.2
+
+  executor/packages/t3-session-source:
+    dependencies:
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
+    devDependencies:
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
 
   executor/tray-windows:
     devDependencies:
@@ -6747,6 +6769,9 @@ packages:
 
   effect@3.21.0:
     resolution: {integrity: sha512-PPN80qRokCd1f015IANNhrwOnLO7GrrMQfk4/lnZRE/8j7UPWrNNjPV0uBrZutI/nHzernbW+J0hdqQysHiSnQ==}
+
+  effect@4.1.2:
+    resolution: {integrity: sha512-d3Oah1WyKxFLFh19yWheS5IXIVaITzxZ71JkE1rkUozq/6EcJSU5nPk5bF2QrSygZ3SQoiNQB8TsxFriyMeMaQ==}
 
   electron-to-chromium@1.5.332:
     resolution: {integrity: sha512-7OOtytmh/rINMLwaFTbcMVvYXO3AUm029X0LcyfYk0B557RlPkdpTpnH9+htMlfu5dKwOmT0+Zs2Aw+lnn6TeQ==}
@@ -16190,6 +16215,8 @@ snapshots:
     dependencies:
       '@standard-schema/spec': 1.1.0
       fast-check: 3.23.2
+
+  effect@4.1.2: {}
 
   electron-to-chromium@1.5.332: {}
 

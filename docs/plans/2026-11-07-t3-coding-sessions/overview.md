@@ -4,6 +4,14 @@ Status: implementation contract, 7 November 2026. Nothing in this plan establish
 shipped parity. Read [the wire and ownership contract](protocol.md),
 [acceptance criteria](parity.md), and [delivery dependencies](delivery.md) together.
 
+## Table of Contents
+
+- [Protocol and ownership](protocol.md)
+- [Parity criteria](parity.md)
+- [Delivery dependencies](delivery.md)
+- [Engine extraction](engine-extraction.md)
+- [Machine-only foundation](foundation.md)
+
 Nessie will provide the whole coding-session experience on the selected computer:
 create and continue work, read complete retained history, direct running work,
 answer requests, use files and tools, review changes, and follow related work.
