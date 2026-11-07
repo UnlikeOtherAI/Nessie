@@ -24,6 +24,12 @@ Shortcut taps use the existing route dispatcher; section taps retain the tab
 ledger. Authentication routes clear native shortcuts. Older wrappers expose
 shortcuts through their existing More menu until updated.
 
+The pinned `react-native-bottom-tabs` CocoaPods source patch preserves original
+colours for asset images in SwiftUI's tab label. SF Symbols keep their native
+selection tint. Rebuild the iOS native container after changing this patch;
+replacing JavaScript alone cannot change UIImage rendering. The native shortcut
+journey checks orange image/emoji pixels so a monochrome tab cannot pass.
+
 ## Verification
 
 Export DATABASE_URL and run `pnpm exec turbo run test typecheck lint

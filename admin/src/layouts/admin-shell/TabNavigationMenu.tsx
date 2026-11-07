@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from '../../components/shared/PageHeaderActionMenu'
 import { toPublishedBar } from '../../components/shared/screen-bar-actions'
-import { useMainNavigation } from '../../navigation/useMainNavigation'
+import { useMainNavigation } from './useMainNavigation'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { readNativeShellInfo } from '../../lib/native-shell'
 

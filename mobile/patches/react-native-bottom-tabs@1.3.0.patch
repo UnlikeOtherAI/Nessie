@@ -1,0 +1,12 @@
+diff --git a/ios/TabItem.swift b/ios/TabItem.swift
+index 3866c59b9244d29677653d7307668ab622f5b121..f40fa7b66b6412d96c17d81c1ecf6ebc706f9290 100644
+--- a/ios/TabItem.swift
++++ b/ios/TabItem.swift
+@@ -12,6 +12,7 @@ struct TabItem: View {
+       Image(nsImage: icon)
+ #else
+       Image(uiImage: icon)
++        .renderingMode(.original)
+ #endif
+     } else if let sfSymbol, !sfSymbol.isEmpty {
+       Image(systemName: sfSymbol)

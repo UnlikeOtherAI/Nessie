@@ -7,7 +7,7 @@ export const parseProjectShortcuts = (value: unknown): ProjectShortcut[] => {
   if (!Array.isArray(value) || value.length > 20) return []
   const seen = new Set<string>()
   return value.flatMap((item): ProjectShortcut[] => {
-    if (!item || typeof item.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(item.id)
+    if (!item || typeof item.id !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(item.id)
       || item.path !== `/projects/${item.id}` || typeof item.title !== 'string'
       || item.title.length > 200 || seen.has(item.id)) return []
     seen.add(item.id)
