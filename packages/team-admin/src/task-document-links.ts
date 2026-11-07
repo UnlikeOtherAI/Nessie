@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   allKnowledgePageVersionsReadable, canReadSpace, canWriteSpace, collectTransferSubtree,
-  ensureProjectDocumentsSpace, ensureTaskFolder, findTransferBasisRefusal, isSpaceInViewerTeam,
+  ensureProjectDocumentsSpace, findTransferBasisRefusal, isSpaceInViewerTeam,
   loadTransferSpaceScope, viewerHoldsPageShare,
   type KnowledgePageRecord, type KnowledgeProvider, type SpaceViewer,
 } from '@nessie/knowledge'
@@ -110,12 +110,7 @@ export const addTaskDocumentLink = async (
     })
     const space = await context.provider.getSpace(context.actor.organizationId, spaceId)
     if (!space || !canWriteSpace(space, context.viewer)) throw new TaskDocumentLinkError('READ_ONLY')
-    const ticket = await context.prisma.task.findUniqueOrThrow({ where: { id: task.id }, select: { title: true } })
-    const parentPageId = await ensureTaskFolder(context.prisma, context.provider, {
-      organizationId: context.actor.organizationId, projectId: task.projectId, spaceId,
-      task: { id: task.id, title: ticket.title }, actorId: context.actor.userId, authorType: 'user',
-    })
-    return { status: 'copy_required', destination: { spaceId, parentPageId } }
+    return { status: 'copy_required', destination: { spaceId, parentPageId: null, taskId: task.id } }
   }
   await context.prisma.$transaction(async (tx) => {
     // Task moves and link changes serialize on the task; readers still recheck current scope.

@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url'
 const output = resolve(process.argv[2] || '.native-verification/ios-ui')
 const project = resolve(output, 'NativeTabletTests.xcodeproj')
 await mkdir(resolve(project, 'xcshareddata/xcschemes'), { recursive: true })
-await copyFile(fileURLToPath(new URL('./NativeTabletTests.swift', import.meta.url)), resolve(output, 'NativeTabletTests.swift'))
+const testSource = process.argv[3] ? resolve(process.argv[3])
+  : fileURLToPath(new URL('./NativeTabletTests.swift', import.meta.url))
+await copyFile(testSource, resolve(output, 'NativeTabletTests.swift'))
 await writeFile(resolve(project, 'project.pbxproj'), `// !$*UTF8*$!
 {
  archiveVersion = 1; objectVersion = 56;

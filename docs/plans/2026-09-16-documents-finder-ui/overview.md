@@ -125,10 +125,9 @@ page's Documents tab, stays. *Rejected:* a fourth "Agents" group (a heading
 for a bucket that is usually one or two rows) and hiding them from the root
 (a readable folder nobody can navigate to is Rule zero's defect).
 
-**Decision — task folders are ordinary folders.** `ensureTaskFolder` files a
-ticket's documents as a folder inside the project's Documents space; the row
-is a folder with the ticket's title. Get Info names the ticket and links to
-it. *Rejected:* a ticket badge on every task folder — most rows in a busy
+**Decision — retained task folders are ordinary folders.** New ticket documents
+are filed directly in Project Documents and reads create no folders. Existing
+folders retain their contents and ticket binding; Get Info links to the ticket. *Rejected:* a ticket badge on every task folder — most rows in a busy
 project would carry one, which says nothing.
 
 **A person with no projects** sees Latest, Shared with me, My Documents, any

@@ -26,20 +26,20 @@ import {
   getNativeWebviewFrameInsets, isAuthGateRoute, isFullScreenTaskRoute,
   shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
 } from '../lib/native-shell-layout'
-import { withProjectShortcuts } from '../lib/project-shortcuts'
-import { nativeSelectTabScript } from '../lib/native-phone-navigation'
-import { TABS } from '../lib/tabs'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
+import { withProjectShortcutPictures } from '../lib/project-shortcuts'
 import { NativeScreenBar } from './NativeScreenBar'
+import type { TabDef } from '../lib/tabs'
 
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 type Props = PropsWithChildren<{
+  navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
   dismissCreationMenuVersion: number
@@ -60,7 +60,7 @@ type Props = PropsWithChildren<{
 export const NativeShellFrame = ({
   blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
-  presentation, runScript, screenBarState,
+  presentation, runScript, screenBarState, navigationTabs,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
@@ -161,20 +161,10 @@ export const NativeShellFrame = ({
     top: webviewInsets.top,
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
-  const navigationState = withProjectShortcuts(
-    createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs), presentation.projectShortcuts,
+  const navigationState = withProjectShortcutPictures(
+    createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs),
+    presentation.projectShortcuts,
   )
-  const selectTab = (next: number): void => {
-    const route = navigationState.routes[next]
-    if (!route) return
-    const shortcut = presentation.projectShortcuts.find(item => route.key === 'project:' + item.id)
-    if (shortcut) {
-      runScript(nativeSelectTabScript(shortcut.path))
-      return
-    }
-    const sectionIndex = TABS.findIndex(tab => tab.key === route.key)
-    if (sectionIndex >= 0) onIndexChange(sectionIndex)
-  }
   const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
   const nativeStatusBackdropIsDark = showNativeScreenBar
     ? isDark(phoneHeaderSurface)
@@ -198,9 +188,10 @@ export const NativeShellFrame = ({
           what puts it there on Android without relying on `zIndex` alone. */}
       {showBar && IS_ANDROID && !tablet ? (
         <AndroidTabletTabBar
-          activeIndex={navigationState.index}
-          navigationState={presentation.projectShortcuts.length ? navigationState : undefined}
+          tabs={navigationTabs}
+          navigationState={navigationState}
           onMore={nativeActions.toggleTabMenu}
+          activeIndex={index}
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
           activeIndicatorColor={withOpacity(accent, 0.14)}
@@ -210,7 +201,7 @@ export const NativeShellFrame = ({
           inactiveTintColor={inactive}
           landscape={androidLandscape}
           onAccentColor={phoneOnAccent}
-          onIndexChange={selectTab}
+          onIndexChange={onIndexChange}
           rippleColor={withOpacity(accent, 0.18)}
           surfaceColor={ipadChromeSurface}
         />
@@ -218,11 +209,12 @@ export const NativeShellFrame = ({
 
       {showBar && !IS_IPAD && !IS_ANDROID ? (
         <IphoneNativeTabBar
+          tabs={navigationTabs}
           activeTintColor={accent}
           bottomInset={insets.bottom}
           inactiveTintColor={inactive}
           navigationState={navigationState}
-          onIndexChange={selectTab}
+          onIndexChange={onIndexChange}
           onMore={nativeActions.toggleTabMenu}
         />
       ) : null}

@@ -8,7 +8,8 @@ import { readSiteAgentSessionRequest } from './session-handoff.js'
 import { registerSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import {
-  embedBytesFit, exactEmbedOrigin, isEmbedId, readEmbedMessage, readEmbedReady, SITE_AGENT_EMBED_PROTOCOL,
+  embedBytesFit, exactEmbedOrigin, isEmbedId, isEmbedLanguage, readEmbedMessage, readEmbedReady,
+  SITE_AGENT_EMBED_PROTOCOL,
   type EmbedMessage, type EmbedPage,
 } from './embed-contract.js'
 import { siteAgentHostRoots, watchSiteAgentPage } from './host-page.js'
@@ -203,6 +204,12 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     onCapabilitiesChanged: retire,
   })
   const stopWatching = watchSiteAgentPage(document, roots, retire, options.pageAddress)
+  const publishLanguage = () => {
+    const language = document.documentElement.lang
+    send({ type: 'language', language: isEmbedLanguage(language) ? language : '' })
+  }
+  const languageObserver = new MutationObserver(publishLanguage)
+  languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
   const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
     + '?'+new URLSearchParams({hostOrigin:config.hostOrigin,sdk:'chat-v1',
       lang:document.documentElement.lang.slice(0,35),
@@ -298,12 +305,14 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       installationId: options.installationId, instanceId, channelId }, configuration.frameOrigin, [channel.port2])
     const page = metadata()
     send({ type: 'ready', routeTemplate: page.routeTemplate, title: page.title })
+    publishLanguage()
     if (!opened) send({ type: 'suspended' })
   }
   window.addEventListener('message', connect)
   const dispose = () => {
     if (disposed) return
-    disconnect(); disposed = true; lifetime.abort(); stopWatching(); nativeDispose?.(); tools.dispose()
+    disconnect(); disposed = true; lifetime.abort(); stopWatching(); languageObserver.disconnect()
+    nativeDispose?.(); tools.dispose()
     for (const unregister of capabilityRegistrations) unregister()
     capabilityRegistrations.clear()
     window.removeEventListener('message', connect)

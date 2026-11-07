@@ -1,7 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import { recordKnowledgeChange } from './change-journal.js'
-import type { KnowledgeAuthorType, KnowledgeProvider } from './types.js'
 
 const MY_DOCS_SPACE_NAME = 'My Docs'
 const PROJECT_DOCS_SPACE_NAME = 'Project Documents'
@@ -275,70 +274,3 @@ export const ensureAgentDocsSpace = async (
     })
     return { spaceId: space.id, created: true }
   })
-
-export type TaskFolderTask = {
-  id: string
-  title: string | null
-}
-
-// Ensures a ticket has a document folder inside `spaceId` (the project's
-// "Project Documents" space) and returns its page id — every ticket-bound
-// document/file is created as a child of this folder. Idempotent: a folder is
-// identified by (kind: 'folder', metadata.taskId).
-//
-// `kind: 'folder'` is the whole answer to "is this a folder". The old
-// convention — a `document` page carrying `metadata.folder: true`, or merely a
-// document that has children — is retired: a writer that still set it would
-// produce a folder every reader of the kind renders as a document, which is
-// the split-brain the kind exists to prevent. The backfill migration converted
-// every flagged row, so this lookup needs no legacy arm; there are no flagged
-// `document` rows left to find.
-//
-// `metadata.taskId` stays, and it is what makes the lookup exact: the `taskId`
-// *column* is set on every document filed inside the folder too, so a lookup
-// on the column alone would match the folder's own contents. The column stays
-// on the folder as well, because the ticket's document list is keyed by it.
-//
-// No advisory lock here (unlike the two space-ensure functions above) — a
-// duplicate folder is a cosmetic annoyance, not a data-integrity problem, and
-// the spec for this helper does not call for one.
-export const ensureTaskFolder = async (
-  prisma: PrismaClient,
-  provider: KnowledgeProvider,
-  input: {
-    organizationId: string
-    projectId: string
-    spaceId: string
-    task: TaskFolderTask
-    actorId: string
-    authorType: KnowledgeAuthorType
-  },
-): Promise<string> => {
-  const existing = await prisma.knowledgePage.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      spaceId: input.spaceId,
-      kind: 'folder',
-      deletedAt: null,
-      metadata: { path: ['taskId'], equals: input.task.id },
-    },
-    select: { id: true },
-  })
-  if (existing) return existing.id
-
-  const created = await provider.createPage({
-    organizationId: input.organizationId,
-    projectId: input.projectId,
-    spaceId: input.spaceId,
-    // No body, no attachment: `createPage` refuses content on a folder rather
-    // than swallowing it, and this helper has never had any to pass.
-    kind: 'folder',
-    title: input.task.title?.trim() || `Task ${input.task.id}`,
-    metadata: { taskId: input.task.id },
-    taskId: input.task.id,
-    authorId: input.actorId,
-    authorType: input.authorType,
-    createdBy: input.actorId,
-  })
-  return created.id
-}

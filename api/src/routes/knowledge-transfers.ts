@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { enqueueQueueJob } from '@nessie/db'
+import { canModifyProject, findAccessibleTask } from '@nessie/team-admin'
+import { createTaskActivityGate } from './task-activity-gate.js'
 import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
@@ -108,6 +110,7 @@ export const registerKnowledgeTransferRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { prisma, requireActorContext, fileService } = deps
+  const taskGate = createTaskActivityGate(deps)
   const { provider, buildViewer, accessPageSpace } = createKnowledgeAccess(deps)
 
   // A copied published document is chunked inside the copy's own transaction
@@ -206,6 +209,18 @@ export const registerKnowledgeTransferRoutes = (
       )
       return reply
     }
+    if (body.target.taskId) {
+      if (body.operation !== 'copy' || body.target.parentPageId !== null) {
+        return sendApiError(reply, 400, 'TRANSFER_TASK_BOUND', 'Ticket copies belong at the project Documents root')
+      }
+      const admitted = await taskGate(request, reply, body.target.taskId)
+      if (!admitted || admitted.actor.userId === null) return reply
+      const task = await findAccessibleTask(prisma, admitted.actor, body.target.taskId)
+      if (!task?.projectId || task.projectId !== targetSpace.projectId
+        || !(await canModifyProject(prisma, admitted.actor, task.projectId))) {
+        return sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
+      }
+    }
     if (targetSpace.id === sourceSpaceId) {
       sendApiError(
         reply,
@@ -228,6 +243,7 @@ export const registerKnowledgeTransferRoutes = (
         operation: body.operation,
         pageIds,
         parentPageId: body.target.parentPageId,
+        taskId: body.target.taskId,
         providerOptions,
         sourceSpace,
         targetSpaceId: targetSpace.id,
@@ -258,7 +274,7 @@ export const registerKnowledgeTransferRoutes = (
           transferId,
           operation: body.operation,
           pageIds,
-          target: { spaceId: targetSpace.id, parentPageId: body.target.parentPageId },
+          target: { ...body.target, spaceId: targetSpace.id },
           actor: {
             actorId: actorContext.actor.actorId,
             actorType: actorContext.actor.actorType === 'agent' ? 'agent' : 'user',

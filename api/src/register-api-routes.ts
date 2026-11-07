@@ -452,7 +452,7 @@ export const registerApiRoutes = (
   registerKnowledgeShareRoutes(app, deps)
   registerKnowledgeSpreadsheetRoutes(app, deps, spreadsheetContext)
   registerKnowledgeSummaryRoutes(app, deps)
-  registerKnowledgeTaskRoutes(app, deps)
+  registerKnowledgeTaskRoutes(app, deps, spreadsheetContext)
   registerKnowledgeTransferRoutes(app, deps)
   registerTaskRoutes(app, deps)
   registerTaskGroupingRoutes(app, deps)

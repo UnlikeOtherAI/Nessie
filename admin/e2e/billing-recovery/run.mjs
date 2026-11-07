@@ -34,7 +34,7 @@ const fixtureContext = async (browser, {
     if (!localStorage.getItem('nessie.language')) localStorage.setItem('nessie.language', language)
     if (nativeShell) {
       window.__nessieNativeShell = {
-        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'ios',
+        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'android',
       }
       window.__billingOpened = []
       window.ReactNativeWebView = { postMessage: (raw) => {
@@ -67,6 +67,8 @@ const fixtureContext = async (browser, {
     const url = new URL(route.request().url())
     const path = url.pathname
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path.startsWith('/api/billing/')) state.billingRequests.push(url)
     if (path === '/api/billing/capability') {
       if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
@@ -145,9 +147,9 @@ try {
   // A fresh Vite transforms every module on the first load; on a busy machine that outlasts 30 s.
   await web.page.goto(`${ADMIN_URL}/admin/billing?uoa_billing=checkout_complete`, { timeout: 300_000 })
   const notice = web.page.getByTestId('uoa-billing-checkout-return')
-  await notice.getByText('Stav platby teď nemůžeme ověřit.', { exact: false }).waitFor()
+  await web.page.getByText('Přístup k fakturaci teď nemůžeme ověřit.', { exact: false }).waitFor()
   web.state.capabilityError = false
-  await notice.getByRole('button', { name: 'Zkontrolovat znovu' }).click()
+  await web.page.getByRole('button', { name: 'Zkusit znovu', exact: true }).click()
   await web.page.getByTestId('remaining-credits').waitFor()
   await notice.getByText('Fakturační údaje jsou aktuální.', { exact: false }).waitFor({ timeout: 35_000 })
   const settledReads = web.state.reads

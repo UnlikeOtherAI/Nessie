@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Link, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { useTranslation } from 'react-i18next'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { SiteAgentHostProvider } from '../../src/providers/SiteAgentHostProvider'
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
@@ -114,6 +115,14 @@ const Page = () => {
   </div>
   return body
 }
+const FixtureLanguage = () => {
+  const { i18n } = useTranslation()
+  return <label>App language <select aria-label="App language" value={i18n.language} onChange={(event) => {
+    const language = event.target.value
+    void i18n.changeLanguage(language).then(() => { document.documentElement.lang = language })
+  }}>{['en-GB', 'cs', 'de', 'fr', 'it', 'es', 'en-US'].map((language) =>
+      <option key={language} value={language}>{language}</option>)}</select></label>
+}
 const PageWithHelp = () => {
   const help = useHelpRail('global-fixture', undefined, false)
   const location = useLocation()
@@ -124,7 +133,10 @@ const PageWithHelp = () => {
       <HelpRailSection title="Installing an agent">
         Copy the installation script to the registered site.
       </HelpRailSection>
-    </HelpRail>}>{actualList ? <SiteAgentsPage /> : <Page />}</HelpRailLayout>
+    </HelpRail>}>
+      {new URLSearchParams(location.search).has('fixtureLocale') ? <FixtureLanguage /> : null}
+      {actualList ? <SiteAgentsPage /> : <Page />}
+    </HelpRailLayout>
 }
 const PeopleFixture = () => {
   useEffect(() => { document.title = 'People' }, [])

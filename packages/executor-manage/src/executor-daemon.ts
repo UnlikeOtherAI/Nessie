@@ -1,11 +1,16 @@
-import { encryptExecutorCommandJson } from './executor-command-codec.js'
+import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSignature,
+  verifyExecutorDescriptorSignature, type ExecutorDaemonControlType } from './executor-daemon-proof.js'
+export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
+export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
+import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
-import { createHash, createPublicKey, verify } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
   type ExecutorMonitorSnapshot,
+  type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
   type ExecutorSignedDescriptor,
@@ -27,126 +32,8 @@ import {
   withLastKnownCodingSessions,
 } from './ticket-work-session-intake.js'
 
-const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex')
-
 const challengeHash = (challenge: string): string =>
   `sha256:${createHash('sha256').update(challenge).digest('hex')}`
-
-const machineKey = (encoded: string) => {
-  try {
-    const decoded = Buffer.from(encoded, 'base64url')
-    return createPublicKey({
-      format: 'der',
-      // Enrollment stores the compact raw Ed25519 public key. Accepting an
-      // SPKI wrapper as well keeps this verifier compatible with the earlier
-      // internal test fixture, but the paired database representation is the
-      // 32-byte form and is always wrapped before Node parses it.
-      key: decoded.length === 32
-        ? Buffer.concat([ED25519_SPKI_PREFIX, decoded])
-        : decoded,
-      type: 'spki',
-    })
-  } catch {
-    throw new ExecutorError(
-      EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID,
-      'Executor machine key is invalid.',
-    )
-  }
-}
-
-/**
- * The signed domains of an authenticated daemon control call. Each is its own
- * domain so that no call can be replayed as another: an image upload
- * (`attachment`) is not a receipt, and a receipt is not a poll.
- */
-export type ExecutorDaemonControlType =
-  | 'session_view'
-  | 'attachment'
-  | 'browser_cookie_import.poll'
-  | 'browser_cookie_import.upload'
-  | 'local_inference.host'
-  | 'chatgpt.challenge'
-  | 'chatgpt.delegate'
-  | 'chatgpt.disconnect'
-  | 'poll'
-  | 'cancel'
-  | 'receipt'
-  /**
-   * Every folder-sync request (docs/standards/folder-sync.md → "Wire"); its
-   * signed `operation` keeps one from being replayed as another.
-   */
-  | 'sync'
-
-export const verifyExecutorDaemonSignature = (
-  machinePublicKey: string,
-  domain: ExecutorDaemonControlType | 'claim' | 'heartbeat',
-  payload: Record<string, unknown>,
-  signature: string,
-): boolean => {
-  try {
-    return verify(
-      null,
-      Buffer.from(canonicalExecutorPayload(`nessie.executor.daemon.${domain}.v1`, payload)),
-      machineKey(machinePublicKey),
-      Buffer.from(signature, 'base64url'),
-    )
-  } catch {
-    return false
-  }
-}
-
-/** The capability descriptor is signed directly by the paired machine key. */
-export const verifyExecutorDescriptorSignature = (
-  machinePublicKey: string,
-  descriptor: ExecutorSignedDescriptor,
-): boolean => {
-  try {
-    return verify(
-      null,
-      Buffer.from(canonicalExecutorPayload('nessie.executor.descriptor.v1', descriptor.descriptor)),
-      machineKey(machinePublicKey),
-      Buffer.from(descriptor.signature, 'base64url'),
-    )
-  } catch {
-    return false
-  }
-}
-
-const lockExecutorConnection = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-): Promise<void> => {
-  await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executorId}`}, 0))
-  `)
-}
-
-const requireDaemonExecutor = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-) => {
-  const executor = await tx.executor.findUnique({
-    where: { id: executorId },
-    select: {
-      activeConnectionEpoch: true,
-      scopeKind: true,
-      id: true,
-      lastSeenAt: true,
-      monitorObservedAt: true,
-      machinePublicKey: true,
-      status: true,
-    },
-  })
-  if (
-    !executor
-    || !executor.machinePublicKey
-    || executor.status === 'pending_pairing'
-    || executor.status === 'revoked'
-  ) {
-    throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor is unavailable.')
-  }
-  return { ...executor, machinePublicKey: executor.machinePublicKey as string }
-}
 
 /**
  * Persist the opaque, signed challenge only for an already paired executor.
@@ -252,6 +139,8 @@ export const reportExecutorHeartbeat = async (
     /** The folder-sync summary (`ExecutorDaemonHeartbeatWithFolderSyncRequestSchema`); signed when present. */
     folderSync?: FolderSyncHeartbeatSummary
     monitor?: ExecutorMonitorSnapshot
+    monitorVersion?: 1
+    software?: ExecutorSoftwareStatus
     localMcp?: ExecutorLocalMcpReport
     observedAt: string
     signature: string
@@ -260,6 +149,7 @@ export const reportExecutorHeartbeat = async (
   monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<{
   existingSessionsAllowed: boolean
+  monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
   status: string
@@ -290,16 +180,14 @@ export const reportExecutorHeartbeat = async (
         ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
         observedAt: input.observedAt,
         ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
+        ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
+        ...(input.software === undefined ? {} : { software: input.software }),
       },
       input.signature,
     )) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
     }
-    const monitorAt = input.monitor ? new Date(input.monitor.capturedAt) : null
-    if (monitorAt && monitorAt.getTime() > observedAt.getTime() + 5_000) {
-      throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Monitor sample is from the future.')
-    }
-    if (input.monitor && !monitorEncryption) throw new Error('Monitor encryption is not configured.')
+    const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null
@@ -310,11 +198,7 @@ export const reportExecutorHeartbeat = async (
         lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt
           ? observedAt
           : executor.lastSeenAt,
-        ...(input.monitor && monitorAt && monitorEncryption
-          && (!executor.monitorObservedAt || monitorAt > executor.monitorObservedAt) ? {
-            monitorCiphertext: encryptExecutorCommandJson(monitorEncryption, input.monitor),
-            monitorObservedAt: monitorAt,
-          } : {}),
+        ...monitor.data,
         // Absent leaves the stored report alone: a daemon that stops reporting
         // has not told us its servers vanished, and overwriting the last
         // observation with nothing would destroy the only thing we know.
@@ -370,6 +254,7 @@ export const reportExecutorHeartbeat = async (
     })
     return {
       existingSessionsAllowed: executor.scopeKind === 'private',
+      ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),
       status: updated.status,
