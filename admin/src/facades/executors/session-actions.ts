@@ -6,20 +6,6 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
 
-export const useExecutorSessionAction = (executorId: string, sessionId: string, id?: string) => {
-  const api = useApiClient()
-  const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/actions`
-  const change = useMutation({ mutationFn: (body: ExecutorSessionActionBody) =>
-    api.post(path, body, undefined, ExecutorSessionActionStatusSchema) })
-  const status = useQuery({
-    queryKey: executorKeys.sessionAction(executorId, sessionId, id),
-    queryFn: () => api.get(`${path}/${id}`, ExecutorSessionActionStatusSchema),
-    enabled: Boolean(id), gcTime: 0, retry: false,
-    refetchInterval: (query) => query.state.data?.state === 'pending' ? 1_000 : false,
-  })
-  return { change, status }
-}
-
 /**
  * The error code of an action the server refused outright. Nothing was
  * stored, and the same id would be refused again, so a refusal is said and
@@ -30,6 +16,31 @@ export const actionRefusal = (error: unknown): string | null => (
   error instanceof ApiClientError && error.status >= 400 && error.status < 500
     && error.status !== 408 && error.status !== 429 ? error.code ?? 'UNKNOWN' : null
 )
+
+export const useExecutorSessionAction = (executorId: string, sessionId: string, id?: string) => {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+  const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/actions`
+  const change = useMutation({
+    mutationFn: (body: ExecutorSessionActionBody) => api.post(path, body, undefined, ExecutorSessionActionStatusSchema),
+    // Every failure is said beside the action (`ExecutorSessionDelivery`), not
+    // in the app-wide toast. A refusal also means the page's picture of the
+    // session was wrong — the request was answered, the computer went quiet —
+    // so the session is read again and its cards show where things stand.
+    onError: (error) => {
+      if (actionRefusal(error)) {
+        void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(executorId, sessionId) })
+      }
+    },
+  })
+  const status = useQuery({
+    queryKey: executorKeys.sessionAction(executorId, sessionId, id),
+    queryFn: () => api.get(`${path}/${id}`, ExecutorSessionActionStatusSchema),
+    enabled: Boolean(id), gcTime: 0, retry: false,
+    refetchInterval: (query) => query.state.data?.state === 'pending' ? 1_000 : false,
+  })
+  return { change, status }
+}
 
 /** What one action asked for, without a secret answer's value once the server has it. */
 const withoutSecret = (body: ExecutorSessionActionBody): ExecutorSessionActionBody => {
@@ -49,17 +60,12 @@ const withoutSecret = (body: ExecutorSessionActionBody): ExecutorSessionActionBo
  * A secret answer's value is held only until the server has the action or
  * refuses it: it is needed for a retry of that same id and for nothing after.
  * The mutation is reset then so its variables do not keep it either.
- *
- * A refusal means the page's picture of the session was wrong — the request
- * was answered, the computer went quiet — so the session is read again and
- * its cards show where things really stand.
  */
 export const useTrackedSessionAction = (
   executorId: string, sessionId: string,
   /** Told which action was refused, once its refusal is known. */
   onRefused?: (body: ExecutorSessionActionBody) => void,
 ) => {
-  const queryClient = useQueryClient()
   const [submitted, setSubmitted] = useState<ExecutorSessionActionBody>()
   const [tracked, setTracked] = useState<string>()
   const [refused, setRefused] = useState<string>()
@@ -78,7 +84,6 @@ export const useTrackedSessionAction = (
         setSubmitted(withoutSecret(body))
         onRefused?.(body)
         action.change.reset()
-        void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(executorId, sessionId) })
       },
       onSuccess: (result) => {
         setTracked(result.id)
