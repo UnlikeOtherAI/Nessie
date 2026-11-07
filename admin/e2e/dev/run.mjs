@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { homedir } from 'node:os'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkAttention } from './attention-checks.mjs'
 import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
@@ -18,12 +19,12 @@ import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
  * through `./live-sessions.mjs`, what a session asks its owner and how live
  * changes reach the page.
  */
-const output = resolve(REPO_ROOT, 'e2e/screenshots/dev')
+const output = resolve(homedir(), '.nessie/testing/dev')
 const SCREENS = [
   { headline: 'Connect a computer', name: 'home-empty', query: 'state=first', desktopOnly: true },
   { headline: 'Top processes', name: 'computer-studio', query: 'page=computer' },
   { headline: 'Load more sessions', name: 'list-paged', query: 'pages=2' },
-  { headline: 'Last reading', name: 'computer-stale', query: 'page=computer&readings=stale' },
+  { headline: 'From last reading', name: 'computer-stale', query: 'page=computer&readings=stale' },
   { headline: 'Claude Code', name: 'computer-accounts-missing', query: 'page=computer&accounts=missing' },
   { headline: 'Claude Code', name: 'computer-accounts-unavailable', query: 'page=computer&accounts=unavailable' },
   { headline: 'Top processes', name: 'computer-readonly', query: 'page=computer&accounts=readonly' },
