@@ -1,7 +1,8 @@
 # Focused verification gates
 
-Team Danger UI preparation: local-only headless `test:e2e:team-danger` checks the
-two confirmations and synthetic completion at desktop/phone widths. It does not
+Team Danger UI preparation: local-only `test:ui:team-danger` checks the shared
+dialog gates; headless `test:e2e:team-danger` checks double-click protection, two
+confirmations and synthetic completion at desktop/phone widths. It does not
 verify lifecycle effects; see [scope, upstream dependency and reproduction](../plans/2026-11-07-team-danger.md).
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).

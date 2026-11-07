@@ -204,6 +204,12 @@ one element switched by CSS breakpoints that no `single`/`split` branch can
 express, and the design-assistant panel, which is docked in flow rather than
 edge-anchored over a scrim.
 
+`Dialog.dismissDisabled` also disables and dims the close button and removes
+it from keyboard navigation; the scrim, Escape and Back remain refused through
+the same overlay gate. `ConfirmDialog` can separately disable its confirm action
+while keeping Cancel available, and can opt into stacked phone actions for long
+translated labels. These options do not change ordinary confirmation layouts.
+
 **`Popover`** (`components/overlays/Popover.tsx`) is the anchored primitive on
 the same hook: `anchorRef` (or an `anchorRect`, for a text caret), `placement`,
 `label`, `role` (`menu | listbox | dialog | tooltip`), outside press on
