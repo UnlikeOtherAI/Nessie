@@ -1,4 +1,4 @@
-import { useQueryClient, type Query, type QueryClient } from '@tanstack/react-query'
+import { hashKey, useQueryClient, type Query, type QueryClient } from '@tanstack/react-query'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Skeleton } from '../primitives/Skeleton'
 
@@ -19,9 +19,30 @@ export const ARRIVAL_QUIET_MS = 80
 export const isFirstRead = (query: Query): boolean =>
   query.state.data === undefined && query.state.fetchStatus === 'fetching'
 
-/** How many first reads are in flight anywhere in the cache. */
-export const firstReadsInFlight = (client: QueryClient): number =>
-  client.getQueryCache().findAll({ predicate: isFirstRead }).length
+/**
+ * Reads the screen already shows from the device's saved reads. A saved
+ * projection (`useSavedProductRead`) is a separate query that names its
+ * canonical read in `meta.savedReadSource`; the canonical read stays empty
+ * until the live answer, by design, so a saved label never becomes an
+ * authority. While the projection has data the screen is drawing it, and
+ * holding the body for the canonical read would hide restored content.
+ */
+export const readsShownFromSavedReads = (client: QueryClient): ReadonlySet<string> => {
+  const hashes = new Set<string>()
+  for (const query of client.getQueryCache().getAll()) {
+    const source = query.meta?.savedReadSource
+    if (query.state.data !== undefined && Array.isArray(source)) hashes.add(hashKey(source))
+  }
+  return hashes
+}
+
+/** How many first reads are in flight anywhere in the cache that nothing on screen stands in for. */
+export const firstReadsInFlight = (client: QueryClient): number => {
+  const shown = readsShownFromSavedReads(client)
+  return client.getQueryCache()
+    .findAll({ predicate: (query) => isFirstRead(query) && !shown.has(query.queryHash) })
+    .length
+}
 
 /**
  * Whether a body should wait at all, decided before the first paint from what
@@ -34,9 +55,12 @@ export const firstReadsInFlight = (client: QueryClient): number =>
  * already cached, or it reads nothing) has nothing to wait for and shows on
  * its first frame; anything else waits for the fetch check below.
  */
-export const mayHaveFirstReads = (client: QueryClient, before: ReadonlySet<string>): boolean =>
-  client.getQueryCache().getAll().some((query) => query.state.data === undefined
+export const mayHaveFirstReads = (client: QueryClient, before: ReadonlySet<string>): boolean => {
+  const shown = readsShownFromSavedReads(client)
+  return client.getQueryCache().getAll().some((query) => query.state.data === undefined
+    && !shown.has(query.queryHash)
     && (query.state.fetchStatus === 'fetching' || !before.has(query.queryHash)))
+}
 
 /**
  * A screen arrives once.
@@ -116,20 +140,95 @@ export const useFirstReadsArrival = (pending = false): ArrivalPhase => {
   return phase
 }
 
+/** How long a hold runs before its placeholder appears; a fast screen never shows one. */
+export const PLACEHOLDER_DELAY_MS = 450
+
+/** Long enough on screen to have been seen. */
+const PLACEHOLDER_SEEN_MS = 100
+
+/** A placeholder removed this recently was removed by the commit now running. */
+const SAME_COMMIT_MS = 50
+
+/**
+ * The page-level placeholder that most recently left the screen: the
+ * route-chunk fallback (`RouteLoading`) or an arrival's own. It is written by
+ * a layout-effect cleanup, which runs in the very commit that removes the
+ * placeholder, and read by a body's layout effect in that same commit, so the
+ * hand-off is decided before anything is painted. A read while the body
+ * renders is not enough: React keeps a Suspense fallback up for at least
+ * 300 ms, so the screen replacing it can render long before it is committed,
+ * while the fallback still looks brand new. Per tab, like every other client
+ * cache in the admin.
+ */
+const lastPlaceholder = { leftAt: Number.NEGATIVE_INFINITY, since: 0 }
+
+/** Notes that a placeholder first drawn at `since` has just left the screen. */
+export const recordPlaceholderLeft = (since: number, now = performance.now()) => {
+  const sameCommit = now - lastPlaceholder.leftAt < SAME_COMMIT_MS
+  lastPlaceholder.since = sameCommit ? Math.min(lastPlaceholder.since, since) : since
+  lastPlaceholder.leftAt = now
+}
+
+/**
+ * When the placeholder this commit has just removed was first drawn, if it
+ * was on screen long enough to be seen: the body replacing it then shows its
+ * own placeholder at once, so a wait never reads as placeholder, blank,
+ * placeholder.
+ */
+export const placeholderHandedOver = (now = performance.now()): number | null =>
+  now - lastPlaceholder.leftAt < SAME_COMMIT_MS && now - lastPlaceholder.since >= PLACEHOLDER_SEEN_MS
+    ? lastPlaceholder.since
+    : null
+
+/** Marks a page-level placeholder, first drawn at `since`, for the hand-off. */
+export const usePagePlaceholder = (since: number) => {
+  useLayoutEffect(() => () => recordPlaceholderLeft(since), [since])
+}
+
+const ArrivalPlaceholder = ({ since }: { since: number }) => {
+  usePagePlaceholder(since)
+  return (
+    <div aria-hidden="true" className="page-arrival-placeholder">
+      <Skeleton variant="detail" />
+    </div>
+  )
+}
+
 /**
  * The body of a screen, held until its first reads arrive (see
  * {@link useFirstReadsArrival}). The content keeps its layout while hidden, so
- * revealing it moves nothing. The shared skeleton fades in only when the wait
- * runs long enough to be noticed, which a fast screen never reaches.
+ * revealing it moves nothing. The shared skeleton appears only when the wait
+ * runs past {@link PLACEHOLDER_DELAY_MS}, which a fast screen never reaches —
+ * or at once when it takes over from a placeholder the same commit removed
+ * (after a slow route chunk, or as an Organisation page's scope notice hands
+ * over to its roster).
  */
 export const PageArrival = ({ children, pending = false }: { children: ReactNode; pending?: boolean }) => {
   const phase = useFirstReadsArrival(pending)
-  const waiting = phase === 'deciding' || phase === 'holding'
+  const [continuedSince, setContinuedSince] = useState<number | null>(null)
+  const [delayedSince, setDelayedSince] = useState<number | null>(null)
+  const holding = phase === 'holding'
+  const since = continuedSince ?? delayedSince
+
+  useLayoutEffect(() => {
+    const handed = placeholderHandedOver()
+    if (handed !== null) setContinuedSince(handed)
+  }, [])
+
+  useEffect(() => {
+    if (!holding || continuedSince !== null) return undefined
+    const timer = window.setTimeout(() => setDelayedSince(Math.round(performance.now())), PLACEHOLDER_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [continuedSince, holding])
+
   return (
-    <div aria-busy={waiting ? true : undefined} className="page-arrival" data-arrival={phase}>
-      {phase === 'holding'
-        ? <div aria-hidden="true" className="page-arrival-placeholder"><Skeleton variant="detail" /></div>
-        : null}
+    <div
+      aria-busy={phase === 'deciding' || holding ? true : undefined}
+      className="page-arrival"
+      data-arrival={phase}
+      data-continues={continuedSince === null ? undefined : 'true'}
+    >
+      {holding && since !== null ? <ArrivalPlaceholder since={since} /> : null}
       <div className="page-arrival-content">{children}</div>
     </div>
   )

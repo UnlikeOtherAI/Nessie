@@ -3892,14 +3892,19 @@ html[data-desktop-platform='linux'] #root {
   visibility: hidden;
 }
 
-/* Only a wait long enough to notice shows anything; a fast screen goes from
-   empty straight to its content without a placeholder flashing in between. */
+/* Rendered only once a wait is long enough to notice (PLACEHOLDER_DELAY_MS),
+   so a fast screen goes from empty straight to its content. */
 .page-arrival-placeholder {
   position: absolute;
   inset: 0 0 auto;
-  opacity: 0;
+  overflow: hidden;
   pointer-events: none;
-  animation: page-arrival-placeholder 160ms ease-out 450ms forwards;
+  animation: page-arrival-placeholder 160ms ease-out;
+}
+
+/* Taking over from a placeholder already in view: no fade, no gap. */
+.page-arrival[data-continues='true'] > .page-arrival-placeholder {
+  animation: none;
 }
 
 :is(.admin-content-page-body, .settings-page) .page-arrival-placeholder {
@@ -3913,7 +3918,7 @@ html[data-desktop-platform='linux'] #root {
 }
 
 @keyframes page-arrival-placeholder {
-  to { opacity: 1; }
+  from { opacity: 0; }
 }
 
 @keyframes page-arrival-reveal {
@@ -3921,6 +3926,7 @@ html[data-desktop-platform='linux'] #root {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .page-arrival-placeholder,
   .page-arrival[data-arrival='revealed'] > .page-arrival-content {
     animation: none;
   }

@@ -8,6 +8,7 @@ import { Switch } from '../../../primitives/Switch'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Input } from '../../../shared/FormControls'
+import { PageArrival } from '../../../shared/PageArrival'
 import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { ListToolbar } from '../../../shared/ListToolbar'
 import { PageFooter, Section } from '../../../shared/PageBody'
@@ -252,167 +253,169 @@ export const ModelsHome = ({
         title={pagesT('adminPages.models')}
       />
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
-        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-          {notice}
+        <PageArrival>
+          <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
+            {notice}
 
-          {/* Set once, revisited rarely: each row says where it stands and opens its own page. */}
-          <RowList label={t('rows.label')}>
-            <Row
-              href={choicesHref}
-              leading={<RowIcon name="sliders" />}
-              title={t('rows.choices.title')}
-              trailing={<Chevron />}
-            >
-              <RowSentence>{choicesSentence(choices, scope, t)}</RowSentence>
-            </Row>
-            {profiles ? (
+            {/* Set once, revisited rarely: each row says where it stands and opens its own page. */}
+            <RowList label={t('rows.label')}>
               <Row
-                href={profilesHref}
-                leading={<RowIcon name="bookmark" />}
-                title={t('rows.profiles.title')}
+                href={choicesHref}
+                leading={<RowIcon name="sliders" />}
+                title={t('rows.choices.title')}
                 trailing={<Chevron />}
               >
-                <RowSentence>{profilesSentence(profiles, t)}</RowSentence>
+                <RowSentence>{choicesSentence(choices, scope, t)}</RowSentence>
               </Row>
-            ) : null}
-            <Row
-              className={ownComputers.standing === 'allowed' ? undefined : 'opacity-60'}
-              leading={<RowIcon name="computer" />}
-              title={t('rows.ownComputers.title')}
-              trailing={ownComputers.standing === 'allowed' ? (
-                <Switch
-                  checked={ownComputers.enabled}
-                  disabled={!ownComputers.canEdit}
-                  label={t(ownComputers.enabled ? 'rows.ownComputers.turnOff' : 'rows.ownComputers.turnOn')}
-                  onChange={onOwnComputersChange}
-                />
+              {profiles ? (
+                <Row
+                  href={profilesHref}
+                  leading={<RowIcon name="bookmark" />}
+                  title={t('rows.profiles.title')}
+                  trailing={<Chevron />}
+                >
+                  <RowSentence>{profilesSentence(profiles, t)}</RowSentence>
+                </Row>
               ) : null}
-            >
-              <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
-            </Row>
-            {/* Its own row, so the two switches line up at the list's edge. */}
-            {ownComputers.standing === 'allowed' && !team ? (
               <Row
-                title={t('rows.ownComputers.lock')}
-                trailing={(
+                className={ownComputers.standing === 'allowed' ? undefined : 'opacity-60'}
+                leading={<RowIcon name="computer" />}
+                title={t('rows.ownComputers.title')}
+                trailing={ownComputers.standing === 'allowed' ? (
                   <Switch
-                    checked={ownComputers.lockedForTeams}
-                    label={t('rows.ownComputers.lock')}
-                    onChange={onOwnComputersLockChange}
+                    checked={ownComputers.enabled}
+                    disabled={!ownComputers.canEdit}
+                    label={t(ownComputers.enabled ? 'rows.ownComputers.turnOff' : 'rows.ownComputers.turnOn')}
+                    onChange={onOwnComputersChange}
                   />
-                )}
-              />
-            ) : null}
-          </RowList>
-
-          <Section
-            description={team ? t('models.intro.team') : t('models.intro.organisation')}
-            title={t('models.title')}
-          >
-            {/* Where models may be hosted: three regions, on or off. A team can only narrow the
-                organisation's list, so a region the organisation turned off stays off here. */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2" role="group" aria-label={t('hosting.label')}>
-              <span className="text-sm text-[color:var(--tx2)]">{t('hosting.label')}</span>
-              {MODEL_HOSTING_REGIONS.map((region) => {
-                const on = hosting.allowed.includes(region)
-                const offAbove = hosting.organisationAllowed !== null && !hosting.organisationAllowed.includes(region)
-                return (
-                  <span className="inline-flex items-center gap-2 text-sm text-[color:var(--tx)]" key={region}
-                    title={offAbove ? t('hosting.offForOrganisation') : undefined}>
-                    {regionName(region, t)}
+                ) : null}
+              >
+                <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
+              </Row>
+              {/* Its own row, so the two switches line up at the list's edge. */}
+              {ownComputers.standing === 'allowed' && !team ? (
+                <Row
+                  title={t('rows.ownComputers.lock')}
+                  trailing={(
                     <Switch
-                      checked={on}
-                      disabled={!hosting.canEdit || offAbove}
-                      label={offAbove
-                        ? t('hosting.offForOrganisation')
-                        : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
-                      onChange={() => toggleRegion(region)}
+                      checked={ownComputers.lockedForTeams}
+                      label={t('rows.ownComputers.lock')}
+                      onChange={onOwnComputersLockChange}
                     />
-                  </span>
-                )
-              })}
-            </div>
-            <ListToolbar
-              count={count}
-              search={{
-                label: t('models.find'),
-                onChange: (value) => onFilterChange('model', value),
-                placeholder: t('models.findPlaceholder'),
-                value: filters.model,
-              }}
-            >
-              <div className="w-full sm:max-w-[12rem]">
-                <Input
-                  aria-label={t('models.provider')}
-                  onChange={(event) => onFilterChange('provider', event.target.value)}
-                  placeholder={t('models.providerPlaceholder')}
-                  type="search"
-                  value={filters.provider}
+                  )}
                 />
-              </div>
-              {/* Acting on every matching model is offered only once a filter names them. */}
-              {filtersActive && catalogue.total ? (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    onClick={() => onBulk(true)}
-                    type="button"
-                  >
-                    {t('models.switchOnThese', { count: catalogue.total })}
-                  </button>
-                  <button
-                    className="admin-button admin-button-danger admin-button-compact"
-                    onClick={() => onBulk(false)}
-                    type="button"
-                  >
-                    {t('models.switchOffThese', { count: catalogue.total })}
-                  </button>
-                </div>
               ) : null}
-            </ListToolbar>
-            {testUnavailableReason ? (
-              <p className="text-xs text-[color:var(--tx3)]">{testUnavailableReason}</p>
-            ) : null}
-            {/* A test's answer reads here in full, named by its model; a provider's verbatim refusal
-                wrapped the Model cell to a dozen lines beside the rail. The row keeps a short mark. */}
-            {results.map(({ row, test }) => (
-              <Notice key={rowId(row)} role="status" size="sm" tone={test.ok ? 'success' : 'danger'}>
-                {testSentence(row, test, t)}
-              </Notice>
-            ))}
-            {catalogue.error ? (
-              <Notice role="alert" size="sm" tone="danger">{catalogue.error}</Notice>
-            ) : null}
-            <p className="text-xs text-[color:var(--tx3)]">{t('pricing.scope')}</p>
-            {data.paymentCollectionEnabled === false ? <p className="text-xs text-[color:var(--tx2)]">
-              {t('pricing.noCollection')}
-            </p> : null}
-            {catalogue.error && catalogue.rows.length === 0 ? null : (
-              <DataTable
-                columns={columns}
-                empty={
-                  <EmptyState>{filtersActive ? t('models.noMatches') : t('models.noModels')}</EmptyState>
-                }
-                expandable={false}
-                label={t('models.table.label')}
-                layout="fixed"
-                loading={catalogue.loading}
-                onRowClick={(row) => setExpandedRows((current) => {
-                  const next = new Set(current)
-                  if (next.has(rowId(row))) next.delete(rowId(row))
-                  else next.add(rowId(row))
-                  return next
+            </RowList>
+
+            <Section
+              description={team ? t('models.intro.team') : t('models.intro.organisation')}
+              title={t('models.title')}
+            >
+              {/* Where models may be hosted: three regions, on or off. A team can only narrow the
+                  organisation's list, so a region the organisation turned off stays off here. */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2" role="group" aria-label={t('hosting.label')}>
+                <span className="text-sm text-[color:var(--tx2)]">{t('hosting.label')}</span>
+                {MODEL_HOSTING_REGIONS.map((region) => {
+                  const on = hosting.allowed.includes(region)
+                  const offAbove = hosting.organisationAllowed !== null && !hosting.organisationAllowed.includes(region)
+                  return (
+                    <span className="inline-flex items-center gap-2 text-sm text-[color:var(--tx)]" key={region}
+                      title={offAbove ? t('hosting.offForOrganisation') : undefined}>
+                      {regionName(region, t)}
+                      <Switch
+                        checked={on}
+                        disabled={!hosting.canEdit || offAbove}
+                        label={offAbove
+                          ? t('hosting.offForOrganisation')
+                          : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
+                        onChange={() => toggleRegion(region)}
+                      />
+                    </span>
+                  )
                 })}
-                rowActionLabel={(row) => t(expandedRows.has(rowId(row)) ? 'pricing.collapse' : 'pricing.expand',
-                  { model: row.model })}
-                isRowExpanded={(row) => expandedRows.has(rowId(row))}
-                renderRowDetails={(row) => <ModelPriceDetails row={row} />}
-                rowKey={rowId}
-                rows={catalogue.rows}
-              />
-            )}
-          </Section>
-        </div>
+              </div>
+              <ListToolbar
+                count={count}
+                search={{
+                  label: t('models.find'),
+                  onChange: (value) => onFilterChange('model', value),
+                  placeholder: t('models.findPlaceholder'),
+                  value: filters.model,
+                }}
+              >
+                <div className="w-full sm:max-w-[12rem]">
+                  <Input
+                    aria-label={t('models.provider')}
+                    onChange={(event) => onFilterChange('provider', event.target.value)}
+                    placeholder={t('models.providerPlaceholder')}
+                    type="search"
+                    value={filters.provider}
+                  />
+                </div>
+                {/* Acting on every matching model is offered only once a filter names them. */}
+                {filtersActive && catalogue.total ? (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      className="admin-button admin-button-secondary admin-button-compact"
+                      onClick={() => onBulk(true)}
+                      type="button"
+                    >
+                      {t('models.switchOnThese', { count: catalogue.total })}
+                    </button>
+                    <button
+                      className="admin-button admin-button-danger admin-button-compact"
+                      onClick={() => onBulk(false)}
+                      type="button"
+                    >
+                      {t('models.switchOffThese', { count: catalogue.total })}
+                    </button>
+                  </div>
+                ) : null}
+              </ListToolbar>
+              {testUnavailableReason ? (
+                <p className="text-xs text-[color:var(--tx3)]">{testUnavailableReason}</p>
+              ) : null}
+              {/* A test's answer reads here in full, named by its model; a provider's verbatim refusal
+                  wrapped the Model cell to a dozen lines beside the rail. The row keeps a short mark. */}
+              {results.map(({ row, test }) => (
+                <Notice key={rowId(row)} role="status" size="sm" tone={test.ok ? 'success' : 'danger'}>
+                  {testSentence(row, test, t)}
+                </Notice>
+              ))}
+              {catalogue.error ? (
+                <Notice role="alert" size="sm" tone="danger">{catalogue.error}</Notice>
+              ) : null}
+              <p className="text-xs text-[color:var(--tx3)]">{t('pricing.scope')}</p>
+              {data.paymentCollectionEnabled === false ? <p className="text-xs text-[color:var(--tx2)]">
+                {t('pricing.noCollection')}
+              </p> : null}
+              {catalogue.error && catalogue.rows.length === 0 ? null : (
+                <DataTable
+                  columns={columns}
+                  empty={
+                    <EmptyState>{filtersActive ? t('models.noMatches') : t('models.noModels')}</EmptyState>
+                  }
+                  expandable={false}
+                  label={t('models.table.label')}
+                  layout="fixed"
+                  loading={catalogue.loading}
+                  onRowClick={(row) => setExpandedRows((current) => {
+                    const next = new Set(current)
+                    if (next.has(rowId(row))) next.delete(rowId(row))
+                    else next.add(rowId(row))
+                    return next
+                  })}
+                  rowActionLabel={(row) => t(expandedRows.has(rowId(row)) ? 'pricing.collapse' : 'pricing.expand',
+                    { model: row.model })}
+                  isRowExpanded={(row) => expandedRows.has(rowId(row))}
+                  renderRowDetails={(row) => <ModelPriceDetails row={row} />}
+                  rowKey={rowId}
+                  rows={catalogue.rows}
+                />
+              )}
+            </Section>
+          </div>
+        </PageArrival>
       </div>
       <PageFooter>
         <PaginationFooter

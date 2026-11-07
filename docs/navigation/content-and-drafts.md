@@ -234,22 +234,35 @@ scope and local headless journey are documented in
   that no other file under `admin/src` declares `animate-pulse` markup, with
   two allowed exceptions that pulse a live status rather than a placeholder.
 - **A screen arrives once** — `admin/src/components/shared/PageArrival.tsx`,
-  inside the scrolling body of `PageBody`, `SettingsPanel` and the Computers
-  home. A body with several sections used to show a "Loading…" line per
+  inside the scrolling body of `PageBody` and `SettingsPanel`, and of the
+  Computers, AI models and Agent Store homes, which draw their own. The
+  header partitions its actions into the row and More before its first paint
+  (`useResponsivePageHeaderOverflow`), so a phone's action row no longer
+  jumps a frame after each screen opens. A body with several sections used to show a "Loading…" line per
   section and grow each into its content as its read landed, so everything
   below moved once per read; a settings page's last section travelled 346 px
   and then 67 px more. The body now renders from its first frame, so all of
   its reads start together, but stays unpainted while any read with no answer
   yet is in flight, plus 80 ms to catch a read that starts only after
-  another answers. Then it appears whole with a 160 ms fade. A body whose reads are cached
-  shows on its first frame with no fade. The hold is capped at 2 s from the
-  body's first render; the shared `detail` skeleton fades in at 450 ms, so a
-  fast screen never shows a placeholder at all. A background refresh of data
-  already on screen never holds anything, and nothing is held again after
-  arrival: a tab, filter or next page loads inline. A page that is still
-  deciding what to show passes `pending` (the Organisation pages do while
-  their scope resolves). Layout stability is measured by the local headless
-  [loading-stability suite](../testing/loading-stability.md).
+  another answers. Then it appears whole with a 160 ms fade. A body shows on
+  its first frame, with no fade, when its reads are cached or already drawn
+  from the device's saved reads. A saved projection (`useSavedProductRead`)
+  names its canonical read in `meta.savedReadSource`, and while the
+  projection has data that canonical read holds nothing, even though it stays
+  empty until the live answer. The hold is capped at 2 s from the body's first
+  render. The shared `detail` skeleton appears at 450 ms, so a fast screen
+  never shows a placeholder at all. When a body replaces a page-level
+  placeholder that has been on screen for at least 100 ms, its skeleton
+  appears at once, so the wait never reads as placeholder, blank,
+  placeholder. That placeholder is either the route-chunk `RouteLoading` or
+  another arrival's skeleton. The hand-off is decided in layout effects of the
+  same commit, because React keeps a Suspense fallback up for at least 300 ms,
+  and the screen replacing it renders long before it is committed. A
+  background refresh of data already on screen never holds anything, and
+  nothing is held again after arrival: a tab, filter or next page loads
+  inline. A page that is still deciding what to show passes `pending`; the
+  Organisation pages do while their scope resolves. Layout stability is
+  measured by the local headless [loading-stability suite](../testing/loading-stability.md).
 - **One blob cache** — `admin/src/lib/blob-cache.ts`, behind
   `useAuthedObjectUrl` / `useAuthedObjectUrlFromPath`. An authed image cannot
   be a plain `<img src>`, so every avatar, app icon and attachment preview was

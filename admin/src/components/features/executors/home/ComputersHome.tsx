@@ -82,48 +82,48 @@ export const ComputersHome = ({
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5" onScroll={scroll.onScroll}
         ref={scroll.ref}>
         <PageArrival>
-        <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
-            {drafts && drafts.count > 0 ? (
-              <Notice role="status" tone="info">
-                <span className="flex flex-wrap items-center justify-between gap-3">
-                  <span>
-                    {drafts.computer
-                      ? t('drafts.notice', { computer: drafts.computer, count: drafts.count })
-                      : t('drafts.noticeAnywhere', { count: drafts.count })}
+          <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
+              {drafts && drafts.count > 0 ? (
+                <Notice role="status" tone="info">
+                  <span className="flex flex-wrap items-center justify-between gap-3">
+                    <span>
+                      {drafts.computer
+                        ? t('drafts.notice', { computer: drafts.computer, count: drafts.count })
+                        : t('drafts.noticeAnywhere', { count: drafts.count })}
+                    </span>
+                    <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
+                      onClick={onReviewDrafts} type="button">
+                      <Icon name="eye" size="sm" />
+                      {t('drafts.review')}
+                    </button>
                   </span>
-                  <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
-                    onClick={onReviewDrafts} type="button">
-                    <Icon name="eye" size="sm" />
-                    {t('drafts.review')}
-                  </button>
-                </span>
-              </Notice>
-            ) : null}
-            {hasComputers || loading ? (
-              <ComputersTable
-                computers={data.computers}
-                empty={null}
-                loading={loading}
-                now={now}
-                onOpen={onOpenComputer}
-                onPrewarm={onPrewarmComputer}
-                teamName={teamName}
-                teamId={teamId}
-              />
-            ) : null}
-            {hasComputers && data.firstTime ? (
-              <p className="text-sm text-[color:var(--tx2)]">{t('othersSetUp')}</p>
-            ) : null}
-            {showGuide ? (
-              <ComputerSetupGuide manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
-                shell={shell} {...(onConnectThisComputer ? { onConnectThisComputer } : {})} />
-            ) : null}
-            {sessionsHref ? (
-              <SettingsGroup title={t('sessions')}>
-                <SettingsLinkRow description={te('sessions.subtitle')} title={te('sessions.list')} to={sessionsHref} />
-              </SettingsGroup>
-            ) : null}
-        </div>
+                </Notice>
+              ) : null}
+              {hasComputers || loading ? (
+                <ComputersTable
+                  computers={data.computers}
+                  empty={null}
+                  loading={loading}
+                  now={now}
+                  onOpen={onOpenComputer}
+                  onPrewarm={onPrewarmComputer}
+                  teamName={teamName}
+                  teamId={teamId}
+                />
+              ) : null}
+              {hasComputers && data.firstTime ? (
+                <p className="text-sm text-[color:var(--tx2)]">{t('othersSetUp')}</p>
+              ) : null}
+              {showGuide ? (
+                <ComputerSetupGuide manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
+                  shell={shell} {...(onConnectThisComputer ? { onConnectThisComputer } : {})} />
+              ) : null}
+              {sessionsHref ? (
+                <SettingsGroup title={t('sessions')}>
+                  <SettingsLinkRow description={te('sessions.subtitle')} title={te('sessions.list')} to={sessionsHref} />
+                </SettingsGroup>
+              ) : null}
+          </div>
         </PageArrival>
       </div>
       {hasComputers ? footer : null}
