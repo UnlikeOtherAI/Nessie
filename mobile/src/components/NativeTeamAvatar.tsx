@@ -27,6 +27,7 @@ type NativeIdentityAvatarProps = {
    * ring.
    */
   shape?: 'tile' | 'circle'
+  purpose?: 'person' | 'mark'
 }
 
 const FALLBACK: AvatarImageSource = { kind: 'fallback' }
@@ -37,7 +38,7 @@ const FALLBACK: AvatarImageSource = { kind: 'fallback' }
  * URL keeps the current picture on screen until the new one arrives, so it
  * never flashes back to initials — and a failed refresh keeps it too.
  */
-const useAvatarImageSource = (imageUrl: string | null): AvatarImageSource => {
+const useAvatarImageSource = (imageUrl: string | null, purpose: 'person' | 'mark'): AvatarImageSource => {
   const generation = useSyncExternalStore(
     subscribeNativeAvatarRefresh,
     nativeAvatarRefreshGeneration,
@@ -48,7 +49,7 @@ const useAvatarImageSource = (imageUrl: string | null): AvatarImageSource => {
     if (!imageUrl) return undefined
     const controller = new AbortController()
     let active = true
-    void loadNativeAvatar(imageUrl, { signal: controller.signal })
+    void loadNativeAvatar(imageUrl, { signal: controller.signal, purpose })
       .then((source) => {
         if (active) setLoadedSource({ source, url: imageUrl })
       })
@@ -61,7 +62,7 @@ const useAvatarImageSource = (imageUrl: string | null): AvatarImageSource => {
       active = false
       controller.abort()
     }
-  }, [generation, imageUrl])
+  }, [generation, imageUrl, purpose])
 
   if (!imageUrl) return FALLBACK
   if (loadedSource?.url === imageUrl) return loadedSource.source
@@ -85,9 +86,10 @@ export const NativeIdentityAvatar = ({
   size,
   textColor,
   shape = 'tile',
+  purpose = 'mark',
 }: NativeIdentityAvatarProps): React.JSX.Element => {
   const [failedRasterUrl, setFailedRasterUrl] = useState<string | null>(null)
-  const source = useAvatarImageSource(imageUrl)
+  const source = useAvatarImageSource(imageUrl, purpose)
   const showRaster = source.kind === 'raster' && source.uri !== failedRasterUrl
 
   return (
