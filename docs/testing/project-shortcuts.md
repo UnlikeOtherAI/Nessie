@@ -13,6 +13,8 @@ The selected team's live project list resolves those IDs. Missing, archived or
 inaccessible projects do not become navigation entries. Names and pictures come
 from that same list and change with the project. The shared ProjectAvatar draws
 the uploaded picture, emoji or default folder in the rail, browser tabs and More.
+A 6 px corner arrow identifies the shortcut while preserving the project's mark.
+The Appearance table and project picker use the same saved identity.
 New shortcuts follow the first two saved sections; Appearance can reorder them.
 The existing order is retained when removing a shortcut. Overflow keeps other sections reachable.
 Turning a shortcut off removes the personal doorway, not the project.
@@ -22,7 +24,7 @@ Native phone shells advertise `projectShortcuts: true`. The hosted UI publishes
 project paths, current selection and inline PNG pictures. Pictures are rasterized
 at 72 × 72 for directly visible project slots; overflow uses the shared
 web avatar without a second native picture read. The native parser accepts at
-most 128 KiB per picture and rejects external/blob addresses, duplicate IDs and
+most 48 KiB and 96 × 96 pixels per PNG and rejects external/blob addresses, duplicate IDs and
 non-project paths. This message supplies picture bytes only; the existing
 `nessie:navigation-tabs` message owns tab ordering, destinations and selection.
 iPhone retains four tabs plus More; Android uses More above six destinations.

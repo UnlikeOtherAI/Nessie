@@ -7,6 +7,7 @@ import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { useNavLabel } from '../../navigation/useNavLabel';
 import { TabNavigationMenu } from './TabNavigationMenu';
+import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon';
 
 // Bottom tab bar for mobile web (browser). The native app provides its own
 // native glass tab bar instead, so this is only mounted when NOT in the native
@@ -61,7 +62,6 @@ export const MobileTabBar = () => {
         </div>)}
       </div>
       {tabItems.map((item) => {
-        const Icon = item.icon;
         const active = item.isActive(pathname);
         return (
           <button
@@ -76,7 +76,7 @@ export const MobileTabBar = () => {
             type="button"
           >
             <span className="mobile-tabbar-icon">
-              <Icon className="h-[22px] w-[22px]" />
+              <NavigationItemIcon item={item} size={22} />
             </span>
             <span className="mobile-tabbar-label">{navLabel(item.id, item.label)}</span>
           </button>

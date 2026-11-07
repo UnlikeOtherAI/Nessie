@@ -40,6 +40,7 @@ export type NavItem = {
 export type NavigationItem = Omit<NavItem, 'id'> & {
   id: NavSectionId | `project:${string}`;
   section?: NavSectionId;
+  project?: { avatarAttachmentId?: string | null; avatarEmoji?: string | null };
 };
 
 const svgProps = {
