@@ -5,7 +5,14 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
-import { createCommsPage } from '../comms/browser-context.mjs'
+import { createCommsPage as createBaseCommsPage } from '../comms/browser-context.mjs'
+
+const createCommsPage = async (...args) => {
+  const result = await createBaseCommsPage(...args)
+  await result.context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204,
+    headers: { 'access-control-allow-origin': '*' } }))
+  return result
+}
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 import { waitForStackSettled } from './lib/freeze.mjs'
 
@@ -138,8 +145,10 @@ try {
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/admin')
         await selected(copy.more)
-        await page.getByRole('link', { name: 'Access keys', exact: true }).click()
-        await page.waitForURL((url) => url.pathname === '/admin/keys')
+        const keys = page.getByRole('link', { name: 'Access keys', exact: true })
+        const keysPath = new URL(await keys.getAttribute('href'), page.url()).pathname
+        await keys.click()
+        await page.waitForURL((url) => url.pathname === keysPath)
         await selected(copy.more)
         await more.click()
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()

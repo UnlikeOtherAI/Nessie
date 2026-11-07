@@ -34,6 +34,8 @@ export const createAppearanceFixture = async () => {
     }
     if (path === '/api/projects') return json(state.teamId === teamId ? state.projects : [])
     if (path.endsWith('/boards') || path.endsWith('/iterations')) return json([])
+    if (path.endsWith('/members') || path === '/api/tasks' || path === '/api/dashboards'
+      || path === '/api/knowledge-base/recent-pages') return json([])
     if (path === '/api/statuses') return json([])
     if (path === '/api/push-surfaces/heartbeat') return json({ ok: true })
     return base.respond(route, request)
