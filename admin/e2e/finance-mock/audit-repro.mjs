@@ -19,7 +19,7 @@ const cases = [
       await click('Save changes', 'receipt_saved')
       await click('Continue reviewing', 'receipt_review')
       const landed = await back()
-      return { pass: landed !== 'receipt_saved', detail: `Back from receipt_review landed on ${landed}; authored Back is review_queue` }
+      return { pass: landed === 'review_queue', detail: `Back from receipt_review landed on ${landed}; authored Back is review_queue` }
     },
   },
   {
@@ -29,7 +29,7 @@ const cases = [
       await click('Issue invoice', 'invoice_issue')
       await click('Issue invoice', 'invoice_issued')
       const landed = await back()
-      return { pass: landed !== 'invoice_issue', detail: `Back from invoice_issued landed on ${landed}; authored Back is invoices` }
+      return { pass: landed === 'invoices', detail: `Back from invoice_issued landed on ${landed}; authored Back is invoices` }
     },
   },
   {
@@ -39,7 +39,7 @@ const cases = [
       await click('Record a new incoming payment', 'payment_create')
       await click('Record payment', 'invoice_paid')
       const landed = await back()
-      return { pass: landed !== 'payment_create', detail: `Back from invoice_paid landed on ${landed}` }
+      return { pass: landed === 'invoices', detail: `Back from invoice_paid landed on ${landed}` }
     },
   },
   ...['agent_received', 'office_email_source'].map(screen => ({
@@ -95,6 +95,27 @@ const cases = [
       return { pass: fit.sw <= fit.cw + 1, detail: `"${title(screen)}" needs ${fit.sw}px, has ${fit.cw}px` }
     },
   })),
+  {
+    id: 'phone-finance-menu-uses-shared-root', widths: [390], source: ['m_receipts', 'm_finance_menu'],
+    run: async ({ start, page }) => {
+      await start('receipts')
+      await page.getByRole('button', { name: 'Finance menu', exact: true }).click()
+      const menu = page.getByRole('navigation', { name: 'Finance', exact: true })
+      await menu.waitFor()
+      const target = await menu.getByRole('link', { name: 'Receipts', exact: true }).getAttribute('href')
+      return { pass: target === '/finance/receipts', detail: `Shared contextual menu owns Receipts: ${target}` }
+    },
+  },
+  {
+    id: 'message-composer-shows-prefilled-body', widths: [1280, 390], source: ['agent_send'],
+    run: async ({ start, page }) => {
+      await start('agent_send')
+      const body = await page.getByLabel('Message', { exact: true }).evaluate(node => ({
+        multiline: node.tagName === 'TEXTAREA', visible: node.scrollHeight <= node.clientHeight + 1,
+      }))
+      return { pass: body.multiline && body.visible, detail: JSON.stringify(body) }
+    },
+  },
   {
     id: 'upload-distinguishes-local-and-sample-files', widths: [1280, 390], source: ['upload'],
     run: async ({ start, page }) => {
