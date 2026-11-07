@@ -34,6 +34,22 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
   const unreconciled = accountUnreconciledCount(session, account.id)
   const headingId = screen.content[0]?.children?.find(node => node.component === 'heading')?.id
   screen = mapFinanceScreen(screen, node => {
+    const replacesRent = account.id === 'main'
+    const requiresReplacement = replacesRent && !session.state.rent_replaced
+    if (id === 'account_archive' && !requiresReplacement && ['alert_808', 'button_809'].includes(node.id)) return null
+    if (id === 'account_archive' && !requiresReplacement && node.id === 'button_2304') return { ...node,
+      props: { ...node.props, label: 'Review archive' },
+      interaction: [{ type: 'navigation', targetRoute: 'account_archive_confirm' }] }
+    if (node.id === 'paragraph_2309') return { ...node, props: { ...node.props,
+      text: `${account.name} retains ${balance} and its history. It will no longer accept new entries.`
+        + (replacesRent ? ' Future Studio rent entries will use Reserve bank · GBP.' : '') } }
+    if (node.id === 'paragraph_2314') return { ...node, props: { ...node.props,
+      text: `${balance} · history retained` + (replacesRent ? ' · Studio rent now uses Reserve bank' : '') } }
+    if (node.id === 'paragraph_4049') return { ...node, props: { ...node.props,
+      text: `Allow new ${account.currency} entries again. Existing history is retained.`
+        + (replacesRent ? ' The Reserve-bank rent schedule is retained.' : '') } }
+    if (['button_4048', 'button_4050'].includes(node.id)) return { ...node,
+      props: { ...node.props, label: `Restore ${account.name}` } }
     if (id === 'business_accounts' && node.id === 'paragraph_3708') return null
     if (id === 'account' && node.component === 'badge') return { ...node, props: { ...node.props,
       text: `${account.type} · ${account.currency}${account.archived ? ' · Archived' : ''}` } }

@@ -121,7 +121,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     const payee = field(session, screen, income ? 'input_2204' : 'input_3369', income ? 'Harbour Studio' : 'Corner Shop').trim()
     const amount = positive(field(session, screen, income ? 'input_2205' : 'input_3370', income ? '300.00' : '8.00'),
       account.currency)
-    const date = income ? field(session, screen, 'input_2206', '2026-10-28') : '2026-11-04'
+    const date = income ? field(session, screen, 'input_2206', '2026-10-28') : '2026-11-05'
     if (!payee) return ledgerFailure(session, screen, 'required')
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
@@ -130,7 +130,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     { id, payee, date, accountId: account.id,
       account: account.name, currency: account.currency,
       amount: ledgerAmount(income ? amount : -amount, account.currency),
-      category: income ? 'Client income' : 'Other expenses', kind: income ? 'income' : 'expense', reference: '',
+      category: income ? 'Client income' : 'Office supplies', kind: income ? 'income' : 'expense', reference: '',
       history: ['Recorded locally'] })
     session = finishLedgerDraft(updateLedger(session, { selectedMovementId: id }), screen, id)
     destination = income ? 'income_saved' : 'child_transactions'
