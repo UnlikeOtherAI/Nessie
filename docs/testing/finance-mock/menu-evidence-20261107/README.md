@@ -3,6 +3,9 @@
 Before: `1a74bc3ff5c12ea78caa673d4d0b6aee5678a5ce`.
 After: `77ba38d3dc` (full revision in `after-results.json`).
 
+Images are attached to [PR #1621](https://github.com/UnlikeOtherAI/Nessie/pull/1621),
+outside the repository.
+
 Maxis / Windows, headless Chrome, ports 6494/6495. Matching theme and viewports:
 1280 × 900 desktop and 390 × 900 phone. Captures crop to the changed menu only.
 The shared menu has no Finance group heading and every row has an icon. The
