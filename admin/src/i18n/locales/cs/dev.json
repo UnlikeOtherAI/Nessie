@@ -121,7 +121,9 @@
     "hint": "Přihlášení do Claude Code a Codexu na tomto počítači.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok"
     }
   },
   "chat": {
@@ -283,5 +285,57 @@
     "body": "{{title}} · {{computer}}",
     "open": "Otevřít relaci",
     "turnEnded": "{{program}} čeká na vaši další zprávu"
+  },
+  "dashboard": {
+    "title": "Přehled počítačů",
+    "layout": "Rozložení přehledu",
+    "accounts": "Limity účtů",
+    "left": "zbývá",
+    "allowance": "Zbývající limit",
+    "up": "Běží {{days}} d {{hours}} h",
+    "cores": "Jádra: {{value}}",
+    "load": "zátěž {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB volných",
+    "history": "Využití CPU a GPU za 60 sekund",
+    "noProcesses": "Údaje o procesech nejsou k dispozici.",
+    "privateAccounts": "Limity účtů vidí jen člověk, který počítač připojil.",
+    "resetDue": "Čeká na obnovení",
+    "resetIn": "Obnovení za",
+    "accountStale": "Poslední údaje o účtu: {{time}}",
+    "ci": "Neúspěšné kontroly CI",
+    "ciWaiting": "Čeká se na údaje z GitHubu.",
+    "ciClear": "Nejsou hlášeny žádné neúspěšné kontroly.",
+    "ciIncomplete": "Údaje z některých počítačů nejsou dostupné.",
+    "ciTruncated": "Zobrazuje se 30 nejnovějších pull requestů.",
+    "ciChecked": "GitHub zkontrolován {{time}}",
+    "layouts": {
+      "1a": "1a · Ukazatele",
+      "1b": "1b · Pruhy",
+      "1c": "1c · Historie"
+    },
+    "state": {
+      "live": "Živě",
+      "connecting": "Připojování…",
+      "offline": "Neodpovídá",
+      "unavailable": "Čeká se na systémové údaje",
+      "stale": "Poslední údaje",
+      "error": "Údaje se nepodařilo načíst"
+    },
+    "ciState": {
+      "signed_out": "Pro zobrazení neúspěšných kontrol se na počítači přihlaste ke GitHubu.",
+      "not_installed": "Na tomto počítači není nainstalováno GitHub CLI.",
+      "unavailable": "Údaje z GitHubu nejsou dostupné."
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
+    "quotaLoading": "Načítání limitů účtů…",
+    "noAccounts": "Údaje o účtech zatím nejsou k dispozici. Přihlaste se do Claude, Codex nebo Kimi přes jeho CLI na připojeném počítači. Grok používá přihlášení v SysMon.",
+    "accountsUnavailable": "Údaje o účtech nejsou dostupné. Zkuste to znovu, až se počítač připojí.",
+    "grokSource": "Otevřete SysMon na {{computer}} a přihlaste se do Groku pro načtení limitu."
   }
 }

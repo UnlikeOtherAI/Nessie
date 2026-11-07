@@ -117,7 +117,9 @@
     "hint": "Inicios de sesión de Claude Code y Codex en este ordenador.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok"
     }
   },
   "chat": {
@@ -278,5 +280,57 @@
     "body": "{{title}} · {{computer}}",
     "open": "Abrir sesión",
     "turnEnded": "{{program}} espera tu siguiente mensaje"
+  },
+  "dashboard": {
+    "title": "Panel de ordenadores",
+    "layout": "Diseño del panel",
+    "accounts": "Cuotas de las cuentas",
+    "left": "restante",
+    "allowance": "Cuota restante",
+    "up": "Activo desde hace {{days}} d {{hours}} h",
+    "cores": "Núcleos: {{value}}",
+    "load": "carga {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB libres",
+    "history": "Uso de CPU y GPU durante 60 segundos",
+    "noProcesses": "No hay datos de procesos.",
+    "privateAccounts": "Solo la persona que conectó un ordenador puede ver las cuotas de sus cuentas.",
+    "resetDue": "Restablecimiento pendiente",
+    "resetIn": "Restablecimiento en",
+    "accountStale": "Últimos datos de la cuenta: {{time}}",
+    "ci": "Comprobaciones CI fallidas",
+    "ciWaiting": "Esperando datos de GitHub.",
+    "ciClear": "No se han notificado comprobaciones fallidas.",
+    "ciIncomplete": "Los datos de algunos ordenadores no están disponibles.",
+    "ciTruncated": "Se muestran las 30 pull requests más recientes.",
+    "ciChecked": "GitHub comprobado {{time}}",
+    "layouts": {
+      "1a": "1a · Indicadores",
+      "1b": "1b · Barras",
+      "1c": "1c · Historial"
+    },
+    "state": {
+      "live": "En directo",
+      "connecting": "Conectando…",
+      "offline": "No responde",
+      "unavailable": "Esperando datos del sistema",
+      "stale": "Últimos datos",
+      "error": "No se pudieron cargar los datos"
+    },
+    "ciState": {
+      "signed_out": "Inicia sesión en GitHub en el ordenador para ver las comprobaciones fallidas.",
+      "not_installed": "GitHub CLI no está instalado en este ordenador.",
+      "unavailable": "Los datos de GitHub no están disponibles."
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
+    "quotaLoading": "Leyendo cuotas de las cuentas…",
+    "noAccounts": "Todavía no hay datos de cuentas. Inicia sesión en Claude, Codex o Kimi con su CLI en un ordenador conectado. Grok usa el inicio de sesión existente de SysMon.",
+    "accountsUnavailable": "Los datos de las cuentas no están disponibles. Inténtalo de nuevo cuando el ordenador se conecte.",
+    "grokSource": "Abre SysMon en {{computer}} e inicia sesión en Grok para leer su cuota."
   }
 }

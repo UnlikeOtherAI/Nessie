@@ -117,7 +117,9 @@
     "hint": "Claude Code and Codex sign-ins on this computer.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok"
     }
   },
   "chat": {
@@ -278,5 +280,57 @@
     "body": "{{title}} · {{computer}}",
     "open": "Open session",
     "turnEnded": "{{program}} is waiting for your next message"
+  },
+  "dashboard": {
+    "title": "Computer dashboard",
+    "layout": "Dashboard layout",
+    "accounts": "Account quotas",
+    "left": "left",
+    "allowance": "Remaining allowance",
+    "up": "Up {{days}}d {{hours}}h",
+    "cores": "Cores: {{value}}",
+    "load": "load {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB free",
+    "history": "CPU and GPU usage over 60 seconds",
+    "noProcesses": "No process reading.",
+    "privateAccounts": "Only the person who connected a computer can see its account quotas.",
+    "resetDue": "Reset due",
+    "resetIn": "Reset in",
+    "accountStale": "Last account reading: {{time}}",
+    "ci": "Failing CI",
+    "ciWaiting": "Waiting for GitHub readings.",
+    "ciClear": "No failing checks reported.",
+    "ciIncomplete": "Some computer readings are unavailable.",
+    "ciTruncated": "Showing the newest 30 pull requests.",
+    "ciChecked": "GitHub checked {{time}}",
+    "layouts": {
+      "1a": "1a · Gauges",
+      "1b": "1b · Bars",
+      "1c": "1c · History"
+    },
+    "state": {
+      "live": "Live",
+      "connecting": "Connecting…",
+      "offline": "Not answering",
+      "unavailable": "Waiting for system readings",
+      "stale": "Last reading",
+      "error": "Couldn’t load readings"
+    },
+    "ciState": {
+      "signed_out": "Sign in to GitHub on the computer to see failing checks.",
+      "not_installed": "GitHub CLI is not installed on this computer.",
+      "unavailable": "GitHub readings are unavailable."
+    },
+    "duration": {
+      "days": "{{days}}d {{hours}}h",
+      "hours": "{{hours}}h {{minutes}}m",
+      "minutes": "{{minutes}}m {{seconds}}s"
+    },
+    "quotaLoading": "Reading account quotas…",
+    "noAccounts": "No account readings yet. Sign in to Claude, Codex or Kimi with its CLI on a connected computer. Grok uses an existing SysMon sign-in.",
+    "accountsUnavailable": "Account readings are unavailable. Try again when the computer reconnects.",
+    "grokSource": "Open SysMon on {{computer}} and sign in to Grok to read its quota."
   }
 }

@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useExecutorMonitors } from '../../../../facades/executors/monitor'
+import { useComputerNavigation } from '../../../../facades/executors/navigation'
+import { useExecutors } from '../../../../facades/executors/hooks'
+import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
+import { useTabParam } from '../../../../navigation/useTabParam'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { COMPUTERS_PATH } from '../../../../navigation/computers'
+import { TabBar } from '../../../primitives/TabBar'
+import { DASHBOARD_LAYOUTS, type DashboardLayout, type DashboardReading } from './dashboard-model'
+import { MachinePanel } from './MachinePanel'
+import { QuotaPanel } from './QuotaPanel'
+import { CiPanel } from './CiPanel'
+import { ComputerProcesses } from '../ComputerProcesses'
+import './dashboard.css'
+
+const LAYOUT_STORAGE = 'nessie.computers.dashboard.layout'
+const savedLayout = (): DashboardLayout => {
+  try {
+    const value = localStorage.getItem(LAYOUT_STORAGE)
+    return DASHBOARD_LAYOUTS.find(layout => layout === value) ?? '1a'
+  } catch { return '1a' }
+}
+
+/** Fleet monitoring has one home; the phone doorway and desktop root reuse it. */
+export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
+  const { i18n, t } = useTranslation('dev')
+  const computers = useComputerNavigation()
+  const inventory = useExecutors()
+  const covered = useOverlayLayerCovered()
+  const openRoute = useOpenRoute()
+  const [fallback] = useState(savedLayout)
+  const [layout, selectLayout] = useTabParam('layout', DASHBOARD_LAYOUTS, fallback)
+  const selected = (computers.data ?? []).filter(computer => !computerId || computer.id === computerId)
+  const monitors = useExecutorMonitors(selected.map(computer => computer.id), !covered)
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 1_000)
+    return () => clearInterval(timer)
+  }, [])
+  const readings: DashboardReading[] = selected.map((computer, index) => ({
+    computer, snapshot: monitors[index]?.data?.snapshot, online: monitors[index]?.data?.online ?? false,
+    stale: (monitors[index]?.data?.stale ?? true) || Boolean(monitors[index]?.isError),
+    loading: monitors[index]?.isPending ?? true,
+    error: monitors[index]?.isError ?? false,
+    subscriptionsVisible: monitors[index]?.data?.subscriptionsVisible ?? false,
+    retry: () => { void monitors[index]?.refetch() },
+  }))
+  const locale = i18n.resolvedLanguage ?? i18n.language
+  return (
+    <div className="computers-dashboard" data-layout={layout} data-testid="computers-dashboard">
+      <div className="monitor-toolbar">
+        <TabBar ariaLabel={t('dashboard.layout')} role="radiogroup" size="sm" touchTarget value={layout}
+          collapse="never"
+          items={DASHBOARD_LAYOUTS.map(value => ({ value, label: t(`dashboard.layouts.${value}`),
+            testId: `dashboard-layout-${value}` }))}
+          onChange={value => {
+            try { localStorage.setItem(LAYOUT_STORAGE, value) } catch { /* The URL remains usable without storage. */ }
+            selectLayout(value)
+          }} />
+        <div className="monitor-clock"><span>{new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(now)}</span>
+          <time>{new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now)}</time></div>
+      </div>
+      {inventory.isError ? <div className="monitor-inventory-error" role="alert"><p>{t('list.error')}</p>
+        <button className="admin-button" type="button" onClick={() => { void inventory.refetch() }}>{t('monitor.retry')}</button></div> : null}
+      {!readings.length && !inventory.isError ? <div className="monitor-first">
+        <h2>{t(computers.isPending ? 'home.loading' : 'home.connectTitle')}</h2>
+        {!computers.isPending ? <><p>{t('home.connectBody')}</p>
+          <button className="admin-button admin-button-primary" type="button"
+            onClick={() => openRoute(`${COMPUTERS_PATH}?create=private`)}>{t('home.connect')}</button></> : null}
+      </div> : readings.length ? <div className="monitor-board">
+        <section aria-label={t('sections.computers')} className="monitor-machines">
+          {readings.map(reading => <MachinePanel key={reading.computer.id} reading={reading} layout={layout} />)}
+        </section>
+        <QuotaPanel readings={readings} layout={layout} now={now} />
+        <CiPanel readings={readings} />
+      </div> : null}
+      {computerId && readings[0]?.snapshot ? <div className="mt-6">
+        <ComputerProcesses processes={readings[0].snapshot.processes} /></div> : null}
+    </div>
+  )
+}

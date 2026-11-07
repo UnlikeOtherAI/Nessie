@@ -117,7 +117,9 @@
     "hint": "Claude-Code- und Codex-Anmeldungen auf diesem Computer.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok"
     }
   },
   "chat": {
@@ -278,5 +280,57 @@
     "body": "{{title}} · {{computer}}",
     "open": "Sitzung öffnen",
     "turnEnded": "{{program}} wartet auf Ihre nächste Nachricht"
+  },
+  "dashboard": {
+    "title": "Computerübersicht",
+    "layout": "Layout der Übersicht",
+    "accounts": "Kontolimits",
+    "left": "übrig",
+    "allowance": "Verbleibendes Kontingent",
+    "up": "Läuft seit {{days}} T {{hours}} Std",
+    "cores": "Kerne: {{value}}",
+    "load": "Last {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB frei",
+    "history": "CPU- und GPU-Auslastung über 60 Sekunden",
+    "noProcesses": "Keine Prozessdaten.",
+    "privateAccounts": "Nur die Person, die einen Computer verbunden hat, kann dessen Kontolimits sehen.",
+    "resetDue": "Zurücksetzung fällig",
+    "resetIn": "Zurücksetzung in",
+    "accountStale": "Letzte Kontodaten: {{time}}",
+    "ci": "Fehlgeschlagene CI-Prüfungen",
+    "ciWaiting": "Warten auf GitHub-Daten.",
+    "ciClear": "Keine fehlgeschlagenen Prüfungen gemeldet.",
+    "ciIncomplete": "Daten einiger Computer sind nicht verfügbar.",
+    "ciTruncated": "Die 30 neuesten Pull Requests werden angezeigt.",
+    "ciChecked": "GitHub geprüft {{time}}",
+    "layouts": {
+      "1a": "1a · Anzeigen",
+      "1b": "1b · Balken",
+      "1c": "1c · Verlauf"
+    },
+    "state": {
+      "live": "Live",
+      "connecting": "Verbindung wird hergestellt…",
+      "offline": "Antwortet nicht",
+      "unavailable": "Warten auf Systemdaten",
+      "stale": "Letzte Daten",
+      "error": "Daten konnten nicht geladen werden"
+    },
+    "ciState": {
+      "signed_out": "Melde dich auf dem Computer bei GitHub an, um fehlgeschlagene Prüfungen zu sehen.",
+      "not_installed": "GitHub CLI ist auf diesem Computer nicht installiert.",
+      "unavailable": "GitHub-Daten sind nicht verfügbar."
+    },
+    "duration": {
+      "days": "{{days}} T {{hours}} Std",
+      "hours": "{{hours}} Std {{minutes}} Min",
+      "minutes": "{{minutes}} Min {{seconds}} Sek"
+    },
+    "quotaLoading": "Kontolimits werden gelesen…",
+    "noAccounts": "Noch keine Kontodaten. Melden Sie sich bei Claude, Codex oder Kimi mit der jeweiligen CLI auf einem verbundenen Computer an. Grok nutzt die bestehende SysMon-Anmeldung.",
+    "accountsUnavailable": "Kontodaten sind nicht verfügbar. Versuchen Sie es erneut, sobald der Computer verbunden ist.",
+    "grokSource": "Öffnen Sie SysMon auf {{computer}} und melden Sie sich bei Grok an, um das Limit zu lesen."
   }
 }

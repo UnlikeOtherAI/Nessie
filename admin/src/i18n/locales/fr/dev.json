@@ -117,7 +117,9 @@
     "hint": "Connexions à Claude Code et Codex sur cet ordinateur.",
     "program": {
       "claude": "Claude Code",
-      "codex": "Codex"
+      "codex": "Codex",
+      "kimi": "Kimi",
+      "grok": "Grok"
     }
   },
   "chat": {
@@ -278,5 +280,57 @@
     "body": "{{title}} · {{computer}}",
     "open": "Ouvrir la session",
     "turnEnded": "{{program}} attend votre prochain message"
+  },
+  "dashboard": {
+    "title": "Tableau des ordinateurs",
+    "layout": "Disposition du tableau",
+    "accounts": "Quotas des comptes",
+    "left": "restants",
+    "allowance": "Quota restant",
+    "up": "Actif depuis {{days}} j {{hours}} h",
+    "cores": "Cœurs : {{value}}",
+    "load": "charge {{value}}",
+    "vram": "VRAM",
+    "capacity": "{{used}} / {{total}} GiB",
+    "free": "{{value}} GiB libres",
+    "history": "Utilisation du CPU et du GPU sur 60 secondes",
+    "noProcesses": "Aucune donnée sur les processus.",
+    "privateAccounts": "Seule la personne qui a connecté un ordinateur peut voir les quotas de ses comptes.",
+    "resetDue": "Réinitialisation attendue",
+    "resetIn": "Réinitialisation dans",
+    "accountStale": "Dernier relevé du compte : {{time}}",
+    "ci": "Échecs CI",
+    "ciWaiting": "En attente des données GitHub.",
+    "ciClear": "Aucun contrôle en échec signalé.",
+    "ciIncomplete": "Les relevés de certains ordinateurs sont indisponibles.",
+    "ciTruncated": "Les 30 pull requests les plus récentes sont affichées.",
+    "ciChecked": "GitHub vérifié {{time}}",
+    "layouts": {
+      "1a": "1a · Jauges",
+      "1b": "1b · Barres",
+      "1c": "1c · Historique"
+    },
+    "state": {
+      "live": "En direct",
+      "connecting": "Connexion…",
+      "offline": "Ne répond pas",
+      "unavailable": "En attente des données système",
+      "stale": "Dernier relevé",
+      "error": "Impossible de charger les relevés"
+    },
+    "ciState": {
+      "signed_out": "Connectez-vous à GitHub sur l’ordinateur pour voir les contrôles en échec.",
+      "not_installed": "GitHub CLI n’est pas installé sur cet ordinateur.",
+      "unavailable": "Les données GitHub sont indisponibles."
+    },
+    "duration": {
+      "days": "{{days}} j {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min {{seconds}} s"
+    },
+    "quotaLoading": "Lecture des quotas des comptes…",
+    "noAccounts": "Aucune donnée de compte pour le moment. Connectez-vous à Claude, Codex ou Kimi avec sa CLI sur un ordinateur connecté. Grok utilise la connexion SysMon existante.",
+    "accountsUnavailable": "Les données des comptes sont indisponibles. Réessayez lorsque l’ordinateur sera reconnecté.",
+    "grokSource": "Ouvrez SysMon sur {{computer}} et connectez-vous à Grok pour lire son quota."
   }
 }
