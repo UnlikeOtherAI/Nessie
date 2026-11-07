@@ -4,6 +4,16 @@ export const PROJECT_FOLDER_PATH = 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0
 export const PROJECT_SHORTCUT_ARROW_PATH = 'M3 21 21 3M4 3h17v17'
 export const PROJECT_SHORTCUT_ARROW_SIZE = 6
 
+const roundedRect = (context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) => {
+  context.beginPath()
+  context.moveTo(x + radius, y)
+  context.arcTo(x + width, y, x + width, y + height, radius)
+  context.arcTo(x + width, y + height, x, y + height, radius)
+  context.arcTo(x, y + height, x, y, radius)
+  context.arcTo(x, y, x + width, y, radius)
+  context.closePath()
+}
+
 /** A small, bounded native tab image; protected attachment URLs never leave the WebView. */
 export const renderProjectTabIcon = async (imageUrl: string | null, emoji: string | null): Promise<string> => {
   const size = 24
@@ -19,8 +29,7 @@ export const renderProjectTabIcon = async (imageUrl: string | null, emoji: strin
     await image.decode()
     const scale = Math.max(size / image.naturalWidth, size / image.naturalHeight)
     context.save()
-    context.beginPath()
-    context.roundRect(0, 0, size, size, identityTileRadius(size))
+    roundedRect(context, 0, 0, size, size, identityTileRadius(size))
     context.clip()
     context.drawImage(image, (size - image.naturalWidth * scale) / 2,
       (size - image.naturalHeight * scale) / 2, image.naturalWidth * scale, image.naturalHeight * scale)
@@ -44,8 +53,7 @@ export const renderProjectTabIcon = async (imageUrl: string | null, emoji: strin
   context.fillStyle = '#ffffff'
   context.strokeStyle = '#cbd5e1'
   context.lineWidth = 0.5
-  context.beginPath()
-  context.roundRect(16, 16, 8, 8, 2)
+  roundedRect(context, 16, 16, 8, 8, 2)
   context.fill()
   context.stroke()
   context.save()
