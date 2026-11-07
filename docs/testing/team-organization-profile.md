@@ -9,3 +9,13 @@ Managed, local and refused-save states run at 1280 and 390 pixels. The journey
 checks visible labels above inputs, card bounds, horizontal overflow, name
 autosave and explicit address confirmation. `--before` captures the same
 fixture without the new geometry assertions. It never contacts UOA or runs in CI.
+
+## Team rename backend
+
+Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
+with `DATABASE_URL` exported. The two route suites cover the team profile and
+legacy project settings doorway, the signed upstream PUT and normalized name,
+provider refusals and outages, missing identity, selected-team isolation,
+organisation administration, unchanged names and ordinary local project edits.
+No admin rendering or native inputs change in this backend gate. The headless
+profile forms journey above covers layout and rename controls.
