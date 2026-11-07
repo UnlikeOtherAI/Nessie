@@ -87,6 +87,9 @@ that is a focused pass, not a full-inventory pass.
 
 These UI tests run locally on Maxis, never in CI. This browser-only change does
 not require building or installing an unchanged native wrapper.
+The shared Finance menu loads lazily when its section opens, so the authored
+scenario maps and mock defaults do not enter the initial shell bundle. Its
+loading state uses the existing list skeleton.
 
 `node admin/e2e/finance-mock/entry-run.mjs` additionally clicks the real desktop
 rail, phone browser bar and installed-shell Clients menu. It supplies unrelated
