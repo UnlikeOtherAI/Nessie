@@ -1,10 +1,5 @@
-import { loadSiteAgentHost, type SiteAgentHostHandle } from './host.js'
-
-declare global {
-  interface Window {
-    NessieSiteAgent?: SiteAgentHostHandle
-  }
-}
+import { loadSiteAgentHost } from './host.js'
+import { publishSiteAgentHost } from './host-publication.js'
 
 const script = document.currentScript
 if (script instanceof HTMLScriptElement && script.isConnected && !window.NessieSiteAgent) {
@@ -30,13 +25,13 @@ if (script instanceof HTMLScriptElement && script.isConnected && !window.NessieS
       },
       ...(sessionEndpoint ? { sessionEndpoint } : {}),
       ...(assistantName !== undefined ? { assistantName } : {}), launcher: launcher && !mount })
+    const unpublish = publishSiteAgentHost(document, handle)
     const dispose = handle.dispose
     const owner = new MutationObserver(() => { if (!script.isConnected) handle.dispose() })
     handle.dispose = () => {
       owner.disconnect(); dispose()
-      if (window.NessieSiteAgent === handle) window.NessieSiteAgent = undefined
+      unpublish()
     }
-    window.NessieSiteAgent = handle
     owner.observe(document.documentElement, { childList: true, subtree: true })
   }
   if (document.readyState === 'loading' || !document.body) document.addEventListener('DOMContentLoaded', start, { once: true })

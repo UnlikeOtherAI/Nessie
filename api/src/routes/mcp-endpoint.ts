@@ -6,6 +6,7 @@ import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
+import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
@@ -138,6 +139,7 @@ export const registerMcpEndpointRoutes = (
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
+        taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
