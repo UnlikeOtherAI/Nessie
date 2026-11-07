@@ -42,6 +42,8 @@ try {
   await shortcut.click()
   await page.waitForURL(`**/projects/${seed.project.id}`)
   await page.getByRole('heading', { name: seed.project.name, exact: true }).waitFor()
+  await page.getByRole('navigation', { name: 'Project sections', exact: true }).getByRole('link')
+    .filter({ hasText: 'The knowledge this project writes down and searches.' }).waitFor()
   assert.equal(await shortcut.getAttribute('aria-current'), 'page')
   const updated = await call('/api/auth/me', { token: seed.token })
   assert.ok(updated.user.preferences.navigationSections[seed.team.id].includes(`project:${seed.project.id}`))

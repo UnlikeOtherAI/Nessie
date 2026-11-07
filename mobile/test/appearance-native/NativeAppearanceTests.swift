@@ -77,6 +77,9 @@ final class NativeTabletTests: XCTestCase {
             }
         }
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: opened, evaluatedWith: app)], timeout: 30), .completed)
+        let documents = app.links.matching(NSPredicate(format: "label CONTAINS %@",
+            "The knowledge this project writes down and searches.")).firstMatch
+        XCTAssertTrue(documents.waitForExistence(timeout: 30), app.debugDescription)
         capture("native-project-opened")
     }
 }
