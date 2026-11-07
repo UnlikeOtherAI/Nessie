@@ -30,6 +30,6 @@ Grok exposes web modes rather than connector IDs; DeepSeek exposes its chat UI.
 Neither page proves Nessie's OAuth/API discovery or paid context entitlement.
 No new credentials were created or copied, and no paid inference was performed.
 
-![Phone account and exact-ID picker](phone.png)
+Phone account and exact-ID picker
 
-![Desktop account and exact-ID picker](desktop.png)
+Desktop account and exact-ID picker

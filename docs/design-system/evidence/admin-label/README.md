@@ -13,5 +13,5 @@ application or native-shell journey.
 
 | Viewport | Before | After |
 | --- | --- | --- |
-| Desktop | ![Before desktop](before-1280.png) | ![After desktop](after-1280.png) |
-| Phone | ![Before phone](before-390.png) | ![After phone](after-390.png) |
+| Desktop | Before desktop | After desktop |
+| Phone | Before phone | After phone |

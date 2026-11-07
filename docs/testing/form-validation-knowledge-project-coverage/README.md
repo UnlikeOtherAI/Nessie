@@ -8,8 +8,8 @@ submit renders the red `Required` message below Name and marks the field invalid
 
 | Screen/state | Before | After |
 | --- | --- | --- |
-| Create a space, blank Name, desktop 1280×900 | [Before](before/knowledge-space-desktop-1280-before.png) | [After](after/knowledge-space-desktop-1280-after.png) |
-| Create a space, blank Name, phone 390×844 | Base compact navigation has no Spaces section action; resizing the desktop dialog to 390 closes it. | [After](after/knowledge-space-mobile-390-after.png) |
+| Create a space, blank Name, desktop 1280×900 | Before | After |
+| Create a space, blank Name, phone 390×844 | Base compact navigation has no Spaces section action; resizing the desktop dialog to 390 closes it. | After |
 
 The baseline desktop capture opened the Spaces section's `New space…` action.
 At 390px the base tree is replaced by compact navigation and that section action

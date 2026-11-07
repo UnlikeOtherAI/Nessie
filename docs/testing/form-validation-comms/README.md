@@ -13,10 +13,10 @@ target. Each image is named for its provider, viewport and validation state.
 
 | Before | After |
 | --- | --- |
-| ![Before, HubSpot field definition required, desktop 1280](screenshots/before/hubspot-1280-field-definition-validation.png) | ![After, HubSpot field definition required, desktop 1280](screenshots/after/hubspot-1280-field-definition-validation.png) |
-| ![Before, HubSpot field options required, phone 390](screenshots/before/hubspot-390-field-options-required.png) | ![After, HubSpot field options required, phone 390](screenshots/after/hubspot-390-field-options-required.png) |
-| ![Before, DeepCRM reference target required, desktop 1280](screenshots/before/deepcrm-1280-field-reference-required.png) | ![After, DeepCRM reference target required, desktop 1280](screenshots/after/deepcrm-1280-field-reference-required.png) |
-| ![Before, DeepCRM reference target required, phone 390](screenshots/before/deepcrm-390-field-reference-required.png) | ![After, DeepCRM reference target required, phone 390](screenshots/after/deepcrm-390-field-reference-required.png) |
+| Before, HubSpot field definition required, desktop 1280 | After, HubSpot field definition required, desktop 1280 |
+| Before, HubSpot field options required, phone 390 | After, HubSpot field options required, phone 390 |
+| Before, DeepCRM reference target required, desktop 1280 | After, DeepCRM reference target required, desktop 1280 |
+| Before, DeepCRM reference target required, phone 390 | After, DeepCRM reference target required, phone 390 |
 
 The remaining provider/viewport combinations are included in the same folders:
 HubSpot and DeepCRM field-definition and empty-options states, plus DeepCRM
@@ -30,12 +30,12 @@ field type, so nested JSON key/label states apply to DeepCRM only.
 
 | Before | After |
 | --- | --- |
-| ![Before, empty DeepCRM record type, desktop 1280](screenshots/before/crm-definitions/deepcrm-1280-object-definition-required.png) | ![After, DeepCRM record type with inline required errors, desktop 1280](screenshots/after/crm-definitions/deepcrm-1280-object-definition-required.png) |
-| ![Before, empty DeepCRM record type, phone 390](screenshots/before/crm-definitions/deepcrm-390-object-definition-required.png) | ![After, DeepCRM record type with inline required errors, phone 390](screenshots/after/crm-definitions/deepcrm-390-object-definition-required.png) |
-| ![Before, invalid JSON property key, desktop 1280](screenshots/before/crm-definitions/deepcrm-1280-json-property-key-invalid.png) | ![After, JSON property key with inline error, desktop 1280](screenshots/after/crm-definitions/deepcrm-1280-json-property-key-invalid.png) |
-| ![Before, invalid JSON property key, phone 390](screenshots/before/crm-definitions/deepcrm-390-json-property-key-invalid.png) | ![After, JSON property key with inline error, phone 390](screenshots/after/crm-definitions/deepcrm-390-json-property-key-invalid.png) |
-| ![Before, missing JSON property label, desktop 1280](screenshots/before/crm-definitions/deepcrm-1280-json-property-label-required.png) | ![After, missing JSON property label with inline error, desktop 1280](screenshots/after/crm-definitions/deepcrm-1280-json-property-label-required.png) |
-| ![Before, missing JSON property label, phone 390](screenshots/before/crm-definitions/deepcrm-390-json-property-label-required.png) | ![After, missing JSON property label with inline error, phone 390](screenshots/after/crm-definitions/deepcrm-390-json-property-label-required.png) |
+| Before, empty DeepCRM record type, desktop 1280 | After, DeepCRM record type with inline required errors, desktop 1280 |
+| Before, empty DeepCRM record type, phone 390 | After, DeepCRM record type with inline required errors, phone 390 |
+| Before, invalid JSON property key, desktop 1280 | After, JSON property key with inline error, desktop 1280 |
+| Before, invalid JSON property key, phone 390 | After, JSON property key with inline error, phone 390 |
+| Before, missing JSON property label, desktop 1280 | After, missing JSON property label with inline error, desktop 1280 |
+| Before, missing JSON property label, phone 390 | After, missing JSON property label with inline error, phone 390 |
 
 ## CRM affiliation end date
 
@@ -45,10 +45,10 @@ control has a `min`; the final form reports the date error inline.
 
 | Before | After |
 | --- | --- |
-| ![Before, HubSpot end date before start, desktop 1280](screenshots/before/hubspot-1280-affiliation-end-before-start.png) | ![After, HubSpot end date before start, desktop 1280](screenshots/after/hubspot-1280-affiliation-end-before-start.png) |
-| ![Before, HubSpot end date before start, phone 390](screenshots/before/hubspot-390-affiliation-end-before-start.png) | ![After, HubSpot end date before start, phone 390](screenshots/after/hubspot-390-affiliation-end-before-start.png) |
-| ![Before, DeepCRM end date before start, desktop 1280](screenshots/before/deepcrm-1280-affiliation-end-before-start.png) | ![After, DeepCRM end date before start, desktop 1280](screenshots/after/deepcrm-1280-affiliation-end-before-start.png) |
-| ![Before, DeepCRM end date before start, phone 390](screenshots/before/deepcrm-390-affiliation-end-before-start.png) | ![After, DeepCRM end date before start, phone 390](screenshots/after/deepcrm-390-affiliation-end-before-start.png) |
+| Before, HubSpot end date before start, desktop 1280 | After, HubSpot end date before start, desktop 1280 |
+| Before, HubSpot end date before start, phone 390 | After, HubSpot end date before start, phone 390 |
+| Before, DeepCRM end date before start, desktop 1280 | After, DeepCRM end date before start, desktop 1280 |
+| Before, DeepCRM end date before start, phone 390 | After, DeepCRM end date before start, phone 390 |
 
 ## Contact import
 
@@ -59,9 +59,9 @@ mobile screenshot for that state.
 
 | Before | After |
 | --- | --- |
-| ![Before, import header required, desktop 1280](screenshots/before/add-contacts-sheet-header-required-1280.png) | ![After, import header required, desktop 1280](screenshots/after/add-contacts-sheet-header-required-1280.png) |
-| ![Before, import header out of range, phone 390](screenshots/before/add-contacts-sheet-header-out-of-range-390.png) | ![After, import header out of range, phone 390](screenshots/after/add-contacts-sheet-header-out-of-range-390.png) |
-| ![Before, new contact list name required, desktop 1280](screenshots/before/add-contacts-new-list-empty-submit-1280.png) | ![After, new contact list name required, desktop 1280](screenshots/after/add-contacts-new-list-empty-submit-1280.png) |
+| Before, import header required, desktop 1280 | After, import header required, desktop 1280 |
+| Before, import header out of range, phone 390 | After, import header out of range, phone 390 |
+| Before, new contact list name required, desktop 1280 | After, new contact list name required, desktop 1280 |
 
 The corresponding desktop out-of-range and phone required screenshots are also
 in the paired folders.
@@ -76,8 +76,8 @@ still work.
 
 | Before | After |
 | --- | --- |
-| ![Before, empty SMS form, phone 390](screenshots/before/first-text-empty-validation-390.png) | ![After, empty SMS form with inline errors, phone 390](screenshots/after/first-text-empty-validation-390.png) |
-| ![Before, empty email form, desktop 1280](screenshots/before/first-email-empty-validation-1280.png) | ![After, empty email form with inline errors, desktop 1280](screenshots/after/first-email-empty-validation-1280.png) |
+| Before, empty SMS form, phone 390 | After, empty SMS form with inline errors, phone 390 |
+| Before, empty email form, desktop 1280 | After, empty email form with inline errors, desktop 1280 |
 
 The paired folders also include SMS and email states at the other viewport
 widths.
@@ -91,10 +91,10 @@ the same visible inline error.
 
 | Before | After |
 | --- | --- |
-| ![Before, Gmail empty recipient, desktop 1280](screenshots/before/desktop-gmail-empty-recipient-validation.png) | ![After, Gmail empty recipient, desktop 1280](screenshots/after/desktop-gmail-empty-recipient-validation.png) |
-| ![Before, Gmail empty recipient, phone 390](screenshots/before/phone-gmail-empty-recipient-validation.png) | ![After, Gmail empty recipient, phone 390](screenshots/after/phone-gmail-empty-recipient-validation.png) |
-| ![Before, mailbox empty recipient, desktop 1280](screenshots/before/desktop-mailbox-empty-recipient-validation.png) | ![After, mailbox empty recipient, desktop 1280](screenshots/after/desktop-mailbox-empty-recipient-validation.png) |
-| ![Before, mailbox empty recipient, phone 390](screenshots/before/phone-mailbox-empty-recipient-validation.png) | ![After, mailbox empty recipient, phone 390](screenshots/after/phone-mailbox-empty-recipient-validation.png) |
+| Before, Gmail empty recipient, desktop 1280 | After, Gmail empty recipient, desktop 1280 |
+| Before, Gmail empty recipient, phone 390 | After, Gmail empty recipient, phone 390 |
+| Before, mailbox empty recipient, desktop 1280 | After, mailbox empty recipient, desktop 1280 |
+| Before, mailbox empty recipient, phone 390 | After, mailbox empty recipient, phone 390 |
 
 ## SMS application choice
 
@@ -114,8 +114,8 @@ idempotent retry and the insufficient-credit response.
 
 | Before | After |
 | --- | --- |
-| ![Before, prepaid amount empty, desktop 1280](screenshots/before/team-prepaid-empty-validation-1280.png) | ![After, prepaid amount empty, desktop 1280](screenshots/after/team-prepaid-empty-validation-1280.png) |
-| ![Before, prepaid amount zero, phone 390](screenshots/before/team-prepaid-zero-validation-390.png) | ![After, prepaid amount zero, phone 390](screenshots/after/team-prepaid-zero-validation-390.png) |
+| Before, prepaid amount empty, desktop 1280 | After, prepaid amount empty, desktop 1280 |
+| Before, prepaid amount zero, phone 390 | After, prepaid amount zero, phone 390 |
 
 The paired folders also include both validation states at the other viewport.
 
@@ -128,8 +128,8 @@ shows the older boxed error.
 
 | Before | After |
 | --- | --- |
-| ![Before, SMS short choice required, desktop 1280](screenshots/before/requirement-short-choice-1280.png) | ![After, SMS short choice required, desktop 1280](screenshots/after/requirement-short-choice-1280.png) |
-| ![Before, SMS short choice required, phone 390](screenshots/before/requirement-short-choice-390.png) | ![After, SMS short choice required, phone 390](screenshots/after/requirement-short-choice-390.png) |
+| Before, SMS short choice required, desktop 1280 | After, SMS short choice required, desktop 1280 |
+| Before, SMS short choice required, phone 390 | After, SMS short choice required, phone 390 |
 
 The same fixture renders the actual `BusinessAddress` component with an empty
 new address. On 30f9 Save remains disabled and the legal Replace route cannot
@@ -139,8 +139,8 @@ no address request was made.
 
 | Before | After |
 | --- | --- |
-| ![Before, empty business address form, desktop 1280](screenshots/before/business-address-empty-1280.png) | ![After, business address field errors, desktop 1280](screenshots/after/business-address-empty-1280.png) |
-| ![Before, empty business address form, phone 390](screenshots/before/business-address-empty-390.png) | ![After, business address field errors, phone 390](screenshots/after/business-address-empty-390.png) |
+| Before, empty business address form, desktop 1280 | After, business address field errors, desktop 1280 |
+| Before, empty business address form, phone 390 | After, business address field errors, phone 390 |
 
 ## Channel activation
 
@@ -152,10 +152,10 @@ the activated state.
 
 | Before | After |
 | --- | --- |
-| ![Before, empty channel activation, desktop 1280](screenshots/before/desktop-empty-validation.png) | ![After, channel activation errors, desktop 1280](screenshots/after/desktop-empty-validation.png) |
-| ![Before, empty channel activation, phone 390](screenshots/before/phone-empty-validation.png) | ![After, channel activation errors, phone 390](screenshots/after/phone-empty-validation.png) |
-| ![Before, valid handover details, desktop 1280](screenshots/before/desktop-handover-evidence.png) | ![After, valid handover details, desktop 1280](screenshots/after/desktop-handover-evidence.png) |
-| ![Before, channel activated, desktop 1280](screenshots/before/desktop-activated.png) | ![After, channel activated, desktop 1280](screenshots/after/desktop-activated.png) |
+| Before, empty channel activation, desktop 1280 | After, channel activation errors, desktop 1280 |
+| Before, empty channel activation, phone 390 | After, channel activation errors, phone 390 |
+| Before, valid handover details, desktop 1280 | After, valid handover details, desktop 1280 |
+| Before, channel activated, desktop 1280 | After, channel activated, desktop 1280 |
 
 ## Channel decision outcomes
 
@@ -167,8 +167,8 @@ state because switching between desktop and phone remounts the editor.
 
 | Before | After |
 | --- | --- |
-| ![Before, duplicate decision outcome, desktop 1280](screenshots/before/desktop-duplicate-outcome-id.png) | ![After, duplicate outcome error beneath field, desktop 1280](screenshots/after/desktop-duplicate-outcome-id.png) |
-| ![Before, duplicate decision outcome, phone 390](screenshots/before/phone-duplicate-outcome-id.png) | ![After, duplicate outcome error beneath field, phone 390](screenshots/after/phone-duplicate-outcome-id.png) |
+| Before, duplicate decision outcome, desktop 1280 | After, duplicate outcome error beneath field, desktop 1280 |
+| Before, duplicate decision outcome, phone 390 | After, duplicate outcome error beneath field, phone 390 |
 
 ## Feedback composer
 
@@ -178,8 +178,8 @@ attempt, both required fields show their inline messages.
 
 | Before | After |
 | --- | --- |
-| ![Before, feedback composer empty, desktop 1280](screenshots/before/feedback-required-validation-1280.png) | ![After, feedback required errors, desktop 1280](screenshots/after/feedback-required-validation-1280.png) |
-| ![Before, feedback composer empty, phone 390](screenshots/before/feedback-required-validation-390.png) | ![After, feedback required errors, phone 390](screenshots/after/feedback-required-validation-390.png) |
+| Before, feedback composer empty, desktop 1280 | After, feedback required errors, desktop 1280 |
+| Before, feedback composer empty, phone 390 | After, feedback required errors, phone 390 |
 
 ## Capture commands
 

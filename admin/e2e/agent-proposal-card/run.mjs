@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -45,7 +46,7 @@ try {
 
   const replacement = page.getByTestId('model-replacement')
   await replacement.getByText('Choose a new model', { exact: true }).waitFor()
-  const replacementProof = resolve(REPO_ROOT, 'docs/done/2026-09-30-model-replacement-card')
+  const replacementProof = resolve(homedir(), '.nessie', 'testing', 'agent-proposal-card', 'screenshots')
   await mkdir(replacementProof, { recursive: true })
   await replacement.screenshot({ path: resolve(replacementProof, 'desktop.png') })
   await replacement.getByRole('combobox').selectOption('new-provider-model')

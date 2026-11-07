@@ -18,12 +18,12 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const adminRoot = resolve(import.meta.dirname, '..', '..')
-const repoRoot = resolve(adminRoot, '..')
-const shots = resolve(repoRoot, 'docs', 'plans', '2026-09-15-spreadsheets-ironcalc', 'spike-cd')
+const shots = resolve(homedir(), '.nessie', 'testing', 'spreadsheets-ironcalc', 'spike-cd')
 const port = Number(process.env.NAV_E2E_ADMIN_PORT?.trim() || 5455)
 const url = `http://127.0.0.1:${port}/src/routes/__spike-spreadsheet/index.html`
 const adopt = process.env.SPIKE_ADOPT_SERVER === '1'

@@ -1,11 +1,13 @@
-// Re-capture every screenshot the public site uses, from the running product.
+// Capture the marketing screenshots from the running product.
 //
 //   DATABASE_URL=… pnpm --filter @nessie/admin shots
 //
 // It brings up this checkout's API and admin, seeds the organisation the
-// pictures are of, walks `manifest.mjs`, and writes into
-// `web/public/screenshots/`. The point of automating it is that the website's
-// pictures stop being a thing someone cropped by hand eighteen months ago: a
+// pictures are of, walks `manifest.mjs`, and writes into `MARKETING_SHOTS_DIR`
+// (default `~/.nessie/testing/marketing-shots`). Screenshots never enter the
+// repository; the site no longer shows these since the 3D desktop left it.
+// The point of automating it is that the website's pictures stop being a
+// thing someone cropped by hand eighteen months ago: a
 // UI change that breaks a shot breaks this run, loudly, with the selector that
 // no longer matches.
 //
@@ -13,17 +15,18 @@
 // because the transparency is the deliverable and a rendered thumbnail cannot
 // show it.
 import { mkdir, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
+import { databaseUrl } from '../navigation/lib/config.mjs'
 import { readBootstrapToken, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { assertRounded } from './alpha.mjs'
 import { FREEZE_CSS, captureElement, captureWindow } from './capture.mjs'
 import { seedMarketingOrganisation } from './fixture.mjs'
 import { THEMES, shots } from './manifest.mjs'
 
-const OUT = resolve(REPO_ROOT, 'web', 'public', 'screenshots')
+const OUT = process.env.MARKETING_SHOTS_DIR || resolve(homedir(), '.nessie', 'testing', 'marketing-shots')
 const ADMIN_URL = 'http://127.0.0.1:5455'
 const API_URL = 'http://127.0.0.1:5454'
 
@@ -176,7 +179,7 @@ const run = async () => {
     await stopProcess(api)
   }
 
-  console.log(`\n${taken.length}/${shots.length} captured into web/public/screenshots`)
+  console.log(`\n${taken.length}/${shots.length} captured into ${OUT}`)
   if (failed.length > 0) {
     console.log(`${failed.length} failed:`)
     for (const entry of failed) console.log(`  ${entry.name}: ${entry.reason.split('\n')[0]}`)
