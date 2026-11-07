@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
   requestExecutorSessionAction, readExecutorSessionAction,
-  listExecutorSessionShares, changeExecutorSessionShare, publishExecutorSessionChanges,
+  changeExecutorSessionShare, publishExecutorSessionChanges,
 } from '@nessie/executor-manage'
 import {
   ExecutorSessionActionBodySchema, ExecutorSessionActionStatusSchema,
@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
+import { prepareExecutorSessionRecipient, readExecutorSessionShares } from './executor-session-people.js'
 
 const ParamsSchema = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 
@@ -38,7 +39,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     reply.header('Cache-Control', 'no-store')
     try {
       return createApiResponse(ExecutorSessionSharesSchema.parse(
-        await listExecutorSessionShares(deps.prisma, actor, params),
+        await readExecutorSessionShares(deps, actor, params),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -52,7 +53,8 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const body = parseInput(z.object({ email: z.string().email().max(320) }).strict(), request.body, reply)
     if (!params || !body) return reply
     try {
-      await changeExecutorSessionShare(deps.prisma, actor, params, body)
+      const { change, prepared } = await prepareExecutorSessionRecipient(deps, actor, params, body.email)
+      await changeExecutorSessionShare(deps.prisma, actor, params, change, prepared)
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
