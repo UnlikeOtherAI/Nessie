@@ -41,9 +41,9 @@ export const Checkbox = ({
     <input
       aria-describedby={description ? `${id}-description` : undefined}
       checked={checked}
-      // Keep the input above its stretched label for pointer/WebMCP hit testing. The isolated row confines z-[1];
+      // Keep the input above its stretched label for pointer/WebMCP hit testing. The isolated row confines its stack layer;
       // order-first keeps the input on the left without relying on DOM paint order.
-      className={`${row || touch ? 'relative z-[1] order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
+      className={`${row || touch ? 'relative z-[var(--layer-stack)] order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
       disabled={disabled}
       id={id}
       onChange={(event) => onChange(event.target.checked)}
