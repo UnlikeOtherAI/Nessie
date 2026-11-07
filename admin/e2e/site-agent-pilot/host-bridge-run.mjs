@@ -33,10 +33,13 @@ try {
       }
       return route.fulfill({ json: { data: { token: 'fixture-frame-token', frameRefreshToken: 'f'.repeat(43) } } })
     })
-    await context.route('**/api/site-agent/**', route => route.fulfill({ json: { data: {
-      installationPublicId: publicId, hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL,
-      framePath: `/site-agent/embed/${publicId}`, enabled: true, canTeach: true,
-    } } }))
+    await context.route('**/api/site-agent/**', route => {
+      const bootstrap = new URL(route.request().url()).pathname.endsWith('/bootstrap')
+      return route.fulfill({ json: { data: { installationPublicId: publicId,
+        hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL, framePath: `/site-agent/embed/${publicId}`,
+        ...(!bootstrap ? { enabled: true, canTeach: true } : {}),
+      } } })
+    })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
