@@ -90,8 +90,23 @@ export const useModalA11y = (
       }
     }
 
+    // Disabling or removing the focused control can send focus to the body.
+    // Keep that loss inside the dialog without stealing focus from a newer
+    // overlay, whose control will already be the document's active element.
+    let active = true
+    const onFocusOut = () => {
+      queueMicrotask(() => {
+        if (active && panel.isConnected && document.activeElement === document.body) {
+          panel.focus({ preventScroll: true })
+        }
+      })
+    }
+
+    panel.addEventListener('focusout', onFocusOut)
     panel.addEventListener('keydown', onKeyDown)
     return () => {
+      active = false
+      panel.removeEventListener('focusout', onFocusOut)
       panel.removeEventListener('keydown', onKeyDown)
       start.remove()
       end.remove()

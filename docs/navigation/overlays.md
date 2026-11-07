@@ -208,7 +208,9 @@ edge-anchored over a scrim.
 
 `Dialog.dismissDisabled` also disables and dims the close button and removes
 it from keyboard navigation; the scrim, Escape and Back remain refused through
-the same overlay gate. `ConfirmDialog` can separately disable its confirm action
+the same overlay gate. If a focused control becomes disabled or is removed,
+the focus trap returns focus to its panel when the browser drops it onto the
+page body. A newer overlay that already owns focus keeps it. `ConfirmDialog` can separately disable its confirm action
 while keeping Cancel available, and can opt into stacked phone actions for long
 translated labels. These options do not change ordinary confirmation layouts.
 
