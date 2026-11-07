@@ -95,3 +95,24 @@ test('identical months are skipped without reading their indexes or note bodies'
     assert.equal(paths.length, 2)
   } finally { globalThis.fetch = saved }
 })
+
+test('ten thousand historical PRs load only the newly added note body', async () => {
+  const f = fixture()
+  const history = Array.from({ length: 10_000 }, (_, index) =>
+    f.note('2026-11-01-installed-' + String(index).padStart(5, '0')))
+  const added = f.note('2026-11-07-new-change')
+  f.catalog(current, [f.month(history)])
+  f.catalog(target, [f.month([...history, added])])
+  const saved = globalThis.fetch
+  const paths: string[] = []
+  globalThis.fetch = async (input) => {
+    const path = String(input); paths.push(path)
+    return new Response(f.files.get(path))
+  }
+  try {
+    const result = await createReleaseNotesReader(current, target)(new AbortController().signal)
+    assert.equal(result.notes.length, 1)
+    assert.equal(result.notes[0]?.id, added.id)
+    assert.equal(paths.length, 5, 'two catalogs, two changed monthly indexes and one new note')
+  } finally { globalThis.fetch = saved }
+})
