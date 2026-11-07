@@ -163,7 +163,7 @@ test('the issues lane hands over to the comment lane, which resolves issue numbe
   ])
   const adapter = adapterWith(transport)
   const first = await adapter.fetchPage(ctx, repo,
-    { phase: 'initial', repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true }, { syncWindowDays: 30 })
+    { phase: 'initial', githubRepositoryImportVersion: 3 }, { syncWindowDays: 30 })
   assert.equal(first.hasMore, true)
   assert.equal(first.checkpoint.lane, 'comments')
   assert.equal(first.checkpoint.commentsSince, '1970-01-01T00:00:00.000Z')
@@ -172,7 +172,7 @@ test('the issues lane hands over to the comment lane, which resolves issue numbe
   assert.deepEqual(second.comments?.map((c) => [c.externalId, c.issueExternalId]), [['901', 'I_node17']])
   assert.equal(second.hasMore, false)
   assert.equal(second.checkpoint.lane, 'items')
-  assert.equal(second.checkpoint.repositoryHistoryBackfilled, true)
+  assert.equal(second.checkpoint.githubRepositoryImportVersion, 3)
   // The clock advances past every row read, less a minute of overlap.
   assert.equal(second.checkpoint.commentsSince, '2026-09-04T23:59:00.000Z')
   const laneUrl = new URL(calls[1]?.input.url as string)
@@ -190,13 +190,13 @@ test('a full comment page keeps the lane open on the next page number', async ()
   ])
   const checkpoint: SyncCheckpoint = {
     phase: 'incremental', lane: 'comments', commentsSince: '2026-09-01T00:00:00.000Z',
-    repositoryHistoryBackfilled: true, githubClosedStatesBackfilled: true,
+    githubRepositoryImportVersion: 3,
   }
   const next = await adapterWith(transport).fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
   assert.equal(next.hasMore, true)
   assert.equal(next.checkpoint.lane, 'comments')
   assert.equal(next.checkpoint.commentsCursor, '2')
-  assert.equal(next.checkpoint.repositoryHistoryBackfilled, true)
+  assert.equal(next.checkpoint.githubRepositoryImportVersion, 3)
   assert.equal(next.checkpoint.commentsSince, '2026-09-01T00:00:00.000Z')
   assert.equal(next.comments?.length, GITHUB_COMMENT_PAGE_SIZE)
 })

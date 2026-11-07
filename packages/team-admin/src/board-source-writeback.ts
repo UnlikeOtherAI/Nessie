@@ -1,3 +1,4 @@
+import { withLockedInboundItem } from './board-source-item-lock.js'
 import { providerName } from './board-source-assignee-writeback.js'
 export { resolveOutboundAssignee } from './board-source-assignee-writeback.js'
 import { boardSourceResultAuthorityFor } from './board-source-result-authority.js'
@@ -234,8 +235,17 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     // nothing — right for fields the caller then writes itself, but labels are
     // links the caller does not own. The source-owned subset is mirrored from
     // what the provider actually stored, never from what was asked for.
-    if (change.labelIds !== undefined && mapsNativeLabels(fieldMappings)) {
-      await syncTaskSourceLabels(prisma, source, taskId, echo.labels, { recordEvent: false })
+    if (mapsNativeLabels(fieldMappings)) {
+      await withLockedInboundItem(prisma, { id: source.id, organizationId: source.organizationId,
+        projectId: source.projectId, sourceAuthority: boardSourceResultAuthorityFor(context) }, echo,
+      async (tx, current, existing) => {
+        if (!current || current.healthState === 'paused' || current.board?.archivedAt
+          || !existing || existing.taskId !== taskId || existing.task.board?.archivedAt
+          || parseLinearBoardConfig(current.linearBoardConfig)
+          || !mapsNativeLabels(parseFieldMappings(current.fieldMappings))) return
+        await syncTaskSourceLabels(tx, current, { id: taskId, boardId: existing.task.boardId }, echo.labels,
+          { recordEvent: false })
+      }, async () => null)
     }
     return { ok: true }
   },

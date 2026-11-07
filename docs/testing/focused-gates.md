@@ -140,7 +140,7 @@ never runs in CI. See [homepage team links](home-team-links/README.md).
 
 ## Protected credential-authority promotion
 
-GitHub board sources: [deployment credentials and open-issue import gates](github-board-sources.md)
+GitHub board sources: [deployment credentials, issue workflow and history-import gates](github-board-sources.md)
 cover atomic credential updates, rejected input, secret-free transport,
 all-age open issues, checkpoint recovery and subsequent polling.
 

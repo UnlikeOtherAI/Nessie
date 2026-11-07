@@ -54,7 +54,7 @@ for (const name of ['desktop', 'phone']) {
       && !showExisting && !new URL(request.url()).searchParams.get('boardId')) return json([])
     if (path === `/api/projects/${ids.project}/sources` && request.method() === 'POST') {
       attached = request.postDataJSON()
-      return json({ id: ids.source })
+      return json(fixtures.attachRepository(attached))
     }
     return fixtures.respond(route, request)
   }
@@ -115,13 +115,26 @@ for (const name of ['desktop', 'phone']) {
     assert.equal(attached.boardId, ids.localBoard)
     assert.equal(attached.connectionId, ids.connection)
     assert.equal(attached.container.repo, 'product')
+    await page.getByRole('button', { name: 'GitHub · UnlikeOtherAI/product', exact: true }).click()
+    assert.equal(await page.getByRole('radiogroup', { name: 'Write mode' })
+      .getByRole('radio', { name: 'Read & write', exact: true }).getAttribute('aria-checked'), 'true')
+    const openBoard = page.getByRole('button', { name: 'Open board', exact: true })
+      .or(page.getByRole('link', { name: 'Open board', exact: true }))
+    await openBoard.click()
+    await page.locator('[data-kanban-column]').first().waitFor()
+    assert.equal(await page.locator('[data-kanban-column]').count(), 3)
+    const names = await page.locator('[data-kanban-column]').evaluateAll(columns =>
+      columns.map(column => column.innerText.split('\n')[0]))
+    assert.deepEqual(names, ['OPEN', 'IN PROGRESS', 'CLOSED'])
+    if (name === 'phone') await page.locator('[data-kanban-column]').nth(1).scrollIntoViewIfNeeded()
+    await shot('repository-board')
     // Existing alert links resolve the original source's board.
     await page.goto(url + '/projects/' + ids.project + '/settings?section=sources&source=' + ids.source)
     await page.waitForURL('**/boards/' + ids.board + '/settings?tab=sources&source=' + ids.source)
     await page.getByRole('button', { name: 'Linear · UnlikeOtherAI QA Linear product delivery' }).waitFor()
     await shot('existing-source')
     assert.deepEqual(errors, [])
-    console.log(`${name}: inline GitHub setup, rejected token recovery, repository selection and board attachment passed`)
+    console.log(`${name}: inline GitHub setup, rejected token recovery, repository selection, automatic workflow columns and board attachment passed`)
   } catch (error) { console.error(await page.locator('body').innerText()); await shot('failure'); throw error
   } finally { await context.close(); await browser.close() }
 }

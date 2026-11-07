@@ -613,12 +613,15 @@ should be exposed through remote MCP runners instead of direct cloud callbacks.
 
 ### Project board sources (Jira, Linear, Trello, GitHub)
 
-GitHub repository issues have Open and Done lifecycle columns. Both completed
-and not-planned closures suggest Done; the closure reason remains on the source
-record. Closed issues are not archived by the provider. Existing imports reread
-repository history once after this correction, preserving their issue and comment
-clocks and the saved comment page. Explicit source mappings still decide the
-Nessie stage.
+GitHub repository boards use Open, In Progress and Closed. The reserved
+`in-progress` label puts an open issue in In Progress; closed issues always
+render in Closed. Moving a ticket in Nessie updates the GitHub state and adds or
+removes that label, creating its definition on first use. Closing an issue on
+GitHub leaves any progress label unchanged. New repository sources use read/write
+mode; existing read-only choices remain explicit. Dedicated repository boards
+initialize these three columns automatically; mixed boards keep their layout.
+Versioned history recovery repairs existing mirrors without rewinding either
+sync clock or dropping the saved comment page.
 
 
 A project's boards can mirror work from another system

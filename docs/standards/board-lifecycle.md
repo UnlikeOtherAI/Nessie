@@ -70,6 +70,11 @@ filtering. GET /api/projects/:projectId/boards?archived=true is the archive
 directory. Removal records the disposition and ticket count in the audit
 transaction.
 
+GitHub repository connections initialize Open, In Progress and Closed on a
+dedicated source board. Existing column identities are reused; mixed boards
+keep their established layout. The label/state contract and focused checks are
+in [GitHub board sources](../testing/github-board-sources.md#repository-issue-workflow).
+
 ## Verification
 
 The board-lifecycle database suite covers destructive confirmation,
