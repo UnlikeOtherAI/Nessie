@@ -40,6 +40,9 @@ their row boundaries and numeric alignment through the shared DataTable;
 non-tabular records use RowList. Fields and commit actions use the shared form
 primitives. Financial list paging sits in PageFooter and retains `page` and
 `limit` in the route; authored second-page routes remain accepted entry points.
+Receipt editors retain their explicit record in the declared `receipt` query
+state. Fields, authored visibility, actions and Back read the same scoped record;
+receipt identity is independent of the previously selected cash movement.
 Weekly, yearly and custom recurrence editors show only the end-count or end-date
 field selected by Ends. Switching the option retains each local draft value.
 Template editors contribute the owning Templates page's guidance to shared Help,
