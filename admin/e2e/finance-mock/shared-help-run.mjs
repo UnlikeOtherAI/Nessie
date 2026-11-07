@@ -11,6 +11,7 @@ await mkdir(output, { recursive: true })
 const server = await startFinanceMockServer()
 const browser = await launchBrowser()
 const results = []
+const baseline = process.env.FINANCE_CAPTURE_BASE === '1'
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
@@ -34,15 +35,26 @@ try {
       return result.value
     }
     await at('overview')
-    assert.equal(await page.getByText('Chat about this page', { exact: true }).count(), 0)
-    assert.equal(await page.getByRole('button', { name: 'Close panel', exact: true }).count(), 0)
-    if (width === 390) await invoke('help_show', { mode: 'help' })
+    if (!baseline) {
+      assert.equal(await page.getByText('Chat about this page', { exact: true }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Close panel', exact: true }).count(), 0)
+    }
+    if (width === 390) {
+      if (baseline) await page.getByRole('button', { name: 'Help / chat', exact: true }).click()
+      else await invoke('help_show', { mode: 'help' })
+    }
     const rail = page.locator('[data-testid="help-rail"]:visible')
-    await rail.getByText('Reports count each transaction once.', { exact: false }).waitFor()
+    await page.getByText('Reports count each transaction once.', { exact: false }).first().waitFor()
+    await page.locator('nav[aria-label="Finance"]').waitFor({ state: 'attached' })
+    await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: resolve(output, `overview-help-${width}.png`), animations: 'disabled' })
-    await rail.getByText('Assistant', { exact: true }).click()
+    if (baseline) {
+      if (width === 390) await page.keyboard.press('Escape')
+      await invoke('help_show', { mode: 'chat' })
+    } else await rail.getByText('Assistant', { exact: true }).click()
     await rail.getByRole('button', { name: 'Try again', exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `overview-chat-${width}.png`), animations: 'disabled' })
+    if (baseline) { await context.close(); continue }
     await at('account')
     assert.equal(await page.getByText('Chat about this page', { exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Assistant', exact: true }).click()
@@ -65,8 +77,19 @@ try {
     assert.equal((await invoke('page_click', { ref: clear.ref })).status, 'dispatched')
     await page.waitForFunction(() => document.querySelector('input[id]')?.value !== 'WebMCP supplier')
     assert.equal((await invoke('page_fill', { fields: [{ ref: oldRef, value: 'stale edit' }] })).status, 'failed')
+    snapshot = await inspect()
+    const currency = snapshot.controls.find(control => control.name === 'Currency')
+    assert.equal((await invoke('page_select', { ref: currency.ref, value: 'EUR' })).status, 'dispatched')
+    assert.equal(await page.getByLabel('Currency', { exact: true }).inputValue(), 'EUR')
+    assert.equal((await invoke('page_scroll', { direction: 'down', amount: 500 })).status, 'dispatched')
+    await at('overview_customise')
+    snapshot = await inspect()
+    const checkbox = snapshot.controls.find(control => control.role === 'checkbox' && control.name === 'Receipts needing review')
+    assert.ok(checkbox)
+    assert.equal((await invoke('page_click', { ref: checkbox.ref })).status, 'dispatched')
+    assert.equal(await page.getByRole('checkbox', { name: 'Receipts needing review', exact: true }).isChecked(), false)
     results.push({ width, flows: ['shared Help', 'automatic Chat recovery', 'no-guidance Chat',
-      'native WebMCP inspect/fill/click', 'stale ref rejection'], errors, backendRequests: requests })
+      'native WebMCP inspect/fill/click/select/scroll/checkbox', 'stale ref rejection'], errors, backendRequests: requests })
     assert.deepEqual(errors, [])
     assert.deepEqual(requests, [])
     await context.close()
