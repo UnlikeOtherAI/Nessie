@@ -1,4 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
+import { useTranslation } from 'react-i18next'
 import { createPageTools, registerPageWebMcp, type PageTools } from '@nessie/site-agent-browser'
 import { captureSiteAgentPublicationContext, SiteAgentPageSchema, type SiteAgentChatInput,
   type SiteAgentPage, type SiteAgentPublicationContext } from '@nessie/schemas'
@@ -34,6 +35,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   siteOrigin?: string
   chatApi?: SiteAgentChatApi
 }) => {
+  const { i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage ?? i18n.language
   const defaultApi = useSiteAgentChatApi(endpoint, siteOrigin)
   const api: SiteAgentChatApi = chatApi ?? defaultApi
   const sessionCanSend = useSyncExternalStore(api.session?.subscribe ?? subscribeNever,
@@ -66,8 +69,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const inference = useRef<SiteAgentChatMessage[]>([])
   const awaitingInput = useRef(false)
   const mounted = useRef(true)
-  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport, fallbackOpen })
-  latest.current = { api, location, navigation, setMode, enabled, wide, transport, fallbackOpen }
+  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport, fallbackOpen, locale })
+  latest.current = { api, location, navigation, setMode, enabled, wide, transport, fallbackOpen, locale }
 
   const currentRail = useCallback(() => [...rails.current.values()].find((rail) =>
     rail.path === latest.current.location.pathname), [])
@@ -250,7 +253,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         let answer
         try {
           answer = await latest.current.api.chat(
-            { page, messages: context.messages, ...(progress.length ? { progress } : {}),
+            { page, locale: latest.current.transport?.getLanguage?.() || latest.current.locale,
+              messages: context.messages, ...(progress.length ? { progress } : {}),
               ...(context.result ? { result: context.result } : {}) },
             controller.signal,
           )

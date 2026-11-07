@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:site-agent-language": "node --test --import tsx test/site-agent-model-contract.test.ts",
     "test:build-declarations": "node --test --import tsx test/build-declaration-boundary.test.ts",
     "test:agent-mentions": "node --test --test-concurrency=1 --import tsx test/message-mentions.test.ts test/message-idempotency.test.ts test/org-wide-mentions-postgres.test.ts test/agent-invite-reply.test.ts",
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx test/client-tasks-db.test.ts test/comms-deepcrm-resolution.test.ts test/clients-identity-agent.test.ts",
@@ -14,6 +15,7 @@
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-host-identity-db.test.ts test/site-agent-host-history-db.test.ts test/site-agent-script.test.ts test/site-agent-operator-origin.test.ts test/site-agent-surface.test.ts test/site-agent-session-handoff.test.ts test/site-agent-frame-session-db.test.ts test/site-agent-installation-origin.test.ts test/site-agent-installations-db.test.ts test/site-agent-pilot-config.test.ts test/site-agent-model-contract.test.ts test/site-agent-model-tools.test.ts test/site-agent-decision-client.test.ts test/site-agent-pilot-db.test.ts test/site-agent-capability-version-db.test.ts test/site-agent-publication-context-db.test.ts test/site-agent-procedure-review.test.ts test/site-agent-procedure-wire.test.ts test/site-agent-member-billing-wire.test.ts test/uoa-request-authorization.test.ts test/agent-documents-route.test.ts test/agent-avatar.test.ts test/mcp-site-pages.test.ts test/mcp-tool-scopes.test.ts",
     "test:selected-team-admission": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/uoa-membership-authentication-postgres.test.ts",
     "test:mcp-team-admission": "node --test --test-concurrency=1 --import tsx test/mcp-endpoint-team-admission.test.ts test/mcp-connection-teams.test.ts",
+    "test:mcp-ticket-operations": "node --test --test-concurrency=1 --import tsx test/mcp-task-assignment-db.test.ts test/mcp-board-writes.test.ts test/mcp-managed-board-writes-db.test.ts test/mcp-tool-scopes.test.ts",
     "test:mcp-crm": "node --test --test-concurrency=1 --import tsx test/mcp-crm-records-postgres.test.ts test/mcp-tool-scopes.test.ts test/mcp-listings.test.ts",
     "test:clients-management": "node --test --test-concurrency=1 --import tsx test/mcp-oauth-rules.test.ts test/clients-management-postgres.test.ts test/mcp-crm-records-postgres.test.ts test/mcp-crm-decisions-postgres.test.ts test/deepcrm-approval-postgres.test.ts test/comms-crm-journal-db.test.ts test/client-profiles-deepcrm-db.test.ts test/crm-create-recovery-postgres.test.ts test/comms-crm-records-providers.test.ts test/mcp-tool-scopes.test.ts test/crm-record-watch-db.test.ts test/client-tasks-db.test.ts",
     "test:mcp-oauth": "node --test --test-concurrency=1 --import tsx test/mcp-oauth-rules.test.ts test/mcp-oauth-authorization-postgres.test.ts test/mcp-oauth-multi-team-postgres.test.ts test/mcp-connection-teams.test.ts test/mcp-clients-tools-postgres.test.ts test/mcp-resource-metadata.test.ts test/mcp-discovery.test.ts test/mcp-request-size.test.ts test/mcp-listings.test.ts test/mcp-device-authorization.test.ts test/mcp-agent-credential.test.ts test/mcp-tool-scopes.test.ts",
@@ -172,9 +174,11 @@
     "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx test/crm-record-watch-db.test.ts",
     "test:thread-stream": "node --test --test-concurrency=1 --import tsx test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts test/realtime-delivery-revocation.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/build-declaration-boundary.test.ts test/system-agent-conversation-db.test.ts test/document-package-archive.test.ts test/custom-theme-archive.test.ts test/knowledge-package-routes.test.ts test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts",
+    "test:empty-document-folders": "node --test --test-concurrency=1 --import tsx test/knowledge-tasks.test.ts test/knowledge-archive-folders.test.ts",
     "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/task-document-links.test.ts test/knowledge-tasks.test.ts test/knowledge-transfers.test.ts test/knowledge-transfers-refusals.test.ts test/knowledge-transfers-copy.test.ts",
     "test:project-archives": "node --test --test-concurrency=1 --import tsx test/project-archive.test.ts",
-    "test:computer-data": "node --test --import tsx test/executor-computer-data-routes.test.ts test/executor-daemon-socket.test.ts test/executor-daemon-socket-db.test.ts test/executor-session-realtime.test.ts"
+    "test:computer-data": "node --test --import tsx test/executor-computer-data-routes.test.ts test/executor-daemon-socket.test.ts test/executor-daemon-socket-db.test.ts test/executor-session-realtime.test.ts",
+    "test:appearance-navigation": "node --test --import tsx test/navigation-sections.test.ts test/preferences-merge.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

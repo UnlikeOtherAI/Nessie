@@ -11,6 +11,7 @@ import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
+import { QueryState } from '../components/shared/QueryState'
 import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
 import { BILLING_REGION_INTENT, useBillingRegion } from '../facades/billing/region'
 import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
@@ -93,6 +94,8 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
       />
 
       <PageBody>
+        <QueryState query={billingCapability} errorLabel={t('recovery.unavailable')} loadingLabel={t('credits.loading')}>
+          {() => billingCapability.data && <>
           {showReturn && (
             <div data-testid="uoa-billing-checkout-return">
               <Notice padding="lg" role={needsAttention ? 'alert' : 'status'} tone={returnTone}>
@@ -160,6 +163,8 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
           ) : (
             canReadStatement && <UoaBillingStatementPanel />
           )}
+          </>}
+        </QueryState>
       </PageBody>
     </section>
   )

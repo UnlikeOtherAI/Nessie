@@ -292,7 +292,7 @@ const useOpenableProps = (task: TaskCardDisplayRecord, onOpen: (task: TaskCardDi
   const { t } = useTranslation('projects')
   return {
     'aria-label': t('task.openNamed', { name: task.title ?? task.purpose ?? t('task.untitled') }),
-    'data-kanban-card': true,
+    'data-kanban-card': task.id,
     onClick: () => onOpen(task),
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
       if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return

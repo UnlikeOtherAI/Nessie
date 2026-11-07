@@ -268,7 +268,8 @@
       "description": "Legt das Nessie-Symbol auf dem Home-Bildschirm dieses Telefons fest.",
       "dark": "Dunkel",
       "light": "Hell",
-      "group": "Startbildschirm"
+      "group": "Startbildschirm",
+      "availableInApp": "Ändern Sie das Home-Bildschirmsymbol in einer unterstützten Nessie-App auf dem iPhone oder iPad."
     },
     "custom": {
       "upload": "Eigenes Design hochladen",
@@ -293,6 +294,35 @@
       "failed": "Das Design konnte nicht gespeichert werden.",
       "reading": "Wird gelesen…",
       "uploading": "Wird hochgeladen…"
+    },
+    "tabs": {
+      "colours": "Farben",
+      "sections": "Bereiche",
+      "styles": "Stile"
+    },
+    "sections": {
+      "description": "Ordnen Sie Ihre Navigation für dieses Team. Ihre Reihenfolge und Projektverknüpfungen gelten auf allen Ihren Geräten.",
+      "addProject": "Projekt hinzufügen",
+      "addShortcut": "Verknüpfung hinzufügen",
+      "chooseProject": "Projekt auswählen",
+      "searchProjects": "Projekte suchen",
+      "noProjects": "Keine Projekte verfügbar.",
+      "loadFailed": "Projekte konnten nicht geladen werden.",
+      "nativeUpdate": "Aktualisieren Sie die Nessie-App, um diese Reihenfolge auf die nativen Tabs anzuwenden.",
+      "section": "Bereich",
+      "order": "Reihenfolge",
+      "table": "Navigationsbereiche",
+      "moveUp": "{{name}} nach oben verschieben",
+      "moveDown": "{{name}} nach unten verschieben",
+      "reorder": "{{name}} neu anordnen",
+      "remove": "Verknüpfung {{name}} entfernen",
+      "dragInstructions": "Drücken Sie die Leertaste, um einen Bereich aufzunehmen, die Pfeiltasten zum Verschieben und erneut die Leertaste zum Ablegen. Mit Escape brechen Sie ab.",
+      "dragging": "{{name}} wird verschoben.",
+      "position": "Position {{position}}.",
+      "orderUpdated": "Reihenfolge der Bereiche aktualisiert.",
+      "cancelled": "Neuordnung abgebrochen.",
+      "saveFailed": "Ihre Reihenfolge konnte nicht gespeichert werden. Die vorherige Reihenfolge wurde wiederhergestellt.",
+      "allProjectsAdded": "Alle Ihre Projekte sind bereits in Ihrer Navigation."
     }
   },
   "statuses": {

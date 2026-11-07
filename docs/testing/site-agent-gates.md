@@ -11,6 +11,14 @@ centred spinner and ordinary message submission. `HELP_LAYOUT_BASE=1` captures
 the same states on the base revision without asserting the new layout. The
 fixture controls chat and admission; it does not prove live authentication or
 model responses. Run the protected-frame journey for frame transport changes.
+The local-only `test:e2e:site-agent-locale` journey opens the real protected frame,
+switches all seven interface locales at desktop/phone widths, checks translated
+greetings and draft/frame continuity, and sends Japanese while the app is English.
+Its provider response is synthetic; it proves locale and human-message transport,
+not real-model language compliance. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside
+the checkout. The SDK embed journey also checks language updates preserve the
+page epoch and draft. API `test:site-agent-language` through Turbo checks the
+default-locale and unrestricted human-language prompt/schema contract.
 
 The versioned capability index and semantic editor/canvas owners are catalogued
 in [capability verification](site-agent-capabilities.md). Run the SDK's ordinary

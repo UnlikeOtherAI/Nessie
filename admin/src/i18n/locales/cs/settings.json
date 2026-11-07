@@ -268,7 +268,8 @@
       "description": "Nastaví ikonu Nessie na ploše tohoto telefonu.",
       "dark": "Tmavá",
       "light": "Světlá",
-      "group": "Domovská obrazovka"
+      "group": "Domovská obrazovka",
+      "availableInApp": "Ikonu na ploše můžete změnit v podporované aplikaci Nessie na iPhonu nebo iPadu."
     },
     "custom": {
       "upload": "Nahrát vlastní motiv",
@@ -293,6 +294,35 @@
       "failed": "Motiv se nepodařilo uložit.",
       "reading": "Načítání…",
       "uploading": "Nahrávání…"
+    },
+    "tabs": {
+      "colours": "Barvy",
+      "sections": "Sekce",
+      "styles": "Styly"
+    },
+    "sections": {
+      "description": "Uspořádejte si navigaci pro tento tým. Pořadí a zkratky projektů se přenesou na všechna vaše zařízení.",
+      "addProject": "Přidat projekt",
+      "addShortcut": "Přidat zkratku",
+      "chooseProject": "Vyberte projekt",
+      "searchProjects": "Hledat projekty",
+      "noProjects": "Žádné projekty nejsou k dispozici.",
+      "loadFailed": "Projekty se nepodařilo načíst.",
+      "nativeUpdate": "Pro použití tohoto pořadí v nativních záložkách aktualizujte aplikaci Nessie.",
+      "section": "Sekce",
+      "order": "Pořadí",
+      "table": "Sekce navigace",
+      "moveUp": "Posunout {{name}} nahoru",
+      "moveDown": "Posunout {{name}} dolů",
+      "reorder": "Změnit pořadí: {{name}}",
+      "remove": "Odebrat zkratku {{name}}",
+      "dragInstructions": "Stisknutím mezerníku uchopíte sekci, šipkami ji přesunete a dalším stisknutím mezerníku ji umístíte. Klávesou Escape akci zrušíte.",
+      "dragging": "Přesouvání: {{name}}.",
+      "position": "Pozice {{position}}.",
+      "orderUpdated": "Pořadí sekcí bylo aktualizováno.",
+      "cancelled": "Změna pořadí zrušena.",
+      "saveFailed": "Pořadí sekcí se nepodařilo uložit. Bylo obnoveno předchozí pořadí.",
+      "allProjectsAdded": "Všechny vaše projekty už jsou v navigaci."
     }
   },
   "statuses": {

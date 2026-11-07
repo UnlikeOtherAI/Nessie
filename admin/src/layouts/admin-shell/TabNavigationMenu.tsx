@@ -1,9 +1,10 @@
+import { readNativeShellInfo } from '../../lib/native-shell'
 import { useEffect, type RefObject } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from '../../components/shared/PageHeaderActionMenu'
 import { toPublishedBar } from '../../components/shared/screen-bar-actions'
-import { useSectionFeatures } from '../../navigation/useSectionFeatures'
+import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useNavLabel } from '../../navigation/useNavLabel'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
@@ -24,12 +25,12 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
   const { items } = useSectionFeatures()
   // Installed wrappers own four fixed tabs and reach Finance through Clients.
   // Browser tabs use the filtered order.
-  const sections = native
+  const sections = native && !readNativeShellInfo()?.navigationTabs
     ? items.filter(item => !['channels', 'comms', 'finance', 'projects', 'knowledge'].includes(item.id))
     : items.slice(4)
   const published = toPublishedBar({ title: '', leading: null, onBack: null, navigate: () => {},
     actions: sections.map((item) => ({
-      id: item.id, priority: 10, label: navLabel(item.id), kind: 'link', href: item.to,
+      id: item.id, priority: 10, label: navLabel(item.id, item.label), kind: 'link', href: item.to,
       icon: item.id === 'search' ? 'search' : 'settings', selected: item.isActive(location.pathname),
     })) })
   useEffect(() => { onClose() }, [location.key, onClose])

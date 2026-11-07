@@ -7,7 +7,7 @@ import {
   DEFAULT_LAST_KNOWN_SCREEN,
   type LastKnownScreen,
 } from './native-shell-layout'
-import { TABS } from './tabs'
+import { TABS, type TabDef } from './tabs'
 
 const buildInput = () => {
   const state = {
@@ -257,4 +257,24 @@ test('both transient-menu states reach Android hardware Back independently of sc
   assert.equal(state.menuActive, true)
   handleNativeShellMessage({ type: 'nessie:transient-menu', active: false }, input)
   assert.equal(state.menuActive, false)
+})
+
+
+test('ordered native destinations select project shortcuts and retire on sign out', () => {
+  const { input, state } = buildInput()
+  let tabs: TabDef[] = TABS
+  const native = { ...input, get tabs() { return tabs }, setTabs: (next: TabDef[]) => { tabs = next } }
+  const id = '12345678-1234-4234-8234-123456789012'
+  input.currentPathRef.current = '/projects/' + id
+  handleNativeShellMessage({ type: 'nessie:navigation-tabs', tabs: [
+    { id: 'project:' + id, path: '/projects/' + id, title: 'Launch' },
+    { id: 'channels', path: '/channels', title: 'Channels' },
+  ] }, native)
+  assert.equal(tabs[0].key, 'project:' + id)
+  handleNativeShellMessage({ type: 'nessie:screen', section: 'projects', path: '/projects/' + id,
+    screenType: 'detail', title: 'Launch', hasBack: true, depth: 1 }, native)
+  assert.equal(state.index, 0)
+  handleNativeShellMessage({ type: 'nessie:route', path: '/login' }, native)
+  assert.equal(tabs, TABS)
+  assert.equal(state.index, 0)
 })
