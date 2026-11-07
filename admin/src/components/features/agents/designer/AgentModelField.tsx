@@ -10,6 +10,7 @@ import { ModelCombobox } from './ModelCombobox'
 import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
+import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
 import { Notice } from '../../../primitives/Notice'
 import { modelOptionUsesExecutor } from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
@@ -118,6 +119,8 @@ export const AgentModelField = ({
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
       {selected && modelOptionUsesExecutor(selected)
         ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
+      {selected && modelOptionUsesExecutor(selected) && !disabled
+        ? <LocalModelContextField onEntered={onSelect} option={selected} /> : null}
       {selected && needsReselect ? (
         <Notice data-testid="local-model-reselect" tone="warning">
           <span className="grid justify-items-start gap-2">

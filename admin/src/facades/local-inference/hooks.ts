@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { localInferenceKeys } from './keys'
+import { agentKeys } from '../agents/keys'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
@@ -72,6 +73,22 @@ export const useEnrollLocalInferenceDesktopHost = () => {
     mutationFn: (input: { displayLabel: string; publicKey: string }) =>
       apiClient.post<{ hostId: string; organizationId: string }>('/api/local-inference/hosts/enroll', input),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
+  })
+}
+
+/** The computer's owner enters a model's context window when its provider reports none.
+ * Every agent's model list refetches, so the model can be chosen with it at once. */
+export const useEnterLocalModelContext = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { hostId: string; modelName: string; contextTokens: number }) =>
+      apiClient.put(`/api/local-inference/hosts/${input.hostId}/model-context`,
+        { modelName: input.modelName, contextTokens: input.contextTokens }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: agentKeys.models }),
+      queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
+    ]),
   })
 }
 
