@@ -2,6 +2,16 @@
 
 Part of the [focused verification gates](focused-gates.md#site-agent-pilot).
 
+`pnpm --filter @nessie/admin test:e2e:page-assistant-layout` is a local-only
+headless source fixture for the shared rail, teaching notice, initial greeting,
+composer and admission loading state at 1280 and 390 px. Set
+`HELP_HEADER_EVIDENCE_DIR` outside the checkout; `NAV_E2E_ADMIN_PORT` selects
+an unused worktree port. It checks mouse/keyboard resizing, the hover pill,
+centred spinner and ordinary message submission. `HELP_LAYOUT_BASE=1` captures
+the same states on the base revision without asserting the new layout. The
+fixture controls chat and admission; it does not prove live authentication or
+model responses. Run the protected-frame journey for frame transport changes.
+
 The versioned capability index and semantic editor/canvas owners are catalogued
 in [capability verification](site-agent-capabilities.md). Run the SDK's ordinary
 `test` and `typecheck` through Turbo, the focused API/admin `test:site-agents`
