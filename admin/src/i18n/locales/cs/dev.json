@@ -362,6 +362,7 @@
     "accountUnnamed": "Název účtu není dostupný",
     "accountUnknown": "Účet není známý · zobrazeno pro každý počítač zvlášť",
     "windowResetsIn": "{{window}} · obnova za",
-    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu."
+    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu.",
+    "connectTitle": "Připojte počítač a sledujte jeho údaje"
   }
 }

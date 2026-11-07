@@ -357,6 +357,7 @@
     "accountUnnamed": "Account name unavailable",
     "accountUnknown": "Account unknown · shown per computer",
     "windowResetsIn": "{{window}} · reset in",
-    "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again."
+    "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again.",
+    "connectTitle": "Connect a computer to see its readings"
   }
 }

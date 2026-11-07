@@ -357,6 +357,7 @@
     "accountUnnamed": "Nome dell’account non disponibile",
     "accountUnknown": "Account sconosciuto · mostrato per computer",
     "windowResetsIn": "{{window}} · ripristino tra",
-    "accountReadFailed": "Impossibile leggere i limiti di {{program}} su {{computer}}. Accedi su quel computer e riprova."
+    "accountReadFailed": "Impossibile leggere i limiti di {{program}} su {{computer}}. Accedi su quel computer e riprova.",
+    "connectTitle": "Connetti un computer per vedere le sue letture"
   }
 }

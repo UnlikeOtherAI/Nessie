@@ -106,7 +106,12 @@ try {
       ['offline', 'page=computer&computer=11111111-0000-4000-8000-000000000003'],
     ]) {
       const page = await open(width, query)
-      if (name === 'first') await page.getByTestId('dev-dashboard').click()
+      if (name === 'first') {
+        await page.getByTestId('dev-dashboard').waitFor()
+        if (width === 1280) await page.getByRole('button', { name: 'Connect a computer', exact: true }).waitFor()
+        await capture(page, `first-root-${width}`)
+        await page.getByTestId('dev-dashboard').click()
+      }
       await page.getByTestId('computers-dashboard').waitFor()
       await page.waitForFunction(() => !document.querySelector('.monitor-machine[data-state="connecting"]'))
       if (name === 'first') await page.getByRole('button', { name: 'Connect a computer', exact: true }).waitFor()

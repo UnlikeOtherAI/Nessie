@@ -357,6 +357,7 @@
     "accountUnnamed": "Nombre de cuenta no disponible",
     "accountUnknown": "Cuenta desconocida · mostrada por ordenador",
     "windowResetsIn": "{{window}} · se restablece en",
-    "accountReadFailed": "No se pudieron leer los límites de {{program}} en {{computer}}. Inicia sesión allí e inténtalo de nuevo."
+    "accountReadFailed": "No se pudieron leer los límites de {{program}} en {{computer}}. Inicia sesión allí e inténtalo de nuevo.",
+    "connectTitle": "Conecta un ordenador para ver sus lecturas"
   }
 }
