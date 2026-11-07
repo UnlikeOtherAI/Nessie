@@ -70,6 +70,9 @@ success only after a validated `ARCHIVED` receipt and local source withdrawal.
 Lost receipt reads recover automatically. Refused mutations repeat only after
 **Try again**, using the same request UUID. Leaving an unconfirmed operation for
 sign-in retains its receipt. Confirmed completion clears that browser receipt.
+The failed page says **Archive not confirmed** and **Leave without confirming**;
+it never presents an unconfirmed archive as still running or complete. Pending
+headings name the team.
 Hosted browsers return to the shared sign-in origin rather than the archived
 team's route prefix; native shells use their existing sign-in route.
 

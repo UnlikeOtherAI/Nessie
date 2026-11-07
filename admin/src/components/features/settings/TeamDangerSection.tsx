@@ -61,7 +61,8 @@ const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
         {failed ? <Notice tone="danger" role="alert">{t('danger.failed', { team: teamName })}</Notice> : null}
       </div>}
       cancelLabel={t('danger.keepTeam')}
-      confirmLabel={t(pending ? 'danger.stopping' : step === 1 ? 'danger.firstConfirm' : 'danger.finalConfirm')}
+      confirmLabel={t(pending ? 'danger.stopping' : failed ? 'danger.retry'
+        : step === 1 ? 'danger.firstConfirm' : 'danger.finalConfirm')}
       destructive pending={pending} confirmDisabled={step === 2 && !finalReady} stackActionsOnPhone
       onCancel={() => { setFailed(false); setStep(0) }}
       onConfirm={() => {

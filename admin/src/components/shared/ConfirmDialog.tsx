@@ -85,8 +85,8 @@ export const ConfirmDialog = ({
       {body ? <div className="text-sm text-[color:var(--tx3)]">{body}</div> : null}
 
       <div className={stackActionsOnPhone
-        ? 'flex flex-col-reverse gap-2 pt-5 sm:flex-row sm:justify-end'
-        : 'flex justify-end gap-2 pt-5'}>
+        ? 'flex select-none flex-col-reverse gap-2 pt-5 sm:flex-row sm:justify-end'
+        : 'flex select-none justify-end gap-2 pt-5'}>
         <button
           ref={cancelRef}
           className="admin-button admin-button-secondary"

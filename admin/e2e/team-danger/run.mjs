@@ -36,8 +36,12 @@ try {
       }
       await page.getByTestId('team-danger-delete').waitFor()
     }
-    const screenshot = (state) => page.screenshot({ path: path.join(output, `${state}-${width}.png`),
-      fullPage: true, animations: 'disabled' })
+    const screenshot = async (state) => {
+      await page.waitForFunction(() => document.documentElement.dataset.appearance === 'ready'
+        && document.documentElement.dataset.theme === 'daylight')
+      return page.screenshot({ path: path.join(output, `${state}-${width}.png`),
+        fullPage: true, animations: 'disabled' })
+    }
     const calls = () => page.evaluate(() => window.teamDangerFixture.calls)
     await open()
     await screenshot('danger')
@@ -53,6 +57,7 @@ try {
     await page.getByRole('button', { name: 'Yes, continue' }).dblclick({ delay: 50 })
     await page.getByRole('dialog', { name: 'Are you really really sure?!', exact: true }).waitFor()
     assert.equal(await calls(), 0, 'A double-click on the first Yes must not submit the archive')
+    assert.equal(await page.evaluate(() => window.getSelection()?.toString()), '')
     await page.waitForFunction(() => !document.querySelector('[data-testid="confirm-dialog-confirm"]')?.disabled)
     await screenshot('final-confirmation')
     assert.equal(await calls(), 0)
@@ -102,6 +107,7 @@ try {
       await open('ready', language)
       await screenshot(`danger-${language}`)
       await page.getByTestId('team-danger-delete').click()
+      await screenshot(`first-confirmation-${language}`)
       await page.getByTestId('confirm-dialog-confirm').click()
       await page.waitForFunction(() => !document.querySelector('[data-testid="confirm-dialog-confirm"]')?.disabled)
       await screenshot(`final-confirmation-${language}`)
@@ -144,12 +150,13 @@ try {
       await page.getByTestId('confirm-dialog-confirm').click()
       if (state === 'failed') {
         await page.getByRole('alert').waitFor()
+        await page.getByRole('heading', { name: copy.failedTitle, exact: true }).waitFor()
         assert.equal(await page.getByRole('heading', { name: doneTitle, exact: true }).count(), 0)
         await screenshot(`receipt-refused${localeSuffix}`)
         await page.getByRole('button', { name: copy.retry, exact: true }).click()
         await page.waitForFunction(() => window.teamDangerFixture.calls === 2)
         assert.equal(await page.evaluate(() => new Set(window.teamDangerFixture.requestIds).size), 1)
-        await page.getByRole('button', { name: copy.continue, exact: true }).click()
+        await page.getByRole('button', { name: copy.leaveUnconfirmed, exact: true }).click()
         await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
         assert.notEqual(await page.evaluate(() => sessionStorage.getItem('nessie.team-archive-receipt.v1')), null,
           'Leaving an unconfirmed operation must retain its recovery receipt')
@@ -160,7 +167,7 @@ try {
           assert.equal(await page.getByRole('heading', { name: doneTitle, exact: true }).count(), 0)
         }
         if (state === 'pending') {
-          await page.getByRole('heading', { name: copy.pendingTitle, exact: true }).waitFor()
+          await page.getByRole('heading', { name: copy.pendingTitle.replaceAll('{{team}}', 'Design Studio'), exact: true }).waitFor()
           assert.equal(await page.getByRole('heading', { name: doneTitle, exact: true }).count(), 0)
           await screenshot(`receipt-pending${localeSuffix}`)
           await page.evaluate(() => window.teamDangerFixture.release())

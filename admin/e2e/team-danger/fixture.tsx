@@ -18,6 +18,7 @@ import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
+import { writePendingThemeChoice } from '../../src/lib/theme-storage'
 import '../../src/styles.css'
 
 if (!import.meta.env.DEV || import.meta.env.VITE_NESSIE_TEAM_DANGER_FIXTURE !== '1') {
@@ -25,6 +26,8 @@ if (!import.meta.env.DEV || import.meta.env.VITE_NESSIE_TEAM_DANGER_FIXTURE !== 
 }
 await initializeLocalization()
 const params = new URLSearchParams(location.search)
+// Match the signed-in and signed-out captures with one explicit fixture palette.
+writePendingThemeChoice('daylight')
 if (params.has('language')) await i18n.changeLanguage(params.get('language')!)
 const state = params.get('state') ?? 'ready'
 const integration = params.get('flow') === 'integration'
