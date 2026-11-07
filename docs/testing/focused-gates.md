@@ -1004,7 +1004,7 @@ Run `pnpm exec turbo run test:mcp-ticket-operations --filter=@nessie/api` with a
 exclusive migrated `DATABASE_URL` for paired-MCP discovery, selected-team human
 and agent assignment, unassignment, denied scope/access, directory failure and
 managed-source refusal. The local headless admin
-`test:e2e:site-agent-canvases` journey drives the production page MCP dispatcher
+`test:e2e:site-agent-cards` journey drives the production page MCP dispatcher
 for card opening and independent column scrolling on desktop and phone, including
 read-only boards and stale/private/hidden targets. Keep
 `SITE_AGENT_CANVAS_EVIDENCE_DIR` outside the checkout.
