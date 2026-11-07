@@ -51,18 +51,26 @@ const Picture = ({ project, token, onPicture }: {
 export const NativeProjectShortcuts = () => {
   const { projects, token } = useProjectShortcuts()
   const { pathname } = useLocation()
+  // Both native phone bars have two project slots before More. Overflow uses
+  // the shared web avatar; it does not need a second native picture read.
+  const pictureIds = projects.slice(0, 2).map(project => project.id).join('\0')
   const [pictures, setPictures] = useState<Record<string, { stamp: string; image: string | null }>>({})
   const onPicture = useCallback((id: string, stamp: string, image: string | null) => {
-    setPictures(current => current[id]?.stamp === stamp && current[id]?.image === image ? current
-      : { ...current, [id]: { stamp, image } })
-  }, [])
+    setPictures(current => {
+      const active = new Set(pictureIds.split('\0'))
+      if (current[id]?.stamp === stamp && current[id]?.image === image
+        && Object.keys(current).every(key => active.has(key))) return current
+      const kept = Object.fromEntries(Object.entries(current).filter(([key]) => active.has(key)))
+      return { ...kept, [id]: { stamp, image } }
+    })
+  }, [pictureIds])
   useEffect(() => {
     const target = window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } }
     const bridge = target.ReactNativeWebView
-    bridge?.postMessage(JSON.stringify({ type: 'nessie:project-shortcuts', shortcuts: projects.map(project => {
+    bridge?.postMessage(JSON.stringify({ type: 'nessie:project-shortcuts', shortcuts: projects.map((project, index) => {
       const path = `/projects/${project.id}`
       return { id: project.id, title: project.name, path,
-        image: pictures[project.id]?.stamp === stamp(project) ? pictures[project.id]?.image ?? null : null,
+        image: index < 2 && pictures[project.id]?.stamp === stamp(project) ? pictures[project.id]?.image ?? null : null,
         selected: pathname === path || pathname.startsWith(`${path}/`) }
     }) }))
   }, [pathname, pictures, projects])
@@ -70,7 +78,7 @@ export const NativeProjectShortcuts = () => {
     const target = window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } }
     target.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:project-shortcuts', shortcuts: [] }))
   }, [])
-  return <>{projects.map(project => (
+  return <>{projects.slice(0, 2).map(project => (
     <Picture key={project.id} project={project} token={token} onPicture={onPicture} />
   ))}</>
 }

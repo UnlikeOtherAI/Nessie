@@ -63,7 +63,8 @@ final class NativeTabletTests: XCTestCase {
             let context = CGContext(data: buffer.baseAddress, width: image.width, height: image.height,
                                     bitsPerComponent: 8, bytesPerRow: image.width * 4,
                                     space: CGColorSpaceCreateDeviceRGB(),
-                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                                        | CGBitmapInfo.byteOrder32Big.rawValue)
             context?.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         }
         let warmPixels = stride(from: 0, to: pixels.count, by: 4).filter {
