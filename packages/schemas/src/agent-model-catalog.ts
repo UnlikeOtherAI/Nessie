@@ -27,6 +27,12 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    * Absent means `ledger`.
    */
   contextWindowTokens: z.number().int().positive().optional(),
+  /**
+   * A local model only: where its context window comes from. `reported` by the
+   * computer's provider, or `entered` by its owner because the provider reports
+   * none. Absent on a local model means nobody knows it yet, so the owner is asked.
+   */
+  localContextSource: z.enum(['reported', 'entered']).optional(),
   modelAvailability: z.enum(['listed', 'unverified', 'unavailable']).optional(),
   source: z.enum(['ledger', 'subscription', 'local', 'personal_plan']).optional(),
   inferenceSource: ExecutorInferenceSourceSchema.options[1].optional(),

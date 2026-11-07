@@ -1,4 +1,4 @@
-import { loadSiteAgentHost } from '@nessie/site-agent-browser'
+import { loadSiteAgentHost, publishSiteAgentHost } from '@nessie/site-agent-browser'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApiClient } from './ApiClientProvider'
@@ -111,7 +111,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         hideChat: () => setActionHidden(true) }),
     })
     handle.current = current
-    const dispose = () => { current.dispose(); if (handle.current === current) handle.current = null }
+    const unpublish = publishSiteAgentHost(document, current)
+    const dispose = () => { unpublish(); current.dispose(); if (handle.current === current) handle.current = null }
     // Entitlement retirement precedes React's new-team commit and every delayed host action.
     content.signal.addEventListener('abort', dispose, { once: true })
     if (content.signal.aborted) dispose()

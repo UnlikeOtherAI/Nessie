@@ -10,7 +10,6 @@ import type { SpaceViewer } from '../src/access.js'
 import {
   ensureAgentDocsSpace,
   ensureProjectDocumentsSpace,
-  ensureTaskFolder,
   resolveAgentDocumentProjectId,
 } from '../src/provisioning.js'
 
@@ -203,7 +202,7 @@ dbTest('a projectless legacy agent uses the invisible organization root for its 
   )
 })
 
-// ── ensureTaskFolder: the folder kind, end to end ───────────────────────────
+// ── Explicit and retained folders: the folder kind, end to end ──────────────
 //
 // A folder is `kind: 'folder'` and nothing else. The convention it replaced —
 // `metadata.folder === true || childrenOf(page).length > 0` — is retired, so a
@@ -258,7 +257,17 @@ const createTaskFolderFixture = async (prisma: PrismaClient, suffix: string) => 
   return { input, organization, project, provider, spaceId, task, user }
 }
 
-dbTest('ensureTaskFolder writes a real folder, not the retired convention', async (t) => {
+const createExplicitTaskFolder = async (
+  provider: ReturnType<typeof createNativeKnowledgeProvider>,
+  input: Awaited<ReturnType<typeof createTaskFolderFixture>>['input'],
+) => (await provider.createPage({
+  organizationId: input.organizationId, projectId: input.projectId, spaceId: input.spaceId,
+  authorId: input.actorId, createdBy: input.actorId, authorType: input.authorType,
+  kind: 'folder', title: input.task.title ?? 'Ticket folder', taskId: input.task.id,
+  metadata: { taskId: input.task.id },
+})).id
+
+dbTest('explicit ticket folders keep their kind and binding', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const email = `task-folder-${suffix}@test.local`
@@ -269,7 +278,7 @@ dbTest('ensureTaskFolder writes a real folder, not the retired convention', asyn
     await prisma.$disconnect()
   })
 
-  const folderId = await ensureTaskFolder(prisma, provider, input)
+  const folderId = await createExplicitTaskFolder(provider, input)
   const folder = await prisma.knowledgePage.findFirstOrThrow({
     where: { id: folderId },
     select: {
@@ -299,76 +308,6 @@ dbTest('ensureTaskFolder writes a real folder, not the retired convention', asyn
   assert.equal(folder.publishedVersionId, null)
 })
 
-dbTest('ensureTaskFolder finds its own folder again, not the documents inside it', async (t) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const email = `task-folder-${suffix}@test.local`
-  const { input, organization, project, provider, spaceId } =
-    await createTaskFolderFixture(prisma, suffix)
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { email } })
-    await prisma.$disconnect()
-  })
-
-  const folderId = await ensureTaskFolder(prisma, provider, input)
-
-  // Exactly what `POST /api/knowledge-base/tasks/:taskId/pages` does next: a
-  // ticket document filed under the folder, carrying the same `taskId` column.
-  // A lookup that had drifted to the column would find this row on the second
-  // ensure and hand the route a document to file everything under.
-  const document = await provider.createPage({
-    authorId: input.actorId,
-    authorType: 'user',
-    body: '<p>Bleed the radiators first.</p>',
-    createdBy: input.actorId,
-    organizationId: organization.id,
-    parentPageId: folderId,
-    projectId: project.id,
-    spaceId,
-    taskId: input.task.id,
-    title: 'Boiler notes',
-  })
-  assert.equal(document.kind, 'document')
-  assert.equal(finderIsFolder(document), false, 'a document with a folder parent is not a folder')
-
-  const again = await ensureTaskFolder(prisma, provider, input)
-  assert.equal(again, folderId)
-  assert.equal(
-    await prisma.knowledgePage.count({
-      where: { spaceId, kind: 'folder', deletedAt: null },
-    }),
-    1,
-    'a second ensure must not create a second folder',
-  )
-
-  // A document is a leaf. The explicit folder kind is the only container.
-  const parent = await provider.createPage({
-    authorId: input.actorId,
-    authorType: 'user',
-    body: '<p>Parent</p>',
-    createdBy: input.actorId,
-    organizationId: organization.id,
-    projectId: project.id,
-    spaceId,
-    title: 'Leaf document',
-  })
-  await assert.rejects(
-    provider.createPage({
-      authorId: input.actorId,
-      authorType: 'user',
-      body: '<p>Child</p>',
-      createdBy: input.actorId,
-      organizationId: organization.id,
-      parentPageId: parent.id,
-      projectId: project.id,
-      spaceId,
-      title: 'A child document',
-    }),
-    /parent must be a folder/i,
-  )
-})
-
 dbTest('a folder refuses content and refuses to be published', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
@@ -380,7 +319,7 @@ dbTest('a folder refuses content and refuses to be published', async (t) => {
     await prisma.$disconnect()
   })
 
-  const folderId = await ensureTaskFolder(prisma, provider, input)
+  const folderId = await createExplicitTaskFolder(provider, input)
 
   // `publishPage` throws rather than returning null, so a caller that maps
   // null to 404 now answers 409. The API's publish route catches it through
@@ -426,7 +365,7 @@ dbTest('a page may be filed only under a folder', async (t) => {
     projectId: project.id,
     spaceId,
   }
-  const folderId = await ensureTaskFolder(prisma, provider, input)
+  const folderId = await createExplicitTaskFolder(provider, input)
   const document = await provider.createPage({ ...scope, body: '<p>Body</p>', title: 'Parent doc' })
   const attachment = await prisma.attachment.create({
     data: {

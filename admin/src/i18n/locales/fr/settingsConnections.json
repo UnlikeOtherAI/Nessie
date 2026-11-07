@@ -499,6 +499,17 @@
       "shared": "{{computer}} est partagé avec toute l’équipe : chacun peut parler à cet agent dessus. Il répond à un message à la fois ; les autres attendent leur tour.",
       "notShared": "Vous seul pouvez parler à cet agent sur {{computer}}. Pour que votre équipe l’utilise, partagez l’ordinateur avec toute l’équipe.",
       "share": "Partager {{computer}}"
+    },
+    "context": {
+      "missing": "Votre ordinateur n’indique pas la fenêtre de contexte de ce modèle. Saisissez-la pour utiliser le modèle.",
+      "edit": "Modifiez la fenêtre de contexte que vous avez saisie pour ce modèle.",
+      "label": "Fenêtre de contexte (tokens)",
+      "save": "Enregistrer le contexte",
+      "entered": "Fenêtre de contexte : {{tokens}} tokens, saisie par vous.",
+      "change": "Modifier",
+      "invalid": "Saisissez un nombre entier de tokens, jusqu’à 1 000 000.",
+      "failed": "La fenêtre de contexte n’a pas pu être enregistrée. Réessayez.",
+      "required": "Saisissez ci-dessous la fenêtre de contexte de ce modèle pour l’utiliser."
     }
   },
   "accountsPresentation": {

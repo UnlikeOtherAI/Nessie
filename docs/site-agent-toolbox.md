@@ -400,3 +400,19 @@ installation or UOA billing proof.
 Do not represent the commercial subscription/trial as activated or claim
 unattended execution. Current-page inference consumes the selected consumer
 team's credits through its existing signed UOA/Ledger authority.
+
+### Board card operations
+
+`kanban_inspect` returns temporary visible card and column references. `kanban_open`
+opens a card through the normal details owner; inspect the dialog again to use its
+fields, assignment, comments, checklist and attachments. `kanban_scroll` scrolls
+one inspected visible column; its `canScrollUp`/`canScrollDown` flags guide further
+inspection. Use the board's ordinary paging controls for other columns. Read-only
+boards expose opening and scrolling but never advertise moves.
+
+The first-party host and drop-in loader publish the same document-owned
+`window.NessieSiteAgent.mcp` bridge. `describe()` and `call()` use the current
+page dispatcher, including scope, privacy, stale-reference and disposal checks.
+This bridge works without a browser-native `document.modelContext`; it does not
+install a substitute browser API. Native WebMCP and hosted-page MCP share the
+same dispatcher and current capability index.

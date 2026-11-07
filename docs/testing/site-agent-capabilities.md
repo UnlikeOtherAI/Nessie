@@ -25,12 +25,19 @@ callback. Native `page_select` retains its input-to-change safety fence and also
 leaves focus in place. Verify these event and catalog rules in the local native
 capability journey; dispatch receipts do not establish persistence.
 
+The Finance shared-help journey also exercises the real touch `Checkbox`
+through native WebMCP and its human label. Its input paints above its own
+stretched label inside an isolated row, so hit testing reaches the checkbox
+without bypassing the SDK's covered-target refusal. The Finance inventory
+compares every ordinary visible control with its advertised reference; native
+file inputs remain an explicit human-picker boundary.
+
 | Surface owner | Additional current-page functions |
 | --- | --- |
 | Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
 | Workflow designer | Inspect/select/move steps, validate connections, open Add and removal confirmation through existing owners |
 | Dashboard grid | Inspect widgets, move/resize within kind and breakpoint constraints, one existing layout commit |
-| Kanban board | Inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner; use `after` for column append, `inside` for grouping, and epic group refs only for within-column reorder |
+| Kanban board | Open inspected cards through their normal details owner, scroll each visible column independently (including read-only boards), inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner; use `after` for column append, `inside` for grouping, and epic group refs only for within-column reorder |
 | Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
 | Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
 | Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |

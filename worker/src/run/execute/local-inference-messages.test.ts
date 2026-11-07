@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { LocalInferenceMessageSchema } from '@nessie/schemas'
 import { localInferenceMessages } from './local-inference-messages.js'
-import { localBindingSupportsVision } from './local-inference-binding.js'
+import { localBindingSupportsTools, localBindingSupportsVision } from './local-inference-binding.js'
 import { finalizeProvenancedProviderInput, coverProviderInputComponent,
   openProvenancedProviderInput } from './provenanced-provider-input.js'
 import { localInferenceRequestDigest } from './local-inference-dispatch.js'
@@ -25,10 +25,16 @@ test('admitted runtime images survive host schema parsing and bind the request d
     [{ role: 'user', content: 'Text' }])
 })
 
-test('local image preparation requires the selected owner-configured model capability', () => {
-  for (const snapshot of [null, {}, { capabilities: ['vision'] },
-    { identitySource: 'owner_configuration', capabilities: ['text'] }]) {
+test('local images go to any model its computer reports with vision, Ollama or owner-configured', () => {
+  for (const snapshot of [null, {}, { identitySource: 'owner_configuration', capabilities: ['text'] }]) {
     assert.equal(localBindingSupportsVision(snapshot), false)
   }
   assert.equal(localBindingSupportsVision({ identitySource: 'owner_configuration', capabilities: ['text', 'vision'] }), true)
+  assert.equal(localBindingSupportsVision({ capabilities: ['text', 'tools', 'vision'] }), true)
+})
+
+test('a local model reported without tool calling is offered no tools; an unknown snapshot keeps them', () => {
+  assert.equal(localBindingSupportsTools({ capabilities: ['text', 'thinking'] }), false)
+  assert.equal(localBindingSupportsTools({ capabilities: ['text', 'tools'] }), true)
+  for (const snapshot of [null, {}]) assert.equal(localBindingSupportsTools(snapshot), true)
 })
