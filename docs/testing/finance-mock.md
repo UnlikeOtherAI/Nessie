@@ -51,8 +51,9 @@ and selects use their actual React callbacks through observed references. No
 parallel Finance dispatcher or privileged financial tool is added. Scrolling
 and inspecting again reach controls below the fold; stale references are refused.
 File inputs retain the SDK's explicit human-picker boundary and never grant the
-assistant access to files on the device. An assistant request cannot perform a
-real financial action in this section.
+assistant access to files on the device. The automatic page assistant uses
+Nessie's existing authenticated conversation service; operating the Finance
+mock still cannot perform a real financial action.
 
 `shared-help-run.mjs` exercises the real shared host provider and global rail
 with a controlled connection-recovery state, plus native WebMCP inspection,
@@ -66,7 +67,9 @@ All records, organisations, teams, balances, agent replies and success/failure
 outcomes are fictional. Forms accept browser-local edits. Authored actions retain
 their prescribed sample outcomes; they do not calculate or store arbitrary
 financial records. File inputs retain filenames only. Sending, connecting,
-importing, paying, exporting and agent requests never invoke an API or provider.
+importing, paying, exporting and fictional CFO workflow requests never invoke a
+financial API or provider. The automatic page assistant remains the existing
+Nessie service, rather than another mock conversation embedded in these pages.
 No new backend routes, migrations, storage, tools or financial authority exist.
 The upload picker explicitly distinguishes locally selected filenames from the
 sample files used by the authored outcome. Phone agent handoffs carry their

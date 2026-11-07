@@ -19,7 +19,7 @@ const Fixture = () => {
   const { pathname } = useLocation()
   const phone = !useViewport().atLeast.md
   const menuOnly = phone && pathname === '/finance'
-  return <div className="flex h-screen min-h-0 bg-[color:var(--main)] text-[color:var(--tx)]">
+  return <div className="flex h-screen min-h-0 min-w-0 w-full flex-1 bg-[color:var(--main)] text-[color:var(--tx)]">
     <div className={`${menuOnly ? 'block w-full' : 'hidden w-60 md:block'} shrink-0`}>
       {phone ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot> : <FinanceSidebarNav />}
     </div>
