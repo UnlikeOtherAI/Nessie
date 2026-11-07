@@ -43,7 +43,7 @@ restore selected reads before the authenticated app mounts.
 `lib/read-query-cache.ts` persists the explicit product-only allowlist in
 `providers/read-cache-policy.ts`: projects, paged project directory metadata,
 board definitions, favourites, agent menu records, channel navigation, scoped
-people display records and the first page of each Channels conversation summary. Shared schemas in
+people display records, computer navigation and the first page of each Channels conversation summary. Shared schemas in
 `saved-product-reads.ts` define the narrow menu and directory contracts. Full
 Agent, Channel, Personal Assistant and board-task DTOs are never hydrated from a
 partial saved record. Their complete screens continue to read the live API.
@@ -75,8 +75,15 @@ legacy revival path. The existing team content generation fences late responses,
 account/team switches and logout. A changed live authority digest cancels reads
 and clears the previous query client before exposing the replacement session.
 
-The snapshot remains bounded to 60 entries, 1,000,000 characters and 24 hours
-per result. Only changed eligible projections schedule a throttled write;
+The snapshot remains bounded to 60 entries and 1,000,000 characters. Results
+expire after 24 hours except computer navigation: known computer IDs, names,
+last-known presence and update times remain until a successful inventory read
+replaces them, even with an empty list. This narrow projection has priority
+within the snapshot bounds and stays in memory for the team's lifetime. It
+never hydrates the canonical executor list, access decisions, accounts, sessions
+or monitor readings. Canonical inventory refusal retires its saved projection;
+transient failures retain it. Other teams and accounts use their own snapshots.
+Only changed eligible projections schedule a throttled write;
 unrelated events and unchanged metadata write nothing. An unchanged successful
 read renews its saved timestamp after half the maximum age so deduplication does
 not prevent renewal. Writes defer during mutations and flush on page hide.

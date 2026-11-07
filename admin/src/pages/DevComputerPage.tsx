@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 
 import { ComputerMonitor } from '../components/features/dev/ComputerMonitor'
 import { ComputerSubscriptions } from '../components/features/dev/ComputerSubscriptions'
+import { ComputerStatusIcon } from '../components/features/dev/ComputerStatusIcon'
 import { Notice } from '../components/primitives/Notice'
 import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
@@ -24,7 +25,9 @@ export const DevComputerPage = () => {
   const snapshot = monitor.data?.snapshot
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader backLabel={t('watch.back')} leading={<OsGlyph os={snapshot?.os} />}
+      <ScreenHeader backLabel={t('watch.back')} leading={computer
+        ? <ComputerStatusIcon status={computer.status}><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
+        : <OsGlyph os={snapshot?.os} />}
         onBack={() => openRoute('/dev')} title={computer?.label ?? t('title')} />
       <PageBody>
         {computers.isPending ? <p role="status">{t('list.loading')}</p>
