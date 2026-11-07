@@ -13,8 +13,9 @@ a screen, slide a layer, open an overlay, decide Back, or classify a route is
 the defect Rule zero names. If what you need is not here, extend the
 framework; do not go around it.
 
-The admin's declared routes compose `router.tsx` and the owning Clients route
-module `router-clients-routes.tsx`. The navigation totality and route code-splitting gates
+The admin's declared routes compose `router.tsx`, the owning Clients route
+module `router-clients-routes.tsx` and the shell-independent entry points in
+`router-public-routes.tsx`. The navigation totality and route code-splitting gates
 share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
 check those declarations against the same surface and lazy-page registries. The gate follows actual composition, rejects omitted/stale modules and unsupported
 path/composition syntax, and keeps the manifest explicit. Splitting a route family
