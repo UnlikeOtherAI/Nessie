@@ -1,3 +1,4 @@
+import { financeSurfaces } from './finance-surfaces'
 // The surface registry: one declarative table that classifies every route in
 // `admin/src/router.tsx`. It is the single source of truth for what kind of
 // screen a route is, which section owns it, how deep it sits in that
@@ -414,6 +415,7 @@ export const SURFACES: Surface[] = [
 
   // ── Dev ──────────────────────────────────────────────────────────────────
   ...createDevSurfaces(DEV_ROOT),
+  ...financeSurfaces,
 
   ...createKnowledgeSurfaces(KNOWLEDGE_ROOT, KNOWLEDGE_INTENT, KNOWLEDGE_VIEW_INTENT),
 

@@ -316,7 +316,8 @@
     "settings": "Configuración",
     "knowledge": "Documentos",
     "projects": "Proyectos",
-    "dev": "Dev"
+    "dev": "Dev",
+    "finance": "Finanzas"
   },
   "threadPanel": {
     "thread": "Hilo",

@@ -4,13 +4,13 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
+Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
 checks intake, evidence, financial outcomes and leave/reopen continuity.
 Use the local environment in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview)
 and [journey audit](../plans/2026-11-04-finance/journey-audit.md). Neither runs in CI,
 builds Nessie applications, uses a database or verifies production Finance behavior.
-
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 

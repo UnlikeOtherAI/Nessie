@@ -15,6 +15,10 @@ export const nativeScreenForShell = (
   previousTab: NativeTabSection,
   supportedSections: readonly string[] | undefined,
 ): ScreenMessage => {
+  if (screen.section === 'finance' && !supportedSections?.includes('finance')) {
+    // Finance is reached through Clients on installed shells with fixed tabs.
+    return nativeScreenForShell({ ...screen, section: 'comms' }, previousTab, supportedSections)
+  }
   if (screen.section !== 'comms' || supportedSections?.includes('comms')) return screen
   return { ...screen, section: previousTab }
 }

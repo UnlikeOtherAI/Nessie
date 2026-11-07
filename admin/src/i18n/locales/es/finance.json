@@ -1,0 +1,22 @@
+{
+  "title": "Finanzas",
+  "mockNotice": "Datos de ejemplo · los cambios duran hasta recargar. Sin operaciones financieras reales.",
+  "allScreens": "Todas las pantallas de ejemplo",
+  "reset": "Restablecer datos de ejemplo",
+  "help": "Ayuda / chat",
+  "close": "Cerrar",
+  "loading": "Cargando pantalla de ejemplo…",
+  "notFound": "Esta pantalla de ejemplo no existe.",
+  "menu": {
+    "overview": "Resumen",
+    "receipts": "Recibos",
+    "transactions": "Transacciones",
+    "accounts": "Cuentas",
+    "invoices": "Facturas",
+    "suppliers": "Proveedores",
+    "schedules": "Asientos programados",
+    "reports": "Informes",
+    "preferences": "Preferencias",
+    "review_map": "Todas las pantallas de ejemplo"
+  }
+}

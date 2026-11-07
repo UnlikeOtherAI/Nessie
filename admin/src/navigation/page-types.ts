@@ -7,7 +7,7 @@
 // The top-level sections. A section is a stack: its root is depth 0 and
 // every screen inside it is deeper.
 export type SurfaceSection =
-  | 'admin' | 'channels' | 'comms' | 'dev' | 'knowledge' | 'projects' | 'search'
+  | 'admin' | 'channels' | 'comms' | 'finance' | 'dev' | 'knowledge' | 'projects' | 'search'
 
 // The closed set of page types. Overlays are not routes, so they are not
 // here — they are painted over whatever screen a row owns. `redirect` is not

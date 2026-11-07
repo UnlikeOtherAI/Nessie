@@ -1,0 +1,22 @@
+{
+  "title": "Finanzen",
+  "mockNotice": "Beispieldaten · Änderungen gelten bis zum Neuladen. Keine echten Finanzaktionen.",
+  "allScreens": "Alle Beispielansichten",
+  "reset": "Beispieldaten zurücksetzen",
+  "help": "Hilfe / Chat",
+  "close": "Schließen",
+  "loading": "Beispielansicht wird geladen…",
+  "notFound": "Diese Beispielansicht existiert nicht.",
+  "menu": {
+    "overview": "Übersicht",
+    "receipts": "Belege",
+    "transactions": "Transaktionen",
+    "accounts": "Konten",
+    "invoices": "Rechnungen",
+    "suppliers": "Lieferanten",
+    "schedules": "Geplante Buchungen",
+    "reports": "Berichte",
+    "preferences": "Einstellungen",
+    "review_map": "Alle Beispielansichten"
+  }
+}
