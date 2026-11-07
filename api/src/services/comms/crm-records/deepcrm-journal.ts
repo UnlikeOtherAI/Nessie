@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { CrmJournalInput, CrmJournalPage, CrmRelationshipContext } from '@nessie/schemas'
-import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import type { CrmAuthorityCatalog } from './authority-provider.js'
 import { deepCrmMutation, deepCrmPayload } from './deepcrm-transport.js'
 import { CrmRecordError } from './provider.js'

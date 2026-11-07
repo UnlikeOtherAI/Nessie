@@ -38,6 +38,8 @@ export * from './board-source-labels.js'
  */
 
 export type BoardSourceApplyContext = {
+  /** Provider response applied before the caller commits its local mutation. */
+  writeBackEcho?: boolean
   sourceAuthority?: BoardSourceResultAuthority
   id: string
   organizationId: string
@@ -202,16 +204,23 @@ export const applyInboundItemInTransaction = async (
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
   if (existing?.task.board?.archivedAt) return { applied: 'paused' }
 
+  const mappedCategory = source.stateMapping.find(row => row.externalStateId === item.stateId)?.category
+  const stateCurrent = existing && mappedCategory && existing.task.status === statusForItem(
+    item.archived ? 'archived' : mappedCategory,
+    Boolean(existing.task.assigneeUserId || existing.task.assigneeAgentId),
+  )
+  // Repair old projection drift even when the provider fingerprint is unchanged.
   // Our own write coming back, or nothing we can see having changed. Either
   // way the item is current: advance the clock and write no event.
   if (
-    !config && existing
+    !config && existing && (stateCurrent || source.writeBackEcho)
     && (fingerprint === existing.outboundFingerprint
       || fingerprint === existing.inboundFingerprint)
   ) {
     await tx.taskExternalLink.update({
       where: { id: existing.id },
       data: {
+        inboundFingerprint: fingerprint,
         externalUpdatedAt: new Date(item.updatedAt),
         lastInboundAt: new Date(),
         remoteStateId: item.stateId,
@@ -324,7 +333,7 @@ export const applyInboundItemInTransaction = async (
     if (base.priority !== undefined && previous && previous.priority !== base.priority) {
       await renumberTicketWorkQueuesForTaskInTransaction(tx, id)
     }
-    if (previous && !config) {
+    if (previous && !config && !echo && !unchanged) {
       await recordInboundItemEvents(tx, {
         source, taskId: id, boardId, previous, next: base, remoteStateId: item.stateId,
       })
@@ -365,7 +374,7 @@ export const applyInboundItemInTransaction = async (
 
   if (labels) {
     await syncTaskSourceLabels(tx, source, { id: id as string, boardId }, item.labels, {
-      recordEvent: Boolean(existing),
+      recordEvent: Boolean(existing) && (Boolean(config) || (!echo && !unchanged)),
     })
   }
 
@@ -387,6 +396,7 @@ export const applyInboundItemInTransaction = async (
     localAgentAssignment,
     remoteDeletedAt: providerArchived ? new Date() : null,
     inboundFingerprint: fingerprint,
+    ...(!config && !echo ? { outboundFingerprint: null } : {}),
     lastInboundAt: new Date(),
   }
   await tx.taskExternalLink.upsert({

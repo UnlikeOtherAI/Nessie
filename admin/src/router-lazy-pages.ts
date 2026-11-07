@@ -83,11 +83,20 @@ export const CommsNewsletterCampaignPage = lazy(() =>
 export const CommsNewsletterContentPage = lazy(() =>
   import('./pages/comms/CommsNewsletterContentPage').then((m) => ({ default: m.CommsNewsletterContentPage })),
 )
+export const CommsOutreachHomePage = lazy(() =>
+  import('./pages/comms/CommsOutreachHomePage').then((m) => ({ default: m.CommsOutreachHomePage })),
+)
+export const CommsOutreachBatchPage = lazy(() =>
+  import('./pages/comms/CommsOutreachBatchPage').then((m) => ({ default: m.CommsOutreachBatchPage })),
+)
 export const NewsletterUnsubscribePage = lazy(() =>
   import('./pages/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })),
 )
 export const CommsNewsletterFormPage = lazy(() =>
   import('./pages/comms/CommsNewsletterFormPage').then((m) => ({ default: m.CommsNewsletterFormPage })),
+)
+export const CommsOutreachTemplatePage = lazy(() =>
+  import('./pages/comms/CommsOutreachTemplatePage').then((m) => ({ default: m.CommsOutreachTemplatePage })),
 )
 export const CommsContactFormsPage = lazy(() =>
   import('./pages/comms/CommsContactFormsPage').then((m) => ({ default: m.CommsContactFormsPage })),
@@ -134,6 +143,15 @@ export const ComputersPage = lazy(() =>
 )
 export const YourComputersPage = lazy(() =>
   import('./pages/ComputersPage').then((m) => ({ default: m.YourComputersPage })),
+)
+export const DevComputerPage = lazy(() =>
+  import('./pages/DevComputerPage').then((m) => ({ default: m.DevComputerPage })),
+)
+export const DevHomePage = lazy(() =>
+  import('./pages/DevHomePage').then((m) => ({ default: m.DevHomePage })),
+)
+export const DevSessionPage = lazy(() =>
+  import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
 )
 export const ExecutorSessionPage = lazy(() =>
   import('./pages/ExecutorSessionPage').then((m) => ({ default: m.ExecutorSessionPage })),
@@ -344,3 +362,5 @@ export const CommsActivityPage = lazy(() =>
 
 export const CommsTasksPage = lazy(() => import('./pages/comms/CommsTasksPage').then(m => ({ default: m.CommsTasksPage })))
 export const CommsTaskDetailPage = lazy(() => import('./pages/comms/CommsTaskDetailPage').then(m => ({ default: m.CommsTaskDetailPage })))
+
+export const FinancePage = lazy(() => import('./pages/FinancePage').then(m => ({ default: m.FinancePage })))

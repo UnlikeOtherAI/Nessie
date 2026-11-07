@@ -324,7 +324,9 @@
       "contacts": "Quelqu’un à qui vous parlez. Les personnes qui écrivent sur un canal sont ajoutées pour vous ; ici vous en ajoutez une à la main.",
       "businesses": "Une entreprise à qui vous vendez : un prospect ou un client. Ses personnes et ses lieux lui sont rattachés.",
       "location": "Un lieu d’une entreprise : une boutique, un bureau, un site."
-    }
+    },
+    "recovery": "Le résultat de cette demande de création est en attente. Réessayer vérifie la même demande. Ses détails restent verrouillés tant que le résultat est inconnu.",
+    "keepOpen": "Vos informations n’ont pas pu être enregistrées. Gardez cette fenêtre ouverte et réessayez."
   },
   "businesses": {
     "title": "Entreprises",
@@ -427,9 +429,9 @@
       "CRM_PARENT_REPLACEMENT_REQUIRED": "Le parent actuel a changé. Actualisez et vérifiez le remplacement.",
       "CRM_RELATION_CHECK_INCOMPLETE": "Le CRM n’a pas pu vérifier toute la relation. Actualisez avant de réessayer.",
       "CRM_RELATION_OPERATION_PENDING": "Un remplacement est encore en attente. Ouvrez la fiche d’origine pour le reprendre.",
-      "CRM_MAPPING_INVALID": "La correspondance du profil est incomplète ou incompatible. Vérifiez le schéma actuel dans la configuration du profil.",
-      "CRM_MODEL_CONFLICT": "La correspondance du profil est incomplète ou incompatible. Vérifiez le schéma actuel dans la configuration du profil.",
-      "CRM_MODEL_UNCONFIGURED": "La correspondance du profil est incomplète ou incompatible. Vérifiez le schéma actuel dans la configuration du profil.",
+      "CRM_MAPPING_INVALID": "Les types de fiches ou les champs enregistrés dans la configuration CRM de cette équipe ne correspondent pas au schéma actuel. Demandez à l’assistant de vérifier la configuration.",
+      "CRM_MODEL_CONFLICT": "La configuration CRM de cette équipe est en conflit avec les types de fiches ou les champs existants. Demandez à l’assistant de vérifier la configuration.",
+      "CRM_MODEL_UNCONFIGURED": "Le CRM de cette équipe n’est pas encore configuré pour ce type de fiche. Demandez à l’assistant de vérifier la configuration.",
       "CRM_SETUP_ALREADY_RUNNING": "Vérifiez et reprenez la configuration actuelle, ou demandez une nouvelle proposition.",
       "CRM_SETUP_INVALID": "Vérifiez et reprenez la configuration actuelle, ou demandez une nouvelle proposition.",
       "CRM_SETUP_EXPIRED": "Vérifiez et reprenez la configuration actuelle, ou demandez une nouvelle proposition.",
@@ -1188,5 +1190,62 @@
     "saveFailed": "L’enregistrement n’a pas été confirmé. Votre brouillon est toujours là. Appuyez sur {{action}} pour réessayer.",
     "atDueTime": "À l’échéance",
     "addRelationship": "Ajouter une relation"
+  },
+  "watch": {
+    "open": "Surveiller les modifications",
+    "watching": "Modifications surveillées",
+    "needsAttention": "La surveillance nécessite votre attention",
+    "title": "Surveiller les modifications",
+    "recordLoading": "Chargement de la fiche…",
+    "recordUnavailable": "Cette fiche n’a pas pu être chargée. Vous pouvez suspendre la surveillance, mais vous devrez charger la fiche avant de la modifier ou de la reprendre.",
+    "recordUnavailablePaused": "Cette fiche n’a pas pu être chargée. Réessayez avant de modifier ou de reprendre la surveillance.",
+    "recordUnavailableNew": "Cette fiche n’a pas pu être chargée. Réessayez avant de démarrer une surveillance.",
+    "changes": "Quelles modifications ?",
+    "criteria": "Que recherchez-vous ?",
+    "criteriaPlaceholder": "Par exemple : un changement de propriétaire ou une personne qui rejoint une autre entreprise.",
+    "destination": "Qui faut-il prévenir ?",
+    "messageMe": "M’envoyer un message",
+    "tellAgent": "Prévenir un agent",
+    "messageHelp": "Vous recevrez un message dans votre conversation avec l’assistant personnel.",
+    "agentHelp": "L’agent est prévenu dans votre conversation avec lui et conserve ses autorisations actuelles.",
+    "agent": "Quel agent ?",
+    "chooseAgent": "Choisir un agent",
+    "agentsFailed": "Impossible de charger les agents.",
+    "modelHelp": "Les vérifications par modèle utilisent les crédits de votre équipe lorsque des changements arrivent.",
+    "fromNow": "Seuls les nouveaux changements après l’enregistrement sont inclus. Ceux survenus pendant une pause ou un arrêt sont ignorés.",
+    "saveFailed": "Impossible d’enregistrer la surveillance. Vos choix sont conservés. Réessayez.",
+    "changedElsewhere": "Ces réglages ont changé pendant votre modification. Rechargez la dernière version. Vos modifications ici seront remplacées.",
+    "reload": "Recharger les derniers réglages",
+    "start": "Commencer la surveillance",
+    "save": "Enregistrer la surveillance",
+    "resume": "Reprendre la surveillance",
+    "pause": "Suspendre la surveillance",
+    "paused": "Cette surveillance est en pause. Les changements enregistrés pendant la pause ne seront pas envoyés à la reprise.",
+    "loadFailed": "Impossible de charger les paramètres de surveillance.",
+    "levels": {
+      "any": "Toute modification",
+      "structure": "Structure et relations",
+      "significant": "Modifications importantes",
+      "custom": "Critères personnalisés"
+    },
+    "levelHelp": {
+      "any": "Tous les changements enregistrés, y compris vos modifications et celles des agents ou des imports.",
+      "structure": "Liens, fusions, suppressions, restaurations et changements des champs de ce type de fiche.",
+      "significant": "Changements importants d’identité, de statut, de coordonnées ou de relations. Les retouches de forme sont ignorées.",
+      "custom": "Décrivez les changements enregistrés qui comptent pour vous."
+    },
+    "health": {
+      "ok": "Les nouvelles modifications enregistrées sont surveillées.",
+      "unavailable": "Les modifications n’ont pas pu être vérifiées. La surveillance réessaiera automatiquement.",
+      "needs_sign_in": "Cette surveillance s’est arrêtée car votre accès à cette fiche doit être renouvelé. Enregistrez et reprenez pour la redémarrer.",
+      "agent_unavailable": "L’agent choisi est indisponible. Choisissez un autre agent ou un message à vous-même.",
+      "criteria_unavailable": "La vérification par le modèle nécessite votre attention. Vérifiez l’accès au modèle ou les critères, puis enregistrez à nouveau."
+    },
+    "restart": "Enregistrer et reprendre",
+    "pausedLabel": "Surveillance en pause",
+    "stopped": "Surveillance arrêtée",
+    "retrying": "Nouvel essai",
+    "startHelp": "Seuls les changements enregistrés après le début de la surveillance sont inclus.",
+    "noAgents": "Aucun agent n’est disponible ici. Choisissez « M’envoyer un message »."
   }
 }

@@ -5,7 +5,7 @@ import test from 'node:test'
 import ts from 'typescript'
 
 /**
- * The API build reads every workspace package through its built declarations
+ * The API build and typecheck read every workspace package through its built declarations
  * (docs/standards/build-and-release.md, "Lint gates and generation ordering").
  * Workspace packages publish their sources as `types`, so a package — or a new
  * subpath export — that `api/tsconfig.build.json`'s `paths` miss does not
@@ -78,8 +78,22 @@ for (const name of [...closure].sort()) {
   const directory = workspaceDirectories.get(name)!
   const exports = readManifest(directory).exports ?? {}
   const typedSubpaths = Object.entries(exports)
-    .filter(([, target]) => typeof target === 'object' && target !== null && 'types' in target)
-    .map(([subpath]) => subpath)
+    .flatMap(([subpath, target]) => {
+      if (typeof target !== 'object' || target === null || !('types' in target)) return []
+      if (!subpath.includes('*')) return [subpath]
+      assert.equal(typeof target.types, 'string', `${name}${subpath} needs a type export pattern`)
+      const pattern = resolve(directory, target.types as string).split('\\').join('/')
+      const [prefix, suffix, ...extra] = pattern.split('*')
+      assert.ok(prefix !== undefined && suffix !== undefined && extra.length === 0, pattern)
+      // Resolve real exported modules, not the literal package/* specifier.
+      const sources = ts.sys.readDirectory(directory, ['.ts'], undefined, [target.types as string])
+      assert.ok(sources.length > 0, `${name}${subpath} must export at least one typed module`)
+      return sources.map((source) => {
+        const path = source.split('\\').join('/')
+        assert.ok(path.startsWith(prefix) && path.endsWith(suffix), `${source} must match ${pattern}`)
+        return subpath.replace('*', path.slice(prefix.length, path.length - suffix.length))
+      })
+    })
 
   for (const subpath of typedSubpaths) {
     const specifier = subpath === '.' ? name : `${name}${subpath.slice(1)}`

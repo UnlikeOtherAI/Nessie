@@ -26,7 +26,7 @@
 //   test_*        '1' when that test group's inputs changed
 //   smoke         '1' when the API/worker smoke path changed
 //   upgrade       '1' when the API upgrade path changed
-//   turbo_scope   '--affected' when narrowing is safe; '' when it is not
+//   turbo_scope   affected/explicit package selectors; '' for a full graph
 //
 // Local use: `node scripts/ci-scope.mjs` prints the decision and the reason.
 
@@ -36,7 +36,10 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
-  isTestInput, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+  isTestInput, isTurboConfiguration, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+
+import { packageScopeForFiles } from './ci-package-scope.mjs';
+import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
 // Root-level paths that no package directory owns. A change to any of them
 // invalidates the whole graph, so `--affected` must not be trusted.
@@ -45,7 +48,6 @@ const GLOBAL_FILES = [
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
-  'turbo.json',
   'tsconfig.json',
   'tsconfig.base.json',
   'eslint.config.js',
@@ -73,7 +75,7 @@ const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
-const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
+const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
 const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
@@ -87,15 +89,15 @@ const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/
 // Dockerfiles and scripts used by image builds are inputs to their owning
 // images. CI orchestration scripts have their own regression checks.
 const IMAGE_INPUTS = {
-  app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/'],
-  admin: ['admin/', 'packages/', 'api/prisma/'],
-  web: ['web/', 'packages/'],
+  app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
+  admin: ['admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
+  web: ['web/', 'packages/', 'executor/packages/protocol/'],
 };
 const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-private-package-tokens.sh',
   'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
-const SHARED_TEST_PREFIXES = ['packages/'];
+const SHARED_TEST_PREFIXES = ['packages/', 'executor/packages/protocol/', 'executor/packages/support/'];
 const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package.
 const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
 const EXECUTOR_TEST_PREFIXES = ['executor/', 'packages/executor-manage/', 'packages/mcp-manage/'];
@@ -116,14 +118,6 @@ function tryGit(args) {
   }
 }
 
-function tryGitFile(args) {
-  try {
-    return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  } catch {
-    return null;
-  }
-}
-
 function resolveBase() {
   const candidates = [];
   if (process.env.CI_SCOPE_BASE) candidates.push(process.env.CI_SCOPE_BASE);
@@ -137,7 +131,8 @@ function resolveBase() {
 }
 
 function isGlobal(file) {
-  return GLOBAL_FILES.includes(file) || GLOBAL_PREFIXES.some((p) => file.startsWith(p));
+  return !isTurboConfiguration(file)
+    && (GLOBAL_FILES.includes(file) || GLOBAL_PREFIXES.some((p) => file.startsWith(p)));
 }
 
 function isDocs(file) {
@@ -145,7 +140,7 @@ function isDocs(file) {
 }
 
 export function isWindowsNative(file) {
-  return !isDocs(file) && !isOtherPlatformInput(file)
+  return !isTurboConfiguration(file) && !isDocs(file) && !isOtherPlatformInput(file)
     && !(isTestInput(file) && matchesPrefix(file, EXECUTOR_PACKAGE_INPUTS))
     && (matchesPrefix(file, WINDOWS_NATIVE_PREFIXES)
     || NATIVE_BUILD_FILES.includes(file)
@@ -162,7 +157,7 @@ export function isImageInput(name, file) {
   if (!prefixes) throw new Error(`Unknown production image ${name}`);
   // Every Dockerfile installs from the workspace manifests, even when that
   // package's source is outside this image's build closure.
-  return !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
+  return !isTurboConfiguration(file) && !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
     || matchesPrefix(file, IMAGE_BUILD_PREFIXES)
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
@@ -171,6 +166,7 @@ export function isImageInput(name, file) {
 }
 
 export function scopesForFiles(files, full = false, nativeFiles = { desktop: files, windows_native: files }) {
+  files = files.filter(file => !isTurboConfiguration(file));
   const workspaceFull = full || files.some(isGlobal);
   const changed = (prefixes) => workspaceFull
     || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
@@ -185,7 +181,8 @@ export function scopesForFiles(files, full = false, nativeFiles = { desktop: fil
   const smoke = apiTests || workerTests;
   return {
     code,
-    desktop: full || nativeFiles.desktop.some((file) => !isDocs(file) && !isOtherPlatformInput(file)
+    desktop: full || nativeFiles.desktop.some((file) => !isTurboConfiguration(file)
+      && !isDocs(file) && !isOtherPlatformInput(file)
       && (matchesPrefix(file, DESKTOP_PREFIXES) || DESKTOP_BUILD_FILES.includes(file)
         || matchesPrefix(file, GLOBAL_PREFIXES))),
     windows_native: full || nativeFiles.windows_native.some(isWindowsNative),
@@ -248,7 +245,9 @@ function decide() {
     return { full: true, reason: `git diff against ${base} failed` };
   }
 
-  const files = diff.split('\n').filter(Boolean);
+  const rawFiles = diff.split('\n').filter(Boolean);
+  const executorSourceChanged = rawFiles.includes('executor');
+  const files = expandExecutorChanges(rawFiles, base);
   if (files.length === 0 && !onMain) {
     return { full: true, reason: `no files differ from ${baseRef}` };
   }
@@ -258,6 +257,7 @@ function decide() {
     return {
       full: false,
       workspaceFull: true,
+      executorSourceChanged,
       files,
       base,
       runId,
@@ -267,6 +267,7 @@ function decide() {
 
   return {
     full: false,
+    executorSourceChanged,
     files,
     base,
     runId,
@@ -277,7 +278,7 @@ function decide() {
 function run() {
   const decision = decide();
   const files = decision.files ?? [];
-  const readBefore = (file) => decision.base ? tryGitFile(['show', `${decision.base}:${file}`]) : null;
+  const readBefore = (file) => decision.base ? readRepositoryFile(decision.base, file) : null;
   const readAfter = (file) => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   const nativeFiles = {
     desktop: filterNativeInputs(files, readBefore, readAfter, 'linux'),
@@ -291,7 +292,11 @@ function run() {
     test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
       'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
-    turbo_scope: decision.full || decision.workspaceFull ? '' : '--affected',
+    turbo_scope: decision.full || decision.workspaceFull ? ''
+      : decision.executorSourceChanged || files.some(isTurboConfiguration)
+      ? packageScopeForFiles(files.filter(file => !isTurboConfiguration(file) && !isDocs(file)),
+        file => readAfter(file) ?? readBefore(file))
+      : '--affected',
     base: decision.base || '',
     base_run_id: decision.runId ? String(decision.runId) : '',
   };

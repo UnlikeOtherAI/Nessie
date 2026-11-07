@@ -20,9 +20,10 @@
     "test:mail-reply": "node --test --import tsx src/__tests__/connected-mail.test.ts src/__tests__/mail-reply.test.ts",
     "test:personal-inference": "node --test --import tsx src/__tests__/personal-inference-authority.test.ts",
     "test:collab-presence": "node --test --import tsx src/__tests__/collaboration-presence.test.ts src/__tests__/spreadsheet.test.ts",
-    "test:kelpie":"node --test --import tsx src/__tests__/kelpie.test.ts",
+    "test:kelpie": "node --test --import tsx src/__tests__/kelpie.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
+    "test:clients-services": "node --test --import tsx src/__tests__/customer-comms-services.test.ts",
     "test:clients-lifecycle": "node --import tsx --test src/__tests__/crm-option-style.test.ts",
     "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\"",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
@@ -30,12 +31,16 @@
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts",
     "test:email-attachments": "node --test --import tsx src/__tests__/connected-mail.test.ts",
     "test:mail-product": "node --test --import tsx src/__tests__/mail-automation-settings.test.ts",
+    "test:outreach": "node --test --import tsx src/__tests__/outreach.test.ts src/__tests__/approval-records.test.ts",
+    "test:clients-management": "node --test --import tsx src/__tests__/clients-management.test.ts",
     "test:contact-forms": "node --test --import tsx src/__tests__/contact-form-render.test.ts src/__tests__/contact-form-email.test.ts",
-    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts"
+    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
+    "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/collaboration-presence.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@nessie/executor-protocol": "workspace:*"
   }
 }

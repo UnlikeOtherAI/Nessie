@@ -14,6 +14,7 @@
     "comms": "Klienten",
     "channels": "Kanäle",
     "projects": "Projekte",
+    "dev": "Dev",
     "knowledge": "Wissen",
     "admin": "Admin",
     "search": "Suchen",
@@ -51,6 +52,7 @@
       "backBoards": "Zurück zu Boards",
       "backBoard": "Zurück zum Board",
       "backDashboards": "Zurück zu Dashboards",
+      "backDev": "Zurück zu Dev",
       "backAgent": "Zurück zum Agenten",
       "taskSets": "Aufgabensammlungen",
       "sessions": "Sitzungen",
@@ -76,10 +78,14 @@
       "backAiModels": "Zurück zu KI-Modelle",
       "skills": "Fähigkeiten",
       "toolFeedback": "Feedback zu Systemwerkzeugen",
-      "backContactForms": "Zurück zu Kontaktformularen"
+      "backContactForms": "Zurück zu Kontaktformularen",
+      "backTemplates": "Zurück zu Vorlagen",
+      "backOutreach": "Zurück zu Outreach",
+      "backFinance": "Zurück zu Finanzen"
     },
     "projectsRail": "Projekte",
-    "helpAndFeedback": "Hilfe und Feedback"
+    "helpAndFeedback": "Hilfe und Feedback",
+    "finance": "Finanzen"
   },
   "focus": {
     "turnOff": "Fokusmodus ausschalten",
@@ -173,6 +179,7 @@
       },
       "groups": {
         "agents": "Agenten",
+        "workflows": "Workflows",
         "computers": "Computer",
         "billing": "Nutzung + Abrechnung",
         "security": "Sicherheit",
@@ -282,7 +289,14 @@
     "noChannels": "Es gibt noch keine Kanäle.",
     "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden.",
     "delete": "Löschen",
-    "deleteNamed": "Projekt „{{name}}“ löschen?"
+    "deleteNamed": "Projekt „{{name}}“ löschen?",
+    "archived": "Archivierte Projekte",
+    "archive": "Projekt archivieren",
+    "restore": "Wiederherstellen",
+    "archiveTitle": "{{name}} archivieren?",
+    "archiveBody": "Sie können weiterhin alles in diesem Projekt ansehen. Niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen. Dashboards behalten ihre aktuellen Daten, bis das Projekt wiederhergestellt wird.",
+    "archiveError": "Das Projekt konnte nicht aktualisiert werden. Versuchen Sie es erneut.",
+    "archiveNotice": "Dieses Projekt ist archiviert. Sein Inhalt ist schreibgeschützt."
   },
   "projectSections": {
     "overview": "Übersicht",

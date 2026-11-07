@@ -26,6 +26,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
 const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -38,7 +39,7 @@ const EXECUTOR_INPUTS = [
   'scripts/prepare-windows-signing.ps1',
   'scripts/sign-windows-artifact.ps1',
   'executor/',
-  'packages/executor-console/',
+  'executor/packages/executor-console/',
   ...EXECUTOR_PACKAGE_INPUTS,
   ...NATIVE_CONFIG_FILES,
 ];
@@ -112,6 +113,7 @@ export function buildVersion(name, cwd = repositoryDirectory) {
  */
 export function edgeChanges(cwd = repositoryDirectory) {
   const head = git(['rev-parse', 'HEAD'], cwd);
+  const run = (args, directory = cwd) => git(args, directory);
   return Object.fromEntries(Object.entries(COMPONENTS).map(([name, { edgeTag, inputs }]) => {
     const published = tryGit(['rev-parse', '--verify', '--quiet', `refs/tags/${edgeTag}^{commit}`], cwd);
     if (published && tryGit(['merge-base', '--is-ancestor', published, head], cwd) === null) {
@@ -119,13 +121,14 @@ export function edgeChanges(cwd = repositoryDirectory) {
     }
     // An absent edge tag must not turn an API-only push into a first release.
     const baseline = published || tryGit(['rev-parse', '--verify', '--quiet', 'HEAD^'], cwd);
-    const candidates = git(baseline ? ['diff', '--name-only', baseline, head, '--', ...inputs]
-      : ['ls-tree', '-r', '--name-only', head, '--', ...inputs], cwd)
+    const paths = git(baseline ? ['diff', '--name-only', baseline, head, '--', 'executor', ...inputs]
+      : ['ls-tree', '-r', '--name-only', head, '--', 'executor', ...inputs], cwd)
       .split('\n')
       .filter(Boolean);
+    const candidates = baseline ? expandExecutorChanges(paths, baseline, head, run, cwd) : paths;
     const changed = filterNativeInputs(candidates,
-      (file) => baseline ? tryGit(['show', `${baseline}:${file}`], cwd) : null,
-      (file) => tryGit(['show', `${head}:${file}`], cwd), 'windows', true);
+      (file) => baseline ? readRepositoryFile(baseline, file, run, cwd) : null,
+      (file) => readRepositoryFile(head, file, run, cwd), 'windows', true);
     return [name, changed.length > 0
       ? { changed: true, reason: `${changed.length} input file(s) changed since ${baseline ?? 'repository creation'}: ${changed.slice(0, 5).join(', ')}` }
       : { changed: false, reason: `no input changed since ${baseline}` }];

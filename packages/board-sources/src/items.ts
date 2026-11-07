@@ -18,6 +18,8 @@ export type NormalisedItemAssignee = {
 }
 
 export type NormalisedItem = {
+  /** A provider projection change must reapply unchanged remote content during history recovery. */
+  normalizationVersion?: number
   externalId: string
   externalKey: string
   url: string
@@ -110,8 +112,10 @@ export type SyncCheckpoint = {
   lane?: 'items' | 'comments'
   commentsCursor?: string
   commentsSince?: string
-  /** Linear's initial old-open rescue also runs once for existing source checkpoints. */
+  /** The provider's old-open rescue also runs once for existing source checkpoints. */
   openIssuesBackfilled?: boolean
+  /** Version of the GitHub repository normalization whose full history has been imported. */
+  githubRepositoryImportVersion?: number
 }
 
 export type SyncPage = {
@@ -152,6 +156,7 @@ export const itemFingerprint = (
     item.archived,
     item.externalProjectId ?? null,
     ...(item.providerArchived !== undefined ? [item.providerArchived] : []),
+    ...(item.normalizationVersion !== undefined ? [item.normalizationVersion] : []),
   ])
   return createHash('sha256').update(canonical).digest('hex')
 }

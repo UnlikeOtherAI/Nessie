@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10568
+        - id: row_16306
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_10566
+            - id: icon_16304
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10565
+            - id: heading_16303
               component: heading
               props:
                 text: Suppliers
                 level: 1
               size:
                 width: 240
-            - id: button_10567
+            - id: button_16305
               component: button
               props:
                 label: New supplier
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_new
-            - id: button_10564
+            - id: button_16302
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10573
+        - id: divider_16311
           component: divider
           props: {}
         - id: input_1073
@@ -129,7 +129,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_fx
+                  targetRoute: m_supplier_eurotrain
               children:
                 - id: stack_1082
                   component: stack
@@ -204,14 +204,69 @@ page:
               size:
                 width: 16
                 minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: false
+        - id: section_3952
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_power
+          children:
+            - id: stack_3949
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3947
+                  component: text
+                  props:
+                    text: Studio Power
+                - id: text_3948
+                  component: text
+                  props:
+                    text: Utilities · SP-224 · paid in full
+                    variant: meta
+            - id: text_3950
+              component: text
+              props:
+                text: £0.00 due
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3951
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
         - id: paragraph_2435
           component: paragraph
           props:
             text: Totals show reviewed documents, not money paid.
-        - id: divider_10574
+        - id: divider_16312
           component: divider
           props: {}
-        - id: section_10577
+        - id: section_16315
           component: section
           props:
             title: "Prototype only: show another state"
@@ -220,7 +275,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_10575
+            - id: button_16313
               component: button
               props:
                 label: No search matches
@@ -229,7 +284,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers_no_matches
-            - id: button_10576
+            - id: button_16314
               component: button
               props:
                 label: Another list page
@@ -241,10 +296,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10578
+        - id: text_16316
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16317
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16318
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -255,16 +332,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10569
+        - id: heading_16307
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10570
+        - id: paragraph_16308
           component: paragraph
           props:
             text: Suppliers
-        - id: button_10563
+        - id: button_16301
           component: button
           props:
             label: Ask agent
@@ -275,9 +352,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Suppliers · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10571
+        - id: button_16309
           component: button
           props:
             label: Close panel

@@ -1,3 +1,4 @@
+import { WireframeAuthoringContextSchema } from '@nessie/schemas'
 import {
   AgentIdSchema,
   AttachmentRecordSchema,
@@ -276,6 +277,7 @@ export const CreateThreadMessageBodySchema = z
     explicitGoalIntent: z.literal(true).optional(),
     /** Exact account-owned browser selected in the composer. */
     kelpieDeviceId: z.string().uuid().optional(),
+    wireframeContext: WireframeAuthoringContextSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),

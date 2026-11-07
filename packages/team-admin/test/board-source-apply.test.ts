@@ -178,6 +178,38 @@ runDatabaseTest('our own write coming back is an echo, not a change', async () =
   }
 })
 
+runDatabaseTest('an echo advances the mirror and cannot suppress later upstream state reversals', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma)
+  try {
+    const ctx = context(seeded)
+    const created = await applyInboundItem(prisma, ctx, item())
+    assert.ok('taskId' in created)
+    const done = item({ stateId: 'state-done', stateName: 'Done' })
+    await prisma.task.update({ where: { id: created.taskId }, data: { status: 'done' } })
+    await prisma.taskExternalLink.update({ where: { taskId: created.taskId },
+      data: { outboundFingerprint: itemFingerprint(done, []) } })
+    assert.equal((await applyInboundItem(prisma, ctx, done)).applied, 'echo')
+    const reopened = await applyInboundItem(prisma, ctx, item({ updatedAt: '2026-09-03T00:00:00Z' }))
+    assert.equal(reopened.applied, 'updated')
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'inbox')
+    assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: created.taskId } }))
+      .outboundFingerprint, null)
+    // Existing rows affected by the old deduplication bug recover on the same item.
+    await prisma.task.update({ where: { id: created.taskId }, data: { status: 'done' } })
+    await prisma.taskExternalLink.update({ where: { taskId: created.taskId },
+      data: { outboundFingerprint: itemFingerprint(item(), []) } })
+    await applyInboundItem(prisma, ctx, item({ updatedAt: '2026-09-03T00:00:00Z' }))
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'inbox')
+    const closedAgain = await applyInboundItem(prisma, ctx, { ...done, updatedAt: '2026-09-04T00:00:00Z' })
+    assert.equal(closedAgain.applied, 'updated')
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'done')
+  } finally {
+    await cleanup(prisma, seeded)
+    await prisma.$disconnect()
+  }
+})
+
 runDatabaseTest('a real upstream change moves the task and records who moved it', async () => {
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)

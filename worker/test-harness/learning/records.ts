@@ -49,7 +49,8 @@ export const buildRecord = (input: RecordInput): HarnessRecord => {
       retrieverVersion: evidence.embeddingModel ? 'scoped-hybrid + procedure-index/1' : 'scoped-lexical + procedure-index/1',
       promptVersion: null,
       toolAdapterVersion: TOOL_ADAPTER_VERSION,
-      independentHistoryId: `${input.fixture.id}/${input.arm.id}/r${input.repeat}/${input.org.scope.organizationId}`,
+      independentHistoryId: `${input.fixture.id}/${hashOf({ episodes: input.fixture.episodes,
+        heldOut: input.fixture.heldOut, world: input.fixture.world }).slice(0, 20)}`,
       learningEpisodeOrder: input.arm.replayEpisodes ? input.fixture.episodes.map((episode) => episode.id) : [],
       readerRolloutSeed: null,
       worldSnapshotHash: hashOf(run.world?.evidence().states[0] ?? null),
@@ -74,6 +75,7 @@ export const buildRecord = (input: RecordInput): HarnessRecord => {
       ...(run.status === 'completed' ? {} : { notes: `held-out run ended ${run.status}` }),
     },
     nessie: {
+      costScopeId: input.org.scope.organizationId,
       retrievalLatencyMs: evidence.retrievalLatencyMs,
       totalInputTokens: evidence.costs.totalInputTokens, totalOutputTokens: evidence.costs.totalOutputTokens,
       heldOutInputTokens: evidence.costs.heldOutInputTokens, heldOutOutputTokens: evidence.costs.heldOutOutputTokens,

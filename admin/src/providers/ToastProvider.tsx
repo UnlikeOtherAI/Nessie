@@ -41,6 +41,9 @@ export type ToastInput = {
   // Optional activation for a clickable toast (e.g. "open the channel this
   // message arrived in"). Toasts without it are read-only status.
   onOpen?: () => void
+  // What pressing the toast does, said on it ("Open session"), when the
+  // title alone does not make that plain. Only with `onOpen`.
+  actionLabel?: string
 }
 
 // `leaving` is set when the toast is dismissed and cleared only by removal: the
@@ -123,6 +126,7 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
           >
             <span className="notification-toast-title">{toast.title}</span>
             <span className="notification-toast-body">{toast.body}</span>
+            {toast.actionLabel ? <span className="notification-toast-action">{toast.actionLabel}</span> : null}
           </button>
         ) : (
           <span className="notification-toast-content">

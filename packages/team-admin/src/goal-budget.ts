@@ -288,9 +288,21 @@ const settleRootReservationInTransaction = async (tx: Prisma.TransactionClient, 
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
 }
 
-const settleRootReservation = (prisma: PrismaClient, input: RootSettlement,
-  knownToolEffect = false): Promise<void> => prisma.$transaction((tx) =>
-  settleRootReservationInTransaction(tx, input, knownToolEffect))
+const settleRootReservation = async (prisma: PrismaClient, input: RootSettlement,
+  knownToolEffect = false): Promise<void> => {
+  // Retry only this idempotent database settlement, with the original receipt
+  // and usage. Never repeat admission, inference or a dispatched tool effect.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await prisma.$transaction(tx => settleRootReservationInTransaction(tx, input, knownToolEffect))
+      return
+    } catch (error) {
+      const retryable = error instanceof Prisma.PrismaClientKnownRequestError
+        && (error.code === 'P2028' || error.code === 'P2034')
+      if (!retryable || attempt >= 2) throw error
+    }
+  }
+}
 
 /** Acquire the ordinary root/goal locks before locking a receipt attempt row. */
 export const lockRootInferenceReservationInTransaction = async (

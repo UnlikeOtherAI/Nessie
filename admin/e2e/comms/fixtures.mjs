@@ -344,6 +344,13 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (/^\/api\/comms\/conversations\/[^/]+\/crm-suggestions$/.test(pathname) && method === 'GET') {
       return json(route, { suggestions: [], reviewStatus: 'done' })
     }
+    // No conversation led to a service request, and no channel has a service, unless a suite says so.
+    if (/^\/api\/comms\/conversations\/[^/]+\/service-requests$/.test(pathname) && method === 'GET') {
+      return json(route, { requests: [] })
+    }
+    if (/^\/api\/comms\/endpoints\/[^/]+\/services$/.test(pathname) && method === 'GET') {
+      return json(route, { services: [] })
+    }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
         ...conversation, sendFenceRevision: 1,

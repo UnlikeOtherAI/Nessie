@@ -1,7 +1,0 @@
-{
-  "label": "Saran bahasa",
-  "question": "Apakah Anda ingin membaca situs web ini dalam {{language}}?",
-  "hint": "Anda dapat mengubah bahasa kapan saja dari menu di bagian atas halaman.",
-  "accept": "Ya, beralih ke {{language}}",
-  "decline": "Tidak, tetap dalam {{language}}"
-}

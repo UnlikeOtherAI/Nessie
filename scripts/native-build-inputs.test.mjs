@@ -8,7 +8,8 @@ import { filterNativeInputs, nativeConfigurationChanged, nativeLockfileChanged }
 const root = new URL('../', import.meta.url);
 const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
-  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts'];
+  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
+  'packages/schemas/src/crm-record-watch.ts'];
 const contractNames = browserContracts.flatMap(file => {
   const source = readFileSync(new URL(file, root), 'utf8');
   const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
@@ -20,16 +21,19 @@ const contractNames = browserContracts.flatMap(file => {
 // Inspect the actual excluded contracts, rather than treating every server
 // helper containing "SiteAgent" as a dependency on browser schemas.
 const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
-  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal)(?:\\.[jt]s)?['"]`);
+  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch)(?:\\.[jt]s)?['"]`);
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
-    assert.deepEqual(filterNativeInputs([...browserContracts, 'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
-    ['packages/schemas/src/executor.ts']);
+    assert.deepEqual(filterNativeInputs([...browserContracts, 'executor/packages/protocol/src/executor.ts'], () => null, () => null, platform, release),
+    ['executor/packages/protocol/src/executor.ts']);
   }
-  const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'packages/executor-console',
-    'packages/db', 'packages/runtime', 'packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
-    .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
+  const privateFiles = execFileSync('git', ['ls-files', '--', 'desktop', 'executor/packages/executor-console',
+    'packages/db', 'packages/runtime', 'executor/packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean);
+  const publicFiles = execFileSync('git', ['-C', 'executor', 'ls-files'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean).map(file => `executor/${file}`);
+  const files = [...privateFiles, ...publicFiles].filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
       && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
     browserContractUse,
@@ -149,28 +153,23 @@ test('root test commands, server dependencies and metadata do not select native 
     JSON.stringify({ scripts: { postinstall: 'node prepare.mjs' } })), true);
 });
 
-test('workspace and Turbo changes select only build-affecting configuration', () => {
+test('workspace installation settings retain native verification', () => {
   assert.equal(nativeConfigurationChanged('pnpm-workspace.yaml',
     'packages:\n  - desktop\n  - api\nnodeLinker: hoisted\n',
     'packages:\n  - desktop\n  - api\n  - admin\nnodeLinker: hoisted\n'), false);
   assert.equal(nativeConfigurationChanged('pnpm-workspace.yaml', 'nodeLinker: hoisted', 'nodeLinker: isolated'), true);
-  const before = JSON.stringify({ tasks: { build: { dependsOn: ['^build'] }, test: {} } });
-  assert.equal(nativeConfigurationChanged('turbo.json', before,
-    JSON.stringify({ tasks: { build: { dependsOn: ['^build'] }, 'test:new': {} } })), false);
-  assert.equal(nativeConfigurationChanged('turbo.json', before,
-    JSON.stringify({ tasks: { build: { dependsOn: [] } } })), true);
 });
 
-test('the real commented Turbo config ignores new tests while retaining build changes', () => {
-  const before = readFileSync(new URL('../turbo.json', import.meta.url), 'utf8');
-  const after = before.replace('"tasks": {', '"tasks": {\n    "test:new-browser-case": {},');
-  assert.equal(nativeConfigurationChanged('turbo.json', before, after), false);
-  const commented = '{"$schema":"https://turbo.build/schema.json", /* build */ "tasks": {"build": {},},}';
-  assert.equal(nativeConfigurationChanged('turbo.json', commented,
-    commented.replace('"build": {}', '"build": {}, "test:browser": {} // no native input\n')), false);
-  assert.equal(nativeConfigurationChanged('turbo.json', commented,
-    commented.replace('"build": {}', '"build": {"dependsOn":["^build"]}')), true);
-  assert.equal(nativeConfigurationChanged('turbo.json', before, '{ invalid'), true);
+test('all Turbo configuration changes are excluded from native inputs', () => {
+  for (const file of ['turbo.json', 'turbo.jsonc', 'executor/turbo.json', 'packages/runtime/turbo.jsonc']) {
+    for (const [before, after] of [
+      ['{}', '{"tasks":{"build":{"dependsOn":["^build"]}},"globalEnv":["NEW"]}'],
+      [null, '{}'], ['{}', null], ['{}', '{ malformed'],
+    ]) {
+      assert.equal(nativeConfigurationChanged(file, before, after), false, file);
+      assert.deepEqual(filterNativeInputs([file], () => before, () => after), [], file);
+    }
+  }
 });
 
 test('adding a focused package test does not rebuild its native consumers', () => {
@@ -179,6 +178,13 @@ test('adding a focused package test does not rebuild its native consumers', () =
   assert.equal(nativeConfigurationChanged('packages/runtime/package.json', before, after), false);
   assert.equal(nativeConfigurationChanged('packages/runtime/package.json', before,
     after.replace('tsc', 'tsc --new-flag')), true);
+});
+
+test('the public executor lint and artwork tools are outside the installed native payload', () => {
+  const before = JSON.stringify({ name: '@nessie/executor', devDependencies: { eslint: '1', sharp: '1', esbuild: '1' } });
+  const toolsOnly = before.replace('eslint":"1', 'eslint":"2').replace('sharp":"1', 'sharp":"2');
+  assert.equal(nativeConfigurationChanged('executor/package.json', before, toolsOnly), false);
+  assert.equal(nativeConfigurationChanged('executor/package.json', before, before.replace('esbuild":"1', 'esbuild":"2')), true);
 });
 
 test('desktop script changes select only the platform that runs them', () => {

@@ -191,7 +191,6 @@ export {
   BoardColumnRecordSchema,
   BoardFilterSchema,
   BoardRecordSchema,
-  BoardStyleSchema,
   ColumnCategorySchema,
   CreateBoardBodySchema,
   CreateBoardColumnBodySchema,
@@ -200,7 +199,6 @@ export {
   type BoardColumnRecord,
   type BoardFilter,
   type BoardRecord,
-  type BoardStyle,
   type ColumnCategory,
 } from '@nessie/schemas'
 

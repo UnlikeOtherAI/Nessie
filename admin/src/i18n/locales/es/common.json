@@ -315,7 +315,9 @@
     "admin": "Administración",
     "settings": "Configuración",
     "knowledge": "Documentos",
-    "projects": "Proyectos"
+    "projects": "Proyectos",
+    "dev": "Dev",
+    "finance": "Finanzas"
   },
   "threadPanel": {
     "thread": "Hilo",

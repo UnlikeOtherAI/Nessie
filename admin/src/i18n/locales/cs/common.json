@@ -316,7 +316,9 @@
     "admin": "Správa",
     "settings": "Nastavení",
     "knowledge": "Dokumenty",
-    "projects": "Projekty"
+    "projects": "Projekty",
+    "dev": "Vývoj",
+    "finance": "Finance"
   },
   "threadPanel": {
     "thread": "Vlákno",

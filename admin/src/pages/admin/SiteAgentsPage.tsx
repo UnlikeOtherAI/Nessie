@@ -25,6 +25,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { siteAgentSnippet } from '../../lib/site-agent-snippet'
 
 import { SiteAgentHostIdentityForm } from '../../components/features/site-agents/SiteAgentHostIdentityForm'
+import { AgentsHomeTabs } from '../../components/features/agents/AgentsHomeTabs'
 
 const home = '/admin/site-agents'
 const detailPath = (id: string) => `${home}/${encodeURIComponent(id)}`
@@ -58,15 +59,17 @@ const AccessMessage = ({ isAdmin }: { isAdmin: boolean }) => {
 
 export const SiteAgentsPage = () => {
   const { t } = useTranslation('siteAgents')
+  const { t: agentsT } = useTranslation('agents')
   const navigate = useOpenRoute()
   const access = useAccess()
   const query = useSiteAgentInstallations(access.teamId, access.allowed)
   const rows = query.data ?? []
 
   return <div className="flex h-full min-h-0 flex-col">
-    <ScreenHeader leading={<Icon name="apps" />} title={t('title')}
+    <ScreenHeader title={agentsT('list.title')}
       actions={access.allowed ? [{ id: 'new-site-agent', label: t('add'), primary: true, priority: 1,
         onSelect: () => void navigate(`${home}/new`) }] : []} />
+    <AgentsHomeTabs />
     <PageBody>
       {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> : <>
         <p className="text-sm text-[color:var(--tx2)]">{t('intro')}</p>

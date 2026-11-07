@@ -51,7 +51,7 @@ Nessie already has agent browsing, running on the person's device:
   native-messaging bridge (`executor/chrome-extension/`). The connected
   variants are implemented but deliberately not advertised by the control
   plane yet — they need the run proven private and an owner-only disclosure
-  basis attached (`packages/schemas/src/executor.ts`, comment above those
+  basis attached (`executor/packages/protocol/src/executor.ts`, comment above those
   keys).
 - Logical tool descriptors and their human labels live in
   `packages/executor-manage/src/executor-logical-tools.ts`; registry rows

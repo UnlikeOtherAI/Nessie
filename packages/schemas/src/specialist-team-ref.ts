@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { AgentIdSchema } from './ids.js'
+import { AgentIdSchema } from '@nessie/executor-protocol/ids'
 
 /** Server-authored pointer; names and links are resolved with the viewer's live access. */
 export const SpecialistTeamRefSchema = z.object({

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10755
+        - id: row_16552
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10753
+            - id: button_16550
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_10754
+            - id: icon_16551
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10752
+            - id: heading_16549
               component: heading
               props:
                 text: Software subscription · needs attention
                 level: 1
               size:
                 width: 180
-            - id: button_10751
+            - id: button_16548
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10763
+        - id: divider_16560
           component: divider
           props: {}
         - id: alert_1183
@@ -102,10 +102,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10764
+        - id: text_16561
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16562
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16563
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -116,31 +138,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10756
+        - id: heading_16553
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10757
+        - id: paragraph_16554
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_10758
+        - id: divider_16555
           component: divider
           props: {}
-        - id: heading_10759
+        - id: heading_16556
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10760
+        - id: paragraph_16557
           component: paragraph
           props:
             text: Software subscription · needs attention
-        - id: button_10750
+        - id: button_16547
           component: button
           props:
             label: Ask agent
@@ -151,9 +173,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Software subscription · needs attention · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10761
+        - id: button_16558
           component: button
           props:
             label: Close panel

@@ -47,7 +47,7 @@ test('the Projects menu lists a project the way the Channels menu lists one', ()
   // exactly as the Channels sidebar lifts a starred channel or project.
   assert.match(
     projectsMenu,
-    /const unstarredProjects = projects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
+    /const unstarredProjects = activeProjects\.filter\(\(project\) => !starredProjectIds\.has\(project\.id\)\)/,
   )
   assert.match(projectsMenu, /unstarredProjects\.map\(\(project\) => projectRow\(project, 'projects'\)\)/)
   assert.match(
@@ -66,7 +66,7 @@ test('every project section is reachable from the Projects sidebar', () => {
   // The sidebar is now the only doorway to a project's sections, so the list it
   // renders has to name every routed section (AGENTS.md -> "Rule zero").
   for (const id of [
-    'overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings',
+    'overview', 'board', 'docs', 'dashboards', 'settings',
   ]) {
     assert.ok(sections.includes(`id: '${id}'`), `project-sections is missing ${id}`)
   }
@@ -80,7 +80,7 @@ test('every project section is reachable from the Projects sidebar', () => {
   for (const section of ['backlog', 'insights', 'docs', 'dashboards', 'settings']) {
     assert.equal(surfaceScreen(`/projects/project-id/${section}`)?.section, 'projects')
   }
-  assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, isScrum, knowledgeCount, projectId \}\)/)
+  assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, knowledgeCount, projectId \}\)/)
 })
 
 test('the one project header opens Settings › People from its Members button', () => {

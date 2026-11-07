@@ -41,6 +41,7 @@ export {
 export {
   DocumentStructureError, assertBundlePath, assertDocumentFilename, assertFolderHasNoContent, sliceDocumentRevision,
 } from './document-primitives.js'
+export { editDocumentPackage } from './package-edits.js'
 export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
@@ -204,6 +205,7 @@ export {
   ensureAgentDocsSpace,
   ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
+  ensureProjectDocumentsSpaceInTransaction,
   ensureTaskFolder,
   resolveAgentDocumentProjectId,
 } from './provisioning.js'

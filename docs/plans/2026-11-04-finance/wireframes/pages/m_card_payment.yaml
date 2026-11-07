@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13438
+        - id: row_19687
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13436
+            - id: button_19685
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_13437
+            - id: icon_19686
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13435
+            - id: heading_19684
               component: heading
               props:
                 text: Record Company card payment
                 level: 1
               size:
                 width: 180
-            - id: button_13434
+            - id: button_19683
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13443
+        - id: divider_19692
           component: divider
           props: {}
         - id: paragraph_2912
@@ -94,10 +94,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13444
+        - id: text_19693
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19694
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19695
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -108,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13439
+        - id: heading_19688
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13440
+        - id: paragraph_19689
           component: paragraph
           props:
             text: Record Company card payment
-        - id: button_13433
+        - id: button_19682
           component: button
           props:
             label: Ask agent
@@ -128,9 +150,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Record Company card payment · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13441
+        - id: button_19690
           component: button
           props:
             label: Close panel

@@ -112,6 +112,10 @@ const describeAlert = (
         provider: translate(`alertRow.clientsProvider.${summary.provider}`),
       })
     }
+    if (summary.reason === 'service_paused') {
+      // The remedy is a manager saving the service again on the channel's page.
+      return translate('alertRow.clientsServicePaused', { channel: summary.channelLabel })
+    }
     if (summary.reason === 'agent_needs_help') {
       const agent = summary.agentName ?? translate('alertRow.clientsAnAgent')
       return summary.customerLabel
@@ -130,6 +134,18 @@ const describeAlert = (
     return summary?.type === 'health'
       ? translate(`alertRow.folderSyncHealth.${summary.reason}`)
       : translate('alertRow.folderSyncAttention')
+  }
+  if (alert.kind === 'executor_session') {
+    // The bell is the owner's alone, so it names the session and its
+    // computer, by the names they have now; a push says none of this.
+    const summary = alert.executorSession
+    if (!summary) return translate('alertRow.codingSession.unknown')
+    const reason = translate(`alertRow.codingSession.reason.${
+      summary.reason === 'waiting' ? summary.pendingKind ?? 'waiting' : summary.reason}`)
+    const title = summary.title ?? ''
+    const computer = summary.executorLabel ?? ''
+    const shape = title ? computer ? 'named' : 'titleOnly' : computer ? 'computerOnly' : 'unnamed'
+    return translate(`alertRow.codingSession.${shape}`, { computer, reason, title })
   }
   if (alert.kind === 'local_inference_health') {
     // No host label, model name or failure detail travels through the bell:

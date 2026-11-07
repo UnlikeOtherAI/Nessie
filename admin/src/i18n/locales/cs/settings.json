@@ -103,6 +103,8 @@
     "scheduledFailuresDescription": "Naplánovaná úloha přestala běžet a vyžaduje pozornost.",
     "clientsAttention": "Klienti vyžadující pozornost",
     "clientsAttentionDescription": "Kanál v sekci Klienti je třeba znovu připojit, agent potřebuje pomoc se zákazníkem nebo jsou pozastavené automatické odpovědi.",
+    "codingSessions": "Relace programování",
+    "codingSessionsDescription": "Relace programování na vašem počítači čeká na vaši odpověď, dokončí tah, selže nebo se ukončí.",
     "assignedWork": "Přiřazená práce",
     "assignedWorkDescription": "Práce na projektu, kterou vám přiřadila jiná osoba.",
     "publishedKnowledge": "Publikované znalosti",
@@ -758,15 +760,15 @@
       },
       "clients_read": {
         "label": "Číst Klienty",
-        "detail": "Vidět konverzace se zákazníky, kontakty, seznamy kontaktů, newslettery a odeslané formuláře, které vidíte vy."
+        "detail": "Číst dostupné konverzace se zákazníky, kontakty, seznamy, newslettery a formuláře i hromadné zprávy, šablony zpráv a služby na kanálech."
       },
       "clients_write": {
         "label": "Pracovat v Klientech",
-        "detail": "Přidávat poznámky, přebírat, přiřazovat a uzavírat konverzace, spravovat seznamy kontaktů a připravovat newslettery. Každý newsletter ale odesílá člověk."
+        "detail": "Spravovat konverzace a seznamy kontaktů, připravovat newslettery a hromadné zprávy a spravovat šablony zpráv a služby na kanálech. Každý newsletter stále odesílá člověk."
       },
       "clients_send": {
         "label": "Psát zákazníkům",
-        "detail": "Odpovídat zákazníkům a začínat konverzace e-mailem nebo SMS vaším jménem. Zákazníci tyto zprávy dostanou. Vypnuto, dokud to nezapnete."
+        "detail": "Vaším jménem odpovídat zákazníkům, zahajovat e-mailové a SMS konverzace a odesílat či obnovovat zkontrolované hromadné zprávy. Zákazníci je obdrží. Vypnuto, dokud tuto možnost nezapnete."
       },
       "website_tools": {
         "label": "Používat nástroje webů",

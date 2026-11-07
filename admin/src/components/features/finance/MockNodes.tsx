@@ -1,0 +1,123 @@
+import { DataTable } from '../../shared/DataTable'
+import { Section } from '../../shared/PageBody'
+import { TabBar } from '../../primitives/TabBar'
+import { Icon } from '../../primitives/icons'
+import { Notice, type NoticeTone } from '../../primitives/Notice'
+import { Pill } from '../../primitives/Pill'
+import { SkeletonBlock } from '../../primitives/Skeleton'
+import { MockFields } from './MockFields'
+import { boundProps, mockText, visibleNode, type MockNode, type MockRuntime } from './mock-types'
+
+export const MOCK_COMPONENTS = [
+  'alert', 'badge', 'button', 'checkbox', 'divider', 'empty_state', 'grid', 'heading', 'icon', 'image',
+  'input', 'list', 'nav', 'paragraph', 'progress', 'row', 'section', 'select', 'skeleton', 'split',
+  'stack', 'stat', 'stepper', 'tab_bar', 'table', 'text', 'textarea', 'upload',
+] as const
+
+export const MockNodes = ({ nodes, runtime }: { nodes: MockNode[]; runtime: MockRuntime }) => <>
+  {nodes.map(node => <MockNodeView key={node.id} node={node} runtime={runtime} />)}
+</>
+
+const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime }) => {
+  if (!visibleNode(node, runtime.state)) return null
+  const props = boundProps(node, runtime.state)
+  const text = mockText(props.text)
+  const children = <MockNodes nodes={node.children ?? []} runtime={runtime} />
+  const actions = node.interaction ?? []
+  const press = () => runtime.act(actions, node.id)
+  const interactive = actions.length > 0
+  const buttonClass = 'min-h-11 rounded-lg py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 '
+    + (runtime.compactControls ? 'px-2 ' : 'px-4 ')
+    + (props.variant === 'primary' ? 'bg-[color:var(--tx)] text-[color:var(--main)]'
+      : 'border border-[color:var(--line)] hover:bg-[color:var(--main-hover)]')
+  const fieldComponents = ['checkbox', 'input', 'select', 'textarea', 'upload']
+  if (fieldComponents.includes(node.component)) return <MockFields node={node} props={props} runtime={runtime} />
+  switch (node.component) {
+    case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass}
+      onClick={event => { event.stopPropagation(); press() }}>
+      {runtime.labels?.[node.id] ?? mockText(props.label)}</button>
+    case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
+      : <h2 className="text-lg font-semibold">{text}</h2>
+    case 'paragraph': return <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{text}</p>
+    case 'text': return <span className={props.variant === 'meta' ? 'text-sm text-[color:var(--tx2)]' : 'text-sm'}>{text}</span>
+    case 'divider': return <hr className="border-[color:var(--line)]" />
+    case 'icon': return <Icon name={props.name === 'chevron-right' ? 'chevronRight'
+      : props.name === 'receipt' ? 'fileText' : 'credits'} />
+    case 'badge': return <Pill tone="outline" className="w-fit">{text}</Pill>
+    case 'alert': {
+      const tones: Record<string, NoticeTone> = { error: 'danger', warning: 'warning', success: 'success', info: 'info' }
+      const tone = tones[mockText(props.variant)] ?? 'neutral'
+      return <Notice tone={tone} role={tone === 'danger' ? 'alert' : tone === 'success' ? 'status' : undefined}>
+        {text}</Notice>
+    }
+    case 'stat': {
+      const content = <><span className="text-sm text-[color:var(--tx2)]">{mockText(props.label)}</span>
+        <span className="text-xl font-semibold">{mockText(props.value)}</span></>
+      const className = 'grid min-h-20 flex-1 gap-2 rounded-lg border border-[color:var(--line)] p-4 text-left'
+      return interactive ? <button type="button" onClick={press} className={className}>{content}</button>
+        : <div className={className}>{content}</div>
+    }
+    case 'section': {
+      if (interactive) return <div role="button" tabIndex={0} data-finance-node={node.id}
+        onClick={press} onKeyDown={event => {
+          if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); press() }
+        }} className="flex min-h-11 cursor-pointer flex-wrap items-center gap-3 border-b border-[color:var(--line)] py-3">
+        {props.title ? <h3 className="font-semibold">{mockText(props.title)}</h3> : null}{children}
+      </div>
+      return props.title ? <Section title={mockText(props.title)}>
+        <div className="grid min-w-0 content-start gap-3">{children}</div></Section>
+        : <div className={node.layout?.type === 'row' ? 'flex min-w-0 flex-wrap items-center gap-3'
+          : 'grid min-w-0 content-start gap-3'}>{children}</div>
+    }
+    case 'row': return <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+    case 'stack': return <div className="grid min-w-0 flex-1 content-start gap-4">{children}</div>
+    case 'split': return <div className={(node.children ?? []).filter(child => visibleNode(child, runtime.state)).length > 1
+      ? 'grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]'
+      : 'grid min-w-0 gap-6'}>{children}</div>
+    case 'grid': return <div className={Number(props.columns) > 2 ? 'grid min-w-0 gap-1'
+      : Number(props.columns) > 1 ? 'grid min-w-0 gap-5 md:grid-cols-2' : 'grid min-w-0 gap-5'}
+      style={Number(props.columns) > 2
+        ? { gridTemplateColumns: `repeat(${Number(props.columns)}, minmax(0, 1fr))` } : undefined}>{children}</div>
+    case 'table': {
+      const columns = props.columns as { key: string; label: string }[]
+      const rows = props.rows as Record<string, unknown>[]
+      return <DataTable<Record<string, unknown>> label={columns.map(column => column.label).join(' · ')} expandable={false}
+        layout={columns.length === 7 ? "fixed" : "auto"}
+        columns={columns.map(column => ({ key: column.key, header: column.label,
+          render: row => mockText(row[column.key]) }))}
+        rows={rows} rowKey={row => `${node.id}-${rows.indexOf(row)}`} />
+    }
+    case 'tab_bar': {
+      const tabs = props.tabs as { label: string; route: string; active?: boolean }[]
+      return <TabBar ariaLabel={tabs.map(tab => tab.label).join(' · ')}
+        value={tabs.find(tab => tab.active)?.route ?? tabs[0]!.route}
+        items={tabs.map(tab => ({ value: tab.route, label: tab.label, testId: `${node.id}-${tab.route}` }))}
+        onChange={runtime.navigate} />
+    }
+    case 'nav': {
+      const items = props.items as { label?: string; group?: string; route?: string; active?: boolean }[]
+      return <nav className="grid min-w-0 gap-2">{items.map((item, index) => item.route
+        ? <button key={index} type="button" data-finance-route-target={item.route}
+          className={`${buttonClass} text-left`} aria-current={item.active ? 'page' : undefined}
+          onClick={() => runtime.navigate(item.route!)}>{item.label}</button>
+        : <p key={index} className="font-semibold">{item.label ?? item.group}</p>)}</nav>
+    }
+    case 'list': return <ol className="grid gap-4">{(props.items as { title: string; text: string }[]).map((item, index) =>
+      <li key={index}><p className="font-medium">{item.title}</p><p className="text-sm text-[color:var(--tx2)]">{item.text}</p></li>)}</ol>
+    case 'stepper': return <ol className="flex flex-wrap gap-3">{(props.steps as string[]).map((step, index) =>
+      <li key={step} aria-current={index + 1 === Number(props.current) ? 'step' : undefined}>
+        <span className={index + 1 === Number(props.current) ? 'font-semibold' : 'text-[color:var(--tx2)]'}>{index + 1}. {step}</span>
+      </li>)}</ol>
+    case 'progress': return <label className="grid gap-2 text-sm">{mockText(props.label)}
+      <progress className="w-full" max={100} value={props.indeterminate ? undefined : Number(props.value)} /></label>
+    case 'empty_state': return <div className="grid gap-3 py-8 text-center">
+      <h2 className="text-lg font-semibold">{mockText(props.title)}</h2><p>{text}</p>{children}</div>
+    case 'skeleton': return <div aria-busy="true" className="grid gap-3">{Array.from({ length: Number(props.lines ?? 3) }, (_, index) =>
+      <SkeletonBlock key={index} className="h-6" />)}</div>
+    case 'image': return typeof props.src === 'string' && props.src.startsWith('data:image/')
+      ? <img src={props.src} alt={mockText(props.alt)} className="max-h-[600px] w-full object-contain" />
+      : <figure className="grid min-h-40 place-content-center gap-2 rounded-lg border border-dashed border-[color:var(--line)] p-6">
+        <figcaption className="text-center text-sm text-[color:var(--tx2)]">{mockText(props.alt)}</figcaption></figure>
+    default: throw new Error(`Unimplemented Finance mock component: ${node.component}`)
+  }
+}

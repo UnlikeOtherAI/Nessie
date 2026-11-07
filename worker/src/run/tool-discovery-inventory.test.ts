@@ -43,6 +43,13 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
     'only legacy browser dispatchers may be retained for internal callers outside model discovery')
   const catalog = createRunToolCatalog({ builtins, executorDescriptors: [], mcpToolset: { entries: [] } as never })
   const intrinsicIds = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].filter((id) => allowedIds.has(id))
+  const initialIds = [...intrinsicIds, ...(allowedIds.has('memory_search') ? ['memory_search'] : [])]
+  assert.deepEqual(catalog.snapshot().activeIds.filter((id) => id !== CAPABILITY_USE_TOOL_ID),
+    initialIds.sort())
+  // Check the optional initial offer separately from the load/release walk.
+  if (allowedIds.has('memory_search')) {
+    assert.equal(catalog.execute({ action: 'release', operationIds: ['memory_search'] }).success, true)
+  }
   assert.deepEqual(catalog.snapshot().activeIds.filter((id) => id !== CAPABILITY_USE_TOOL_ID),
     intrinsicIds.sort())
   const seen = new Set<string>()

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { enqueueQueueJob } from '@nessie/db'
-import { canReadSpace, canWriteSpace, isSpaceInViewerTeam } from '@nessie/knowledge'
+import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
   KNOWLEDGE_TRANSFER_TOPIC,
@@ -108,7 +108,7 @@ export const registerKnowledgeTransferRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { prisma, requireActorContext, fileService } = deps
-  const { provider, buildViewer } = createKnowledgeAccess(deps)
+  const { provider, buildViewer, accessPageSpace } = createKnowledgeAccess(deps)
 
   // A copied published document is chunked inside the copy's own transaction
   // and must enqueue its embed pass there too, exactly as an ordinary save
@@ -183,18 +183,18 @@ export const registerKnowledgeTransferRoutes = (
     }
     // A copy only reads its source — a person with read access to a shared root
     // may take a copy home. A move removes items from it and needs write.
-    const sourceOk = body.operation === 'copy'
-      ? canReadSpace(sourceSpace, viewer)
-      : canWriteSpace(sourceSpace, viewer)
-    if (!sourceOk) {
-      sendApiError(
-        reply,
-        403,
-        'POLICY_DENIED',
-        body.operation === 'copy'
-          ? `You can't read items in ${sourceSpace.name}.`
-          : `You can't remove items from ${sourceSpace.name}.`,
-      )
+    if (body.operation === 'copy') {
+      const subtree = await collectTransferSubtree(prisma, { organizationId, pageIds })
+      for (const node of subtree) {
+        const page = await provider.getPage(organizationId, node.id)
+        if (!page || page.spaceId !== sourceSpaceId) {
+          sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+          return reply
+        }
+        if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
+      }
+    } else if (!canWriteSpace(sourceSpace, viewer)) {
+      sendApiError(reply, 403, 'POLICY_DENIED', 'You cannot remove items from this root folder')
       return reply
     }
     if (!canWriteSpace(targetSpace, viewer)) {

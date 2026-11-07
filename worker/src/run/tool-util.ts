@@ -76,6 +76,7 @@ export const truncateToolResult = (
 export const wrapTool = async (
   inputSummary: string,
   fn: () => Promise<{
+    knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
     connectorUsage?: ToolExecutionUsage
     deliveredToConversation?: boolean
     imageRefs?: ToolImageRef[]
@@ -87,6 +88,7 @@ export const wrapTool = async (
     const result = await fn()
     return {
       connectorUsage: result.connectorUsage,
+      ...(result.knowledgeDiscovery ? { knowledgeDiscovery: result.knowledgeDiscovery } : {}),
       ...(result.deliveredToConversation ? { deliveredToConversation: true } : {}),
       ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
       inputSummary,

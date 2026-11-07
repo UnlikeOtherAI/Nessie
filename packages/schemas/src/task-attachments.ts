@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
 import { BoardSourceProviderSchema } from './board-sources.js'
-import { AgentIdSchema, TaskIdSchema, UserIdSchema } from './ids.js'
+import { AgentIdSchema, TaskIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
 import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Files on a ticket (data-model.md §1.4). One row shape for everything the

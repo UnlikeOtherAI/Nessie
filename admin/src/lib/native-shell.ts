@@ -10,6 +10,8 @@
  */
 
 export type NativeShellInfo = {
+  navigation?: 'sidebar' | 'tabs'
+  tabletToolbar?: boolean
   platform?: string
   formFactor?: 'ipad' | 'phone' | string
   /** Sections accepted by this installed shell's nessie:screen parser. */
@@ -47,6 +49,7 @@ export const publishNativeLanguage = (language: string): void => {
 // cache-busting URL instead of asking the hosted page to reload itself.
 export const requestNativeFullRefresh = (): void => {
   if (!isReactNativeWebView()) return
+  if (!window.dispatchEvent(new Event('nessie:admin-full-refresh', { cancelable: true }))) return
   ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
     JSON.stringify({ type: 'nessie:full-refresh' }),
   )

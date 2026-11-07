@@ -58,6 +58,8 @@ export type SearchResult = {
   relevanceSimilarity?: number | null
   id: string
   content: string
+  /** Stored type when the scoped projection carries it; never inferred from the text. */
+  memoryType?: string
   ownerType: string
   visibility: string
   importance: number
@@ -128,6 +130,7 @@ const mapThoughtRows = (
   rows.map((thought, index) => ({
     id: thought.id,
     content: thought.content,
+    ...(thought.memory_type === undefined ? {} : { memoryType: thought.memory_type }),
     ownerType: thought.owner_type,
     visibility: thought.visibility,
     importance: thought.importance,

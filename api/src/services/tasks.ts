@@ -143,8 +143,10 @@ export const listBoardTasksForUser = async (
     edit: await canModifyProject(prisma, projectViewer, projectId) }))) : undefined
   const { tasks, truncated } = await listBoardTasks(prisma, board, { ...options,
     ...(canonical ? { accessibleProjectIds: canonical } : {}) })
+  const home = await prisma.project.findUnique({ where: { id: board.projectId }, select: { archivedAt: true } })
   for (const task of tasks) {
     if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
+    if (home?.archivedAt) task.viewerCanEdit = false
   }
   const isReadable = taskReadableBy(prisma, viewer)
   const readable = await Promise.all(tasks.map(isReadable))
@@ -222,8 +224,11 @@ export const getTaskDetail = async (
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, personDisplays)
   if (!task) return null
+  const project = task.projectId
+    ? await prisma.project.findUnique({ where: { id: task.projectId }, select: { archivedAt: true } }) : null
   return {
     ...task,
+    viewerCanEdit: task.viewerCanEdit && !project?.archivedAt,
     ...(await describeTaskPlacement(prisma, task, {
       organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
     sourceActor: visibility?.sourceActor,

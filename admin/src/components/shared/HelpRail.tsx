@@ -77,20 +77,24 @@ export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true
     [children, global, id, path, store])
   if (agent?.globalRail && !global) return null
   const chat = agent?.enabled && (!hasHelp || agent.mode === 'chat')
+  const compact = global && chat
   return (
-    <aside aria-labelledby={id} ref={aside} className="flex h-full min-h-0 flex-col gap-5" data-testid="help-rail"
+    <aside aria-labelledby={id} ref={aside}
+      className={`flex h-full min-h-0 flex-col ${compact ? '' : `gap-5 ${global ? 'overflow-y-auto p-5' : ''}`}`}
+      data-testid="help-rail"
       data-nessie-assistant-panel>
-      <div className="flex items-center justify-between gap-2">
+      <div className={`flex shrink-0 items-center justify-between gap-2 ${compact ? 'p-3' : ''}`}>
         <SectionLabel as="h2" id={id} size="sm">{t(hasHelp && !chat ? 'helpRail.title' : 'siteAgent.pageAssistant')}</SectionLabel>
         <button aria-label={t(hasHelp ? 'helpRail.hide' : 'close')} className="admin-button admin-button-secondary !px-2 !py-1"
           onClick={onClose} type="button">
           <Icon name="x" size="sm" />
         </button>
       </div>
-      {agent?.enabled && hasHelp ? <TabBar ariaLabel={t('siteAgent.tabs')} collapse="never" fullWidth idPrefix={id}
+      {agent?.enabled && hasHelp ? <div className={compact ? 'shrink-0 px-3 pb-3' : undefined}><TabBar ariaLabel={t('siteAgent.tabs')} collapse="never" fullWidth idPrefix={id}
         items={[{ value: 'help', label: t('helpRail.title') }, { value: 'chat', label: t('siteAgent.chat') }]}
-        onChange={agent.setMode} size="xs" value={agent.mode} /> : null}
-      {hasHelp ? <div aria-labelledby={agent?.enabled ? `${id}-tab-help` : undefined} className="grid content-start gap-6"
+        onChange={agent.setMode} size="xs" value={agent.mode} /></div> : null}
+      {hasHelp ? <div aria-labelledby={agent?.enabled ? `${id}-tab-help` : undefined}
+        className="grid content-start gap-6"
         style={chat ? { display: 'none' } : undefined}
         hidden={Boolean(chat)} id={`${id}-tabpanel-help`} role={agent?.enabled ? 'tabpanel' : undefined}>
         {children}

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
+import { ExecutorInferenceSourceSchema } from '@nessie/executor-protocol/personal-inference-authority'
 
 /**
  * The fields every model option carries, whichever purse it spends — and all a

@@ -1,3 +1,4 @@
+import { financeSurfaces } from './finance-surfaces'
 // The surface registry: one declarative table that classifies every route in
 // `admin/src/router.tsx`. It is the single source of truth for what kind of
 // screen a route is, which section owns it, how deep it sits in that
@@ -27,6 +28,7 @@ import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
+import { createDevSurfaces } from './dev-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
   toChannels,
@@ -43,6 +45,7 @@ export const normalizeNavigationPathname = (pathname: string): string => {
 
 export const CHANNELS_ROOT = '/channels'
 const PROJECTS_ROOT = '/projects'
+const DEV_ROOT = '/dev'
 const KNOWLEDGE_ROOT = '/knowledge-base'
 const ADMIN_ROOT = '/admin'
 const COMMS_ROOT = '/comms'
@@ -319,7 +322,7 @@ export const SURFACES: Surface[] = [
     // Settings (a parent cannot name a section, so it lands on General).
     depth: 2,
     identityOf: (match) => `project-board-settings:${match[1]}:${match[2]}`,
-    intent: { state: ['tab'] },
+    intent: { consume: ['connect'], state: ['tab', 'source'] },
     keyScope: () => 'project-board-settings',
     parent: 'origin',
     parentOf: (match) => ({
@@ -409,6 +412,10 @@ export const SURFACES: Surface[] = [
     splitInline: true,
     type: 'nested',
   },
+
+  // ── Dev ──────────────────────────────────────────────────────────────────
+  ...createDevSurfaces(DEV_ROOT),
+  ...financeSurfaces,
 
   ...createKnowledgeSurfaces(KNOWLEDGE_ROOT, KNOWLEDGE_INTENT, KNOWLEDGE_VIEW_INTENT),
 

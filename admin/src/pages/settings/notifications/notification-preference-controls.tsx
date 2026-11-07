@@ -8,6 +8,8 @@ type PushPreferenceCardProps = {
   pushBudgetAlerts: boolean
   pushClientsAttention: boolean
   setPushClientsAttention: (value: boolean) => void
+  pushCodingSessions: boolean
+  setPushCodingSessions: (value: boolean) => void
   pushTriggerHealth: boolean
   setPushTriggerHealth: (value: boolean) => void
   pushEnabled: boolean
@@ -35,6 +37,8 @@ export const PushPreferenceCard = ({
   pushBudgetAlerts,
   pushClientsAttention,
   setPushClientsAttention,
+  pushCodingSessions,
+  setPushCodingSessions,
   pushTriggerHealth,
   setPushTriggerHealth,
   pushEnabled,
@@ -106,6 +110,12 @@ export const PushPreferenceCard = ({
         description: t('notifications.clientsAttentionDescription'),
         label: t('notifications.clientsAttention'),
         onChange: setPushClientsAttention,
+      },
+      {
+        checked: pushCodingSessions,
+        description: t('notifications.codingSessionsDescription'),
+        label: t('notifications.codingSessions'),
+        onChange: setPushCodingSessions,
       },
     ].map((preference) => (
       <SettingsRow

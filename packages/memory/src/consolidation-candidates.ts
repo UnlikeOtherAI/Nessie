@@ -1,13 +1,16 @@
 import {
+  MemoryConsolidationCandidateSchema,
   MemoryConsolidationExtractionSchema,
   type MemoryCardSlot,
   type MemoryKind,
 } from '@nessie/schemas'
 
 import type { ThoughtMemoryCategory } from './capture.js'
+import { canonicalLearningMarkdown } from './learning-markdown.js'
 import { filingForKind, kindForCategory } from './consolidation-filing.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
-import { validateLearningCandidate, type LearningCaptureEvidence, type LearningMetadata } from './learning-record.js'
+import { isLearnedRole, validateLearningCandidate,
+  type LearningCaptureEvidence, type LearningMetadata } from './learning-record.js'
 
 export const MAX_CONSOLIDATION_CANDIDATES = 4
 export const MAX_CONSOLIDATION_MESSAGE_CHARS = 2_000
@@ -119,7 +122,15 @@ export const extractConsolidationCandidates = async (
   const inferenceSources = sourcesFor(eligible)
 
   let procedures = 0
-  return parsed.candidates.flatMap((candidate) => {
+  return parsed.candidates.flatMap((extracted) => {
+    const normalized = isLearnedRole(extracted.kind) ? {
+      ...extracted, content: canonicalLearningMarkdown(extracted.content, extracted.kind),
+      ...(extracted.generalised
+        ? { generalised: canonicalLearningMarkdown(extracted.generalised, extracted.kind) } : {}),
+    } : extracted
+    // Serialization never enlarges the accepted 1,600-character envelope.
+    const bounded = MemoryConsolidationCandidateSchema.safeParse(normalized)
+    const candidate = bounded.success ? bounded.data : extracted
     for (const id of candidate.sourceMessageIds) {
       if (!messagesById.has(id)) {
         throw new Error(`Memory extraction cited unavailable source message ${id}`)

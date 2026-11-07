@@ -64,7 +64,7 @@ const boardRow = (over: Record<string, unknown> = {}) => ({
   projectId,
   name: 'Connected work',
   iconEmoji: null,
-  style: 'kanban',
+
   isDefault: true,
   position: 0,
   filter: { sources: 'all' },

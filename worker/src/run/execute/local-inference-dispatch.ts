@@ -25,6 +25,7 @@ import {
 import { openProvenancedProviderInput, retainPersonalProviderInputAuthority,
   type ProviderInputFinalization } from './provenanced-provider-input.js'
 import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js'
+import { localInferenceMessages } from './local-inference-messages.js'
 import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './local-inference-attempt-watch.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { RunDrainedError } from '../loop-resume.js'
@@ -124,12 +125,13 @@ export const dispatchLocalInference = async (input: {
   // component has a distinct source-adapter token. This stays before every
   // database read/write so an omitted adapter leaks neither an attempt nor a
   // frame byte.
-  const messages = input.providerInput.kind === 'ready'
+  const admittedMessages = input.providerInput.kind === 'ready'
     ? openProvenancedProviderInput(input.providerInput.providerInput)
     : null
-  if (!messages) {
+  if (!admittedMessages) {
     throw new LocalInferenceDispatchError('unclassified_input')
   }
+  const messages = localInferenceMessages(admittedMessages)
   const atRestEncryptionKeyRing = input.deps.atRestEncryptionKeyRing
   if (!atRestEncryptionKeyRing) {
     throw new LocalInferenceDispatchError('Local inference secure storage is unavailable.')

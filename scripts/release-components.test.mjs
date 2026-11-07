@@ -14,7 +14,8 @@ const covers = (inputs, path) => inputs.some((input) => (input.endsWith('/') ? p
 
 function workspaceDirectories() {
   const directories = new Map();
-  const roots = ['executor', 'desktop', ...fs.readdirSync(resolve(repositoryDirectory, 'packages'))
+  const roots = ['executor', 'desktop', ...fs.readdirSync(resolve(repositoryDirectory, 'executor/packages'))
+    .map((name) => `executor/packages/${name}`), ...fs.readdirSync(resolve(repositoryDirectory, 'packages'))
     .map((name) => `packages/${name}`)];
   for (const directory of roots) {
     const manifest = resolve(repositoryDirectory, directory, 'package.json');
@@ -148,7 +149,7 @@ test('only a component whose inputs changed since its edge build is rebuilt', (t
   assert.equal(desktopOnly.desktop.changed, true);
   assert.equal(desktopOnly.executor.changed, false);
 
-  commit('packages/runtime/src/index.ts', 'bundled into the executor runtime');
+  commit('executor/packages/support/src/index.ts', 'bundled into the executor runtime');
   const executorInput = edgeChanges(directory);
   assert.equal(executorInput.desktop.changed, true);
   assert.equal(executorInput.executor.changed, true);
@@ -194,7 +195,9 @@ snapshots:
     ['assets/logo/nessie-mark.svg', 'updated artwork source'],
     ['executor/package.json', JSON.stringify({ name: '@nessie/executor', version: '0.0.0',
       scripts: { 'test:focused': 'node --test focused.test.ts' } })],
-    ['turbo.json', JSON.stringify({ tasks: { 'test:focused': {} } })],
+    ['turbo.json', JSON.stringify({ tasks: { build: { dependsOn: [] } }, globalEnv: ['NEW'] })],
+    ['executor/turbo.json', '{"tasks":{"build":{}}}'],
+    ['packages/runtime/turbo.jsonc', '{ malformed'],
     ['pnpm-lock.yaml', before.replace('integrity: server', 'integrity: different-server')],
   ]) {
     commit(path, body);

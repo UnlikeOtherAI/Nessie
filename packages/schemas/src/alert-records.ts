@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
 import { CommsEndpointProviderSchema } from './customer-comms.js'
-import { FolderSyncHealthReasonSchema } from './executor-folder-sync.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
+import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Persistent recipient-private attention. Every kind is revalidated against
@@ -95,6 +96,11 @@ export const UserAlertKindSchema = z.enum([
   // (`folder-sync-conflict:<row>`). The bell surfaces it to that owner while
   // the computer still syncs and the cause stands, and opens its Sync tab.
   'executor_folder_sync',
+  // A coding session on a private computer, for its pairing owner: it started
+  // waiting on them (`executor-session:<executor>:<session>:waiting:<since>`),
+  // or a running session finished a turn, failed or closed. The bell shows a
+  // wait only while the session still waits, and opens the session's page.
+  'executor_session',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -128,7 +134,7 @@ export type BudgetAlertSummary = z.infer<typeof BudgetAlertSummarySchema>
  * channel or customer reads by its current name.
  */
 export const ClientsAttentionSummarySchema = z.object({
-  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused']),
+  reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused', 'service_paused']),
   provider: CommsEndpointProviderSchema,
   channelLabel: z.string(),
   /** Null for a channel alert. */
@@ -250,6 +256,9 @@ export const UserAlertRecordSchema = z.object({
   // what happened. Optional so the previous build's rows still parse.
   executorId: z.string().uuid().nullable().optional(),
   executorFolderSync: ExecutorFolderSyncAlertSummarySchema.nullable().optional(),
+  // Present only on an `executor_session` row; optional so the previous
+  // build's rows still parse.
+  executorSession: ExecutorSessionAlertSummarySchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

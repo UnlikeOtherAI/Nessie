@@ -9,7 +9,8 @@ import type { IconName } from '../../primitives/icons'
  * The rules are in docs/plans/2026-09-28-sidebar-menu-component.md.
  */
 
-export type SidebarMenuId = 'channels' | 'projects' | 'admin' | 'settings' | 'clients' | 'documents'
+export type SidebarMenuId =
+  | 'channels' | 'projects' | 'dev' | 'admin' | 'settings' | 'finance' | 'clients' | 'documents'
 
 export type SidebarMenuAction = {
   disabled?: boolean
@@ -226,6 +227,8 @@ export type SidebarMenuGroup = {
     action?: SidebarMenuAction
     /** False: a title — Your settings, Projects. */
     collapsible?: boolean
+    /** A plain tally of the group's rows, for a group that starts folded. */
+    count?: SidebarMenuCount
     icon?: IconName
     label: string
     /**

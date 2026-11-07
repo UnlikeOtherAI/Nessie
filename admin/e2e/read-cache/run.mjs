@@ -119,7 +119,8 @@ try {
           assert.equal(await page.evaluate(() => Object.values(localStorage)
             .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
           const before = await saved(page)
-          assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
+          assert(before.includes('Jakub Rafaj'), 'scoped people display labels are saved for navigation')
+          assert(!before.includes('jakub@example.test'), 'directory email remains live')
           fixture.hold()
           await page.reload({ waitUntil: 'domcontentloaded' })
           const restoredBranches = []
@@ -141,7 +142,7 @@ try {
             `/api/agents/${agent.id}/conversation-summaries`)]) {
             assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
           }
-          assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
+          await visible(page, 'Jakub Rafaj').waitFor()
           await shot('five-restored-held')
           await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
           await shot('five-restored-last-held')

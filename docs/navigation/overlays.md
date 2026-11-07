@@ -23,6 +23,7 @@ once in `navigation/overlay.ts` and mirrored as tokens:
 | Sheet-owned Popover | `--layer-sheet-popover` 65 | before its sheet, after a modal | fade + 4 px rise, `popoverMs` |
 | Modal | `--layer-modal` 70 | owns Back | fade + 4 px rise, `modalMs` |
 | Modal-owned Popover | `--layer-modal-popover` 75 | after its modal, before blocking | fade + 4 px rise, `popoverMs` |
+| Native-chrome Popover | `--layer-native-popover` 76 | before the help drawer, after blocking | ordinary popover motion |
 | blocking | `--layer-blocking` 80 | outranks the modal beneath | as modal |
 
 `--layer-stack` (1) is the navigation stack's own layer, and `--layer-tooltip`
@@ -169,6 +170,16 @@ The shared Help and chat sheet is the dialog-owned exception: a person can
 open it from a dialog's own header, so `SiteAgentGlobalRail` gives its sheet
 the modal-owned layer and Back priority. That keeps the doorway visible above
 the dialog while preserving the shared rail and its current-page scope.
+On wide screens, a docked rail over the ordinary page uses the card layer and
+ordinary popover dismissal, below account/team menus. It takes modal ownership
+only while a full-bleed surface covers the document; the existing shared
+full-bleed registration supplies that fact. A permanently modal-owned desktop
+rail would obscure the account dropdown and outrank its Escape handler.
+Menus opened by the native account, team and toolbar controls use the shared
+Popover's `native` layer, above the help drawer and below blocking dialogs.
+Their trigger is outside the document, so the popover focuses its first control;
+Escape closes that menu before the drawer and yields when focus belongs to a
+blocking dialog. This applies to a docked rail and to a narrow tablet drawer.
 
 `EditProjectDialog`, `ChannelSettingsDialog` and `MemberManagementPopup` were
 three of the fourteen; they have since gone, replaced by a project's Settings

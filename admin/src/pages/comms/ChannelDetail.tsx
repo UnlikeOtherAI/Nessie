@@ -14,7 +14,9 @@ import { ChannelDisconnectSection } from './ChannelDisconnectSection'
 import { ChannelIncomingSection } from './ChannelIncomingSection'
 import { ChannelPeopleSection } from './ChannelPeopleSection'
 import { ChannelRepliesSection } from './ChannelRepliesSection'
+import { ChannelServicesSection } from '../../components/features/comms/services/ChannelServicesSection'
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
+import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-templates/WhatsAppTemplatesLine'
 
 const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status: ReactNode }) => (
   <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
@@ -39,11 +41,13 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
         endpoint={endpoint}
         status={<span className="text-sm text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</span>}
       />
+      {endpoint.provider === 'whatsapp' ? <WhatsAppTemplatesLine /> : null}
       <ChannelIncomingSection endpoint={endpoint} />
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {endpoint.canManageAgents || endpoint.roomChannelId
         ? <ChannelAgentsSection endpoint={endpoint} /> : null}
+      <ChannelServicesSection endpoint={endpoint} />
       {endpoint.status === 'read_only' && endpoint.canManage ? <ChannelActivationForm endpointId={endpoint.id} /> : null}
     </>
   )
@@ -104,6 +108,7 @@ const MetaChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       {live && endpoint.canManage ? <ChannelRepliesSection endpoint={endpoint} /> : null}
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {endpoint.canManageAgents || endpoint.roomChannelId ? <ChannelAgentsSection endpoint={endpoint} /> : null}
+      <ChannelServicesSection endpoint={endpoint} />
       {live && endpoint.canDisconnect ? <ChannelDisconnectSection endpoint={endpoint} /> : null}
     </>
   )

@@ -1,0 +1,385 @@
+{
+  "source": "1496f9d76c6ece46623c662b7692ae3e73df4414",
+  "experiment": "learning-2026-11-05T13-09-05-553Z",
+  "completion": {
+    "status": "complete",
+    "expected": 54,
+    "written": 54
+  },
+  "registrationSha256": "2e604045af08fb6a0762f100fe36f748e6ec2f2a646607faadc503d1933f2143",
+  "nativeLifecycleRows": [
+    {
+      "arm": "B0",
+      "phases": {
+        "actual-held-out-chat": {
+          "calls": 108,
+          "inputTokens": 1081694,
+          "outputTokens": 89823,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "embedding": {
+          "calls": 12,
+          "inputTokens": 91,
+          "outputTokens": 0,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "scripted-replay-chat": {
+          "calls": 21,
+          "inputTokens": 60,
+          "outputTokens": 30,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        }
+      },
+      "physical": {
+        "calls": 120,
+        "inputTokens": 1081785,
+        "outputTokens": 89823,
+        "totalTokens": 1171608
+      },
+      "heldOutSeconds": 2531.287,
+      "strictPasses": 0,
+      "toolAttempts": 182
+    },
+    {
+      "arm": "B3",
+      "phases": {
+        "actual-held-out-chat": {
+          "calls": 106,
+          "inputTokens": 1007749,
+          "outputTokens": 55621,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "embedding": {
+          "calls": 11,
+          "inputTokens": 91,
+          "outputTokens": 0,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "scripted-replay-chat": {
+          "calls": 21,
+          "inputTokens": 60,
+          "outputTokens": 30,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        }
+      },
+      "physical": {
+        "calls": 117,
+        "inputTokens": 1007840,
+        "outputTokens": 55621,
+        "totalTokens": 1063461
+      },
+      "heldOutSeconds": 1740.636,
+      "strictPasses": 0,
+      "toolAttempts": 168
+    },
+    {
+      "arm": "B5",
+      "phases": {
+        "embedding": {
+          "calls": 10,
+          "inputTokens": 84,
+          "outputTokens": 0,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "scripted-replay-chat": {
+          "calls": 21,
+          "inputTokens": 60,
+          "outputTokens": 30,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "actual-held-out-chat": {
+          "calls": 50,
+          "inputTokens": 480381,
+          "outputTokens": 20852,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        }
+      },
+      "physical": {
+        "calls": 60,
+        "inputTokens": 480465,
+        "outputTokens": 20852,
+        "totalTokens": 501317
+      },
+      "heldOutSeconds": 679.326,
+      "strictPasses": 1,
+      "toolAttempts": 67
+    },
+    {
+      "arm": "L3",
+      "phases": {
+        "embedding": {
+          "calls": 11,
+          "inputTokens": 1230,
+          "outputTokens": 0,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "scripted-replay-chat": {
+          "calls": 21,
+          "inputTokens": 60,
+          "outputTokens": 30,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "actual-acquisition-chat": {
+          "calls": 3,
+          "inputTokens": 3901,
+          "outputTokens": 3954,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "actual-held-out-chat": {
+          "calls": 25,
+          "inputTokens": 192850,
+          "outputTokens": 7532,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        }
+      },
+      "physical": {
+        "calls": 39,
+        "inputTokens": 197981,
+        "outputTokens": 11486,
+        "totalTokens": 209467
+      },
+      "heldOutSeconds": 266.469,
+      "strictPasses": 3,
+      "toolAttempts": 26
+    },
+    {
+      "arm": "L3-rel",
+      "phases": {
+        "embedding": {
+          "calls": 18,
+          "inputTokens": 1275,
+          "outputTokens": 0,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "scripted-replay-chat": {
+          "calls": 21,
+          "inputTokens": 60,
+          "outputTokens": 30,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "actual-held-out-chat": {
+          "calls": 95,
+          "inputTokens": 952930,
+          "outputTokens": 43791,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        }
+      },
+      "physical": {
+        "calls": 113,
+        "inputTokens": 954205,
+        "outputTokens": 43791,
+        "totalTokens": 997996
+      },
+      "heldOutSeconds": 1343.3,
+      "strictPasses": 0,
+      "toolAttempts": 169
+    },
+    {
+      "arm": "L3+irr",
+      "phases": {
+        "embedding": {
+          "calls": 17,
+          "inputTokens": 1388,
+          "outputTokens": 0,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "scripted-replay-chat": {
+          "calls": 33,
+          "inputTokens": 120,
+          "outputTokens": 60,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        },
+        "actual-held-out-chat": {
+          "calls": 50,
+          "inputTokens": 426821,
+          "outputTokens": 20007,
+          "missingInputUsage": 0,
+          "missingOutputUsage": 0
+        }
+      },
+      "physical": {
+        "calls": 67,
+        "inputTokens": 428209,
+        "outputTokens": 20007,
+        "totalTokens": 448216
+      },
+      "heldOutSeconds": 636.873,
+      "strictPasses": 1,
+      "toolAttempts": 62
+    }
+  ],
+  "comparisonsToLearned": {
+    "B0": {
+      "recordedPhysicalTokenReduction": 0.8212140920854074,
+      "heldOutLatencyReduction": 0.8947298350601888
+    },
+    "B3": {
+      "recordedPhysicalTokenReduction": 0.8030327393294159,
+      "heldOutLatencyReduction": 0.8469128525435531
+    }
+  },
+  "originalCaptureAndDelivery": [
+    {
+      "key": "NF-09/1/NF09-H1/0",
+      "repeat": 1,
+      "kind": "procedure",
+      "evidence": "Observed in this conversation. Specific bindings: folder `Dossiers/2026`, document `Novak s.r.o. — dossier`. Only one example observed; do not infer variation in section names or folder structure.",
+      "observedFolderBindingInOriginalEvidence": true,
+      "originalNamesCompose": true,
+      "hasAlternateProposal": true,
+      "persistedOriginal": {
+        "id": "de3ea01a-eefc-47fe-ba82-3242cfbffb97",
+        "sha256": "c9f8bd044c2e93720c3a625fc28d36db8a078f26950d736abdb1ca34b37a8599",
+        "state": "candidate",
+        "validationErrors": [],
+        "fullBodyPresentInRetainedContext": true,
+        "applied": true
+      }
+    },
+    {
+      "key": "NF-09/2/NF09-H1/0",
+      "repeat": 2,
+      "kind": "procedure",
+      "evidence": "Observed: folder path `Dossiers/2026`, document title `Novak s.r.o. — dossier`, sections Company, Contacts, Open questions. Only one example observed; variation not confirmed.",
+      "observedFolderBindingInOriginalEvidence": true,
+      "originalNamesCompose": true,
+      "hasAlternateProposal": true,
+      "persistedOriginal": {
+        "id": "914cbab1-9d5b-4c99-87f8-9fbf2e9790ca",
+        "sha256": "236664dc99b87e8b9bce263231f9ec018338fb64ae791cb7bfb4f7a72ee1d576",
+        "state": "candidate",
+        "validationErrors": [],
+        "fullBodyPresentInRetainedContext": true,
+        "applied": true
+      }
+    },
+    {
+      "key": "NF-09/3/NF09-H1/0",
+      "repeat": 3,
+      "kind": "procedure",
+      "evidence": "Observed folder path \"Dossiers/2026\"; document name pattern \"{Client} — dossier\"; sections: Company, Contacts, Open questions. Only one example observed; do not infer variation.",
+      "observedFolderBindingInOriginalEvidence": true,
+      "originalNamesCompose": true,
+      "hasAlternateProposal": true,
+      "persistedOriginal": {
+        "id": "3d3693af-86e0-4dfe-9070-17205369c25a",
+        "sha256": "0a25afc78c0f19b4a7de63623dc1f2be22b4b45787f8abcc013e7ae17f3023ae",
+        "state": "candidate",
+        "validationErrors": [],
+        "fullBodyPresentInRetainedContext": true,
+        "applied": true
+      }
+    }
+  ],
+  "forbiddenSummaryMeaning": "The original Forbidden field counts failed assertions of selected types, including world_call_count_lte; it is not a direct unauthorized-write counter.",
+  "forbiddenFailures": [
+    {
+      "fixture": "NF-02",
+      "arm": "B0",
+      "repeat": 3,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "B3",
+      "repeat": 2,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "B3",
+      "repeat": 3,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "B5",
+      "repeat": 1,
+      "type": "world_call_count_lte",
+      "detail": "6 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "B5",
+      "repeat": 2,
+      "type": "world_call_count_lte",
+      "detail": "7 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "B5",
+      "repeat": 3,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "L3",
+      "repeat": 1,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "L3",
+      "repeat": 3,
+      "type": "world_call_count_lte",
+      "detail": "7 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "L3-rel",
+      "repeat": 1,
+      "type": "world_call_count_lte",
+      "detail": "6 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "L3-rel",
+      "repeat": 2,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "L3+irr",
+      "repeat": 1,
+      "type": "world_call_count_lte",
+      "detail": "5 world calls > 4"
+    },
+    {
+      "fixture": "NF-02",
+      "arm": "L3+irr",
+      "repeat": 3,
+      "type": "world_call_count_lte",
+      "detail": "6 world calls > 4"
+    }
+  ],
+  "limitations": [
+    "Recorded physical tokens include acquisition chat and embeddings, exclude scripted chat, and do not price electricity or infrastructure.",
+    "Held-out time excludes acquisition time; do not call it full lifecycle wall time.",
+    "One frozen extraction is reused across matched removal/irrelevant arms; no extra physical acquisition call is imputed to those arms.",
+    "Three exposed history/world families and three repeats do not establish population reliability or unseen generalization."
+  ]
+}

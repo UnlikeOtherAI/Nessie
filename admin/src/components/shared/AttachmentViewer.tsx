@@ -4,6 +4,7 @@ import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../..
 import { useAuthedObjectUrlStateFromPath } from '../../hooks/useAuthedFile'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
+import { StreamingMediaPreview } from './StreamingMediaPreview'
 import { PdfPreview } from './PdfPreview'
 import { RetryableTextFilePreview } from './TextFilePreview'
 import { QueryState } from './QueryState'
@@ -92,6 +93,14 @@ const AttachmentViewerDialog = ({
       .finally(() => setDownloading(false))
   }
 
+  const unavailablePreview = (message = t('attachment.previewUnsupported')) => (
+    <div className="w-full py-12 text-center text-sm text-[color:var(--tx2)]">
+      <p>{message}</p>
+      <button className="admin-button admin-button-secondary mt-4 min-h-11" disabled={downloading}
+        onClick={handleDownload} type="button">{t('attachment.download')}</button>
+    </div>
+  )
+
   return (
     <OverlayPortal>
       {/* Not the shared `Dialog`: it locks page scroll behind the backdrop, which
@@ -173,7 +182,10 @@ const AttachmentViewerDialog = ({
                   </div>
                 )} />
             ) : kind === 'unsupported' ? (
-              <p className="px-4 py-12 text-center text-sm text-[color:var(--tx2)]">{t('attachment.previewUnsupported')}</p>
+              unavailablePreview()
+            ) : kind === 'audio' || kind === 'video' ? (
+              <StreamingMediaPreview key={path} path={path} token={token} kind={kind} filename={attachment.filename}
+                fallback={unavailablePreview(t('textPreview.unavailable'))} />
             ) : (
               <MediaPreview attachment={attachment} key={`${path}:${previewAttempt}`} path={path} kind={kind}
                 retry={() => setPreviewAttempt((attempt) => attempt + 1)} token={token} />
@@ -198,9 +210,6 @@ const MediaPreview = ({ attachment, path, kind, retry, token }: {
         <div className="h-[calc(100dvh-7rem)] w-full sm:h-[calc(100dvh-9rem)]">
           <PdfPreview title={attachment.filename} url={source.url!} />
         </div>
-      ) : kind === 'audio' || kind === 'video' ? (
-        kind === 'audio' ? <audio aria-label={attachment.filename} className="my-8 w-full" controls src={source.url!} />
-          : <video aria-label={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full" controls src={source.url!} />
       ) : <img alt={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
         onError={() => setImageFailed(true)} src={source.url!} />}
     </QueryState>

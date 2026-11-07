@@ -186,7 +186,7 @@ pub async fn desktop_open_document_window(
     WebviewWindowBuilder::from_config(&app, &config)
         .and_then(|builder| {
             builder
-                .initialization_script(desktop_init_script(desktop_platform()))
+                .initialization_script(desktop_init_script(desktop_platform(), &caller.origin().ascii_serialization()))
                 .build()
         })
         .and_then(|window| {

@@ -18,6 +18,7 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { registerProjectArchiveRoutes } from './project-archive.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
@@ -75,6 +76,7 @@ export const registerProjectRoutes = (
   } = deps
 
   registerProjectReadRoutes(app, deps)
+  registerProjectArchiveRoutes(app, deps)
 
 
   app.get('/api/projects/:projectId/members', async (request, reply) => {

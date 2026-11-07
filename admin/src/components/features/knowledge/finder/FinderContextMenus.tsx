@@ -4,7 +4,6 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
@@ -43,7 +42,6 @@ import type {
   UseFinderMenusOptions,
 } from './finder-menu-types'
 import { spaceAccessSummary } from './finder-menu-context'
-
 export type {
   FinderMenuActiveTarget, FinderMenuColumnRef, FinderMenuRowRef,
 } from './finder-menu-target'
@@ -57,6 +55,7 @@ export const useFinderMenus = ({
   onUnarchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
+  onCreateWireframe,
   onCreateSpreadsheet,
   onImportSpreadsheet,
   onNewFolderIn,
@@ -227,6 +226,7 @@ export const useFinderMenus = ({
       },
       newFileTypeContext: {
         openCreate: (target) => knowledge.openCreate(target),
+        openWireframeCreate: onCreateWireframe,
         openSpreadsheetCreate: onCreateSpreadsheet,
         openSpreadsheetImport: onImportSpreadsheet,
         openUploadPicker: (target) => onUploadFiles?.(target),
@@ -324,7 +324,7 @@ export const useFinderMenus = ({
     }
   }, [
     active, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
-    onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
+    onCreateRootFolder, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive, pageActions,

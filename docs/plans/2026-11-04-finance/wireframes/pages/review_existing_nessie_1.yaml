@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8884
+        - id: row_14356
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8882
+            - id: button_14354
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8883
+            - id: icon_14355
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8881
+            - id: heading_14353
               component: heading
               props:
                 text: Existing Nessie · review 1
                 level: 1
-        - id: divider_8887
+        - id: divider_14359
           component: divider
           props: {}
-        - id: button_3225
+        - id: button_4957
           component: button
           props:
             label: Your settings · language
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: account_locale
-        - id: button_3226
+        - id: button_4958
           component: button
           props:
             label: Apps and connections
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connections
-        - id: button_3227
+        - id: button_4959
           component: button
           props:
             label: Xero · Northstar Studio
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_xero
-        - id: button_3228
+        - id: button_4960
           component: button
           props:
             label: Xero access checked
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_checked
-        - id: button_3229
+        - id: button_4961
           component: button
           props:
             label: Reconnect Studio mailbox
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_reconnect
-        - id: button_3230
+        - id: button_4962
           component: button
           props:
             label: Check restored connection
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: connection_return
-        - id: button_3231
+        - id: button_4963
           component: button
           props:
             label: Clients
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: clients
-        - id: button_3232
+        - id: button_4964
           component: button
           props:
             label: Oak & Co
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: clients_customer
-        - id: button_3233
+        - id: button_4965
           component: button
           props:
             label: CFO · tool access
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_access
-        - id: button_3234
+        - id: button_4966
           component: button
           props:
             label: Choose an agent
@@ -138,3 +138,21 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_picker
+        - id: button_4967
+          component: button
+          props:
+            label: Clients
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: clients_finance_off
+        - id: button_4968
+          component: button
+          props:
+            label: Clients · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_clients

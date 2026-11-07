@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13414
+        - id: row_19659
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13412
+            - id: button_19657
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers_page_2
-            - id: icon_13413
+            - id: icon_19658
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13411
+            - id: heading_19656
               component: heading
               props:
                 text: Harbour Cafe
                 level: 1
               size:
                 width: 180
-            - id: button_13410
+            - id: button_19655
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13419
+        - id: divider_19664
           component: divider
           props: {}
         - id: section_2888
@@ -106,10 +106,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13420
+        - id: text_19665
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19666
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19667
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -120,16 +142,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13415
+        - id: heading_19660
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13416
+        - id: paragraph_19661
           component: paragraph
           props:
             text: Harbour Cafe
-        - id: button_13409
+        - id: button_19654
           component: button
           props:
             label: Ask agent
@@ -140,9 +162,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Harbour Cafe · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13417
+        - id: button_19662
           component: button
           props:
             label: Close panel

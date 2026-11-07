@@ -1,5 +1,7 @@
+import { FinanceSidebarNav } from './FinanceSidebarNav'
 import { AdminSidebarNav } from './AdminSidebarNav'
 import { CommsSidebarNav } from './CommsSidebarNav'
+import { DevSidebarNav } from './DevSidebarNav'
 import { PhoneContextualRoot } from './PhoneContextualRoot'
 import { ProjectsSidebarNav } from './ProjectsSidebarNav'
 import type { SidebarSection } from './ResizableSidebar'
@@ -80,6 +82,10 @@ export const buildShellNavigation = ({
       ? 'comms'
     : shell.isProjectsRoute
       ? 'projects'
+    : shell.isFinanceRoute
+      ? 'finance'
+    : shell.isDevRoute
+      ? 'dev'
       : shell.isAdminRoute || shell.isSettingsRoute
         ? 'admin'
         : 'channels';
@@ -95,6 +101,10 @@ export const buildShellNavigation = ({
     null
   ) : shell.isCommsRoute ? (
     <CommsSidebarNav />
+  ) : shell.isFinanceRoute ? (
+    <FinanceSidebarNav />
+  ) : shell.isDevRoute ? (
+    <DevSidebarNav pathname={shell.pathname} />
   ) : shell.isProjectsRoute ? (
     <ProjectsSidebarNav
       onToggleStar={shell.toggleStar}

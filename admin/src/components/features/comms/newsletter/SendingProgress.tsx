@@ -5,7 +5,7 @@ import type { NewsletterCampaign, NewsletterCampaignCounts, NewsletterCampaignSu
 
 import { ResumeDialog } from './ResumeDialog'
 import { Notice } from '../../../primitives/Notice'
-import { ProgressLine } from './AudiencePanel'
+import { DeliveryProgress } from '../delivery/DeliveryProgress'
 import { formatCount, formatHour } from './newsletter-format'
 import { EMAIL_ADDRESSES_PATH, sendingShare } from './newsletter-model'
 
@@ -33,11 +33,7 @@ export const SendingProgress = ({ authorization, campaign, counts, paused }: {
     sent: formatCount(counts.sent, locale), total: formatCount(counts.recipients, locale),
   })
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-2" role="status">
-        <p className="text-sm text-[color:var(--tx)]">{label}</p>
-        <ProgressLine label={label} share={sendingShare(counts)} />
-      </div>
+    <DeliveryProgress label={label} share={sendingShare(counts)}>
       {held ? <Notice role="status" tone="warning">
         <p>{t(authorization.isError ? 'resume.statusUnavailable'
           : !authorization.data ? 'resume.loading'
@@ -66,6 +62,6 @@ export const SendingProgress = ({ authorization, campaign, counts, paused }: {
       {!held ? <p className="text-sm text-[color:var(--tx2)]">{t('report.goingOut')}</p> : null}
       {resuming && authorization.data ? <ResumeDialog campaign={campaign} authorization={authorization.data}
         onClose={() => setResuming(false)} /> : null}
-    </div>
+    </DeliveryProgress>
   )
 }

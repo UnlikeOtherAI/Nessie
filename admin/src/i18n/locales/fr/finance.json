@@ -1,0 +1,25 @@
+{
+  "title": "Finances",
+  "mockNotice": "Données fictives · les modifications durent jusqu’au rechargement. Aucune opération financière réelle.",
+  "allScreens": "Tous les écrans de démonstration",
+  "reset": "Réinitialiser les données fictives",
+  "help": "Aide / chat",
+  "close": "Fermer",
+  "loading": "Chargement de la démonstration…",
+  "notFound": "Cet écran de démonstration n’existe pas.",
+  "menu": {
+    "overview": "Vue d’ensemble",
+    "receipts": "Reçus",
+    "transactions": "Transactions",
+    "accounts": "Comptes",
+    "invoices": "Factures",
+    "suppliers": "Fournisseurs",
+    "schedules": "Écritures planifiées",
+    "reports": "Rapports",
+    "preferences": "Préférences",
+    "review_map": "Tous les écrans de démonstration"
+  },
+  "switchTeam": "Changer d’équipe",
+  "financeMenu": "Menu Finances",
+  "uploadNotice": "Les fichiers restent sur cet appareil. Cette démo utilise ensuite les fichiers exemples ci-dessous."
+}

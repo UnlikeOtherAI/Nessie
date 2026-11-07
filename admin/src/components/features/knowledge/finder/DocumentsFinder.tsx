@@ -1,4 +1,5 @@
 import { FinderBulkSelection } from './FinderBulkSelection'
+import { useFinderWireframes } from './useFinderWireframes'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -11,7 +12,6 @@ import {
 import { getCookie, setCookie } from '../../../../lib/storage'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
 import { useKnowledge } from '../KnowledgeProvider'
@@ -24,9 +24,9 @@ import type { FinderVirtualRow } from './FinderVirtualColumn'
 import { FinderVirtualPane } from './FinderVirtualPane'
 import { FinderTreePane } from './FinderTreePane'
 import { FinderFolderLanding } from './FinderFolderLanding'
-import { FinderFolderWelcome } from './FinderFolderWelcome'
-import { FinderScopeReadState } from './FinderScopeReadState'
-import { FinderFolderHost, type FinderFolderLevel } from './FinderFolderColumn'
+import { FinderScopeReadState, finderKnowledgeReadState } from './FinderScopeReadState'
+import type { FinderFolderLevel } from './FinderFolderColumn'
+import { buildFinderFolderColumns } from './FinderFolderBrowserColumns'
 import { emptyFinderSelection, finderSelectionReducer } from './finder-selection'
 import {
   agentDraftVisibleIds,
@@ -56,7 +56,7 @@ import { useFinderLevels } from './useFinderLevels'
 import { useFinderRootNavigation } from './useFinderRootNavigation'
 import { finderRouteColumns, isKnowledgeAgentsRoute } from './finder-route-columns'
 import type { DocumentsFinderProps } from './documents-finder-types'
-/** Shared document viewport; only its root scope changes between doorways. */
+
 export const DocumentsFinder = ({
   canManageSpace,
   defaultView,
@@ -94,15 +94,9 @@ export const DocumentsFinder = ({
     setCookie(FINDER_SORT_COOKIE, next)
   }, [selectSort])
   const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
-  const scopedReadUnresolved = !orgScope && !knowledge.selectedSpace && !knowledge.spacesLoaded
-  const pagesQuery = {
-    isError: knowledge.pagesLoadFailed || knowledge.spacesLoadFailed,
-    isLoading: knowledge.pagesLoading || (scopedReadUnresolved && !knowledge.spacesLoadFailed),
-    refetch: () => {
-      if (knowledge.spacesLoadFailed) knowledge.refetchSpaces()
-      if (knowledge.pagesLoadFailed) knowledge.refetchPages()
-    },
-  }
+  const { scopedReadUnresolved, pagesQuery, spaceQuery } = finderKnowledgeReadState(knowledge, orgScope)
+
+  // ── Needs review ──────────────────────────────────────────────────────────
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
   useEffect(() => setNeedsReviewOnly(false), [selectedSpaceId])
   const agentDraftCount = useMemo(
@@ -149,6 +143,9 @@ export const DocumentsFinder = ({
       Boolean(knowledge.selectedSpace?.canWrite), knowledge.openPageDeepLink, dispatch,
       { browseTo, openPagePath: knowledge.openPagePath, pagePath },
     )
+
+  const wireframes = useFinderWireframes(selectedSpaceId,
+    page => knowledge.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId }))
   const spreadsheets = useFinderSpreadsheets({
     openPagePath: knowledge.openPagePath,
     pageById,
@@ -178,6 +175,7 @@ export const DocumentsFinder = ({
     onCreateDocument: (parentPageId) => knowledge.openCreate(parentPageId),
     onSelectDocuments: activeLevel && activeRows.length > 0 ? () => setBulkOpen(true) : undefined,
     onCreateRootFolder,
+    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onOpenSettings: () => onOpenSettings(
       activeParentPageId ? pageById(activeParentPageId) : undefined,
@@ -192,10 +190,12 @@ export const DocumentsFinder = ({
     showViewAction: !single,
     sort,
     spaceCanWrite,
+    spaceReadPending: knowledge.spaceReadPending,
     view,
   })
   const submitFolder = (parentPageId: string | null, name: string) =>
     void knowledge.createFolder(parentPageId, name).finally(closeNewFolder)
+
   const agentOpenAction = buildAgentOpenAction({
     onOpenAgent: (agentId) => void navigate(`/admin/agents/${agentId}`),
     ownerAgentId: knowledge.selectedSpace?.ownerAgentId,
@@ -213,6 +213,7 @@ export const DocumentsFinder = ({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
     onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onCreateRootFolder,
+    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
     onNewFolderIn: (parentPageId) => openNewFolderIn(
@@ -315,63 +316,10 @@ export const DocumentsFinder = ({
           selection={selection}
         />
       )]
-      : levels.map((level, index) => (
-        <ColumnBrowserColumn
-          actions={(() => {
-            const columnActions = [
-              ...(single && activeKey === level.key ? actions : []),
-              ...(index === 0 && agentOpenAction ? [agentOpenAction] : []),
-            ]
-            return columnActions.length > 0 ? columnActions : undefined
-          })()}
-          banner={single ? statusBar : undefined}
-          key={level.key}
-          onBack={level.depth > 0
-            ? () => browseTo(pagePath.slice(0, level.depth - 1))
-            : backToAgents ?? backToRoot}
-          resize={resizeFor(`depth:${index}`)}
-          screen={single && orgScope && index === 0}
-          scrollKey={`finder:${level.key}`}
-          showBack={level.depth > 0 || Boolean(backToRoot)}
-          title={level.title}
-        >
-          <FinderFolderHost
-            emptyContent={single && selectedSpaceId ? (drop) => <FinderFolderWelcome empty folderName={level.title}
-              dropActive={drop.active} dropCount={drop.count}
-              onCreateFolder={spaceCanWrite ? () => openNewFolderIn(level.key) : undefined}
-              onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(level.parentPageId) : undefined}
-              onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(level.parentPageId) : undefined}
-              onUpload={spaceCanWrite ? () => uploads.openPicker({
-                parentPageId: level.parentPageId, spaceId: selectedSpaceId,
-              }) : undefined} /> : undefined}
-            canWrite={spaceCanWrite}
-            columnActive={activeKey === level.key}
-            createFolderPending={knowledge.createFolderPending}
-            creatingFolder={creatingFolderIn === level.key}
-            dispatch={dispatch}
-            drag={drag}
-            level={level}
-            onBack={level.depth > 0
-              ? () => browseTo(pagePath.slice(0, level.depth - 1))
-              : undefined}
-            onCancelFolder={() => closeNewFolder()}
-            onCreateFolder={() => openNewFolderIn(level.key)}
-            onOpen={(page) => openPageIn(level, page)}
-            query={pagesQuery}
-            onSubmitFolder={(name) => submitFolder(level.parentPageId, name)}
-            menus={menus}
-            onUploadRefused={uploads.notice}
-            pageById={pageById}
-            pathSelectionId={pagePath[level.depth]}
-            rows={rowsIn(level.parentPageId)}
-            uploads={uploads.queue}
-            selection={selection}
-            siblingSpaces={index === 0 ? siblingSpaces : []}
-            onOpenSiblingSpace={(spaceId) => knowledge.selectSpace(spaceId)}
-            spaceId={selectedSpaceId ?? ''}
-          />
-        </ColumnBrowserColumn>
-      ))),
+      : buildFinderFolderColumns({ knowledge, levels, rowsIn, single, orgScope, actions,
+        agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
+        creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
+        submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes })),
   ]
   const columnSlots: FinderColumnSlot[] = [
     ...(orgScope ? ['root' as const] : []),
@@ -416,10 +364,12 @@ export const DocumentsFinder = ({
             scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
             documentPane={documentPane} footer={statusBar} header={toolbar}
             folderContent={selectedSpaceId && activeLevel ? <FinderFolderLanding canWrite={spaceCanWrite}
+              pendingQuery={knowledge.spaceReadPending ? spaceQuery : undefined}
               empty={(activeParentPageId ? knowledge.childrenOf(activeParentPageId) : knowledge.rootPages).length === 0}
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(activeLevel.key) : undefined}
               onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(activeParentPageId) : undefined}
+              onCreateWireframe={spaceCanWrite ? () => wireframes.openCreate(activeParentPageId) : undefined}
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
@@ -462,7 +412,7 @@ export const DocumentsFinder = ({
               activeColumn={displayedColumns.length - 1}
               columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
                 ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}{bulkDialog}
-                    {spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
+                    {wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -479,7 +429,7 @@ export const DocumentsFinder = ({
         uploads={uploads}
       />
       <UploadLeaveGuard queue={uploads.queue} />
-      {treeView || listView ? <>{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
+      {treeView || listView ? <>{wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
       {treeView || listView ? <>{menus.dialogs}{bulkDialog}</> : null}
       {treeView || listView ? archiveDialog : null}
       {transfers.prompt}

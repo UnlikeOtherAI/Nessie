@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10883
+        - id: row_16716
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10881
+            - id: button_16714
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
-            - id: icon_10882
+            - id: icon_16715
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10880
+            - id: heading_16713
               component: heading
               props:
                 text: Already imported entries
                 level: 1
               size:
                 width: 180
-            - id: button_10879
+            - id: button_16712
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10891
+        - id: divider_16724
           component: divider
           props: {}
         - id: paragraph_1259
@@ -168,7 +168,7 @@ page:
             - id: button_1267
               component: button
               props:
-                label: Apply decision
+                label: Keep duplicates excluded
                 variant: primary
                 size: lg
               interaction:
@@ -183,13 +183,44 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
+        - id: button_3258
+          component: button
+          props:
+            label: Review as a separate transaction
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_duplicate_included
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10892
+        - id: text_16725
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16726
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16727
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -200,31 +231,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10884
+        - id: heading_16717
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10885
+        - id: paragraph_16718
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_10886
+        - id: divider_16719
           component: divider
           props: {}
-        - id: heading_10887
+        - id: heading_16720
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10888
+        - id: paragraph_16721
           component: paragraph
           props:
             text: Already imported entries
-        - id: button_10878
+        - id: button_16711
           component: button
           props:
             label: Ask agent
@@ -235,9 +266,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Already imported entries · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10889
+        - id: button_16722
           component: button
           props:
             label: Close panel

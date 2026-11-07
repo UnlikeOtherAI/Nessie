@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema } from './personal-inference-authority.js'
+import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema } from '@nessie/executor-protocol/personal-inference-authority'
 
 /** Product authorization only: no credential, profile, message or automation prompt. */
 export const PersonalInferenceAutomationGrantSchema = z.object({

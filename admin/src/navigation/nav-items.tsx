@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { matchSurface } from './surfaces';
+import { CircleDollarSign } from 'lucide-react';
 
 // Your settings — the pages about the person reading them, reached from the
 // avatar menu rather than the rail. No rail item is active there: the sidebar
@@ -21,7 +22,9 @@ export const matchesSettingsRoute = (pathname: string): boolean =>
 export type NavSectionId =
   | 'channels'
   | 'comms'
+  | 'finance'
   | 'projects'
+  | 'dev'
   | 'knowledge'
   | 'admin'
   | 'search';
@@ -55,6 +58,9 @@ const ChannelsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   </svg>
 );
 
+const FinanceIcon = ({ className }: { className?: string }) =>
+  <CircleDollarSign className={className} size={20} strokeWidth={1.8} />;
+
 const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <path
@@ -76,6 +82,17 @@ const SearchIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <circle cx="11" cy="11" r="7" />
     <path d="M21 21l-4.35-4.35" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// Dev: a command prompt. The section is the coding work running on the
+// computers the reader can reach, and a prompt is the thing they are looking
+// at when they open it.
+const DevIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
+  <svg className={className} {...svgProps}>
+    <path d="M5 6h14a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1z"
+      strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M8 10l2.5 2L8 14M13 14h3" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -129,11 +146,22 @@ export const NAV_ITEMS: NavItem[] = [
     icon: CommsIcon,
   },
   {
+    id: 'finance', label: 'Finance', to: '/finance',
+    isActive: (pathname) => pathname === '/finance' || pathname.startsWith('/finance/'), icon: FinanceIcon,
+  },
+  {
     id: 'projects',
     label: 'Projects',
     to: '/projects',
     isActive: (pathname) => pathname.startsWith('/projects'),
     icon: ProjectsIcon,
+  },
+  {
+    id: 'dev',
+    label: 'Dev',
+    to: '/dev',
+    isActive: (pathname) => pathname === '/dev' || pathname.startsWith('/dev/'),
+    icon: DevIcon,
   },
   {
     id: 'knowledge',

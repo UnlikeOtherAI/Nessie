@@ -10,6 +10,7 @@ import {
   type PaginationMeta,
   ClientsAttentionSummarySchema,
   ExecutorFolderSyncAlertSummarySchema,
+  ExecutorSessionAlertMetadataSchema,
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -52,6 +53,7 @@ const alertInclude = {
   },
   productTeamEnablement: { select: { team: { select: { name: true } } } },
   agentListingVersion: { select: { id: true, number: true, listing: { select: { name: true, slug: true } } } },
+  executorHostSession: { select: { title: true, executor: { select: { label: true } } } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
@@ -102,6 +104,15 @@ const budgetAlertSummary = (
   }
 }
 
+const executorSessionSummary = (alert: AlertWithRelations): UserAlertRecord['executorSession'] => {
+  const metadata = ExecutorSessionAlertMetadataSchema.safeParse(alert.metadata)
+  if (!metadata.success || !alert.executorSessionId) return null
+  return {
+    reason: metadata.data.reason, pendingKind: metadata.data.pendingKind, sessionId: alert.executorSessionId,
+    title: alert.executorHostSession?.title ?? null, executorLabel: alert.executorHostSession?.executor.label ?? null,
+  }
+}
+
 const ClientsAttentionMetadataSchema = z.object({
   reason: ClientsAttentionSummarySchema.shape.reason,
 })
@@ -115,7 +126,7 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
   const endpoint = alert.commsEndpoint
   if (!parsed.success || !endpoint) return null
   const { reason } = parsed.data
-  if (reason === 'channel_needs_reconnecting') {
+  if (reason === 'channel_needs_reconnecting' || reason === 'service_paused') {
     return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
   }
   return {
@@ -210,6 +221,10 @@ const mapAlertRecord = (
         executorId: alert.executorId ?? null,
         executorFolderSync: ExecutorFolderSyncAlertSummarySchema.safeParse(alert.metadata).data ?? null,
       }
+    : {}),
+  // Which session on which computer, by the names they have now, and why.
+  ...(alert.kind === 'executor_session'
+    ? { executorId: alert.executorId ?? null, executorSession: executorSessionSummary(alert) }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,

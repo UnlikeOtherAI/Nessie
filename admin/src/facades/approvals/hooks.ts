@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { ApprovalRequestRecord, EmailDraftPreview } from '@nessie/schemas'
+import type { ApprovalRequestRecord, EmailDraftPreview, ResolveApprovalBody } from '@nessie/schemas'
 import { TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 
 import { approvalKeys } from './keys'
@@ -99,8 +99,8 @@ export const useResolveApproval = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { id: string; resolution: 'approved' | 'rejected' }) =>
-      apiClient.post(`/api/approvals/${input.id}/resolve`, { resolution: input.resolution }),
+    mutationFn: ({ id, ...input }: ResolveApprovalBody & { id: string }) =>
+      apiClient.post(`/api/approvals/${id}/resolve`, input),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('mailbox_send', input.id) })

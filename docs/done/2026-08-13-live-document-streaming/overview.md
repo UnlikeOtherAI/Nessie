@@ -72,7 +72,7 @@ Facts that shape this design:
   MiniMax connectors yield one event per `function.arguments` fragment
   (`openai-chat-protocol.ts:242-248`). The event type is in the union
   (`packages/runtime/src/inference/types.ts:163`) and both Zod mirrors
-  (`packages/schemas/src/inference-core.ts:267`,
+  (`executor/packages/protocol/src/inference-core.ts:267`,
   `api/src/contracts/inference-core.ts:295`). The worker's drain loop
   (`inference-stage.ts:232-246`) handles only reasoning and output text; the
   tool fragments fall through unread. Today the payload carries only `text` —
@@ -362,7 +362,7 @@ empty arguments that yields no event, and every later fragment carries only
 `openai-chat-protocol.ts:220-225` so a chunk carrying both `delta.content`
 and `delta.tool_calls` feeds both paths (today the tool fragments of such a
 chunk are silently lost, corrupting even the executed call). Type mirrors:
-`runtime/src/inference/types.ts`, `packages/schemas/src/inference-core.ts`,
+`runtime/src/inference/types.ts`, `executor/packages/protocol/src/inference-core.ts`,
 `api/src/contracts/inference-core.ts`. MiniMax inherits via the shared
 protocol. Kimi remains without the event — by design.
 
@@ -900,7 +900,7 @@ than grow the file).
 
 | Area | Files | Change |
 |---|---|---|
-| Provider event | `packages/runtime/src/inference/connectors/openai-chat-protocol.ts`; `packages/runtime/src/inference/types.ts`; `packages/schemas/src/inference-core.ts`; `api/src/contracts/inference-core.ts` | enrich `tool_call.delta` with `index`/`id?`/`toolName?` |
+| Provider event | `packages/runtime/src/inference/connectors/openai-chat-protocol.ts`; `packages/runtime/src/inference/types.ts`; `executor/packages/protocol/src/inference-core.ts`; `api/src/contracts/inference-core.ts` | enrich `tool_call.delta` with `index`/`id?`/`toolName?` |
 | Drain loop | `worker/src/run/inference-stage.ts`, `worker/src/run/inference.ts`, `worker/src/run/execute/run-inference.ts` | `onToolCallDelta` (sync), threaded like `onVisibleTextDelta`; invocation brackets (`beginInvocation`/`endInvocation`); compose-aware `maxOutputTokens` raise; cancel-poll while a session is active |
 | Abort plumbing | `packages/runtime/src/inference/` (request type + `service.ts` + all connectors' `fetch`), `worker/src/run/error-classification.ts`, `worker/src/run/inference-retry.ts`, `worker/src/run/agentic-loop.ts` | optional `AbortSignal` end-to-end; abort branch in `classifyError` that bypasses retry; aborted-outcome → cooperative-cancel exit (§4.7 Stop row) |
 | Recorder | `worker/src/run/execute/document-stream.ts` (new) + wiring in `run-job.ts` and `lifecycle.ts` (`updateRunStatus` terminal fusion, working-marker pattern) | session lifecycle, incremental extraction, ephemeral publish, coalesced durable chunks, bounded queue |

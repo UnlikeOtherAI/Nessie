@@ -40,6 +40,7 @@ export type SpaceViewerAgentScopes = {
  * synchronous checks below and the SQL search filter decide alike.
  */
 export type SpaceViewerTeam = {
+  archivedProjectIds?: ReadonlySet<string>
   teamId: string
   projectIds: ReadonlySet<string>
   agentIds: ReadonlySet<string>
@@ -190,6 +191,7 @@ export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): bool
 }
 
 export const canWriteSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean => {
+  if (viewer.team?.archivedProjectIds?.has(space.projectId)) return false
   if (viewer.bypass) return true
   if (!isSpaceInViewerTeam(space, viewer)) return false
   if (viewer.baseEntitled === false) return false

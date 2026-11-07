@@ -150,49 +150,61 @@ export const ensureMyDocsSpace = async (
 // same-transaction advisory-lock reasoning as ensureMyDocsSpace, keyed on
 // (projectId, 'project_docs') so two tickets provisioned concurrently in the
 // same project never create two "Project Documents" spaces.
-export const ensureProjectDocumentsSpace = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; actorId: string;
-    consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void> },
-): Promise<EnsureSpaceResult> =>
-  prisma.$transaction(async (tx) => {
-    await tx.$executeRaw(Prisma.sql`
-      SELECT pg_advisory_xact_lock(
-        hashtext(${input.projectId}),
-        hashtext('project_docs')
-      )
-    `)
+type ProjectDocumentsSpaceInput = {
+  organizationId: string; projectId: string; actorId: string
+  consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void>
+}
 
-    const existing = await tx.knowledgeSpace.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        projectId: input.projectId,
-        visibility: 'project',
-        deletedAt: null,
-        metadata: { path: ['projectDocuments'], equals: true },
-      },
-      select: { id: true },
-    })
-    if (existing) return { spaceId: existing.id, created: false }
+export const ensureProjectDocumentsSpaceInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: ProjectDocumentsSpaceInput,
+): Promise<EnsureSpaceResult> => {
+  // Match archive's project-before-folder lock order. A first-time reader
+  // must finish provisioning before an archive freezes the namespace.
+  await tx.$executeRaw(Prisma.sql`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR SHARE`)
+  await tx.$executeRaw(Prisma.sql`
+    SELECT pg_advisory_xact_lock(
+      hashtext(${input.projectId}),
+      hashtext('project_docs')
+    )
+  `)
 
-    await input.consumeAuthority?.(tx)
-    const space = await tx.knowledgeSpace.create({
-      data: {
-        name: PROJECT_DOCS_SPACE_NAME,
-        organizationId: input.organizationId,
-        projectId: input.projectId,
-        visibility: 'project',
-        metadata: { projectDocuments: true },
-        createdBy: input.actorId,
-      },
-      select: { id: true },
-    })
-    await recordKnowledgeChange(tx, {
-      organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
-      actor: { type: 'user', id: input.actorId },
-    })
-    return { spaceId: space.id, created: true }
+  const existing = await tx.knowledgeSpace.findFirst({
+    where: {
+      organizationId: input.organizationId,
+      projectId: input.projectId,
+      visibility: 'project',
+      deletedAt: null,
+      metadata: { path: ['projectDocuments'], equals: true },
+    },
+    select: { id: true },
   })
+  if (existing) return { spaceId: existing.id, created: false }
+
+  await input.consumeAuthority?.(tx)
+  const space = await tx.knowledgeSpace.create({
+    data: {
+      name: PROJECT_DOCS_SPACE_NAME,
+      organizationId: input.organizationId,
+      projectId: input.projectId,
+      visibility: 'project',
+      metadata: { projectDocuments: true },
+      createdBy: input.actorId,
+    },
+    select: { id: true },
+  })
+  await recordKnowledgeChange(tx, {
+    organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+    actor: { type: 'user', id: input.actorId },
+  })
+  return { spaceId: space.id, created: true }
+}
+
+export const ensureProjectDocumentsSpace = (
+  prisma: PrismaClient,
+  input: ProjectDocumentsSpaceInput,
+): Promise<EnsureSpaceResult> =>
+  prisma.$transaction((tx) => ensureProjectDocumentsSpaceInTransaction(tx, input))
 
 /**
  * Ensures a non-system agent's private documents home exists. The personal

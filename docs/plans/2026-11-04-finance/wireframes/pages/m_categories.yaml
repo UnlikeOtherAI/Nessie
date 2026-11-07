@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11237
+        - id: row_17134
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11235
+            - id: button_17132
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_11236
+            - id: icon_17133
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11234
+            - id: heading_17131
               component: heading
               props:
                 text: Categories and tags
                 level: 1
               size:
                 width: 180
-            - id: button_11233
+            - id: button_17130
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11242
+        - id: divider_17139
           component: divider
           props: {}
         - id: tab_bar_1474
@@ -133,7 +133,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_category_edit
+                  targetRoute: m_category_travel
               children:
                 - id: stack_1483
                   component: stack
@@ -176,7 +176,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_category_edit
+                  targetRoute: m_category_income
               children:
                 - id: stack_1489
                   component: stack
@@ -222,14 +222,36 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_category_edit
+              targetRoute: m_category_new
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11243
+        - id: text_17140
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17141
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17142
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -240,16 +262,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11238
+        - id: heading_17135
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11239
+        - id: paragraph_17136
           component: paragraph
           props:
             text: Categories and tags
-        - id: button_11232
+        - id: button_17129
           component: button
           props:
             label: Ask agent
@@ -260,9 +282,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Categories and tags · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11240
+        - id: button_17137
           component: button
           props:
             label: Close panel

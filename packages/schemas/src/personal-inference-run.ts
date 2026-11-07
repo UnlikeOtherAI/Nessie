@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ExecutorInferenceSourceSchema, PersonalInferenceAuthoritySchema } from './personal-inference-authority.js'
+import { ExecutorInferenceSourceSchema, PersonalInferenceAuthoritySchema } from '@nessie/executor-protocol/personal-inference-authority'
 
 /** The durable run contract follows the original admission through continuations and utilities. */
 export const PersonalInferenceRunSnapshotSchema = z.object({

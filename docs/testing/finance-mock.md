@@ -1,0 +1,111 @@
+# Finance mock workspace
+
+Finance is a mock-only section in Nessie's main navigation, immediately after
+Clients. Its owning home is `/finance`. Each named prototype screen has a stable
+`/finance/:screen` address, reachable through the ordinary Finance menu, its
+in-context actions, or **All mock screens**. On phones the section root is the
+shared contextual menu; Overview opens the compact overview screen.
+Installed phone wrappers expose Finance in their Clients menu because their
+native tab lists are fixed. The existing screen bridge projects Finance onto
+Clients for wrappers that do not advertise a Finance tab, preserving the exact
+Finance route, title and Back action. A shell advertising Finance receives the
+actual section. This is presentation only and adds no permission or data access.
+Unsupported Finance list-column messages retire the previous native controls so
+they cannot cover the mock menu.
+
+## Scope and data
+
+The complete Finance wireframe inventory contains 547 desktop screens and 547
+phone counterparts. The native React renderer retains every authored main-slot
+node, help overlay, interaction, visibility condition, state binding and source
+image. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
+data modules plus a manifest of screen names, routes and source hashes. Run it
+with `--check` to reject drift. Unsupported component and action kinds must fail
+verification instead of silently disappearing.
+The root `lint:finance-mock-source` gate checks this data parity without rendering
+UI. Unit tests also prove that both review maps can reach every authored screen.
+
+The wireframe template's simulated Nessie chrome is replaced by the real Nessie
+shell, shared sidebar, screen header, navigation framework and overlay system.
+The authored mock screens use the shared table, sections, tabs and icons.
+The prototype's grouped review map remains available so every scenario can be
+opened without changing production permissions or inducing real failures.
+
+All records, organisations, teams, balances, agent replies and success/failure
+outcomes are fictional. Forms accept browser-local edits. Authored actions retain
+their prescribed sample outcomes; they do not calculate or store arbitrary
+financial records. File inputs retain filenames only. Sending, connecting,
+importing, paying, exporting and agent requests never invoke an API or provider.
+No new backend routes, migrations, storage, tools or financial authority exist.
+The upload picker explicitly distinguishes locally selected filenames from the
+sample files used by the authored outcome. Phone agent handoffs carry their
+desktop counterpart's actor and task, and sent text is displayed as the local
+requested action. Error alerts retain their severity through the shared Notice;
+badges, loading blocks and checkboxes use the shared primitives.
+The existing current-page route catalogue recognises the two Finance browser
+routes. Its generic page controls operate the same mock actions; this adds no
+financial tool or provider access.
+
+Changes are in memory for the current tab and admitted team context. Navigation
+retains them; reloading, signing out or changing the selected team resets them.
+Reset mock data restores the authored defaults. Mock team and access scenarios
+change only the fictional screen context, never UOA membership or permissions.
+The shared Finance menu preserves each authored Studio, Retail or view-only
+destination map, including when a phone returns to the section root. Header
+controls use the same visibility and binding rules as the page body. Explicit
+Save and Discard actions retain or restore the local form checkpoint; Clear
+filters resets that form's fields. These checkpoints remain in memory only.
+
+The user explicitly approved keeping imported wireframe copy in English for
+this mock. The Nessie navigation, mock-mode controls and notices are translated
+into all seven supported languages. Production Finance remains a separate
+implementation with its own access, money and agent contracts.
+This includes the contextual Switch team and Finance menu controls; the
+fictional team names and imported financial screen copy remain authored data.
+The mock is deliberately available to all signed-in teams for this greenfield
+review, as requested. The production flag/superuser rollout contract remains a
+future implementation requirement. The ordinary phone Finance-menu control
+uses Nessie's contextual root; authored menu screens stay in the review catalog.
+
+## Local verification
+
+Run `node admin/scripts/finance-mock-source.mjs --check` for source parity, then
+`pnpm lint:translations` and `pnpm lint:navigation-surfaces`.
+
+The headless browser journey is `pnpm --filter @nessie/admin test:e2e:finance-mock`.
+Set `FINANCE_EVIDENCE_DIR` to an artifact directory outside the worktree and
+`FINANCE_SOURCE_REVISION` to the exercised commit. It renders every screen at
+1280 and 390 pixels, checks runtime errors and horizontal overflow, records
+screenshots and asserts that the mock makes no backend requests.
+The sweep uses one fresh page per layout, sharing only the viewport context,
+then waits for the screen, decoded images and fonts before capturing it.
+Continuous journeys verify the real Finance menu and Back controller, retained receipt edits,
+team-retirement reset, Help, local file selection, receipt retry, account restore,
+invoice issue/payment, reconciliation and mock agent proposal/permission flows.
+`FINANCE_SCREENS` optionally limits a development run to comma-separated ids;
+that is a focused pass, not a full-inventory pass.
+
+These UI tests run locally on Maxis, never in CI. This browser-only change does
+not require building or installing an unchanged native wrapper.
+The shared Finance menu loads lazily when its section opens, so the authored
+scenario maps and mock defaults do not enter the initial shell bundle. Its
+loading state uses the existing list skeleton.
+
+`node admin/e2e/finance-mock/entry-run.mjs` additionally clicks the real desktop
+rail, phone browser bar and installed-shell Clients menu. It supplies unrelated
+shell reads with fixture responses; it does not verify SSO or a native install.
+`node admin/e2e/finance-mock/evidence.mjs` makes the labelled contact sheets and
+PR screenshot table from the external capture directory. Its committed index
+records the full sweep, focused follow-up and navigation revisions separately.
+
+The local adversarial replay is
+`node admin/e2e/finance-mock/adversarial-sol.mjs`. It independently compares all
+authored nodes and image bytes, then checks scenario continuity, conditional
+header destinations, saved/discarded fields, cleared filters and exact mock
+navigation translations in all seven locales. It writes expected/observed
+results and screenshots to `FINANCE_EVIDENCE_DIR` and exits nonzero on a failed
+expectation. It is not part of CI or the ordinary package test command.
+`node admin/e2e/finance-mock/audit-repro.mjs` covers the independent Opus
+findings, including completed-step Back, phone identity, title wrapping, upload
+copy and prefilled message visibility. `visual-variants.mjs` additionally checks
+768/1024-pixel layouts and Midnight theme examples. All remain local-only.

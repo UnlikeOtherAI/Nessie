@@ -6,8 +6,15 @@ import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
   TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
   CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
+import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID,
+  CLIENTS_TEMPLATE_MANAGE_TOOL_ID, CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
+  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
+  CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
+  type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
+
+import { websiteChatOffersServices } from '../../control/clients-service-offer.js'
 
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -41,13 +48,20 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
 export const clientsReplyRunHolds = (toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
-  if (toolName === 'clients_tasks' || toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
+  if (toolName === CLIENTS_CRM_WATCH_TOOL_ID || toolName === CLIENTS_OUTREACH_MANAGE_TOOL_ID
+    || toolName === CLIENTS_TEMPLATE_MANAGE_TOOL_ID || toolName === CLIENTS_CRM_PROFILE_READ_TOOL_ID
+    || toolName === CLIENTS_CRM_PROFILE_WRITE_TOOL_ID
+    || toolName === CLIENTS_CRM_READ_TOOL_ID || toolName === CLIENTS_CRM_RECORD_WRITE_TOOL_ID
+    || toolName === CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID
+    || toolName === 'clients_tasks' || toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
     || toolName === CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID || toolName === CLIENTS_IDENTITY_LOOKUP_TOOL_ID
     || toolName === CLIENTS_AFFILIATION_PREPARE_TOOL_ID || toolName === CLIENTS_AFFILIATION_CREATE_TOOL_ID
     || toolName === CLIENTS_AFFILIATION_CONFIRM_TOOL_ID
     || toolName === CLIENTS_CRM_SUGGESTIONS_TOOL_ID
     || toolName === CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID
-    || toolName === CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID) return false
+    || toolName === CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID
+    // Messaging many other people is a person's ask, never a customer's.
+    || toolName === CLIENTS_BATCH_PROPOSE_TOOL_ID || toolName === CLIENTS_TEMPLATE_LIST_TOOL_ID) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
@@ -78,9 +92,24 @@ export const CLIENTS_REPLY_RUN_REFUSAL = 'A customer\'s message woke this run, s
  */
 export const WEBSITE_CHAT_RUN_TOOL_IDS: ReadonlySet<string> = new Set([
   CLIENTS_READ_TOOL_ID, CLIENTS_REPLY_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID, 'kb_search', 'kb_page_read', 'kb_list',
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
 ])
 
-/** Whether a website visitor's wake may hold a tool of this name: the six, and the catalogue that offers them. */
+/*
+ * The two customer-service tools (docs/standards/clients-services.md → "The
+ * customer run") are a visitor's only when the widget's channel offers a
+ * service that keys on nobody (`websiteChatOffersServices`): otherwise they are
+ * withheld, so the visitor's wake holds the six. Holding them reaches nothing
+ * else — a request only proposes, and `clients_service_request` refuses a
+ * service keyed on the sender on a website chat whatever was offered.
+ */
+export const WEBSITE_CHAT_SERVICE_TOOL_IDS: ReadonlySet<string> = new Set([
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+])
+
+export { websiteChatOffersServices }
+
+/** Whether a website visitor's wake may hold a tool of this name: the six, the two service tools, and the catalogue. */
 export const websiteChatRunHolds = (toolName: string): boolean =>
   toolName === TOOL_CATALOG_NAME || WEBSITE_CHAT_RUN_TOOL_IDS.has(toolName)
 

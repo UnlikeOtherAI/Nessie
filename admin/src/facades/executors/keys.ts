@@ -5,12 +5,14 @@
 
 export const executorKeys = {
   all: ['executors'] as const,
+  navigation: ['executors', 'navigation'] as const,
   index: ['executors', 'index'] as const,
   project: (projectId: string) => ['executors', 'project', projectId] as const,
   sharing: (executorId: string, teamId?: string) => ['executors', executorId, 'sharing', teamId ?? 'none'] as const,
   sharingUpdate: ['executors', 'sharing-update'] as const,
   attention: ['executors', 'attention'] as const,
   detail: (executorId: string) => ['executors', executorId] as const,
+  monitor: (executorId: string) => ['executors', executorId, 'monitor'] as const,
   access: (executorId?: string) =>
     ['executors', executorId ?? 'none', 'access'] as const,
   accessChange: (accessChangeId?: string) =>
@@ -18,6 +20,10 @@ export const executorKeys = {
   /** The coding sessions open on one machine, for its administrators. */
   codingSessions: (executorId: string) => ['executors', executorId, 'coding-sessions'] as const,
   sessionView: (executorId: string, sessionId: string) => ['executors', executorId, 'session-view', sessionId] as const,
+  sessionAction: (executorId: string, sessionId: string, id?: string) =>
+    ['executors', executorId, 'session-view', sessionId, 'action', id] as const,
+  /** Dev's cross-machine list of the coding work this reader may watch. */
+  devTasks: () => ['executors', 'dev-tasks'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
   hostSessions: (executorId?: string) => ['executors', 'host-sessions', executorId ?? 'all'] as const,
   /** Who a session's owner shared its view with. */

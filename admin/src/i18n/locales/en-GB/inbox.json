@@ -56,6 +56,7 @@
     "clientsAgentHelpUnnamed": "{{agent}} needs help with a customer",
     "clientsRepliesPaused": "Automatic replies to {{customer}} are paused",
     "clientsRepliesPausedUnnamed": "Automatic replies to a customer are paused",
+    "clientsServicePaused": "A service on {{channel}} stopped: whoever saved it no longer manages the channel. A manager saves it again to resume it",
     "clientsAnAgent": "An agent",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -118,6 +119,22 @@
       "disk_full": "One of your computers ran out of disk space for synced documents.",
       "held_deletes": "One of your computers is holding deletions until you decide.",
       "engine_error": "Document sync on one of your computers hit a problem."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Needs your approval",
+        "question": "Has a question",
+        "secret": "Asks for a secret",
+        "waiting": "Needs your answer",
+        "turn_finished": "Finished its turn",
+        "failed": "Failed",
+        "closed": "Closed"
+      },
+      "named": "{{reason}}: {{title}} on {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: a coding session on {{computer}}",
+      "unnamed": "{{reason}}: a coding session",
+      "unknown": "A coding session needs your attention"
     }
   }
 }

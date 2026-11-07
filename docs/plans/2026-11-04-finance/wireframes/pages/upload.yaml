@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3526
+        - id: row_5303
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3524
+            - id: button_5301
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_3525
+            - id: icon_5302
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3523
+            - id: heading_5300
               component: heading
               props:
                 text: Add receipts
                 level: 1
-            - id: button_3522
+            - id: button_5299
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload
-        - id: divider_3540
+        - id: divider_5317
           component: divider
           props: {}
-        - id: split_3539
+        - id: split_5316
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3538
+            - id: stack_5315
               component: stack
               props:
                 gap: 20
@@ -72,7 +72,7 @@ page:
                   component: upload
                   props:
                     label: Choose files or drop them here
-                    hint: PDF, JPEG, PNG or HEIC. Original files stay attached to each receipt.
+                    hint: PDF, JPEG, PNG or HEIC · maximum 25 MB per file. Originals remain attached.
                 - id: row_2848
                   component: row
                   props:
@@ -110,7 +110,7 @@ page:
                 - id: section_2862
                   component: section
                   props:
-                    title: Selected files
+                    title: Sample files used by this mock
                   surface: false
                   layout:
                     type: stack
@@ -208,7 +208,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: upload_progress
-            - id: section_3537
+            - id: section_5314
               component: section
               props: {}
               surface: false
@@ -229,44 +229,44 @@ page:
                   sizeKey: help_size_upload
                   collapsedKey: help_upload
               children:
-                - id: heading_3527
+                - id: heading_5304
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3528
+                - id: paragraph_5305
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3529
+                - id: paragraph_5306
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3530
+                - id: paragraph_5307
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3531
+                - id: paragraph_5308
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3532
+                - id: paragraph_5309
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3533
+                - id: divider_5310
                   component: divider
                   props: {}
-                - id: heading_3534
+                - id: heading_5311
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3535
+                - id: paragraph_5312
                   component: paragraph
                   props:
                     text: Add receipts
-                - id: button_3521
+                - id: button_5298
                   component: button
                   props:
                     label: Ask agent
@@ -277,9 +277,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Add receipts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Add receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3536
+                - id: button_5313
                   component: button
                   props:
                     label: Close panel
@@ -290,16 +302,57 @@ page:
                       scope: app
                       stateKey: help_upload
                       value: true
+        - id: divider_5318
+          component: divider
+          props: {}
+        - id: section_5321
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_5319
+              component: button
+              props:
+                label: Unsupported or oversized files
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: upload_invalid
+            - id: button_5320
+              component: button
+              props:
+                label: Connection lost during upload
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: upload_interrupted
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3541
+        - id: text_5322
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5323
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3542
+        - id: nav_5324
           component: nav
           props:
             items:
@@ -325,7 +378,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3543
+        - id: nav_5325
           component: nav
           props:
             items:

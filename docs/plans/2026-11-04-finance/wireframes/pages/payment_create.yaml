@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6853
+        - id: row_8833
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6851
+            - id: button_8831
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_new
-            - id: icon_6852
+            - id: icon_8832
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6850
+            - id: heading_8830
               component: heading
               props:
                 text: Record incoming payment
                 level: 1
-            - id: button_6849
+            - id: button_8829
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_create
-        - id: divider_6863
+        - id: divider_8843
           component: divider
           props: {}
-        - id: split_6862
+        - id: split_8842
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6861
+            - id: stack_8841
               component: stack
               props:
                 gap: 20
@@ -113,6 +113,10 @@ page:
                       interaction:
                         - type: set_state
                           scope: app
+                          stateKey: invoice_014_standard_paid
+                          value: true
+                        - type: set_state
+                          scope: app
                           stateKey: invoice_014_paid
                           value: true
                         - type: set_state
@@ -130,7 +134,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: payment_pick
-            - id: section_6860
+            - id: section_8840
               component: section
               props: {}
               surface: false
@@ -151,31 +155,31 @@ page:
                   sizeKey: help_size_payment_create
                   collapsedKey: help_payment_create
               children:
-                - id: heading_6854
+                - id: heading_8834
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6855
+                - id: paragraph_8835
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6856
+                - id: divider_8836
                   component: divider
                   props: {}
-                - id: heading_6857
+                - id: heading_8837
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6858
+                - id: paragraph_8838
                   component: paragraph
                   props:
                     text: Record incoming payment
-                - id: button_6848
+                - id: button_8828
                   component: button
                   props:
                     label: Ask agent
@@ -186,9 +190,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Record incoming payment · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record incoming payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6859
+                - id: button_8839
                   component: button
                   props:
                     label: Close panel
@@ -202,13 +218,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6864
+        - id: text_8844
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8845
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6865
+        - id: nav_8846
           component: nav
           props:
             items:
@@ -234,7 +261,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6866
+        - id: nav_8847
           component: nav
           props:
             items:

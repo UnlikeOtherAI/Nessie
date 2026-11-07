@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12996
+        - id: row_19169
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12994
+            - id: button_19167
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_12995
+            - id: icon_19168
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12993
+            - id: heading_19166
               component: heading
               props:
                 text: Invoices · next page
                 level: 1
               size:
                 width: 180
-            - id: button_12992
+            - id: button_19165
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13001
+        - id: divider_19174
           component: divider
           props: {}
         - id: paragraph_2533
@@ -119,10 +119,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13002
+        - id: text_19175
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19176
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19177
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -133,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_12997
+        - id: heading_19170
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12998
+        - id: paragraph_19171
           component: paragraph
           props:
             text: Invoices · next page
-        - id: button_12991
+        - id: button_19164
           component: button
           props:
             label: Ask agent
@@ -153,9 +175,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Invoices · next page · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12999
+        - id: button_19172
           component: button
           props:
             label: Close panel

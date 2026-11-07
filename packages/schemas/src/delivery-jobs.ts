@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { DeepWaterNoticeKindSchema } from './deep-water-message-metadata.js'
 
 /**

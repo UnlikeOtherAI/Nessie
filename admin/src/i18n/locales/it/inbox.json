@@ -56,6 +56,7 @@
     "clientsAgentHelpUnnamed": "{{agent}} ha bisogno di aiuto con un cliente",
     "clientsRepliesPaused": "Le risposte automatiche a {{customer}} sono in pausa",
     "clientsRepliesPausedUnnamed": "Le risposte automatiche a un cliente sono in pausa",
+    "clientsServicePaused": "Un servizio su {{channel}} si è fermato: chi lo ha salvato non gestisce più il canale. Un responsabile lo salva di nuovo per riprenderlo",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -118,6 +119,22 @@
       "disk_full": "Uno dei tuoi computer ha finito lo spazio per i documenti sincronizzati.",
       "held_deletes": "Uno dei tuoi computer trattiene delle eliminazioni finché non decidi.",
       "engine_error": "La sincronizzazione dei documenti su uno dei tuoi computer ha avuto un problema."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Serve la tua approvazione",
+        "question": "Ha una domanda",
+        "secret": "Chiede un segreto",
+        "waiting": "Aspetta la tua risposta",
+        "turn_finished": "Ha finito il turno",
+        "failed": "Non riuscita",
+        "closed": "Chiusa"
+      },
+      "named": "{{reason}}: {{title}} su {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: una sessione di programmazione su {{computer}}",
+      "unnamed": "{{reason}}: una sessione di programmazione",
+      "unknown": "Una sessione di programmazione richiede attenzione"
     }
   }
 }

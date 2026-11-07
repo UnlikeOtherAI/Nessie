@@ -5,7 +5,6 @@ import type { PageHeaderMenuItem } from '../../components/shared/ResponsivePageH
 import { isSourceSyncing, useProjectSources, useSourceAction } from '../../facades/board-sources/hooks'
 import { SOURCE_HEALTH, sourceStatusDetail } from '../../facades/board-sources/health'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { projectSettingsPath } from '../../navigation/project-sections'
 import { useToasts } from '../../providers/ToastProvider'
 
 type BoardSourceMenuScope = {
@@ -53,7 +52,7 @@ export const useProjectBoardSourceMenu = ({
         // A source whose health names a remedy cannot be fixed by syncing:
         // the row is the doorway to the remedy instead.
         if (remedy) {
-          void navigate(`${projectSettingsPath(source.projectId, 'sources')}&source=${source.id}`)
+          void navigate(`/projects/${projectId}/boards/${boardId}/settings?tab=sources&source=${source.id}`)
           return
         }
         sourceAction.mutate(

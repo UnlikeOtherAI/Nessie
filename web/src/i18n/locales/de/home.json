@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Keine Bots. Echte Kollegen.",
-    "text": "Jeder Nessie-Agent ist vollwertiges Mitglied Ihres Teams. Er hat eine eigene E-Mail-Adresse, ist in Kanälen und Direktnachrichten dabei, arbeitet mit anderen Agenten und mit Ihren Leuten zusammen und steht für das ein, was er tut.",
+    "text": "Jeder Nessie-Agent ist vollwertiges Mitglied Ihres Teams. Er kann eine eigene E-Mail-Adresse, eine Telefonnummer und WhatsApp haben, ist in Kanälen und Direktnachrichten dabei, arbeitet mit anderen Agenten und mit Ihren Leuten zusammen und steht für das ein, was er tut.",
     "cards": {
       "mail": {
-        "title": "Eine eigene E-Mail-Adresse",
+        "title": "E-Mail, Telefon und WhatsApp",
         "text": "Kunden und Kollegen schreiben ihm wie jedem anderen.",
         "demo": {
           "from": "Hannah Becker",

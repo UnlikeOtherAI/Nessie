@@ -31,6 +31,7 @@ import { useCanModifyProject } from '../../facades/projects/administration'
 const PointsInput = ({ task }: { task: TaskRecord }) => {
   const { t } = useTranslation('projects')
   const update = useUpdateTaskPoints()
+  const writable = useCanModifyProject(task.projectId)
   const [value, setValue] = useState(task.storyPoints?.toString() ?? '')
   const commit = () => {
     const trimmed = value.trim()
@@ -43,6 +44,7 @@ const PointsInput = ({ task }: { task: TaskRecord }) => {
     <input
       aria-label={t('backlog.storyPoints')}
       className="admin-input admin-input-compact max-w-12 text-center"
+      disabled={!writable}
       onBlur={commit}
       onChange={(event) => setValue(event.target.value)}
       placeholder="–"
@@ -60,6 +62,7 @@ const TaskRow = ({
 }) => {
   const { t } = useTranslation('projects')
   const setIteration = useSetTaskIteration()
+  const writable = useCanModifyProject(task.projectId)
   // An epic is in no sprint (H8): its own points would count its tickets' work twice.
   const epic = task.type?.role === 'epic'
   const hintId = useId()
@@ -79,7 +82,7 @@ const TaskRow = ({
         aria-describedby={epic ? hintId : undefined}
         aria-label={t('backlog.moveToSprint')}
         className="admin-input admin-input-compact max-w-[150px]"
-        disabled={epic}
+        disabled={epic || !writable}
         onChange={(event) =>
           setIteration.mutate({ id: task.id, iterationId: event.target.value || null })
         }

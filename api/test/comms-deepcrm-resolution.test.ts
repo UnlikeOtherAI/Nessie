@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { UoaDelegatedIdentityError, type DeepCrmMcpIdentityService } from '@nessie/runtime'
 
 import { CustomerProviderError, type CustomerAuthority } from '@nessie/team-admin'
-import { createDeepCrmHumanCall } from '../src/services/comms/deepcrm-human-call.js'
+import { createDeepCrmHumanCall } from '@nessie/mcp-manage'
 import { resolveCustomerProvider, type CustomerViewer } from '../src/services/comms/customer-provider-resolution.js'
 
 const authority: CustomerAuthority = {

@@ -76,6 +76,7 @@ export type UseFinderMenusOptions = {
    * mounted the spreadsheet dialogs, and the registry then offers no
    * spreadsheet row — never an inert one.
    */
+  onCreateWireframe?: (parentPageId: string | null) => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
   /** Opens "Import spreadsheet…" for a folder; absent under the same rule. */
   onImportSpreadsheet?: (parentPageId: string | null) => void
@@ -111,7 +112,7 @@ export type FinderDialogState =
       pageId: string
       spaceId?: string
       title: string
-      subjectKind: 'folder' | 'document' | 'file' | 'spreadsheet'
+      subjectKind: 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
     }
   | {
       kind: 'readout'

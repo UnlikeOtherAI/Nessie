@@ -46,6 +46,33 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+The frontend-only Finance mock is reached from the native Clients menu on
+installed wrappers with fixed tabs. Its screen message uses their accepted
+Clients section while retaining the Finance path, title and Back action;
+wrappers advertising Finance receive its actual section. Browser and desktop
+navigation keep Finance immediately after Clients.
+An unsupported Finance list column retires the previous section's native
+creation controls instead of leaving them over the mock menu.
+
+Tablet shells advertise `navigation: sidebar` before the hosted UI loads. They
+render no native navigation tabs or floating creation controls. Builds with
+`tabletToolbar: true` retain the native tablet toolbar for team, history, search,
+alerts, Focus and the account menu, on every tablet route. The hosted admin owns
+the existing SidebarRail and its creation menu; it hides its duplicate team,
+Focus and bottom-left account triggers and the web top bar. The account menu
+continues through the canonical hidden web anchor at the top right.
+Sidebar builds without `tabletToolbar` keep their web toolbar until updated.
+The native frame reserves the toolbar and safe area around the persistent WebView. Android reports `formFactor: tablet`
+when the physical display short edge is at least 600 dp; iPad keeps `ipad`.
+Window resizing and the keyboard do not remove the sidebar. Below 600 px the
+section content uses its existing single-stack layout beside the rail. Phone
+builds advertise `navigation: tabs` and retain all existing chrome. Older
+installed builds without the navigation capability keep their existing layout.
+
+The iPad keeps its floating native chrome without the former destination tab
+strip. Android tablets retain their native screen-bar band and its shell
+descriptor at every width. Phone renderers remain unchanged.
+
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic
 bridge, `nessie:screen` and `nessie:attention`, and pull-to-refresh handed to
@@ -147,6 +174,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed
   organisation wordmark; neither image creates a second identity store.
+  Personal account pictures travel as bounded PNG, JPEG, WebP or SVG data URIs
+  read from the authenticated UOA relay. Their native decoder is separate from
+  the theme mark's PNG-only validation. Document-local blob URLs never cross
+  the bridge, and a new picture cannot reuse the previous picture's conversion.
 
 - **`nessie:screen-transition { from, to, direction, durationMs }`** — the
   stack is moving, so the bar moves with it. Posted from

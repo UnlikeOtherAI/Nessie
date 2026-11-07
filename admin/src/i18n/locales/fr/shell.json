@@ -14,6 +14,7 @@
     "comms": "Clients",
     "channels": "Canaux",
     "projects": "Projets",
+    "dev": "Dev",
     "knowledge": "Documents",
     "admin": "Admin",
     "search": "Rechercher",
@@ -51,6 +52,7 @@
       "backBoards": "Retour aux tableaux",
       "backBoard": "Retour au tableau",
       "backDashboards": "Retour aux tableaux de bord",
+      "backDev": "Retour à Dev",
       "backAgent": "Retour à l’agent",
       "taskSets": "Ensembles de tâches",
       "sessions": "Sessions",
@@ -76,10 +78,14 @@
       "backAiModels": "Retour aux modèles d’IA",
       "skills": "Compétences",
       "toolFeedback": "Retours sur les outils système",
-      "backContactForms": "Retour aux formulaires de contact"
+      "backContactForms": "Retour aux formulaires de contact",
+      "backTemplates": "Retour aux modèles",
+      "backOutreach": "Retour à Outreach",
+      "backFinance": "Retour aux Finances"
     },
     "projectsRail": "Projets",
-    "helpAndFeedback": "Aide et commentaires"
+    "helpAndFeedback": "Aide et commentaires",
+    "finance": "Finances"
   },
   "focus": {
     "turnOff": "Désactiver le mode concentration",
@@ -173,6 +179,7 @@
       },
       "groups": {
         "agents": "Agents",
+        "workflows": "Workflows",
         "computers": "Ordinateurs",
         "billing": "Utilisation + facturation",
         "security": "Sécurité",
@@ -282,7 +289,14 @@
     "noChannels": "Il n’y a pas encore de canaux.",
     "deleteWarning": "Cette action est irréversible.",
     "delete": "Supprimer",
-    "deleteNamed": "Supprimer le projet « {{name}} » ?"
+    "deleteNamed": "Supprimer le projet « {{name}} » ?",
+    "archived": "Projets archivés",
+    "archive": "Archiver le projet",
+    "restore": "Restaurer",
+    "archiveTitle": "Archiver {{name}} ?",
+    "archiveBody": "Vous pouvez toujours consulter tout le contenu de ce projet. Personne ne peut le modifier ni ajouter de documents, de tableaux ou de tableaux de bord. Les tableaux de bord conservent leurs données actuelles jusqu’à la restauration du projet.",
+    "archiveError": "Le projet n’a pas pu être mis à jour. Réessayez.",
+    "archiveNotice": "Ce projet est archivé. Son contenu est en lecture seule."
   },
   "projectSections": {
     "overview": "Vue d’ensemble",

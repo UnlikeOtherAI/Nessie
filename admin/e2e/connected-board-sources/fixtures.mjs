@@ -5,6 +5,7 @@
 const now = '2026-09-07T09:30:00.000Z'
 
 export const ids = {
+  githubSource: '91919191-9191-4191-8191-919191919191',
   agent: '11111111-1111-4111-8111-111111111111',
   board: '22222222-2222-4222-8222-222222222222',
   localBoard: '12121212-1212-4212-8212-121212121212',
@@ -28,6 +29,7 @@ export const createConnectedBoardSourceFixtures = () => {
   const unhandled = []
   let holdMapping = false
   let pendingMapping = null
+  let repositorySource = null
 
   const project = {
     avatarAttachmentId: null, avatarEmoji: null, channelCount: 0, createdAt: now,
@@ -37,15 +39,15 @@ export const createConnectedBoardSourceFixtures = () => {
   const board = {
     columns: [{ boardId: ids.board, category: 'todo', id: ids.column, name: 'To do', position: 0, stateBindings: [] }],
     filter: { sources: 'all' }, iconEmoji: null, id: ids.board, isDefault: true,
-    name: 'UnlikeOtherAI QA board', position: 0, projectId: ids.project, style: 'kanban',
+    name: 'UnlikeOtherAI QA board', position: 0, projectId: ids.project,
   }
   const localBoard = {
     columns: [{ boardId: ids.localBoard, category: 'todo', id: ids.column, name: 'To do', position: 0, stateBindings: [] }],
     filter: { sources: 'all' }, iconEmoji: null, id: ids.localBoard, isDefault: false,
-    name: 'UnlikeOtherAI QA local work', position: 1, projectId: ids.project, style: 'kanban',
+    name: 'UnlikeOtherAI QA local work', position: 1, projectId: ids.project,
   }
   const source = {
-    connectionId: ids.connection, connectionOwnerDisplayName: 'Alex Example', connectionOwnerUserId: ids.user,
+    boardId: ids.board, connectionId: ids.connection, connectionOwnerDisplayName: 'Alex Example', connectionOwnerUserId: ids.user,
     container: { id: 'linear-unlikeotherai-qa', name: 'UnlikeOtherAI QA' }, containerKey: 'linear-unlikeotherai-qa',
     healthDetail: null, healthReason: null, healthState: 'active', id: ids.source, itemCount: 4,
     lastErrorCode: null, lastSyncCompletedAt: now, lastSyncStartedAt: null, name: sourceName,
@@ -150,8 +152,13 @@ export const createConnectedBoardSourceFixtures = () => {
       })))
     }
     if (pathname === `/api/projects/${ids.project}/sources`) return json(
-      url.searchParams.get('boardId') === ids.localBoard ? [] : [source],
+      url.searchParams.get('boardId') === ids.localBoard ? repositorySource ? [repositorySource] : [] : [source],
     )
+    if (repositorySource && pathname === `/api/projects/${ids.project}/sources/${ids.githubSource}`) return json({
+      ...repositorySource, states: repositorySource.stateMapping.map(state => ({
+        id: state.externalStateId, name: state.externalStateName })),
+      fieldMappings: [], fields: [], identityLinks: [], members: [],
+    })
     if (pathname === `/api/projects/${ids.project}/sources/${ids.source}`) return json(detail)
     if (pathname === `/api/projects/${ids.project}/sources/${ids.source}/linear-boards`) {
       return json({ sourceId: ids.source, configuration: null, boards: [], projects: [], states: detail.states })
@@ -179,6 +186,27 @@ export const createConnectedBoardSourceFixtures = () => {
   return {
     calls,
     detail,
+    attachRepository: (input) => {
+      const states = [
+        ['open', 'Open', 'todo'], ['open:in_progress', 'In Progress', 'in_progress'],
+        ['closed:completed', 'Closed', 'done'], ['closed:not_planned', 'Closed as not planned', 'done'],
+      ]
+      const seen = new Set()
+      repositorySource = { ...source, boardId: input.boardId, id: ids.githubSource,
+        provider: 'github', container: input.container, containerKey: 'repo:UnlikeOtherAI/product',
+        name: 'UnlikeOtherAI/product', itemCount: 0, writeMode: 'read_write',
+        stateMapping: states.map(([externalStateId, externalStateName, category]) => {
+          const isDefaultForCategory = !seen.has(category); seen.add(category)
+          return { externalStateId, externalStateName, category, isDefaultForCategory }
+        }),
+      }
+      localBoard.columns = states.slice(0, 3).map(([externalStateId, name, category], index) => ({
+        boardId: localBoard.id, category, id: `${index + 1}1313131-1313-4313-8313-131313131313`,
+        name, position: index, systemNameKey: null,
+        stateBindings: [{ sourceId: ids.githubSource, externalStateId }],
+      }))
+      return repositorySource
+    },
     holdNextMapping: () => { holdMapping = true },
     rejectHeldMapping: async () => {
       if (!pendingMapping) throw new Error('mapping request was not pending')

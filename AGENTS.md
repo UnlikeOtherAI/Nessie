@@ -1,7 +1,8 @@
 # Nessie Agent Standards
 
-When designing any page or building any UI in the admin or in Nessie, consult
-[the UI design skill](skills/ui-design/SKILL.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md).
+
+When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
 for all copy and composition.
@@ -58,8 +59,8 @@ delivery.
 
 ## Navigation — one framework
 
-Anything that moves a person between screens, opens an overlay, or handles
-Back goes through the navigation framework — read `docs/navigation/overview.md` first.
+Navigation, overlays and Back use one framework, including Admin's Agents tabs
+and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 Route composition/action and browser-prerequisite gates run with
 `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
@@ -68,13 +69,15 @@ redirects use `useRedirect`, as defined in the navigation guide.
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
+Tablet native chrome, the compatible Android Gradle pin and local-only simulator/HTTP fixture follow [tablet navigation verification](docs/testing/tablet-sidebar-navigation.md).
+Appearance must resolve before screen data and first content paint; focused recovery and native avatar checks follow [startup appearance](docs/testing/startup-appearance.md).
 
-Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
 
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
-- **`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. When a task is done, push the branch and open a PR (`gh pr create`). Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the one `needs` is `Test`, the check that stands for its eight test legs (API in three shards, worker unit, worker database in two shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. **`Production Image` builds only changed image inputs on branches and `main`, without pushing them; main reuses verified unchanged images with updated revision metadata; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](docs/deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](docs/standards/testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on branches and main, Turbo tasks are narrowed with `--affected` (main compares against a successful ancestor run of the same workflow); test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Shared workspace build inputs widen workspace checks only; unrelated root scripts and workflow files use their own checks. Native bundles and installers follow their own changed inputs, so a Turbo test configuration change never starts an MSI compiler. Automated nightly audits and an unavailable verified baseline retain the CI full-run policy; they do not require unrelated local builds by an agent. Main does not force a full run merely because it is main. Required checks still report explicit skips, and main saves all three built or reused image artifacts for Deploy; see [the testing standard](docs/standards/testing.md). Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](docs/standards/testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **No human approval is required: merge as soon as the checks are green** (`gh pr merge --merge`), in the same turn — do not leave finished work parked in a PR unless the user says otherwise or verification is blocked. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](docs/standards/local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
+- **`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. When a task is done, push the branch and open a PR (`gh pr create`). Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the one `needs` is `Test`, the check that stands for its eight test legs (API in three shards, worker unit, worker database in two shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. **`Production Image` builds only changed image inputs on branches and `main`, without pushing them; main reuses verified unchanged images with updated revision metadata; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](docs/deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](docs/standards/testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on branches and main, Turbo tasks are narrowed by changed packages (main compares against a successful ancestor run of the same workflow); test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Shared workspace build inputs widen workspace checks only; unrelated root scripts and workflow files use their own checks. Root and package Turbo configuration files never select CI checks or automatic releases; native bundles and installers follow their own changed inputs. Automated nightly audits and an unavailable verified baseline retain the CI full-run policy; they do not require unrelated local builds by an agent. Main does not force a full run merely because it is main. Required checks still report explicit skips, and main saves all three built or reused image artifacts for Deploy; see [the testing standard](docs/standards/testing.md). Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](docs/standards/testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **No human approval is required: merge as soon as the checks are green** (`gh pr merge --merge`), in the same turn — do not leave finished work parked in a PR unless the user says otherwise or verification is blocked. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](docs/standards/local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
 - **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task or changing a browser-only shared schema does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
 - Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
@@ -94,13 +97,16 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
   changing deployment automation or runtime source-revision metadata.
   Bounded GitHub metadata deadline recovery and its diagnostic limits follow
   the same guide; a request timeout never grants promotion eligibility.
+  GitHub board OAuth credentials deploy from Actions secrets through SSH stdin;
+  follow [project board sources](docs/deployment/configuration.md#project-board-sources).
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
 - **Build requests:** Install a release on the named device when the user requests that build. An unrelated server or agent change does not require building or installing an unchanged app.
+- Direct iOS installs use the [identity-checked installer](docs/testing/ios-device-updates.md); never silently replace a legacy Nessie sign-in with a separate app container.
 - **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS and Mac TestFlight releases use the UnlikeOtherAI Apple team and [the Apple publishing guide](docs/publishing-apple-testflight.md).
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build reads every workspace dependency through its built declarations after Turbo’s normal `^build` prerequisite, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
+- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build and typecheck read every workspace dependency through its built declarations after Turbo’s `^build` prerequisite; typecheck also retains `^typecheck`, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
@@ -115,32 +121,17 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
+Frontend-only Finance mock screens and their source coverage follow [Finance mocks](docs/testing/finance-mock.md).
+
+Board creation, settings and `ticket_board_create` have no style option; board storage and removal follow [boards](docs/standards/board-lifecycle.md).
+
 ## Ports
 
-- **Defaults: API `5454`, admin `5455`.** A checkout that sets nothing binds
-  these, and UI verification is then `http://localhost:5455`.
-- **A worktree may take its own pair, and should whenever the defaults are
-  busy.** Set `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` — in the environment,
-  or as `KEY=VALUE` lines in the repo root `.env`, which is the same file the
-  API's dev script loads. Both are resolved in exactly one place,
-  [`scripts/dev-ports.mjs`](scripts/dev-ports.mjs), which the `predev` guard,
-  the Vite dev/preview server, the `/api` proxy, the executor's pairing origin
-  and the browser harnesses all read; the API reads the same
-  `NESSIE_ADMIN_PORT` for the admin origin local mode trusts and returns
-  people to (`api/src/lib/local-admin.ts`). Move the pair there and the whole
-  worktree moves with it; never hardcode a port beside that resolver.
-- **Within one worktree the pair is fixed.** Do not restart either service on a
-  different port than the one it came up on — the admin proxies `/api` to the
-  API port resolved at startup, so a mid-session move points the browser at one
-  instance and its data at another.
-- **Never take a port another worktree is on.** `predev` probes first and
-  refuses rather than killing anything: it names the holding process (`lsof`,
-  or `netstat`/`tasklist` on Windows) and the variable to set instead. Killing
-  the holder destroys a parallel session's dev loop, and adopting its server
-  means verifying a change against a checkout that does not contain it.
-- Defaults moved from 5554/5555 on 2026-06-11 because an Android emulator
-  (`gpteen_api34`) squats on 5554/5555 — see the emulator-port-conflict memory.
-- **Production is unchanged:** the API container's internal port stays `5554`, pinned via `NESSIE_API_PORT` in `infrastructure/compose/docker-compose.prod.yml` (behind the shared Caddy proxy). Only local dev moved.
+**Defaults: API `5454`, admin `5455`; a worktree may take its own pair with
+`NESSIE_API_PORT` / `NESSIE_ADMIN_PORT`, resolved in one place
+([`scripts/dev-ports.mjs`](scripts/dev-ports.mjs)), and never takes a port
+another worktree is on.** Read [local dev ports](docs/standards/dev-ports.md)
+before changing a port, a resolver or a dev script.
 
 ## Dev mode (hot reload)
 
@@ -173,7 +164,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
   builds; keep that ordering aligned with the Windows desktop workflow.
 - Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
-  [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
+  [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md).
 
 ## Production deployment
 
@@ -252,6 +243,8 @@ The per-feature focused Turbo gates and headless journeys are catalogued in
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.
 
+Project archive permissions, retained datasets and focused checks follow [project archives](docs/testing/project-archives.md).
+
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
   and native UI automation. Keep them out of GitHub Actions and any scripts
@@ -262,6 +255,7 @@ never here. Team rename verification is listed there under General settings.
 - Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers the opt-in probe; its machine-only Models-page WebMCP/API doorway uses finite campaign preparation, creator-owned reconciliation and immutable legacy readback under the [authenticated transport](docs/testing/tool-group-evaluation-transport.md), with the scoped Turbo checks in [reliability focused gates](docs/testing/agent-reliability-focused-gates.md).
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
+- Page-assistant resizing, greeting, composer rules and loading use the local-only [layout journey](docs/testing/site-agent-gates.md).
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
@@ -385,14 +379,15 @@ when one changes, the same turn updates it, not this section.
   `Organization.externalOrgId`), and one UOA **team** is one **team** inside
   it — a team IS the UOA team; a project is Nessie's own and lives inside one.
   Flattening several UOA organisations into one local container, or keeping any
-  second local copy of the org hierarchy, is the same violation as duplicating
+  second server-side copy of the org hierarchy, is the same violation as duplicating
   identity rows, with the same remedy: an API-backed refactor plus a data
   migration, never a compatibility copy. Creation, renames, the unbound no-IdP
   install, route families, and the standing duplication gaps:
   read [docs/standards/team-model.md](docs/standards/team-model.md) before
   writing code here — the local model is still called `Team` and its
   `projectId` foreign key currently points the wrong way. The rule itself
-  lives in `docs/brief.md` → "Current SSO identity invariant".
+  lives in `docs/brief.md` → "Current SSO identity invariant"; non-authoritative
+  client-side caches, including localStorage snapshots, are allowed.
 - **Teams are wholly independent; the organisation shares only people, its
   owner/admin and settings.** No project, channel, conversation, agent,
   document, ticket, connection or search result crosses from one team to
@@ -445,6 +440,7 @@ when one changes, the same turn updates it, not this section.
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
   both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
+  Clients services, outreach batches, templates, follow-ups, personal watches and typed CRM record actions mirror the UI; batch Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
   `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
@@ -557,7 +553,7 @@ when one changes, the same turn updates it, not this section.
   labels belong to the ticket's home board (`Task.boardId ??` the project
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
-  Read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
+  For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
@@ -627,6 +623,7 @@ when one changes, the same turn updates it, not this section.
   [`docs/standards/local-ollama-agents.md`](docs/standards/local-ollama-agents.md)
   before touching local discovery, bindings, host transport, presence or its
   user/executor surfaces.
+  Owner-configured OpenAI vision requires explicit model consent and inline bytes; follow [the endpoint contract](docs/plans/2026-10-09-executor-openai-endpoints.md#images).
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read
@@ -663,6 +660,7 @@ when one changes, the same turn updates it, not this section.
   the agent's own access says; the key is public, Allowed websites locks
   browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
+- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
@@ -674,15 +672,10 @@ when one changes, the same turn updates it, not this section.
   sign-in lasts one import, its token erased when the read ends.
   Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
   before writing code here.
-- **A newsletter is one email sent once to one contact list, through the
-  team's own mailbox.** The people are read from the CRM as the person
-  sending, and a recipient row is the delivery record, never a contact; one
-  function renders the email the builder edits; a recipient is written to at
-  most once, and an unknown outcome is never sent again; the links a sent
-  email carries work without a session and do not expire; an agent prepares a
-  campaign and a person sends it.
-  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
-  before writing code here.
+- **A newsletter is one email sent once to one contact list, through the team's own mailbox.**
+  Read [the newsletter standard](docs/standards/newsletter.md) before changing its audience, rendering, sending, links or approval.
+- **An outreach batch is one message on one Clients channel, approved once and sent as one conversation message
+  per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first; its local headless journey is `test:e2e:outreach`.
 - **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
   Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
   before writing code here.
@@ -756,7 +749,7 @@ when one changes, the same turn updates it, not this section.
   and an `input_required` answer is an approval card whose continuation runs
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
-  before writing code here.
+  before writing code here; typed MCP, exact-create recovery and sealed family-specific human CRM decisions follow [Clients CRM](docs/standards/clients-crm-records.md); model/MCP revision references follow [photo acceptance](docs/testing/clients-mcp-photo.md).
 - **Xero is a first-party connector.** Named draft tools keep draft semantics;
   the common sender validates credential targets and tenant scope without a
   blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).
@@ -787,6 +780,8 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
   before writing code here.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
+- Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
+- **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.
 - Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
 - Folder sync mirrors a private computer owner's Documents to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the
@@ -947,3 +942,6 @@ recovery and current acceptance gaps follow
 [agent telephone voice](docs/plans/2026-10-20-agent-telephone-voice.md#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
+Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).
+
+Live computer readings, native history and human session input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).

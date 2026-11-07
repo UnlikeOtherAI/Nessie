@@ -8,6 +8,15 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/team-admin#test:project-archives": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
+    "test:project-archives": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "PROJECT_ARCHIVE_PSQL", "TZ"] },
+    "@nessie/admin#test:boards-only": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:native-admin-cache": {
+      "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:build-declarations": { "dependsOn": ["^build"], "cache": false },
+    "test:thread-stream": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:wireframe-packages": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-link-share": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:tool-results": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:spreadsheet-publication": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -20,6 +29,10 @@
     "test:document-extraction": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:product-usage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:navigation-motion": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:admin-homes": {
+      "dependsOn": ["@nessie/schemas#build", "@nessie/client-core#build"],
+      "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/admin#test:agent-install-draft": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:live-directory": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/worker#test:unit": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -79,6 +92,9 @@
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:channel-doc-cache": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:channel-doc-cache": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:channel-history": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:menu-loading": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
@@ -92,6 +108,8 @@
     },
     "test:mcp-team-admission": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-oauth": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:mcp-crm": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:clients-management": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:voice-authority": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -447,6 +465,11 @@
         "NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE"
       ]
     },
+    "test:ticket-documents": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:ticket-display": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
@@ -528,6 +551,11 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
+    "test:context-recovery": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
+    },
     "test:context-state": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
@@ -567,8 +595,16 @@
       "dependsOn": ["^lint"],
       "outputs": []
     },
+    "@nessie/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
+      "outputs": []
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "@nessie/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
       "outputs": []
     },
     "test": {
@@ -626,7 +662,8 @@
     },
     "test:learning": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING",
+        "NESSIE_CONFIG_PATH", "NESSIE_MODE", "NESSIE_STORAGE_LOCAL_PATH", "NODE_COMPILE_CACHE", "TEMP", "TMP"],
       "cache": false,
       "outputs": []
     },
@@ -782,6 +819,11 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:board-source-oauth": {
+      "dependsOn": ["@nessie/team-admin#build", "@nessie/board-sources#build"],
+      "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:ticket-publication": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -858,6 +900,13 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/api#test:crm-record-watch": {
+      "dependsOn": ["^build", "@nessie/worker#test:crm-record-watch"],
+      "cache": false, "outputs": [], "env": ["DATABASE_URL"]
+    },
+    "test:crm-record-watch": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL"]
+    },
     "test:crm-journal": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -882,8 +931,20 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:outreach": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/api#test:newsletter": {
       "dependsOn": ["^build", "@nessie/worker#test:newsletter"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:clients-services": {
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -914,6 +975,12 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:conversation-control": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
+    },
+    "test:computer-data": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
     "test:terminal": {
       "dependsOn": ["^build"],

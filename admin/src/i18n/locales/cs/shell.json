@@ -14,6 +14,7 @@
     "comms": "Klienti",
     "channels": "Kanály",
     "projects": "Projekty",
+    "dev": "Vývoj",
     "knowledge": "Znalosti",
     "admin": "Správa",
     "search": "Hledat",
@@ -51,6 +52,7 @@
       "backBoards": "Zpět na nástěnky",
       "backBoard": "Zpět na nástěnku",
       "backDashboards": "Zpět na přehledy",
+      "backDev": "Zpět na Vývoj",
       "backAgent": "Zpět k agentovi",
       "taskSets": "Sady úloh",
       "sessions": "Relace",
@@ -76,10 +78,14 @@
       "backAiModels": "Zpět na AI modely",
       "skills": "Dovednosti",
       "toolFeedback": "Zpětná vazba k systémovým nástrojům",
-      "backContactForms": "Zpět na kontaktní formuláře"
+      "backContactForms": "Zpět na kontaktní formuláře",
+      "backTemplates": "Zpět na šablony",
+      "backOutreach": "Zpět na Oslovení",
+      "backFinance": "Zpět do Financí"
     },
     "projectsRail": "Projekty",
-    "helpAndFeedback": "Nápověda a zpětná vazba"
+    "helpAndFeedback": "Nápověda a zpětná vazba",
+    "finance": "Finance"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",
@@ -173,6 +179,7 @@
       },
       "groups": {
         "agents": "Agenti",
+        "workflows": "Workflow",
         "computers": "Počítače",
         "billing": "Využití + fakturace",
         "security": "Zabezpečení",
@@ -282,7 +289,14 @@
     "noChannels": "Zatím tu nejsou žádné kanály.",
     "deleteWarning": "Tuto akci nelze vrátit zpět.",
     "delete": "Smazat",
-    "deleteNamed": "Smazat projekt „{{name}}“?"
+    "deleteNamed": "Smazat projekt „{{name}}“?",
+    "archived": "Archivované projekty",
+    "archive": "Archivovat projekt",
+    "restore": "Obnovit",
+    "archiveTitle": "Archivovat {{name}}?",
+    "archiveBody": "V projektu si můžete dál vše prohlížet. Nikdo jej nemůže upravovat ani přidávat dokumenty, nástěnky nebo přehledy. Přehledy si ponechají současná data, dokud projekt neobnovíte.",
+    "archiveError": "Projekt se nepodařilo aktualizovat. Zkuste to znovu.",
+    "archiveNotice": "Tento projekt je archivovaný. Jeho obsah je pouze ke čtení."
   },
   "projectSections": {
     "overview": "Přehled",

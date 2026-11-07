@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7097
+        - id: row_9099
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7095
+            - id: button_9097
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7096
+            - id: icon_9098
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7094
+            - id: heading_9096
               component: heading
               props:
                 text: 1 transaction updated
                 level: 1
-            - id: button_7093
+            - id: button_9095
               component: button
               props:
                 label: Chat
@@ -55,19 +55,23 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk_done
-        - id: divider_7104
+        - id: divider_9106
           component: divider
           props: {}
-        - id: split_7103
+        - id: split_9105
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7102
+            - id: stack_9104
               component: stack
               props:
                 gap: 20
               children:
+                - id: paragraph_3261
+                  component: paragraph
+                  props:
+                    text: "Updated: Studio Power SP224A. Unchanged after revision conflict: OfficeLab OL-1082."
                 - id: alert_1946
                   component: alert
                   props:
@@ -98,7 +102,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_7101
+            - id: section_9103
               component: section
               props: {}
               surface: false
@@ -119,16 +123,16 @@ page:
                   sizeKey: help_size_transaction_bulk_done
                   collapsedKey: help_transaction_bulk_done
               children:
-                - id: heading_7098
+                - id: heading_9100
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7099
+                - id: paragraph_9101
                   component: paragraph
                   props:
                     text: 1 transaction updated
-                - id: button_7092
+                - id: button_9094
                   component: button
                   props:
                     label: Ask agent
@@ -139,9 +143,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: 1 transaction updated · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: 1 transaction updated · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7100
+                - id: button_9102
                   component: button
                   props:
                     label: Close panel
@@ -155,13 +171,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7105
+        - id: text_9107
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9108
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7106
+        - id: nav_9109
           component: nav
           props:
             items:
@@ -187,7 +214,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7107
+        - id: nav_9110
           component: nav
           props:
             items:

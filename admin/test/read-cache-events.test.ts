@@ -78,6 +78,39 @@ test('optimistic values stay off disk while a mutation is pending', async (t) =>
   } finally { release(); h.cache.stop(); h.client.clear() }
 })
 
+test('server-confirmed navigation can be saved during an unrelated pending mutation and on exit', async t => {
+  t.mock.method(Date, 'now', () => NOW)
+  const h = harness()
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  const mutation = h.client.getMutationCache().build(h.client, { mutationFn: () => pending })
+  const execution = mutation.execute(undefined)
+  try {
+    await h.client.fetchQuery({ queryKey: projectKeys.all, queryFn: async () => [product] })
+    h.cache.stop()
+    assert(h.values.get(READ_CACHE_KEY)?.includes(product.name))
+    assert.equal(h.client.isMutating(), 1)
+  } finally { release(); await execution; h.client.clear() }
+})
+
+test('a saved projection inherits its canonical server receipt while another mutation is pending', async t => {
+  t.mock.method(Date, 'now', () => NOW)
+  const h = harness()
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  const execution = h.client.getMutationCache().build(h.client, { mutationFn: () => pending }).execute(undefined)
+  const source = agentKeys.all
+  const key = agentKeys.menu('visible')
+  const agent = { id: product.id, name: 'Saved assistant', role: 'Assistant', channelIds: [] }
+  h.client.setQueryDefaults(key, { meta: { savedReadSource: source } })
+  try {
+    await h.client.fetchQuery({ queryKey: source, queryFn: async () => [agent] })
+    h.client.setQueryData(key, [agent], { updatedAt: h.client.getQueryState(source)!.dataUpdatedAt })
+    h.cache.stop()
+    assert(h.values.get(READ_CACHE_KEY)?.includes(agent.name))
+  } finally { release(); await execution; h.client.clear() }
+})
+
 test('a canonical refusal clears its saved navigation children before another reload', async () => {
   for (const status of [401, 403, 404]) {
     const h = harness()

@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -32,7 +33,7 @@ import type { PopoverAnchorRect, PopoverPlacement } from './placePopover'
  */
 
 export type PopoverRole = 'menu' | 'listbox' | 'dialog' | 'tooltip'
-export type PopoverLayer = 'popover' | 'modal' | 'sheet'
+export type PopoverLayer = 'popover' | 'modal' | 'sheet' | 'native'
 
 type PopoverProps = {
   /**
@@ -123,12 +124,24 @@ export const Popover = ({
     label,
     onClose,
     open,
-    ownerKind: effectiveLayer === 'popover' ? undefined : effectiveLayer,
+    ownerKind: effectiveLayer === 'popover' || effectiveLayer === 'native' ? undefined : effectiveLayer,
+    nativeChrome: effectiveLayer === 'native',
     escapeAnchorRef: returnFocusRef ?? anchorRef,
     motionReady: !anchorOrigin || rectPlaced !== null,
     revealOrigin,
   })
   const { panelRef, requestClose } = overlay
+  const focusedOpen = useRef(false)
+  useEffect(() => {
+    if (!open) { focusedOpen.current = false; return }
+    if (effectiveLayer !== 'native' || !rectPlaced || focusedOpen.current) return
+    // The trigger is outside this document; focus the menu so Escape and
+    // keyboard actions belong to it, then yield to any blocking dialog.
+    panelRef.current?.querySelector<HTMLElement>(
+      'button:not(:disabled), a[href], select:not(:disabled), [tabindex="0"]',
+    )?.focus()
+    focusedOpen.current = true
+  }, [effectiveLayer, open, panelRef, rectPlaced])
 
   const measure = useCallback(() => {
     const panel = panelRef.current

@@ -333,6 +333,7 @@ const newContext = (
   calls: string[],
   overrides: Partial<NewFileTypeContext> = {},
 ): NewFileTypeContext => ({
+  openWireframeCreate: (parentPageId) => void calls.push(`wireframe:${parentPageId}`),
   openCreate: (parentPageId) => void calls.push(`create:${parentPageId}`),
   openSpreadsheetCreate: (parentPageId) => void calls.push(`sheet:${parentPageId}`),
   openSpreadsheetImport: (parentPageId) => void calls.push(`import:${parentPageId}`),
@@ -345,11 +346,11 @@ const newContext = (
 test('New offers exactly the kinds this build can actually make', () => {
   assert.deepEqual(
     NEW_FILE_TYPES.map((type) => type.id),
-    ['document', 'spreadsheet', 'spreadsheet-import', 'upload'],
+    ['document', 'spreadsheet', 'wireframe', 'spreadsheet-import', 'upload'],
   )
   assert.deepEqual(
     NEW_FILE_TYPES.map((type) => type.label),
-    ['Document', 'Spreadsheet', 'Spreadsheet from a file…', 'Upload…'],
+    ['Document', 'Spreadsheet', 'Wireframe', 'Spreadsheet from a file…', 'Upload…'],
   )
   assert.ok(NEW_FILE_TYPES.every((type) => Boolean(type.icon)))
 })
@@ -357,12 +358,15 @@ test('New offers exactly the kinds this build can actually make', () => {
 test('a New kind invokes the doorway it names and nothing else', () => {
   const calls: string[] = []
   for (const type of NEW_FILE_TYPES) type.invoke(newContext(calls))
-  assert.deepEqual(calls, ['create:folder-1', 'sheet:folder-1', 'import:folder-1', 'upload:folder-1'])
+  assert.deepEqual(calls, [
+    'create:folder-1', 'sheet:folder-1', 'wireframe:folder-1', 'import:folder-1', 'upload:folder-1',
+  ])
 })
 
 test('a kind whose doorway is not mounted is absent, never a greyed promise', () => {
   const calls: string[] = []
   const rows = newFileTypeItems(newContext(calls, {
+    openWireframeCreate: undefined,
     openSpreadsheetCreate: undefined,
     openSpreadsheetImport: undefined,
   }))
@@ -385,7 +389,7 @@ test('the folder background reads the same registry as the toolbar', () => {
   assert.deepEqual(
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
-      'New folder', 'New document', 'New spreadsheet', 'From an .xlsx, .csv or .tsv',
+      'New folder', 'New document', 'New spreadsheet', 'New wireframe', 'From an .xlsx, .csv or .tsv',
       'Upload…', 'Get Info', 'Sharing…',
     ],
   )

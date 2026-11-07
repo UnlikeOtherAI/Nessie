@@ -9,6 +9,19 @@ import { withCustomerAuthorityLock } from '@nessie/team-admin'
 import { customerViewer, type DeepCrmConnection } from '../customer-provider-resolution.js'
 import { resolveCrmAuthorityProvider } from './resolution.js'
 import { CrmRecordError } from './provider.js'
+import type { CrmAuthorityProvider } from './authority-provider.js'
+
+/** One exact native anchor read shared by record journals and personal watches. */
+export const readCrmRecordAnchor = async (provider: CrmAuthorityProvider, objectId: string, recordId: string,
+  schemaVersion?: string) => {
+  const records = await provider.record(objectId)
+  const schema = await records.schema()
+  if (schemaVersion !== undefined && schema.schemaVersion !== schemaVersion)
+    throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
+  const record = await records.get(recordId)
+  if (record.id !== recordId) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
+  return { schema, record }
+}
 
 export type CrmAuthorityScope = { provider: 'deepcrm' | 'hubspot'; teamId: string }
 export type CrmProfileDeps = { prisma: PrismaClient; secretResolver: SecretResolver;

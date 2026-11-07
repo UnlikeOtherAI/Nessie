@@ -54,7 +54,7 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   const binding = await prisma.agentLocalInferenceBinding.findFirst({ where: { id: bindingId, agentId: agent.id,
     scopeUserId, organizationId: input.organizationId }, select: { healthRevision: true, hostId: true,
       manifestDigest: true, modelName: true, numCtx: true, status: true, inferenceSource: true,
-      personalPrincipal: true, policyVersion: true } })
+      personalPrincipal: true } })
   if (!binding) return describe('offline', 'needs_reauthorization')
   const revision = binding.healthRevision
   const source = ExecutorInferenceSourceSchema.safeParse(binding.inferenceSource ?? { kind: 'local_weights' })
@@ -104,19 +104,18 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
       { humanAuthority: input.humanAuthority })
     original = await consumeLocalInferenceBindingAuthority(prisma, inputScope, authority)
   } catch (error) {
-    // Only an outage leaves the answer unknown. A refused original proof (the
-    // saving session ended, or it was saved in another team) never heals on
-    // its own: the person selects the model again.
+    // The saved choice stands until its owner changes it. An outage, or an
+    // owner with no open sign-in UOA accepts in this team, leaves the answer
+    // unknown and heals when they sign in; it is never "choose again".
     return personalInferenceAuthorityIsUnavailable(error)
+      || (error instanceof Error && error.message === 'LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED')
       ? describe('unknown', 'entitlement_unavailable', revision)
       : describe('offline', 'needs_reauthorization', revision)
   }
+  // The live setting decides; the policy version only serializes Save.
   const setting = await resolveScopedSetting<boolean>(prisma, { organizationId: input.organizationId,
     teamId, userId: ownerUserId }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
   if (setting.value !== true) return describe('offline', 'policy_denied', revision)
-  const version = await prisma.localInferencePolicyVersion.findUnique({ where: { organizationId: input.organizationId },
-    select: { version: true } })
-  if ((version?.version ?? 0) !== binding.policyVersion) return describe('offline', 'needs_reauthorization', revision)
   const models = ObservedLocalModelSchema.array().safeParse(host.inventory)
   const model = models.success ? models.data.find(item => item.name === binding.modelName
     && item.manifestDigest === binding.manifestDigest && item.remoteHost === null && item.remoteModel === null

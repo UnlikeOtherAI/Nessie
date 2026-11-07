@@ -14,6 +14,10 @@ RUN apt-get update \
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
 COPY scripts/with-private-package-tokens.sh scripts/with-private-package-tokens.sh
 COPY packages/ packages/
+COPY executor/packages/ executor/packages/
+COPY executor/scripts/compile.mjs executor/scripts/compile.mjs
+COPY executor/scripts/native-lockfile.mjs executor/scripts/native-lockfile.mjs
+COPY executor/tsconfig.base.json executor/tsconfig.base.json
 COPY web/ web/
 COPY api/package.json api/package.json
 COPY admin/package.json admin/package.json

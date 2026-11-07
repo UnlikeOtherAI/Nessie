@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12313
+        - id: row_18398
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12311
+            - id: button_18396
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_kwd
-            - id: icon_12312
+            - id: icon_18397
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12310
+            - id: heading_18395
               component: heading
               props:
                 text: Kuwait Supplies · ready
                 level: 1
               size:
                 width: 180
-            - id: button_12309
+            - id: button_18394
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12325
+        - id: divider_18410
           component: divider
           props: {}
         - id: badge_2009
@@ -81,10 +81,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12326
+        - id: text_18411
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18412
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18413
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -95,44 +117,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12314
+        - id: heading_18399
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12315
+        - id: paragraph_18400
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12316
+        - id: paragraph_18401
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12317
+        - id: paragraph_18402
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12318
+        - id: paragraph_18403
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12319
+        - id: paragraph_18404
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12320
+        - id: divider_18405
           component: divider
           props: {}
-        - id: heading_12321
+        - id: heading_18406
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12322
+        - id: paragraph_18407
           component: paragraph
           props:
             text: Kuwait Supplies · ready
-        - id: button_12308
+        - id: button_18393
           component: button
           props:
             label: Ask agent
@@ -143,9 +165,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Kuwait Supplies · ready · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12323
+        - id: button_18408
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9536
+        - id: row_15109
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9534
+            - id: button_4223
               component: button
               props:
                 label: Back
@@ -36,19 +36,66 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_9535
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: false
+            - id: stack_4226
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: button_4224
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_receipt_ready_linked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: button_4225
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_receipt_ready_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
+            - id: icon_15108
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9533
+            - id: heading_15107
               component: heading
               props:
                 text: Receipt history
                 level: 1
               size:
                 width: 180
-            - id: button_9532
+            - id: button_15106
               component: button
               props:
                 label: Help / chat
@@ -57,22 +104,20 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9548
+        - id: divider_15121
           component: divider
           props: {}
-        - id: tab_bar_455
-          component: tab_bar
+        - id: badge_4227
+          component: badge
           props:
-            tabs:
-              - label: Details
-                route: m_receipt_review
-                active: false
-              - label: Line items
-                route: m_receipt_lines
-                active: false
-              - label: History
-                route: m_receipt_history
-                active: true
+            text: Ready · Office supplies
+            variant: outline
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_ready
+              equals: true
         - id: list_456
           component: list
           props:
@@ -98,10 +143,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9549
+        - id: text_15122
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15123
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15124
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -112,44 +179,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9537
+        - id: heading_15110
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9538
+        - id: paragraph_15111
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9539
+        - id: paragraph_15112
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9540
+        - id: paragraph_15113
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9541
+        - id: paragraph_15114
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9542
+        - id: paragraph_15115
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9543
+        - id: divider_15116
           component: divider
           props: {}
-        - id: heading_9544
+        - id: heading_15117
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9545
+        - id: paragraph_15118
           component: paragraph
           props:
             text: Receipt history
-        - id: button_9531
+        - id: button_15105
           component: button
           props:
             label: Ask agent
@@ -160,9 +227,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Receipt history · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9546
+        - id: button_15119
           component: button
           props:
             label: Close panel

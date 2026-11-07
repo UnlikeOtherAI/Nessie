@@ -1,3 +1,5 @@
+import { createDocumentLinksFixture } from './document-links-fixture'
+import { DocumentLinksNavigation, TaskDialogRouter } from './document-links-navigation'
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
@@ -11,7 +13,7 @@ import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import type { TaskAttachmentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
@@ -276,6 +278,7 @@ const projects = [
 
 const checklistFixture = createChecklistFixture(TASK)
 const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1')
+const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)
 Object.assign(window, { taskDialogDocumentUploaded: documentsFixture.uploaded })
 let commentPostFailed = false
 
@@ -284,6 +287,7 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  if (documentLinksFixture.handles(route)) return documentLinksFixture.get(route)
   if (checklistFixture.handles(route)) return checklistFixture.get()
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
@@ -313,6 +317,7 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
   if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {
@@ -472,7 +477,7 @@ createRoot(document.getElementById('root')!).render(
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
-          <MemoryRouter
+          <TaskDialogRouter
             initialEntries={[scenario === 'settings' || scenario === 'columns' || scenario === 'types'
               ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : scenario === 'columns' ? 'columns' : 'labels'}`
               : `/projects/${PROJECT}/board`]}
@@ -481,10 +486,10 @@ createRoot(document.getElementById('root')!).render(
             <LocalBackProvider>
               <BackProbe />
               <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
-                <Scenario />
+                <DocumentLinksNavigation><Scenario /></DocumentLinksNavigation>
               </div>
             </LocalBackProvider>
-          </MemoryRouter>
+          </TaskDialogRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
     </AuthSessionProvider>

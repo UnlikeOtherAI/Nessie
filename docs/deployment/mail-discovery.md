@@ -123,6 +123,15 @@ entire shared configuration, which contains unrelated credentials. Stalwart
 settings changes require `Action/ReloadSettings`; directory changes require
 cache invalidation. Check both containers remain healthy afterward.
 
+## Mail certificate renewal and recovery
+
+The host now uses [verified mail TLS reconciliation](../../infrastructure/mail/README.md)
+instead of the former nightly certificate-copy-and-restart cron job. Caddy
+renews the public certificate; a five-minute systemd timer validates the key
+pair, registers fresh Stalwart certificate metadata, and verifies live IMAP
+and SMTP TLS after a reload. See that guide for the 2026-11-05 incident,
+installation, recovery, and focused checks.
+
 ## Verification before connecting
 
 Verify the DNS answer through at least Cloudflare `1.1.1.1` and Google

@@ -20,6 +20,7 @@ export type RunLocalInferenceBinding = {
   manifestDigest: string
   modelName: string
   maxOutputTokens?: number
+  supportsVision?: boolean
   numCtx: number
   revision: number
 }
@@ -27,7 +28,10 @@ export type RunLocalInferenceBinding = {
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' | 'choose-again' | 'share' }
+  | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy }
+
+/** What fixes a refused local model, so the notice names the one action that helps. */
+export type LocalInferenceRemedy = 'sign-in' | 'owner-sign-in' | 'choose-again' | 'share'
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -99,7 +103,7 @@ const resolveLocalInferenceBinding = async (
       modelName: true,
       numCtx: true,
       capabilitySnapshot: true,
-      policyVersion: true, preparedEditorUoaSubject: true,
+      preparedEditorUoaSubject: true,
       revision: true,
     },
   })
@@ -159,8 +163,7 @@ const resolveLocalInferenceBinding = async (
   let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
-      policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject),
-      ...(teamShare ? { teamShare } : {}) })
+      editorWasBound: Boolean(binding.preparedEditorUoaSubject), ...(teamShare ? { teamShare } : {}) })
   } catch (error) {
     deferUnavailablePersonalAuthority(error)
     // Only a closed refusal code is logged, never an arbitrary error's text.
@@ -171,10 +174,15 @@ const resolveLocalInferenceBinding = async (
     if (code === 'PERSONAL_RUN_PROOF_REQUIRED') {
       return { kind: 'unavailable', reason: 'Your sign-in could not be verified', remedy: 'sign-in' }
     }
+    // The saved choice stands; it needs its owner signed in somewhere, not chosen again.
+    if (code === 'LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED') {
+      return { kind: 'unavailable', reason: 'This agent’s local model needs its owner signed in to Nessie in this team',
+        remedy: 'owner-sign-in' }
+    }
     return { kind: 'unavailable', reason: 'The original local model authority cannot be verified', remedy: 'choose-again' }
   }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
-    ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
+    ownerUserId, entitlements: original.entitlements,
   })
   if (policyRefusal) return policyRefusal
   return {
@@ -186,12 +194,21 @@ const resolveLocalInferenceBinding = async (
       manifestDigest: binding.manifestDigest,
       modelName: binding.modelName,
       numCtx: binding.numCtx,
+      supportsVision: localBindingSupportsVision(binding.capabilitySnapshot),
       ...(localOutputCap(binding.capabilitySnapshot) === undefined ? {}
         : { maxOutputTokens: localOutputCap(binding.capabilitySnapshot) }),
       revision: binding.revision,
     },
     kind: 'local',
   }
+}
+
+/** Only an explicitly consented owner-configured endpoint can receive image bytes. */
+export const localBindingSupportsVision = (snapshot: unknown): boolean => {
+  if (!snapshot || typeof snapshot !== 'object') return false
+  const model = snapshot as { identitySource?: unknown; capabilities?: unknown }
+  return model.identitySource === 'owner_configuration' && Array.isArray(model.capabilities)
+    && model.capabilities.includes('vision')
 }
 
 export const resolveRunLocalInferenceBinding = (
@@ -259,10 +276,14 @@ export const localInferenceUnavailableNotice = (input: {
   agentId: string
   isOwnerViewing: boolean
   reason: string
-  remedy?: 'sign-in' | 'choose-again' | 'share'
+  remedy?: LocalInferenceRemedy
 }): string => {
   const model = `[Settings → Model](/admin/agents/${input.agentId}?tab=settings)`
   if (input.remedy === 'sign-in') return `${input.reason}. Sign out, sign in again, then send your message again.`
+  if (input.remedy === 'owner-sign-in') {
+    return input.isOwnerViewing ? `${input.reason}. Sign in to Nessie in this team, then send your message again.`
+      : `${input.reason}. It works again as soon as they sign in.`
+  }
   // Sharing is the computer owner's switch, whoever is reading.
   if (input.remedy === 'share') return `${input.reason}. Ask its owner to share that computer with everyone in the team.`
   if (!input.isOwnerViewing) return `${input.reason}. Ask this agent’s owner to repair its local model connection.`

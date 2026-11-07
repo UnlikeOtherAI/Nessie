@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 
 export const CATALOG_CONTENT_REVIEW_TOPIC = 'catalog.content-review'
 export const CATALOG_CONTENT_SCANNER_VERSION = 1

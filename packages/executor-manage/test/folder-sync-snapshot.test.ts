@@ -4,7 +4,7 @@ import { Readable } from 'node:stream'
 
 import { KNOWLEDGE_CHANGE_CHANNEL } from '@nessie/knowledge'
 import { createPgListener } from '@nessie/runtime'
-import { FolderSyncChangesResponseSchema, FolderSyncSnapshotResponseSchema } from '@nessie/schemas'
+import { FolderSyncChangesResponseSchema, FolderSyncSnapshotResponseSchema, starterWireframe } from '@nessie/schemas'
 
 import { pullFolderSyncChanges } from '../src/folder-sync-changes.js'
 import { FolderSyncError } from '../src/folder-sync-errors.js'
@@ -43,6 +43,8 @@ dbTest('the snapshot is the owner\'s Documents in the computer\'s team, and noth
     const mine = await world.page(world.spaces.personal.id, { title: 'Notes', body: '<p>Mine</p>' })
     const payroll = await world.page(world.spaces.sensitive.id, { title: 'Salaries', body: '<p>Numbers</p>' })
     const hidden = [
+      await world.page(world.spaces.project.id, { kind: 'package', title: 'Wireframe',
+        body: JSON.stringify(starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Footer' })) }),
       await world.page(world.spaces.restricted.id, { title: 'Board minutes', body: '<p>x</p>' }),
       await world.page(world.spaces.otherTeam.id, { title: 'Other team plan', body: '<p>x</p>' }),
       await world.page(world.spaces.agentHome.id, { title: 'Agent notes', body: '<p>x</p>' }),

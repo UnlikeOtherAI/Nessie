@@ -7,9 +7,9 @@ import {
   RunIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
+} from '@nessie/executor-protocol/ids'
 import { RunStatusSchema, SystemChannelTypeSchema } from './lifecycle.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { DocumentReviewThreadRefSchema } from './document-triggers.js'
 import { TicketWorkThreadRefSchema } from './ticket-work-view.js'
 

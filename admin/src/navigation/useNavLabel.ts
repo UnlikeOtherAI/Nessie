@@ -8,6 +8,8 @@ export const useNavLabel = (): ((id: NavSectionId) => string) => {
     channels: t('navigation.channels'),
     comms: t('navigation.comms'),
     projects: t('navigation.projects'),
+    finance: t('navigation.finance'),
+    dev: t('navigation.dev'),
     knowledge: t('navigation.knowledge'),
     admin: t('navigation.admin'),
     search: t('navigation.search'),

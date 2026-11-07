@@ -1,3 +1,5 @@
+import { createDiscoveryContinuation } from './discovery-continuation.js'
+import { providerInputAdapterOf } from './execute/provenanced-provider-input.js'
 import { buildLoopResult } from './loop-result.js'
 import type { InvocationRecord, ProviderToolCall } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
@@ -54,6 +56,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   const cacheReadWeight = input.cacheReadWeight ?? DEFAULT_CACHE_READ_WEIGHT
   const resume = input.resume ?? null
   const messages = createLoopTranscript(input)
+  const discovery = createDiscoveryContinuation(resume?.discoveryContinuation, input.normalizeToolName)
   const allInvocations: InvocationRecord[] = input.invocationSink ?? []
   if (resume) allInvocations.push(...resume.invocations)
   const signatureCounts = restoreLoopCounts(resume?.signatureCounts)
@@ -118,6 +121,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
     ...(input.arrivals ? { conversationWatermark: input.arrivals.watermark() } : {}),
     followUpAttempts: followUp.attempts,
+    ...(input.reviewDiscovery ? { discoveryContinuation: discovery.snapshot() } : {}),
     budgetRecoveryAttempted,
     compactionAttempts,
     compactionLastIteration,
@@ -157,9 +161,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   // open even when every write lands, are stated once at
   // `createToolExecutionRecorder` in ./loop-resume.ts.
   const toolRecorder = createToolExecutionRecorder({
-    executeTool,
+    executeTool: (name, args, id, signal) =>
+      Promise.resolve(discovery.deferred(name, args, id) ?? executeTool(name, args, id, signal)),
     onRecorded: () => checkpoint(),
-    ...(prepareTool ? { prepareTool } : {}),
+    ...(prepareTool ? { prepareTool: async (name, args, id) => {
+      const deferred = discovery.deferred(name, args, id)
+      return deferred ? { kind: 'execute' as const, execute: async () => deferred } : prepareTool(name, args, id)
+    } } : {}),
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
   })
 
@@ -235,8 +243,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // turns, nor while provider-output recovery is pending. An advisory effort
     // reminder never withholds new instructions.
     if (!reenteredToolCalls && !outputFinalization.pending && input.arrivals) {
-      messages.push(...await drainGate.expiry(input.arrivals.deliver(
-        (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
+      const turns = await drainGate.expiry(input.arrivals.deliver(
+        (turns) => ({ ...snapshot(), messages: [...messages, ...turns],
+          ...(turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')
+            ? { discoveryContinuation: { ignoredThrough: Object.keys(toolRecorder.recorded()).at(-1),
+              reviews: 0, allowedThrough: 0 } } : {}) })))
+      messages.push(...turns)
+      if (turns.some(turn => providerInputAdapterOf(turn) === 'steering_message')) discovery.reset(toolRecorder.recorded())
     }
     // Delivery can settle during drain grace, including after a rolled-back
     // append. Hand over before advancing the checkpoint or asking the model.
@@ -399,6 +412,13 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       toolCalls = result.toolCalls
     }
 
+    if (input.reviewDiscovery && !preparedBatchPending) {
+      const reviewed = await drainGate.expiry(discovery.assess(toolCalls, toolRecorder.recorded(),
+        evidence => input.reviewDiscovery!(messages, evidence))).then(() => null, interruptedExit)
+      if (reviewed) return reviewed.exit
+      spend = meterSpend(allInvocations, cacheReadWeight)
+    }
+
     // Immediately before dispatch, carrying the batch itself: a worker that
     // dies mid-batch leaves a transcript ending in an assistant tool-call
     // message, which no provider will answer. The successor re-enters this
@@ -453,6 +473,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
+    // Context admission commits separately. Preserve this exact closed exchange
+    // first, including persisted ToolCall IDs, if admission or its next checkpoint fails.
+    await checkpoint()
     if (await input.checkWorkSettled?.()) return finish(null, lastAssistantText, await cancellationRequested())
     if (machineWait) {
       await persistMachineWaitContext(input, messages, checkpoint)
