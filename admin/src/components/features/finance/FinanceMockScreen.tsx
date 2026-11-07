@@ -9,8 +9,10 @@ import { Icon } from '../../primitives/icons'
 import { MockNodes } from './MockNodes'
 import { financeMockPath } from './mock-routes'
 import { resetFinanceMock, updateFinanceMock, useFinanceMock } from './mock-store'
-import { mockText, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
+import { mockText, visibleHeaderControls, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
 import manifest from './data/manifest.json'
+import navigation from './data/navigation.json'
+import { applyMockFormAction } from './mock-form-state'
 
 const loadScreens = (phone: boolean) => phone ? import('./data/mobile.json') : import('./data/desktop.json')
 
@@ -23,6 +25,11 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
   const [overlay, setOverlay] = useState<string | null>(null)
   const snapshot = useFinanceMock()
   useEffect(() => {
+    if (Object.hasOwn(navigation.destinations, screenId)) {
+      updateFinanceMock(current => current.menuScreen === screenId ? current : { ...current, menuScreen: screenId })
+    }
+  }, [screenId])
+  useEffect(() => {
     let current = true
     void loadScreens(phone).then(module => {
       if (current) setLoaded({ phone, screens: module.default as unknown as Record<string, MockScreen> })
@@ -31,7 +38,7 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
   }, [phone])
   const screen = loaded?.phone === phone ? loaded.screens[`${phone ? 'm_' : ''}${screenId}`] : undefined
   const navigate = (route: string) => { setOverlay(null); void open(financeMockPath(route)) }
-  const act = (actions: MockAction[]) => {
+  const act = (actions: MockAction[], nodeId?: string) => {
     let destination: string | undefined
     updateFinanceMock(current => {
       const state = { ...current.state }
@@ -42,28 +49,33 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
         if (action.type === 'open_overlay') setOverlay(action.targetOverlay ?? null)
         if (action.type === 'close_overlay') setOverlay(null)
       }
-      return { ...current, state }
+      return { ...current, ...applyMockFormAction(current, nodeId), state }
     })
     if (destination) navigate(destination)
   }
   const runtime: MockRuntime = {
     state: snapshot.state,
+    labels: Object.fromEntries((screen?.context ?? []).flatMap(node => {
+      const key = (navigation.controls as Record<string, string>)[node.id]
+      return key ? [[node.id, t(key)]] : []
+    })),
     fields: Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
       .map(([key, value]) => [key.slice(screenId.length + 1), value])),
     act, navigate,
     field: (id, value) => updateFinanceMock(current => ({ ...current, fields: { ...current.fields, [`${screenId}:${id}`]: value } })),
   }
   const title = (manifest.titles as Record<string, string>)[screenId]
-  const header = screen?.content[0]?.component === 'row' ? screen.content[0].children ?? [] : []
+  const hasHeader = screen?.content[0]?.component === 'row'
+  const header = visibleHeaderControls(hasHeader ? screen.content[0]!.children ?? [] : [], snapshot.state)
   const help = header.find(node => node.interaction?.some(action => action.type === 'toggle' || action.type === 'open_overlay'))
   const back = header.find(node => node.props?.label === 'Back')
   const actions = header.filter(node => node.component === 'button' && node !== help && node !== back).map(node => ({
     id: node.id, label: mockText(node.props?.label), priority: 1, primary: node.props?.variant === 'primary',
-    onSelect: () => act(node.interaction ?? []),
+    onSelect: () => act(node.interaction ?? [], node.id),
   }))
   const overlayContent = screen?.overlays.find(item => item.id === overlay)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
-    <ScreenHeader title={title ?? t('notFound')} onBack={back ? () => act(back.interaction ?? []) : undefined}
+    <ScreenHeader title={title ?? t('notFound')} onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
       leading={<Icon name={screenId.startsWith('receipt') ? 'fileText' : 'credits'} size="lg" />}
       actions={[...actions, ...(help ? [{ id: 'finance-help', label: t('help'), priority: 0,
         onSelect: () => act(help.interaction ?? []) }] : [])]} />
@@ -79,7 +91,7 @@ export const FinanceMockScreen = ({ screenId }: { screenId: string }) => {
         : <div className="grid min-w-0 gap-5">
           <div className="flex flex-wrap items-center gap-3"><MockNodes nodes={screen.context} runtime={runtime} /></div>
           <MockNodes key={snapshot.epoch}
-          nodes={header.length ? screen.content.slice(screen.content[1]?.component === 'divider' ? 2 : 1) : screen.content}
+          nodes={hasHeader ? screen.content.slice(screen.content[1]?.component === 'divider' ? 2 : 1) : screen.content}
           runtime={runtime} /></div>}
     </PageBody>
     <Sheet open={Boolean(overlayContent)} onClose={() => setOverlay(null)} title={t('help')} side="right" size="md">

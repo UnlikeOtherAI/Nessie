@@ -21,7 +21,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   const text = mockText(props.text)
   const children = <MockNodes nodes={node.children ?? []} runtime={runtime} />
   const actions = node.interaction ?? []
-  const press = () => runtime.act(actions)
+  const press = () => runtime.act(actions, node.id)
   const interactive = actions.length > 0
   const buttonClass = 'min-h-11 rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 '
     + (props.variant === 'primary' ? 'bg-[color:var(--tx)] text-[color:var(--main)]'
@@ -30,7 +30,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
   if (fieldComponents.includes(node.component)) return <MockFields node={node} props={props} runtime={runtime} />
   switch (node.component) {
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass}
-      onClick={event => { event.stopPropagation(); press() }}>{mockText(props.label)}</button>
+      onClick={event => { event.stopPropagation(); press() }}>{runtime.labels?.[node.id] ?? mockText(props.label)}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
       : <h2 className="text-lg font-semibold">{text}</h2>
     case 'paragraph': return <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{text}</p>

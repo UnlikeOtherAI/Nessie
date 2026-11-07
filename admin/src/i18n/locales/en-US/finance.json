@@ -18,5 +18,7 @@
     "reports": "Reports",
     "preferences": "Preferences",
     "review_map": "All mock screens"
-  }
+  },
+  "switchTeam": "Switch team",
+  "financeMenu": "Finance menu"
 }
