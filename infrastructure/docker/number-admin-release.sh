@@ -28,8 +28,8 @@ label="$(awk -v id="$id" -v base="$base" '
     for (i=1;i<=3;i++) if (x[i]+0 != y[i]+0) return x[i]+0 > y[i]+0 ? 1 : -1
     return 0
   }
-  { if (NF != 2 || length($1) != 64 || $1 !~ /^[a-f0-9]+$/ || !valid($2)
-      || seenId[$1]++ || seenVersion[$2]++) { bad=1; exit }
+  { if (NF != 2 || length($1) != 64 || $1 !~ /^[a-f0-9]+$/ || !valid($2) ||
+      seenId[$1]++ || seenVersion[$2]++) { bad=1; exit }
     if ($1 == id) found=$2
     if (!latest || compare($2,latest)>0) latest=$2
   }
