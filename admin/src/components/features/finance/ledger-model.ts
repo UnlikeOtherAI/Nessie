@@ -110,8 +110,9 @@ export const financeMovements = (session: FinanceSession, includeDeleted = false
     account: financeAccount(session, movementAccountId(session, item) ?? '')?.name ?? item.account,
   }))
 }
-export const financeMovement = (session: FinanceSession, id: string): FinanceMovement | undefined =>
-  financeMovements(session).find(item => item.id === id)
+export const financeMovement = (session: FinanceSession, id: string,
+  includeDeleted = false): FinanceMovement | undefined =>
+  financeMovements(session, includeDeleted).find(item => item.id === id)
 export const currencyPrecision = (currency: string): number => currency === 'KWD' ? 3 : currency === 'JPY' ? 0 : 2
 /** No exponent, NaN, Infinity, partial parsing or fractional minor units. */
 export const ledgerMinor = (value: string, currency = 'GBP'): number | undefined => {

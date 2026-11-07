@@ -65,10 +65,8 @@ export const projectLedgerRecord = (screen: MockScreen, id: string, session: Fin
   result = projectLedgerImports(result, id, session)
   return projectLedgerReconciliation(result, id, session)
 }
-/** Shared transaction creation seam. The supplied stable id makes a repeated allocation idempotent. */
+/** Create once by stable id. A replay cannot overwrite a correction or revive a retired cash entry. */
 export const additionalLedgerMovement = (session: FinanceSession, movement: FinanceMovement): FinanceSession => {
-  const existing = financeMovement(session, movement.id)
-  if (existing && Object.entries(movement).every(([key, value]) =>
-    existing[key as keyof FinanceMovement] === value)) return session
+  if (financeMovement(session, movement.id, true)) return session
   return commitLedgerMovement(session, movement)
 }
