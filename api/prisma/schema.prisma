@@ -7664,6 +7664,10 @@ model ExecutorHostSessionShare {
   executorId String @map("executor_id") @db.Uuid
   sessionId  String @map("session_id") @db.Uuid
   userId     String @map("user_id") @db.Uuid
+  // Product grant provenance, not identity authority. Legacy bound grants need
+  // the pairing owner's explicit renewal; never infer their original scope.
+  grantedByUserId String? @map("granted_by_user_id") @db.Uuid
+  teamId     String? @map("team_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at")
   session    ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
   user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
