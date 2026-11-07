@@ -11,7 +11,7 @@ export const NativeAdminUpdatePrompt = () => {
   const update = useSyncExternalStore(subscribeNativeAdminUpdate, nativeAdminUpdateSnapshot, nativeAdminUpdateSnapshot)
   if (!update.release) return null
   return (
-    <Dialog description={t(update.apiFailure ? 'adminUpdate.apiFailure' : 'adminUpdate.description')} dismissDisabled={update.updating}
+    <Dialog blocking description={t(update.apiFailure ? 'adminUpdate.apiFailure' : 'adminUpdate.description')} dismissDisabled={update.updating}
       onClose={() => { void dismissNativeAdminUpdate() }} open title={t('adminUpdate.title')}>
       <div className="flex flex-col gap-4">
         <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
