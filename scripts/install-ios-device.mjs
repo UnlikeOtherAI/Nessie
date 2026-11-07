@@ -76,11 +76,13 @@ export function installIosDevice(options, run = runCommand) {
     throw new Error('The artifact signature does not match Nessie’s configured Apple team and bundle identity.');
   }
   const inventory = JSON.parse(run('xcrun', [
-    'devicectl', 'device', 'info', 'apps', '--device', options.device, '--json-output', '-', '--timeout', '30',
+    'devicectl', 'device', 'info', 'apps', '--device', options.device,
+    '--include-all-apps', '--json-output', '-', '--timeout', '30',
   ]).stdout);
   const apps = inventory.result?.apps;
-  if (!Array.isArray(apps) || apps.some(app => typeof app?.bundleIdentifier !== 'string')) {
-    throw new Error('Could not read the installed app identities; nothing was installed or launched.');
+  if (!Array.isArray(apps) || inventory.result.defaultAppsIncluded !== true
+    || apps.some(app => typeof app?.bundleIdentifier !== 'string')) {
+    throw new Error('Could not read the complete installed app identities; nothing was installed or launched.');
   }
   const action = planIosInstall({
     installedBundleIds: apps.map(app => app.bundleIdentifier),

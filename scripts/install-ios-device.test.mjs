@@ -19,7 +19,14 @@ function deviceFixture(installed = [current], overrides = {}) {
       stdout: '', stderr: `Identifier=${current}\nTeamIdentifier=${overrides.team ?? '23B7GTLBN7'}\n`,
     };
     if (args.includes('info')) return { stdout: JSON.stringify(overrides.inventory ?? {
-      result: { apps: installed.map(bundleIdentifier => ({ bundleIdentifier, name: 'Nessie' })) },
+      result: {
+        defaultAppsIncluded: args.includes('--include-all-apps'),
+        apps: [
+          ...installed.map(bundleIdentifier => ({ bundleIdentifier, name: 'Nessie', builtByDeveloper: true })),
+          ...(args.includes('--include-all-apps') ? overrides.distributionInstalled ?? [] : [])
+            .map(bundleIdentifier => ({ bundleIdentifier, name: 'Nessie', builtByDeveloper: false })),
+        ],
+      },
     }), stderr: '' };
     if (args.includes('install') && overrides.installFailure) throw new Error('Device refused installation');
     return { stdout: '', stderr: '' };
@@ -41,6 +48,22 @@ test('naming the legacy app as the update target refuses the new identity', () =
   assert.throws(() => installIosDevice({ ...options, replacingBundleId: legacy }, fixture.run),
     /cannot update.*separate app containers/);
   assert.deepEqual(fixture.mutations(), []);
+});
+
+test('a legacy TestFlight app hidden from the default inventory still prevents an identity switch', () => {
+  for (const developerInstalled of [[], [current]]) {
+    const fixture = deviceFixture(developerInstalled, { distributionInstalled: [legacy] });
+    assert.throws(() => installIosDevice(options, fixture.run), /separate login storage/);
+    assert.deepEqual(fixture.mutations(), []);
+  }
+});
+
+test('a restricted or unconfirmed distribution-app inventory fails before changing the device', () => {
+  for (const defaultAppsIncluded of [false, undefined]) {
+    const fixture = deviceFixture([], { inventory: { result: { apps: [], defaultAppsIncluded } } });
+    assert.throws(() => installIosDevice(options, fixture.run), /complete installed app identities/);
+    assert.deepEqual(fixture.mutations(), []);
+  }
 });
 
 test('an explicit current-app update works when both Nessie apps are installed', () => {
