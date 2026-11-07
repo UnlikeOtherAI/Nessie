@@ -32,6 +32,17 @@ const traceCache = async (context, diagnostics = false) => {
           functionDeclaration: 'function() { return { name: this.name, code: this.code, details: this.details }; }',
           returnByValue: true })
         if (result.result.value?.code === 'INVALID_RESPONSE') {
+          for (const frame of event.callFrames.slice(0, 2)) {
+            for (const scope of frame.scopeChain.filter((scope) => scope.type === 'local')) {
+              const local = await debug.send('Runtime.getProperties', { objectId: scope.object.objectId })
+              const response = local.result.find((property) => property.value?.className === 'Response')
+              if (response?.value?.objectId) {
+                const url = await debug.send('Runtime.callFunctionOn', { objectId: response.value.objectId,
+                  functionDeclaration: 'function() { return this.url; }', returnByValue: true })
+                result.result.value.url = url.result.value
+              }
+            }
+          }
           apiErrors.push(result.result.value)
           if (apiErrors.length > 50) apiErrors.shift()
         }
