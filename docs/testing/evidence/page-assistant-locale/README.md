@@ -1,5 +1,8 @@
 # Page assistant locale evidence
 
+Screenshots remain embedded on [PR #1625](https://github.com/UnlikeOtherAI/Nessie/pull/1625)
+at its immutable implementation revision; evidence images are not kept in the repository.
+
 Before uses base revision `30b7366722`; After uses the implementation in this
 commit. Both were captured on Windows Maxis with headless Chrome at 1280 × 900
 and 390 × 900, using matching theme, locale selection and unsent draft. Only

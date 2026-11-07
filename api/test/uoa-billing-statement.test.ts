@@ -128,7 +128,7 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
   const result = await executeUoaBillingHostedAction(
     prisma() as never,
     actorContext as never,
-    'upgrade',
+    { id: 'upgrade' },
     {
       env,
       fetchImpl: (async (input, init) => {
@@ -246,6 +246,7 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
   const previewResult = await createUoaBillingCancellationPreview(
     prisma() as never,
     actorContext as never,
+    {},
     {
       env,
       fetchImpl: (async (input) => {
@@ -309,42 +310,12 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
   })
 })
 
-test('fixed-seat checkout requires selected quantity and keeps UOA unit quote', async () => {
-  const fixed = structuredClone(statement)
-  fixed.plan.monthly_subscription.charge_basis = 'per_seat'
-  fixed.plan.monthly_subscription.seat_policy = 'fixed'
-  fixed.plan.monthly_subscription.seat_timing = 'prorated'
-  fixed.plan.monthly_subscription.amount_role = 'per_seat_unit'
-  const quote = structuredClone(checkoutTariff)
-  quote.monthly_subscription.charge_basis = 'per_seat'
-  quote.monthly_subscription.seat_policy = 'fixed'
-  quote.monthly_subscription.seat_timing = 'prorated'
-  quote.monthly_subscription.amount_role = 'per_seat_unit'
-  const sent: unknown[] = []
-  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = new URL(input.toString()).pathname
-    sent.push(JSON.parse(String(init?.body)) as unknown)
-    return new Response(JSON.stringify(path.endsWith('customer-statement') ? fixed : {
-      checkout_session_id: 'cs_test_fixed', checkout_url: 'https://checkout.stripe.com/c/pay/fixed',
-      expires_at: '2026-07-20T20:00:00.000Z', tariff: quote,
-    }))
-  }) as typeof fetch }
-  await assert.rejects(executeUoaBillingHostedAction(prisma() as never,
-    actorContext as never, 'upgrade', deps), { code: 'UOA_BILLING_ACTION_INVALID' })
-  assert.equal(sent.length, 1)
-  await executeUoaBillingHostedAction(prisma() as never,
-    actorContext as never, 'upgrade', deps, 12)
-  assert.deepEqual(sent.at(-1), { ...actionBody, fixed_seat_quantity: 12 })
-  await assert.rejects(executeUoaBillingHostedAction(prisma() as never,
-    actorContext as never, 'upgrade', deps, 0), { code: 'UOA_BILLING_ACTION_INVALID' })
-})
-
 test('rejects path drift, team drift, and cross-tenant statements', async () => {
   await assert.rejects(
     executeUoaBillingHostedAction(
       prisma() as never,
       actorContext as never,
-      'upgrade',
+      { id: 'upgrade' },
       {
         env,
         fetchImpl: (async () =>

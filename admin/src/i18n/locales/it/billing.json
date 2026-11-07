@@ -402,6 +402,9 @@
     "BILLING_REGION_REQUIRED": "Scegli prima la regione di fatturazione di questa organizzazione.",
     "BILLING_REGION_IMMUTABLE": "La regione di fatturazione è già impostata e non può essere modificata.",
     "BILLING_ORG_MANAGER_REQUIRED": "Solo un proprietario o un amministratore dell’organizzazione può scegliere la regione di fatturazione.",
-    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Al momento non è possibile leggere il tasso di cambio di oggi, quindi questa ricarica non può iniziare. Riprova tra qualche minuto."
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Al momento non è possibile leggere il tasso di cambio di oggi, quindi questa ricarica non può iniziare. Riprova tra qualche minuto.",
+    "BILLING_CONTEXT_REQUIRED": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova.",
+    "BILLING_CONTEXT_STALE": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova.",
+    "BILLING_CONTEXT_INVALID": "Queste opzioni di pagamento non sono più valide. Controlla le opzioni aggiornate e riprova."
   }
 }

@@ -5,20 +5,10 @@ import {
   type KeyObject,
 } from 'node:crypto'
 import { signBillingActor, type BillingActorSettings } from './actor.js'
+import { billingProtocolHeaders } from './protocol-headers.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
-  BILLING_CREDITS_PROTOCOL_HEADER,
-  BILLING_CREDITS_PROTOCOL_VERSION,
-  BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH,
-  BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH,
-  BILLING_CREDITS_READ_PATH,
-  BILLING_CREDITS_TOP_UP_PATH,
-  BILLING_LOCALE_HEADER,
-  BILLING_PRESENTATION_HEADER,
-  BILLING_PRESENTATION_VERSION,
   BILLING_ORG_REGION_PATH,
-  BILLING_REGION_PROTOCOL_HEADER,
-  BILLING_REGION_PROTOCOL_VERSION,
   BILLING_SMS_PATHS,
   BILLING_VOICE_PATHS,
   type BillingCustomerLocale,
@@ -258,16 +248,6 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 const CUSTOMER_LIFECYCLE_PATHS: readonly string[] = [
   '/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH, '/billing/v1/model-prices',
 ]
-/** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
-const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing',
-  BILLING_ORG_REGION_PATH])
-/**
- * The credits read, a one-time top-up's checkout, and the setup and update of an automatic reload negotiate the
- * credits protocol: the read is what UOA answers in the region's currency, and each action picks from it.
- */
-const CREDITS_PROTOCOL_PATHS: ReadonlySet<string> = new Set([BILLING_CREDITS_READ_PATH, BILLING_CREDITS_TOP_UP_PATH,
-  BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH, BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH])
-
 const requestBilling = async (
   settings: BillingSettings,
   subject: UoaBillingSubject,
@@ -338,18 +318,7 @@ const requestBilling = async (
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
           'X-UOA-App-Key': appKey,
-          ...(deps.presentationLocale ? {
-            [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
-            [BILLING_LOCALE_HEADER]: deps.presentationLocale,
-          } : {}),
-          // Credits protocol 2.3.0: the read offers credits and automatic reloads in the billing region's
-          // currency, and the action that picks one of them says so too.
-          ...(CREDITS_PROTOCOL_PATHS.has(path) ? {
-            [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
-          } : {}),
-          ...(REGION_PROTOCOL_PATHS.has(path) ? {
-            [BILLING_REGION_PROTOCOL_HEADER]: BILLING_REGION_PROTOCOL_VERSION,
-          } : {}),
+          ...billingProtocolHeaders(path, deps.presentationLocale),
         },
         ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
       },
