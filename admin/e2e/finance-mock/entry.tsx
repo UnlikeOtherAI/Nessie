@@ -65,8 +65,8 @@ const Entry = () => {
     {native ? <NativeTabMenu /> : null}
   </div></TeamOpeningProvider>
 }
-const router = createMemoryRouter([{ element: <NavigationFixtureFrame />,
-  children: [{ path: '/finance/:screen', element: <SectionFeatureGate><Entry /></SectionFeatureGate> }, { path: '*', element: <SectionFeatureGate><Entry /></SectionFeatureGate> }] }],
+const router = createMemoryRouter([{ element: <SectionFeatureGate><NavigationFixtureFrame /></SectionFeatureGate>,
+  children: [{ path: '/finance/:screen', element: <Entry /> }, { path: '*', element: <Entry /> }] }],
 { initialEntries: [params.get('path') ?? '/comms'] })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<AuthSessionContext.Provider value={session}>

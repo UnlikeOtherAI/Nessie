@@ -42,7 +42,8 @@ try {
         if (!superuser) assert.equal(await menu.getByText('Finance', { exact: true }).count(), 0)
       }
       await page.screenshot({ path: resolve(output, `sections-${role}-${width}.png`), animations: 'disabled' })
-      for (const path of ['/finance', '/finance/overview', '/dev', '/dev/computers/preview', '/dev/preview/session']) {
+      for (const path of ['/finance', '/finance/overview', '/dev', '/dev/computers/preview', '/dev/preview/session',
+        ...(!superuser ? ['/Finance/', '/DEV/computers/preview', '/%66inance', '/%64ev/preview/session'] : [])]) {
         await open(path)
         assert.equal(await page.locator('main').getAttribute('data-pathname'), superuser ? path : '/channels')
         if (!superuser) assert.equal(await page.locator('[data-finance-screen]').count(), 0)

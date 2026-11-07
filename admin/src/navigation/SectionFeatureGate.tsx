@@ -8,6 +8,10 @@ import { useSectionFeatures } from './useSectionFeatures'
 export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation()
   const { enabled } = useSectionFeatures()
-  return enabled(matchSurface(pathname)?.surface.section)
+  // React Router accepts case-insensitive and percent-encoded static segments.
+  // Classify the same address before any of its pages can mount.
+  let routePath = pathname
+  try { routePath = decodeURI(pathname) } catch { /* Malformed escapes cannot name a registered route. */ }
+  return enabled(matchSurface(routePath.toLowerCase())?.surface.section)
     ? <>{children}</> : <RedirectRoute to="/channels" />
 }
