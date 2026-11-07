@@ -14,6 +14,7 @@
     "test:e2e:channel-files": "node e2e/dashboard-designer/files.mjs",
     "test:e2e:reply-broadcast": "node e2e/reply-broadcast/run.mjs",
     "test:e2e:dashboard-tables": "node e2e/dashboard-designer/tables.mjs",
+    "test:e2e:team-organization-profile": "node e2e/team-organization-profile/run.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:tenant-organization": "node scripts/run-tests.mjs unit test/tenant-sign-in-organization.test.ts test/team-reauthorization-navigation.test.ts test/external-auth-completion.test.ts test/team-authorization-retry.test.ts test/tenant-navigation.test.ts",
     "test:ui:team-reauthorization": "node scripts/run-tests.mjs ui test/team-reauthorization-source.test.ts",

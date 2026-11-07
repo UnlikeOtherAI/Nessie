@@ -140,10 +140,9 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
     <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
         <SettingsGroup title={t('team.name')}>
-          <SettingsRow title={t('team.teamName')}>
-          <div className="grid w-full max-w-2xl gap-3">
+          <div className="settings-group-inset grid min-w-0 gap-5">
             <FormField
-              className="[&>label]:sr-only"
+              className="min-w-0"
               help={renameHelp(externallyManaged, renamable, t)}
               label={t('team.teamName')}
             >
@@ -160,7 +159,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
             </FormField>
             {address ? (
               <FormField
-                className="[&>label]:sr-only"
+                className="min-w-0"
                 help={
                   baseDomain ? t('team.addressHelp', {
                     slug: slug.trim() || '…',
@@ -196,7 +195,6 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
             ) : null}
             {renamable ? <SaveStatus error={error} onRetry={autosave.retry} state={autosave.state} /> : null}
           </div>
-          </SettingsRow>
         </SettingsGroup>
 
         {/*
