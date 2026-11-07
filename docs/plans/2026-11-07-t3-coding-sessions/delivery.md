@@ -29,6 +29,14 @@ agreed environment base path, or a parallel session state implementation. T19's
 UOA registration and live client acceptance still wait for T08/T09. No runtime
 consumer or provider starts early through this exception.
 
+T02's upstream-only extraction can likewise continue from the integrated C02
+lower-state checkpoint while T01 builds its contracts wrapper. It consumes the
+same pinned original contracts through the source resolver, never provisional
+executor DTOs. Its higher-layer, history and sync proof stays separate from
+executor operation binding and installed execution. Those consumers still wait
+for T01 and the admitted native/provider ports. All patch families must compose
+in one recorded order before the final contracts/engine build.
+
 T02 is a substantial extraction/refactor, not installation of `t3@0.1.7` or a
 wrapper around `runServer`. Its required proof includes:
 
