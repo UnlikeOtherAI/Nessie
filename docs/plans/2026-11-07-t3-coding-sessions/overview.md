@@ -219,7 +219,7 @@ as waiting for a report. These proofs still gate coding or availability claims:
 | D04 Import and handoff | Consistent read-only v2/legacy capture, no live-source writes, no executable import, provider-specific stopped-owner proof and stable replay/sequence cutover. |
 | D05 UOA authority repair | Canonical session sharing, displays and event audiences no longer read durable local UOA profile/membership mirrors. Migrate only product-specific grants/references. |
 | D06 Root URL/client admission | Prefix-preserving URL layer, descriptor/config identity, tickets and public-URL DPoP proof pass against the existing T3 runtime. No unapproved DNS topology. |
-| D07 Verification environment | A migrated isolated PostgreSQL with pgvector, pgcrypto and pg_trgm. V01 is preparing it; bare PostgreSQL health is not readiness. Record its concrete result before database checks. |
+| D07 Verification environment | V01 prepared PostgreSQL 16.15 with pgvector 0.8.7, pgcrypto and pg_trgm on Maxis, with authenticated vector and negative-auth/isolation checks. Each consuming revision must still migrate its separate API/worker targets before database checks; preparation is not product-test coverage. |
 | D08 Delivered evidence | Real phone/desktop/native provider flows, signed installed artifact/revision, matching changed-state screenshots and exact-SHA server deployment. Source tests cannot discharge this gate. |
 
 ## Source evidence
