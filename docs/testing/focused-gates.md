@@ -1,5 +1,7 @@
 # Focused verification gates
 
+Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
+
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
@@ -921,12 +923,8 @@ For shared source changes also run Turbo lint/typecheck for
 
 ### Team rename from General settings
 
-Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
-with `DATABASE_URL` exported. The two route suites cover the team profile and
-legacy project settings doorway, the signed upstream PUT and normalized name,
-provider refusals and outages, missing identity, selected-team isolation,
-organisation administration, unchanged names and ordinary local project edits.
-No admin rendering or native inputs change in this backend gate. The local headless [profile forms journey](team-organization-profile.md) covers layout and rename controls.
+Team rename uses the focused Turbo gate with an isolated `DATABASE_URL`;
+[profile forms](team-organization-profile.md) lists the backend and rendered checks.
 
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility

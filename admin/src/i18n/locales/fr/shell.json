@@ -232,7 +232,8 @@
         "phoneNumbers": "Numéros de téléphone",
         "emailAddresses": "Adresses e-mail",
         "skills": "Compétences",
-        "toolFeedback": "Retours sur les outils système"
+        "toolFeedback": "Retours sur les outils système",
+        "danger": "Danger"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",
