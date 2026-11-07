@@ -77,6 +77,8 @@ Set `FINANCE_EVIDENCE_DIR` to an artifact directory outside the worktree and
 `FINANCE_SOURCE_REVISION` to the exercised commit. It renders every screen at
 1280 and 390 pixels, checks runtime errors and horizontal overflow, records
 screenshots and asserts that the mock makes no backend requests. Continuous
+The sweep uses one fresh page per layout, sharing only the viewport context,
+then waits for the screen, decoded images and fonts before capturing it.
 journeys verify the real Finance menu and Back controller, retained receipt edits,
 team-retirement reset, Help, local file selection, receipt retry, account restore,
 invoice issue/payment, reconciliation and mock agent proposal/permission flows.

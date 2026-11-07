@@ -19,14 +19,18 @@ const results = []
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
-    const page = await context.newPage()
     const errors = []
-    page.on('pageerror', error => { errors.push(String(error)); console.error(`Finance browser: ${error}`) })
-    page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
     const requests = []
-    page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
     for (const id of ids) {
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { timeout: 180_000 })
+      // Match the shared browser harness: a fresh page releases the previous
+      // module graph and dev-server connection before the next layout loads.
+      const page = await context.newPage()
+      page.on('pageerror', error => { errors.push(String(error)); console.error(`Finance browser: ${error}`) })
+      page.on('console', message => { if (message.type() === 'error') console.error(message.text()) })
+      page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, {
+        timeout: 180_000, waitUntil: 'domcontentloaded',
+      })
       await page.locator(`[data-finance-screen="${id}"]`).waitFor()
       await page.getByRole('heading', { name: manifest.titles[id], exact: true }).first().waitFor()
       await page.getByRole('status').filter({ hasText: 'Loading mock screen' }).waitFor({ state: 'detached' })
@@ -39,6 +43,7 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false, `${id}: overflow at ${width}`)
       await page.screenshot({ path: resolve(output, `${id}-${width}.png`), fullPage: true, animations: 'disabled' })
       results.push({ id, width, status: 'rendered' })
+      await page.close()
       if (results.length % 50 === 0) console.log(`Finance layouts checked: ${results.length}`)
     }
     assert.deepEqual(errors, [], `Runtime errors at ${width}`)
