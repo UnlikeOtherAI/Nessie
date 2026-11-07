@@ -623,6 +623,8 @@
     "projectManagerError": "Der Projektmanager konnte nicht geöffnet werden. Versuchen Sie es erneut."
   },
   "projectSettings": {
+    "navigationShortcut": "Zur Seitenleiste/Tableiste hinzufügen",
+    "navigationShortcutError": "Die Verknüpfung konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "permission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können die Einstellungen ändern.",
     "sections": "Projekt-Einstellungsbereiche",
     "fields": "Felder",

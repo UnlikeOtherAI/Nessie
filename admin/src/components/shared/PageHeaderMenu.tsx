@@ -33,7 +33,7 @@ export const PageHeaderMenu = ({ action, onSelect }: PageHeaderMenuProps) => {
         disabled ? 'cursor-not-allowed opacity-50' : '',
       ].join(' ')
       const content = <>
-        {item.icon ? <Icon name={item.icon} size="sm" /> : null}
+        {action.leading ?? (item.icon ? <Icon name={item.icon} size="sm" /> : null)}
         <span className="min-w-0 flex-1"><span className="block truncate">{item.label}</span>
           {item.detail ? <span className="block text-[10px] leading-snug text-[color:var(--tx3)]">{item.detail}</span> : null}
         </span>

@@ -9,6 +9,7 @@ import { useUpdateProject } from '../../../facades/projects/hooks'
 import { useAutosave } from '../../../hooks/useAutosave'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { ProjectDeleteSection } from './ProjectDeleteSection'
+import { ProjectShortcutSetting } from './ProjectShortcutSetting'
 import { ProjectPictureField, type ProjectPicture } from './ProjectPictureField'
 import {
   projectChangeRefusal,
@@ -152,6 +153,8 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
             picture={picture}
           />
         </Section>
+
+        <ProjectShortcutSetting projectId={project.id} />
 
         <Section title={t('projectSettings.visibilityTitle')}>
           <ChoiceGroup<ProjectVisibility>

@@ -1,0 +1,43 @@
+# Personal project shortcuts
+
+Project settings → General owns the personal “Add to sidebar/tab bar” switch.
+It uses the shared Switch and saves `navigationProjects` through the existing
+account preferences API. Any reader who can open the project can choose their
+own shortcuts; shared project-edit permission is not required. Only up to twenty
+stable project IDs are stored in this preference, not project identity data.
+
+The selected team's live project list resolves those IDs. Missing, archived or
+inaccessible projects do not become navigation entries. Names and pictures come
+from that same list and change with the project. The shared ProjectAvatar draws
+the uploaded picture, emoji or default folder in the rail, browser tabs and More.
+Shortcuts follow Channels and Clients; overflow keeps the other sections reachable.
+Turning a shortcut off removes the personal doorway, not the project.
+
+Native phone shells advertise `projectShortcuts: true`. The hosted UI publishes
+`nessie:project-shortcuts` with at most twenty project IDs, names, canonical
+project paths, current selection and inline PNG pictures. Pictures are rasterized
+at 72 × 72; the native parser accepts at most 128 KiB per picture and rejects
+external/blob addresses, duplicate IDs and non-project paths. Both phone bars
+share the compact four-tab-plus-More projection while shortcuts exist. With no
+shortcuts Android retains its original six tabs and iPhone its existing More.
+Shortcut taps use the existing route dispatcher; section taps retain the tab
+ledger. Authentication routes clear native shortcuts. Older wrappers expose
+shortcuts through their existing More menu until updated.
+
+## Verification
+
+Export DATABASE_URL and run `pnpm exec turbo run test typecheck lint
+--filter=@nessie/mobile --concurrency=2`. Native parser and projection tests cover
+malformed payloads, limits, selection, retained sections and the empty list.
+
+Run the local headless `pnpm --filter @nessie/admin exec node
+e2e/navigation/project-shortcuts.mjs` with `PROJECT_SHORTCUT_EVIDENCE` outside
+the checkout. It exercises the real General settings route, persistence,
+picture/emoji/folder rendering, shortcut navigation, save failure and retry,
+access removal and native bridge/More behavior at desktop, tablet and phone
+widths. `PROJECT_SHORTCUT_BASELINE=1` captures matching General screens on the
+base revision. Attach captures to the PR; do not commit them.
+
+Native wrapper changes also require checking the installed simulator/native
+phone bar: turn the switch on, tap the project, check its photo/emoji, open More,
+then remove it and confirm the original sections and selection remain available.

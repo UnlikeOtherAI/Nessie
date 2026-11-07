@@ -620,7 +620,9 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   chrome tracks the screen. New
   shells accept `comms` directly and select the Clients tab. The native badge
   stays zero until the admin publishes an authorized Clients count.
-  On iPhone the native tab bar has four direct destinations — Channels,
+  [Personal project shortcuts](../testing/project-shortcuts.md) extend the shared
+  navigation with bounded project paths and inline pictures on current phone shells.
+  With no project shortcuts, the iPhone native tab bar has four direct destinations — Channels,
   Clients, Projects and Knowledge — plus **More**. More opens a
   web popover with Admin and Search; those choices select their original sections
   through the same tab ledger; dismissing the popover preserves the current section.

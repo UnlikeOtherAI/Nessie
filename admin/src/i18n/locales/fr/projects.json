@@ -623,6 +623,8 @@
     "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez."
   },
   "projectSettings": {
+    "navigationShortcut": "Ajouter à la barre latérale/d’onglets",
+    "navigationShortcutError": "Impossible d’enregistrer le raccourci. Veuillez réessayer.",
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",
     "sections": "Sections des paramètres du projet",
     "fields": "Champs",

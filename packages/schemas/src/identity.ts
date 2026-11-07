@@ -79,6 +79,8 @@ export const UiLanguageSchema = z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it'
 export type UiLanguage = z.infer<typeof UiLanguageSchema>
 
 export const UserPreferencesSchema = z.object({
+  /** Personal project doorways in the main navigation, filtered by live team access. */
+  navigationProjects: z.array(z.string().uuid()).max(20).optional(),
   language: UiLanguageSchema.optional(),
   /** Languages this operator can personally use with clients. */
   clientsSpokenLanguages: z.array(ClientLanguageTagSchema).max(16).optional(),

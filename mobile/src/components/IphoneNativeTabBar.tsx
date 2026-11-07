@@ -3,9 +3,9 @@ import TabView from 'react-native-bottom-tabs'
 
 import { useNativeCopy } from '../i18n/native'
 import {
-  IPHONE_MORE_TAB_INDEX,
-  iphoneTabNavigationState,
-} from '../lib/iphone-tab-navigation'
+  NATIVE_MORE_TAB_INDEX,
+  compactNativeTabNavigationState,
+} from '../lib/compact-native-tab-navigation'
 import { getIphoneTabBarHostHeight } from '../lib/iphone-tab-bar'
 import { type NativeTabNavigationState } from '../lib/native-shell-layout'
 import { TABS } from '../lib/tabs'
@@ -33,9 +33,9 @@ export const IphoneNativeTabBar = ({
   onMore,
 }: IphoneNativeTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
-  const iphoneState = iphoneTabNavigationState(navigationState, copy.tabs.more)
+  const iphoneState = compactNativeTabNavigationState(navigationState, copy.tabs.more)
   const handleIndexChange = (index: number): void => {
-    if (index !== IPHONE_MORE_TAB_INDEX) {
+    if (index !== NATIVE_MORE_TAB_INDEX) {
       onIndexChange(index)
       return
     }
@@ -45,6 +45,8 @@ export const IphoneNativeTabBar = ({
   return <View style={[styles.host, { height: getIphoneTabBarHostHeight(bottomInset) }]}>
     <TabView
       getIcon={({ route }) => {
+        if (route.image) return { uri: route.image }
+        if (route.key.startsWith('project:')) return { sfSymbol: 'folder' }
         if (route.key === 'more') return { sfSymbol: 'ellipsis' }
         const tab = TABS.find((item) => item.key === route.key)
         return tab ? { sfSymbol: tab.sfSymbol } : undefined
