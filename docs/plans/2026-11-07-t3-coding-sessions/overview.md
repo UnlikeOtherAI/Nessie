@@ -17,6 +17,11 @@ storage before scoped host delivery, with no parallel T3 vault or secret values
 in session history. Two independent auditors must trace the complete question
 and secret flows, including storage failure, retries, revocation and deletion.
 
+The second audit wave's [request security refinements](request-security.md)
+record source privacy, exact-value, canonical-save recovery and real-client
+acceptance obligations. Source-only privacy patches can proceed independently;
+actual save/use/delivery remains gated on the canonical authority and broker.
+
 ## Architecture decision
 
 Use the pinned MIT T3 session engine as an executor-owned, immutable child, with
