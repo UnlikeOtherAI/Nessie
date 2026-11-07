@@ -106,6 +106,7 @@ export const AndroidTabletTabBar = ({
         {tabs.map((tab, index) => {
           const active = index === (compact?.index ?? activeIndex)
           const color = active ? activeTintColor : inactiveTintColor
+          const image = navigationState?.routes.find(route => route.key === tab.key)?.image
           const badge = compact ? Number(compact.routes[index]?.badge ?? 0)
             : badgeCounts[tab.key as keyof NativeAttentionBadges] ?? 0
 
@@ -131,8 +132,8 @@ export const AndroidTabletTabBar = ({
               ]}
               testID={`android-tab-${tab.key}`}
             >
-              {'image' in tab && typeof tab.image === 'string' ? <Image accessible={false}
-                resizeMode="contain" source={{ uri: tab.image }}
+              {image ? <Image accessible={false}
+                resizeMode="contain" source={{ uri: image }}
                 style={{ width: landscape ? 20 : 24, height: landscape ? 20 : 24 }} /> : <MaterialIcons
                 color={color}
                 name={tab.materialIcon}
