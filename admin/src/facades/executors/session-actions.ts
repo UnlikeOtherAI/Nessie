@@ -1,15 +1,38 @@
 import { useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import { ExecutorSessionActionStatusSchema, type ExecutorSessionActionBody } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
 
+/**
+ * The error code of an action the server refused outright. Nothing was
+ * stored, and the same id would be refused again, so a refusal is said and
+ * never retried. A lost response, a server error, a timeout or a rate limit
+ * may still have reached the server, and Retry repeats the same id.
+ */
+export const actionRefusal = (error: unknown): string | null => (
+  error instanceof ApiClientError && error.status >= 400 && error.status < 500
+    && error.status !== 408 && error.status !== 429 ? error.code ?? 'UNKNOWN' : null
+)
+
 export const useExecutorSessionAction = (executorId: string, sessionId: string, id?: string) => {
   const api = useApiClient()
+  const queryClient = useQueryClient()
   const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/actions`
-  const change = useMutation({ mutationFn: (body: ExecutorSessionActionBody) =>
-    api.post(path, body, undefined, ExecutorSessionActionStatusSchema) })
+  const change = useMutation({
+    mutationFn: (body: ExecutorSessionActionBody) => api.post(path, body, undefined, ExecutorSessionActionStatusSchema),
+    // Every failure is said beside the action (`ExecutorSessionDelivery`), not
+    // in the app-wide toast. A refusal also means the page's picture of the
+    // session was wrong — the request was answered, the computer went quiet —
+    // so the session is read again and its cards show where things stand.
+    onError: (error) => {
+      if (actionRefusal(error)) {
+        void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(executorId, sessionId) })
+      }
+    },
+  })
   const status = useQuery({
     queryKey: executorKeys.sessionAction(executorId, sessionId, id),
     queryFn: () => api.get(`${path}/${id}`, ExecutorSessionActionStatusSchema),
@@ -34,13 +57,18 @@ const withoutSecret = (body: ExecutorSessionActionBody): ExecutorSessionActionBo
  * rather than sending a second one; once the server has it, the action's own
  * status is followed until it settles.
  *
- * A secret answer's value is held only until the server has the action: it is
- * needed for a retry of that same id and for nothing after. The mutation is
- * reset then so its variables do not keep it either.
+ * A secret answer's value is held only until the server has the action or
+ * refuses it: it is needed for a retry of that same id and for nothing after.
+ * The mutation is reset then so its variables do not keep it either.
  */
-export const useTrackedSessionAction = (executorId: string, sessionId: string) => {
+export const useTrackedSessionAction = (
+  executorId: string, sessionId: string,
+  /** Told which action was refused, once its refusal is known. */
+  onRefused?: (body: ExecutorSessionActionBody) => void,
+) => {
   const [submitted, setSubmitted] = useState<ExecutorSessionActionBody>()
   const [tracked, setTracked] = useState<string>()
+  const [refused, setRefused] = useState<string>()
   // What the page does once the server has the action — clear the composer —
   // applies as much to a retry of the same action as to the first attempt.
   const received = useRef<(() => void) | undefined>(undefined)
@@ -49,6 +77,14 @@ export const useTrackedSessionAction = (executorId: string, sessionId: string) =
   const busy = action.change.isPending || Boolean(tracked && !action.status.data) || outcome?.state === 'pending'
   const post = (body: ExecutorSessionActionBody) => {
     action.change.mutate(body, {
+      onError: (error) => {
+        const code = actionRefusal(error)
+        if (!code) return
+        setRefused(code)
+        setSubmitted(withoutSecret(body))
+        onRefused?.(body)
+        action.change.reset()
+      },
       onSuccess: (result) => {
         setTracked(result.id)
         if (body.answer?.secret !== undefined) {
@@ -63,11 +99,14 @@ export const useTrackedSessionAction = (executorId: string, sessionId: string) =
     busy,
     /** The server did not confirm it has the action; Retry repeats the same id. */
     unconfirmed: action.change.isError,
+    /** The error code the server refused the action with; nothing was stored. */
+    refused,
     outcome,
     refetchStatus: () => { void action.status.refetch() },
     reset: () => {
       setSubmitted(undefined)
       setTracked(undefined)
+      setRefused(undefined)
       action.change.reset()
     },
     retry: () => { if (submitted) post(submitted) },
@@ -75,6 +114,7 @@ export const useTrackedSessionAction = (executorId: string, sessionId: string) =
     submit: (body: ExecutorSessionActionBody, onReceived?: () => void) => {
       setSubmitted(body)
       setTracked(undefined)
+      setRefused(undefined)
       received.current = onReceived
       post(body)
     },

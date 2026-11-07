@@ -239,6 +239,14 @@
       "outcome_unknown": "Nessie couldn’t confirm that {{computer}} received your answer. If the request is still waiting here, answer it again; {{computer}} takes only one answer.",
       "expired": "Your answer expired before {{computer}} confirmed it. If the request is still waiting here, answer it again."
     },
+    "refusal": {
+      "notPending": "This request had already been answered, cancelled or expired, so your answer wasn’t applied.",
+      "notAnswerable": "Only {{program}} on {{computer}} can answer this request, so your answer wasn’t applied. Answer it there.",
+      "alreadyAnswered": "Another answer to this request is already on its way to {{computer}}, perhaps from another tab, so yours wasn’t sent. If the request is still waiting after that, answer again.",
+      "invalid": "That answer doesn’t fit what was asked, so it wasn’t sent. Check the request and answer again.",
+      "unavailable": "{{computer}} isn’t answering right now, so your answer wasn’t sent. Answer again when it reconnects.",
+      "other": "Nessie refused your answer, so nothing was applied. Check the request and answer again if it is still waiting."
+    },
     "settled": {
       "accept": "You approved this.",
       "accept_for_session": "You approved this for the rest of the session.",

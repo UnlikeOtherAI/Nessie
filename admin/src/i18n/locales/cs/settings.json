@@ -103,6 +103,8 @@
     "scheduledFailuresDescription": "Naplánovaná úloha přestala běžet a vyžaduje pozornost.",
     "clientsAttention": "Klienti vyžadující pozornost",
     "clientsAttentionDescription": "Kanál v sekci Klienti je třeba znovu připojit, agent potřebuje pomoc se zákazníkem nebo jsou pozastavené automatické odpovědi.",
+    "codingSessions": "Relace programování",
+    "codingSessionsDescription": "Relace programování na vašem počítači čeká na vaši odpověď, dokončí tah, selže nebo se ukončí.",
     "assignedWork": "Přiřazená práce",
     "assignedWorkDescription": "Práce na projektu, kterou vám přiřadila jiná osoba.",
     "publishedKnowledge": "Publikované znalosti",

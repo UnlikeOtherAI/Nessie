@@ -5,7 +5,9 @@ import { useTrackedSessionAction } from '../../../facades/executors/session-acti
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
-import { approvalDeclinedByMessage, type LocalAnswer } from './executor-session-requests'
+import {
+  answeredHere, answerRefusalKey, approvalDeclinedByMessage, type LocalAnswer,
+} from './executor-session-requests'
 import { ExecutorSessionDelivery, type SessionDeliveryState } from './ExecutorSessionDelivery'
 import { ExecutorSessionRequests } from './ExecutorSessionRequests'
 
@@ -24,18 +26,21 @@ export const ExecutorConversation = ({
   const { t } = useTranslation('dev')
   const [message, setMessage] = useState('')
   const [answered, setAnswered] = useState<Record<string, LocalAnswer>>({})
-  const action = useTrackedSessionAction(executorId, sessionId)
+  const remember = (requestId: string, answer: LocalAnswer) =>
+    setAnswered((current) => ({ ...current, [requestId]: answer }))
+  const refused = (body: ExecutorSessionActionBody) => {
+    if (body.answer) remember(body.answer.requestId, { kind: 'refused' })
+  }
+  const action = useTrackedSessionAction(executorId, sessionId, refused)
   const { busy, submitted } = action
   const requests = conversation.requests ?? []
   // An approval answered from its card is not declined a second time here.
   const declines = canInteract
-    ? approvalDeclinedByMessage(requests.filter((request) => !answered[request.id])) : null
+    ? approvalDeclinedByMessage(requests.filter((request) => !answeredHere(answered[request.id]))) : null
   // A message is part of the conversation; a secret pasted into it would be too.
   const secretWaits = canInteract && requests.some((request) => request.status === 'pending' && request.answerable
     && (request.kind === 'secret' || request.questions?.some((question) => question.secret)))
   const sendKind = declines ? 'answer' : conversation.sendMode
-  const remember = (requestId: string, answer: LocalAnswer) =>
-    setAnswered((current) => ({ ...current, [requestId]: answer }))
   const send = (kind: ExecutorSessionActionBody['kind']) => {
     const id = crypto.randomUUID()
     if (kind === 'answer' && declines) {
@@ -50,6 +55,9 @@ export const ExecutorConversation = ({
     submitted?.kind === 'answer' ? t(`request.delivery.${state}`, { computer: computerLabel, program })
       : t(state === 'accepted' && submitted?.kind === 'interrupt' ? 'chat.interruptRequested' : `chat.delivery.${state}`,
         { computer: computerLabel })
+  const describeRefusal = (code: string) => submitted?.kind === 'answer'
+    ? t(`request.refusal.${answerRefusalKey(code)}`, { computer: computerLabel, program })
+    : t('chat.delivery.failed', { computer: computerLabel })
   const sentText = submitted?.message ?? submitted?.answer?.feedback
   const blocked = busy || !online || action.unconfirmed
   return <section className="grid min-w-0 gap-5" aria-label={t('chat.title')}>
@@ -71,9 +79,10 @@ export const ExecutorConversation = ({
     {!conversation.messages.length && !requests.length
       ? <p className="text-sm text-[color:var(--tx2)]">{t('chat.empty')}</p> : null}
     <ExecutorSessionRequests requests={requests} context={{
-      answered, canInteract, computer: computerLabel, executorId, onAnswered: remember, online, program, sessionId,
+      answered, canInteract, computer: computerLabel, executorId, onAnswered: remember, onRefused: refused, online,
+      program, sessionId,
     }} />
-    <ExecutorSessionDelivery action={action} describe={describe} extra={(state) => <>
+    <ExecutorSessionDelivery action={action} describe={describe} describeRefusal={describeRefusal} extra={(state) => <>
       {sentText ? <p className="mt-2 whitespace-pre-wrap break-words text-sm">{sentText}</p> : null}
       {state === 'failed' && sentText ? <button type="button"
         className="admin-button admin-button-secondary ml-2"

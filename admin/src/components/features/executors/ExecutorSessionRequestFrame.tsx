@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ExecutorSessionRequest } from '@nessie/schemas'
+import type { ExecutorSessionActionBody, ExecutorSessionRequest } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
 import { ChatCardShell } from '../../shared/ChatCardShell'
 import type { TrackedSessionAction } from '../../../facades/executors/session-actions'
 import { ExecutorSessionDelivery } from './ExecutorSessionDelivery'
-import { APPROVAL_KINDS, settledOutcomeKey, type LocalAnswer } from './executor-session-requests'
+import {
+  answerRefusalKey, APPROVAL_KINDS, settledOutcomeKey, type LocalAnswer,
+} from './executor-session-requests'
 
 /** What every request card on one session's page knows about where it is. */
 export type SessionRequestContext = {
@@ -21,6 +23,8 @@ export type SessionRequestContext = {
   /** What this page has answered, so a settled card can say what was chosen. */
   answered: Readonly<Record<string, LocalAnswer>>
   onAnswered: (requestId: string, answer: LocalAnswer) => void
+  /** Nessie refused an answer this page sent: it was never applied. */
+  onRefused: (body: ExecutorSessionActionBody) => void
 }
 
 /** The house button look the agent cards use, so an answer reads like every other card's. */
@@ -102,10 +106,11 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
           </>
         )}
       </footer>}
-      {pending && action.submitted ? (
+      {action.submitted && (pending || action.refused) ? (
         <div className="mt-2.5 grid gap-2">
           <ExecutorSessionDelivery action={action}
-            describe={(delivery) => t(`request.delivery.${delivery}`, params)} />
+            describe={(delivery) => t(`request.delivery.${delivery}`, params)}
+            describeRefusal={(code) => t(`request.refusal.${answerRefusalKey(code)}`, params)} />
         </div>
       ) : null}
     </ChatCardShell>

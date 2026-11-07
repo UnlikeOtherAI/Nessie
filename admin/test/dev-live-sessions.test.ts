@@ -6,7 +6,7 @@ import { groupDevTasks, toDevTask } from '../src/lib/dev-work'
 import {
   DEV_TASKS_FALLBACK_MS, DEV_TASKS_RECHECK_MS, type DevTaskPage, type DevTaskRow,
 } from '../src/facades/executors/dev-tasks'
-import { applySessionChange, patchSessionRow } from '../src/facades/executors/realtime'
+import { applyExecutorRealtimeMessage, applySessionChange, patchSessionRow } from '../src/facades/executors/realtime'
 import { executorKeys } from '../src/facades/executors/keys'
 
 const COMPUTER = '11111111-0000-4000-8000-000000000001'
@@ -101,4 +101,15 @@ test('a session tells its owner once when it starts waiting, finishes or fails',
   assert.equal(isSessionPage(`/admin/computers/${COMPUTER}/sessions/a`, COMPUTER, 'a'), true)
   assert.equal(isSessionPage(`/dev/${COMPUTER}/b`, COMPUTER, 'a'), false)
   assert.equal(isSessionPage(`/dev/computers/${COMPUTER}`, COMPUTER, 'a'), false)
+})
+
+test('a reconnected socket re-reads Dev’s column and an open session, because session changes are never replayed', () => {
+  const client = new QueryClient()
+  const page: DevTaskPage = { data: [row('a')] } as DevTaskPage
+  client.setQueryData<InfiniteData<DevTaskPage>>(executorKeys.devTasks(), { pageParams: [undefined], pages: [page] })
+  client.setQueryData(executorKeys.sessionView(COMPUTER, 'a'), { session: row('a') })
+  applyExecutorRealtimeMessage(client, { scopes: [], snapshot: { agents: [] }, type: 'subscribed' })
+  assert.equal(client.getQueryState(executorKeys.devTasks())?.isInvalidated, true)
+  assert.equal(client.getQueryState(executorKeys.sessionView(COMPUTER, 'a'))?.isInvalidated, true)
+  client.clear()
 })

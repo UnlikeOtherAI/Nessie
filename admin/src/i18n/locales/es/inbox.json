@@ -119,6 +119,22 @@
       "disk_full": "Uno de tus ordenadores se quedó sin espacio para los documentos sincronizados.",
       "held_deletes": "Uno de tus ordenadores retiene eliminaciones hasta que decidas.",
       "engine_error": "La sincronización de documentos tuvo un problema en uno de tus ordenadores."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Necesita tu aprobación",
+        "question": "Tiene una pregunta",
+        "secret": "Pide un secreto",
+        "waiting": "Espera tu respuesta",
+        "turn_finished": "Terminó su turno",
+        "failed": "Falló",
+        "closed": "Cerrada"
+      },
+      "named": "{{reason}}: {{title}} en {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: una sesión de programación en {{computer}}",
+      "unnamed": "{{reason}}: una sesión de programación",
+      "unknown": "Una sesión de programación necesita tu atención"
     }
   }
 }
