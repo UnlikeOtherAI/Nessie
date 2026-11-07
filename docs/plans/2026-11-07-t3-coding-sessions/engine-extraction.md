@@ -2,6 +2,9 @@
 
 Status: exact-source technical design, 7 November 2026. This document does not
 claim a working runtime, installed provider eligibility, or feature parity.
+It incorporates D01 at private integration revision
+`e262c3c5890964d518a3f387c6856262d35a0226`; public preparation
+`f8977276` remains source preparation, not runtime proof.
 
 Extract the session engine from source. Existing lower Effect layers can supply
 real storage and orchestration without `runServer`, but neither exported runtime
@@ -39,6 +42,9 @@ refactors below; they are not existing upstream exports.
 
 ```text
 Executor session composition + ordered lifecycle
+|
++-- state-directory ownership lease before opening a writable engine
++-- public operation adapter -> ThreadMessageIntake / wire projection
 |
 +-- ThreadLaunchService.layer
 |   +-- ProjectService + ManagedProjectFolders + ProjectSetupScriptRunner
@@ -164,11 +170,21 @@ Important composition details:
 
 ## Minimal source closure and package boundary
 
-Use C02's capsule as provenance input, not the runtime entrypoint. Add one
-cohesive `executor/packages/t3-session-engine` package, with independently
-importable persistence, core, sync and provider subpaths. Keep Nessie's OS/native
-adapters in `executor/src/t3-session-engine/`. Neither package starts at import.
-Do not ship the complete server as an embedded application or external daemon.
+Consume C02's immutable capsule as a pinned build dependency and generate a
+dependency module with independently importable contract, persistence, engine,
+sync and provider entrypoints. Follow D01's T02 paths:
+`E/vendor/t3-session/**`, `E/patches/t3-session/extraction/**`,
+`E/src/t3-session/engine/**`, and `E/scripts/build-t3-session-engine.mjs`.
+`E` means the public executor repository. First-party manifest/export wiring is
+T01's ownership; capsule inclusion/build transforms are T02's. Keep OS/native
+adapters under D01's `E/src/t3-session/host/**` and provider families.
+
+Do not copy the 15k-line orchestrator into first-party source and split it merely
+to satisfy lint. Retain immutable upstream files in the build input; make small,
+hash-checked boundary patches and generate the consumed module/declarations.
+First-party adapters follow normal file/lint rules. No global lint exception or
+new fork of session decisions is required. Neither contract nor engine entrypoint
+starts at import, and the generated dependency does not launch the server app.
 
 The smallest honest closure is defined by these roots plus their transitive
 relative/workspace imports **after** the cuts below. This is a source-closure
@@ -179,7 +195,7 @@ do not keep adding arbitrary app modules until a broad server bundle builds.
 | Ownership family | Exact source roots retained |
 | --- | --- |
 | Durable database | `S/persistence/{Sqlite,Migrations,initializeV2Database,reconcileV2PreviewMigration,databaseMigrationHead,Errors,OrchestrationEventStore,OrchestrationCommandReceipts,ProviderSessionRuntime}.ts`; the migration modules reached by `Migrations.ts`, including `Migrations/OrchestrationV2/`; `P/shared/src/nodeSqliteClient.ts` |
-| Session state and decisions | `S/orchestration-v2/{Orchestrator,CommandPolicy,CommandReceiptStore,EventStore,EventSink,EffectOutbox,ProviderCommitBatch,ProjectionStore,ProjectStore,TurnItemPositionStore,ThreadCommandExecutor,ThreadManagementService,ThreadLaunchService,ThreadForkService,ContextHandoffService,ContextHandoffDelivery,RuntimePolicy,DispatchModeLimit,ThreadDeletion}.ts` and their pure decision modules |
+| Session state and decisions | `S/orchestration-v2/{Orchestrator,CommandPolicy,CommandReceiptStore,EventStore,EventSink,EffectOutbox,ProviderCommitBatch,ProjectionStore,ProjectStore,TurnItemPositionStore,ThreadCommandExecutor,ThreadManagementService,ThreadLaunchService,ThreadForkService,ContextHandoffService,ContextHandoffDelivery,RuntimePolicy,DispatchModeLimit,ThreadDeletion,ThreadMessageIntake,AttachmentClaims}.ts` and their pure decision modules; state-directory lock semantics from `S/{serverOwnership,serverRuntimeState}.ts` |
 | Execution and recovery | `S/orchestration-v2/{ProviderAdapterRegistry,ProviderSessionManager,ProviderEventIngestor,ProviderSwitchService,ProviderTurnStartService,ProviderTurnControlService,RuntimeRequestService,RunExecutionService,RunFinalizationService,CheckpointService,CheckpointCaptureService,CheckpointRollbackService,CheckpointRestoreSafety,ProviderRuntimeRecoveryService,ProviderContinuationService,ThreadTitleRegenerationService,CommandOutputHub,NotificationMailbox,RestartContinuation,RestartBackgroundNote,QueuedRunOrder,assistantStreaming,UserFacingErrors,ResourceCleanupService}.ts` |
 | Read/sync/history | `S/orchestration-v2/{ShellStream,ThreadStream,ThreadLiveEventCoalescer,LiveStreamBudget,WireProjection,ThreadFind,threadHistoryPaging,modelSwitch,toolOutputImageBytes}.ts`; `legacy/LegacyV1ThreadImporter.ts`; `S/project/{AgentSessionScanner,AgentSessionImporter,AgentSessionJson}.ts`; `S/sourceControl/threadPullRequests.ts` |
 | Workspace and checkpoint operations | `S/project/{ProjectService,ManagedProjectFolders,ProjectSetupScriptRunner,ProjectCloneTracker,WorktreeSetupTracker}.ts`; actual project enrichment/workspace owners; `S/checkpointing/{CheckpointStore,Diffs,Errors}.ts`; actual `S/git/`, `S/vcs/`, `S/workspace/workspaceLease.ts`, `S/worktreesDirectory.ts`, `S/processRunner.ts` closures used by those services |
@@ -241,7 +257,8 @@ permission to provide successful dummy services.
 | Cleanup and terminal: `ResourceCleanupService`, `RunFinalizationObserver`, `terminal/Manager.makeWithOptions`, `P/shared/src/PtyAdapter.ts` | Require actual owners for attachments, terminals and retained scheduled tasks. Default `ResourceCleanupService` is successful no-op; default finalization observer drops workspace/PR refresh. Split app preview/schedule integration by resource ownership, preserving deletion/finalization outcomes. Terminal's process table is a safety dependency; replace the native telemetry service with the native process inspector, not an empty table. PTY spawn must be admitted separately from Effect process spawn. |
 | Preview coupling: `RunExecutionService`, both SDK/client factory layers, `preview/{PreviewAgentActivity,PortScanner}.ts` | `PreviewAgentActivity` is a real small in-memory active-turn registry, not a browser. `PortDiscovery` mixes agent tracking with listener scan/kill. Extract the lifecycle tracking interface or remove preview observation at these call sites explicitly; do not supply a fake scanner. If preview/server controls are later exposed, use their real owner. |
 | Instrumentation: `telemetry/ProviderUsageAnalytics.ts` (`ProviderTurnAnalytics`), `RunMetrics`, `observability/{Metrics,Attributes}.ts` | Separate declarations/hooks from exporters and app registries. Omit telemetry registration explicitly. These observers may be disabled without changing domain outcomes; event/receipt persistence and provider failure handling must remain. `RunMetrics.prepare` reads lineage inside the transaction solely for metrics and can be removed with its matching record call. |
-| Import-only contamination: `RunFinalizationService.layerObserver`, `source-control-definitions/registry`, app settings/driver barrels | Move app observers into app modules and import pure identities directly. The canonicalizer import in `Orchestrator` currently reaches all source-control definitions through a registry re-export. Preserve PR link keys/canonicalization while avoiding unrelated live vendor drivers. Split code by responsibility, including the oversized orchestrator/adapters; do not move them wholesale into catch-all helper files. |
+| Import-only contamination: `RunFinalizationService.layerObserver`, `source-control-definitions/registry`, app settings/driver barrels | Patch the build entry/dependency seam so app observers live outside the engine and pure identities import directly. The canonicalizer import in `Orchestrator` currently reaches all source-control definitions through a registry re-export. Preserve PR link keys/canonicalization while avoiding unrelated live vendor drivers. Keep upstream decision files immutable in the capsule; no arbitrary size-driven splitting or lint exemption. |
+| Writer ownership: `serverOwnership.acquireServerOwnership`, `serverRuntimeState` | Preserve the retained SQLite `BEGIN EXCLUSIVE` ownership handle, inode replacement check, runtime-generation publication and release ordering. Current `acquireServerOwnership(statePath)` also checks legacy/cloud boot services; isolate the ownership kernel from app service discovery through an extraction patch. An imported source needs T04's explicit handoff and a separate owned destination; never open its original live database as a new writer. |
 
 Do not classify `UsageLimitRecoveryWorker` as telemetry: it changes run recovery
 and retry behavior. Likewise, `ProviderContinuationService`, scheduled-run
@@ -398,6 +415,151 @@ continuation consumer and import/background workers under the same scope.
 `reconcile('shutdown')` (`serverRuntimeStartup.ts:461–486`). Provider scopes and
 native holds close in that order. A failure leaves durable recovery/custody
 evidence; it does not manufacture a clean shutdown receipt.
+
+## T01 source-contract seam before consumers start
+
+T01 can establish the wire/schema foundation independently of executable engine
+composition. Both must consume the **same immutable source capsule**. T01 must
+not wait for a full server build, invent DTOs while waiting, or treat C02's source
+preparation as a working operation dispatcher.
+
+Agree one generated dependency entry, logically
+`@nessie/t3-session-source/contracts`, with T01 owning first-party package/export
+wiring and T02 owning the source/build adapter. The name is proposed; these are
+the required exports and acceptance conditions regardless of its final name:
+
+| Export family | Exact authoritative source, with no transcription |
+| --- | --- |
+| Source identity | Literal commit `25bf84ab07f53f141c20239c63e383823a9d5ea0`, capsule/archive digest, ordered extraction-patch digests, generated module/declaration digest and contract selection digest; independent engine/runtime generation |
+| Entity IDs | `P/contracts/src/baseSchemas.ts`: `EnvironmentId`, `ProjectId`, `ThreadId`, `CommandId`, provider/session/turn/run/message/item/request/checkpoint IDs. These are branded trimmed nonblank strings, not UUID schemas. Retain original decoded and encoded types. |
+| Operation schemas | `P/contracts/src/orchestrationV2.ts:3590,4228`: `ORCHESTRATION_V2_WS_METHODS`, `OrchestrationV2RpcSchemas`, all referenced schema values/types; source `rpc.ts` RPC descriptors for error and stream semantics |
+| RPC constructors | `P/contracts/src/rpc.ts:2010`: `WsRpcGroup`; derive a selected group from the original `requests` entries and exact allowed tags, following the existing `ws.ts:670–682` `RpcGroup.Rpcs`/type-guard/`RpcGroup.make` pattern. Do not expose all group methods or use a prefix as an authorization rule. |
+| HTTP constructors | `P/contracts/src/environmentHttp.ts:999`: `EnvironmentHttpApi.groups.orchestration` and explicitly selected descriptor/auth/config/file/resource groups from the ledger. This already exposes endpoint definitions; private query constants do not need to be rewritten or exported just to guess their shapes. |
+| Protocol and capabilities | `P/contracts/src/environment.ts`: protocol version `2`, query/header constants, `ExecutionEnvironmentDescriptor` and `ExecutionEnvironmentCapabilities`; original config/provider capabilities and error schemas |
+| Companion sync entry | `S/orchestration-v2/WireProjection.ts`: `projectThreadProjectionForWire`, `projectStoredEventForWire` and related transforms; `ThreadStream`, `ShellStream`, `threadHistoryPaging`; `P/contracts/src/orchestrationV2IdTable.ts` and reached compact/forward-compatible codecs. Engine-dependent transforms stay outside the contracts-only entry. |
+
+The contracts entry's runtime import closure is schemas/Effect and pure source
+helpers. It must not import `runtimeLayer`, `server.ts`, provider SDKs, native
+credential stores, NodeServices, a process factory or an application startup
+module. Runtime transforms with filesystem/native requirements belong to the
+engine/sync entry, not this contracts-only entry.
+Keep the wire `@t3tools/contracts.ServerConfig` distinct from the runtime
+`S/config.ts:ServerConfig` Context service; an export alias can make this explicit.
+
+A read-only static import/re-export walk from `P/contracts/src/index.ts` reached
+**78 source files**, with no missing relative files and no external import other
+than `effect` subpaths. This agrees with the pinned package manifest's sole
+runtime dependency, `effect@4.1.2`. That 78-file schema closure is a concrete,
+bounded first dependency for T01. It establishes source reachability, not a
+compiled declaration bundle or a runtime codec test; those remain handoff gates.
+
+### Derive the method relation, including the two dictionary exceptions
+
+The source has **21** `ORCHESTRATION_V2_WS_METHODS` entries:
+
+```text
+dispatchCommand, getTurnDiff, getFullThreadDiff,
+searchThreads, searchThread, searchThreadStream,
+getArchivedShellSnapshot, getThreadFamily, getThreadTitles,
+getWorktreeThreadIds, getOlderSettledThreads, getThreadProjection,
+getWorkflowScript, getNativeChildWork, stopWorkflow, forceStopThread,
+getTurnItem, launchThread, subscribeShell, subscribeThread,
+subscribeCommandOutput
+```
+
+`OrchestrationV2RpcSchemas` contains 19 entries: **`searchThreads` and
+`searchThreadStream` are absent**. Their real declarations are in
+`rpc.ts:1761–1775`: streamed search uses `OrchestrationV2SearchThreadInput` /
+`OrchestrationV2SearchThreadResult` with `stream:true`; cross-thread search uses
+`OrchestrationV2SearchThreadsInput` / `OrchestrationV2SearchThreadsResult`.
+Therefore the dictionary alone is not a complete transport manifest. Derive
+input/output/error/stream relations from the actual selected `WsRpcGroup`
+descriptors, using the dictionary only where it is authoritative. There is no
+`orchestration.replayEvents` method in this revision's method constant; replay is
+the existing shell/thread subscription behavior with `afterSequence`.
+
+Use a mapped discriminated union for each method and its corresponding encoded
+input/result/error, not `{method: AllowedMethod, input: Input<AllowedMethod>}`
+with independent unions. The runtime validator must choose that method's
+original codec and reject a different method's body. For TypeScript derivation,
+the source's `P/client-runtime/src/rpc/protocol.ts` already demonstrates
+`RpcClient.make(WsRpcGroup)` and extracting its client type. A selected group
+gives the same relation without importing the entire client runtime. Preserve
+whether the method returns an Effect result or Stream elements.
+
+Generate a complete source method/endpoint/command ledger. Each selected row
+must declare its original descriptor, finite/stream/byte kind, capability,
+target extractor, authority level, result/error codec, receipt policy,
+sensitivity and engine implementation slot. Every unselected row is explicitly
+excluded or awaits its owning adapter. A source upgrade that introduces an
+unclassified method/command fails generation. Do not use `unknown`, a broad JSON
+record, arbitrary URL forwarding, or a type assertion as that implementation.
+
+### Public wire operations need a real adapter above lower engine services
+
+| Original public operation | Exact execution seam and mapping |
+| --- | --- |
+| `orchestration.dispatchCommand` | Original `OrchestrationV2Command` only. Wait for readiness; stamp trusted creation provenance with `ThreadManagementService.withCreationProvenance`; route `prepared-run.retry` to `ThreadLaunchService.retryPreparation`, other public commands through `ThreadMessageIntake.dispatchCommand`. Return original `{sequence}` only, not the engine's internal `storedEvents` or guessed provider completion. See `ws.ts:2043–2103`. |
+| `orchestration.launchThread` | Original `OrchestrationV2ThreadLaunchInput`; add trusted `createdBy`/creation source inside the owner adapter and call `ThreadMessageIntake.launchThread`. This preserves attachment claims and ambiguous acceptance cleanup. Encode the result after `projectThreadProjectionForWire`; map actual errors to `OrchestrationV2ThreadLaunchError`. Do not expose the internal launch input's native-import/link/delegation fields to ordinary clients. |
+| Shell HTTP and shell subscription | `ShellStream.loadShellSnapshotParts` with real project shells, thread shells and `OrchestrationEventStore.latestApplicationSequence` under the source transaction/snapshot ordering. A thread-only snapshot is not `OrchestrationV2ShellSnapshot`, which also has projects. Preserve subscriber family/older-settled negotiation and synchronized markers. |
+| Thread HTTP and subscription | `ThreadManagementService` reads plus original bounded/detail/history codecs, `WireProjection` and `ThreadStream.decideThreadResume`. Extract the orchestration subscription functions from `ws.ts` into a generated engine/sync boundary; helpers alone do not implement live/replay handoff. Do not import the whole websocket application. |
+| Command-output stream | `CommandOutputHub.subscribe(input)` with original `replace`/`append`, `truncated`, `running` frame schema and stream cancellation; this is not a persisted domain event cursor. |
+| Turn diff, workflow/native-child work, resource methods | Require the actual checkpoint/workspace/native/tool owner named in the ledger. A schema export does not establish these implementations. Do not advertise or accept them through a generic dispatcher before their slots are bound. |
+
+`ThreadMessageIntake.ts` and `AttachmentClaims.ts` are real closure additions,
+not transport sugar: pending uploads are claimed before dispatch; question
+attachments are remapped; cleanup depends on whether acceptance is known. Calling
+`Orchestrator.dispatch` directly from the gateway skips that behavior.
+
+The internal transport carries the source schema's **Encoded** values. Decode
+at the receiving boundary and encode at the sending boundary with the original
+Effect schemas. Decoded `DateTime` values, compact ID-table representations and
+forward-compatible union handling cannot be sent by arbitrary `JSON.stringify`
+and recovered with a cast. Preserve exact source error tags and completion
+semantics; retain the broker's separate transport/custody error union.
+
+For HTTP, preserve these five endpoint IDs from
+`EnvironmentHttpApi.groups.orchestration`:
+`shellSnapshot`, `threadSnapshot`, `threadTranscript`,
+`threadBoundedSnapshot`, `threadHistoryPage` (`environmentHttp.ts:703–745`).
+The source query flags are optional **strings**, including `deferWork`,
+`compactIds`, `compactTurnItems` and `dedupeBodies`; RPC negotiation flags are
+optional booleans. Derive each endpoint's params/query/success/error from its
+original definition. Keep protocol headers and raw HTTP status/error bodies;
+do not use Nessie's ordinary response wrapper.
+
+### Source mapping, receipts and readiness handoff
+
+The generated source-contract module supplies wire IDs, not private tenancy or
+database rows. T01 separately owns product-specific mappings with unique
+`(executorId, environmentId, threadId)` and `(executorId, sessionId)` constraints,
+an environment-to-one-computer binding, original project/provider/native refs,
+source storage key, import/handoff provenance and current writer generation.
+Native aliases include canonical continuation/history home and reference
+strength; never infer an alias from cwd, title, model, PID or timestamp.
+
+An envelope routing `source.threadId` is not the whole authorization target set.
+For example, fork/merge contain source and target threads, delegated commands
+contain a parent, and thread creation has no existing target to read. T01's
+exhaustive, schema-discriminated target extractor supplies every affected
+existing resource and creation scope to the authority owner. UOA subject/team
+and shares remain existing authority references, not copied identity rows.
+
+Keep request correlation ID, command ID, source sequence, transport ordinal,
+connection epoch and runtime generation as separate fields. Broker receipt
+identity is `(executorId, environmentId, commandId)` with actor and canonical
+request fingerprint; local engine receipts retain their original transaction.
+Persist whether delivery is prepared, locally admitted, provider-observed or
+unknown without promoting one state to another. Receipt replay must still work
+when current enablement settings changed after original acceptance.
+
+Before consumers start, T01/T02 must hand back the actual importable generated
+entry and declaration paths, exact manifest/digest tuple, complete operation
+ledger, correlated request/result/error schemas, source mapping schema and
+target/receipt policy. Verify positive and negative schema examples using the
+pinned codecs under scheduled resources. Runtime owners additionally bind each
+advertised operation slot and pass the real-state proof. This design and the
+source-preparation commit alone do not satisfy that handoff.
 
 ## Implementation order for C02
 
