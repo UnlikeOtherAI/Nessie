@@ -58,7 +58,12 @@ needs reconnecting, an agent that handed a customer back, or a customer's
 paused automatic replies is a `clients_attention` row for the channel's
 managers or monitor, shown while they hold a grant and the cause stands, with
 its own `pushClientsAttention` switch; its rules are in
-[capability-health-alerts.md](capability-health-alerts.md). The bell stands on the
+[capability-health-alerts.md](capability-health-alerts.md). A coding session
+that starts waiting on its owner, finishes a turn, fails or closes is an
+`executor_session` row for the computer's pairing owner, opening the session's
+Dev page, with its own `pushCodingSessions` switch; its rules are in
+[live sessions](../executor-protocol/live-sessions.md#alerts) and its bell
+row in [the Dev section](dev-section.md#the-bell-and-the-push-switch). The bell stands on the
 desktop top bar and a phone browser's home header, and the account menu every
 shell opens carries an Alerts row
 ([native-shell.md](../navigation/native-shell.md) §10).

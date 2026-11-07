@@ -131,3 +131,100 @@ equivalent.
 | Before | After |
 | --- | --- |
 | New state; no earlier equivalent. | ![After](live-toast-after-1280.png) |
+
+## Follow-ups: the bell, the push switch and answer refusals
+
+The same fixture drawn by the base revision `a0c6e5f83e` and by
+`feat/live-sessions-admin-followups`, at 1280 and 390 px
+(`bell=1`, `page=notifications`, `requests=command&refuse=<code>`).
+
+Before, the bell read every coding session row as "Someone mentioned you" and
+opened nothing; Settings › Notifications had no switch for coding sessions;
+and every refusal of an answer read "The request could not be confirmed" with
+a Retry that would be refused again — or, when the request had already ended,
+vanished without a word. The reconnect re-read changes no picture: it is
+pinned by `admin/test/dev-live-sessions.test.ts` and the suite's socket drop.
+
+### Bell rows for coding sessions, open — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](bell-sessions-before-1280.png) | ![After](bell-sessions-after-1280.png) |
+
+### Bell rows for coding sessions, open — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](bell-sessions-before-390.png) | ![After](bell-sessions-after-390.png) |
+
+### Settings › Notifications, push switches — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](settings-coding-sessions-before-1280.png) | ![After](settings-coding-sessions-after-1280.png) |
+
+### Settings › Notifications, push switches — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](settings-coding-sessions-before-390.png) | ![After](settings-coding-sessions-after-390.png) |
+
+### Answer refused: the request had already ended — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-not-pending-before-1280.png) | ![After](request-refused-not-pending-after-1280.png) |
+
+### Answer refused: the request had already ended — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-not-pending-before-390.png) | ![After](request-refused-not-pending-after-390.png) |
+
+### Answer refused: only the session’s own program can answer — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-not-answerable-before-1280.png) | ![After](request-refused-not-answerable-after-1280.png) |
+
+### Answer refused: only the session’s own program can answer — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-not-answerable-before-390.png) | ![After](request-refused-not-answerable-after-390.png) |
+
+### Answer refused: another answer is already on its way — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-already-answered-before-1280.png) | ![After](request-refused-already-answered-after-1280.png) |
+
+### Answer refused: another answer is already on its way — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-already-answered-before-390.png) | ![After](request-refused-already-answered-after-390.png) |
+
+### Answer refused: the answer does not fit the request — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-invalid-before-1280.png) | ![After](request-refused-invalid-after-1280.png) |
+
+### Answer refused: the answer does not fit the request — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-invalid-before-390.png) | ![After](request-refused-invalid-after-390.png) |
+
+### Answer refused: the computer is not answering — 1280 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-offline-before-1280.png) | ![After](request-refused-offline-after-1280.png) |
+
+### Answer refused: the computer is not answering — 390 px
+
+| Before | After |
+| --- | --- |
+| ![Before](request-refused-offline-before-390.png) | ![After](request-refused-offline-after-390.png) |

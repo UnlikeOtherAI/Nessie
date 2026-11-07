@@ -77,6 +77,26 @@ composer). A refusal, an unconfirmable answer or an expired one brings the
 buttons back while the request still waits, because the computer answers each
 request once and refuses a second answer.
 
+**When Nessie refuses an answer outright** (a 4xx with an error code, from
+the actions route itself), nothing was stored and the same id would be refused
+again, so there is no Retry (`actionRefusal`). The card says what happened and
+what to do, and the page reads the session view again at once, so the card
+beneath the sentence shows where the request really stands:
+
+| Code | The card says | What the page then shows |
+| --- | --- | --- |
+| `EXECUTOR_SESSION_REQUEST_NOT_PENDING` | The request had already been answered, cancelled or expired | The settled card, saying how it ended |
+| `EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE` | Only the session's own program can answer it; answer there | The card with no buttons, held by its client |
+| `EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED` | Another answer, perhaps from another tab, is on its way; answer again if it still waits after that | The buttons, for when that answer fails |
+| `EXECUTOR_SESSION_ANSWER_INVALID` | The answer does not fit what was asked | The buttons |
+| `EXECUTOR_STATE_TRANSITION_INVALID` | The computer is not answering; answer again when it reconnects | The buttons, disabled until it does |
+
+A refused answer is remembered as refused, never as the page's own
+(`answeredHere`): a card that settles afterwards says what really happened
+rather than "You approved this", and a message typed afterwards may decline it
+again. A decline sent from the composer is refused the same way, and its text
+stays in the field.
+
 **A secret leaves the page as it is sent.** The field is cleared on Save, the
 value is held only until the server has the action (for a Retry of the same
 id), and nothing draws it again. The suite asserts the value is absent from the
@@ -98,6 +118,13 @@ it has not listed, and invalidates the session's page and the computer's
 session lists. While the socket is connected the column re-reads every 60
 seconds as a fallback; without it, every 10 seconds as before.
 
+The event is live-only and never replayed, so a change made while the tab was
+disconnected would otherwise wait for that fallback. Every handshake — the
+first, and each one after the socket reconnects — re-reads every executor
+query instead (`applyExecutorRealtimeMessage` on `subscribed`, the mechanism
+computer presence already used), which puts the column and an open session's
+page right the moment the socket is back.
+
 A row that waits on its owner says so first on its second line — Needs
 approval, Has a question, Asks for a secret, or Waiting for approval in Codex
 when only the session's own client can answer — and sorts first in Active
@@ -109,6 +136,22 @@ give, finishes its turn or fails, the shell's existing toast says so with Open
 session (`DevSessionNotificationBridge`) — unless they are on that session's
 page, the session is shared with them, or focus mode is on. Each wait is told
 once.
+
+### The bell and the push switch
+
+The toast reaches a tab that is open. The owner's bell keeps what happened
+for when they were away: the server writes an `executor_session` row for the
+computer's pairing owner when a session starts waiting on them, finishes its
+turn, fails or closes ([live sessions](../executor-protocol/live-sessions.md#alerts)).
+The bell's own row (`AlertRow`) says why it rang first, then the session and
+its computer by their current names — "Needs your approval: Rename the board
+column menu on Studio Mac", or Has a question, Asks for a secret, Finished its
+turn, Failed, Closed — and opens `/dev/:executorId/:sessionId` through the
+bell's shared alert link (`getAlertLink`), so the answer is one press away.
+
+Settings › Notifications carries **Coding sessions** beside the other push
+switches (`pushCodingSessions`, absent means on); it silences the ring on the
+person's devices, never the bell row.
 
 ## Four sections: Computers, Active, Idle, Finished
 
@@ -222,11 +265,19 @@ by its own client; approve, decline with a message, question navigation, a
 secret absent from the page once sent, Retry repeating the same action id, and
 every delivery state. With `live=1` the fixture runs the shell's executor
 subscription and toasts over a stub activity socket, and the suite checks that a
-change moves the column without a list re-read and is told only to the owner of
-a session that is not on screen (`admin/e2e/dev/live-sessions.mjs`). The
-decisions without a browser are unit tests:
-`admin/test/dev-live-sessions.test.ts` and
-`admin/test/dev-session-requests.test.ts`.
+change moves the column without a list re-read, is told only to the owner of
+a session that is not on screen, and that a change made while the socket was
+dropped reaches the column as soon as it reconnects
+(`admin/e2e/dev/live-sessions.mjs`). With `refuse=<code>` the actions route
+refuses each answer as the server does, and the suite checks each sentence,
+the absence of Retry and the state the re-read finds. `bell=1` puts the real
+bell over one row per reason and opens a session from it; `page=notifications`
+draws the settings page and presses the Coding sessions switch
+(`admin/e2e/dev/attention-checks.mjs`). The decisions without a browser are
+unit tests: `admin/test/dev-live-sessions.test.ts` and
+`admin/test/dev-session-requests.test.ts`; the bell row's wording in every
+locale is the local-only UI test `admin/test/alert-row-executor-session.test.ts`
+(`pnpm --filter @nessie/admin test:ui`).
 
 Pictures of the change, before and after, are in
 `docs/evidence/dev-live-sessions/`.
