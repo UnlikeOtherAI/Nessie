@@ -16469,11 +16469,13 @@ model ExecutorSessionAction {
   payloadCiphertext String? @map("payload_ciphertext")
   state String @default("pending")
   code String?
-  /// An `answer`'s request; one open answer per request (a partial unique
-  /// index in `20261107000000_executor_live_sessions`).
+  /// An `answer`'s request; one open (`pending` or `accepted`) answer per
+  /// request — a partial unique index, last rebuilt in
+  /// `20261107000300_executor_session_answer_uncertain_release`.
   requestId String? @map("request_id")
-  /// A secret answer's value, sealed apart from the payload until it is
-  /// handed to the executor once, and never readable through any route.
+  /// A secret answer's value and a masked question's answers, sealed apart
+  /// from the payload until handed to the executor once, and never readable
+  /// through any route.
   sealedSecret Bytes? @map("sealed_secret")
   secretKeyVersion String? @map("secret_key_version")
   createdAt DateTime @default(now()) @map("created_at")

@@ -1,74 +1,17 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
-import test from 'node:test'
+import { randomUUID } from 'node:crypto'
 
 import { visibleUserAlertWhere } from '@nessie/db'
 import {
-  EXECUTOR_SESSION_ALERT_TOPIC, EXISTING_CODING_SESSION_OWNER_KEY, canonicalExecutorPayload,
-  type ExecutorCodingSessionSummary, type ExecutorSessionConversation, type ExecutorSessionRequest,
-  type ExecutorSessionViewExchange, type WsScope,
+  EXECUTOR_SESSION_ALERT_TOPIC, EXISTING_CODING_SESSION_OWNER_KEY,
+  type ExecutorCodingSessionSummary, type ExecutorSessionConversation,
 } from '@nessie/schemas'
 
 import {
-  changeExecutorSessionShare, exchangeExecutorSessionViews, publishExecutorSessionChanges, readExecutorSessionAction,
-  readExecutorSessionView, requestExecutorSessionAction, type ExecutorSessionTransition,
+  changeExecutorSessionShare, readExecutorSessionAction, readExecutorSessionView, requestExecutorSessionAction,
 } from '../src/index.js'
 import { decryptExecutorCommandJson } from '../src/executor-command-codec.js'
-import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
-
-const dbTest = process.env.DATABASE_URL ? test : test.skip
-const secret = 'live-sessions-test-only'
-const managedOwner = `sha256:${'a'.repeat(64)}`
-
-const liveWorld = async () => {
-  const prisma = leaseTestPrisma()
-  const world = await seedLeaseWorld(prisma, { codingSessions: true, pairingOwner: 'holder', scope: 'private' })
-  const keys = generateKeyPairSync('ed25519')
-  const teamId = world.holderContext.tenant.teamId!
-  await prisma.teamMember.create({ data: { teamId, userId: world.holderId } })
-  await prisma.executor.update({ where: { id: world.executorId }, data: {
-    machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
-    activeConnectionEpoch: 1,
-  } })
-  const published: Array<{ scopes: WsScope[]; data: unknown }> = []
-  const transport = { publishWs: async (scopes: WsScope[], input: { event: string; data: unknown }) => {
-    assert.equal(input.event, 'executor.session.changed')
-    published.push({ scopes, data: input.data })
-    return {} as never
-  } }
-  let clock = Date.now()
-  /** A signed report, each a second after the last, published as the API route does. */
-  const exchange = async (extra: Partial<ExecutorSessionViewExchange> = {}) => {
-    clock += 1_000
-    const at = new Date(clock)
-    const payload = { executorId: world.executorId, connectionEpoch: '1', observedAt: at.toISOString(),
-      frames: [], conversationVersion: 1 as const, ...extra }
-    const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.session_view.v1', payload)),
-      keys.privateKey).toString('base64url')
-    return exchangeExecutorSessionViews(prisma, secret, { ...payload, signature }, at, undefined, {
-      onSessionChanges: (changes: ExecutorSessionTransition[]) =>
-        publishExecutorSessionChanges(prisma, transport, changes),
-    })
-  }
-  const summary = (sessionId: string, status: ExecutorCodingSessionSummary['status'],
-    extra: Partial<ExecutorCodingSessionSummary> = {}): ExecutorCodingSessionSummary => ({
-    sessionId, ownerKey: managedOwner, title: 'Fix the build', agent: 'codex', root: 'work', status,
-    updatedAt: new Date(clock + 1_000).toISOString(), ...extra,
-  })
-  const alerts = () => prisma.userAlert.findMany({
-    where: { executorId: world.executorId, kind: 'executor_session' }, orderBy: { createdAt: 'asc' },
-  })
-  const cleanup = async () => {
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `executor-session:${world.executorId}` } } })
-    await world.cleanup()
-    await prisma.$disconnect()
-  }
-  return { prisma, world, teamId, published, exchange, summary, alerts, cleanup, now: () => new Date(clock) }
-}
-
-const pending = (since: string, extra: Partial<{ count: number; answerable: boolean }> = {}) => ({
-  kind: 'approval' as const, count: 1, answerable: true, since, ...extra,
-})
+import { dbTest, liveWorld, managedOwner, pending, request, secret } from './live-sessions-fixture.js'
 
 dbTest('a session change reaches exactly the people who may watch it, once per transition', async () => {
   const live = await liveWorld()
@@ -126,6 +69,9 @@ dbTest('the owner is alerted once per transition, and a wait stops surfacing onc
     await exchange({ sessions: all(summary(managed, 'waiting_for_input', { pending: pending(since) })) })
     await exchange({ sessions: all(summary(managed, 'waiting_for_input', { pending: pending(since) })) })
     await exchange({ sessions: all(summary(managed, 'waiting_for_input', { pending: pending(since, { count: 2 }) })) })
+    // Answering the first of the two moves `since` to the second's: the same wait, so no second ring.
+    const second = new Date(Date.parse(since) + 500).toISOString()
+    await exchange({ sessions: all(summary(managed, 'waiting_for_input', { pending: pending(second) })) })
     let rows = await alerts()
     assert.deepEqual(rows.map((row) => (row.metadata as { reason: string }).reason), ['waiting'])
     assert.equal(rows[0]!.userId, world.holderId)
@@ -156,11 +102,6 @@ dbTest('the owner is alerted once per transition, and a wait stops surfacing onc
     assert.equal(await live.prisma.userAlert.count({ where: { userId: world.memberId, kind: 'executor_session' } }), 0)
     assert.equal(await bell(), 3, 'a turn, a failure and a close are history and stay')
   } finally { await live.cleanup() }
-})
-
-const request = (id: string, extra: Partial<ExecutorSessionRequest>): ExecutorSessionRequest => ({
-  id, kind: 'command', status: 'pending', answerable: true, openedAt: new Date().toISOString(),
-  title: 'Run pnpm test', ...extra,
 })
 
 dbTest('answers: only the owner, only a pending answerable request, one at a time, secrets handed over once', async () => {
