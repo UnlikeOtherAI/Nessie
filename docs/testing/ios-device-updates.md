@@ -18,6 +18,10 @@ reads the device's installed app identities, then installs in place and
 launches only after a successful install. It never uninstalls either app or
 copies credentials between containers. `--check-only` runs the same preflight
 without installing or launching anything.
+The inventory uses `--include-all-apps` and requires confirmation that default
+(distribution-installed) apps were included. TestFlight and App Store copies
+must participate in the same identity checks as development installs;
+`devicectl`'s default query lists developer-installed apps only.
 
 If legacy Nessie is installed, the default stops before changing the device,
 including when a current copy is already present. Establish which app the
@@ -40,7 +44,8 @@ the Apple team, bundle identifier or storage origin to impersonate an update.
 Run `node --test scripts/install-ios-device.test.mjs`. The portable command
 fixtures cover legacy-only and dual installations, explicit current updates,
 fresh installs, separate installations, invalid signatures/teams, unreadable
-inventory, stale expectations, read-only preflight and install failure. They
+or restricted inventory, distribution-installed legacy apps, stale expectations,
+read-only preflight and install failure. They
 verify that refused operations never install or launch, successful updates
 never uninstall, and failed installs never launch a stale binary. These are
 machine-interface tests, not browser or native UI automation.
