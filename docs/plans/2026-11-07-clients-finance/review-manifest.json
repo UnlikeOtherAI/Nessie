@@ -112,6 +112,18 @@
           "commit": "7fbd071b156996c8b6b9eb569455564d46da91d6"
         }
       ]
+    },
+    {
+      "round": 4,
+      "status": "in_progress",
+      "reviewers": [
+        {
+          "area": "authority",
+          "branch": "t3/client-finance-authority-review-1",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-e4568a88",
+          "commit": "783d1faff1c4440f4bf36a534c0ada5868b950a4"
+        }
+      ]
     }
   ]
 }

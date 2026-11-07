@@ -117,3 +117,7 @@ Round 2 is complete: all five independent reports integrated and all findings ha
 | Security review | No new finding; refined derived/paraphrased assistant context, permanently retired namespaces and late-response repaint | SEC-016, REC-008, SEC-013 |
 
 Round 3 is complete with five integrated reports. Three new findings are resolved in design; other perspectives established no new defects. All implementation evidence remains unexecuted. Round 4 will challenge revised contracts and consistency across the annexes.
+
+## Round 4 authority disposition
+
+[Authority review](reviews/round-4-authority.md), original 783d1faff1c4440f4bf36a534c0ada5868b950a4, substantiated no new defect after testing namespace replacement, remap races, export mirrors, snapshot access and release dependencies against the contracts. Prior closures remain design-closed and their implementation gates remain unchecked. The coordinator also checked all eight principal Markdown documents: relative file links resolve, and all 116 central evaluation IDs are unique. The other four perspectives remain pending.
