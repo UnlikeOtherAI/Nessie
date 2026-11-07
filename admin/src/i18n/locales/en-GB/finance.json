@@ -34,7 +34,15 @@
     "jpyPrecision": "Enter a whole number of yen.",
     "receiptTax": "Check the tax against the original: £20.00.",
     "scheduleInterval": "Enter an interval of at least 1.",
-    "scheduleEnd": "The end date must follow the first occurrence."
+    "scheduleEnd": "The end date must follow the first occurrence.",
+    "invoiceHeader": "Enter a reference and valid issue and due dates. The due date must follow the issue date.",
+    "invoiceLine": "Keep at least one line with a description, positive quantity and valid amounts with at most two decimal places.",
+    "settlement": "Enter a positive amount within the available balance and a valid date.",
+    "account": "Choose an active account in the same currency.",
+    "supplier": "Enter a supplier name and a valid billing email, or leave the email empty.",
+    "credit": "Enter a positive credit within the invoice total and a reason.",
+    "cancelPaid": "An invoice with allocated payments cannot be cancelled. Review its payments or prepare a credit.",
+    "delivery": "Enter a subject and a message."
   },
   "list": {
     "records": "Records",
@@ -42,5 +50,16 @@
     "details": "Details",
     "amountStatus": "Amount / status",
     "range": "{{start}}–{{end}} of {{total}}"
-  }
+  },
+  "restoreDraft": "Restore draft",
+  "recordPayment": "Record payment",
+  "allocateReceipt": "Allocate an incoming receipt",
+  "supplierDefaults": "Supplier defaults",
+  "viewAccount": "View account",
+  "allocateToInvoice": "Allocate to invoice",
+  "allocationAmount": "Amount to allocate",
+  "reallocatePayment": "Reallocate payment",
+  "viewInvoice": "View invoice",
+  "recordRefund": "Record refund",
+  "history": "History"
 }

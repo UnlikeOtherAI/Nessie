@@ -34,7 +34,15 @@
     "jpyPrecision": "Saisissez un nombre entier de yens.",
     "receiptTax": "Vérifiez la taxe sur l’original : £20.00.",
     "scheduleInterval": "Saisissez un intervalle d’au moins 1.",
-    "scheduleEnd": "La date de fin doit suivre la première occurrence."
+    "scheduleEnd": "La date de fin doit suivre la première occurrence.",
+    "invoiceHeader": "Saisissez une référence et des dates de facture et d’échéance valides. L’échéance doit suivre la date de facture.",
+    "invoiceLine": "Conservez au moins une ligne avec une description, une quantité positive et des montants valides à deux décimales maximum.",
+    "settlement": "Saisissez un montant positif dans la limite du solde disponible et une date valide.",
+    "account": "Choisissez un compte actif dans la même devise.",
+    "supplier": "Saisissez le nom du fournisseur et une adresse de facturation valide, ou laissez l’adresse e-mail vide.",
+    "credit": "Saisissez un avoir positif ne dépassant pas le total de la facture et un motif.",
+    "cancelPaid": "Une facture avec des paiements affectés ne peut pas être annulée. Vérifiez ses paiements ou préparez un avoir.",
+    "delivery": "Saisissez un objet et un message."
   },
   "list": {
     "records": "Enregistrements",
@@ -42,5 +50,16 @@
     "details": "Détails",
     "amountStatus": "Montant / état",
     "range": "{{start}}–{{end}} sur {{total}}"
-  }
+  },
+  "restoreDraft": "Restaurer le brouillon",
+  "recordPayment": "Enregistrer le paiement",
+  "allocateReceipt": "Affecter un encaissement",
+  "supplierDefaults": "Valeurs par défaut du fournisseur",
+  "viewAccount": "Voir le compte",
+  "allocateToInvoice": "Affecter à la facture",
+  "allocationAmount": "Montant à affecter",
+  "reallocatePayment": "Réaffecter le paiement",
+  "viewInvoice": "Voir la facture",
+  "recordRefund": "Enregistrer le remboursement",
+  "history": "Historique"
 }

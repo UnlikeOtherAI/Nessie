@@ -1,0 +1,160 @@
+import type { FinanceSession, FinanceMovement } from './finance-records'
+
+export type InvoiceId = 'inv012' | 'inv013' | 'inv014' | 'inv015'
+export type InvoiceLine = {
+  id: string; description: string; quantity: string; price: string; tax: string; taxAmount?: string
+}
+export type Invoice = {
+  id: InvoiceId; customerId: 'oak'; reference: string; issued: string; due: string; currency: string
+  lines: InvoiceLine[]; notes: string; status: 'draft' | 'issued' | 'cancelled'; deleted: boolean
+  credit: number; creditReason: string; cancellationReason: string; history: string[]
+  lastCreditId?: string
+  issuer: Record<string, string>
+}
+export type Supplier = {
+  id: string; name: string; taxNumber: string; email: string; address: string
+  category: string; currency: string; tax: string; mergedInto?: string
+}
+export type Allocation = {
+  id: string; recordId: InvoiceId | 'sp224' | 'cn1082'; movementId: string
+  amount: number; kind: 'payment' | 'refund'; linked: boolean
+}
+export type SettlementDraft = {
+  id: string; recordId: InvoiceId | 'sp224'; amount: string; date: string; account: string
+  currency: string; movementId?: string; allocation?: string; kind: 'payment' | 'refund'
+}
+export type Delivery = {
+  id: string; invoiceId: InvoiceId; subject: string; message: string; recipient: string
+  reference: string; currency: string; amount: number; outcome: 'sent'
+}
+export type BusinessRecords = {
+  invoices: Record<InvoiceId, Invoice>; invoiceDraft: Invoice; removedLines: InvoiceLine[]
+  suppliers: Record<string, Supplier>; supplierDraft: Supplier; supplierSequence: number
+  supplierOrigin?: string; pickerOrigin?: string; settlement?: SettlementDraft
+  selectedSupplierId?: string
+  preview?: Invoice
+  recoveryOrigin?: string
+  allocations: Record<string, Allocation>; selectedAllocation?: string
+  deliveries: Record<string, Delivery>; error?: string; creditDraft?: { id: string; amount: number; reason: string }
+  historyInvoiceId?: InvoiceId
+  settings: Record<string, string>; filter: { status: string; currency: string }; returnRoute?: string
+}
+
+const line = (id: string, description: string, price: string, tax = 'Zero rated'): InvoiceLine =>
+  ({ id, description, quantity: '1', price, tax })
+export const defaultInvoiceSettings = (): Record<string, string> => ({
+  input_2473: 'Northstar Studio Ltd', input_2474: '10 Example Street, London',
+  input_2475: 'GB SAMPLE 001', input_2476: 'Pay to Northstar Studio using the invoice reference.',
+  input_2477: 'SAMPLE ACCOUNT — not payable', input_2478: 'INV-', input_2479: '016',
+})
+const invoice = (id: InvoiceId, reference: string, amount: string, tax = 'Zero rated'): Invoice => ({
+  id, customerId: 'oak', reference, issued: '2026-11-04', due: '2026-11-18', currency: 'GBP',
+  lines: [line('design', 'Design services', amount, tax)], notes: '', status: 'issued', deleted: false,
+  credit: 0, creditReason: '', cancellationReason: '', history: [],
+  issuer: defaultInvoiceSettings(),
+})
+export const emptySupplier = (id = ''): Supplier => ({ id, name: '', taxNumber: '', email: '', address: '',
+  category: 'Office supplies', currency: 'GBP', tax: 'Use team default' })
+export const initialBusinessRecords = (): BusinessRecords => {
+  const inv015 = { ...invoice('inv015', 'INV-015', '450.00', '20% VAT'), status: 'draft' as const,
+    lines: [line('design', 'Design services', '450.00', '20% VAT'), line('handbook', 'Printed handbook', '60.00')] }
+  return {
+    invoices: { inv012: { ...invoice('inv012', 'INV-012', '300.00'),
+      lines: [line('consulting', 'October consulting', '300.00')] },
+    inv013: { ...invoice('inv013', 'INV-013', '300.00'), due: '2026-10-30',
+      lines: [line('consulting', 'Consulting', '300.00')] },
+    inv014: { ...invoice('inv014', 'INV-014', '1000.00', '20% VAT'),
+      issued: '2026-11-01', due: '2026-11-15' }, inv015 },
+    invoiceDraft: structuredClone(inv015), removedLines: [],
+    suppliers: Object.fromEntries([['office', 'OfficeLab'], ['eurotrain', 'Eurotrain'],
+      ['power', 'Studio Power'], ['cafe', 'Harbour Cafe'], ['office-duplicate', 'Office Lab Ltd.']].map(([id, name]) =>
+      [id, { ...emptySupplier(id), name, email: id === 'office' ? 'billing@officelab.example' : '',
+        address: id === 'office' ? 'London' : '', currency: id === 'eurotrain' ? 'EUR' : 'GBP',
+        category: id === 'eurotrain' ? 'Travel' : id === 'power' ? 'Utilities' : 'Office supplies' }])),
+    supplierDraft: emptySupplier(), supplierSequence: 1, allocations: {
+      'inv012-original': { id: 'inv012-original', recordId: 'inv012', movementId: 'oak012',
+        amount: 30000, kind: 'payment', linked: true },
+      'inv014-original': { id: 'inv014-original', recordId: 'inv014', movementId: 'oak014-original',
+        amount: 45000, kind: 'payment', linked: true },
+      'sp224-original': { id: 'sp224-original', recordId: 'sp224', movementId: 'power-sp224a',
+        amount: 10000, kind: 'payment', linked: true },
+    }, deliveries: {}, settings: defaultInvoiceSettings(),
+    filter: { status: 'All', currency: 'All' },
+  }
+}
+
+/** Structural decimal parsing: supported currencies use two minor units. No floating cash arithmetic. */
+export const minorUnits = (value: string): number | undefined => {
+  if (!/^\d+(\.\d{1,2})?$/.test(value.trim())) return undefined
+  const [major = '', fraction = ''] = value.trim().split('.')
+  const minor = Number(major) * 100 + Number(fraction.padEnd(2, '0'))
+  return Number.isSafeInteger(minor) ? minor : undefined
+}
+export const validDate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
+export const lineTotals = (item: InvoiceLine): { net: number; tax: number; total: number } => {
+  const price = minorUnits(item.price) ?? 0
+  const quantity = /^\d+(\.\d{1,4})?$/.test(item.quantity) ? item.quantity : '0'
+  const scale = 10n ** BigInt(quantity.split('.')[1]?.length ?? 0)
+  const product = BigInt(price) * BigInt(quantity.replace('.', ''))
+  const net = Number((product + scale / 2n) / scale)
+  const tax = item.taxAmount === undefined ? item.tax === '20% VAT' ? Math.round(net / 5) : 0
+    : minorUnits(item.taxAmount) ?? 0
+  return { net, tax, total: net + tax }
+}
+export const invoiceTotals = (record: Invoice) => record.lines.reduce((sum, item) => {
+  const next = lineTotals(item)
+  return { net: sum.net + next.net, tax: sum.tax + next.tax, total: sum.total + next.total }
+}, { net: 0, tax: 0, total: 0 })
+export const validateInvoice = (record: Invoice): string | undefined => {
+  if (!record.reference.trim() || !validDate(record.issued) || !validDate(record.due) || record.due < record.issued) {
+    return 'invoiceHeader'
+  }
+  if (!['GBP', 'EUR', 'USD', 'CZK'].includes(record.currency) || !record.lines.length || record.lines.some(item =>
+    !item.description.trim() || !/^\d+(\.\d{1,4})?$/.test(item.quantity) || Number(item.quantity) <= 0
+    || minorUnits(item.price) === undefined || item.taxAmount !== undefined && minorUnits(item.taxAmount) === undefined
+    || !['20% VAT', 'Zero rated', 'Exempt'].includes(item.tax)
+    || !Number.isSafeInteger(lineTotals(item).total))) return 'invoiceLine'
+  return invoiceTotals(record).total > 0 ? undefined : 'invoiceLine'
+}
+export const selectInvoice = (session: FinanceSession, id: InvoiceId): Invoice => session.records.business.invoices[id]
+export const selectSupplier = (session: FinanceSession, id: string): Supplier | undefined =>
+  session.records.business.suppliers[id]
+export const settlements = (session: FinanceSession, recordId: Allocation['recordId']) => {
+  const allocations = Object.values(session.records.business.allocations).filter(item => item.recordId === recordId)
+  const paid = allocations.filter(item => item.linked && item.kind === 'payment').reduce((sum, item) => sum + item.amount, 0)
+  const refunded = allocations.filter(item => item.linked && item.kind === 'refund').reduce((sum, item) => sum + item.amount, 0)
+  const record = recordId.startsWith('inv') ? selectInvoice(session, recordId as InvoiceId) : undefined
+  const total = record ? invoiceTotals(record).total : recordId === 'sp224' ? 24000 : 1200
+  const credit = record?.credit ?? 0
+  const due = record?.status === 'cancelled' ? 0 : Math.max(0, total - paid - credit)
+  return { total, paid, refunded, credit, due, refundable: Math.max(0, paid + credit - total - refunded), allocations }
+}
+export const invoiceStatus = (session: FinanceSession, record: Invoice): string => {
+  if (record.status === 'draft') return 'Draft'
+  if (record.status === 'cancelled') return 'Cancelled'
+  const balance = settlements(session, record.id)
+  if (record.credit) return balance.due ? 'Partially credited' : 'Credited'
+  return balance.due === 0 ? 'Paid' : balance.paid ? 'Partially paid' : record.due < '2026-11-07' ? 'Overdue' : 'Issued'
+}
+export const updateBusiness = (session: FinanceSession, change: Partial<BusinessRecords>): FinanceSession =>
+  ({ ...session, records: { ...session.records, business: { ...session.records.business, ...change } } })
+export const movementAllocationBalance = (session: FinanceSession, movementId: string) => {
+  const movement = session.records.movements[movementId]
+  const cash = movement ? Math.round(Math.abs(Number(movement.amount)) * 100) : 0
+  const allocated = Object.values(session.records.business.allocations).filter(item => item.linked
+    && item.movementId === movementId).reduce((sum, item) => sum + item.amount, 0)
+  return { cash, allocated, unallocated: Math.max(0, cash - allocated) }
+}
+
+/** Existing candidate cash belongs in the canonical ledger before any allocation. */
+export const businessSeedMovements = (): Record<string, FinanceMovement> => Object.fromEntries([
+  ['oak012', 'Oak & Co', 'INV-012', '300.00'],
+  ['oak014-original', 'Oak & Co', 'INV-014', '450.00'], ['oak014-existing', 'Oak & Co', 'INV-014 balance', '750.00'],
+  ['oak014-overage', 'Oak & Co', 'INV-014 receipt', '800.00'], ['oak013-existing', 'Oak & Co', 'INV-013', '300.00'],
+  ['power-sp224a', 'Studio Power', 'SP224A', '-100.00'], ['power-sp224b', 'Studio Power', 'SP224B', '-140.00'],
+  ['oak-refund450', 'Oak & Co', 'INV-014 refund', '-450.00'],
+  ['oak-refund1200', 'Oak & Co', 'INV-014 refund', '-1200.00'], ['office-refund', 'OfficeLab', 'CN-1082', '12.00'],
+].map(([id, payee, reference, amount]) => [id, { id, payee, reference, amount,
+  date: id === 'oak014-original' ? '2026-11-01' : id === 'power-sp224a' ? '2026-11-03' : '2026-11-04',
+  currency: 'GBP', account: 'Main account', category: payee === 'Studio Power' ? 'Utilities' : 'Client income' }]))

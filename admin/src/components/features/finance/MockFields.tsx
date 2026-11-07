@@ -18,7 +18,8 @@ export const MockFields = ({ node, props, runtime }: {
     checked={runtime.fields[node.id] === undefined ? Boolean(props.checked) : value === 'true'}
     onChange={checked => { change(String(checked)); runtime.act(node.interaction ?? [], node.id) }} />
   return <FormField className="min-w-0" id={id} label={label}
-    error={invalid[node.id] ? t(`validation.${invalid[node.id]}`) : undefined}
+    error={runtime.fieldErrors?.[node.id] ? t(`validation.${runtime.fieldErrors[node.id]}`)
+      : invalid[node.id] ? t(`validation.${invalid[node.id]}`) : undefined}
     help={props.help || props.hint ? mockText(props.help ?? props.hint) : undefined}>
     {node.component === 'select' ? <Select value={value}
       onChange={event => change(event.target.value)}>

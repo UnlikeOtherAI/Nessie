@@ -34,7 +34,15 @@
     "jpyPrecision": "Zadejte celé číslo jenů.",
     "receiptTax": "Ověřte daň podle originálu: £20.00.",
     "scheduleInterval": "Zadejte interval alespoň 1.",
-    "scheduleEnd": "Datum ukončení musí být po prvním výskytu."
+    "scheduleEnd": "Datum ukončení musí být po prvním výskytu.",
+    "invoiceHeader": "Zadejte číslo faktury a platná data vystavení a splatnosti. Splatnost musí následovat po vystavení.",
+    "invoiceLine": "Ponechte alespoň jednu položku s popisem, kladným množstvím a platnými částkami s nejvýše dvěma desetinnými místy.",
+    "settlement": "Zadejte kladnou částku v rámci dostupného zůstatku a platné datum.",
+    "account": "Vyberte aktivní účet ve stejné měně.",
+    "supplier": "Zadejte název dodavatele a platný fakturační e-mail, nebo e-mail ponechte prázdný.",
+    "credit": "Zadejte kladnou částku dobropisu do výše faktury a důvod.",
+    "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
+    "delivery": "Zadejte předmět a zprávu."
   },
   "list": {
     "records": "Záznamy",
@@ -42,5 +50,16 @@
     "details": "Podrobnosti",
     "amountStatus": "Částka / stav",
     "range": "{{start}}–{{end}} z {{total}}"
-  }
+  },
+  "restoreDraft": "Obnovit koncept",
+  "recordPayment": "Zaznamenat platbu",
+  "allocateReceipt": "Přiřadit příchozí platbu",
+  "supplierDefaults": "Výchozí nastavení dodavatele",
+  "viewAccount": "Zobrazit účet",
+  "allocateToInvoice": "Přiřadit k faktuře",
+  "allocationAmount": "Částka k přiřazení",
+  "reallocatePayment": "Změnit přiřazení platby",
+  "viewInvoice": "Zobrazit fakturu",
+  "recordRefund": "Zaznamenat vrácení peněz",
+  "history": "Historie"
 }

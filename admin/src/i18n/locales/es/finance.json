@@ -34,7 +34,15 @@
     "jpyPrecision": "Introduce un número entero de yenes.",
     "receiptTax": "Comprueba el impuesto en el original: £20.00.",
     "scheduleInterval": "Introduce un intervalo de al menos 1.",
-    "scheduleEnd": "La fecha de fin debe ser posterior a la primera aparición."
+    "scheduleEnd": "La fecha de fin debe ser posterior a la primera aparición.",
+    "invoiceHeader": "Introduzca una referencia y fechas de emisión y vencimiento válidas. El vencimiento debe ser posterior a la emisión.",
+    "invoiceLine": "Mantenga al menos una línea con descripción, cantidad positiva e importes válidos con un máximo de dos decimales.",
+    "settlement": "Introduzca un importe positivo dentro del saldo disponible y una fecha válida.",
+    "account": "Elija una cuenta activa en la misma moneda.",
+    "supplier": "Introduzca el nombre del proveedor y un correo de facturación válido, o deje el correo vacío.",
+    "credit": "Introduzca un abono positivo que no supere el total de la factura y un motivo.",
+    "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
+    "delivery": "Introduzca un asunto y un mensaje."
   },
   "list": {
     "records": "Registros",
@@ -42,5 +50,16 @@
     "details": "Detalles",
     "amountStatus": "Importe / estado",
     "range": "{{start}}–{{end}} de {{total}}"
-  }
+  },
+  "restoreDraft": "Restaurar borrador",
+  "recordPayment": "Registrar pago",
+  "allocateReceipt": "Asignar un cobro",
+  "supplierDefaults": "Valores predeterminados del proveedor",
+  "viewAccount": "Ver cuenta",
+  "allocateToInvoice": "Asignar a la factura",
+  "allocationAmount": "Importe que se asignará",
+  "reallocatePayment": "Reasignar pago",
+  "viewInvoice": "Ver factura",
+  "recordRefund": "Registrar reembolso",
+  "history": "Historial"
 }
