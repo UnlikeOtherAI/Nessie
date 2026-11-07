@@ -1,8 +1,13 @@
 import {
-  AgentMenuRecordSchema, AgentRecordSchema, ChannelRecordSchema, UserRecordSchema,
+  AgentMenuRecordSchema, AgentRecordSchema, ChannelRecordSchema, ExecutorRecordResponseSchema, UserRecordSchema,
   type ChannelRecord,
 } from '@nessie/schemas'
 import type { z } from 'zod'
+
+/** Only enough to draw a computer doorway; credentials, access and readings stay live. */
+export const ExecutorNavigationSchema = ExecutorRecordResponseSchema.pick({
+  id: true, label: true, status: true, updatedAt: true,
+})
 
 /** Client-only display metadata. Permission and membership records remain live. */
 export const ChannelNavigationSchema = ChannelRecordSchema.innerType().pick({

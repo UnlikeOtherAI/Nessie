@@ -148,7 +148,7 @@ export type DevComputer = {
 }
 
 export const toDevComputer = (
-  executor: ExecutorRecordResponse, tasks: readonly DevTask[],
+  executor: Pick<ExecutorRecordResponse, 'id' | 'label' | 'status'>, tasks: readonly DevTask[],
 ): DevComputer => ({
   id: executor.id,
   name: executor.label,
@@ -165,7 +165,7 @@ export const toDevComputer = (
  * to, so it is not here; Computers is where that is dealt with.
  */
 export const devComputers = (
-  executors: readonly ExecutorRecordResponse[], tasks: readonly DevTask[],
+  executors: readonly Pick<ExecutorRecordResponse, 'id' | 'label' | 'status'>[], tasks: readonly DevTask[],
 ): DevComputer[] => executors
   .filter((executor) => executor.status !== 'pending_pairing' && executor.status !== 'revoked')
   .map((executor) => toDevComputer(executor, tasks))
