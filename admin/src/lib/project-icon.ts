@@ -37,15 +37,14 @@ export const renderProjectTabIcon = async (imageUrl: string | null, emoji: strin
       (size - image.naturalHeight * scale) / 2, image.naturalWidth * scale, image.naturalHeight * scale)
     context.restore()
   } else if (emoji) {
-    context.font = '12px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
+    context.font = '19px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     context.fillText(emoji, size / 2, size / 2)
   } else {
     context.save()
-    context.translate(size * 0.14, size * 0.14)
-    context.scale(0.72, 0.72)
-    context.strokeStyle = '#64748b'
+    const palette = getComputedStyle(document.querySelector('.admin-frame') ?? document.documentElement)
+    context.strokeStyle = palette.getPropertyValue('--tx2').trim() || '#334155'
     context.lineWidth = 1.8
     context.lineCap = 'round'
     context.lineJoin = 'round'

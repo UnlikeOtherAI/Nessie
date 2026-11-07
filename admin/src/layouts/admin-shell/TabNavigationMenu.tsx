@@ -40,7 +40,8 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
     return () => window.removeEventListener('resize', onClose)
   }, [onClose])
   const actions = published.bar.items.map((action, index) => ({ ...action,
-    leading: sections[index] ? <NavigationItemIcon item={sections[index]} size={16} /> : undefined }))
+    leading: sections[index]?.project ? <NavigationItemIcon item={sections[index]} size={24} />
+      : sections[index]?.icon({}) }))
   return <PageHeaderActionMenu actions={actions} anchorRef={anchorRef} id={id}
     label={t('navigation.more')} open={open} onClose={onClose} placement="top-end" onSelect={(selectedId) => {
       const section = sections.find((item) => item.id === selectedId)

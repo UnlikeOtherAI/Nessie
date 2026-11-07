@@ -6,6 +6,8 @@ import type { ProjectRecord } from '../lib/api-client'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { renderProjectTabIcon } from '../lib/project-icon'
 import { readNativeShellInfo } from '../lib/native-shell'
+import { useTheme } from '../providers/ThemeProvider'
+import { useFocusMode } from '../providers/FocusModeProvider'
 
 const stamp = (project: ProjectRecord) => `${project.avatarAttachmentId}:${project.avatarEmoji}`
 const Picture = ({ project, token, onPicture }: {
@@ -13,14 +15,17 @@ const Picture = ({ project, token, onPicture }: {
   onPicture: (id: string, stamp: string, image: string | null) => void
 }) => {
   const url = useAuthedObjectUrl(project.avatarAttachmentId ?? null, token)
+  const { theme, organizationTheme } = useTheme()
+  const { focusModeEnabled } = useFocusMode()
   useEffect(() => {
     let cancelled = false
     const emoji = project.avatarEmoji ?? null
-    void renderProjectTabIcon(url, emoji).catch(() => renderProjectTabIcon(null, emoji))
+    const render = () => { void renderProjectTabIcon(url, emoji).catch(() => renderProjectTabIcon(null, emoji))
       .then(image => { if (!cancelled) onPicture(project.id, stamp(project), image) })
-      .catch(() => { if (!cancelled) onPicture(project.id, stamp(project), null) })
+      .catch(() => { if (!cancelled) onPicture(project.id, stamp(project), null) }) }
+    render()
     return () => { cancelled = true }
-  }, [url, onPicture, project])
+  }, [url, onPicture, project, theme, organizationTheme, focusModeEnabled])
   return null
 }
 
