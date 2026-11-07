@@ -13,7 +13,7 @@ against deterministic API fixtures on Maxis. The baseline is the original file
 viewer at `620653da19`; screenshots use matching titles, theme and dimensions:
 1280 × 900 desktop and 390 × 844 phone. The fixtures contain synthetic companies,
 not the uploaded customer dataset. Images are in
-[`assets/sales-research-workflow/`](assets/sales-research-workflow/).
+`assets/sales-research-workflow/`.
 
 The complete changed journey covers:
 

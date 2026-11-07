@@ -90,7 +90,7 @@ cross-host SSH database tunnel had exceeded the ordinary five-second Prisma
 transaction deadline, so database execution moved beside that database;
 production transaction limits were unchanged.
 
-Both headless journeys passed on Minis. The [18 screenshots](sms-inbox-delivery/screenshots/)
+Both headless journeys passed on Minis. The 18 screenshots
 cover the team inbox, branded reader, short-code reader and private PA doorway
 at both widths, plus the newly reachable private reader. Before uses
 `c922aa8a01`; After uses the final implementation's UI sources. The PR embeds

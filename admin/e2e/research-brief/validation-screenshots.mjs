@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const mode = process.argv.includes('--before') ? 'before' : 'after'
-const output = resolve(REPO_ROOT, `docs/testing/form-validation-product-secondary/${mode}/research-brief`)
+const output = resolve(homedir(), '.nessie', 'testing', 'form-validation-product-secondary', mode, 'research-brief')
 const ORG = '10000000-0000-4000-8000-000000000001'
 const TEAM = '10000000-0000-4000-8000-000000000002'
 const ME = '20000000-0000-4000-8000-000000000001'

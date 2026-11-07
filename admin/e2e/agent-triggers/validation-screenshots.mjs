@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 const mode = process.argv.includes('--before') ? 'before' : 'after'
-const output = resolve(process.cwd(), `docs/testing/form-validation-product-secondary/${mode}/triggers`)
+const output = resolve(homedir(), '.nessie', 'testing', 'form-validation-product-secondary', mode, 'triggers')
 process.env.NESSIE_LOG_HISTORY_EVIDENCE_DIR = output
 
 const [{ launchBrowser }, { startAdmin, stopProcess }, { documentForm }, { internalEventForm },

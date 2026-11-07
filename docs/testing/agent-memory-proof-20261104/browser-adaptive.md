@@ -302,8 +302,8 @@ was zero. After both runs and jobs were idle, only the owned API/Vite processes
 were stopped; data, local model services and original failures were preserved.
 
 See [compact audited records](browser-continuation-149.json),
-[the exact-location answer](evidence/continuation-149-answer.jpg) and
-[the preceding qualified miss](evidence/continuation-149-miss.jpg).
+the exact-location answer and
+the preceding qualified miss.
 
 ## Combined-source browser check
 

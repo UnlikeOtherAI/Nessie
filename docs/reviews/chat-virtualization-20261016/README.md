@@ -112,9 +112,9 @@ by the focused `2d09bb4de` run; other images are from the full `4d278487a` run.
 
 | Desktop 1280 px | Phone 390 px |
 | --- | --- |
-| [Channel](1280-channel-adapter.png) | [Channel](390-channel-adapter.png) |
-| [Designer](1280-designer-adapter.png) | [Mailbox](390-mail-adapter.png) |
-| [Research planner](1280-brief-adapter.png) | [Connected mail](390-connected-adapter.png) |
-| [Clients conversation](1280-clients-adapter.png) | [Live voice](390-voice-adapter.png) |
-| [Clients sender](1280-sender-adapter.png) | [Dirty secret form](390-form-adapter.png) |
-| [Bounded inbox previews](1280-preview-adapter.png) | |
+| Channel | Channel |
+| Designer | Mailbox |
+| Research planner | Connected mail |
+| Clients conversation | Live voice |
+| Clients sender | Dirty secret form |
+| Bounded inbox previews | |
