@@ -1,4 +1,24 @@
 {
+  "danger": {
+    "title": "Pericolo",
+    "deleteTeam": "Elimina team",
+    "description": "Interrompi la fatturazione e archivia {{team}}. Tutti perderanno l’accesso, compresi i computer collegati e gli agenti MCP.",
+    "retention": "Il team verrà contrassegnato per la cancellazione definitiva. I suoi dati verranno conservati per ora.",
+    "firstTitle": "Sei sicuro?",
+    "firstBody": "Stai per eliminare {{team}}. Questa operazione riguarda tutti i membri del team.",
+    "firstConfirm": "Sì, continua",
+    "finalTitle": "Sei proprio, proprio sicuro?!",
+    "finalBody": "{{team}} verrà archiviato, tutta la sua fatturazione verrà interrotta e tutte le persone, i computer e gli agenti MCP perderanno l’accesso. La cancellazione definitiva resterà sospesa.",
+    "finalConfirm": "Sì, elimina team",
+    "keepTeam": "Mantieni team",
+    "stopping": "Interruzione della fatturazione e degli accessi…",
+    "failed": "Impossibile confermare l’archiviazione. Controlla la connessione e riprova. Il completamento verrà mostrato solo dopo l’interruzione della fatturazione e degli accessi.",
+    "doneTitle": "{{team}} è archiviato",
+    "billingStopped": "Tutta la fatturazione per questo team è stata interrotta.",
+    "accessStopped": "Tutti sono stati disconnessi. Le persone, i computer collegati e gli agenti MCP non possono più accedere a questo team. Il team non compare più nella selezione dei team.",
+    "deletionHeld": "Il team è contrassegnato per la cancellazione definitiva. Nessun dato è stato eliminato definitivamente e la cancellazione resta sospesa.",
+    "continue": "Continua per accedere"
+  },
   "common": {
     "user": "Utente",
     "saving": "Salvataggio…",

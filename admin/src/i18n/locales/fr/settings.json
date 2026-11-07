@@ -1,4 +1,24 @@
 {
+  "danger": {
+    "title": "Danger",
+    "deleteTeam": "Supprimer l’équipe",
+    "description": "Arrêtez la facturation et archivez {{team}}. Tous les membres perdront l’accès, y compris les ordinateurs connectés et les agents MCP.",
+    "retention": "L’équipe sera marquée pour suppression définitive. Ses données seront conservées pour le moment.",
+    "firstTitle": "Êtes-vous sûr ?",
+    "firstBody": "Vous allez supprimer {{team}}. Cela concerne tous les membres de l’équipe.",
+    "firstConfirm": "Oui, continuer",
+    "finalTitle": "Êtes-vous vraiment, vraiment sûr ?!",
+    "finalBody": "{{team}} sera archivée, toute sa facturation sera arrêtée et toutes les personnes, tous les ordinateurs et tous les agents MCP perdront l’accès. La suppression définitive restera suspendue.",
+    "finalConfirm": "Oui, supprimer l’équipe",
+    "keepTeam": "Conserver l’équipe",
+    "stopping": "Arrêt de la facturation et de l’accès…",
+    "failed": "L’archivage n’a pas pu être confirmé. Vérifiez votre connexion et réessayez. La confirmation ne s’affichera qu’une fois la facturation et l’accès arrêtés.",
+    "doneTitle": "{{team}} est archivée",
+    "billingStopped": "Toute la facturation de cette équipe a été arrêtée.",
+    "accessStopped": "Tout le monde a été déconnecté. Les personnes, les ordinateurs connectés et les agents MCP ne peuvent plus accéder à cette équipe. Elle n’apparaît plus dans le sélecteur d’équipe.",
+    "deletionHeld": "L’équipe est marquée pour suppression définitive. Aucune donnée n’a été supprimée définitivement et la suppression reste suspendue.",
+    "continue": "Continuer vers la connexion"
+  },
   "common": {
     "user": "Utilisateur",
     "saving": "Enregistrement…",

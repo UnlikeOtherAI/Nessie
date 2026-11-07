@@ -1,4 +1,24 @@
 {
+  "danger": {
+    "title": "Peligro",
+    "deleteTeam": "Eliminar equipo",
+    "description": "Detén la facturación y archiva {{team}}. Todos perderán el acceso, incluidos los ordenadores conectados y los agentes MCP.",
+    "retention": "El equipo quedará marcado para su eliminación permanente. Sus datos se conservarán por ahora.",
+    "firstTitle": "¿Estás seguro?",
+    "firstBody": "Estás a punto de eliminar {{team}}. Esto afecta a todos los miembros del equipo.",
+    "firstConfirm": "Sí, continuar",
+    "finalTitle": "¡¿Estás completamente seguro?!",
+    "finalBody": "Se archivará {{team}}, se detendrá toda su facturación y todas las personas, ordenadores y agentes MCP perderán el acceso. La eliminación permanente seguirá en pausa.",
+    "finalConfirm": "Sí, eliminar equipo",
+    "keepTeam": "Conservar equipo",
+    "stopping": "Deteniendo la facturación y el acceso…",
+    "failed": "No se pudo confirmar el archivado. Comprueba la conexión e inténtalo de nuevo. La confirmación solo se mostrará cuando se hayan detenido la facturación y el acceso.",
+    "doneTitle": "{{team}} está archivado",
+    "billingStopped": "Se ha detenido toda la facturación de este equipo.",
+    "accessStopped": "Se ha cerrado la sesión de todos. Las personas, los ordenadores conectados y los agentes MCP ya no pueden acceder a este equipo. Ya no aparece en el selector de equipos.",
+    "deletionHeld": "El equipo está marcado para su eliminación permanente. No se ha eliminado ningún dato de forma permanente y la eliminación sigue en pausa.",
+    "continue": "Continuar al inicio de sesión"
+  },
   "common": {
     "user": "Usuario",
     "saving": "Guardando…",

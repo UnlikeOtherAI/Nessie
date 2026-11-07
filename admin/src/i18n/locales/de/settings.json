@@ -1,4 +1,24 @@
 {
+  "danger": {
+    "title": "Gefahrenbereich",
+    "deleteTeam": "Team löschen",
+    "description": "Die Abrechnung wird gestoppt und {{team}} archiviert. Alle verlieren den Zugriff, einschließlich verbundener Computer und MCP-Agenten.",
+    "retention": "Das Team wird zur endgültigen Löschung vorgemerkt. Seine Daten bleiben vorerst erhalten.",
+    "firstTitle": "Bist du sicher?",
+    "firstBody": "Du bist dabei, {{team}} zu löschen. Das betrifft alle im Team.",
+    "firstConfirm": "Ja, weiter",
+    "finalTitle": "Bist du wirklich ganz sicher?!",
+    "finalBody": "{{team}} wird archiviert, die gesamte Abrechnung gestoppt und der Zugriff für alle Personen, Computer und MCP-Agenten beendet. Die endgültige Löschung bleibt ausgesetzt.",
+    "finalConfirm": "Ja, Team löschen",
+    "keepTeam": "Team behalten",
+    "stopping": "Abrechnung und Zugriff werden gestoppt…",
+    "failed": "Die Archivierung konnte nicht bestätigt werden. Prüfe deine Verbindung und versuche es erneut. Der Abschluss wird erst angezeigt, wenn Abrechnung und Zugriff gestoppt sind.",
+    "doneTitle": "{{team}} ist archiviert",
+    "billingStopped": "Die gesamte Abrechnung für dieses Team wurde gestoppt.",
+    "accessStopped": "Alle wurden abgemeldet. Personen, verbundene Computer und MCP-Agenten haben keinen Zugriff mehr auf dieses Team. Es erscheint nicht mehr in der Teamauswahl.",
+    "deletionHeld": "Das Team ist zur endgültigen Löschung vorgemerkt. Es wurden keine Daten endgültig gelöscht. Die Löschung bleibt ausgesetzt.",
+    "continue": "Weiter zur Anmeldung"
+  },
   "common": {
     "user": "Nutzer",
     "saving": "Wird gespeichert…",
