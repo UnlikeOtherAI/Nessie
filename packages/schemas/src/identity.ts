@@ -115,6 +115,10 @@ export const UserPreferencesSchema = z.object({
   // parses the per-key preferences PATCH, where a default would re-enable the
   // switch on every unrelated save.
   pushClientsAttention: z.boolean().optional(),
+  // A coding session on the person's own computer is waiting for their
+  // answer, finished a turn, failed or ended (`executor_session`). Absent
+  // means on, for the same reason as the switch above.
+  pushCodingSessions: z.boolean().optional(),
   // `null` clears quiet hours via the partial-merge PATCH; absent leaves them unchanged.
   pushQuietHours: PushQuietHoursSchema.nullish(),
   // `organization` means "my organisation's colours, wherever I am" — a fixed

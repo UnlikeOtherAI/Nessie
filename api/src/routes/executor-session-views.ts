@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
   requestExecutorSessionAction, readExecutorSessionAction,
-  listExecutorSessionShares, changeExecutorSessionShare,
+  listExecutorSessionShares, changeExecutorSessionShare, publishExecutorSessionChanges,
 } from '@nessie/executor-manage'
 import {
   ExecutorSessionActionBodySchema, ExecutorSessionActionStatusSchema,
@@ -134,7 +134,8 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     if (!body) return reply
     try {
       return createApiResponse(ExecutorSessionViewOffersSchema.parse(
-        await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body, new Date(), deps.humanAuthority),
+        await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body, new Date(), deps.humanAuthority,
+          { onSessionChanges: (changes) => publishExecutorSessionChanges(deps.prisma, deps.realtimeHub, changes) }),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

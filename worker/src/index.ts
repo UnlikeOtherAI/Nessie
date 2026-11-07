@@ -40,6 +40,7 @@ import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
+import { registerWorkerExecutorAlertSubscriptions } from './worker-subscriptions-executor-alerts.js'
 import { registerWebsiteChatCrmCaptureSubscription } from './control/website-chat-crm-capture.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
 import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
@@ -315,6 +316,10 @@ export const startWorker = async (
   })
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
+  })
+  registerWorkerExecutorAlertSubscriptions({
+    abortSignal: abortController.signal, config, encryptionKeyRing, humanAuthorityAdmission, personDisplays,
+    prisma, subscribe,
   })
   // Clients › Outreach: one message per recipient through the channel's own sender, as the person who sent it.
   registerOutreachSendSubscription({
