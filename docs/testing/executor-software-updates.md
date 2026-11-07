@@ -36,7 +36,8 @@ journeys when changing their entry points.
 
 Source checks do not establish installed automatic-update acceptance. The release
 still needs A-to-B journeys for signed Windows MSI on Maxis, Apple-silicon DMG on
-Dictator, DEB on umac and RPM/GNOME on FedoraMaxis. Verify automatic installation,
+Dictator, DEB package coverage and RPM/GNOME on FedoraMaxis. The user has excluded umac
+from this run. Verify automatic installation,
 opt-out notification, Update now, remind later, CLI launch, interrupted-update and
 reboot recovery, retained pairing, reconnect and local provider requests. Keep
 actual environment, revisions and outcomes with the release evidence. Use Kelpie
@@ -44,6 +45,11 @@ on Dictator for production browser checks.
 
 Current evidence: signed Linux DEB/RPM and notarized macOS 1.0.0/1.0.1 candidates
 exist at public executor source `65f0cca50dde054192eb2fe8935606f566eb2b35`.
-They are not yet published or installed. Windows candidate construction is in
-progress. No installed A-to-B journey has passed, and the update system is not
-complete. Ubuntu umac is unreachable at its configured SSH name/address.
+The Windows MSI candidates also passed publisher, profile EKU, timestamp and
+SignTool verification. They are not published. Fedora installed 1.0.0 and exposed
+a systemd/SELinux service-execution defect; the corrected signed 1.0.2 candidate
+at public source `f0a6085` recovered the service and passed a full VM reboot with
+SELinux enforcing. These are service-setup checks, not an A-to-B update pass.
+The control-plane gate passed all 10 tests with PostgreSQL on Maxis, zero skips,
+and its lint/typecheck gate passed. No installed A-to-B journey has passed, and
+the update system is not complete. Ubuntu umac is excluded at the user’s request.
