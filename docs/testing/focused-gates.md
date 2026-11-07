@@ -602,6 +602,13 @@ shared inline field error and sends no write; the same journey then adds a
 valid budget. It verifies desktop and mobile layouts, field ARIA and write
 blocking.
 
+`pnpm --filter @nessie/admin test:e2e:billing-access` covers billing capability
+503s on Credits and billing and Your settings › Usage at desktop and phone
+widths. It retries while the service remains unavailable, then restores access
+and opens credit offers without a page reload or payment mutation. Run with
+`--before` on the base revision for matched outage screenshots; set
+`BILLING_ACCESS_PROOF_DIR` to select an evidence directory outside the worktree.
+
 `pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
 plan, add-on, statement and credit-refusal surfaces as each shell publishes
 itself: web (1280 and 390), the Developer ID Mac app, Android, the iOS app and
