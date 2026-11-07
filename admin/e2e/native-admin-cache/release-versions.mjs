@@ -11,6 +11,16 @@ const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
 const results = []
 const before = process.env.NATIVE_ADMIN_CACHE_BEFORE === '1'
 const decline = before ? 'Cancel' : 'Not now'
+const traceCache = (context) => context.addInitScript(() => {
+  const Original = window.MessageChannel
+  window.__cacheReplies = []
+  window.MessageChannel = class extends Original {
+    constructor() {
+      super()
+      this.port1.addEventListener('message', (event) => window.__cacheReplies.push(event.data))
+    }
+  }
+})
 for (const [device, options] of Object.entries({
   desktop: { viewport: { width: 1280, height: 800 }, formFactor: 'ipad' },
   phone: { viewport: { width: 390, height: 844 }, formFactor: 'phone' },
@@ -35,16 +45,7 @@ for (const [device, options] of Object.entries({
   const profile = resolve(output, device, 'profile')
   let context = await openNativeCacheContext(profile, options)
   let page = context.pages()[0]
-  await context.addInitScript(() => {
-    const Original = window.MessageChannel
-    window.__cacheReplies = []
-    window.MessageChannel = class extends Original {
-      constructor() {
-        super()
-        this.port1.addEventListener('message', (event) => window.__cacheReplies.push(event.data))
-      }
-    }
-  })
+  await traceCache(context)
   page.setDefaultTimeout(30_000)
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
   const shot = (state) => page.screenshot({ path: resolve(output, `${device}-${state}.png`) })
@@ -146,6 +147,7 @@ for (const [device, options] of Object.entries({
     await context.close()
     fixture.failApi(threadPath, null)
     context = await openNativeCacheContext(profile, options)
+    await traceCache(context)
     page = context.pages()[0]
     page.setDefaultTimeout(30_000)
     await page.goto(`${fixture.origin}/channels`)
@@ -207,6 +209,8 @@ for (const [device, options] of Object.entries({
     await shot('failure').catch(() => undefined)
     await writeFile(resolve(output, `${device}-failure.json`), JSON.stringify({ error: String(error),
       replies: await page.evaluate(() => window.__cacheReplies),
+      revision: await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'),
+      url: page.url(),
       body: await page.locator('body').innerText(), requests: fixture.requests }, null, 2))
     throw error
   } finally { await context.close(); await fixture.close() }
