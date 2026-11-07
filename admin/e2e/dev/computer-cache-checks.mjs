@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { computerScreenshot } from './computer-screenshot.mjs'
 
 const STUDIO = '11111111-0000-4000-8000-000000000001'
 const MAXIS = '11111111-0000-4000-8000-000000000002'
@@ -19,19 +20,27 @@ export const checkComputerCache = async (browser, output) => {
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     const errors = []
+    const press = (locator) => width === 390 ? locator.tap() : locator.click()
     page.on('pageerror', (error) => errors.push(String(error)))
     await open(page, 'cache=on')
-    await row(page, STUDIO).waitFor()
+    try { await row(page, STUDIO).waitFor() } catch (error) {
+      throw new Error(`Computer menu did not render. Page errors: ${JSON.stringify(errors)}`, { cause: error })
+    }
     await row(page, THINKPAD).locator('[data-computer-presence="offline"]').waitFor()
     await row(page, STUDIO).locator('[data-computer-presence="online"]').waitFor()
-    await page.screenshot({ path: resolve(output, `computer-list-${width}.png`), fullPage: true })
+    await computerScreenshot(page, resolve(output, `computer-list-${width}.png`))
     for (const [id, state] of [[STUDIO, 'online'], [THINKPAD, 'offline']]) {
-      await row(page, id).click()
+      await press(row(page, id))
       await page.locator(`main [data-computer-presence="${state}"]:visible`).first().waitFor()
       await page.locator('main').getByText(state === 'online' ? 'Top processes' : 'Readings appear when',
         { exact: false }).first().waitFor()
-      await page.screenshot({ path: resolve(output, `computer-${state}-${width}.png`), fullPage: true })
-      await page.locator('main').getByRole('button', { name: /Back/ }).first().click()
+      assert.equal(await row(page, id).getAttribute('aria-current'), 'page')
+      await computerScreenshot(page, resolve(output, `computer-${state}-${width}.png`))
+      const dot = page.locator(`main [data-computer-presence="${state}"]:visible`).first()
+      const box = await dot.boundingBox()
+      assert.ok(box && box.width <= 7 && box.height <= 7, 'header dot remains smaller than the computer mark')
+      assert.notEqual(await dot.evaluate((element) => getComputedStyle(element).boxShadow), 'none')
+      await press(page.locator('main').getByRole('button', { name: /Back/ }).first())
       await row(page, STUDIO).waitFor()
     }
     await page.evaluate(() => window.flushComputerCache())
@@ -40,7 +49,7 @@ export const checkComputerCache = async (browser, output) => {
     await row(page, STUDIO).waitFor()
     assert.equal(await row(page, MAXIS).locator('[data-computer-presence="online"]').count(), 1)
     assert.equal(await page.getByText('Maxis renamed', { exact: true }).count(), 0)
-    await page.screenshot({ path: resolve(output, `computer-cached-${width}.png`), fullPage: true })
+    await computerScreenshot(page, resolve(output, `computer-cached-${width}.png`))
     await release(page)
     await page.getByText('Maxis renamed', { exact: true }).waitFor()
     await page.getByText('Build Mac', { exact: true }).waitFor()
