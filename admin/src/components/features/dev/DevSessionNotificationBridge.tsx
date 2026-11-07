@@ -28,10 +28,18 @@ import { EXECUTOR_CODING_AGENT_LABELS } from '../executors/executor-presentation
  * session, so each wait is told once.
  */
 export const DevSessionNotificationBridge = () => {
-  const { t } = useTranslation('dev')
   const { me, token } = useAuthSession()
-  const { pushToast } = useToasts()
   const { focusModeEnabled } = useFocusMode()
+  return <DevSessionNotifier focusModeEnabled={focusModeEnabled} organizationId={me?.context.organizationId}
+    token={token} userId={me?.user.id} />
+}
+
+/** The bridge's work, given who is signed in: also what the Dev fixture mounts over a stub socket. */
+export const DevSessionNotifier = ({ focusModeEnabled, organizationId, token, userId }: {
+  focusModeEnabled: boolean; organizationId: string | undefined; token: string | null; userId: string | undefined
+}) => {
+  const { t } = useTranslation('dev')
+  const { pushToast } = useToasts()
   const { pathname } = useLocation()
   const navigate = useOpenRoute()
   const queryClient = useQueryClient()
@@ -40,8 +48,6 @@ export const DevSessionNotificationBridge = () => {
   // The subscription outlives renders; it reads where the person is now.
   const current = useRef({ focusModeEnabled, navigate, pathname, pushToast, t })
   current.current = { focusModeEnabled, navigate, pathname, pushToast, t }
-  const organizationId = me?.context.organizationId
-  const userId = me?.user.id
 
   useEffect(() => {
     if (!token || !organizationId || !userId) return

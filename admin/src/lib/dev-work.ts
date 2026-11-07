@@ -97,13 +97,21 @@ export const devTaskPath = (computerId: string, taskId: string): string =>
   `/dev/${encodeURIComponent(computerId)}/${encodeURIComponent(taskId)}`
 
 /**
+ * How soon a task needs this reader: an answer only they can give here, then
+ * any other wait — another client's, or somebody else's session — then the
+ * rest.
+ */
+const urgency = (task: DevTask): number => !task.pending ? 2 : task.pending.answerable && !task.shared ? 0 : 1
+
+/**
  * Newest report first inside each group, which is the order work came back
- * in — except that work waiting on a person's answer comes before work that
- * only waits for its next message, longest-waiting first.
+ * in — except that work waiting on an answer comes first, longest-waiting
+ * first.
  */
 const byUrgency = (left: DevTask, right: DevTask): number => {
+  const rank = urgency(left) - urgency(right)
+  if (rank) return rank
   if (left.pending && right.pending) return left.pending.since.localeCompare(right.pending.since)
-  if (left.pending || right.pending) return left.pending ? -1 : 1
   return right.updatedAt.localeCompare(left.updatedAt)
 }
 

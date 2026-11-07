@@ -85,9 +85,9 @@ const taskRow = (task: DevTask, input: DevMenuInput): SidebarMenuItem => {
       program: EXECUTOR_CODING_AGENT_LABELS[task.agent],
       title: task.title,
     }),
-    // Only a request Nessie can answer is an alert: one waiting in another
-    // client is news, not something to do here.
-    badge: task.pending?.answerable
+    // Only a request this reader can answer here is an alert: one waiting in
+    // another client, or on somebody else's session, is news, not a task.
+    badge: task.pending?.answerable && !task.shared
       ? { count: task.pending.count, label: pending ?? undefined, testId: `dev-task-pending-${task.id}` }
       : undefined,
     id: task.id,

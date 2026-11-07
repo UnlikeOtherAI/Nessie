@@ -1,4 +1,7 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import {
+  summarizePendingRequests, type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
+} from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -12,7 +15,13 @@ import { DevHomePage } from '../../src/pages/DevHomePage'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { DevSessionNotifier } from '../../src/components/features/dev/DevSessionNotificationBridge'
+import { useExecutorRealtime } from '../../src/facades/executors/realtime'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { emitSessionChange, installFakeActivitySocket } from './live'
+import { REQUESTS, settle } from './requests'
 import '../../src/styles.css'
+import '../../src/providers/notifications.css'
 
 /**
  * The Dev screens over mock data, the same components the routed section
@@ -25,6 +34,12 @@ import '../../src/styles.css'
  *   page=watch             the watch screen instead of the empty pane
  *   screen=terminal|none   whether the watched task has a screen yet
  *   offline=1              the computer is not reporting right now
+ *   requests=<scenario>    what the watched session asks its owner (./requests.ts);
+ *                          implies conversation=managed unless one is named
+ *   state=pending          sessions in the column waiting on approvals, a
+ *                          question and a client Nessie cannot answer for
+ *   live=1                 the activity socket is a stub a test drives through
+ *                          `window.devFixture.emit`, with the shell's toasts
  *   theme=<id>             a built-in theme; the product default when absent
  */
 
@@ -92,43 +107,104 @@ const SCREEN = [
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'some'
-const native = ['queue', 'push', 'unsupported'].includes(params.get('conversation') ?? '')
-const watched = { ...ALL[0]!, ...(params.get('conversation') === 'queue' ? { agent: 'codex' } : {}),
+const mode = params.get('conversation') ?? (params.get('requests') ? 'managed' : null)
+const native = ['queue', 'push', 'unsupported'].includes(mode ?? '')
+const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
   ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
-    status: params.get('conversation') === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
+    status: mode === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
 const entry = params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
-const tasks = state === 'first' ? [] : state === 'one' ? listed.slice(0, 1) : listed
+
+/**
+ * What each session asks, as its computer last reported. The list's `pending`
+ * and the page's cards are both read from here, and an answer the computer
+ * accepts settles its request here — as the executor would.
+ */
+const asked = new Map<string, ExecutorSessionRequest[]>([[watched.sessionId, REQUESTS[params.get('requests') ?? ''] ?? []]])
+if (state === 'pending') {
+  asked.set(ALL[0]!.sessionId, REQUESTS.two!)
+  asked.set(ALL[2]!.sessionId, REQUESTS.question!)
+  asked.set(ALL[4]!.sessionId, REQUESTS.elsewhere!)
+}
+const statuses = new Map<string, string>()
+const rowOf = <Row extends { sessionId: string; status: string }>(row: Row) => {
+  const pending = summarizePendingRequests(asked.get(row.sessionId) ?? [])
+  return { ...row, status: statuses.get(row.sessionId) ?? row.status, ...(pending ? { pending } : {}) }
+}
+const tasks = () => (state === 'first' ? [] : state === 'one' ? listed.slice(0, 1) : listed).map(rowOf)
+
+/** What a test reads back and drives: what was sent, how often the list was read, a live change. */
+const answers = new Map<string, { requestId: string; sessionId: string }>()
+const fixture = {
+  delivered: [] as { id: string; kind: string; message?: string; answer?: { secret?: string } }[],
+  listReads: 0,
+  /** The computer reports a change: what the session now asks, its status, or both. */
+  emit: (sessionId: string, change: { requests?: string; status?: ExecutorCodingSessionStatus }) => {
+    const row = listed.find((candidate) => candidate.sessionId === sessionId)
+    if (!row) throw new Error(`Dev fixture has no session ${sessionId}`)
+    if (change.requests !== undefined) asked.set(sessionId, REQUESTS[change.requests] ?? [])
+    if (change.status) statuses.set(sessionId, change.status)
+    const current = rowOf(row)
+    emitSessionChange({
+      executorId: row.executorId, pending: current.pending ?? null, sessionId,
+      status: current.status as ExecutorCodingSessionStatus, updatedAt: new Date().toISOString(),
+    })
+  },
+}
+Object.assign(window, { devFixture: fixture })
 
 /**
  * One stubbed answer per read the section makes. Anything else is refused
  * loudly rather than silently returning nothing, so a missing stub shows up
  * in the picture instead of reading as "there is none".
  */
-const delivered: { id: string; kind: string; message?: string }[] = []
 const answer = (url: string, init?: RequestInit): unknown => {
   if (url.includes('/actions')) {
-    const body = init?.body ? JSON.parse(String(init.body)) as { id: string; kind: string; message?: string } : null
-    if (body) { if (!delivered.some((item) => item.id === body.id)) delivered.push(body)
-      return { data: { id: body.id, state: 'pending', code: null } } }
-    return { data: { id: url.split('/').at(-1), state: params.get('delivery') ?? 'accepted', code: 'input_queued' } }
+    const sessionId = url.split('/')[5] ?? ''
+    const body = init?.body ? JSON.parse(String(init.body)) as typeof fixture.delivered[number] & {
+      answer?: { requestId: string; secret?: string }
+    } : null
+    if (body) {
+      if (!fixture.delivered.some((item) => item.id === body.id)) fixture.delivered.push(body)
+      if (body.answer) answers.set(body.id, { requestId: body.answer.requestId, sessionId })
+      return { data: { id: body.id, state: 'pending', code: null } }
+    }
+    const id = url.split('/').at(-1) ?? ''
+    const delivery = params.get('delivery') ?? 'accepted'
+    const answered = answers.get(id)
+    if (answered && delivery === 'accepted') {
+      answers.delete(id)
+      asked.set(answered.sessionId, (asked.get(answered.sessionId) ?? []).map((request) =>
+        request.id === answered.requestId ? settle(request) : request))
+      if (params.get('live') === '1') fixture.emit(answered.sessionId, {})
+    }
+    return { data: { id, state: delivery, code: delivery === 'failed' ? 'request_not_pending' : 'input_queued' } }
   }
   // `/api/executor-sessions` is not `/api/executors`: check the longer one first.
   if (url.startsWith('/api/executor-sessions')) {
+    fixture.listReads += 1
+    const rows = tasks()
     const more = params.get('pages') === '2' && !url.includes('cursor=')
-    return { data: params.get('pages') === '2' ? more ? tasks.slice(0, 3) : tasks.slice(3) : tasks,
-      meta: { hasMore: more, nextCursor: more ? 'saved' : null, prevCursor: null, total: tasks.length } }
+    return { data: params.get('pages') === '2' ? more ? rows.slice(0, 3) : rows.slice(3) : rows,
+      meta: { hasMore: more, nextCursor: more ? 'saved' : null, prevCursor: null, total: rows.length } }
   }
   if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
+    // The watched session is the one the switches describe; any other is a
+    // plain managed conversation, as a toast's Open session lands on.
+    const viewed = listed.find((row) => row.sessionId === url.split('/')[5]) ?? watched
+    const own = viewed === watched
+    const viewMode = own ? mode : 'managed'
+    const live = rowOf(viewed)
     return { data: {
-      executorLabel: 'Studio Mac', canShare: !native && params.get('conversation') !== 'readonly', canInteract: params.get('conversation') !== 'readonly',
-      conversation: params.get('conversation') && params.get('conversation') !== 'none' ? {
-        capturedAt: new Date().toISOString(), truncated: params.get('history') === 'truncated',
-        sendMode: params.get('conversation') === 'readonly' || params.get('conversation') === 'unsupported'
-          ? null : params.get('conversation'), canInterrupt: params.get('conversation') === 'managed' && params.get('working') === '1',
+      executorLabel: viewed.executorLabel, canShare: !native && viewMode !== 'readonly', canInteract: viewMode !== 'readonly',
+      conversation: viewMode && viewMode !== 'none' ? {
+        requests: asked.get(viewed.sessionId) ?? [],
+        capturedAt: new Date().toISOString(), truncated: own && params.get('history') === 'truncated',
+        sendMode: viewMode === 'readonly' || viewMode === 'unsupported'
+          ? null : viewMode, canInterrupt: viewMode === 'managed' && params.get('working') === '1',
         messages: [{ id: 'm1', role: 'user', at: null, parts: [{ kind: 'text', text: 'Rename the board column menu.' }] },
           { id: 'm2', role: 'assistant', at: null, parts: [{ kind: 'text',
             text: 'I changed the menu label to **Rename column**. The focused checks pass.' },
@@ -137,9 +213,10 @@ const answer = (url: string, init?: RequestInit): unknown => {
       online: params.get('offline') !== '1',
       screen: params.get('screen') === 'none' ? null
         : { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
-      session: { ...(native ? { origin: 'external' } : {}), agent: watched.agent, root: watched.root, sessionId: watched.sessionId, status: params.get('working') === '1' ? 'working' : watched.status,
-        title: watched.title, totalCostUsd: watched.totalCostUsd, turn: watched.turn,
-        updatedAt: watched.updatedAt },
+      session: { ...(own && native ? { origin: 'external' } : {}), agent: viewed.agent, root: viewed.root,
+        sessionId: viewed.sessionId, status: params.get('working') === '1' ? 'working' : live.status,
+        title: viewed.title, totalCostUsd: viewed.totalCostUsd, turn: viewed.turn, updatedAt: viewed.updatedAt,
+        ...(live.pending ? { pending: live.pending } : {}) },
     } }
   }
   if (url.includes('/monitor')) {
@@ -182,6 +259,14 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof window.fetch
 
 const noAction = () => undefined
+const FIXTURE_USER = '33333333-0000-4000-8000-000000000001'
+
+/** The shell's live wiring for Dev — its executor subscription and its toasts — over the stub socket. */
+const LiveUpdates = () => {
+  useExecutorRealtime('dev-fixture', ORG, FIXTURE_USER)
+  return <DevSessionNotifier focusModeEnabled={false} organizationId={ORG} token="dev-fixture" userId={FIXTURE_USER} />
+}
+
 const Fixture = () => {
   // The column is told where the section is standing, exactly as the shell
   // tells it; inside the fixture that is the memory router's own location.
@@ -205,6 +290,7 @@ const Fixture = () => {
   )
 }
 
+if (params.get('live') === '1') installFakeActivitySocket()
 const client = createApiClient({ baseUrl: '', token: 'dev-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
@@ -221,9 +307,12 @@ void initializeLocalization().then(() => {
             shellItems: { items: [], handlers: {} }, rootItemsEnabled: false,
             teamLabel: 'Fixture', controls: { team: null, account: null },
           }}><PhoneNavigationProvider>
-          <Routes>
-            <Route element={<Fixture />} path="*" />
-          </Routes>
+          <ToastProvider>
+            {params.get('live') === '1' ? <LiveUpdates /> : null}
+            <Routes>
+              <Route element={<Fixture />} path="*" />
+            </Routes>
+          </ToastProvider>
           </PhoneNavigationProvider></ShellStateProvider></LocalBackProvider>
         </MemoryRouter>
       </ApiClientProvider>

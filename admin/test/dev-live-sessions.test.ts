@@ -33,8 +33,13 @@ test('work waiting on an answer is listed before work that only waits for its ne
     toDevTask(row('turn-ended', { status: 'waiting_for_input', updatedAt: '2026-11-05T12:30:00.000Z' })),
     toDevTask(row('asked-later', { pending: approval('2026-11-05T12:10:00.000Z') })),
     toDevTask(row('asked-first', { pending: approval('2026-11-05T12:05:00.000Z') })),
+    toDevTask(row('shared', { pending: approval('2026-11-05T12:00:00.000Z'), shared: true })),
+    toDevTask(row('elsewhere', { pending: approval('2026-11-05T11:00:00.000Z', false) })),
   ])
-  assert.deepEqual(groups.attention.map((task) => task.id), ['asked-first', 'asked-later', 'turn-ended'])
+  // What only this reader can answer here leads; a shared session's wait, or
+  // one held by another client, follows; then what only waits for a message.
+  assert.deepEqual(groups.attention.map((task) => task.id),
+    ['asked-first', 'asked-later', 'elsewhere', 'shared', 'turn-ended'])
 })
 
 test('the column slows to a fallback only while changes arrive live', () => {
