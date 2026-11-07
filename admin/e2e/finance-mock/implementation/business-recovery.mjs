@@ -178,7 +178,7 @@ export const runBusinessRecovery = async ({ page, button, start, ready, data, ca
   assert.equal((await data()).business.suppliers['office-duplicate'].mergedInto, 'office')
   assert.equal(await button('Merge duplicate suppliers').count(), 0)
   await capture('supplier-merge-retained')
-  await page.locator('[data-finance-node="business-office-document"]').click()
+  await page.locator('[data-finance-node="receipt-open:office"]').click()
   await ready('receipt_review')
   await button('Choose supplier').click()
   await ready('supplier_picker')
