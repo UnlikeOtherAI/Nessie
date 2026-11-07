@@ -11,6 +11,8 @@ export const isEmbedId = (value: unknown): value is string => typeof value === '
 const keys = (value: Record<string, unknown>, allowed: string[]): boolean =>
   Object.keys(value).every((key) => allowed.includes(key))
 const text = (value: unknown, max: number): value is string => typeof value === 'string' && value.length <= max
+export const isEmbedLanguage = (value: unknown): value is string =>
+  text(value, 35) && /^(?:[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*)?$/.test(value)
 const ref = (value: unknown): value is string => text(value, 80) && value.length > 0
 const integer = (value: unknown, min: number, max: number): boolean =>
   Number.isSafeInteger(value) && Number(value) >= min && Number(value) <= max
@@ -28,6 +30,7 @@ type Header = {
 }
 export type EmbedMessage = Header & (ChatControl | ResourceControl
   | { type: 'ready' | 'changed'; routeTemplate: string; title: string }
+  | { type: 'language'; language: string }
   | { type: 'inspect'; requestId: string }
   | { type: 'execute'; requestId: string; name: PageToolName; args: Record<string, unknown> }
   | { type: 'cancel'; requestId: string }
@@ -95,6 +98,9 @@ export const readEmbedMessage = (value: unknown): EmbedMessage | null => {
   if (value.type === 'ready' || value.type === 'changed') return keys(value, [...base, 'routeTemplate', 'title'])
     && text(value.routeTemplate, 255) && value.routeTemplate.startsWith('/')
     && !/[?#\\]/.test(value.routeTemplate) && text(value.title, 200) ? value as EmbedMessage : null
+  if (value.type === 'language') return keys(value, [...base, 'language'])
+    && isEmbedLanguage(value.language)
+    ? value as EmbedMessage : null
   const control = readChatControl(value, base) ?? readResourceControl(value, base)
   if (control) return value as EmbedMessage
   if (!isEmbedId(value.requestId)) return null

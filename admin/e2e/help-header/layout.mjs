@@ -43,7 +43,8 @@ try {
         })
         assert.ok(centered)
       } else {
-        assert.equal(await rail.locator('[data-site-agent-message="assistant"]').innerText(), 'Nessie\nWhat would you like to do?')
+        assert.equal(await rail.locator('[data-site-agent-message="assistant"]').innerText(),
+          'Nessie\nIs there anything I can help you with?')
         if (width === 1280) {
           const separator = page.getByRole('separator')
           if (state === 'teaching') await separator.tap()
