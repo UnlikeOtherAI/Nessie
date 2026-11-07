@@ -19,7 +19,9 @@ export type StoredSecret = {
 }
 
 /** Fail on unsupported predicates instead of accidentally widening a scope fake. */
-const matches = (row: StoredSecret, where: Record<string, unknown>): boolean => Object.entries(where).every(([key, filter]) => {
+const matches = (
+  row: StoredSecret, where: Record<string, unknown>,
+): boolean => Object.entries(where).every(([key, filter]) => {
   if (filter === undefined) return true
   if (key === 'AND' || key === 'OR') {
     const clauses = (Array.isArray(filter) ? filter : [filter]) as Array<Record<string, unknown>>
@@ -64,8 +66,10 @@ export const makeSecretRouteApp = ({ seed }: { seed?: StoredSecret } = {}) => {
     secretGrant: { findFirst: async () => null },
     auditLog: { create: async () => ({}), findFirst: async () => null },
     secret: {
-      findMany: async ({ where }: { where: Record<string, unknown> }) => stored && matches(stored, where) ? [stored] : [],
-      findFirst: async ({ where }: { where: Record<string, unknown> }) => stored && matches(stored, where) ? stored : null,
+      findMany: async ({ where }: { where: Record<string, unknown> }) =>
+        stored && matches(stored, where) ? [stored] : [],
+      findFirst: async ({ where }: { where: Record<string, unknown> }) =>
+        stored && matches(stored, where) ? stored : null,
       create: async ({ data }: { data: Omit<StoredSecret, 'createdAt' | 'id' | 'rotatedAt' | 'status' | 'updatedAt'> }) => {
         const now = new Date('2026-08-31T12:00:00.000Z')
         stored = { ...data, createdAt: now, updatedAt: now, description: data.description ?? null,

@@ -21,6 +21,7 @@ import { detectSecrets, maskSecretValue, type AuthorizedActionContext, type Agen
 import { InfisicalVaultError, type InfisicalSecretNamespace } from './infisical-vault.js'
 import {
   admitSecretCreation,
+  assertSameSecretCreationScope,
   lockSecretCreation,
   SecretVaultAdmissionError,
   putSecretInVault,
@@ -304,8 +305,9 @@ export const resolveAgentCardSecretPlacements = async (
     if (vault.length) {
       const finalAuthority = await prepareVaultCardAuthority(prisma, input)
       for (const placement of vault) {
-        await admitSecretCreation({ authority: finalAuthority, prisma, name: placement.name,
+        const scope = await admitSecretCreation({ authority: finalAuthority, prisma, name: placement.name,
           scopeId: placement.scopeId, scopeType: placement.scopeType })
+        assertSameSecretCreationScope(placement, scope)
         placement.authority = finalAuthority
       }
     }
@@ -364,8 +366,9 @@ export const storeAgentCardSecrets = async (
     try {
       await consumeVaultCardAuthority(tx, placement.authority, input)
       await lockSecretCreation(tx, placement.authority, placement.name)
-      await admitSecretCreation({ authority: placement.authority, prisma: tx, name: placement.name,
+      const scope = await admitSecretCreation({ authority: placement.authority, prisma: tx, name: placement.name,
         scopeId: placement.scopeId, scopeType: placement.scopeType })
+      assertSameSecretCreationScope(placement, scope)
     } catch (error) {
       if (error instanceof SecretVaultAuthorityError) throw new AgentCardSecretPlacementError(
         error.status, 'UOA_ACCESS_REVOKED', error.message)

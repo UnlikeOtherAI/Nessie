@@ -24,6 +24,9 @@ The organisation binding decides the mode, not availability of UOA. Non-NULL
 blank/whitespace organisation bindings are invalid. This is stricter than the
 generic admission's historical empty-string truthiness and prevents an invalid
 binding becoming a local-install choice.
+Every operation consumption repeats that binding check before generic admission
+or local membership reads, including a receipt prepared while the binding was
+NULL. A later empty/whitespace binding cannot preserve local standing.
 
 `ProjectMember` is Nessie's product access. It is consulted only after the
 human's current UOA team admission, and only for projects in that exact team.
@@ -39,6 +42,9 @@ transaction. `lockSecretCreation` serializes final creates by org/name, so a
 concurrent upper-level lock cannot be ignored. External vault I/O stays outside
 the database transaction. Rotate/revoke authorize immediately before their
 effect and consume custody/permission again before recording its metadata.
+Both capture doors compare the final admitted owner subject and UUID with the
+original vault namespace. Card commits also consume the presser's original
+opaque application admission; serialized identity fields cannot replay it.
 Provider-side changes cannot be made atomic with an external vault operation;
 the generic UOA deadline and local custody checks still apply.
 
@@ -98,7 +104,12 @@ vault methods are mocked before any call. The tests cover absent membership,
 revoked mirrors, private owners/admins, exact-team projects/locks, pinned grants,
 fresh target subjects, custody/source mismatch, offline/stale denial, subject-only
 anchors, metadata/audit secrecy, role change during a save and explicit local
-semantics. Run through Turbo with explicit isolated `DATABASE_URL`, bounded
+semantics. Additional regressions cover both capture doors when subject, team,
+organisation, custody, project scope or an upper lock changes during mocked
+vault I/O; serialized card-source refusal; explicit shared permissions; and
+actual target-row lock contention. Identity query assertions drain Prisma's
+ordered query log with a marker before taking each measurement.
+Run through Turbo with explicit isolated `DATABASE_URL`, bounded
 concurrency one, and the worker's separate target where the selected graph
 requires it. A run with skipped database tests is not acceptance evidence.
 
@@ -108,11 +119,26 @@ Its scope fake evaluates AND/OR/scalar filters and rejects unknown predicates.
 Those adapter checks still capture synthetic transport requests and verify the
 original immutable namespace across create, rotate and revoke.
 
-The implementation worktree initially has no dependencies or heavy verification
-slot. Package checks and migrated-database execution are pending the
-coordinator's explicit resource handoff. This document does not claim those
-tests passed. No live UOA, live vault, browser or native behavior has been
-verified by these fixtures. Before final delivery, manually use Secrets
+V02 prepared its own frozen, lifecycle-disabled dependencies and generated
+Prisma 6.19.3 on Maxis with Node 24.19.0 from private base
+`ddb0cd1f381461c10b7fbddc293fac64d3def518`. Normal migrations passed for separate
+disposable API and worker databases on the allocated PostgreSQL 16.15 service.
+The existing Turbo `test:secret-uoa-subject-authority` gate passed 1/1 with zero
+skips. Scoped C04 ESLint passed after correcting 16 line-length errors.
+Test discovery passed, and migration integrity reported 743 committed
+migrations intact with no warnings. The new authority/API regressions remain
+unverified because the reviewed three-file focused gate prerequisite is pending
+integration. The supported Turbo API typecheck later ran with concurrency one
+after the 10 GiB headroom guard admitted it; 46 prerequisite tasks passed before
+`@nessie/memory#typecheck` failed on the missing
+`@remember-ninja/learning` declarations. The API task did not run.
+The source-only private Git dependency preparation needs a safe selective
+mechanism; synthetic pnpm canaries demonstrated that consumer settings did not
+suppress unrelated root hooks. No real package scripts were enabled through
+that unsafe path.
+
+No live UOA, live vault, browser or native behavior has been verified by these
+fixtures. Before final delivery, manually use Secrets
 list/save/rotate/revoke/grant and agent-card capture in an authorized test
 deployment, including refusal/retry paths. Record the environment and revision.
 External credentials/access are required for that proof; this prerequisite's
