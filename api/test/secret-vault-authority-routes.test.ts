@@ -13,12 +13,33 @@ import { vaultAuthorityFixture } from './secret-vault-authority-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const value = 'synthetic-secret-value-used-only-in-this-fixture'
-const spec = (scopeType: 'personal' | 'team', scopeId?: string): AgentCardSpec => ({
+const spec = (scopeType: 'personal' | 'team' | 'project', scopeId?: string): AgentCardSpec => ({
   schemaVersion: 1, title: 'Save a key', actions: [{ key: 'save', label: 'Save', style: 'primary', submits: true }],
   blocks: [{ type: 'secret', key: 'key', label: 'Key', destination: {
     kind: 'vault_secret', name: 'CARD_KEY', scopeType, ...(scopeId ? { scopeId } : {}),
   } }],
 })
+
+type VaultRaceChange = 'subject' | 'team' | 'organization' | 'custody' | 'project' | 'lock' | 'role'
+const changeDuringVaultWrite = async (
+  f: Awaited<ReturnType<typeof vaultAuthorityFixture>>, change: VaultRaceChange, name: string,
+) => {
+  if (change === 'subject') {
+    await f.prisma.user.update({ where: { id: f.user.id }, data: { uoaSub: randomUUID() } })
+  } else if (change === 'team') {
+    await f.prisma.team.update({ where: { id: f.team.id }, data: { externalTeamId: randomUUID() } })
+  } else if (change === 'organization') {
+    await f.prisma.organization.update({ where: { id: f.organization.id }, data: { externalOrgId: ' ' } })
+  } else if (change === 'custody') {
+    await f.prisma.uoaAssuranceCredential.update({ where: { id: f.proofId }, data: { revokedAt: new Date() } })
+  } else if (change === 'project') {
+    await f.prisma.project.update({ where: { id: f.secondProject.id }, data: { teamId: f.sibling.id } })
+  } else if (change === 'role') {
+    f.state.role = 'member'
+  } else {
+    await f.secret(name, 'team', f.team.id, null, true)
+  }
+}
 
 dbTest('existing Secrets HTTP doors create/list/rotate/revoke and grant metadata with no secret or vault path output', async t => {
   const f = await vaultAuthorityFixture(t)
@@ -124,7 +145,9 @@ dbTest('card placement uses the same human admission, pinned subject and final s
   const input = { sourceActor: actor, vaultAuthorityDeps: f.transport, browserCloud: {} as never,
     isOrganizationAdmin: true, organizationId: f.organization.id, teamId: f.team.id,
     userId: f.user.id, secrets: { key: value }, spec: spec('personal') }
-  await assert.rejects(resolveAgentCardSecretPlacements(f.prisma, { ...input, sourceActor: undefined }), AgentCardSecretPlacementError)
+  await assert.rejects(resolveAgentCardSecretPlacements(f.prisma, {
+    ...input, sourceActor: undefined,
+  }), AgentCardSecretPlacementError)
   await assert.rejects(resolveAgentCardSecretPlacements(f.prisma, { ...input,
     sourceActor: { ...actor, actor: { ...actor.actor, actorType: 'agent' } } }), AgentCardSecretPlacementError)
   assert.equal(puts, 0)
@@ -136,6 +159,8 @@ dbTest('card placement uses the same human admission, pinned subject and final s
     mcpSecretStore: {} as never, placements, threadId: randomUUID() }
   await assert.rejects(f.prisma.$transaction(tx => storeAgentCardSecrets(tx, { ...storeInput,
     sourceActor: { ...actor, tenant: { ...actor.tenant, teamId: f.sibling.id } } })), AgentCardSecretPlacementError)
+  await assert.rejects(f.prisma.$transaction(tx => storeAgentCardSecrets(tx, { ...storeInput,
+    sourceActor: JSON.parse(JSON.stringify(actor)) })), AgentCardSecretPlacementError)
   const outcomes = await f.prisma.$transaction(tx => storeAgentCardSecrets(tx, storeInput))
   const saved = await f.prisma.secret.findFirstOrThrow({ where: { organizationId: f.organization.id, name: 'CARD_KEY' } })
   assert.equal(saved.ownerUoaSubject, f.user.uoaSub)
@@ -160,4 +185,75 @@ dbTest('a lock created after card preparation refuses the metadata commit', asyn
     mcpSecretStore: {} as never, placements, threadId: randomUUID(),
   })), (error: unknown) => (error as { code: string }).code === 'SECRET_LOCKED_ABOVE')
   assert.equal(await f.prisma.secret.count({ where: { organizationId: f.organization.id, scopeType: 'personal' } }), 0)
+})
+
+for (const change of ['subject', 'team', 'organization', 'custody', 'project', 'lock'] as const) {
+  dbTest(`ordinary Save rechecks ${change} changes after external vault I/O`, async t => {
+    const f = await vaultAuthorityFixture(t)
+    f.state.role = 'admin'
+    const actor = await f.actor()
+    let removals = 0
+    t.mock.method(InfisicalVault.prototype, 'put', async () => {
+      await changeDuringVaultWrite(f, change, 'RACE_KEY')
+      return 'infisical://fixture/uncommitted-race'
+    })
+    t.mock.method(InfisicalVault.prototype, 'remove', async () => { removals++ })
+    const app = Fastify()
+    t.after(() => app.close())
+    registerSecretRoutes(app, {
+      prisma: f.prisma, requireActorContext: () => actor,
+    } as unknown as RouteDeps, f.transport)
+    const response = await app.inject({ method: 'POST', url: '/api/secrets', payload: {
+      name: 'RACE_KEY', value, scopeType: change === 'project' ? 'project' : 'personal',
+      ...(change === 'project' ? { scopeId: f.secondProject.id } : {}),
+    } })
+    assert.equal(response.statusCode, change === 'lock' ? 409 : 403, response.body)
+    assert.equal(removals, 1)
+    assert.equal(await f.prisma.secret.count({ where: {
+      organizationId: f.organization.id, vaultReference: 'infisical://fixture/uncommitted-race',
+    } }), 0)
+  })
+}
+
+for (const change of ['subject', 'team', 'organization', 'custody', 'project', 'lock', 'role'] as const) {
+  dbTest(`card capture rechecks ${change} changes after external vault I/O`, async t => {
+    const f = await vaultAuthorityFixture(t)
+    f.state.role = 'admin'
+    const actor = await f.actor()
+    let removals = 0
+    t.mock.method(InfisicalVault.prototype, 'put', async () => {
+      await changeDuringVaultWrite(f, change, 'CARD_KEY')
+      return 'infisical://fixture/card-race'
+    })
+    t.mock.method(InfisicalVault.prototype, 'remove', async () => { removals++ })
+    await assert.rejects(resolveAgentCardSecretPlacements(f.prisma, { sourceActor: actor,
+      vaultAuthorityDeps: f.transport, browserCloud: {} as never, isOrganizationAdmin: true,
+      organizationId: f.organization.id, teamId: f.team.id, userId: f.user.id, secrets: { key: value },
+      spec: change === 'project' ? spec('project', f.secondProject.id)
+        : change === 'role' ? spec('team', f.team.id) : spec('personal'),
+    }), (error: unknown) => error instanceof AgentCardSecretPlacementError
+      && error.httpStatus === (change === 'lock' ? 409 : 403))
+    assert.equal(removals, 1)
+    assert.equal(await f.prisma.secret.count({ where: {
+      organizationId: f.organization.id, vaultReference: 'infisical://fixture/card-race',
+    } }), 0)
+  })
+}
+
+dbTest('card commit refuses a changed prepared owner subject', async t => {
+  const f = await vaultAuthorityFixture(t)
+  const actor = await f.actor()
+  t.mock.method(InfisicalVault.prototype, 'put', async () => 'infisical://fixture/owner-race')
+  const placements = await resolveAgentCardSecretPlacements(f.prisma, { sourceActor: actor,
+    vaultAuthorityDeps: f.transport, browserCloud: {} as never, isOrganizationAdmin: false,
+    organizationId: f.organization.id, teamId: f.team.id, userId: f.user.id,
+    secrets: { key: value }, spec: spec('personal') })
+  placements.vault[0]!.ownerUoaSubject = f.recipient.uoaSub
+  await assert.rejects(f.prisma.$transaction(tx => storeAgentCardSecrets(tx, {
+    sourceActor: actor, organizationId: f.organization.id, userId: f.user.id,
+    browserCloud: {} as never, card: { id: randomUUID(), agentId: randomUUID() },
+    dashboardCredentials: {} as never, encryptionKeyRing: toEncryptionKeyRing('synthetic-fixture-ring'),
+    mcpSecretStore: {} as never, placements, threadId: randomUUID(),
+  })), AgentCardSecretPlacementError)
+  assert.equal(await f.prisma.secret.count({ where: { organizationId: f.organization.id } }), 0)
 })

@@ -10,7 +10,7 @@ import {
 import { prepareSecretVaultAuthority, readSecretVaultAuthority,
   SecretVaultAuthorityError } from '../src/services/secret-vault-authority/context.js'
 import { prepareSecretGrantTarget, consumeSecretGrantTarget } from '../src/services/secret-vault-authority/grant-target.js'
-import { vaultAuthorityFixture } from './secret-vault-authority-fixture.js'
+import { vaultAuthorityFixture, loggedVaultPrisma } from './secret-vault-authority-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -40,19 +40,83 @@ dbTest('owner/admin shared-scope parity never exposes a personal owner or a sibl
   const f = await vaultAuthorityFixture(t)
   const personal = await f.secret('PRIVATE', 'personal', f.recipient.id, f.recipient.uoaSub)
   const shared = await f.secret('SHARED', 'team', f.team.id)
+  const organization = await f.secret('ORGANIZATION', 'organization', f.organization.id)
+  const project = await f.secret('PROJECT', 'project', f.secondProject.id)
   const foreign = await f.secret('FOREIGN', 'team', f.sibling.id)
   for (const role of ['owner', 'admin', 'member']) {
     f.state.role = role
-    const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), { fresh: true, rosterDeps: f.transport })
+    const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), {
+      fresh: true, rosterDeps: f.transport,
+    })
     const input = { authority, prisma: f.prisma }
     for (const permission of ['manage', 'delegate'] as const) {
-      assert.equal(await canManageSecret({ ...input, secret: shared, permission }), role !== 'member')
+      for (const secret of [shared, organization, project]) {
+        assert.equal(await canManageSecret({ ...input, secret, permission }), role !== 'member')
+      }
       assert.equal(await canManageSecret({ ...input, secret: personal, permission }), false)
       assert.equal(await canManageSecret({ ...input, secret: foreign, permission }), false)
     }
     const visible = await secretsVisibleToActor(input)
     assert.equal(visible.some(row => row.id === personal.id || row.id === foreign.id), false)
   }
+})
+
+dbTest('bound reads and target admission never consult local membership or write identity mirrors', async t => {
+  const f = await vaultAuthorityFixture(t)
+  await f.drainQueries()
+  const queryStart = f.queries.length
+  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), {
+    fresh: true, rosterDeps: f.transport,
+  })
+  await secretsVisibleToActor({ authority, prisma: f.prisma })
+  const target = await prepareSecretGrantTarget({ authority, prisma: f.prisma, rosterDeps: f.transport,
+    principalType: 'user', principalId: f.recipient.id })
+  assert.ok(target)
+  const before = f.requests.length
+  assert.ok(await f.prisma.$transaction(tx => consumeSecretGrantTarget(tx, authority, target)))
+  assert.equal(f.requests.length, before, 'under-lock consumption performs no provider HTTP')
+  await f.drainQueries()
+  const sql = f.queries.slice(queryStart).join('\n')
+  assert.match(sql, /SELECT.*FROM "public"\."users"/)
+  assert.doesNotMatch(sql, /(?:FROM|INTO|UPDATE) "public"\."(?:organization_members|team_members)"/)
+  assert.doesNotMatch(sql, /(?:INSERT INTO|UPDATE|DELETE FROM) "public"\."users"/)
+  assert.equal(await f.prisma.user.count({ where: { id: { in: [f.user.id, f.recipient.id, f.stranger.id] } } }), 3)
+})
+
+dbTest('grant consumption holds the validated target anchor until its metadata transaction finishes', async t => {
+  const f = await vaultAuthorityFixture(t)
+  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), {
+    fresh: true, rosterDeps: f.transport,
+  })
+  const target = await prepareSecretGrantTarget({ authority, prisma: f.prisma, rosterDeps: f.transport,
+    principalType: 'user', principalId: f.recipient.id })
+  assert.ok(target)
+  await f.prisma.$transaction(async tx => {
+    assert.ok(await consumeSecretGrantTarget(tx, authority, target))
+    await assert.rejects(f.prisma.$transaction(async competing => {
+      await competing.$executeRawUnsafe("SET LOCAL lock_timeout = '150ms'")
+      await competing.user.update({ where: { id: f.recipient.id }, data: { uoaSub: randomUUID() } })
+    }), /lock timeout/)
+  })
+  assert.equal((await f.prisma.user.findUniqueOrThrow({ where: { id: f.recipient.id } })).uoaSub, f.recipient.uoaSub)
+})
+
+dbTest('a product grant cannot mint team admission or broaden a shared permission', async t => {
+  const f = await vaultAuthorityFixture(t)
+  const shared = await f.secret('SHARED_GRANT', 'organization', f.organization.id)
+  const grant = await f.prisma.secretGrant.create({ data: { secretId: shared.id, principalType: 'user',
+    principalId: f.user.id, principalUoaSubject: f.user.uoaSub, permissions: ['delegate'], createdById: f.recipient.id } })
+  const actor = await f.actor()
+  const authority = await prepareSecretVaultAuthority(f.prisma, actor, { rosterDeps: f.transport })
+  const input = { authority, prisma: f.prisma, secret: shared }
+  assert.equal(await canManageSecret({ ...input, permission: 'delegate' }), true)
+  assert.equal(await canManageSecret({ ...input, permission: 'manage' }), false)
+  await f.prisma.secretGrant.update({ where: { id: grant.id }, data: { expiresAt: new Date(Date.now() - 1_000) } })
+  assert.equal(await canManageSecret({ ...input, permission: 'delegate' }), false)
+  f.state.active = false
+  await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, {
+    fresh: true, rosterDeps: f.transport,
+  }), SecretVaultAuthorityError)
 })
 
 dbTest('personal management needs its pinned owner or the exact live, unexpired product permission', async t => {
@@ -101,7 +165,9 @@ dbTest('unresolved, aliased and changed historical identity references cannot re
 dbTest('scope admission and lock ancestry stay inside the selected team, independent of ambient project', async t => {
   const f = await vaultAuthorityFixture(t)
   f.state.role = 'admin'
-  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), { fresh: true, rosterDeps: f.transport })
+  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), {
+    fresh: true, rosterDeps: f.transport,
+  })
   const input = { authority, prisma: f.prisma }
   assert.equal((await canManageSecretScope({ ...input, scopeType: 'team', scopeId: f.team.id })).allowed, true)
   assert.equal((await canManageSecretScope({ ...input, scopeType: 'team', scopeId: f.sibling.id })).allowed, false)
@@ -130,18 +196,24 @@ dbTest('local mirrors cannot override UOA revocation, outage, stale assurance or
   const actor = await f.actor()
   const authority = await prepareSecretVaultAuthority(f.prisma, actor, { rosterDeps: f.transport })
   f.state.active = false
-  await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, { fresh: true, rosterDeps: f.transport }), SecretVaultAuthorityError)
+  await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, {
+    fresh: true, rosterDeps: f.transport,
+  }), SecretVaultAuthorityError)
   f.state.active = true
   f.state.offline = true
   await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, { fresh: true, rosterDeps: f.transport }),
     (error: unknown) => (error as { status: number }).status === 503)
   f.state.offline = false
   f.state.stale = true
-  await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, { fresh: true, rosterDeps: f.transport }), SecretVaultAuthorityError)
+  await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, {
+    fresh: true, rosterDeps: f.transport,
+  }), SecretVaultAuthorityError)
   f.state.stale = false
   await f.prisma.uoaAssuranceCredential.update({ where: { id: f.proofId }, data: { revokedAt: new Date() } })
   await assert.rejects(readSecretVaultAuthority(f.prisma, authority), SecretVaultAuthorityError)
-  await assert.rejects(prepareSecretVaultAuthority(f.prisma, { ...actor, tenant: { ...actor.tenant, teamId: f.sibling.id } },
+  await assert.rejects(prepareSecretVaultAuthority(f.prisma, {
+    ...actor, tenant: { ...actor.tenant, teamId: f.sibling.id },
+  },
     { rosterDeps: f.transport }), SecretVaultAuthorityError)
   await assert.rejects(prepareSecretVaultAuthority(f.prisma, JSON.parse(JSON.stringify(actor)),
     { rosterDeps: f.transport }), SecretVaultAuthorityError)
@@ -149,12 +221,15 @@ dbTest('local mirrors cannot override UOA revocation, outage, stale assurance or
 
 dbTest('user grant targets require a fresh exact-team roster and unchanged stable anchor', async t => {
   const f = await vaultAuthorityFixture(t)
-  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), { fresh: true, rosterDeps: f.transport })
+  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), {
+    fresh: true, rosterDeps: f.transport,
+  })
   const input = { authority, prisma: f.prisma, rosterDeps: f.transport, principalType: 'user' as const,
     principalId: f.recipient.id }
   const target = await prepareSecretGrantTarget(input)
   assert.ok(target)
-  assert.equal((await f.prisma.$transaction(tx => consumeSecretGrantTarget(tx, authority, target)))?.principalUoaSubject,
+  const consumed = await f.prisma.$transaction(tx => consumeSecretGrantTarget(tx, authority, target))
+  assert.equal(consumed?.principalUoaSubject,
     f.recipient.uoaSub)
   assert.equal(await prepareSecretGrantTarget({ ...input, principalUoaSubject: f.stranger.uoaSub! }), null)
   f.state.targetActive = false
@@ -170,7 +245,9 @@ dbTest('user grant targets require a fresh exact-team roster and unchanged stabl
 dbTest('a current target without a product anchor is materialized by subject only after fresh UOA admission', async t => {
   const f = await vaultAuthorityFixture(t)
   await f.prisma.user.delete({ where: { id: f.recipient.id } })
-  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), { fresh: true, rosterDeps: f.transport })
+  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), {
+    fresh: true, rosterDeps: f.transport,
+  })
   const target = await prepareSecretGrantTarget({ authority, prisma: f.prisma, rosterDeps: f.transport,
     principalType: 'user', principalUoaSubject: f.recipient.uoaSub! })
   assert.ok(target)
@@ -191,10 +268,14 @@ dbTest('malformed non-NULL binding and expired operation never become local auth
   const requests = f.requests.length
   for (const externalOrgId of ['', '   ']) {
     await f.prisma.organization.update({ where: { id: f.organization.id }, data: { externalOrgId } })
-    await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, { rosterDeps: f.transport }), SecretVaultAuthorityError)
+    await assert.rejects(prepareSecretVaultAuthority(f.prisma, actor, {
+      rosterDeps: f.transport,
+    }), SecretVaultAuthorityError)
   }
   assert.equal(f.requests.length, requests)
-  await f.prisma.organization.update({ where: { id: f.organization.id }, data: { externalOrgId: f.source.actionContext.uoaIdentity!.organizationId } })
+  await f.prisma.organization.update({ where: { id: f.organization.id }, data: {
+    externalOrgId: f.source.actionContext.uoaIdentity!.organizationId,
+  } })
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
   t.mock.timers.tick(30_001)
   await assert.rejects(readSecretVaultAuthority(f.prisma, authority), SecretVaultAuthorityError)
@@ -224,9 +305,37 @@ dbTest('explicit unbound installs retain local ownership, role and revocation ch
   await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: organization.id,
     userId: user.id } }, data: { role: 'member' } })
   await assert.rejects(readSecretVaultAuthority(prisma, authority), SecretVaultAuthorityError)
-  const current = await prepareSecretVaultAuthority(prisma, (await prepareActorHumanAuthority(admission, source)).actorContext!)
+  const refreshedActor = (await prepareActorHumanAuthority(admission, source)).actorContext!
+  const current = await prepareSecretVaultAuthority(prisma, refreshedActor)
   assert.equal((await canManageSecretScope({ authority: current, prisma, scopeType: 'team', scopeId: team.id })).allowed, false)
   await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: organization.id,
     userId: user.id } }, data: { deactivatedAt: new Date() } })
   await assert.rejects(readSecretVaultAuthority(prisma, current), SecretVaultAuthorityError)
+})
+
+dbTest('a local authority rejects a binding changed to non-NULL blank before consuming local roles', async t => {
+  const { prisma, queries, drainQueries } = loggedVaultPrisma()
+  const organization = await prisma.organization.create({ data: { name: 'Local binding race' } })
+  const user = await prisma.user.create({ data: { email: null, displayName: null } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Local anchor' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Local team' } })
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
+  const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+  const admission = createUoaHumanAdmission(prisma, { uoaConfigured: false })
+  const actor = (await prepareActorHumanAuthority(admission, source)).actorContext!
+  const authority = await prepareSecretVaultAuthority(prisma, actor)
+  for (const externalOrgId of ['', '   ']) {
+    await prisma.organization.update({ where: { id: organization.id }, data: { externalOrgId } })
+    await drainQueries()
+    const start = queries.length
+    await assert.rejects(readSecretVaultAuthority(prisma, authority), SecretVaultAuthorityError)
+    await drainQueries()
+    assert.doesNotMatch(queries.slice(start).join('\n'), /"(?:organization_members|team_members)"/)
+  }
 })

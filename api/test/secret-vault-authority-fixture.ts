@@ -6,8 +6,30 @@ import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing
   prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
+/** Drain the real query event stream before asserting that a policy path made no identity reads/writes. */
+export const loggedVaultPrisma = () => {
+  const queries: string[] = []
+  const marker = 'SELECT 1 /* vault_authority_query_barrier */'
+  let barrierDone: (() => void) | undefined
+  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  prisma.$on('query', event => {
+    if (event.query === marker) barrierDone?.()
+    else queries.push(event.query)
+  })
+  const drainQueries = async () => {
+    const drained = new Promise<void>(resolve => { barrierDone = resolve })
+    await prisma.$queryRawUnsafe(marker)
+    await drained
+    barrierDone = undefined
+  }
+  return { prisma, queries, drainQueries }
+}
+
 /** Real PostgreSQL and generic admission; every remote UOA response is synthetic. No live vault. */
 export const vaultAuthorityFixture = async (t: TestContext) => {
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('LIVE_NETWORK_FORBIDDEN_IN_VAULT_AUTHORITY_FIXTURE')
+  })
   const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
     type: 'pkcs8', format: 'pem' }).toString()
   const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
@@ -20,7 +42,7 @@ export const vaultAuthorityFixture = async (t: TestContext) => {
     INFISICAL_SERVICE_TOKEN_FILE: '' }
   const saved = new Map(Object.keys(env).map(name => [name, process.env[name]]))
   Object.assign(process.env, env)
-  const prisma = new PrismaClient()
+  const { prisma, queries, drainQueries } = loggedVaultPrisma()
   const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
   const people = await Promise.all([0, 1, 2].map(() => prisma.user.create({ data: {
     uoaSub: randomUUID(), email: null, displayName: null,
@@ -95,5 +117,5 @@ export const vaultAuthorityFixture = async (t: TestContext) => {
     }
   })
   return { prisma, organization, user, recipient, stranger, project, secondProject, siblingAnchor, sibling,
-    team, proofId, source, actor, state, secret, transport, requests }
+    team, proofId, source, actor, state, secret, transport, requests, queries, drainQueries }
 }
