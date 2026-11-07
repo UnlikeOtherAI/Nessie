@@ -73,3 +73,12 @@ Their presence is not release authority. Work from a current dedicated worktree
 and use the pinned installer; never select a team by the first matching local
 certificate, provisioning profile, old build artifact or app display name.
 The primary checkout had an unresolved merge and was left intact.
+
+Installer revision `7c59748c317be36ce227af83888e4847f87283ea` passed its 11
+command-fixture tests on Maxis (Node 24) and dictator (Node 22). On dictator,
+the real read-only CLI verified the signed build 25 artifact and connected
+physical iPad, accepted the current update target and refused a legacy target.
+By that check, the device inventory had changed to contain only the current
+app. Reopening the legacy app returned “not installed,” so a rendered legacy
+session and an actual reinstall/renewal are not claimed. No native app inputs
+changed, and no app was built or reinstalled for this fix.
