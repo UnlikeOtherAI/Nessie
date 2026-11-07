@@ -7,7 +7,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const evidence = resolve(process.env.POPOVER_EVIDENCE_DIR ?? resolve(homedir(), '.nessie/testing/popover-dismiss'))
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_OVERLAY_LAYER_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 await mkdir(evidence, { recursive: true })
 try {
@@ -16,6 +16,10 @@ try {
     const context = await browser.newContext({ hasTouch: touch, viewport: { width: touch ? 390 : 1280, height: 900 } })
     const page = await context.newPage()
     const errors = []
+    page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
+    page.on('response', async (response) => {
+      if (response.status() >= 400) console.error(response.status(), response.url(), (await response.text()).slice(0,1200))
+    })
     page.setDefaultTimeout(15_000)
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(error) })
     const press = (locator) => touch ? locator.tap() : locator.click()
