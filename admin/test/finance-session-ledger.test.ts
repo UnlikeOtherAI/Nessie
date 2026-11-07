@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { initialFinanceRecords, type FinanceSession } from '../src/components/features/finance/finance-records'
 import { applyFinanceCommand, resolveFinanceDestination } from '../src/components/features/finance/finance-transition'
-import { projectLedgerRecord, ledgerFieldValues } from '../src/components/features/finance/ledger-record'
+import { projectLedgerRecord, ledgerFieldValues, additionalLedgerMovement } from '../src/components/features/finance/ledger-record'
 import { financeMovement, financeMovements, financeAccounts, accountBalanceMinor, ledgerMinor,
   updateLedger, commitLedgerMovement } from '../src/components/features/finance/ledger-model'
 import { selectedLedgerImport } from '../src/components/features/finance/ledger-imports'
@@ -79,6 +79,10 @@ test('new transaction type handoffs carry their explicit account, amount and dat
   assert.equal(movement.date, '2026-11-06')
   assert.equal(movement.amount, '1.00')
   assert.equal(movement.note, 'Recounted Euro balance')
+  session = execute(session, 'transaction_new', 'button_634').session
+  session = execute(session, 'balance_adjust', 'button_826').session
+  assert.equal(accountBalanceMinor(session, 'eur'), 230100)
+  assert.equal(financeMovement(session, movement.id)?.amount, '1.00')
 })
 
 test('editing saves the chosen movement and Cancel restores its committed defaults', () => {
@@ -126,6 +130,9 @@ test('location save/remove and scoped deletion agree with every day and tag proj
   }
   assert.equal(resolveFinanceDestination('tag_studio_transaction', session), 'transactions')
   assert.equal(Boolean(session.state.office_deleted), false)
+  const retired = financeMovement(session, 'office', true)!
+  const replay = additionalLedgerMovement(session, { ...retired, deleted: false })
+  assert.equal(financeMovement(replay, 'office'), undefined)
 })
 
 test('every ordinary OfficeLab doorway overrides an imported selection', () => {
