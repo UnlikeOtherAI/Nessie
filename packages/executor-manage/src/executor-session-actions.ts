@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto'
 import type { PrismaClient, Prisma } from '@prisma/client'
-import { captureSavedActorAuthority, prepareSavedActorAuthority,
+import { captureSavedActorAuthority, keyedDigest, keyedDigestMatches, prepareSavedActorAuthority,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { ExecutorSessionActionSchema, ExecutorSessionConversationSchema,
   type AuthorizedActionContext, type ExecutorSessionActionBody,
@@ -9,8 +8,7 @@ import { ExecutorSessionActionSchema, ExecutorSessionConversationSchema,
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
 import { requireHostSession, sessionNotFound, type HostSessionId } from './executor-session-access.js'
 import {
-  SESSION_ANSWER_TTL_MS, answerWithoutSecret, openSessionAnswerSecret, requireAnswerableRequest,
-  sealSessionAnswerSecret,
+  SESSION_ANSWER_TTL_MS, openSessionAnswer, requireAnswerableRequest, sealSessionAnswer, splitSessionAnswer,
 } from './executor-session-answers.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
 
@@ -19,10 +17,19 @@ const alreadyAnswered = () => new ExecutorError(EXECUTOR_ERROR_CODES.SESSION_REQ
   'This request already has an answer on its way.')
 const INPUT_TTL_MS = 60_000
 const SNAPSHOT_FRESH_MS = 30_000
+const FINGERPRINT_PURPOSE = 'executor.session-action'
 
-/** What a stored action holds: the body, with a secret answer's value removed (it is sealed apart). */
-const storedBody = (body: ExecutorSessionActionBody) =>
-  body.answer ? { ...body, answer: answerWithoutSecret(body.answer) } : body
+/**
+ * What identifies one action's body, to tell the same action sent again from
+ * a different one under the same id: a keyed digest, so nothing typed — a
+ * message, an answer — can be recovered from it by guessing. A secret
+ * request's value never enters it at all.
+ */
+const fingerprintSource = (input: HostSessionId, body: ExecutorSessionActionBody) => {
+  if (!body.answer) return JSON.stringify([input, body])
+  const answer = Object.fromEntries(Object.entries(body.answer).filter(([key]) => key !== 'secret'))
+  return JSON.stringify([input, { ...body, answer }])
+}
 
 /**
  * Human input is admitted against fresh viewer capabilities, never a shared-output grant.
@@ -41,11 +48,12 @@ export const requestExecutorSessionAction = async (
   const userId = actor.actor.actorId
   const teamId = actor.tenant.teamId
   if (row.executor.pairingOwnerUserId !== userId || !teamId) throw sessionNotFound()
-  // A secret never enters the fingerprint: a hash of a short secret is the secret.
-  const fingerprint = createHash('sha256').update(JSON.stringify([input, storedBody(body)])).digest('hex')
+  const source = fingerprintSource(input, body)
+  const sameAction = (prior: { userId: string; fingerprint: string }) =>
+    prior.userId === userId && keyedDigestMatches(encryption, FINGERPRINT_PURPOSE, source, prior.fingerprint)
   const prior = await prisma.executorSessionAction.findUnique({ where: { id: body.id } })
   if (prior) {
-    if (prior.userId !== userId || prior.fingerprint !== fingerprint) throw refused()
+    if (!sameAction(prior)) throw refused()
     return { id: prior.id, state: prior.state, code: prior.code }
   }
   const answering = body.kind === 'answer' && body.answer
@@ -54,26 +62,28 @@ export const requestExecutorSessionAction = async (
   const conversation = ExecutorSessionConversationSchema.parse(
     decryptExecutorCommandJson(encryption, row.conversationCiphertext),
   )
-  if (answering) requireAnswerableRequest(conversation, answering)
-  else if (body.kind === 'interrupt' ? !conversation.canInterrupt : conversation.sendMode !== body.kind) throw refused()
+  // What is secret — a secret request's value, a masked question's answers — is sealed apart.
+  const split = answering ? splitSessionAnswer(requireAnswerableRequest(conversation, answering), answering) : null
+  if (!answering && (body.kind === 'interrupt' ? !conversation.canInterrupt : conversation.sendMode !== body.kind)) {
+    throw refused()
+  }
   return prisma.$transaction(async (tx) => {
     const scope = { organizationId: actor.tenant.organizationId, teamId, userId }
     const authority = await captureSavedActorAuthority(tx, scope, actor)
     if (authority.decision.status !== 'allowed' || !authority.origin) throw refused()
     if (await tx.executorSessionAction.count({ where: { ...input, state: 'pending' } }) >= 8) throw refused()
     const expiresAt = new Date(now.getTime() + (answering ? SESSION_ANSWER_TTL_MS : INPUT_TTL_MS))
-    const payload = { sessionId: input.sessionId, ownerKey: row.ownerKey, ...storedBody(body),
-      expiresAt: expiresAt.toISOString() }
-    const secret = answering && answering.secret !== undefined
-      ? sealSessionAnswerSecret(encryption, answering.secret) : null
+    const payload = { sessionId: input.sessionId, ownerKey: row.ownerKey, ...body,
+      ...(split ? { answer: split.stored } : {}), expiresAt: expiresAt.toISOString() }
+    const sealed = split?.sealed ? sealSessionAnswer(encryption, split.sealed) : null
     // The partial unique index on (executor, session, request) refuses a second open answer here.
     await tx.executorSessionAction.createMany({ data: [{ id: body.id, ...input, ...scope,
-      kind: body.kind, origin: authority.origin, fingerprint, expiresAt,
-      ...(answering ? { requestId: answering.requestId } : {}), ...(secret ?? {}),
+      kind: body.kind, origin: authority.origin, fingerprint: keyedDigest(encryption, FINGERPRINT_PURPOSE, source),
+      expiresAt, ...(answering ? { requestId: answering.requestId } : {}), ...(sealed ?? {}),
       payloadCiphertext: encryptExecutorCommandJson(encryption, payload) }], skipDuplicates: true })
     const result = await tx.executorSessionAction.findUnique({ where: { id: body.id } })
     if (!result) throw answering ? alreadyAnswered() : refused()
-    if (result.userId !== userId || result.fingerprint !== fingerprint) throw refused()
+    if (!sameAction(result)) throw refused()
     return { id: result.id, state: result.state, code: result.code }
   })
 }
@@ -103,8 +113,8 @@ export const prepareSessionActions = async (
 const ERASED = { payloadCiphertext: null, sealedSecret: null, secretKeyVersion: null }
 
 /**
- * Settle receipts and expiries, then offer what is still pending. A secret
- * answer is offered once: the transaction that hands it over erases its
+ * Settle receipts and expiries, then offer what is still pending. An answer
+ * with anything sealed is offered once: the transaction that hands it over erases its
  * sealed value and payload, so no later exchange — and no read route — can
  * see it again. It stays `pending` until the executor's receipt or its expiry.
  */
@@ -130,8 +140,7 @@ export const exchangeSessionActions = async (
       if (row.executor.pairingOwnerUserId !== current.userId) continue
       const payload = decryptExecutorCommandJson(encryption, current.payloadCiphertext)
       if (current.sealedSecret) {
-        const value = openSessionAnswerSecret(encryption, current.sealedSecret)
-        payload.answer = { ...(payload.answer as object), secret: value }
+        payload.answer = openSessionAnswer(encryption, payload.answer as Record<string, unknown>, current.sealedSecret)
         handedOver.push(current.id)
       }
       offers.push(ExecutorSessionActionSchema.parse(payload))
@@ -144,4 +153,33 @@ export const exchangeSessionActions = async (
   await tx.executorSessionAction.deleteMany({ where: { executorId,
     expiresAt: { lt: new Date(now.getTime() - 86_400_000) } } })
   return offers
+}
+
+const SWEEP_BATCH = 200
+
+/**
+ * An answer's lifetime, kept whether or not its computer ever reports again
+ * (docs/executor-protocol/live-sessions.md → "Answers"): an action past its
+ * expiry is expired, and an expired or settled one keeps nothing sealed and
+ * no payload. The exchange does the same for the executor it serves; this is
+ * for the computer that never comes back. Run under `withSweepLock` by the
+ * worker; a bounded batch per pass, oldest first, and the next pass takes the rest.
+ */
+export const expireSessionActionSecrets = async (prisma: PrismaClient, now = new Date()): Promise<number> => {
+  const due = await prisma.executorSessionAction.findMany({
+    where: { AND: [
+      { OR: [{ sealedSecret: { not: null } }, { payloadCiphertext: { not: null } }] },
+      { OR: [{ state: { not: 'pending' } }, { expiresAt: { lte: now } }] },
+    ] },
+    select: { id: true }, orderBy: { expiresAt: 'asc' }, take: SWEEP_BATCH,
+  })
+  if (!due.length) return 0
+  const ids = due.map((row) => row.id)
+  const expired = await prisma.executorSessionAction.updateMany({
+    where: { id: { in: ids }, state: 'pending', expiresAt: { lte: now } }, data: { state: 'expired', ...ERASED },
+  })
+  const settled = await prisma.executorSessionAction.updateMany({
+    where: { id: { in: ids }, state: { not: 'pending' } }, data: ERASED,
+  })
+  return expired.count + settled.count
 }
