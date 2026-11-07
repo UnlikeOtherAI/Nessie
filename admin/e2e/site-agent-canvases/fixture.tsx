@@ -28,7 +28,9 @@ const ticket = (n: number, title: string, epic = false): BoardCardDisplayRecord 
   attachmentCount: 0, commentCount: 0, assigneeUserId: null, assigneeAgentId: null, externalLink: null,
   type: epic ? { id: id(40), name: 'Epic', systemNameKey: null, role: 'epic', color: '#666666', icon: 'epic' } : null,
 } as unknown as BoardCardDisplayRecord)
-const initialTasks = [ticket(10, 'First ticket'), ticket(11, 'Second ticket'), ticket(12, 'Visible epic', true)]
+const initialTasks = params.has('long') ? Array.from({ length: 60 }, (_, index) => ({
+  ...ticket(100 + index, `Ticket ${index + 1}`), columnId: columns[index < 30 ? 0 : 1]!.id,
+})) : [ticket(10, 'First ticket'), ticket(11, 'Second ticket'), ticket(12, 'Visible epic', true)]
 const initialLayout: DashboardLayout = {
   lg: [{ widgetId: id(20), x: 0, y: 0, w: 4, h: 5 }, { widgetId: id(21), x: 4, y: 0, w: 4, h: 5 }],
   md: [{ widgetId: id(20), x: 0, y: 0, w: 4, h: 5 }, { widgetId: id(21), x: 4, y: 0, w: 4, h: 5 }],
@@ -65,7 +67,7 @@ const Fixture = () => {
     </DashboardGrid> : <BoardEpicsProvider epics={epics}><KanbanBoard tasks={tasks} orderedTasks={tasks}
       columns={columns} boardId={id(30)} readOnly={readOnly} showProject={false} projectNameById={{}}
       managedSourceId={params.has('managed') ? 'fixture-managed-source' : undefined}
-      onOpenTask={() => undefined} onMoveTask={(taskId, columnId, position) => {
+      onOpenTask={({ id: taskId }) => { calls.push({ kind: 'open', taskId }) }} onMoveTask={(taskId, columnId, position) => {
         calls.push({ kind: 'move', taskId, columnId, position })
         setTasks((current) => {
           const task = current.find((candidate) => candidate.id === taskId)
