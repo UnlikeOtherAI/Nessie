@@ -102,3 +102,7 @@ header destinations, saved/discarded fields, cleared filters and exact mock
 navigation translations in all seven locales. It writes expected/observed
 results and screenshots to `FINANCE_EVIDENCE_DIR` and exits nonzero on a failed
 expectation. It is not part of CI or the ordinary package test command.
+`node admin/e2e/finance-mock/audit-repro.mjs` covers the independent Opus
+findings, including completed-step Back, phone identity, title wrapping, upload
+copy and prefilled message visibility. `visual-variants.mjs` additionally checks
+768/1024-pixel layouts and Midnight theme examples. All remain local-only.
