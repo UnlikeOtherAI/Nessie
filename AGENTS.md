@@ -247,6 +247,8 @@ never here. Team rename verification is listed there under General settings.
 
 Project archive permissions, retained datasets and focused checks follow [project archives](docs/testing/project-archives.md).
 
+Shared UOA team archive, held deletion, billing reconciliation and signed-out receipt recovery follow [team archives](docs/testing/team-archives.md).
+
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
   and native UI automation. Keep them out of GitHub Actions and any scripts

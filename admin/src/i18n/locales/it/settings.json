@@ -17,7 +17,12 @@
     "billingStopped": "Tutta la fatturazione per questo team è stata interrotta.",
     "accessStopped": "Tutti sono stati disconnessi. Le persone, i computer collegati e gli agenti MCP non possono più accedere a questo team. Il team non compare più nella selezione dei team.",
     "deletionHeld": "Il team è contrassegnato per la cancellazione definitiva. La cancellazione è sospesa e nessun dato è stato eliminato.",
-    "continue": "Continua per accedere"
+    "continue": "Continua per accedere",
+    "sharedScope": "Il team condiviso verrà archiviato in UnlikeOtherAI e in tutti i prodotti collegati.",
+    "pendingTitle": "Archiviazione del team",
+    "pendingBody": "Stiamo archiviando il team condiviso e interrompendo la sua fatturazione in tutti i prodotti collegati. Potrebbero volerci alcuni minuti.",
+    "retry": "Riprova",
+    "unavailable": "Per archiviare questo team, accedi tramite UnlikeOtherAI come proprietario o amministratore dell’organizzazione."
   },
   "common": {
     "user": "Utente",

@@ -17,7 +17,12 @@
     "billingStopped": "All billing for this team has stopped.",
     "accessStopped": "Everyone has been signed out. People, connected computers and MCP agents can no longer access this team. It no longer appears in the team chooser.",
     "deletionHeld": "The team is marked for permanent deletion. Deletion is on hold; no data has been erased.",
-    "continue": "Continue to sign in"
+    "continue": "Continue to sign in",
+    "sharedScope": "This archives the shared team in UnlikeOtherAI and every connected product.",
+    "pendingTitle": "Archiving team",
+    "pendingBody": "Archiving the shared team and stopping its billing across connected products. This can take a few minutes.",
+    "retry": "Try again",
+    "unavailable": "Sign in to this team with UnlikeOtherAI as an organization owner or admin to archive it."
   },
   "common": {
     "user": "User",

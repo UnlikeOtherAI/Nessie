@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -27,7 +28,7 @@ try {
     page.on('requestfailed', (request) => console.error(`${request.url()}: ${request.failure()?.errorText}`))
     const open = async (state = 'ready', language = 'en-GB') => {
       await page.goto(`${ADMIN_URL}/e2e/team-danger/index.html?state=${state}&language=${language}`)
-      try { await page.getByRole('link').click({ timeout: 60_000 }) } catch (error) {
+      try { await page.locator('a[href="/admin/advanced/danger"]').click({ timeout: 60_000 }) } catch (error) {
         await page.screenshot({ path: path.join(output, `blocked-${width}.png`), fullPage: true })
         console.error((await page.locator('body').innerText()).slice(0, 2000))
         console.error(server.output().slice(-3000))
@@ -120,6 +121,63 @@ try {
       })
       assert(fits, `${language}: translated actions must fit inside the dialog content`)
     }
+    for (const language of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) for (const state of [
+      'ready', 'pending', 'failed', ...(language === 'en-GB' ? ['receipt-failed'] : []),
+    ]) {
+      console.log(`Checking signed-out receipt: ${width}px, ${language}, ${state}`)
+      const copy = JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${language}/settings.json`, import.meta.url), 'utf8')).danger
+      const doneTitle = copy.doneTitle.replaceAll('{{team}}', 'Design Studio')
+      const localeSuffix = language === 'en-GB' ? '' : `-${language}`
+      await page.goto(`${ADMIN_URL}/e2e/team-danger/index.html?flow=integration&state=${state}&language=${language}`)
+      const danger = page.locator('a[href="/admin/advanced/danger"]')
+      await danger.waitFor()
+      if (state === 'ready' && language === 'en-GB') {
+        assert.equal(await danger.locator('span[class*="--danger"]').evaluate(node => getComputedStyle(node).color), 'rgb(220, 38, 38)')
+        await screenshot('advanced-navigation')
+      }
+      await danger.click()
+      await page.getByTestId('team-danger-delete').click()
+      await page.getByTestId('confirm-dialog-confirm').click()
+      assert.equal(await calls(), 0)
+      await page.getByRole('dialog', { name: copy.finalTitle, exact: true }).waitFor()
+      await page.waitForFunction(() => !document.querySelector('[data-testid="confirm-dialog-confirm"]')?.disabled)
+      await page.getByTestId('confirm-dialog-confirm').click()
+      if (state === 'failed') {
+        await page.getByRole('alert').waitFor()
+        assert.equal(await page.getByRole('heading', { name: doneTitle, exact: true }).count(), 0)
+        await screenshot(`receipt-refused${localeSuffix}`)
+        await page.getByRole('button', { name: copy.retry, exact: true }).click()
+        await page.waitForFunction(() => window.teamDangerFixture.calls === 2)
+        assert.equal(await page.evaluate(() => new Set(window.teamDangerFixture.requestIds).size), 1)
+        await page.getByRole('button', { name: copy.continue, exact: true }).click()
+        await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+        assert.notEqual(await page.evaluate(() => sessionStorage.getItem('nessie.team-archive-receipt.v1')), null,
+          'Leaving an unconfirmed operation must retain its recovery receipt')
+      } else {
+        await page.waitForFunction(() => window.teamDangerFixture.retired)
+        if (state === 'receipt-failed') {
+          await page.getByRole('alert').waitFor()
+          assert.equal(await page.getByRole('heading', { name: doneTitle, exact: true }).count(), 0)
+        }
+        if (state === 'pending') {
+          await page.getByRole('heading', { name: copy.pendingTitle, exact: true }).waitFor()
+          assert.equal(await page.getByRole('heading', { name: doneTitle, exact: true }).count(), 0)
+          await screenshot(`receipt-pending${localeSuffix}`)
+          await page.evaluate(() => window.teamDangerFixture.release())
+        }
+        await page.getByRole('heading', { name: doneTitle, exact: true }).waitFor()
+        assert.equal(await calls(), 1)
+        if (state === 'ready') {
+          await screenshot(`receipt-archived${localeSuffix}`)
+          await page.goto(`${ADMIN_URL}/e2e/team-danger/index.html?flow=integration&state=ready&entry=receipt&language=${language}`)
+          await page.getByRole('heading', { name: doneTitle, exact: true }).waitFor()
+          assert.equal(await calls(), 0, 'Reload must only read the receipt')
+          await page.getByRole('button', { name: copy.continue, exact: true }).click()
+          await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+          assert.equal(await page.evaluate(() => sessionStorage.getItem('nessie.team-archive-receipt.v1')), null)
+        }
+      }
+    }
     await page.close()
   }
   assert.deepEqual(errors, [])
@@ -127,4 +185,4 @@ try {
   await browser?.close()
   await stopProcess(server)
 }
-console.log(`Team Danger UI fixture passed at 1280 and 390 px. Synthetic effects only. Screenshots: ${output}`)
+console.log(`Team Danger pages, navigation and signed-out receipt passed at 1280 and 390 px. Fixture authority; screenshots: ${output}`)

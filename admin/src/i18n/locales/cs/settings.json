@@ -17,7 +17,12 @@
     "billingStopped": "Veškeré účtování tohoto týmu bylo zastaveno.",
     "accessStopped": "Všichni byli odhlášeni. Lidé, připojené počítače ani MCP agenti už nemají k týmu přístup. Tým se už nezobrazuje ve výběru týmů.",
     "deletionHeld": "Tým je označen k trvalému smazání. Mazání je pozastavené a žádná data nebyla smazána.",
-    "continue": "Pokračovat k přihlášení"
+    "continue": "Pokračovat k přihlášení",
+    "sharedScope": "Sdílený tým se archivuje v UnlikeOtherAI i ve všech připojených produktech.",
+    "pendingTitle": "Archivace týmu",
+    "pendingBody": "Archivujeme sdílený tým a zastavujeme jeho účtování ve všech připojených produktech. Může to trvat několik minut.",
+    "retry": "Zkusit znovu",
+    "unavailable": "Chcete-li tým archivovat, přihlaste se do něj přes UnlikeOtherAI jako vlastník nebo správce organizace."
   },
   "common": {
     "user": "Uživatel",
