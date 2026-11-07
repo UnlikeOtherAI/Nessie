@@ -331,6 +331,10 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 See [auth, session and tenancy focused gates](auth-session-focused-gates.md) for
 UOA authority, live person display, session renewal, menu loading and tenant entry.
 
+Canonical secret-vault authority uses the API and PostgreSQL regressions in
+[vault authority verification](secret-vault-authority.md), including the existing
+Secrets and agent-card capture doors, pinned historical subjects and exact-team locks.
+
 ## Mail and Clients
 
 Customer services, outreach batches and templates use
