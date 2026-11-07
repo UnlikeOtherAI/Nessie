@@ -26,18 +26,11 @@ for (const [name, options] of Object.entries({
 })) {
   const directory = resolve(output, name, 'server')
   await cp(resolve(process.env.NATIVE_ADMIN_CACHE_DIST), directory, { recursive: true })
-  const fixture = await serveAdminCache({ directory, latencyMs: 0, bytesPerSecond: 100_000_000 })
+  const fixture = await serveAdminCache({ directory })
   const profile = resolve(output, name, 'profile')
   let context
   let page
   const errors = []
-  const numberRelease = async (version, releaseVersion) => {
-    await mkdir(resolve(directory, '.nessie-native-admin/releases'), { recursive: true })
-    await writeFile(resolve(directory, '.nessie-native-admin/releases', `${version}.json`),
-      JSON.stringify({ schema: 1, version, releaseVersion }))
-    const pointer = resolve(directory, '.nessie-native-admin-version.json')
-    await writeFile(pointer, JSON.stringify({ ...JSON.parse(await readFile(pointer, 'utf8')), releaseVersion }))
-  }
   const launch = async () => {
     context = await openNativeCacheContext(profile, options)
     page = context.pages()[0]
@@ -47,17 +40,15 @@ for (const [name, options] of Object.entries({
   const version = () => page.locator('meta[name="nessie-admin-release"]').getAttribute('content')
   const row = () => page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first()
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
-  const shot = (state) => page?.screenshot({ path: resolve(output, `${name}-${state}.png`) }) ?? Promise.resolve()
+  const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
   const deploy = async (label) => {
     await writeFile(resolve(directory, 'native-cache-release.txt'), label)
     const release = await writeNativeAdminBundle(directory)
-    await numberRelease(release.version, label === 'B' ? '1.0.1' : '1.1.0')
     const manifest = JSON.parse(await readFile(resolve(directory,
       '.nessie-native-admin/manifests', `${release.version}.json`), 'utf8'))
     const file = manifest.files.find((file) => file.url === '/native-cache-release.txt')
     return { ...release, object: `/.nessie-native-admin/objects/${file.sha256}${extname(file.url)}` }
   }
-  await numberRelease(JSON.parse(await readFile(resolve(directory, '.nessie-native-admin-version.json'), 'utf8')).version, '1.0.0')
   try {
     // A real, HTTP-cached prior protocol: replacing its imported worker must
     // bypass the worker cache, not just reload URLs in the document cache.
@@ -105,7 +96,6 @@ for (const [name, options] of Object.entries({
     await page.goto(`${fixture.origin}/channels`)
     await row().waitFor()
     const a = await version()
-    await numberRelease(a, '1.0.0')
     await waitForNativeCache(page, a)
     if (name === 'desktop') {
       await page.getByRole('button', { name: 'Account menu', exact: true }).click()
@@ -132,8 +122,6 @@ for (const [name, options] of Object.entries({
     await page.keyboard.press('Control+r')
     await popup().waitFor()
     assert.equal(await version(), a)
-    await popup().getByText('1.0.0', { exact: true }).waitFor()
-    await popup().getByText('1.0.1', { exact: true }).waitFor()
     const cancel = () => popup().getByRole('button', { name: 'Cancel', exact: true })
     const update = () => popup().getByRole('button', { name: 'Update', exact: true })
     for (const button of [cancel(), update()]) {

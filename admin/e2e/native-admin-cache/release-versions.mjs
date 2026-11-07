@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { resolve, extname } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { openNativeCacheContext, waitForNativeCache } from './browser.mjs'
 import { serveAdminCache } from './server.mjs'
@@ -25,8 +25,9 @@ for (const [device, options] of Object.entries({
   }
   const original = await number('1.0.0')
   const fixture = await serveAdminCache({ directory, latencyMs: 0, bytesPerSecond: 100_000_000 })
-  const context = await openNativeCacheContext(resolve(output, device, 'profile'), options)
-  const page = context.pages()[0]
+  const profile = resolve(output, device, 'profile')
+  let context = await openNativeCacheContext(profile, options)
+  let page = context.pages()[0]
   await context.addInitScript(() => {
     const Original = window.MessageChannel
     window.__cacheReplies = []
@@ -91,8 +92,41 @@ for (const [device, options] of Object.entries({
     assert(fixture.requests.slice(requestsBeforeRetry).some((request) => request.path === threadPath), 'retry reaches the API')
     assert.equal(await popup().count(), 0, 'cancelling recovery prevents repeated prompts for this candidate')
 
+    // Restart without the cooldown-test clock. Acceptance uses the worker's real deadlines.
+    await context.close()
+    fixture.failApi(threadPath, null)
+    context = await openNativeCacheContext(profile, options)
+    page = context.pages()[0]
+    page.setDefaultTimeout(30_000)
+    await page.goto(`${fixture.origin}/channels`)
+    await row().waitFor()
+    assert.equal(await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'), original)
+    assert.equal(await popup().count(), 0, 'Cancel retains the old release across a browser process restart')
+    await page.keyboard.press('Control+r')
+    await popup().waitFor()
+    const manifest = JSON.parse(await readFile(resolve(directory, '.nessie-native-admin/manifests', `${latest}.json`), 'utf8'))
+    const file = manifest.files.find((file) => file.url === '/native-cache-release.txt')
+    const object = `/.nessie-native-admin/objects/${file.sha256}${extname(file.url)}`
+    fixture.corrupt(object); fixture.holdPath(object)
+    await popup().getByRole('button', { name: 'Update', exact: true }).click()
+    assert(await popup().getByRole('button', { name: 'Cancel', exact: true }).isDisabled())
+    await popup().getByRole('button', { name: 'Updating…', exact: true }).waitFor()
+    await shot('updating')
+    fixture.releasePath(object)
+    await popup().getByRole('alert').waitFor()
+    await popup().getByText('1.0.0', { exact: true }).waitFor()
+    await popup().getByText('1.0.1', { exact: true }).waitFor()
+    await shot('update-failed')
+    assert.equal(await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'), original)
+    fixture.corrupt(null)
+    await popup().getByRole('button', { name: 'Update', exact: true }).click()
+    await page.waitForFunction((version) => document.querySelector('meta[name="nessie-admin-release"]')?.content === version,
+      latest)
+    await row().waitFor()
+    assert.equal(await popup().count(), 0)
     results.push({ device, original, latest, flows: ['current client has no prompt', 'current/new versions',
-      'decline and failed read', 'recovery can be cancelled', 'no repeated prompts'] })
+      'decline and failed read', 'recovery can be cancelled', 'no repeated prompts', 'Cancel and process restart',
+      'busy buttons disabled', 'integrity failure retains current version', 'retry accepts and reloads new version'] })
     await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
     process.stdout.write(`PASS ${device} release versions and API recovery\n`)
   } catch (error) {

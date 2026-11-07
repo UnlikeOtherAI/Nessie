@@ -232,11 +232,10 @@ interrupted metadata publication and corrupt-state refusal. Root scope checks
 include `node --test scripts/ci-scope.test.mjs`.
 
 For the rendered app, build the production fixture with normal admin build
-prerequisites, then run local headless `@nessie/admin test:e2e:native-admin-cache`
+prerequisites, then run local headless `@nessie/admin test:e2e:admin-release-versions`
 with `NATIVE_ADMIN_CACHE_DIST` and an external `NATIVE_ADMIN_CACHE_EVIDENCE`
-directory. The real HTTP fixture covers Update/Cancel, integrity-failure retry
-and process restart. Run `@nessie/admin test:e2e:admin-release-versions` with the
-same variables for desktop/phone version labels and API-failure recovery.
+directory. The real HTTP fixture covers desktop/phone version labels,
+API-failure recovery, Update/Cancel, integrity-failure retry and process restart.
 Browser suites remain outside CI. See [admin release versions](../standards/admin-releases.md).
 
 ## Native build and release scope
