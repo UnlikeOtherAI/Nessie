@@ -27,6 +27,7 @@ import { readTeamContentContext } from '../../../lib/team-content-context'
 import { financeInventory } from './finance-inventory'
 import { financePageIcon } from './finance-navigation'
 import { IdentityTile } from '../../primitives/IdentityTile'
+import { Notice } from '../../primitives/Notice'
 import { settingsError, settingsFieldDestination, settingsFieldValues } from './settings-runtime'
 
 const loadScreens = async (phone: boolean) => {
@@ -143,7 +144,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
     <PageBody>
       <div className="grid min-w-0 gap-3">
       {downloadFailed ? <p role="alert">{t('downloadFailed')}</p> : null}
-      {settingsError(snapshot, screenId) ? <p role="alert">{t(`validation.${settingsError(snapshot, screenId)}`)}</p> : null}
+      {settingsError(snapshot, screenId) ? <Notice tone="danger" role="alert">
+        {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
