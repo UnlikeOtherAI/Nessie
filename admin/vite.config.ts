@@ -335,7 +335,7 @@ export default defineConfig(({ command, mode }) => {
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
-      || includeUiCatalogFixture || includeReplyBroadcastFixture
+      || includeUiCatalogFixture || includeReplyBroadcastFixture || includeOverlayLayerFixture
       || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
