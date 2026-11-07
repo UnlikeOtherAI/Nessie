@@ -80,7 +80,7 @@ if (uploaded >= 0) {
     ...[1280, 390].flatMap(width => [
       `<details><summary>${width}px changed pages</summary>`, '', '| Before | After |', '| --- | --- |',
       ...rows.filter(row => row.width === width).map((row, index) =>
-        `|![${width === 1280 ? 'D' : 'P'}${index + 1}][b${row.sheet}]|![${width === 1280 ? 'D' : 'P'}${index + 1}][a${row.sheet}]|`),
+        `|**${row.id}**<br>![${width === 1280 ? 'D' : 'P'}${index + 1}][b${row.sheet}]|![${width === 1280 ? 'D' : 'P'}${index + 1}][a${row.sheet}]|`),
       '', '</details>', '',
     ]),
     ...images.map(name => `[${name.replace('.jpg', '')}]: ./${name}`), '',
