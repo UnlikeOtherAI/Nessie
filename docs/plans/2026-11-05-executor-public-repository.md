@@ -62,6 +62,25 @@ for diagnosis. The old CTO service remains unloaded with automatic relaunch
 disabled; it must not resume its pre-migration runtime. End-to-end updating and
 working local controls remain unverified.
 
+On 7 November the person requested restarting Dictator, Maxis and Minis. Both
+Windows `NessieExecutor` services restarted through service control. Dictator's
+existing CTO launch agent was disabled and unloaded; its normal launchd service
+was re-enabled and started using its retained pairing. This restores the legacy
+serving runtime, not a completed migration to the new protected CLI. Nessie's
+server recorded fresh authenticated heartbeats for all three at 10:23 UTC, and
+Kelpie's signed-in Computers page showed all three Online at 10:27 UTC. No pairing,
+connection epoch, health record or authorization row was edited manually.
+
+The agent indicators exposed a separate authorization issue: Maxis's active
+local-model binding has no original editor proof. Maxis Research's retained
+credential is unexpired, locally valid and bound to the expected subject and
+team, but a live UOA assurance check explicitly denied it with interaction
+required. Both render "Local model needs choosing again" in the actual Kelpie
+Agents page. Automatic transport reconnection cannot replace denied or missing
+human authorization. The generic Repair action currently conflates those cases
+with temporary offline status; this investigation has not changed that behavior
+or repaired either binding.
+
 Read-only sampling found repeated whole-payload hashing and signature checks
 blocking socket acceptance and status responses. Three later requests returned
 the protected 0.9.0 revision and automatic-update policy in 5.0–6.3 seconds,
