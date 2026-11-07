@@ -499,6 +499,17 @@
       "shared": "{{computer}} ist mit allen in diesem Team geteilt, daher können alle mit diesem Agenten darauf sprechen. Er beantwortet jeweils eine Nachricht; andere warten, bis sie an der Reihe sind.",
       "notShared": "Nur du kannst auf {{computer}} mit diesem Agenten sprechen. Damit dein Team ihn nutzen kann, teile den Computer mit allen im Team.",
       "share": "{{computer}} teilen"
+    },
+    "context": {
+      "missing": "Ihr Computer meldet kein Kontextfenster für dieses Modell. Geben Sie es ein, um das Modell zu verwenden.",
+      "edit": "Ändern Sie das Kontextfenster, das Sie für dieses Modell eingegeben haben.",
+      "label": "Kontextfenster (Tokens)",
+      "save": "Kontext speichern",
+      "entered": "Kontextfenster: {{tokens}} Tokens, von Ihnen eingegeben.",
+      "change": "Ändern",
+      "invalid": "Geben Sie eine ganze Zahl an Tokens ein, höchstens 1.000.000.",
+      "failed": "Das Kontextfenster konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "required": "Geben Sie unten das Kontextfenster dieses Modells ein, um es zu verwenden."
     }
   },
   "accountsPresentation": {

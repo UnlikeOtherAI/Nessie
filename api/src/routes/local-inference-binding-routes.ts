@@ -13,15 +13,21 @@ import {
 } from '../services/local-inference-bindings.js'
 import type { RouteDeps } from './types.js'
 import { controlLocalInferenceResource } from '../services/local-inference-resource.js'
+import { enterModelContext, LocalModelContextError, LOCAL_MODEL_CONTEXT_MAX }
+  from '../services/local-inference-model-context.js'
 
 const HostIdParamsSchema = z.object({ hostId: z.string().uuid() })
+const ModelContextBodySchema = z.object({
+  modelName: z.string().trim().min(1).max(200),
+  contextTokens: z.number().int().positive().max(LOCAL_MODEL_CONTEXT_MAX),
+}).strict()
 const AgentIdParamsSchema = z.object({ agentId: z.string().uuid() })
 
 const sendBindingError = (reply: FastifyReply, error: unknown): boolean => {
   if (!(error instanceof LocalInferenceBindingError)) return false
   const status = error.code === 'NOT_FOUND' ? 404
     : error.code === 'ENTITLEMENT_UNAVAILABLE' ? 503
-      : error.code.endsWith('CONFLICT') ? 409
+      : error.code.endsWith('CONFLICT') || error.code === 'CONTEXT_REQUIRED' ? 409
         : 403
   sendApiError(reply, status, error.code, error.message)
   return true
@@ -103,6 +109,24 @@ export const registerLocalInferenceBindingRoutes = (
       if (sendBindingError(reply, error)) return reply
       throw error
     }
+  })
+
+  // The owner fills in a model's context window when the computer's provider reports none.
+  app.put('/api/local-inference/hosts/:hostId/model-context', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ModelContextBodySchema, request.body, reply)
+    if (!params || !body) return reply
+    try {
+      await enterModelContext(prisma, { organizationId: actor.tenant.organizationId,
+        custodianUserId: actor.actor.actorId, hostId: params.hostId, ...body })
+    } catch (error) {
+      if (!(error instanceof LocalModelContextError)) throw error
+      sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 409, error.code, error.message)
+      return reply
+    }
+    return createApiResponse({ ok: true })
   })
 
   for (const action of ['pause', 'resume', 'revoke'] as const) {

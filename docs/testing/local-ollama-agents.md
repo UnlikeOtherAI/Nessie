@@ -31,7 +31,13 @@ between admission and dispatch.
 The headless `pnpm --filter @nessie/admin test:e2e:local-ollama-agents` journey
 renders the picker's share line before and after sharing (with its People-tab
 link) and a teammate's *shared*, *busy* and *not shared* badges
-(`team-share-picker-*.png`, `teammate-*.png`).
+(`team-share-picker-*.png`, `teammate-*.png`). It also chooses a model whose
+computer reports no context window, enters it under the model and checks the
+one `PUT …/model-context` (`local-model-context-*.png`; committed desktop and
+phone captures are in `docs/testing/evidence/local-model-context/`). The
+context rule itself is covered by `api/test/local-inference-binding-prepare-db.test.ts`
+(`CONTEXT_REQUIRED`, owner-only entry, a reported context never overridden)
+and `api/test/local-inference-binding-reconfiguration-db.test.ts`.
 The native Windows suite verifies that private writes retain the account SID
 as owner and refuse broad DACLs when normalizing an elevated creator's owner.
 `executor/test/local-inference-poll-reservation.test.ts` holds a Windows
