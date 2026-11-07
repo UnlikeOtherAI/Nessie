@@ -32,6 +32,11 @@ final class NativeTabletTests: XCTestCase {
         app.launch()
         let retry = app.buttons["Retry"]
         if retry.waitForExistence(timeout: 3) { retry.tap() }
+        XCTAssertTrue(app.buttons["Admin"].waitForExistence(timeout: 90))
+        if let clients = nativeButton("Clients"), let channels = nativeButton("Channels"),
+           clients.frame.midX < channels.frame.midX {
+            app.buttons["Move Channels up"].tap()
+        }
         waitForOrder(["Admin", "Channels", "Clients", "Projects", "More"])
         capture("native-before-reorder")
         let move = app.buttons["Move Clients up"]
@@ -40,7 +45,10 @@ final class NativeTabletTests: XCTestCase {
         waitForOrder(["Admin", "Clients", "Channels", "Projects", "More"])
         capture("native-after-reorder")
         app.buttons["Add project"].tap()
-        app.buttons["Choose a project"].tap()
+        let choose = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "Choose a project")).firstMatch
+        XCTAssertTrue(choose.waitForExistence(timeout: 15))
+        choose.tap()
         let option = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label == %@", "Website launch")).allElementsBoundByIndex.first {
             $0.isHittable
