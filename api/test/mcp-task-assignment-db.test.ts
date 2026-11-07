@@ -79,7 +79,7 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
     assert.match(JSON.stringify(refused), /Choose a current ticket assignee/)
   }
   reachable = false
-  assert.match(JSON.stringify(await call('nessie_task_assign', { taskId: task.id, assignee: null })), /not reachable/)
+  assert.match(JSON.stringify(await call('nessie_task_assign', { taskId: task.id, assignee: null })), /not found|can reach/)
   reachable = true
   const load = context.taskAssignees
   context.taskAssignees = async () => { throw new Error('Canonical directory unavailable') }

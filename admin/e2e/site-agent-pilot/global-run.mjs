@@ -161,6 +161,12 @@ try {
       'The protected frame must wait until Chat is opened')
     assert.equal(issued, issuedBeforeChat, 'No session handoff before Chat is opened')
     await openChat(page)
+    await page.waitForFunction(() => window.NessieSiteAgent?.mcp.describe()?.protocol === 'nessie-site-page-v1')
+    const pageTools = await page.evaluate(() => window.NessieSiteAgent.mcp.describe().tools.map(tool => tool.name))
+    assert.ok(pageTools.includes('page_inspect') && pageTools.includes('page_tool_execute'))
+    const pageRead = await page.evaluate(() => window.NessieSiteAgent.mcp.call('page_inspect', {}))
+    assert.equal(pageRead.status, 'observed', 'The first-party host publishes the live page dispatcher')
+
     await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
     const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
       'Protected Chat frame did not load')

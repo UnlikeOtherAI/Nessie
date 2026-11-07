@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { verifyCardOperations } from './card-operations.mjs'
+import { inspect, invoke, semantic, clickObserved, dispatched, fixtureState } from './page-driver.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -34,43 +35,6 @@ const settledDashboard = async (page) => {
       || Math.min(rect.bottom, other.bottom) - Math.max(rect.top, other.top) <= 0.5))
   }, undefined, { timeout: 3000 })
 }
-const inspect = async (page) => {
-  await page.locator('[data-ready], [data-testid="workflow-canvas"], [data-testid="workflow-designer-unavailable"]').first().waitFor()
-  return page.evaluate(async () => {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const snapshot = await window.__siteAgentCanvasTools.inspect()
-    if (snapshot.status === 'observed' && snapshot.value.capabilityStatus === 'ready') return snapshot.value
-    await new Promise((done) => setTimeout(done, 50))
-  }
-  throw new Error('current_capability_index_not_ready')
-  })
-}
-const invoke = async (page, name, args = {}) => {
-  const snapshot = await inspect(page)
-  const capability = snapshot.capabilities.find((candidate) => candidate.name === name)
-  assert.ok(capability, `Missing ${name}`)
-  const result = await page.evaluate(([ref, capabilityFingerprint, arguments_]) =>
-    window.__siteAgentCanvasTools.execute('page_tool_execute', { ref, capabilityFingerprint, arguments: arguments_ }),
-  [capability.ref, snapshot.capabilityFingerprint, args])
-  assert.equal(result.status, 'dispatched', `${name}: ${JSON.stringify(result)}`)
-  await page.waitForTimeout(100)
-  return result.value
-}
-const semantic = async (page, name) => {
-  const result = await invoke(page, name)
-  assert.equal(result.status, 'observed')
-  return result
-}
-const clickObserved = async (page, role, name) => {
-  const snapshot = await inspect(page)
-  const matches = snapshot.controls.filter((control) =>
-    control.role === role && control.name === name && !control.disabled)
-  assert.equal(matches.length, 1, `Expected one observed ${role}: ${name}`)
-  const result = await page.evaluate((ref) => window.__siteAgentCanvasTools.execute('page_click', { ref }), matches[0].ref)
-  assert.equal(result.status, 'dispatched', JSON.stringify(result))
-}
-const dispatched = (value) => assert.equal(value.status, 'dispatched', JSON.stringify(value))
-const fixtureState = (page) => page.evaluate(() => window.__canvasFixture)
 const admin = await startAdmin({ reuseExisting: false })
 let browser
 try {

@@ -37,6 +37,7 @@
     "test:e2e:site-agent-pilot": "node --max-old-space-size=5120 e2e/site-agent-pilot/run.mjs",
     "test:e2e:site-agent-recovery": "node --max-old-space-size=5120 e2e/site-agent-pilot/recovery-run.mjs",
     "test:e2e:site-agent-frame": "node --max-old-space-size=5120 e2e/site-agent-pilot/global-run.mjs",
+    "test:e2e:site-agent-cards": "node --max-old-space-size=5120 e2e/site-agent-canvases/cards-run.mjs",
     "test:e2e:site-agent-canvases": "node --max-old-space-size=5120 e2e/site-agent-canvases/run.mjs",
     "test:e2e:site-agent-editors": "node --max-old-space-size=5120 e2e/site-agent-editors/run.mjs",
     "test:e2e:site-agent-workbook": "node --max-old-space-size=5120 e2e/site-agent-pilot/workbook-run.mjs",
