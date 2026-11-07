@@ -1,5 +1,5 @@
 import { isProjectPublishedBodySharingHome } from '@nessie/schemas'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
 import { useConvertToSpreadsheet } from '../../../facades/knowledge/spreadsheet-hooks'
@@ -9,6 +9,7 @@ import { FileNodeViewer } from './FileNodeViewer'
 import { FileVersionUploadDialog } from './FileVersionUploadDialog'
 import { useKnowledge } from './KnowledgeProvider'
 import { PagePreview } from './PagePreview'
+import { useFileSiteAgent } from './useFileSiteAgent'
 
 // The whole IronCalc surface — the widget JS, its 72 kB stylesheet and the
 // 1.9 MB wasm — sits behind this one dynamic import. Nothing is fetched while a
@@ -74,9 +75,12 @@ export const KnowledgeDocumentPane = ({
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
   const reviewedVersion = (fullPage ?? page).latestVersion
+  const root = useRef<HTMLDivElement>(null)
+  useFileSiteAgent(root, fullPage ?? page, canWrite,
+    (file, baseVersionId) => fileVersionUpload.mutateAsync({ file, baseVersionId }))
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" ref={root}>
       {page.kind === 'package' ? (
         <Suspense fallback={<div className="p-4">{t('wireframe.opening')}</div>}>
           <WireframePane filesInMenu={packageFilesInMenu} page={page} canWrite={canWrite}

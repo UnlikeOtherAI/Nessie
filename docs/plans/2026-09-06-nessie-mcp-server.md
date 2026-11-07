@@ -200,14 +200,19 @@ a read-only source, `true` for an unreachable provider.
 | `nessie_doc_get` | `documents:read` |
 | `nessie_doc_create` | `documents:write` |
 | `nessie_doc_update` | `documents:write` |
+| `nessie_doc_source_read` | `documents_read` |
+| `nessie_doc_source_update` | `documents_write` |
+| `nessie_doc_package_read` | `documents_read` |
+| `nessie_doc_package_edit` | `documents_write` |
 
-**There is no publish tool, deliberately.** The HTTP route refuses publication
-outright for an agent actor — "agents draft; only a human may publish" — and
-sends them to an approval instead. An agent credential resolves as the human who
-approved it, so a publish tool here would walk straight past a gate written for
-exactly this kind of caller. Drafting and editing are the useful writes;
-publication stays a human act, and `nessie_doc_create` therefore always produces
-a draft.
+`nessie_doc_publish` requests the existing human approval; it never publishes
+directly. `nessie_doc_create` creates a draft.
+
+Uploaded files of every format retain their original bytes and use the source
+read/update tools; wireframes use atomic package deltas and native spreadsheets
+retain `nessie_sheet_*`. `nessie_doc_get` advertises the appropriate writers.
+Limits, access and version rules follow
+[document agent editing](../standards/document-agent-editing.md).
 
 `nessie_doc_update` accepts the `expectedRevision` the agent read. Supplying it
 turns a stale edit into a refusal the agent can act on rather than a silent
@@ -216,7 +221,7 @@ last-write-wins — the same choice the auto-saving editor gives a person.
 Writes are audited as the granting human with `via: 'mcp_agent_credential'`, so
 the log can tell a person's own edit from one their agent made for them.
 
-Publishing is `nessie_doc_publish`, behind its own scope (above).
+Publishing requests use `nessie_doc_publish`, which grants no publication authority.
 
 `nessie_doc_search` is not in this cut. It would need the embedding-backed
 search path, which fails closed on anything carrying a disclosure basis; worth

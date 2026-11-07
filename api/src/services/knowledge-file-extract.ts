@@ -1,10 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { isExtractableUpload, KnowledgeInferenceOriginError } from '@nessie/knowledge'
-import { enqueueKnowledgeFileExtraction, type KnowledgeFileExtractionInput } from '../services/knowledge-file-indexing.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { enqueueKnowledgeFileExtraction, type KnowledgeFileExtractionInput } from './knowledge-file-indexing.js'
+import { emitAuditEvent } from './audit.js'
 import {
   getKnowledgeInferenceActorContext,
-} from '../services/knowledge-inference-origin.js'
+} from './knowledge-inference-origin.js'
 
 // Which uploads are worth deterministic text extraction now lives in
 // @nessie/knowledge (`extractable.ts`), shared by this route, the worker's

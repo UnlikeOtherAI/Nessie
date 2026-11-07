@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 
 import { GcsStorageProvider, type GcsStorageClient } from '../gcs-storage.js'
-import { type PutStreamOptions, collectStream, StreamingStorage } from './base.js'
+import { type PutStreamOptions, type StorageByteRange, collectStream, StreamingStorage } from './base.js'
 
 /**
  * Legacy GCS backend. It is retained for compatibility but is NOT a production
@@ -27,8 +27,8 @@ export class GcsStorage extends StreamingStorage {
     return { bytesWritten: buffer.length }
   }
 
-  async getStream(key: string): Promise<Readable | null> {
-    const buffer = await this.provider.get(key)
+  async getStream(key: string, range?: StorageByteRange): Promise<Readable | null> {
+    const buffer = await this.provider.get(key, range)
     return buffer ? Readable.from(buffer) : null
   }
 
