@@ -7,6 +7,8 @@ export const selectedLedgerAccount = (session: FinanceSession) =>
   financeAccount(session, session.records.ledger.selectedAccountId) ?? financeAccount(session, 'main')!
 export const ledgerAccountFields = (screen: string, session: FinanceSession): Record<string, string> => {
   const account = selectedLedgerAccount(session)
+  if (screen === 'balance_adjust') return { input_823: account.id === 'main' ? '12340.67'
+    : ledgerAmount(accountBalanceMinor(session, account.id), account.currency), input_824: 'Opening cash discrepancy' }
   if (screen === 'account_edit') return { input_800: account.name, select_801: account.parentId ? 'Business accounts' : 'None' }
   if (screen === 'account_card_edit') {
     const card = financeAccount(session, 'card')!

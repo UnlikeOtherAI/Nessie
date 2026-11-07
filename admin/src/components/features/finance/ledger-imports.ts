@@ -1,10 +1,16 @@
 import { financeField, type FinanceCommand, type FinanceMovement, type FinanceSession,
   type FinanceTransition } from './finance-records'
-import { financeAccount, financeMovement, financeMovements, ledgerDate, ledgerDraftId, ledgerFailure, ledgerMinor,
+import { financeAccount, financeAccounts, financeMovement, financeMovements, ledgerDate, ledgerDraftId,
+  ledgerFailure, ledgerMinor,
   updateLedger, commitLedgerMovement, clearLedgerFields, ledgerMappingDefaults, type LedgerImport } from './ledger-model'
 import { ledgerAccountFromOption, ledgerAccountOption } from './ledger-transactions'
 
 export { ledgerMappingDefaults } from './ledger-model'
+export const ledgerImportFields = (screen: string, session: FinanceSession): Record<string, string> => {
+  if (screen !== 'import_upload') return {}
+  const account = financeAccounts(session).find(item => ['main', 'eur'].includes(item.id) && !item.archived)
+  return { select_1204: account ? ledgerAccountOption(session, account.id) : '' }
+}
 export const ledgerMappingFields = (session: FinanceSession): Record<string, string> => Object.fromEntries(
   Object.entries(ledgerMappingDefaults).map(([id, value]) => [id, financeField(session, 'import_mapping', id, value)]))
 const importSeeds = [
@@ -25,7 +31,7 @@ export const ledgerImportDate = (session: FinanceSession, iso: string): string =
 export const reviewedLedgerImport = (session: FinanceSession, variant: string): LedgerImport => {
   const id = ledgerDraftId(session, 'import_upload')
   const eur = variant === 'button_2258' || financeField(session, 'import_upload', 'select_1204',
-    ledgerAccountOption(session, 'main')) === ledgerAccountOption(session, 'eur')
+    ledgerImportFields('import_upload', session).select_1204) === ledgerAccountOption(session, 'eur')
   const account = financeAccount(session, eur ? 'eur' : 'main')!
   const make = (key: string, payee: string, date: string, amount: string, category: string,
     reference = `NOV-${key}`): FinanceMovement => ({ id: `${id}-${key}`, payee, date, amount, category,
@@ -63,7 +69,8 @@ export const reduceLedgerImports = (command: FinanceCommand, result: FinanceTran
     if (movement?.importId) session = updateLedger(session, { selectedImportId: movement.importId })
   }
   if (screen === 'import_upload' && nodeId === 'button_1207') {
-    const file = get('upload_1206'), account = ledgerAccountFromOption(session, get('select_1204', ledgerAccountOption(session, 'main')))
+    const file = get('upload_1206'), account = ledgerAccountFromOption(session,
+      get('select_1204', ledgerImportFields(screen, session).select_1204))
     if (!file.trim()) return ledgerFailure(session, screen, 'required')
     if (!/\.(csv|tsv|xlsx?|ods)$/i.test(file)) return ledgerFailure(session, screen, 'mapping')
     if (!account || account.archived) return ledgerFailure(session, screen, 'account')

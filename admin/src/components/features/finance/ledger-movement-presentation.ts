@@ -125,8 +125,11 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
         : [...new Set([movement.category, 'Office supplies', 'Software', 'Travel'])] } }
     if (['select_619', 'select_642', 'select_677', 'select_678'].includes(node.id)) {
       const movementCurrency = id === 'transaction_edit' ? movement?.currency : undefined
+      const transfer = id === 'transfer_new' ? session.records.ledger.transferReview : undefined
       const accounts = financeAccounts(session).filter(item => (!item.archived
-        || id === 'transaction_edit' && item.id === movement?.accountId)
+        || id === 'transaction_edit' && item.id === movement?.accountId
+        || node.id === 'select_677' && item.id === transfer?.fromId
+        || node.id === 'select_678' && item.id === transfer?.toId)
         && (!movementCurrency || movementCurrency === item.currency))
       return { ...node, props: { ...node.props, options: accounts.map(item => ledgerAccountOption(session, item.id)),
         ...node.id === 'select_642' ? { value: ledgerTransactionFields(id, session).select_642 } : {} } }
