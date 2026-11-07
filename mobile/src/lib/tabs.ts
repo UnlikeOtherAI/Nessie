@@ -22,6 +22,8 @@ export type TabDef = {
   path: string
   sfSymbol: SFSymbol
   materialIcon: MaterialIconName
+  /** Small PNG bytes resolved by the authenticated WebView for a project shortcut. */
+  iconDataUri?: string
   role?: TabRole
 }
 

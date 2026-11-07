@@ -5,10 +5,15 @@ import { readFile } from 'node:fs/promises'
 import { resolve, sep, extname } from 'node:path'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
+import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
 
-const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1'
-const fixtures = appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
-if (appearance) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
+const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
+const fixtures = projectIcons ? await createProjectIconsFixture()
+  : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
+if (appearance && !projectIcons) fixtures.preferences[0].navigationSections = {
+  [fixtures.teamId]: ['admin', 'channels', 'comms'],
+}
 const recentRequests = []
 const clientStates = []
 const clientErrors = []

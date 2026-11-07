@@ -49,6 +49,7 @@ export const IphoneNativeTabBar = ({
       getIcon={({ route }) => {
         if (route.key === 'more') return { sfSymbol: 'ellipsis' }
         const tab = tabs.find((item) => item.key === route.key)
+        if (tab?.iconDataUri) return { uri: tab.iconDataUri, width: 24, height: 24, scale: 3 }
         return tab ? { sfSymbol: tab.sfSymbol } : undefined
       }}
       navigationState={iphoneState}
