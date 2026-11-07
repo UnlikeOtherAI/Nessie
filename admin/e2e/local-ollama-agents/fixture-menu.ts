@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { isReactNativeWebView } from '../../src/lib/native-shell'
 import type { ChannelsMenuInput } from '../../src/layouts/admin-shell/channels-menu/input'
 
 /** A complete shell input for the real Channels row builder in this fixture. */
 export const useFixtureMenuInput = (): ChannelsMenuInput => {
-  const touch = window.matchMedia('(pointer: coarse)').matches
+  const touch = isReactNativeWebView()
   const { t: agents } = useTranslation('agents')
   const { t: common } = useTranslation('common')
   const { t: conversations } = useTranslation('agentConversations')
