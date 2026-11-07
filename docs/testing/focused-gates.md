@@ -996,3 +996,14 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+### Popover outside press
+
+Run `pnpm exec turbo run test:ui:popover-dismiss --filter=@nessie/admin --concurrency=2`
+with `DATABASE_URL` exported (the selected UI checks make no database calls).
+Run `pnpm --filter @nessie/admin test:e2e:popover-dismiss` locally and headless for
+mouse and touch dismissal, second-press activation, anchors, nested menus,
+higher dialogs, the production TabBar, dialog-owned menus and ContextMenu.
+Use an unused `NESSIE_ADMIN_PORT`; the suite refuses to reuse another server.
+`POPOVER_EVIDENCE_DIR` names an external screenshot directory. No layout or
+copy changes are expected. The Help/Chat rail keeps its existing behavior.

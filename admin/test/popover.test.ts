@@ -314,7 +314,7 @@ const mount = async ({
   const panel = dom.window.document.querySelector('[role="menu"]') as HTMLElement
   const press = async (target: HTMLElement) => {
     await act(async () => {
-      target.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+      target.dispatchEvent(new dom.window.MouseEvent('pointerdown', { bubbles: true, cancelable: true }))
     })
   }
 
@@ -327,16 +327,22 @@ const mount = async ({
       // Another overlay's own slot on the shared host, not inside this one's.
       const otherOverlay = dom.window.document.createElement('div')
       otherOverlay.className = 'admin-overlay-slot'
+      const surface = dom.window.document.createElement('div')
+      surface.style.zIndex = '80'
+      otherOverlay.appendChild(surface)
       panel.parentElement?.parentElement?.appendChild(otherOverlay)
-      return press(otherOverlay)
+      return press(surface)
     },
     touchOtherOverlay: async () => {
       // Another overlay's own slot on the shared host, not inside this one's.
       const otherOverlay = dom.window.document.createElement('div')
       otherOverlay.className = 'admin-overlay-slot'
+      const surface = dom.window.document.createElement('div')
+      surface.style.zIndex = '80'
+      otherOverlay.appendChild(surface)
       panel.parentElement?.parentElement?.appendChild(otherOverlay)
       await act(async () => {
-        otherOverlay.dispatchEvent(new dom.window.Event('touchstart', { bubbles: true, cancelable: true }))
+        surface.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true, cancelable: true }))
       })
     },
     pressOutside: () => press(outside),
