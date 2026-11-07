@@ -58,7 +58,7 @@ const references = async (sha256: string, signal: AbortSignal): Promise<Referenc
   if (!record(value) || value.schema !== 1 || !Array.isArray(value.notes)
     || !value.notes.every((note) => record(note) && typeof note.id === 'string' && ID.test(note.id)
       && typeof note.sha256 === 'string' && HEX.test(note.sha256))) invalid()
-  return value.notes as Reference[]
+  return (value as { notes: Reference[] }).notes
 }
 const note = async (ref: Reference, signal: AbortSignal): Promise<ReleaseNote> => {
   const value = await read('objects/' + ref.sha256 + '.json', signal, ref.sha256, 65_536)
