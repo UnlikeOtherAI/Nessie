@@ -10,7 +10,7 @@ import type {
   LocalInferenceSignedEnvelope, LocalInferenceTermination, ObservedLocalModel,
 } from '@nessie/schemas'
 
-import { followOwnerReconfiguredBindings } from './local-inference-binding-reconfiguration.js'
+import { followRunningLocalModels } from './local-inference-binding-reconfiguration.js'
 import {
   authorizeLocalInferenceDaemon,
   executorLocalInferenceDaemonStillAuthorized,
@@ -101,7 +101,7 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
     },
   })
   if (updated.count !== 1) return 'fenced'
-  await followOwnerReconfiguredBindings(tx, { hostId: host.id, inventory: input.heartbeat.inventory })
+  await followRunningLocalModels(tx, { hostId: host.id, inventory: input.heartbeat.inventory })
   return 'recorded'
 })
 
