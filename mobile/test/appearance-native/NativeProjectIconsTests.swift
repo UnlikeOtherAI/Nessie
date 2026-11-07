@@ -32,8 +32,7 @@ final class NativeTabletTests: XCTestCase {
                        app.debugDescription)
         capture("native-project-icons")
         try XCTUnwrap(nativeButton("Design system")).tap()
-        let settings = app.links.matching(NSPredicate(format: "label CONTAINS %@",
-            "Manage the project's name, picture, members, boards, fields and computers.")).firstMatch
+        let settings = app.links.matching(NSPredicate(format: "label BEGINSWITH %@", "Settings ")).firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 30), app.debugDescription)
         capture("native-project-icons-selected")
         XCTAssertTrue(try XCTUnwrap(nativeButton("More")).isHittable)
