@@ -50,7 +50,7 @@ export const reduceReceiptDecisions = (command: FinanceCommand, transition: Fina
     session = discardReceiptDraft(putReceipt(session, { ...receipt, status: 'Deleted', movementId: undefined,
       values: Object.fromEntries(Object.keys(receipt.values).map(key => [key, ''])) as ReceiptFields,
       lines: [], history: [{ title: 'Receipt deleted', text: '' }],
-      sources: receipt.sources.map(source => ({ ...source, available: false })) }), receipt.id)
+      sources: receipt.sources.map(source => ({ ...source, available: false, blob: undefined })) }), receipt.id)
     session = setReceiptLineEditor(session, receipt.id, undefined)
     if (['office', 'office-email'].includes(receipt.id)) {
       const sibling = getReceipt(session, receipt.id === 'office' ? 'office-email' : 'office')!

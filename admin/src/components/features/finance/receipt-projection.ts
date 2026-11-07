@@ -129,6 +129,7 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
       text: `${title(receipt)} · ${amount(receipt)} · ${values.date} · ${values.category} · ${receipt.status}`
         + `${values.due ? ` · due ${values.due}` : ''} · ${receipt.movementId ? 'Transaction linked' : 'No transaction linked'}`
         + (receipt.id === 'locked' && receipt.reviewMethod === 'manual'
+          && !receipt.sources.some(source => source.id === receipt.sourceId && source.origin === 'picked')
           ? ' · Locked_invoice.pdf remains encrypted; reviewed against paper.' : ''),
     } }
     if (id === 'receipt_saved' && node.component === 'paragraph') return { ...node, props: { ...node.props,

@@ -7,12 +7,18 @@ import { projectTemplateFields, projectTemplateRecord } from './template-record'
 import { projectPreferencesRecord } from './preferences-record'
 import type { FinanceSession } from './finance-records'
 import type { MockScreen } from './mock-types'
+import { projectReceiptIntake } from './intake-projection'
+import { projectReceiptSources } from './receipt-source'
+import { projectIntakeRule } from './intake-rules'
 
-export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
+export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
+  screens: Record<string, MockScreen> = {}): MockScreen => {
   let screen = projectReceiptRecord(source, id, session)
   screen = projectLedgerRecord(screen, id, session)
   screen = projectBusinessRecord(screen, id, session)
   screen = projectReportRecord(screen, id, session)
   screen = projectTemplateFields(projectTemplateRecord(screen, id, session), id, session)
-  return projectScheduleForm(projectPreferencesRecord(screen, id, session), id, session)
+  screen = projectScheduleForm(projectPreferencesRecord(screen, id, session), id, session)
+  screen = projectIntakeRule(screen, id, session)
+  return projectReceiptSources(projectReceiptIntake(screen, id, session), id, session, screens)
 }

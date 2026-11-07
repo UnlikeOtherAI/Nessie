@@ -99,6 +99,7 @@ export const reduceReceiptRecord = (command: FinanceCommand, transition: Finance
     session = discardReceiptDraft(session, receipt.id)
     destination = receiptHome(receipt.id, session)
   }
+  if (nodeId === 'button_303' && !receiptDirty(session, screen)) destination = 'receipts'
   const pending = session.records.receipts.pendingLeave
   if (pending && ['button_442', 'button_443', 'button_444', 'receipt-leave-save', 'receipt-leave-discard',
     'receipt-leave-keep'].includes(nodeId)) {
@@ -126,7 +127,7 @@ export const reduceReceiptRecord = (command: FinanceCommand, transition: Finance
     session = associateReceiptMovement(session, receipt.id, 'office')
     session = { ...session, state: { ...session.state, finance_movement: 'office' } }
   }
-  if (['button_3393', 'section_3400', 'button_3404'].includes(nodeId)) {
+  if (['button_3393', 'section_3400'].includes(nodeId)) {
     const unlink = nodeId === 'button_3393'
     if (screen.startsWith('new_transaction_')) {
       const task = session.records.receipts.movementTask
