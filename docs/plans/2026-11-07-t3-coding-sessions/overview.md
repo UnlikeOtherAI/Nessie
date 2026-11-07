@@ -66,6 +66,24 @@ executor `18f9051fbad098de9f39a99696b58ff88c334729`, and T3
 `0.1.7` does not prove that source identity. Coordinator C02 reports published
 v0.1.7 source as `322f6544dfad0a3c8a0c8cbecf2c7f7874b14268`; do not substitute it.
 
+The executor integration now includes C02's
+[`65ab712` lower-state checkpoint](https://github.com/UnlikeOtherAI/nessie-executor/commit/65ab712ee864620e88ff092c2fa701831c5c36dd).
+It supplies verified source preparation, importable build helpers and the real
+event/receipt/projection/outbox layers. Nine source checks and a synthetic
+SQLite proof passed on Maxis with Node 24.19.0. The proof covers atomic commit,
+same-command replay, rollback without publication, shared outbox wakeups and
+sequence resume. The current capsule digest is
+`6ec4dc60aa5b92dabbf69c55b408b1db87d77d0a132cbc1fbca61daa0b4f7096`.
+It does not establish higher orchestration, lifecycle, retained-session import,
+provider execution, packaged Node 22 support or mobile compatibility. Contracts
+and engine must share one resolver, dependency root and Effect singleton in the
+final runtime; independently bundled proof modules are not runtime payloads.
+
+C01's canonical UOA session admission and sharing repair is integrated from
+`d9a6ac83fe794ee5e470f44842a1473be8e18ed9`. Its 19 focused checks included five
+PostgreSQL cases with no skips. Full API typecheck and live UOA/browser/provider
+verification remain open. Neither foundation advertises T3 session parity.
+
 All R01–R20 reports were read, after `coordinator-decisions.md`. Their read-only
 location is
 `C:\Users\ondre\.t3\worktrees\Nessie\t3-7a4698a9\.artifacts\t3-session-research`.
