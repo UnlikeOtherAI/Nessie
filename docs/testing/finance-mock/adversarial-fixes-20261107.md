@@ -58,3 +58,11 @@ execution, financial integration or database coverage is claimed. The original
 failing reports remain in the [Sol audit](adversarial-sol-20261107.md) and
 [Opus audit](adversarial-review-2026-11-07.md); their results describe the reviewed
 base, not the corrected implementation.
+
+The production-image gate exposed an eager Finance import that exceeded the
+initial bundle budget. Revision `e2496e88ccf0a55fe9f3ebea3c23143569f24906` loads
+the menu on entry to Finance, preserving its scenario state. The lint-gated
+production build now passes: initial raw JavaScript is 4,519,857 bytes against
+the unchanged 4,800,000-byte limit. Both 27-expectation replays and all three
+real-entry fixture flows pass after this change. The entry replay also holds
+and releases the menu request to inspect its shared loading skeleton.
