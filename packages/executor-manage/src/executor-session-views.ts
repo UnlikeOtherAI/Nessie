@@ -11,8 +11,13 @@ import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
 import { requireHostSession, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
 import { prepareSessionActions, exchangeSessionActions } from './executor-session-actions.js'
+import { writeExecutorSessionAlerts } from './executor-session-alerts.js'
+import {
+  diffExecutorSessions, snapshotExecutorSessions, type ExecutorSessionTransition,
+} from './executor-session-changes.js'
 
 const VIEW_TTL_MS = 30_000
+const NOT_WAITING = { pendingKind: null, pendingCount: null, pendingAnswerable: null, pendingSince: null }
 
 export const readExecutorSessionView = async (
   prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, actor: AuthorizedActionContext,
@@ -38,10 +43,18 @@ export const readExecutorSessionView = async (
   }
 }
 
-/** Signed outbound relay: persistent metadata, short-lived encrypted screens and viewer demand. */
+/**
+ * Signed outbound relay: persistent metadata, short-lived encrypted screens and viewer demand.
+ *
+ * A session whose status or pending summary this report moved is handed to
+ * `onSessionChanges` after the transaction commits, for the realtime push
+ * (docs/executor-protocol/live-sessions.md → "Intake"); its owner's alerts are
+ * written inside the transaction. A failed push never fails the report.
+ */
 export const exchangeExecutorSessionViews = async (
   prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, input: ExecutorSessionViewExchange,
   now = new Date(), admission?: HumanAuthorityAdmission,
+  options: { onSessionChanges?: (changes: ExecutorSessionTransition[]) => Promise<void> } = {},
 ) => {
   const { signature, ...payload } = input
   const control = { ...input, signature, payload, type: 'session_view' as const }
@@ -49,7 +62,10 @@ export const exchangeExecutorSessionViews = async (
   await authorizeExecutorDaemonControlCall(prisma, control, async () => undefined, now)
   const actions = input.conversationVersion === 1
     ? await prepareSessionActions(prisma, input.executorId, admission, now) : []
-  return authorizeExecutorDaemonControlCall(prisma, control, async (tx) => {
+  let changes: ExecutorSessionTransition[] = []
+  const offers = await authorizeExecutorDaemonControlCall(prisma, control, async (tx) => {
+    const reportedIds = (input.sessions ?? []).map((session) => session.sessionId)
+    const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
     for (const session of input.sessions ?? []) {
       const { sessionId, ownerKey, title, root, agent, status } = session
       const inventory = input.inventory ? { inventoryId: input.inventory.id,
@@ -59,6 +75,11 @@ export const exchangeExecutorSessionViews = async (
         ...(session.totalCostUsd === undefined ? {} : { totalCostUsd: session.totalCostUsd }),
         ...(session.lastTurnEndedAt === undefined ? {} : { lastTurnEndedAt: session.lastTurnEndedAt
           ? new Date(session.lastTurnEndedAt) : null }),
+        // Absent means waiting on nobody: a daemon that knows the field omits it then, and one that
+        // does not never set it.
+        pendingKind: session.pending?.kind ?? null, pendingCount: session.pending?.count ?? null,
+        pendingAnswerable: session.pending?.answerable ?? null,
+        pendingSince: session.pending ? new Date(session.pending.since) : null,
       }
       // A UUID's owner is immutable; an unrelated report cannot redirect an existing share.
       await tx.executorHostSession.createMany({
@@ -97,7 +118,7 @@ export const exchangeExecutorSessionViews = async (
           // A report that arrives late never ends a session a newer one already named.
           reportedAt: { lte: new Date(input.observedAt) },
         },
-        data: { status: 'closed' },
+        data: { status: 'closed', ...NOT_WAITING },
       })
     }
     await tx.executorHostSession.updateMany({
@@ -122,6 +143,9 @@ export const exchangeExecutorSessionViews = async (
     }
     const actionOffers = await exchangeSessionActions(tx, input.executorId, encryptionSecret,
       actions, input.receipts ?? [], now)
+    const diff = await diffExecutorSessions(tx, input.executorId, before, reportedIds)
+    await writeExecutorSessionAlerts(tx, input.executorId, diff.moved, now)
+    changes = diff.changed
     return { ...(input.conversationVersion === 1 ? { actions: actionOffers } : {}),
       requests: await tx.executorHostSession.findMany({
       where: { executorId: input.executorId, requestedUntil: { gt: now } },
@@ -129,5 +153,11 @@ export const exchangeExecutorSessionViews = async (
       orderBy: { requestedUntil: 'desc' }, take: 8,
     }) }
   }, now)
+  if (changes.length && options.onSessionChanges) {
+    await options.onSessionChanges(changes).catch((error: unknown) => {
+      console.error('[executor] session change push failed:', error instanceof Error ? error.message : String(error))
+    })
+  }
+  return offers
 }
 

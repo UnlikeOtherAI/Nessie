@@ -11,7 +11,13 @@
   "row": {
     "label": "{{title}} — {{program}} en {{computer}}",
     "title": "{{program}} en la carpeta {{folder}}",
-    "waiting": "Esperando una entrada"
+    "waiting": "Esperando una entrada",
+    "pending": {
+      "approval": "Necesita aprobación",
+      "question": "Tiene una pregunta",
+      "secret": "Pide un secreto"
+    },
+    "pendingElsewhere": "Esperando aprobación en {{program}}"
   },
   "filter": {
     "label": "Acotar la lista",
@@ -124,7 +130,7 @@
     "retry": "Reintentar",
     "statusError": "No se pudo cargar el estado de entrega.",
     "unavailable": "No puedes enviar mensajes a esta sesión desde Nessie. Continúa en su cliente original en {{computer}}.",
-    "readOnly": "Solo lectura. Solo la persona que conectó {{computer}} puede enviar entradas.",
+    "readOnly": "Solo lectura. Solo la persona que conectó {{computer}} puede responder solicitudes o enviar entradas.",
     "role": {
       "user": "Entrada",
       "assistant": "Asistente",
@@ -144,7 +150,9 @@
     "hint": {
       "managed": "Envía tu mensaje al agente de programación. Conserva sus permisos.",
       "queue": "Añade un mensaje a la cola del cliente Codex original. Nessie no puede confirmar cuándo se leerá.",
-      "push": "Envía un mensaje experimental a la sesión de Claude Code en ejecución. Nessie no puede confirmar su lectura."
+      "push": "Envía un mensaje experimental a la sesión de Claude Code en ejecución. Nessie no puede confirmar su lectura.",
+      "decline": "Al enviar, rechazas la solicitud de arriba y {{program}} recibe tu mensaje como su siguiente instrucción.",
+      "secret": "Pega un secreto solo en su propio campo de arriba: un mensaje pasa a formar parte de la conversación."
     },
     "delivery": {
       "pending": "Esperando a que {{computer}} confirme la entrega…",
@@ -160,6 +168,115 @@
     "remoteComputer": "el ordenador remoto",
     "connected": "Conectado a {{computer}}",
     "disconnected": "{{computer}} no responde. Podrás enviar cuando vuelva a conectarse.",
-    "interruptRequested": "Interrupción solicitada en {{computer}}."
+    "interruptRequested": "Interrupción solicitada en {{computer}}.",
+    "declinePlaceholder": "Dile a {{program}} qué hacer en su lugar",
+    "declineSend": "Rechazar y enviar"
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Te necesita",
+      "waiting": "En espera",
+      "elsewhere": "En espera",
+      "answered": "Respondida",
+      "cancelled": "Cancelada",
+      "expired": "Caducada",
+      "sending": "Enviando",
+      "sent": "Enviada"
+    },
+    "asks": {
+      "command": "{{program}} quiere ejecutar un comando",
+      "file_change": "{{program}} quiere cambiar archivos",
+      "permission": "{{program}} pide usar una herramienta",
+      "question": "{{program}} tiene una pregunta",
+      "secret": "{{program}} necesita un secreto"
+    },
+    "command": {
+      "folder": "Carpeta: {{folder}}"
+    },
+    "files": {
+      "label": "Archivos",
+      "add": "Nuevo",
+      "update": "Modificado",
+      "delete": "Eliminado",
+      "move": "Movido",
+      "diff": "Ver los cambios"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Aprobar",
+        "accept_for_session": "Aprobar para esta sesión"
+      },
+      "allow": {
+        "accept": "Permitir",
+        "accept_for_session": "Permitir para esta sesión"
+      },
+      "decline": "Rechazar",
+      "cancel": "Detener el turno"
+    },
+    "question": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "submit": "Enviar",
+      "progress": "Pregunta {{index}} de {{count}}",
+      "secretHelp": "Se oculta mientras escribes. Nessie no volverá a mostrarlo."
+    },
+    "secret": {
+      "where": "Se guarda en {{destination}} en {{computer}}. Nunca aparece en esta conversación y Nessie no lo conserva.",
+      "whereEnv": "Se guarda como {{envName}} en {{destination}} en {{computer}}. Nunca aparece en esta conversación y Nessie no lo conserva.",
+      "whereComputer": "Se envía directamente a {{computer}}. Nunca aparece en esta conversación y Nessie no lo conserva.",
+      "save": "Guardar en {{destination}}",
+      "send": "Enviar"
+    },
+    "elsewhere": {
+      "approval": "Esperando aprobación en {{program}} en {{computer}}. Respóndela allí.",
+      "answer": "Esperando una respuesta en {{program}} en {{computer}}. Respóndela allí."
+    },
+    "offline": "Podrás responder cuando {{computer}} vuelva a conectarse.",
+    "delivery": {
+      "pending": "Esperando a que {{computer}} confirme tu respuesta…",
+      "accepted": "{{computer}} aceptó tu respuesta.",
+      "failed": "{{computer}} rechazó tu respuesta, así que no se aplicó nada. Responde de nuevo o comprueba la sesión en {{computer}}.",
+      "outcome_unknown": "Nessie no pudo confirmar que {{computer}} recibiera tu respuesta. Si la solicitud sigue esperando aquí, respóndela otra vez; {{computer}} solo acepta una respuesta.",
+      "expired": "Tu respuesta caducó antes de que {{computer}} la confirmara. Si la solicitud sigue esperando aquí, respóndela otra vez."
+    },
+    "refusal": {
+      "notPending": "Esta solicitud ya se respondió, se canceló o caducó, así que tu respuesta no se aplicó.",
+      "notAnswerable": "Solo {{program}} en {{computer}} puede responder a esta solicitud, así que tu respuesta no se aplicó. Respóndela allí.",
+      "alreadyAnswered": "Ya hay otra respuesta a esta solicitud en camino a {{computer}}, quizá desde otra pestaña, así que la tuya no se envió. Si la solicitud sigue esperando después, responde de nuevo.",
+      "invalid": "Esa respuesta no encaja con lo que se pidió, así que no se envió. Revisa la solicitud y responde de nuevo.",
+      "unavailable": "{{computer}} no responde ahora mismo, así que tu respuesta no se envió. Responde de nuevo cuando vuelva a conectarse.",
+      "other": "Nessie rechazó tu respuesta, así que no se aplicó nada. Revisa la solicitud y responde de nuevo si sigue esperando."
+    },
+    "settled": {
+      "accept": "Lo aprobaste.",
+      "accept_for_session": "Lo aprobaste para el resto de la sesión.",
+      "decline": "Lo rechazaste.",
+      "cancel": "Lo rechazaste y detuviste el turno.",
+      "answered": "Respondida.",
+      "answeredElsewhere": "Respondida en {{program}} en {{computer}}.",
+      "secretSaved": "Guardado en {{destination}}.",
+      "secretSent": "Enviado a {{computer}}.",
+      "interrupted": "Cancelada porque se interrumpió el turno.",
+      "cancelled": "Cancelada.",
+      "providerExited": "Caducó porque {{program}} se detuvo.",
+      "computerRestarted": "Caducó porque {{computer}} se reinició.",
+      "expired": "Caducada.",
+      "approved": "Aprobado.",
+      "approvedForSession": "Aprobado para el resto de la sesión.",
+      "declined": "Rechazado.",
+      "declinedAndStopped": "Rechazado, y el turno se detuvo."
+    },
+    "earlier_one": "{{count}} solicitud anterior",
+    "earlier_other": "{{count}} solicitudes anteriores"
+  },
+  "notice": {
+    "approval": "{{program}} necesita tu aprobación",
+    "question": "{{program}} tiene una pregunta para ti",
+    "secret": "{{program}} necesita un secreto tuyo",
+    "finished": "{{program}} ha terminado",
+    "failed": "{{program}} se detuvo con un error",
+    "body": "{{title}} · {{computer}}",
+    "open": "Abrir sesión",
+    "turnEnded": "{{program}} espera tu siguiente mensaje"
   }
 }

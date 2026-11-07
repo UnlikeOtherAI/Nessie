@@ -1,6 +1,6 @@
 import { MailChangedEventSchema } from './mail-events.js'
 import { CommsUpdatedEventSchema, CommsContactsUpdatedEventSchema } from './comms-realtime.js'
-import { ExecutorStatusChangedSchema } from './executor-realtime.js'
+import { ExecutorSessionChangedSchema, ExecutorStatusChangedSchema } from './executor-realtime.js'
 import { FolderSyncRealtimeUpdateSchema } from '@nessie/executor-protocol/executor-folder-sync-person'
 import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
 import { z } from 'zod'
@@ -62,6 +62,7 @@ export const WsEventNameSchema = z.enum([
   'executor.lease.changed',
   'executor.status.changed',
   'executor.inventory.changed',
+  'executor.session.changed',
   'executor.folder_sync',
   'integration.run.updated',
   'integration.product.updated',
@@ -173,6 +174,11 @@ export const WsEventSchema = z.union([
   z.object({
     type: z.literal('event'), event: z.literal('executor.inventory.changed'),
     data: z.object({}).strict(), ts: TimestampSchema,
+  }),
+  // A coding session's status or wait changed; only people who may watch it are addressed.
+  z.object({
+    type: z.literal('event'), event: z.literal('executor.session.changed'),
+    data: ExecutorSessionChangedSchema, ts: TimestampSchema,
   }),
   // A computer's folder sync changed; only its owner's sockets are addressed.
   z.object({

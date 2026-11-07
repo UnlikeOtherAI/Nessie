@@ -1,8 +1,8 @@
 # Dev — the coding work running on your computers
 
 Dev is a top-level section, below Projects in the rail, that lists every piece
-of coding work running on the computers this reader can reach and lets them
-watch one as it happens. It is the human-facing surface over a machinery that
+of coding work running on the computers this reader can reach, lets them
+watch one as it happens, and lets its owner answer what it asks. It is the human-facing surface over a machinery that
 was already complete: the executor has detected, inventoried, inspected and
 streamed coding sessions for some time, and the only place a person could find
 them was a machine-management page under Admin › Computers.
@@ -13,26 +13,145 @@ actually doing right now" is a question people ask about their work, not about
 their hardware, so the answer now lives beside Projects rather than inside the
 settings for a laptop.
 
-## What it is, and what it deliberately is not
+## What it is: a window the owner can answer through
 
-**It is a window.** A person opens Dev to see what is happening, to tell a
-stuck task from a finished one, and to stop something that should not be
-running. The live view is read-only, as the executor's terminal viewer has
-always been — *"the viewer is read-only… different viewers never resize or
-type into the process"*
-([terminal sessions](../executor-protocol/terminal-sessions.md)) — and the API
-exposes no route by which a person could send input to a session. Nothing in
-Dev offers to type, and `admin/e2e/dev/run.mjs` asserts that no field on the
-watch screen does.
+A person opens Dev to see what is happening, to tell a stuck task from a
+finished one, and to answer what a session asks of them. Coding agents stop to
+ask their owner things — run this command, change these files, use this tool,
+answer these questions, give me this key — and a session that waits on a
+person who is not looking at the terminal waits for nothing. Dev is where that
+person finds out and answers, modelled on T3 Code.
 
-**It is not a cockpit.** Nessie's thesis is that agents are colleagues who
-drive the work themselves; a person who wants to drive an agent directly
-already has T3 Code, Conductor or their own terminal, and Nessie is an MCP
-server those can read tickets from. Letting a person take over a live session
-from a web page is a real capability and a real security decision — external
-sessions are owner-only and excluded from sharing precisely because they are
-somebody's own terminal — so it is made on purpose or not at all, never by
-drifting into it one control at a time.
+Who may do what is the session view's own answer (`canInteract`), never a
+second decision in the admin:
+
+- **The owner** — the person who connected the computer, whom every session on
+  it acts as — answers each request from the session's page and may send input
+  where the provider allows it (`sendMode`: send, queue or push) and interrupt
+  a managed turn (`canInterrupt`).
+- **Somebody the session is shared with** reads the same conversation and the
+  same request cards, without a button or a field. The page says only the
+  person who connected the computer can answer.
+- **A raw terminal** is still only watched: the terminal viewer runs with stdin
+  disabled and no route carries a keystroke
+  ([terminal sessions](../executor-protocol/terminal-sessions.md));
+  `admin/e2e/dev/run.mjs` asserts that the only field on that screen is the
+  terminal library's accessibility helper, into which typing changes nothing.
+
+Taking over a live session is still not Dev's job. Answering a request is a
+bounded decision the provider itself offers; the wire contract for requests,
+answers and delivery is
+[live sessions](../executor-protocol/live-sessions.md).
+
+### Request cards
+
+A session's requests (`conversation.requests`, pending first, then recently
+settled) are cards at the end of its conversation, directly above the
+composer: settled ones first, oldest first, then one card per pending request.
+They are `ChatCardShell` cards in the agent cards' own classes, and a question
+or a secret uses the agent cards' own choice and secret blocks
+(`AgentCardChoice`, `AgentCardSecret`) rather than look-alikes.
+
+| Kind | What the card shows | The owner's controls |
+| --- | --- | --- |
+| `command` | The agent's justification, the exact command in a code block, its folder | The provider's `decisions`, in its order: Approve, Approve for this session, Decline, Stop the turn |
+| `file_change` | Each file with its change kind; the diff behind Show the changes | The same decisions |
+| `permission` | The tool and a readable rendering of its input | Allow, Allow for this session, Decline |
+| `question` | One question at a time (Question N of M): options as radio buttons or checkboxes, a free-text answer where allowed, a masked field for a secret question | Previous, Next, Submit; Decline where the provider offers it |
+| `secret` | What is asked, why, and where it will be saved (`destination`, `envName`) | A masked field, Save to the destination, Decline |
+
+A request Nessie cannot answer — one held by the session's own client, found
+open on the computer (`answerable: false`) — shows its card with no controls
+and says to answer it in that program on that computer. A settled card keeps its
+title and says what happened: approved, declined, answered (here or in the
+program itself), cancelled because the turn was interrupted, or expired because
+the agent stopped or the computer restarted. Which decision was made is known
+only to the page that made it; after a reload the card says Answered.
+
+**Answers travel as actions.** An answer is an `answer` action on the existing
+actions route, named by an id the page chose, and shows the same delivery
+states as a message: waiting for the computer to confirm, accepted, refused,
+couldn't confirm, expired. When the server never confirmed it had the action,
+Retry repeats the same id (`useTrackedSessionAction`, shared with the
+composer). A refusal, an unconfirmable answer or an expired one brings the
+buttons back while the request still waits, because the computer answers each
+request once and refuses a second answer.
+
+**When Nessie refuses an answer outright** (a 4xx with an error code, from
+the actions route itself), nothing was stored and the same id would be refused
+again, so there is no Retry (`actionRefusal`). The card says what happened and
+what to do, and the page reads the session view again at once, so the card
+beneath the sentence shows where the request really stands:
+
+| Code | The card says | What the page then shows |
+| --- | --- | --- |
+| `EXECUTOR_SESSION_REQUEST_NOT_PENDING` | The request had already been answered, cancelled or expired | The settled card, saying how it ended |
+| `EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE` | Only the session's own program can answer it; answer there | The card with no buttons, held by its client |
+| `EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED` | Another answer, perhaps from another tab, is on its way; answer again if it still waits after that | The buttons, for when that answer fails |
+| `EXECUTOR_SESSION_ANSWER_INVALID` | The answer does not fit what was asked | The buttons |
+| `EXECUTOR_STATE_TRANSITION_INVALID` | The computer is not answering; answer again when it reconnects | The buttons, disabled until it does |
+
+A refused answer is remembered as refused, never as the page's own
+(`answeredHere`): a card that settles afterwards says what really happened
+rather than "You approved this", and a message typed afterwards may decline it
+again. A decline sent from the composer is refused the same way, and its text
+stays in the field.
+
+**A secret leaves the page as it is sent.** The field is cleared on Save, the
+value is held only until the server has the action (for a Retry of the same
+id), and nothing draws it again. The suite asserts the value is absent from the
+page after sending.
+
+**A message declines a waiting approval.** While an approval Nessie can answer
+waits, the composer says that sending declines it and gives the agent the
+message as its next instruction (`decline` with `feedback`), as the coding
+clients themselves do.
+
+### Live, not polled
+
+Every change a computer reports about a session — its status, or what it waits
+on its owner for — arrives as `executor.session.changed` on the tab's activity
+socket, addressed to everyone who may watch the session and carrying no
+content. The shell's executor subscription (`facades/executors/realtime.ts`)
+patches the Dev column's row in place, reads the list again only for a session
+it has not listed, and invalidates the session's page and the computer's
+session lists. While the socket is connected the column re-reads every 60
+seconds as a fallback; without it, every 10 seconds as before.
+
+The event is live-only and never replayed, so a change made while the tab was
+disconnected would otherwise wait for that fallback. Every handshake — the
+first, and each one after the socket reconnects — re-reads every executor
+query instead (`applyExecutorRealtimeMessage` on `subscribed`, the mechanism
+computer presence already used), which puts the column and an open session's
+page right the moment the socket is back.
+
+A row that waits on its owner says so first on its second line — Needs
+approval, Has a question, Asks for a secret, or Waiting for approval in Codex
+when only the session's own client can answer — and sorts first in Active
+sessions. Only a wait the reader can answer here carries the alert badge; a
+shared session's or another client's is news, not a task.
+
+When one of the reader's own sessions starts waiting on an answer they can
+give, finishes its turn or fails, the shell's existing toast says so with Open
+session (`DevSessionNotificationBridge`) — unless they are on that session's
+page, the session is shared with them, or focus mode is on. Each wait is told
+once.
+
+### The bell and the push switch
+
+The toast reaches a tab that is open. The owner's bell keeps what happened
+for when they were away: the server writes an `executor_session` row for the
+computer's pairing owner when a session starts waiting on them, finishes its
+turn, fails or closes ([live sessions](../executor-protocol/live-sessions.md#alerts)).
+The bell's own row (`AlertRow`) says why it rang first, then the session and
+its computer by their current names — "Needs your approval: Rename the board
+column menu on Studio Mac", or Has a question, Asks for a secret, Finished its
+turn, Failed, Closed — and opens `/dev/:executorId/:sessionId` through the
+bell's shared alert link (`getAlertLink`), so the answer is one press away.
+
+Settings › Notifications carries **Coding sessions** beside the other push
+switches (`pushCodingSessions`, absent means on); it silences the ring on the
+person's devices, never the bell row.
 
 ## Four sections: Computers, Active, Idle, Finished
 
@@ -90,12 +209,14 @@ Three rules it was written to, which the next attempt should keep:
 One route: `GET /api/executor-sessions`, the cross-machine list, asked without
 a computer. The server decides which work this reader may watch — their own and
 what somebody shared with them — so nothing in the section narrows it a second
-time. `useDevTasks` takes the newest page (100) every 10 seconds and says so
-when there is older work behind it; a computer's own Sessions tab pages through
-the rest properly.
+time. `useDevTasks` takes the newest page (100), applies live changes as they
+arrive and re-reads every 60 seconds while the activity socket is connected
+(every 10 seconds without it), and says so when there is older work behind it;
+a computer's own Sessions tab pages through the rest properly.
 
 The watch screen reads the session view
-(`GET /api/executors/:id/coding-sessions/:sid/view`) for the live screen, and —
+(`GET /api/executors/:id/coding-sessions/:sid/view`) for the live screen, the
+conversation and its requests, and —
 only when the reader administers that computer — the machine's own session list
 for the owner key a Close needs and for the ticket a task belongs to.
 
@@ -107,10 +228,16 @@ Active sessions, Needs you first:
 
 | Group | Statuses | Why it is its own group |
 | --- | --- | --- |
-| Needs you | `waiting_for_input` | The only group that is a request |
+| Needs you | `waiting_for_input`, or any open status with `pending` | The only group that is a request |
 | Running | `starting`, `working` | Live work, no action needed |
 | Idle | `unknown` | A saved conversation whose live state the computer cannot see |
 | Finished | `interrupted`, `failed`, `closed` | History |
+
+A session with `pending` needs its reader whatever its status says: Codex
+waiting on an approval is still `working`, and a session found open on the
+computer stays `unknown` until it is answered there. Inside the group, what the
+reader can answer here comes first, then any other wait, then work that only
+waits for its next message.
 
 `unknown` is idle and never running. Counting it as running once filled a
 computer's "running" list with days-old Codex history, which is also why Idle
@@ -130,10 +257,30 @@ list is where that question is asked.
 ## Verification
 
 `pnpm --filter @nessie/admin test:e2e:dev` draws every state over mock data at
-1280 and 390 px into `e2e/screenshots/dev`, and pins the two decisions the
-column exists to make: live work is listed while parked work waits behind its
-own fold, and the watch screen's only text field is the terminal library's own
-accessibility helper, into which typing changes nothing.
+1280 and 390 px into `e2e/screenshots/dev`, and pins the decisions the section
+is built on: live work is listed while parked work waits behind its own fold; a
+raw terminal's only text field is the terminal library's own accessibility
+helper; only the owner gets request buttons, and none appear for a request held
+by its own client; approve, decline with a message, question navigation, a
+secret absent from the page once sent, Retry repeating the same action id, and
+every delivery state. With `live=1` the fixture runs the shell's executor
+subscription and toasts over a stub activity socket, and the suite checks that a
+change moves the column without a list re-read, is told only to the owner of
+a session that is not on screen, and that a change made while the socket was
+dropped reaches the column as soon as it reconnects
+(`admin/e2e/dev/live-sessions.mjs`). With `refuse=<code>` the actions route
+refuses each answer as the server does, and the suite checks each sentence,
+the absence of Retry and the state the re-read finds. `bell=1` puts the real
+bell over one row per reason and opens a session from it; `page=notifications`
+draws the settings page and presses the Coding sessions switch
+(`admin/e2e/dev/attention-checks.mjs`). The decisions without a browser are
+unit tests: `admin/test/dev-live-sessions.test.ts` and
+`admin/test/dev-session-requests.test.ts`; the bell row's wording in every
+locale is the local-only UI test `admin/test/alert-row-executor-session.test.ts`
+(`pnpm --filter @nessie/admin test:ui`).
+
+Pictures of the change, before and after, are in
+`docs/evidence/dev-live-sessions/`.
 
 This gate is catalogued here rather than in
 [focused gates](../testing/focused-gates.md), which is at its 1000-line cap:

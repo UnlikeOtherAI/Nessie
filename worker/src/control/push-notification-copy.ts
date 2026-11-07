@@ -39,6 +39,11 @@ export type PushCopyKey =
   | 'clientsPausedTitle'
   | 'clientsServicePausedTitle'
   | 'clientsAttentionBody'
+  | 'codingSessionWaitingTitle'
+  | 'codingSessionTurnTitle'
+  | 'codingSessionFailedTitle'
+  | 'codingSessionClosedTitle'
+  | 'codingSessionBody'
   | 'incomingCallTitle'
   | 'incomingCallBody'
   | 'deepwaterResult'
@@ -75,6 +80,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'A Clients channel needs reconnecting', clientsHelpTitle: 'An agent needs help with a customer',
     clientsServicePausedTitle: 'A customer service stopped',
     clientsPausedTitle: 'Automatic replies to a customer are paused', clientsAttentionBody: 'Open it to see what needs doing.',
+    codingSessionWaitingTitle: 'A coding session needs your answer', codingSessionTurnTitle: 'A coding session finished its turn',
+    codingSessionFailedTitle: 'A coding session failed', codingSessionClosedTitle: 'A coding session ended', codingSessionBody: 'Open it to see where it stands.',
     incomingCallTitle: 'Incoming call', incomingCallBody: '{{actor}} is calling in {{channel}}',
     deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
     deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
@@ -103,6 +110,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'A Clients channel needs reconnecting', clientsHelpTitle: 'An agent needs help with a customer',
     clientsServicePausedTitle: 'A customer service stopped',
     clientsPausedTitle: 'Automatic replies to a customer are paused', clientsAttentionBody: 'Open it to see what needs doing.',
+    codingSessionWaitingTitle: 'A coding session needs your answer', codingSessionTurnTitle: 'A coding session finished its turn',
+    codingSessionFailedTitle: 'A coding session failed', codingSessionClosedTitle: 'A coding session ended', codingSessionBody: 'Open it to see where it stands.',
     incomingCallTitle: 'Incoming call', incomingCallBody: '{{actor}} is calling in {{channel}}',
     deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
     deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
@@ -131,6 +140,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'Kanál v sekci Klienti je třeba znovu připojit', clientsHelpTitle: 'Agent potřebuje pomoc se zákazníkem',
     clientsServicePausedTitle: 'Zákaznická služba se zastavila',
     clientsPausedTitle: 'Automatické odpovědi zákazníkovi jsou pozastavené', clientsAttentionBody: 'Otevřete upozornění a zjistěte, co je potřeba udělat.',
+    codingSessionWaitingTitle: 'Programovací relace čeká na vaši odpověď', codingSessionTurnTitle: 'Programovací relace dokončila svůj krok',
+    codingSessionFailedTitle: 'Programovací relace selhala', codingSessionClosedTitle: 'Programovací relace skončila', codingSessionBody: 'Otevřete ji a podívejte se, jak na tom je.',
     incomingCallTitle: 'Příchozí hovor', incomingCallBody: '{{actor}} vám volá v kanálu {{channel}}',
     deepwaterResult: 'Výzkum DeepWater byl dokončen.', deepwaterFailed: 'Výzkum DeepWater nebyl dokončen.',
     deepwaterBlocked: 'Výzkum DeepWater vyžaduje vaši pozornost, než jej bude možné uložit.', deepwaterIdentityChanged: 'Znovu se přihlaste, aby mohl výzkum DeepWater pokračovat.',
@@ -159,6 +170,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'Ein Kanal in Klienten muss neu verbunden werden', clientsHelpTitle: 'Ein Agent braucht Hilfe bei einer Kundenanfrage',
     clientsServicePausedTitle: 'Ein Kundenservice wurde angehalten',
     clientsPausedTitle: 'Automatische Antworten in einem Kundengespräch sind pausiert', clientsAttentionBody: 'Öffne die Benachrichtigung, um zu sehen, was zu tun ist.',
+    codingSessionWaitingTitle: 'Eine Coding-Sitzung wartet auf deine Antwort', codingSessionTurnTitle: 'Eine Coding-Sitzung hat ihren Schritt abgeschlossen',
+    codingSessionFailedTitle: 'Eine Coding-Sitzung ist fehlgeschlagen', codingSessionClosedTitle: 'Eine Coding-Sitzung wurde beendet', codingSessionBody: 'Öffne sie, um den aktuellen Stand zu sehen.',
     incomingCallTitle: 'Eingehender Anruf', incomingCallBody: '{{actor}} ruft in {{channel}} an',
     deepwaterResult: 'Deine DeepWater-Recherche ist abgeschlossen.', deepwaterFailed: 'Deine DeepWater-Recherche wurde nicht abgeschlossen.',
     deepwaterBlocked: 'Deine DeepWater-Recherche benötigt deine Aufmerksamkeit, bevor sie gespeichert werden kann.', deepwaterIdentityChanged: 'Melde dich erneut an, damit deine DeepWater-Recherche fortgesetzt werden kann.',
@@ -187,6 +200,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'Un canal de Clients doit être reconnecté', clientsHelpTitle: 'Un agent a besoin d’aide avec un client',
     clientsServicePausedTitle: 'Un service client s’est arrêté',
     clientsPausedTitle: 'Les réponses automatiques à un client sont en pause', clientsAttentionBody: 'Ouvrez la notification pour voir ce qu’il faut faire.',
+    codingSessionWaitingTitle: 'Une session de code attend votre réponse', codingSessionTurnTitle: 'Une session de code a terminé son tour',
+    codingSessionFailedTitle: 'Une session de code a échoué', codingSessionClosedTitle: 'Une session de code est terminée', codingSessionBody: 'Ouvrez-la pour voir où elle en est.',
     incomingCallTitle: 'Appel entrant', incomingCallBody: '{{actor}} vous appelle dans {{channel}}',
     deepwaterResult: 'Votre recherche DeepWater est terminée.', deepwaterFailed: 'Votre recherche DeepWater n’est pas terminée.',
     deepwaterBlocked: 'Votre recherche DeepWater a besoin de vous avant de pouvoir être enregistrée.', deepwaterIdentityChanged: 'Reconnectez-vous pour permettre à votre recherche DeepWater de continuer.',
@@ -215,6 +230,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'Un canale di Clienti deve essere ricollegato', clientsHelpTitle: 'Un agente ha bisogno di aiuto con un cliente',
     clientsServicePausedTitle: 'Un servizio clienti si è fermato',
     clientsPausedTitle: 'Le risposte automatiche a un cliente sono in pausa', clientsAttentionBody: 'Apri la notifica per vedere cosa occorre fare.',
+    codingSessionWaitingTitle: 'Una sessione di codice attende la tua risposta', codingSessionTurnTitle: 'Una sessione di codice ha terminato il suo turno',
+    codingSessionFailedTitle: 'Una sessione di codice non è riuscita', codingSessionClosedTitle: 'Una sessione di codice è terminata', codingSessionBody: 'Aprila per vedere a che punto è.',
     incomingCallTitle: 'Chiamata in arrivo', incomingCallBody: '{{actor}} ti sta chiamando in {{channel}}',
     deepwaterResult: 'La tua ricerca DeepWater è terminata.', deepwaterFailed: 'La tua ricerca DeepWater non è terminata.',
     deepwaterBlocked: 'La tua ricerca DeepWater ha bisogno di te prima di poter essere salvata.', deepwaterIdentityChanged: 'Accedi di nuovo per permettere alla tua ricerca DeepWater di continuare.',
@@ -243,6 +260,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     clientsReconnectTitle: 'Hay que volver a conectar un canal de Clientes', clientsHelpTitle: 'Un agente necesita ayuda con un cliente',
     clientsServicePausedTitle: 'Un servicio para clientes se ha detenido',
     clientsPausedTitle: 'Las respuestas automáticas a un cliente están en pausa', clientsAttentionBody: 'Abre la notificación para ver qué hay que hacer.',
+    codingSessionWaitingTitle: 'Una sesión de código espera tu respuesta', codingSessionTurnTitle: 'Una sesión de código terminó su turno',
+    codingSessionFailedTitle: 'Una sesión de código falló', codingSessionClosedTitle: 'Una sesión de código se cerró', codingSessionBody: 'Ábrela para ver cómo va.',
     incomingCallTitle: 'Llamada entrante', incomingCallBody: '{{actor}} te está llamando en {{channel}}',
     deepwaterResult: 'Tu investigación de DeepWater ha terminado.', deepwaterFailed: 'Tu investigación de DeepWater no ha terminado.',
     deepwaterBlocked: 'Tu investigación de DeepWater necesita tu atención antes de poder guardarse.', deepwaterIdentityChanged: 'Vuelve a iniciar sesión para que tu investigación de DeepWater pueda continuar.',

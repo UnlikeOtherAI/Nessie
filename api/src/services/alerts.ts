@@ -10,6 +10,7 @@ import {
   type PaginationMeta,
   ClientsAttentionSummarySchema,
   ExecutorFolderSyncAlertSummarySchema,
+  ExecutorSessionAlertMetadataSchema,
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -52,6 +53,7 @@ const alertInclude = {
   },
   productTeamEnablement: { select: { team: { select: { name: true } } } },
   agentListingVersion: { select: { id: true, number: true, listing: { select: { name: true, slug: true } } } },
+  executorHostSession: { select: { title: true, executor: { select: { label: true } } } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
@@ -99,6 +101,15 @@ const budgetAlertSummary = (
     period: marker.period,
     scopeName: names.get(budgetScopeKey(marker)) ?? null,
     scopeType: marker.scopeType,
+  }
+}
+
+const executorSessionSummary = (alert: AlertWithRelations): UserAlertRecord['executorSession'] => {
+  const metadata = ExecutorSessionAlertMetadataSchema.safeParse(alert.metadata)
+  if (!metadata.success || !alert.executorSessionId) return null
+  return {
+    reason: metadata.data.reason, pendingKind: metadata.data.pendingKind, sessionId: alert.executorSessionId,
+    title: alert.executorHostSession?.title ?? null, executorLabel: alert.executorHostSession?.executor.label ?? null,
   }
 }
 
@@ -210,6 +221,10 @@ const mapAlertRecord = (
         executorId: alert.executorId ?? null,
         executorFolderSync: ExecutorFolderSyncAlertSummarySchema.safeParse(alert.metadata).data ?? null,
       }
+    : {}),
+  // Which session on which computer, by the names they have now, and why.
+  ...(alert.kind === 'executor_session'
+    ? { executorId: alert.executorId ?? null, executorSession: executorSessionSummary(alert) }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,

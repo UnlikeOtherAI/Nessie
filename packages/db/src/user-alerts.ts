@@ -415,6 +415,33 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       ],
     },
     {
+      // A coding session on a private computer (docs/executor-protocol/live-sessions.md):
+      // its pairing owner's alone, while they still own the computer. A wait
+      // surfaces only while the session still waits on something they can
+      // answer, so answering it — anywhere — stops it surfacing with nothing
+      // to delete; a finished turn, a failure or a close is history and stays.
+      // Removing the computer, or the session row, cascades the row away.
+      kind: 'executor_session',
+      executor: {
+        is: {
+          organizationId: input.organizationId,
+          pairingOwnerUserId: input.userId,
+          removedAt: null,
+          scopeKind: 'private',
+          status: { not: 'revoked' },
+        },
+      },
+      OR: [
+        {
+          metadata: { path: ['reason'], equals: 'waiting' },
+          executorHostSession: { is: { pendingKind: { not: null }, pendingAnswerable: true } },
+        },
+        { metadata: { path: ['reason'], equals: 'turn_finished' } },
+        { metadata: { path: ['reason'], equals: 'failed' } },
+        { metadata: { path: ['reason'], equals: 'closed' } },
+      ],
+    },
+    {
       // The Agent Store (docs/plans/2026-10-05-agent-store/03-architecture.md
       // → "Alerts and audit"). A public submission waiting is every
       // super-admin's while it waits: the first decision stops it surfacing on

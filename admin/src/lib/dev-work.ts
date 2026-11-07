@@ -1,6 +1,6 @@
 import type {
   ExecutorCodingAgentName, ExecutorCodingSessionStatus, ExecutorHostSessionListSchema,
-  ExecutorRecordResponse,
+  ExecutorRecordResponse, ExecutorSessionPendingSummary,
 } from '@nessie/schemas'
 import type { z } from 'zod'
 
@@ -22,6 +22,12 @@ export type DevTask = {
   /** Found already open on the computer rather than started from Nessie. */
   existing: boolean
   id: string
+  /**
+   * What it has stopped to ask its owner, without any of the content — an
+   * approval, a question or a secret, and whether Nessie can answer it.
+   * `null` when it is waiting on nobody, or its computer is too old to say.
+   */
+  pending: ExecutorSessionPendingSummary | null
   /** The named folder on that computer it was started in. */
   root: string
   /** Somebody else's work, shared with this reader. */
@@ -60,15 +66,25 @@ const STAGES: Record<ExecutorCodingSessionStatus, DevStage> = {
 
 type HostSession = z.infer<typeof ExecutorHostSessionListSchema>[number]
 
+/**
+ * A session that has stopped to ask its owner something needs them, whatever
+ * its wire status says: Codex waiting on an approval is still `working`, and a
+ * session found open on the computer is `unknown` until it is answered there.
+ */
+export const devStageOf = (
+  status: ExecutorCodingSessionStatus, pending: ExecutorSessionPendingSummary | null,
+): DevStage => pending && STAGES[status] !== 'finished' ? 'attention' : STAGES[status]
+
 export const toDevTask = (session: HostSession): DevTask => ({
   agent: session.agent,
   computer: session.executorLabel,
   computerId: session.executorId,
   existing: session.origin === 'external',
   id: session.sessionId,
+  pending: session.pending ?? null,
   root: session.root,
   shared: session.shared,
-  stage: STAGES[session.status],
+  stage: devStageOf(session.status, session.pending ?? null),
   status: session.status,
   title: session.title,
   totalCostUsd: session.totalCostUsd ?? null,
@@ -80,13 +96,29 @@ export const toDevTask = (session: HostSession): DevTask => ({
 export const devTaskPath = (computerId: string, taskId: string): string =>
   `/dev/${encodeURIComponent(computerId)}/${encodeURIComponent(taskId)}`
 
-/** Newest report first inside each group, which is the order work came back in. */
-const byNewest = (left: DevTask, right: DevTask): number => right.updatedAt.localeCompare(left.updatedAt)
+/**
+ * How soon a task needs this reader: an answer only they can give here, then
+ * any other wait — another client's, or somebody else's session — then the
+ * rest.
+ */
+const urgency = (task: DevTask): number => !task.pending ? 2 : task.pending.answerable && !task.shared ? 0 : 1
+
+/**
+ * Newest report first inside each group, which is the order work came back
+ * in — except that work waiting on an answer comes first, longest-waiting
+ * first.
+ */
+const byUrgency = (left: DevTask, right: DevTask): number => {
+  const rank = urgency(left) - urgency(right)
+  if (rank) return rank
+  if (left.pending && right.pending) return left.pending.since.localeCompare(right.pending.since)
+  return right.updatedAt.localeCompare(left.updatedAt)
+}
 
 export const groupDevTasks = (tasks: readonly DevTask[]): Record<DevStage, DevTask[]> => {
   const groups: Record<DevStage, DevTask[]> = { attention: [], running: [], idle: [], finished: [] }
   for (const task of tasks) groups[task.stage].push(task)
-  for (const stage of DEV_STAGES) groups[stage].sort(byNewest)
+  for (const stage of DEV_STAGES) groups[stage].sort(byUrgency)
   return groups
 }
 

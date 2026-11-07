@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkAttention } from './attention-checks.mjs'
+import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
 
 /**
  * Pictures of the Dev section over mock data, in each state a person can be
@@ -12,7 +14,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *
  * It also pins the two decisions the column exists to make — that live work
  * is listed and parked work is folded away, and that owner input follows provider
- * capabilities while shared and raw-terminal views remain read-only.
+ * capabilities while shared and raw-terminal views remain read-only — and,
+ * through `./live-sessions.mjs`, what a session asks its owner and how live
+ * changes reach the page.
  */
 const output = resolve(REPO_ROOT, 'e2e/screenshots/dev')
 const SCREENS = [
@@ -34,6 +38,7 @@ const SCREENS = [
   { headline: 'Readings appear when', name: 'computer-offline', query: 'page=computer&computer=11111111-0000-4000-8000-000000000003' },
   { headline: 'system readings yet', name: 'computer-unavailable', query: 'page=computer&readings=none' },
   { headline: 'not available', name: 'computer-missing', query: 'page=computer&computer=missing' },
+  ...REQUEST_SCREENS,
 ]
 const openSection = async (scope, label) => {
   const header = scope.locator('.sidebar-menu-header-press').filter({ hasText: label })
@@ -60,6 +65,8 @@ try {
       // Older work is behind the page that was read, so its button closes
       // Finished, the section that starts folded.
       if (screen.name === 'list-paged') await openSection(surface, 'Finished sessions')
+      // A fold the picture is about is opened first.
+      if (screen.open) await surface.getByText(screen.open, { exact: true }).click({ timeout: 60_000 })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       if (screen.name === 'list-paged') {
         await surface.getByText('Waiting for input', { exact: false }).waitFor()
@@ -109,11 +116,11 @@ try {
     'finished work is folded away until it is asked for')
   await page.getByRole('button', { name: /Finished sessions/ }).first().click()
   await page.getByText('Email signature merge fields').first().waitFor({ timeout: 30_000 })
-  // The watch screen is a window, not a cockpit. Two facts, both pinned
-  // here because the whole section is designed around them: there is no
-  // composer, and the one text field the terminal library creates for screen
-  // readers takes nothing — the viewer runs with stdin disabled, and no API
-  // route would carry a keystroke anywhere even if it did.
+  // A raw terminal is watched, never typed into. Two facts, both pinned
+  // here: a session without a conversation has no composer, and the one text
+  // field the terminal library creates for screen readers takes nothing — the
+  // viewer runs with stdin disabled, and no API route would carry a keystroke
+  // anywhere even if it did.
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some&page=watch`, { timeout: 90_000 })
   const terminal = page.getByTestId('executor-terminal-screen')
   await terminal.waitFor({ timeout: 60_000 })
@@ -198,6 +205,8 @@ try {
   assert.equal(await page.locator('main').getAttribute('data-fixture-path'), '/admin/computers')
   assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '?create=private')
   await context.close()
+  await checkLiveSessions(browser, output)
+  await checkAttention(browser, output)
   console.log(`Dev pictures taken: ${output}`)
 } finally {
   await browser.close()
