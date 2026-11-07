@@ -36,8 +36,9 @@ The rules below are the standing implementation contract.
   points at it. It is prepared and saved by that person alone — a
   built-in has no editor — and runs only in a conversation they are the sole
   reader of; anywhere else the built-in runs on its shared model. Choosing any
-  other model for it, or the shared one, revokes the binding. Ownership,
-  policy or key changes fence the binding and every older host epoch.
+  other model for it, or the shared one, revokes the binding. Ownership and
+  key changes fence the binding and every older host epoch; the live
+  local-model setting is enforced at every use.
 
 The executor's owner-configured OpenAI-compatible extension is specified in
 [Executor OpenAI endpoints](../plans/2026-10-09-executor-openai-endpoints.md).
@@ -74,7 +75,8 @@ re-pins anything.
   authority and refuses with *not shared with this team* when it is off. The
   run proof is then the asking teammate's own (`preparePersonalInferenceRunAuthority`
   for them, so UOA decides their live membership of the selected team), the
-  editor proof stays the owner's original Save proof, and the share is read
+  editor proof is one of the owner's open sign-ins in that team
+  ([standing grant](#execution-and-storage)), and the share is read
   again inside the dispatch transaction (`sourceStillAuthorized`). Turning the
   share off, the owner leaving the team, the teammate leaving it, or the binding
   being fenced stops the next generation. There is no cloud fallback: a refused
@@ -292,23 +294,44 @@ Settings edits that retain the selected local binding (for example, changing
 effort) omit the activation field. Only a newly chosen local model submits a
 binding for activation; an active binding is never prepared again.
 
-A binding keeps the proof of the session that saved it, and every run and
-availability read re-proves it; a later login never restores it. When that
-proof is refused — the saving sign-in ended or was signed out, the choice was
-saved in another team, a forced sign-out — the run refuses and tells the owner
-to sign in again and press Choose again in the agent's Settings → Model (the
-worker logs the closed refusal code), and availability is
-`offline` with `needs_reauthorization`, shown as "Local model needs choosing
-again". Only a UOA outage is `unknown`. The model read behind that field treats its
-UOA display names as optional, so a refused name lookup never blanks the
-stored choice and hides the control. The agent page's Settings → Model then
-offers **Choose again**, and choosing the stored local model again (the button
-or the picker) prepares and saves a new binding under the current session; this
-is the one case where the same model is prepared twice. A built-in's private
-choice is repaired the same way, by its own person, and is never moved to a
-cloud model in the meantime. The requesting run's own proof is checked first:
-when UOA refuses the requester's current session (`PERSONAL_RUN_PROOF_REQUIRED`)
-the notice says to sign out and sign in again rather than to repair the model.
+**A saved choice is a standing grant: it lasts until its owner changes or
+removes it.** Save proves the exact sign-in that pressed it. After that, every
+run and availability read admits the owner with one of their own *open*
+sign-ins in the agent's team (`listOpenUoaSignIns`, `@nessie/runtime`): a proof
+whose refresh family still holds a live UOA session whose current local token is
+unrevoked and unexpired and whose `AuthSession` was not revoked, the session's
+current proof first, then newest, at most three. UOA still decides each proof through
+the ordinary human admission, and the chosen proof's custody row is locked and
+rechecked when the run consumes it. Signing out on the device that saved it,
+that session expiring, switching devices or a sign-out everywhere therefore
+never undoes the choice. Another person's proof, another team's, a failed
+login's unlinked reference or a signed-out session's proof is never used. A
+legacy binding saved before proofs were captured is admitted the same way.
+
+The live local-model setting is read at every use, so disabling it stops runs
+and re-enabling it resumes them. The organisation's policy version is only
+Save's compare-and-swap token: every write of that setting advances it, at any
+level and even unchanged, so it no longer fences active bindings.
+
+When none of the owner's open sign-ins in that team is accepted — they are
+signed out everywhere, or UOA refuses each one — the code is
+`LOCAL_MODEL_OWNER_SIGN_IN_REQUIRED`. Availability is `unknown` with
+`entitlement_unavailable`, and a run refuses with a notice telling the owner to
+sign in to Nessie in that team, or a teammate that it works again once the
+owner signs in. It is never "choose again": the choice is intact and heals as
+soon as the owner signs in. A UOA outage is also `unknown`. The requesting
+run's own proof is checked first: when UOA refuses the requester's current
+session (`PERSONAL_RUN_PROOF_REQUIRED`) the notice says to sign out and sign in
+again rather than to repair the model.
+
+**Choose again** in the agent's Settings → Model remains only for a binding a
+real change fenced: an ownership change (`needs_rebinding`), a missing or
+mismatched source, or a ChatGPT host whose account changed. Choosing the stored
+local model again prepares and saves a new binding under the current session.
+A built-in's private choice is repaired the same way, by its own person, and is
+never moved to a cloud model in the meantime. The model read behind that field
+treats its UOA display names as optional, so a refused name lookup never blanks
+the stored choice and hides the control.
 
 ## Presence and surfaces
 

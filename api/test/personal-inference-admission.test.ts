@@ -29,7 +29,16 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
   })
 }
 
-for (const revoked of ['setting', 'generation', 'policy_version', 'binding', 'region', 'shared_origin',
+dbTest('an unrelated local-model settings save leaves a queued private choice claimable', async t => {
+  const f = await personalAdmissionFixture(t)
+  // Every write of the setting advances the version; only the live setting decides at use.
+  await f.prisma.localInferencePolicyVersion.update({
+    where: { organizationId: f.seed.organizationId }, data: { version: { increment: 1 } },
+  })
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+})
+
+for (const revoked of ['setting', 'generation', 'binding', 'region', 'shared_origin',
   'missing_proof', 'changed_source', 'claim_fence', 'unknown_private_author'] as const) {
   dbTest(`${revoked} refuses queued private bytes before decryption, lease or provider spend`, async t => {
     const f = await personalAdmissionFixture(t)
@@ -41,9 +50,6 @@ for (const revoked of ['setting', 'generation', 'policy_version', 'binding', 're
     })
     if (revoked === 'generation') await f.prisma.localInferenceResource.update({ where: { id: f.resource.id },
       data: { inferenceSource: { ...f.source, accountGeneration: 2 } } })
-    if (revoked === 'policy_version') await f.prisma.localInferencePolicyVersion.update({
-      where: { organizationId: f.seed.organizationId }, data: { version: { increment: 1 } },
-    })
     if (revoked === 'binding') await f.prisma.agent.update({ where: { id: f.seed.agentId },
       data: { provider: 'openai', model: 'paid-model', localInferenceBindingId: null } })
     if (revoked === 'region') await f.prisma.scopedSetting.create({ data: { organizationId: f.seed.organizationId,
