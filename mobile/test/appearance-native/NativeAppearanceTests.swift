@@ -33,6 +33,8 @@ final class NativeTabletTests: XCTestCase {
         let retry = app.buttons["Retry"]
         if retry.waitForExistence(timeout: 3) { retry.tap() }
         XCTAssertTrue(app.buttons["Admin"].waitForExistence(timeout: 90))
+        let remove = app.buttons["Remove Website launch shortcut"]
+        if remove.exists { remove.tap() }
         if let clients = nativeButton("Clients"), let channels = nativeButton("Channels"),
            clients.frame.midX < channels.frame.midX {
             app.buttons["Move Channels up"].tap()
@@ -57,16 +59,24 @@ final class NativeTabletTests: XCTestCase {
         app.buttons["Add shortcut"].tap()
         let up = app.buttons["Move Website launch up"]
         XCTAssertTrue(up.waitForExistence(timeout: 30))
-        for _ in 0..<6 {
+        for step in 0..<6 {
             XCTAssertTrue(up.isEnabled)
             up.tap()
-            let saved = NSPredicate { _, _ in up.isEnabled }
-            XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: saved, evaluatedWith: app)], timeout: 15), .completed)
+            if step < 5 {
+                let saved = NSPredicate { _, _ in up.isEnabled }
+                XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: saved, evaluatedWith: app)], timeout: 15), .completed)
+            }
         }
         waitForOrder(["Website launch", "Admin", "Clients", "Channels", "More"])
         capture("native-project-shortcut")
         try XCTUnwrap(nativeButton("Website launch")).tap()
-        XCTAssertTrue(app.buttons["More"].isHittable)
+        XCTAssertTrue(try XCTUnwrap(nativeButton("More")).isHittable)
+        let opened = NSPredicate { [self] _, _ in
+            app.staticTexts.matching(identifier: "Website launch").allElementsBoundByIndex.contains {
+                $0.isHittable && $0.frame.midY < 200
+            }
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: opened, evaluatedWith: app)], timeout: 30), .completed)
         capture("native-project-opened")
     }
 }
