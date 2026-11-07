@@ -35,6 +35,7 @@ import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage
 import { createCommsContactAgentOperation } from './services/comms/contacts/agent-operations.js'
 import { createThoughtService } from './services/thoughts.js'
 import { createLocalInferenceRelayHub } from './services/local-inference-wake.js'
+import { createExecutorDaemonWakeHub } from './services/executor-daemon-wake.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
 import { createSiteAgentDecisionClient, type SiteAgentDecisionClient } from './services/site-agent-decision-client.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
@@ -212,8 +213,13 @@ export const buildApp = async (
   //     docs/deployment/request-timing.md), and size with NESSIE_DB_POOL_MAX.
   const memoryPool = realtimeHub.pool
   // This replica's local-inference transport: host sockets, worker channels and their wake-ups.
-  const localInferenceRelay = createLocalInferenceRelayHub({ listener: createPgListener(databaseUrl), prisma,
+  // One LISTEN client for both: the local-inference relay owns and closes it, so
+  // the doorbell hub below is closed first.
+  const pgListener = createPgListener(databaseUrl)
+  const localInferenceRelay = createLocalInferenceRelayHub({ listener: pgListener, prisma,
     workerSecret: resolveInternalServiceConfig().serviceSecret })
+  // This replica's executor daemon doorbells (docs/executor-protocol/live-sessions.md).
+  const executorDaemonWake = createExecutorDaemonWakeHub({ listener: pgListener })
   const messageMemoryCaptureConfig = sharedModelClient
     ? { pool: memoryPool, modelClient: sharedModelClient, ...(decisionClient ? { decisionClient } : {}) }
     : null
@@ -280,6 +286,7 @@ export const buildApp = async (
   // so there is no second `end()` here), then Prisma disconnects.
   app.addHook('onClose', async () => {
     siteAgentDecisionClient?.close()
+    executorDaemonWake.close()
     await localInferenceRelay.close()
     await realtimeHub.close()
     await disconnectPrismaClient()
@@ -346,6 +353,7 @@ export const buildApp = async (
     // captured secrets, and an identity scoped to it could read them all.
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
     localInferenceRelay,
+    executorDaemonWake,
   }
 
   registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime })
