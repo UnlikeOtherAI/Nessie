@@ -6,7 +6,9 @@ and agent assignment, unassignment, denied scope/access, directory failure and
 managed-source refusal. The local headless admin
 `test:e2e:site-agent-cards` journey drives the production page MCP dispatcher
 for ticket/epic opening and independent column scrolling on desktop and phone, including
-read-only boards and stale/private/hidden targets. Keep
+read-only boards and stale/private/hidden targets. An overflowing Archived track
+must expose its column and card references, reach/open its last card, and refuse
+moves into its synthetic column. Keep
 `SITE_AGENT_CANVAS_EVIDENCE_DIR` outside the checkout. Repeat with
 `SITE_AGENT_CARDS_NATIVE=1` and `CHROMIUM_PATH` to operate those same real cards
 through installed Chrome’s native WebMCP `getTools`/`executeTool`; absence fails
