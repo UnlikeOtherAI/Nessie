@@ -26,7 +26,8 @@ const controls = (screen: MockScreen, session: FinanceSession): MockNode[] =>
   && node.props?.variant !== 'link')
 const money = (minor: number, currency = 'GBP') => financeMoney(minor / 100, currency)
 const table = (id: string, rows: Record<string, string>[], columns = ['Field', 'Value']): MockNode => ({
-  id, component: 'table', props: { columns: columns.map((label, index) => ({ key: `c${index}`, label })), rows },
+  id, component: 'table', props: { columns: columns.map((label, index) => ({ key: `c${index}`, label })), rows,
+    ...columns.length === 2 ? { presentation: 'facts' } : {} },
 })
 const summary = (session: FinanceSession, record: Invoice): string => {
   if (record.status === 'draft') return `Draft · ${money(invoiceTotals(record).total, record.currency)}`
