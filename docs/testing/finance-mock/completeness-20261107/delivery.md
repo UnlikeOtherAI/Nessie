@@ -337,6 +337,15 @@ These reports compare checkpoint `2b95de5b` with pinned reference code. Each rep
 
 | Finding | Functional gap | Disposition |
 | --- | --- | --- |
+| [C02-001](code-round-2/02-receipt-review.md) | P1: Saved receipt values do not drive all receipt surfaces | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-002](code-round-2/02-receipt-review.md) | P1: Manual Save does not create or correct a receipt | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-003](code-round-2/02-receipt-review.md) | P1: Bulk operations ignore the selected receipts and category | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-004](code-round-2/02-receipt-review.md) | P1: Applying receipt filters returns the unfiltered dataset | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-005](code-round-2/02-receipt-review.md) | P1: Invalid amounts can be marked Ready; error edits are discarded | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-006](code-round-2/02-receipt-review.md) | P1: A linked receipt can open an unrelated imported movement | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-007](code-round-2/02-receipt-review.md) | P2: Cancel and ordinary leave paths do not apply receipt decisions | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-008](code-round-2/02-receipt-review.md) | P1: Receipt deletion leaves an editable alias and processing entry | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C02-009](code-round-2/02-receipt-review.md) | P1: Create transaction from a Ready receipt saves nothing new | Open: pinned-code reproduction integrated; implementation and browser verification required. |
 | [C04-005](code-round-2/04-receipt-duplicates-conflicts.md) | P1: a reviewed OfficeLab match opens a previously selected imported transaction | Open: pinned-code reproduction integrated; implementation and browser verification required. |
 | [C04-001](code-round-2/04-receipt-duplicates-conflicts.md) | P1: selecting Email copy still fails canonical/alternate identity on normal reopening | Open: pinned-code reproduction integrated; implementation and browser verification required. |
 | [C04-002](code-round-2/04-receipt-duplicates-conflicts.md) | P1: Continue rewrites a confirmed duplicate decision before the person confirms again | Open: pinned-code reproduction integrated; implementation and browser verification required. |
@@ -368,3 +377,14 @@ These reports compare checkpoint `2b95de5b` with pinned reference code. Each rep
 | [C12-005](code-round-2/12-reconciliation.md) | P1: Card and EUR Finish have no retained result or account doorway | Open: pinned-code reproduction integrated; implementation and browser verification required. |
 | [C12-006](code-round-2/12-reconciliation.md) | P2: Progress, investigation and account readback disagree | Open: pinned-code reproduction integrated; implementation and browser verification required. |
 | [C12-007](code-round-2/12-reconciliation.md) | P2: Reopen accepts a reason but retains no decision history | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-001](code-round-2/19-reports-preferences.md) | P1: category drafts cross record identities and archive reviews identify the wrong record | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-002](code-round-2/19-reports-preferences.md) | P1: seeded category saves and two archive paths still only navigate | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-003](code-round-2/19-reports-preferences.md) | P1: report period and currency never reach a report, source list or retry | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-004](code-round-2/19-reports-preferences.md) | P1: new local cash entries never change report totals, categories, balances or activity | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-005](code-round-2/19-reports-preferences.md) | P2: repaired Office supplies drill-down includes unrelated new movements | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-006](code-round-2/19-reports-preferences.md) | P2: all eleven analysis inputs are ignored by Preview and Save | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-007](code-round-2/19-reports-preferences.md) | P2: saved reporting preferences have no consumers | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-008](code-round-2/19-reports-preferences.md) | P2: ordinary tag creation always claims November was saved | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-009](code-round-2/19-reports-preferences.md) | P2: successful rate correction disagrees with its owning list and chart | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-010](code-round-2/19-reports-preferences.md) | P2: invalid dated rates can save non-finite report amounts | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C19-011](code-round-2/19-reports-preferences.md) | P2: mailbox reconnect/check never leaves the initial expired state | Open: pinned-code reproduction integrated; implementation and browser verification required. |
