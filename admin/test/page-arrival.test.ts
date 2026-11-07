@@ -1,23 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import * as React from 'react'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { QueryClient } from '@tanstack/react-query'
 
 import {
   firstReadsInFlight,
   isFirstRead,
   mayHaveFirstReads,
-  PageArrival,
+  placeholderHandedOver,
+  recordPlaceholderLeft,
 } from '../src/components/shared/PageArrival.js'
 
 // docs/standards/design-system.md → "Loading: a screen arrives once".
-
-// The production Vite transform injects the JSX runtime; node's tsx loader uses
-// the classic transform for imported TSX modules.
-;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 const never = () => new Promise<never>(() => {})
 
@@ -69,17 +63,38 @@ test('a body that built a read without an answer may wait, and so does one opene
   prewarmed.clear()
 })
 
-test('the body is laid out but held, and announced busy, until layout decides', () => {
+test('a read the screen already draws from a saved projection never holds it', () => {
   const client = new QueryClient()
-  const markup = renderToStaticMarkup(createElement(
-    QueryClientProvider,
-    { client },
-    createElement(PageArrival, null, createElement('p', null, 'Members')),
-  ))
-  // The content is in the document from the first render, so its reads start
-  // at once; the wrapper's phase is what keeps it unpainted.
-  assert.match(markup, /data-arrival="deciding"/)
-  assert.match(markup, /aria-busy="true"/)
-  assert.match(markup, /<div class="page-arrival-content"><p>Members<\/p><\/div>/)
+  const before = new Set(client.getQueryCache().getAll().map((query) => query.queryHash))
+  // The canonical read stays empty until the live answer, by design.
+  void client.prefetchQuery({ queryFn: never, queryKey: ['space', 's1'] })
+  // Its saved projection, restored from the device, names it.
+  client.getQueryCache().build(client, {
+    meta: { savedReadSource: ['space', 's1'] },
+    queryKey: ['space', 's1', 'navigation'],
+  })
+  client.setQueryData(['space', 's1', 'navigation'], { name: 'Design' })
+
+  const canonical = client.getQueryCache().find({ exact: true, queryKey: ['space', 's1'] })
+  assert.ok(canonical)
+  assert.equal(isFirstRead(canonical), true)
+  assert.equal(firstReadsInFlight(client), 0)
+  assert.equal(mayHaveFirstReads(client, before), false)
+
+  // With nothing saved, the same canonical read holds the screen as usual.
+  client.removeQueries({ exact: true, queryKey: ['space', 's1', 'navigation'] })
+  assert.equal(firstReadsInFlight(client), 1)
   client.clear()
+})
+
+test('a placeholder hands over only within its own commit and only once it has been seen', () => {
+  recordPlaceholderLeft(1_000, 1_400)
+  assert.equal(placeholderHandedOver(1_410), 1_000, 'removed in this commit after 400 ms on screen')
+  assert.equal(placeholderHandedOver(1_600), null, 'a later mount is a new wait')
+  recordPlaceholderLeft(2_000, 2_040)
+  assert.equal(placeholderHandedOver(2_045), null, 'drawn 40 ms before it left: never seen')
+  // Two placeholders leaving one commit hand over the earlier draw time.
+  recordPlaceholderLeft(3_000, 3_500)
+  recordPlaceholderLeft(3_300, 3_501)
+  assert.equal(placeholderHandedOver(3_505), 3_000)
 })

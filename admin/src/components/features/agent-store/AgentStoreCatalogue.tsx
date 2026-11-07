@@ -8,6 +8,7 @@ import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
 import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
 import { EmptyState } from '../../shared/EmptyState'
+import { PageArrival } from '../../shared/PageArrival'
 import { AgentListingCard } from './AgentListingCard'
 import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
 import { AgentStoreShelf } from './AgentStoreShelf'
@@ -90,88 +91,90 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)]">
-      <div className="admin-content-page-stack py-6">
-        <AgentStoreToolbar
-          activeCategory={activeCategory}
-          audience={audience}
-          audienceCounts={response?.audienceCounts ?? null}
-          onAudienceChange={selectAudience}
-          onQueryChange={setQuery}
-          onSelectCategory={setActiveCategory}
-          query={query}
-          shelves={shelves}
-        />
+      <PageArrival>
+        <div className="admin-content-page-stack py-6">
+          <AgentStoreToolbar
+            activeCategory={activeCategory}
+            audience={audience}
+            audienceCounts={response?.audienceCounts ?? null}
+            onAudienceChange={selectAudience}
+            onQueryChange={setQuery}
+            onSelectCategory={setActiveCategory}
+            query={query}
+            shelves={shelves}
+          />
 
-        {isPending ? (
-          <Skeleton className="mt-10" variant="board" />
-        ) : isError ? (
-          // Never let a failed load render as "nothing is published" — that
-          // is a different fact with a different next move.
-          <Notice className="mt-8" data-testid="agent-store-load-error" role="alert" tone="danger">
-            {t('store.loadError')}
-          </Notice>
-        ) : empty ? (
-          <div className="mt-8" data-testid="agent-store-empty">
-            <EmptyState
-              action={emptyKind === 'nothing' ? (
-                <button
-                  className="admin-button admin-button-primary"
-                  data-testid="agent-store-empty-publish"
-                  onClick={onPublishAgent}
-                  type="button"
-                >
-                  {t('store.publishAgent')}
-                </button>
-              ) : (
-                <button
-                  className="admin-button admin-button-secondary"
-                  data-testid="agent-store-empty-reset"
-                  onClick={emptyKind === 'query' ? () => setQuery('') : showEverything}
-                  type="button"
-                >
-                  {emptyKind === 'query' ? t('store.clearSearch') : t('store.showEverything')}
-                </button>
-              )}
-            >
-              {emptyMessage[emptyKind]}
-            </EmptyState>
-          </div>
-        ) : searching ? (
-          <div className="mt-6" data-testid="agent-store-search-results">
-            <div className="mb-4">
-              <p className="text-sm text-[color:var(--tx3)]">
-                {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
-              </p>
-              {matchTotal > results.length ? (
-                <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-store-search-capped">
-                  {t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })}
+          {isPending ? (
+            <Skeleton className="mt-10" variant="board" />
+          ) : isError ? (
+            // Never let a failed load render as "nothing is published" — that
+            // is a different fact with a different next move.
+            <Notice className="mt-8" data-testid="agent-store-load-error" role="alert" tone="danger">
+              {t('store.loadError')}
+            </Notice>
+          ) : empty ? (
+            <div className="mt-8" data-testid="agent-store-empty">
+              <EmptyState
+                action={emptyKind === 'nothing' ? (
+                  <button
+                    className="admin-button admin-button-primary"
+                    data-testid="agent-store-empty-publish"
+                    onClick={onPublishAgent}
+                    type="button"
+                  >
+                    {t('store.publishAgent')}
+                  </button>
+                ) : (
+                  <button
+                    className="admin-button admin-button-secondary"
+                    data-testid="agent-store-empty-reset"
+                    onClick={emptyKind === 'query' ? () => setQuery('') : showEverything}
+                    type="button"
+                  >
+                    {emptyKind === 'query' ? t('store.clearSearch') : t('store.showEverything')}
+                  </button>
+                )}
+              >
+                {emptyMessage[emptyKind]}
+              </EmptyState>
+            </div>
+          ) : searching ? (
+            <div className="mt-6" data-testid="agent-store-search-results">
+              <div className="mb-4">
+                <p className="text-sm text-[color:var(--tx3)]">
+                  {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
                 </p>
-              ) : null}
+                {matchTotal > results.length ? (
+                  <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-store-search-capped">
+                    {t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })}
+                  </p>
+                ) : null}
+              </div>
+              <div className={CATALOGUE_GRID_CLASS}>
+                {results.map((listing) => (
+                  <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
+                ))}
+              </div>
             </div>
-            <div className={CATALOGUE_GRID_CLASS}>
-              {results.map((listing) => (
-                <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
-              ))}
-            </div>
-          </div>
-        ) : (
-          bodyShelves.map((shelf) => (
-            <AgentStoreShelf
-              audience={shownAudience}
-              expanded={expanded[shelf.category] === true}
-              key={shelf.category}
-              onToggleExpanded={() =>
-                setExpanded((current) => ({ ...current, [shelf.category]: current[shelf.category] !== true }))}
-              pageSize={pageSize}
-              shelf={shelf}
-              standalone={activeCategory !== null}
-            />
-          ))
-        )}
-        {/* What already comes with Nessie, under what people published. A
-            search is for a published listing, so it does not show here. */}
-        {searching || isPending ? null : <AgentStoreBuiltIn />}
-      </div>
+          ) : (
+            bodyShelves.map((shelf) => (
+              <AgentStoreShelf
+                audience={shownAudience}
+                expanded={expanded[shelf.category] === true}
+                key={shelf.category}
+                onToggleExpanded={() =>
+                  setExpanded((current) => ({ ...current, [shelf.category]: current[shelf.category] !== true }))}
+                pageSize={pageSize}
+                shelf={shelf}
+                standalone={activeCategory !== null}
+              />
+            ))
+          )}
+          {/* What already comes with Nessie, under what people published. A
+              search is for a published listing, so it does not show here. */}
+          {searching || isPending ? null : <AgentStoreBuiltIn />}
+        </div>
+      </PageArrival>
     </div>
   )
 }

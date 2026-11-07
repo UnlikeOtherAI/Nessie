@@ -192,19 +192,36 @@ const settle = async (page, state) => {
 // `cold` loads the whole app at the route, shell and all, with nothing saved.
 const START_PATH = '/admin/personal/appearance'
 
+// A screen's heading, tried in this order: the title of a screen that opens as
+// a dialog on a wide layout (News), the current layer's h1, any h1. Runs in the
+// page, so it is passed into each evaluate rather than closed over.
+const SCREEN_HEADINGS = ['[role="dialog"] :is(h1, h2)', '[data-phone-navigation-layer="current"] h1', 'h1']
+const headingText = (selectors) => {
+  for (const selector of selectors) {
+    const element = document.querySelector(selector)
+    if (element) return element.textContent
+  }
+  return null
+}
+
 const arrive = async (page, reads, path) => {
   if (MODE === 'cold') {
     await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
     return
   }
   reads.state.hold = false
-  await page.goto(`${ADMIN_URL}${START_PATH}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('h1').first().waitFor({ timeout: 60_000 })
+  // A source server busy compiling can miss one start; that is the harness,
+  // not the screen being measured, so it gets one more try.
+  for (let attempt = 1; ; attempt += 1) {
+    await page.goto(`${ADMIN_URL}${START_PATH}`, { waitUntil: 'domcontentloaded' })
+    const started = await page.locator('h1').first().waitFor({ timeout: 60_000 }).then(() => true, () => false)
+    if (started) break
+    if (attempt >= 2) throw new Error(`the start page ${START_PATH} never drew its heading`)
+  }
   await settle(page, reads.state)
   reads.state.hold = true
   reads.state.total = 0
-  const before = await page.evaluate(() =>
-    (document.querySelector('[data-phone-navigation-layer="current"] h1') ?? document.querySelector('h1'))?.textContent ?? null)
+  const before = await page.evaluate(headingText, SCREEN_HEADINGS)
   await page.evaluate((next) => {
     window.__loadingShifts = []
     window.__landmarks = {}
@@ -213,10 +230,13 @@ const arrive = async (page, reads, path) => {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, path)
   reads.state.lastChange = Date.now()
-  await page.waitForFunction((previous) => {
-    const heading = document.querySelector('[data-phone-navigation-layer="current"] h1') ?? document.querySelector('h1')
-    return heading && heading.textContent !== previous
-  }, before, { timeout: 30_000 }).catch(() => {})
+  await page.waitForFunction(({ previous, selectors }) => {
+    for (const selector of selectors) {
+      const element = document.querySelector(selector)
+      if (element) return element.textContent !== previous
+    }
+    return false
+  }, { previous: before, selectors: SCREEN_HEADINGS }, { timeout: 30_000 }).catch(() => {})
 }
 
 const measure = async (browser, seed, path) => {
@@ -228,8 +248,7 @@ const measure = async (browser, seed, path) => {
     await arrive(page, reads, path)
     const settled = await settle(page, reads.state)
     // A measurement of a screen that never drew is not a zero, it is a failure.
-    const heading = await page.evaluate(() =>
-      (document.querySelector('[data-phone-navigation-layer="current"] h1') ?? document.querySelector('h1'))?.textContent ?? null)
+    const heading = await page.evaluate(headingText, SCREEN_HEADINGS)
     const { landmarks, shifts } = await page.evaluate(() => ({
       landmarks: window.__landmarks,
       shifts: window.__loadingShifts,
