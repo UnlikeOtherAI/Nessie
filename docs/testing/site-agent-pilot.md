@@ -26,6 +26,15 @@ keep their viewport sizing. The composer and teaching rules span the panel;
 their content has a single compact gutter. An empty first-party conversation
 starts with the helper's greeting bubble. Admission and protected-frame bootstrap
 share a centred, indeterminate connection indicator on the chat background.
+The greeting is “Is there anything I can help you with?”, translated into all
+seven interface locales. The protected frame owns an isolated translation
+instance so the frame account's saved preference cannot override the app's
+selected locale. The SDK sends bounded language metadata at connection and
+observes the host document's language changes without retiring the page epoch,
+reloading the frame or losing drafts. Chat turns carry that locale as a default;
+the model follows any language the person uses or requests, including languages
+outside the interface translation list. No content-based language detection runs
+in deterministic code.
 Connection errors use the same Assistant name and leave the retry instruction
 to the existing button. The frame fixture explicitly controls the Documents
 activity WebSocket alongside its synthetic HTTP services; it never depends on

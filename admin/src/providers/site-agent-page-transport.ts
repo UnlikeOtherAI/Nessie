@@ -12,6 +12,8 @@ export type SiteAgentPageTransport = {
   inspect: (signal?: AbortSignal) => Promise<SiteAgentResult>
   execute: (name: string, args: unknown, signal?: AbortSignal) => Promise<SiteAgentResult>
   getPage: () => Pick<SiteAgentPage, 'instanceId' | 'epoch' | 'routeTemplate' | 'title'>
+  /** A hosted page may offer a reply locale beyond the supported UI translations. */
+  getLanguage?: () => string
   subscribeEpoch: (listener: () => void) => () => void
   isVisible: () => boolean
   subscribeVisibility: (listener: (visible: boolean) => void) => () => void

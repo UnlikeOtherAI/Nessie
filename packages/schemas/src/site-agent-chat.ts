@@ -117,6 +117,7 @@ export const SiteAgentPublicationContextSchema = z.object({
 }).strict().refine(boundedPublicationJson, 'Publication context must be complete bounded JSON')
 export const SiteAgentChatInputSchema = z.object({
   page: SiteAgentPageSchema, messages: Messages, result: ToolResult.optional(),
+  locale: z.string().min(2).max(35).regex(/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/).optional(),
   progress: z.array(z.object({
     fromRouteTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
     toRouteTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
