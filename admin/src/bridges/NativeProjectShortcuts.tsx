@@ -15,17 +15,16 @@ const Picture = ({ project, token, onPicture }: {
   onPicture: (id: string, stamp: string, image: string | null) => void
 }) => {
   const url = useAuthedObjectUrl(project.avatarAttachmentId ?? null, token)
-  const { theme, organizationTheme } = useTheme()
+  const { theme, organizationTheme, brand, signInTheme } = useTheme()
   const { focusModeEnabled } = useFocusMode()
   useEffect(() => {
     let cancelled = false
     const emoji = project.avatarEmoji ?? null
-    const render = () => { void renderProjectTabIcon(url, emoji).catch(() => renderProjectTabIcon(null, emoji))
+    void renderProjectTabIcon(url, emoji).catch(() => renderProjectTabIcon(null, emoji))
       .then(image => { if (!cancelled) onPicture(project.id, stamp(project), image) })
-      .catch(() => { if (!cancelled) onPicture(project.id, stamp(project), null) }) }
-    render()
+      .catch(() => { if (!cancelled) onPicture(project.id, stamp(project), null) })
     return () => { cancelled = true }
-  }, [url, onPicture, project, theme, organizationTheme, focusModeEnabled])
+  }, [url, onPicture, project, theme, organizationTheme, brand, signInTheme, focusModeEnabled])
   return null
 }
 
