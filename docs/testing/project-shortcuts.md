@@ -18,8 +18,10 @@ Turning a shortcut off removes the personal doorway, not the project.
 Native phone shells advertise `projectShortcuts: true`. The hosted UI publishes
 `nessie:project-shortcuts` with at most twenty project IDs, names, canonical
 project paths, current selection and inline PNG pictures. Pictures are rasterized
-at 72 × 72; the native parser accepts at most 128 KiB per picture and rejects
-external/blob addresses, duplicate IDs and non-project paths. Both phone bars
+at 72 × 72 for the two directly visible project slots; overflow uses the shared
+web avatar without a second native picture read. The native parser accepts at
+most 128 KiB per picture and rejects external/blob addresses, duplicate IDs and
+non-project paths. Both phone bars
 share the compact four-tab-plus-More projection while shortcuts exist. With no
 shortcuts Android retains its original six tabs and iPhone its existing More.
 Shortcut taps use the existing route dispatcher; section taps retain the tab
@@ -27,8 +29,8 @@ ledger. Authentication routes clear native shortcuts. Older wrappers expose
 shortcuts through their existing More menu until updated.
 
 The pinned `react-native-bottom-tabs` CocoaPods source patch preserves original
-colours for asset images in SwiftUI's tab label. SF Symbols keep their native
-selection tint. Rebuild the iOS native container after changing this patch;
+colours by loading asset UIImages with `.alwaysOriginal`. SF Symbols keep their
+native selection tint. Rebuild the iOS native container after changing this patch;
 replacing JavaScript alone cannot change UIImage rendering. The native shortcut
 journey checks orange image/emoji pixels so a monochrome tab cannot pass.
 

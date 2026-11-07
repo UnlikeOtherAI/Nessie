@@ -88,6 +88,9 @@ try {
     await toggle.click()
     await page.getByRole('tabpanel', { name: 'General', exact: true }).getByRole('alert').waitFor()
     assert.equal(await toggle.getAttribute('aria-checked'), 'true')
+    if (device === 'desktop' || device === 'phone') {
+      await page.screenshot({ path: `${output}/${device}-save-error-after.png`, animations: 'disabled' })
+    }
     fixture.state.fail = false
     await toggle.click()
     await page.waitForFunction(() => document.querySelector('[role="switch"][aria-label="Add to sidebar/tab bar"]')
