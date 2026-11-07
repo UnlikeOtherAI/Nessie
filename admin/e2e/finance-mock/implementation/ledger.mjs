@@ -57,7 +57,7 @@ try {
       await page.getByLabel('Payee or payer', { exact: true }).fill('Ledger browser supplier')
       await page.getByLabel('Amount · GBP', { exact: true }).fill('NaN')
       await click('Save transaction', 'transaction_new')
-      await page.getByRole('alert').filter({ hasText: 'finite amount' }).waitFor()
+      await page.getByRole('alert').filter({ hasText: 'valid amount' }).waitFor()
       await capture('transaction-invalid')
       await page.getByLabel('Amount · GBP', { exact: true }).fill('135.25')
       await page.getByLabel('Date', { exact: true }).fill('2026-11-06')

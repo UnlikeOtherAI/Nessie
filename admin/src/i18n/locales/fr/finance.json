@@ -95,7 +95,7 @@
   "history": "Historique",
   "ledgerValidation": {
     "required": "Renseignez les champs obligatoires.",
-    "amount": "Saisissez un montant fini avec le nombre de décimales autorisé pour la devise.",
+    "amount": "Saisissez un montant valide avec le nombre de décimales autorisé pour cette devise.",
     "date": "Saisissez une date valide.",
     "account": "Choisissez un compte actif dans une devise compatible.",
     "split": "La somme des montants par catégorie doit correspondre au total de la transaction.",

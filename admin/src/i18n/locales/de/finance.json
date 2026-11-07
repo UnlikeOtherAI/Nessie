@@ -95,7 +95,7 @@
   "history": "Verlauf",
   "ledgerValidation": {
     "required": "Füllen Sie die Pflichtfelder aus.",
-    "amount": "Geben Sie einen endlichen Betrag mit den für die Währung zulässigen Dezimalstellen ein.",
+    "amount": "Geben Sie einen gültigen Betrag mit den für diese Währung zulässigen Dezimalstellen ein.",
     "date": "Geben Sie ein gültiges Datum ein.",
     "account": "Wählen Sie ein aktives Konto mit einer passenden Währung.",
     "split": "Die Kategoriebeträge müssen zusammen den Gesamtbetrag der Transaktion ergeben.",
@@ -104,8 +104,8 @@
     "mapping": "Die gewählte Zuordnung passt nicht zu den verfügbaren Quellspalten."
   },
   "ledgerControls": {
-    "reviewCardPayment": "Kartenzahlung prüfen",
-    "recordCardPayment": "Kartenzahlung buchen",
+    "reviewCardPayment": "Kreditkartenausgleich prüfen",
+    "recordCardPayment": "Kreditkartenausgleich buchen",
     "recordPurchase": "Einkauf buchen",
     "matchRefund": "Verbleibende Erstattung abgleichen",
     "reviewMatching": "Abgleich prüfen",
