@@ -87,7 +87,10 @@ try {
     await start('schedule_custom')
     await page.getByLabel('Every', { exact: true }).fill('0')
     await page.getByRole('button', { name: 'Save schedule', exact: true }).click()
-    if (!base) await page.getByRole('alert').filter({ hasText: 'interval of at least 1' }).waitFor()
+      if (!base) {
+        await page.getByRole('alert').filter({ hasText: 'interval of at least 1' }).waitFor()
+        assert.equal(await page.getByRole('button', { name: 'Check invalid interval', exact: true }).count(), 0)
+      }
     await capture('schedule-invalid')
     if (base) {
       await start('schedule_custom')

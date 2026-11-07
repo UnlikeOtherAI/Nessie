@@ -22,6 +22,7 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
   const ending = editor?.values.ending ?? (fields ? financeField(session, id, fields.ends, 'Never') : 'Never')
   const dates = previewSchedule(record).join(', ')
   let result = mapFinanceScreen(screen, node => {
+    if (['button_2153', 'button_2168', 'button_2183'].includes(node.id)) return null
     if (fields && node.id === fields.count && ending !== 'After a number of entries') return null
     if (fields && node.id === fields.date && ending !== 'On a date') return null
     const key = scheduleFields[id]?.[node.id], value = key ? editor?.values[key] : undefined
