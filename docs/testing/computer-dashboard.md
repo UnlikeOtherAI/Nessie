@@ -11,6 +11,11 @@ the computers on desktop in all three layouts; phone sections stack. CPU/GPU
 history has a fixed 0–100% scale and timestamped gaps. Unknown counters stay blank.
 The weekly remaining allowance leads each account; reset times come from that
 same window. A passed reset deadline does not refill an allowance locally.
+Reset labels name their window; expired deadlines say reset due, without implying
+that the provider has confirmed a reset. Blank accounts have no reset countdown.
+First-time screens offer Connect without layout controls. Detail pages show
+presence above the layout and do not link the computer card to itself. Failed
+reads use one retry notice and neutral marks, independently of cached presence.
 
 ## Data and privacy
 
@@ -31,6 +36,10 @@ join a workspace only when exactly one known workspace exists for that identity.
 Unknown identities and ambiguous workspaces stay separate. Duplicate reports list
 all source computers and select the freshest valid reading; allowances are never
 added. Different providers or workspaces remain different accounts.
+An opaque provider identity or matching credential fingerprint can identify a
+shared allowance without supplying an account name, as with OpenCode Go. A card
+says the name is unavailable; truly unidentified accounts stay per computer.
+Quota freshness follows its own timestamp, independently of CPU readings.
 
 [Public collector sources](../../executor/docs/provider-quotas.md) document Claude,
 Codex, Cursor, Antigravity, OpenCode Go, Grok Build, Kimi, CLIProxyAPI pools and the
@@ -53,6 +62,10 @@ access-denial retirement and retry. The fixture covers first-time, stale, offlin
 unavailable, signed-out and private-account states. Evidence goes outside the
 checkout under `~/.nessie/testing/computers-dashboard/after`, overridable with
 `DASHBOARD_EVIDENCE_DIR`. No browser tests run in CI.
+Captures wait for the rendered layout and the shared selection indicator to
+align, then finish finite animations. Windows performance-counter instance
+suffixes are hidden in process names; process memory uses MiB below one GiB,
+and long names truncate with their full name available on hover.
 
 The separate `test:e2e:monitor-demand` journey exercises actual host sampling,
 signed HTTP/PostgreSQL relay, the warm minute and hidden/covered/exit expiry.

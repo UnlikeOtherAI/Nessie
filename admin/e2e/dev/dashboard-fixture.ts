@@ -35,6 +35,12 @@ export const dashboardFixture = <Computer extends { id: string; label: string; s
   }
   const snapshots = Object.fromEntries(fleet.map((computer, i) => {
     const source = structuredClone(Object.values(monitors)[i % 2]!)
+    if (i === 2) {
+      source.os = 'windows'
+      source.capturedAt = new Date(now - 120_000).toISOString()
+      source.history = source.history.map(point => ({ ...point,
+        at: new Date(Date.parse(point.at) - 120_000).toISOString() }))
+    }
     const cpu = [34, 76, 12, 56, 8][i]!
     const gpu = [12, 61, null, 45, 3][i]!
     return [computer.id, { ...source, os: i === 3 ? 'linux' : source.os, cpu, gpu,

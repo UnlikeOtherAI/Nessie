@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ExecutorSubscription } from '@nessie/schemas'
-import { dashboardAccounts, headlineWindow, historyPath, type DashboardReading } from '../src/components/features/dev/dashboard/dashboard-model'
+import { dashboardAccounts, headlineWindow, historyPath, processDisplayName, processMemory,
+  type DashboardReading } from '../src/components/features/dev/dashboard/dashboard-model'
 
 const subscription = (overrides: Partial<ExecutorSubscription> = {}): ExecutorSubscription => ({
   provider: 'claude', account: 'person@example.test', plan: 'Max', status: 'ready',
@@ -68,4 +69,17 @@ test('weekly is the headline and graph gaps never become invented zero samples',
   assert.equal((path.match(/M/g) ?? []).length, 3)
   assert(!path.includes(',100'))
   assert.equal(historyPath([point(0, null)], 'gpu'), '')
+})
+
+test('fresh account readings do not inherit an older host sample status', () => {
+  const value = reading('Maxis', [subscription()])
+  value.stale = true
+  assert.equal(dashboardAccounts([value])[0]?.stale, false)
+})
+
+test('process presentation keeps Windows instance counters separate from names and preserves small memory readings', () => {
+  assert.equal(processDisplayName('node#106', 'windows'), 'node')
+  assert.equal(processDisplayName('actual#106', 'linux'), 'actual#106')
+  assert.equal(processMemory(84 * 1024 ** 2, 'en-GB'), '84 MiB')
+  assert.equal(processMemory(12.8 * 1024 ** 3, 'en-GB'), '12.8 GiB')
 })

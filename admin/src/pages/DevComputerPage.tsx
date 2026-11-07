@@ -23,7 +23,7 @@ export const DevComputerPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('dashboard.back')} leading={computer
-        ? <ComputerStatusIcon status={monitor.data && !monitor.data.online ? 'offline' : computer.status}
+        ? <ComputerStatusIcon status={monitor.isError ? 'unknown' : monitor.data && !monitor.data.online ? 'offline' : computer.status}
           variant="header"><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
         : <OsGlyph os={snapshot?.os} />}
         onBack={() => openRoute('/dev')} title={computer?.label ?? t('sections.computers')} />

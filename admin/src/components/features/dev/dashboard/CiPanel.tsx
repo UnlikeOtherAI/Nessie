@@ -10,7 +10,8 @@ export const CiPanel = ({ readings }: { readings: DashboardReading[] }) => {
   const reports = sources.filter(source => source !== undefined)
   const pulls = new Map(reports.flatMap(report => report.pullRequests).map(pull => [pull.url, pull]))
   const incomplete = !reports.length || sources.some(source => !source || source.status !== 'ready')
-    || readings.some(reading => reading.stale || reading.loading || reading.error)
+    || reports.some(report => Date.now() - Date.parse(report.checkedAt) > 90_000)
+    || owners.some(reading => reading.loading || reading.error)
   if (!sources.length && !readings.some(reading => reading.loading || reading.error)) return null
   const latest = reports.filter(report => report.status === 'ready')
     .sort((first, second) => Date.parse(second.checkedAt) - Date.parse(first.checkedAt))[0]

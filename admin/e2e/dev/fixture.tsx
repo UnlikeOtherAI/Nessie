@@ -283,6 +283,10 @@ const answer = (url: string, init?: RequestInit): unknown => {
     const id = url.split('/')[3] ?? ''
     const source = (dashboard?.monitors ?? MONITORS)[id]
     const snapshot = source ? structuredClone(source) : null
+    if (snapshot && id === THINKPAD && !dashboard) {
+      snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
+      snapshot.os = 'windows'
+    }
     if (snapshot && params.get('accounts') === 'incomplete') snapshot.subscriptionsIncomplete = true
     if (snapshot && params.get('providerFailure')) snapshot.subscriptions = snapshot.subscriptions.map(subscription =>
       subscription.provider === params.get('providerFailure') ? { ...subscription, windows: [], status: 'signed_out' } : subscription)
