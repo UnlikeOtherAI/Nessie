@@ -1,6 +1,6 @@
 # Connecting Clients and Finance
 
-Status: revised after adversarial round 1 of 6. This is a proposed implementation contract, not a claim that Finance is live.
+Status: revised after adversarial round 2 of 6. This is a proposed implementation contract, not a claim that Finance is live.
 
 ## Decision
 
@@ -37,7 +37,7 @@ Source revision: a18ffeb1d824366be32cdbd379e318d133e92863, inspected on 7 Novemb
 
 The CRM standard's directory introduction still describes entitled teams broadly. The full source chain is narrower: createCrmRecordService.list → listVisibleCustomerAuthorities → visibleCommsTeamIds admits only actor.tenant.teamId after live membership checks. The optional query filter cannot expand that set. Finance must preserve this existing guard, pin its requests to the selected team and refuse mismatched link/write scope. Correct the stale prose when implementing this boundary; do not invent a confirmed cross-team leak or duplicate the access system.
 
-Read the [data and financial contracts](architecture.md), [user journeys](experience.md), [prediction design](forecasting.md), [implementation sequence](implementation.md), [decision register](decisions.md) and [detailed evaluation checklist](evaluations.md) alongside this plan.
+Read the [data and financial contracts](architecture.md), [user journeys](experience.md), [recovery and concurrency](operations.md), [prediction design](forecasting.md), [implementation sequence](implementation.md), [decision register](decisions.md) and [detailed evaluation checklist](evaluations.md) alongside this plan.
 
 ## Proposed authority and data contract
 
@@ -149,7 +149,7 @@ Initial required families: identity and scoping; CRM schema/redaction; picker/cr
 
 ## External prerequisites and deliberate deferrals
 
-The design decisions are recorded in architecture.md and implementation.md. Before durable links, verify CRM reconnect and immutable namespace identity. Before native issuance, establish supported jurisdiction, tax, numbering, commercial evidence and retention rules. Before external writes, demonstrate exact sales capabilities, permissions and durable reconciliation against the enabled provider. Before learned forecasts, acquire permitted point-in-time history and pass the frozen evaluation protocol. These are gates for later implementation, not missing P1 behavior.
+The design decisions are recorded in architecture.md and implementation.md. Before P1 cold links and durable associations, verify CRM reconnect and immutable namespace identity. Before native issuance, establish supported jurisdiction, tax, numbering, commercial evidence and retention rules. Before external writes, demonstrate exact sales capabilities, permissions and durable reconciliation against the enabled provider. Before learned forecasts, acquire permitted point-in-time history and pass the frozen evaluation protocol. These are gates for later implementation, not missing P1 behavior.
 
 Pipeline/contracts, recognised-revenue accounting, profitability, cross-team model training, shared external books and actual payment execution are deferred until their distinct source/permission contracts exist. They must not be inferred from CRM custom fields or the Finance mock. DeepFinance is not a dependency; the separate repository's documented market-intelligence scope was inspected.
 
@@ -157,4 +157,4 @@ Pipeline/contracts, recognised-revenue accounting, profitability, cross-team mod
 
 The requested process is six rounds, five independent Sol reviewers per round: data authority/architecture; UI and product flow; accounting/provider integrity; forecasts/data quality; security/agent access/reliability/evaluation. Each later round receives the revised plan and explicit dispositions of the previous findings. New tasks are used for every re-check. Review reports are stored under reviews; the coordinator integrates and decides rather than silently treating every suggestion as a requirement.
 
-Round 1: complete, five reports integrated with explicit dispositions. Rounds 2–6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.
+Rounds 1–2: complete, ten reports integrated with explicit dispositions. Rounds 3–6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.

@@ -4,7 +4,7 @@
 
 P1 is read-only: select a real current-team CRM client, inspect permitted CRM context, open its canonical Clients page and reach the same context from that page. It has no invoice create, amount, payment, risk or forecast action until those capabilities exist. The explanation is Financial records are not available yet, not No invoices or Zero outstanding. This provides an honest foundation without inventing a client's finances.
 
-Finance keeps its existing root and rollout policy. Add a live client doorway under a reserved /finance/live route family; retain /finance/:screen as an explicitly labelled demonstration of fictional data. Use /finance/live/clients for selection and /finance/live/clients/:provider/:teamId/:objectId/:recordId for exact context, with the validated authority binding in registered route state. These are proposed route registrations. They avoid repurposing existing mock screen names such as invoices. On direct entry, reject unknown live parameters rather than sending them to the authored renderer.
+Finance keeps its existing root and rollout policy. Add a live client doorway under a reserved /finance/live route family; retain /finance/:screen as an explicitly labelled demonstration of fictional data. Use /finance/live/clients for selection and /finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId for exact context. The immutable binding is carried in the copied URL, not only navigation history state, and is validated against current authorisation. These are proposed route registrations. They avoid repurposing existing mock screen names such as invoices. On direct entry, reject unknown live parameters rather than sending them to the authored renderer.
 
 The Finance home shows the live doorway and an explicit View Finance demo action during the transition. It does not place real client names beside sample balances. Mock entry clears live selection from that route's state and assistant page context; mock state never receives real references or labels. Returning live resolves the preserved reference again under current authority. Reset mock data affects only demo state. Mock unavailable/error scenarios cannot simulate a change to the real user's permissions.
 
@@ -26,6 +26,14 @@ Clients businesses and mapped CRM people gain a Finance section using the existi
 | Provider connection | Why is accounting data unavailable? | Existing Apps connection and Check access | Return to the initiating Finance route; no second credentials screen |
 
 A badge or metric exists only when it supports an action: outstanding opens outstanding invoices; overdue opens overdue obligations; data incomplete opens permitted source-quality details. Do not show decorative credit scores, customer turnover or operational sync metrics by default. Customer turnover may be a dated CRM fact behind client details; it never enters our sales totals. Finance sync diagnostics belong to authorised connection/recovery views, not the ordinary client page.
+
+## P2 drafts and recovery entry points
+
+P2 includes /finance/live/drafts and /finance/live/drafts/:draftId, reachable from Finance home and the client context. One shared draft list supports all permitted drafts or an explicit client filter, with status, last saved time and Resume. The stable draft route identifies the document independently of its current CRM label. An unresolved client still permits opening authorised draft content with its unresolved-reference warning; issue remains unavailable until required evidence is resolved.
+
+Save/leave/close all tabs and later return through that list must reopen the same draft ID/revision. Deliberate draft deletion belongs to its detail More menu and refuses while an effect remains uncertain; it is never issued-invoice cancellation. A second tab editing a deleted draft gets a gone/conflict result and cannot resurrect it through autosave. Finance → Activity → Needs attention and each draft/document expose the same operation-recovery view before any provider writer is enabled.
+
+The reciprocal Clients section uses the same live capability predicate as Finance routes and endpoints: current rollout eligibility, selected-team membership and the actual operation grants. P1 context requires CRM read plus pilot eligibility; later Finance data/actions require their separate grants. For an ineligible viewer, omit Finance tabs/actions and replace a direct section=finance bookmark with the owning record's Overview/Details under the shared navigation policy, with a brief availability message and no Finance fetch. Generic-person aliases use the same rule.
 
 ## P2 create and return
 

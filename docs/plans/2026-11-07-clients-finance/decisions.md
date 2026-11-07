@@ -4,7 +4,7 @@ This register records coordinator decisions on adversarial findings. Accepted me
 
 ## Round 1 security dispositions
 
-Reviewed report: [security](reviews/round-1-security.md), original commit d11191637856e1bacd66f4029dbad76ce144de79; integrated as 4580d8d4b3. Other round 1 reports remain pending.
+Reviewed report: [security](reviews/round-1-security.md), original commit d11191637856e1bacd66f4029dbad76ce144de79; integrated as 4580d8d4b3. The remaining round 1 reports are integrated below.
 
 | Finding | Disposition | Decision and evidence | Required evaluation |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Round 1 is complete: five independent reports, all integrated. The plan now choo
 
 ## Round 2 forecasting dispositions
 
-Report: [forecasting](reviews/round-2-forecasting.md), original 094b0a42393851f965cb141c1dd78c8240a102e1. Other round 2 perspectives are pending.
+Report: [forecasting](reviews/round-2-forecasting.md), original 094b0a42393851f965cb141c1dd78c8240a102e1. The remaining round 2 perspectives are integrated below.
 
 | Finding | Decision | Evaluation |
 | --- | --- | --- |
@@ -81,3 +81,23 @@ Report: [forecasting](reviews/round-2-forecasting.md), original 094b0a42393851f9
 | R2-FORECASTING-04 | Accepted: separate training-use scope/generation, invalidate learned parameters on revocation, coherent source populations for compared models | FORECAST-019/020 |
 
 Forecast history begins with W07, not W10. The revised quantitative values are explicit product gate proposals; they are not external statistical guarantees or an executed model evaluation.
+
+## Round 2 remaining dispositions
+
+| Finding | Decision | Evaluation |
+| --- | --- | --- |
+| R2-AUTHORITY-01 | Accepted: shared Apps/Finance generation admission and immutable destination; retirement never retargets accepted effects | REF-011; operations.md |
+| R2-AUTHORITY-02 | Accepted: explicit frozen association set/revisions; defaults/future imports are separate decisions; historical evidence unchanged | REF-012 |
+| R2-AUTHORITY-03 | Accepted: canonical economic identity and non-contributing provider mirror; export disabled until correlation/reconciliation exists | PROVIDER-011 |
+| R2-EXPERIENCE-01 | Accepted: bindingId in copied URL; W02 binding lifecycle moves before W04, metadata-only P1 migration permitted if needed | UI-015; REF-003 |
+| R2-EXPERIENCE-02 | Accepted: P2 draft list/detail/delete conflicts and recovery inventory ship with persistence, independent of issued balances | UI-016; REC-009 |
+| R2-EXPERIENCE-03 | Accepted: same predicate for Clients tabs, aliases, direct section entry and endpoints; safe record-section fallback | UI-017 |
+| R2-ACCOUNTING-01 | Accepted: initial native correction is linked credit only; release issue only with required correction capability; explicit 120/50/120 conservation | MONEY-015 |
+| R2-ACCOUNTING-02 | Accepted with R2-AUTHORITY-03: external payment is an observation until a supported idempotent native import accepts it | PROVIDER-011 |
+| R2-ACCOUNTING-03 | Accepted: operation-outcome recovery belongs to each writer; W07f is statement matching only | REC-009 |
+| R2-ACCOUNTING-04 | Accepted: exact outstanding needs authoritative remaining balance or complete component projection; unknown settlement is not absent | PROVIDER-012 |
+| R2-SECURITY-01 | Accepted: current delivery checks, bounded mounted-view lease, reauthorised protected results and explicit limits for already delivered copies | SEC-013/014/016 |
+| R2-SECURITY-02 | Accepted: successor read-only reconciliation under own rights; original actor immutable; metadata barrier and encrypted intent have separate lifetimes | REC-007/008 |
+| R2-SECURITY-03 | Accepted: reuse bounded isolated parser controls; extraction stays disabled until exact tested limits exist | SEC-015 |
+
+Round 2 is complete: all five independent reports integrated and all findings have dispositions. The operational contracts are in operations.md. Round 3 reviews their consistency and executable acceptance boundaries. Design acceptance remains separate from unexecuted implementation checks.
