@@ -49,8 +49,11 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
         ...node.id === 'input_621' ? { label: `Amount · ${accountCurrency(missedEntryEditor(session).values.account!)}` }
           : {}, ...node.component === 'select'
             ? { options: [...new Set([...node.props?.options as string[], defaults[node.id]!])] } : {} } }
-      if (node.component === 'heading') return { ...node, props: { ...node.props,
+      if (node.component === 'heading' && node.props?.level === 1) return { ...node, props: { ...node.props,
         text: `${record.name} · missed entry` } }
+    }
+    if (id === 'software_missed_saved' && node.component === 'heading' && node.props?.level === 1) {
+      return { ...node, props: { ...node.props, text: `${record.name} · entry recorded` } }
     }
     if (id === 'software_missed_saved' && node.id === 'paragraph_2941') {
       const movement = session.records.movements[record.occurrences['2026-11-01']?.movementId ?? '']
