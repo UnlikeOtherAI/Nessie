@@ -3,7 +3,7 @@ import type { MockScreen } from './mock-types'
 import { reduceLedgerTransactions, ledgerTransactionFields, movementLocked } from './ledger-transactions'
 import { reduceLedgerAccounts, ledgerAccountFields } from './ledger-accounts'
 import { reduceLedgerTransfers, ledgerTransferFields } from './ledger-transfers'
-import { reduceLedgerImports, selectedLedgerImport } from './ledger-imports'
+import { reduceLedgerImports, selectedLedgerImport, ledgerImportFields } from './ledger-imports'
 import { reduceLedgerReconciliation, ledgerReconciliationFields, selectedStatement } from './ledger-reconciliation'
 import { ledgerMovementRoutes, ledgerMovementId } from './ledger-identity'
 import { financeMovement, commitLedgerMovement } from './ledger-model'
@@ -35,6 +35,7 @@ export const reduceLedgerRecord = (command: FinanceCommand, transition: FinanceT
 export const ledgerFieldValues = (screen: string, session: FinanceSession): Record<string, string> => ({
   ...ledgerTransactionFields(screen, session), ...ledgerAccountFields(screen, session),
   ...ledgerTransferFields(screen, session), ...ledgerReconciliationFields(screen, session),
+  ...ledgerImportFields(screen, session),
 })
 export const ledgerDestination = (route: string, session: FinanceSession): string => {
   if (route === 'schedule' && session.state.rent_paused) return 'schedule_paused'
