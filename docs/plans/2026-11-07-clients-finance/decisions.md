@@ -68,3 +68,16 @@ The coordinator inspected the cited service chain. No current live-account vulne
 | R1-FORECASTING-07 | Accepted: only permitted populations; no hidden counts or privileged forecast reuse | SEC-005/006; FORECAST-014 |
 
 Round 1 is complete: five independent reports, all integrated. The plan now chooses a read-only P1, native document authority, explicit provider boundaries, separate billing roles and a contractual schedule before learned prediction. No implementation evaluation has passed. Round 2 will challenge these revised decisions and the 92-case checklist rather than repeat the initial inventory.
+
+## Round 2 forecasting dispositions
+
+Report: [forecasting](reviews/round-2-forecasting.md), original 094b0a42393851f965cb141c1dd78c8240a102e1. Other round 2 perspectives are pending.
+
+| Finding | Decision | Evaluation |
+| --- | --- | --- |
+| R2-FORECASTING-01 | Accepted: versioned partial dispute amounts, explicit settlement split and disjoint categories; unknown partition remains unresolved | FORECAST-016 |
+| R2-FORECASTING-02 | Accepted: opening-portfolio net cash target, separate feature/effective/label cutoffs, completeness watermark plus frozen lag; late labels rerun admission | FORECAST-017 |
+| R2-FORECASTING-03 | Accepted: minimum distinct debtors, paired improvement confidence, bias and coverage/interval-score thresholds; frozen executable protocol is mandatory before holdout | FORECAST-018 |
+| R2-FORECASTING-04 | Accepted: separate training-use scope/generation, invalidate learned parameters on revocation, coherent source populations for compared models | FORECAST-019/020 |
+
+Forecast history begins with W07, not W10. The revised quantitative values are explicit product gate proposals; they are not external statistical guarantees or an executed model evaluation.
