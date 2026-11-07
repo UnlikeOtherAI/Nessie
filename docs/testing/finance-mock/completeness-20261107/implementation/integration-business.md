@@ -29,12 +29,19 @@ The coordinator inspected invalid invoice lines, EUR document review, partial
 payments, allocation recovery, supplier profile and Clients readback. The phone
 supplier email clipped inside its old table; business named facts now declare
 the shared KeyValueList presentation with long values allowed to wrap. Invoice
-line items remain tables. The affected business journey is being rerun after
-that presentation fix. Evidence remains outside Git under the
-`integration-business`, `integration-business-receipts` and
-`integration-business-settings` directories in the Finance artifact root.
+line items remain tables. The final business rerun passed **54 desktop/phone
+states** at clean product revision
+`ce158b49b39d027472d3c07767b4a02607867142`, with no financial requests, runtime
+errors or document overflow. The coordinator inspected the final phone supplier
+profile and partial-payment summary and confirmed the full email and balances
+are visible. The final run records the actual Git revision itself and preserves
+failure captures for subsequent integration debugging.
 
-Ledger
-corrections, canonical account guards, report/home aggregates and the remaining
+Evidence remains outside Git under the
+`integration-business`, `integration-business-receipts` and
+`integration-business-settings` directories in the Finance artifact root;
+`integration-business-final` contains the final fact-list captures and receipt.
+
+Ledger corrections, canonical account guards, report/home aggregates and the remaining
 supplier association/default joins remain open in the [worker report](business.md).
 No final PR, merge, financial backend or statutory-readiness claim is made.
