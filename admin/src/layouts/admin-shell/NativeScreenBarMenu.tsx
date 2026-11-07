@@ -61,6 +61,7 @@ export const NativeScreenBarMenu = () => {
     <button aria-hidden="true" className="pointer-events-none fixed right-3 top-0 h-px w-px opacity-0"
       ref={anchorRef} tabIndex={-1} type="button" />
     <PageHeaderActionMenu actions={items ?? []} anchorRef={anchorRef}
+      layer="native"
       label={request?.menuId !== null && items?.[0] ? items[0].label : t('header.moreActions')}
       onClose={dismiss} onSelect={select} open={isOpen && items !== null} placement="bottom-end" />
   </>

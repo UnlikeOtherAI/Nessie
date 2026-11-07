@@ -15,6 +15,7 @@ import { StatusSection } from './user-menu/StatusSection'
 import { LANGUAGES } from '../../i18n/languages'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { useTranslation } from 'react-i18next'
+import { isReactNativeWebView } from '../../lib/native-shell'
 
 export type UserMenuPopoverPlacement = 'rail' | 'topbar'
 
@@ -74,6 +75,7 @@ export const UserMenuPopover = ({
       anchorRef={anchorRef}
       className="admin-account-menu"
       label={t('accountMenu')}
+      layer={placement === 'topbar' && isReactNativeWebView() ? 'native' : undefined}
       onClose={onClose}
       open={open}
       placement={placement === 'topbar' ? 'bottom-end' : 'right'}

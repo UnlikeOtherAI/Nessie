@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../hooks/useViewport'
+import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../navigation/full-bleed-layers'
 import { useSiteAgentDrawer } from '../../providers/site-agent-context'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
@@ -22,6 +23,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const path = useLocation().pathname
   const { t } = useTranslation('common')
   const wide = useViewport().atLeast.lg
+  const coveringDocument = useSyncExternalStore(subscribeNativeChromeSuspended, nativeChromeSuspended, () => false)
   const anchor = useRef<HTMLDivElement>(null)
   const [bounds, setBounds] = useState({ top: 0, left: 0, width: 0, height: 0 })
   const store = drawer?.railStore
@@ -46,7 +48,8 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: wide ? 'popover' : 'sheet', side: 'right',
     // Help can be opened from a dialog's own ScreenHeader. Keep the same
     // shared panel above that dialog so its doorway never opens behind it.
-    ownerKind: 'modal', label: t('helpRail.hide'), open, motionReady: !wide, onClose: close })
+    ownerKind: !wide || coveringDocument ? 'modal' : undefined,
+    label: t('helpRail.hide'), open, motionReady: !wide, onClose: close })
   useLayoutEffect(() => {
     const element = anchor.current
     if (!element) return
@@ -75,6 +78,9 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     {enabled ? <OverlayPortal>
       <div {...overlay.scrimProps} data-nessie-assistant-panel data-nessie-site-agent-ignore
         style={{ position: 'fixed', inset: 0, ...overlay.layerStyle,
+          // A docked rail is part of the page, below its menus. Only a rail
+          // over a full-bleed surface needs the dialog-owned overlay layer.
+          ...(wide && !coveringDocument ? { zIndex: 'var(--layer-card)' } : {}),
           display: visible ? 'block' : 'none', pointerEvents: wide || !open ? 'none' : 'auto',
           background: wide ? 'transparent' : 'var(--scrim)' }}>
         <div aria-modal={!wide && open ? true : undefined} ref={overlay.panelRef}

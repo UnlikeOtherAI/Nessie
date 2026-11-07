@@ -20,6 +20,7 @@ type UseSessionRestorationInput = {
   readSessionCredential: () => SessionCredentialSnapshot
   refreshSessionFor: (expected: SessionCredentialSnapshot) => Promise<void>
   startupRestore?: () => Promise<void>
+  onStartupSettled?: () => void
 }
 
 /**
@@ -35,6 +36,7 @@ export const useSessionRestoration = ({
   readSessionCredential,
   refreshSessionFor,
   startupRestore,
+  onStartupSettled,
 }: UseSessionRestorationInput): void => {
   useEffect(() => {
     // Safari can revive a document from its back/forward cache while its
@@ -70,6 +72,7 @@ export const useSessionRestoration = ({
         if (startupRestore) await startupRestore()
         else await refreshSessionFor(expected)
         attempt = 0
+        if (!cancelled) onStartupSettled?.()
       } catch (error) {
         if (cancelled) return
         const delay = restorationRetryDelay(attempt, error)
@@ -99,5 +102,5 @@ export const useSessionRestoration = ({
       if (retryTimer) clearTimeout(retryTimer)
     }
     // `ambientRefreshGate` is a stable host for the life of the provider.
-  }, [ambientRefreshGate, readSessionCredential, refreshSessionFor, startupRestore])
+  }, [ambientRefreshGate, readSessionCredential, refreshSessionFor, startupRestore, onStartupSettled])
 }
