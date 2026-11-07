@@ -14,6 +14,6 @@ export const NativeTabMenu = () => {
   return <>
     <button aria-hidden="true" className="pointer-events-none fixed right-3 h-px w-px opacity-0"
       style={{ bottom: 'var(--nessie-native-phone-tabbar-clearance, 88px)' }} ref={anchorRef} tabIndex={-1} type="button" />
-    <TabNavigationMenu anchorRef={anchorRef} open={isOpen} onClose={close} />
+    <TabNavigationMenu native anchorRef={anchorRef} open={isOpen} onClose={close} />
   </>
 }
