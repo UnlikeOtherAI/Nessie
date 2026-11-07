@@ -137,7 +137,7 @@ suite is re-runnable on a shared DB (`docs/standards/testing.md`).
 | `packages/runtime/test/file-service-transfer.test.ts` | `reassignScope` writes a zero-sum pair per attachment incl. thumbnails; `copy` streams through `store` with quota; both refuse a cross-organisation attachment |
 | `api/test/knowledge-page-info.test.ts` (DB) | sizes and counts on a seeded tree; `truncated` at 10 001; `storageBytes` counts retained versions and drawer attachments; space target uses the ledger |
 | `packages/knowledge/test/indexing-status.test.ts` (DB) | every branch of the derivation table, including a failed job and an empty extract |
-| `packages/knowledge/test/provisioning.test.ts` | `ensureTaskFolder` creates `kind: 'folder'`, no version; idempotent on the new lookup |
+| `packages/knowledge/test/provisioning.test.ts` | explicit/retained folders keep `kind: 'folder'`, no version; ticket reads create no folder |
 | `api/test/knowledge-folder-kind.test.ts` (DB, migration) | applies the chain to a throwaway DB, seeds pre-migration rows and asserts the backfill outcome per row |
 | `admin/test/context-menu.test.ts` | [menus-and-dialogs.md](menus-and-dialogs.md) §1's list |
 | `admin/test/finder-menu.test.ts` | `buildFinderMenu` for every table row in §2, including the virtual, read-only, view-grantee and edit-grantee variants |
@@ -310,8 +310,8 @@ and 2D's `useFinderTransfers` by their declared names), `admin/src/facades/knowl
 (multi-upload, abort); `admin/test/upload-queue.test.ts`,
 `admin/test/indexing-copy.test.ts`.
 
-**2C — folder kind everywhere else.** `packages/knowledge/src/provisioning.ts`
-(`ensureTaskFolder`), every `metadata.folder` writer and reader outside the
+**2C — folder kind everywhere else.** The retired automatic ticket-folder
+provisioner and every `metadata.folder` writer and reader outside the
 admin (`worker/src/run/pa-tools/*`, MCP document tools,
 `api/src/routes/knowledge-tasks.ts`), `packages/knowledge/test/provisioning.test.ts`,
 the worker tests that cover folder creation; `docs/standards/agent-documents.md`
