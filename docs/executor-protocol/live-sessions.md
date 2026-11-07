@@ -109,8 +109,12 @@ interleave, and it now also:
   `executor_host_sessions` (`pending_kind`, `pending_count`,
   `pending_answerable`, `pending_since`; all or none, by CHECK). A summary
   without `pending` means waiting on nobody — a daemon that knows the field
-  omits it then, and one that does not never set it. A session the sweep
-  closes waits on nobody;
+  omits it then, and one that does not never set it. After a new connection
+  epoch a daemon that has seen this Nessie say `ready` before holds its rows
+  back (up to ten seconds) until the new epoch's `ready`, rather than send them
+  without `pending` and clear every wait for a second; at daemon start it holds
+  nothing, so an older Nessie still gets its rows. A session the sweep closes
+  waits on nobody;
 - keeps the conversation's `requests` inside the encrypted conversation
   snapshot, as the rest of the conversation already was — it lives only while
   someone is watching;
@@ -274,6 +278,39 @@ resets the mutation so its variables do not keep it either.
 exchange while an answer is pending cannot parse the `answer` kind if its
 executor pin predates the contract; that exchange fails until the swap
 completes and the daemon's retry lands on a new replica. No data is lost.
+
+## What the executor guarantees about a request
+
+- **What a request offers is what the owner could read.** A request whose
+  command, diff, input or file list was cut to fit, or a file change whose
+  content the provider did not give, offers only `decline` and `cancel`, and
+  its title begins "Shown in part, so it can only be declined:". A Codex
+  permissions request never offers `accept_for_session` and offers only
+  `decline` and `cancel` when it names a path outside the reviewed folders;
+  Claude Code offers `accept_for_session` only with a concrete rule to add. The
+  executor checks the decision against the request again
+  (`executorSessionAnswerProblem`, the rule this API applies too).
+- **Accepted means delivered.** The executor reports `accepted` only once the
+  answer is in the session host's inbox (a secret in its file first), and
+  `outcome_unknown` with `answer_in_progress` while the same action is still
+  being delivered; a delivery its bridge did not finish is completed or
+  released on the next answer or replay.
+- **Owner answers are a reviewed fact.** The coding-sessions facts carry
+  `ownerAnswers: true` once a person has applied the coding-sessions
+  configuration with this executor; the executor's own upgrade never adds it.
+  Under Codex's `on-request` policy an approved command runs outside the
+  reviewed sandbox, so the review shows it. A computer whose reviewed facts
+  lack it turns every prompt down at once and never reports a request. When an
+  agent drives a session for work — the CTO on a ticket — its coding agent's
+  prompts now wait for the owner, who gets the `waiting` alert, instead of
+  being denied.
+- **Secrets stay out of the conversation.** A secret goes into one file
+  directly in the session's folder, written owner-only and checked against a
+  folder or link swap, and reaches the session host only sealed to that host's
+  in-memory key, which adds it to the session's redactions before the agent
+  hears it was saved: an agent that prints the file shows `<secret>` in every
+  event and conversation snapshot, across a host restart too. Values typed into
+  a question marked `secret` travel sealed and are redacted the same way.
 
 ## Release order and older clients
 
