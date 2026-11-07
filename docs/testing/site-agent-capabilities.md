@@ -39,6 +39,8 @@ file inputs remain an explicit human-picker boundary.
 | Dashboard grid | Inspect widgets, move/resize within kind and breakpoint constraints, one existing layout commit |
 | Kanban board | Open inspected cards through their normal details owner, scroll each visible column independently (including read-only boards), inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner; use `after` for column append, `inside` for grouping, and epic group refs only for within-column reorder |
 | Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
+| Uploaded document | Original source chunks and browser-local staging followed by a version-fenced ordinary file upload, regardless of format |
+| Wireframe preview | Package file inspection and atomic revision-fenced edits through the existing package owner |
 | Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
 | Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
 | Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |

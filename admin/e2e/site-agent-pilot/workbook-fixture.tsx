@@ -46,7 +46,7 @@ const tools = createPageTools({ document, roots: () => siteAgentHostRoots(docume
 Object.assign(window, { __workbookSiteAgentFixture: {
   inspect: () => tools.inspect(),
   execute: (input: unknown) => tools.execute('page_tool_execute', input),
-  read: (row: number, column: number) => session?.model.getFormattedCellValue(0, row, column),
+  read: (row: number, column: number, sheet = 0) => session?.model.getFormattedCellValue(sheet, row, column),
   style: (row: number, column: number) => session?.model.getCellStyle(0, row, column).style,
   selection: () => session?.model.getSelectedView(),
   flushes: () => flushes.map((flush) => flush.intents),

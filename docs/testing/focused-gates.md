@@ -796,6 +796,10 @@ race suites plus the confidential original-proof wire fixtures. Export
 substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
 exact ordinary selected scope/version, stable custody IDs and interaction-required
 source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
+## Document editing through agents
+
+The focused Turbo gates and desktop/phone journeys are in [document agent gates](focused-gates/document-agents.md).
+
 ## Page Help and chat
 
 The local-only `@nessie/admin test:e2e:help-header` journey audits Dashboard,

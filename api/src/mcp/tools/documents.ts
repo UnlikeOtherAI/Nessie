@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { openMcpDocument } from './document-access.js'
 
 /**
  * Documents — the knowledge base.
@@ -168,30 +169,22 @@ export const documentTools = (): McpToolDefinition[] => [
     },
   },
   {
-    description: 'Read one document by id, including its body and status.',
+    description: 'Read one document by id, including its body, status and editing tools for its format. '
+      + 'Uploaded files retain original bytes; use the advertised source tools instead of editing extracted text.',
     inputSchema: { pageId: z.string().uuid() },
     effect: 'read',
     title: 'Read a document',
     name: 'nessie_doc_get',
     run: async (context, input) => {
-      requireScope(context.scopes, 'documents_read')
-      const access = context.knowledge
-      if (!access) return NOT_AVAILABLE
-
-      const organizationId = context.actorContext.tenant.organizationId
-      const page = await access.provider.getPage(organizationId, input.pageId as string)
-      if (!page) return PAGE_UNREACHABLE
-
-      // A page is reachable only through a space the viewer may read — the same
-      // gate the route applies after fetching.
-      const space = await access.provider.getSpace(organizationId, page.spaceId)
-      const viewer = await access.buildViewer(context.actorContext)
-      if (!space || !canReadSpace(space, viewer)) return PAGE_UNREACHABLE
-      if ((await access.filterReadablePages(viewer, [page])).length === 0) {
-        return PAGE_UNREACHABLE
-      }
-
-      return { page }
+      const admitted = await openMcpDocument(context, input.pageId as string, 'read')
+      if ('error' in admitted) return admitted
+      const { page } = admitted
+      const editingTools = page.publishedReadOnly ? [] : page.kind === 'file'
+        ? ['nessie_doc_source_read', 'nessie_doc_source_update'] : page.kind === 'package'
+          ? ['nessie_doc_package_read', 'nessie_doc_package_edit'] : page.kind === 'spreadsheet'
+            ? ['nessie_sheet_describe', 'nessie_sheet_read_range', 'nessie_sheet_write_range'] : page.kind === 'document'
+              ? ['nessie_doc_update'] : []
+      return { page, editingTools }
     },
   },
   {
@@ -276,29 +269,14 @@ export const documentTools = (): McpToolDefinition[] => [
     title: 'Update a document',
     name: 'nessie_doc_update',
     run: async (context, input) => {
-      requireScope(context.scopes, 'documents_write')
-      const access = context.knowledge
-      if (!access) return NOT_AVAILABLE
-
-      const decision = await context.checkPolicy(
-        context.prisma,
-        context.actorContext,
-        'knowledge_page',
-        'edit',
-      )
-      if (!decision.allowed) {
-        return { error: `Knowledge base access denied: ${decision.reasonCode}` }
-      }
-
+      const admitted = await openMcpDocument(context, input.pageId as string, 'write')
+      if ('error' in admitted) return admitted
+      const access = context.knowledge!
+      const existing = admitted.page
       const organizationId = context.actorContext.tenant.organizationId
-      const existing = await access.provider.getPage(organizationId, input.pageId as string)
-      if (!existing) return PAGE_UNREACHABLE
-
-      const space = await access.provider.getSpace(organizationId, existing.spaceId)
-      const viewer = await access.buildViewer(context.actorContext)
-      if (!space || !canWriteSpace(space, viewer)) return PAGE_UNREACHABLE
-      if ((await access.filterReadablePages(viewer, [existing])).length === 0) {
-        return PAGE_UNREACHABLE
+      if (typeof input.body === 'string' && existing.kind !== 'document') {
+        return { error: 'Use nessie_doc_source_update for uploaded files, nessie_doc_package_edit for wireframes, '
+          + 'or nessie_sheet_* for native spreadsheets. This tool edits rich-text document bodies only.' }
       }
 
       const fields = {
