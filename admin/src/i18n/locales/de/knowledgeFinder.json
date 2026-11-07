@@ -385,6 +385,9 @@
   "syncedTo_one": "Synchronisiert mit {{count}} Computer",
   "syncedTo_other": "Synchronisiert mit {{count}} Computern",
   "syncPaused": "Synchronisierung auf {{name}} pausiert",
+  "newWireframe": "Neues Wireframe",
+  "wireframe": "Wireframe",
+  "familyWireframe": "Wireframe",
   "bulk": {
     "select": "Dokumente auswählen",
     "selectAll": "Alle auswählen",

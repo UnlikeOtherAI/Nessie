@@ -1,0 +1,51 @@
+[
+  {
+    "viewport": "desktop",
+    "scenario": "channel-restoration",
+    "allFiveBranchesRestoredWhileHeld": true
+  },
+  {
+    "viewport": "desktop",
+    "scenario": "one-missing-room",
+    "otherRoomAndConversationsRemain": true
+  },
+  {
+    "viewport": "desktop",
+    "scenario": "reconnect",
+    "missedRenameReconciledWithoutRemovingRow": true
+  },
+  {
+    "viewport": "desktop",
+    "scenario": "transient-failure",
+    "recoveredWithoutAnotherEvent": true,
+    "exactReads": 2
+  },
+  {
+    "viewport": "phone",
+    "scenario": "channel-restoration",
+    "allFiveBranchesRestoredWhileHeld": true
+  },
+  {
+    "viewport": "phone",
+    "scenario": "reconnect",
+    "missedRenameReconciledWithoutRemovingRow": true
+  },
+  {
+    "viewport": "phone",
+    "scenario": "transient-failure",
+    "recoveredWithoutAnotherEvent": true,
+    "exactReads": 2
+  },
+  {
+    "platform": "ios",
+    "gestureArmed": true,
+    "refreshedSelectedTeamDocs": true,
+    "foregroundReconciled": true
+  },
+  {
+    "platform": "android",
+    "gestureArmed": true,
+    "refreshedSelectedTeamDocs": true,
+    "foregroundReconciled": true
+  }
+]

@@ -1,3 +1,4 @@
+import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { readContextView } from './context-state-store.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { createWorkerPersonReader } from '../person-displays.js'
@@ -168,7 +169,10 @@ export const prepareRunExecution = async (
   // recalling another assignment or the specialist's private DM defeats that isolation.
   // A customer's wake, and any untrusted event's wake, recalls nothing either:
   // what it answers from is what it reads through the tools it is allowed.
-  const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
+  // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
+  const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
+  const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
+    && !context.run.delegationInvocationId
     && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
@@ -248,6 +252,7 @@ export const prepareRunExecution = async (
   )
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories })
+  context.hasProcedureIndex = memorySection.hasProcedureIndex
   // Timing measures the sections the budget touches by their exact bytes, so
   // the per-call split survives the working view relabelling the transcript.
   const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
@@ -324,7 +329,7 @@ export const prepareRunExecution = async (
         conversation.find((turn) => turn.id === context.oneOnOnePlan?.earlier?.messageId)?.content
           ?? null,
       ),
-      deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset),
+      deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       routing: {
         hasDelegate: resolvedToolIds.has('delegate'),
         researchTools: mcpToolset.managedResearchToolNames,

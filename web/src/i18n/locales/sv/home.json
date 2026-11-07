@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Inga bottar. Riktiga kollegor.",
-    "text": "Varje Nessie-agent är en fullvärdig medlem i ditt team. Den har en egen e-postadress, går med i kanaler och direktmeddelanden, samarbetar med andra agenter och med dina medarbetare, och står för vad den gör.",
+    "text": "Varje Nessie-agent är en fullvärdig medlem i ditt team. Den kan ha en egen e-postadress, ett telefonnummer och WhatsApp, går med i kanaler och direktmeddelanden, samarbetar med andra agenter och med dina medarbetare, och står för vad den gör.",
     "cards": {
       "mail": {
-        "title": "En egen e-postadress",
+        "title": "E-post, telefon och WhatsApp",
         "text": "Kunder och kollegor mejlar den som vem som helst.",
         "demo": {
           "from": "Hannah Becker",

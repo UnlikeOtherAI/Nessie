@@ -1,5 +1,13 @@
 # Executor package distribution
 
+Standalone source and candidate builds now live in
+[`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
+Nessie's `executor/` directory is a pinned submodule. Initialize it before a
+build; make standalone changes and release candidates in the public repository.
+The instructions below describe existing package formats; the extraction and
+automatic-update rollout remains in progress under
+[the migration plan](plans/2026-11-05-executor-public-repository.md).
+
 The public installation home is [Install an executor](https://nessie.works/docs/executor-setup),
 linked from the website's documentation navigation and executor guide.
 The [README](../README.md) links there and to the
@@ -41,14 +49,14 @@ SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
 
 ## Build candidates without publishing
 
-**Build Executor CLI** (`.github/workflows/executor-cli.yml`) is manually
+**Build Executor CLI** (`UnlikeOtherAI/nessie-executor` → `.github/workflows/executor-cli.yml`) is manually
 dispatched with a stable three-part version. Its default builds Linux with a
 temporary verification key. `macos=true` includes the signed Mac CLI;
 `release_signing=true` selects the production Linux repository key.
 The workflow has read-only repository permission and uploads artifacts only.
 
 ```sh
-gh workflow run executor-cli.yml --ref main -f version=1.0.0
+gh workflow run executor-cli.yml --repo UnlikeOtherAI/nessie-executor --ref main -f version=1.0.0
 ```
 
 It produces DEB, RPM, a repository archive and candidate provenance. The Mac
@@ -61,16 +69,18 @@ configuration. Checkout's temporary home does not carry that setting into shell
 steps; without it, Go's VCS stamping and candidate provenance cannot read the
 source revision. Keep this check before builds and preserve VCS stamping.
 
-For a native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
+The following standalone commands run in a public executor checkout. For a
+native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
 `x86_64-unknown-linux-musl` target, musl-tools, GnuPG, apt-utils, rpm and
 createrepo-c. Install the checksum-pinned nFPM using
-`sh executor/packaging/linux/install-nfpm.sh /path/to/tools`.
-After dependency installation and Prisma generation, lint/typecheck/build
-`@nessie/executor...` through Turbo, then build the Rust helper with
-`cargo build --release --target x86_64-unknown-linux-musl --manifest-path executor/native/Cargo.toml`.
+`sh packaging/linux/install-nfpm.sh /path/to/tools`.
+After dependency installation, lint/typecheck/build through
+`pnpm exec turbo run lint typecheck build --root-turbo-json=scripts/turbo.public.json`,
+then build the Rust helper with
+`cargo build --release --target x86_64-unknown-linux-musl --manifest-path native/Cargo.toml`.
 Set `NESSIE_EXECUTOR_NATIVE_HELPER_PATH` to that binary and
 `NESSIE_EXECUTOR_VERSION` to the release version, then run
-`node executor/packaging/linux/build-packages.mjs`.
+`node packaging/linux/build-packages.mjs`. No private checkout or Prisma is needed.
 The legacy `build-deb.mjs` entry point still produces the existing desktop
 workflow's DEB path.
 
@@ -83,7 +93,7 @@ key, signs APT and RPM metadata, exports only the public key, then signs
 packages or metadata from another version.
 
 The local SIWC installed journey builds a separate, unsigned mock-provider RPM
-with `node executor/test/fixtures/build-installed-personal-chatgpt.mjs`. It uses
+with `node test/fixtures/build-installed-personal-chatgpt.mjs` in the public checkout. It uses
 the same immutable Linux payload producer, with the fixture entry selected only
 at build time. It runs only in a dedicated `nessie-chatgpt-fixture-*` OS account;
 never publish it, sign it with production keys, or install it over another
@@ -122,8 +132,10 @@ Keep a recoverable offline backup of the signing key. Never commit it or copy
 it into a package artifact. Only production candidates may use it; verification
 runs generate and delete their own one-day key.
 
-The Apple jobs share `.github/actions/setup-apple-signing` and the existing
-`direct-download-release` configuration:
+The Apple jobs use `.github/actions/setup-apple-signing` and a
+`direct-download-release` environment in their owning repository. The public
+repository needs its own main-only environment before receiving signing
+material; Nessie's environment configuration is not inherited:
 
 - Variables: `MACOS_DEVELOPER_ID_SIGNING_IDENTITY`,
   `MACOS_DEVELOPER_ID_TEAM_ID`, `APP_STORE_CONNECT_API_KEY_ID`,
@@ -149,9 +161,14 @@ Allow the protected Apple environment to build the selected trusted main
 revision for manually dispatched CLI candidates as well as the existing
 release tags. Do not broaden it to arbitrary branches.
 
-Windows reuses PR #737's Azure Artifact Signing OIDC path and publisher pin.
-No additional signing account, private key or browser login is needed.
-`desktop-windows.yml` signs the executor, verifies every executable and the
+Windows retains the existing UnlikeOtherAI Azure Artifact Signing account,
+certificate profile and publisher pin. Minis can sign a verified candidate
+using its existing Azure CLI identity; there is no exportable certificate key.
+Nessie's `desktop-windows.yml` continues to build the pinned public source as
+its companion release during the transition. Its existing OIDC boundary stays
+in Nessie; do not copy that federated credential to the public repository.
+Unattended public signing requires separately scoped repository federation.
+The companion workflow signs the executor, verifies every executable and the
 MSI, reads the MSI's real ProductVersion/ProductCode, generates the WinGet
 manifests and runs `winget validate` for stable release tags. Edge publication
 keeps its existing behavior and never submits a stable WinGet package.
@@ -173,28 +190,32 @@ updates as separate actions.
    an upgrade that preserves local state.
 3. Create the immutable `executor-v<version>` tag at that exact source commit.
    Push the tag, then run:
-   `NESSIE_EXECUTOR_VERSION=<version> node executor/packaging/cli/publish.mjs /path/to/candidates`.
+   `NESSIE_EXECUTOR_VERSION=<version> node packaging/cli/publish.mjs /path/to/candidates` in the public checkout.
    The publisher verifies each manifest's GitHub artifact attestation against
    the CLI build workflow on `main`, the exact source commit and GitHub-hosted
    runners. Only production builds attest their manifests; changing a local
    signing label or payload invalidates this proof. It also checks unchanged
-   payload hashes, the matching tag, and successful main CI plus Desktop CI.
-   It sets `--latest=false` so it cannot replace the desktop updater's latest release.
+   payload hashes, the matching tag, and successful main CI in the public repository.
+   It sets `--latest=false`; publishing metadata never enables an automatic update channel.
 4. Deploy the signed repository snapshot. Commit the generated formula to the
    tap through a PR; run `brew audit --strict`, install it and run `brew test`.
    Merge after verification.
 
-For apps, the existing `v*` release workflow builds signed/notarized Mac
+For companion apps, Nessie's existing `v*` release workflow builds signed/notarized Mac
 installers and signed Windows installers. It attaches
 `package-manager-manifests.tar.gz` with `Casks/` and `winget/`.
 The generators run on the native OS and reject incorrect publishers,
 missing notarization, unsigned installers and moving release tags.
-They also work locally:
+They also work locally from the public executor checkout. Executor artifacts
+default to immutable releases in the public repository; Desktop artifacts
+remain in Nessie. Transitional companion workflows explicitly set
+`NESSIE_EXECUTOR_RELEASE_REPOSITORY=UnlikeOtherAI/Nessie` when the executor
+artifact is still published with Nessie:
 
 ```sh
-node executor/packaging/cli/generate-app-manifests.mjs desktop v1.0.0 /path/to/Nessie-macOS-Apple-Silicon.dmg
-node executor/packaging/cli/generate-app-manifests.mjs executor v1.0.0 /path/to/Nessie-Executor-macOS-Apple-Silicon.dmg
-node executor/packaging/cli/generate-app-manifests.mjs winget v1.0.0 /path/to/Nessie-Executor-Windows.msi
+node packaging/cli/generate-app-manifests.mjs desktop v1.0.0 /path/to/Nessie-macOS-Apple-Silicon.dmg
+node packaging/cli/generate-app-manifests.mjs executor executor-v1.0.0 /path/to/Nessie-Executor-macOS-Apple-Silicon.dmg
+node packaging/cli/generate-app-manifests.mjs winget executor-v1.0.0 /path/to/Nessie-Executor-Windows.msi
 ```
 
 For the local Windows command, set `WINDOWS_SIGNER_EKU` and

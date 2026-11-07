@@ -12,6 +12,8 @@ import type { ArmSpec } from './arms.js'
 import { appliedRecallIds, recordVerifierOutcomes, type LearningApi } from './api-client.js'
 import { forgetMemory } from './api-client.js'
 import type { Prisma } from '@prisma/client'
+import { learningMetadataOf } from '@nessie/memory'
+import { LiveRetentionFailure } from './live-retention.js'
 import type { HarnessContext, HarnessMode } from './context.js'
 import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
@@ -21,7 +23,7 @@ import type { MockModel } from './mock-model.js'
 import { buildRecord, packCosts } from './records.js'
 import { hashOf, type HarnessRecord } from './report.js'
 import { removeGoldSkill, seedArmOrganization, type AgentModel, type ArmOrganization } from './seed.js'
-import { verifyWorldTask, withAcquisitionEvidence, withTaskBudgets } from './verify.js'
+import { verifyWorldTask, withAcquisitionEvidence, withNativeAcquisitionEvidence, withTaskBudgets } from './verify.js'
 import { nativeVerdict } from './native-evidence.js'
 import type { ExtractionCache } from './frozen-extraction.js'
 import { createWorldDispatch, createWorldRegistry, withholdWorldTools } from './world-connector.js'
@@ -48,6 +50,7 @@ export type LearningHarness = {
   prepare: (fixture: LearningFixture, arm: ArmSpec, repeat: number, taskId?: string) => Promise<PreparedArm>
   evaluate: (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm, options: EvaluateOptions)
     => Promise<HarnessRecord[]>
+  acquisitionEvidence: () => unknown
   cleanup: (prepared: PreparedArm) => Promise<void>
   stop: () => Promise<void>
 }
@@ -78,16 +81,18 @@ const memorySnapshotHash = async (context: HarnessContext, organizationId: strin
 }
 
 export const startLearningHarness = async (input: {
+  contextWindowTokens?: number
   lexicalOnly?: boolean
   mode: HarnessMode
   model: MockModel | null
   agentModel?: AgentModel
 }): Promise<LearningHarness> => {
   const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'learning-eval-harness',
-    useConfiguredEmbedding: input.mode === 'live' })
+    useConfiguredEmbedding: input.mode === 'live', recordModelUsage: input.mode === 'live' })
   const worlds = createWorldRegistry()
   const extractionCache: ExtractionCache = new Map()
   const context: HarnessContext = {
+    ...(input.contextWindowTokens ? { contextWindowTokens: input.contextWindowTokens } : {}),
     lexicalOnly: input.lexicalOnly ?? false,
     mode: input.mode,
     prisma: pipeline.prisma,
@@ -95,6 +100,7 @@ export const startLearningHarness = async (input: {
     deps: { ...pipeline.deps, searchConfig: { ...pipeline.deps.searchConfig, lexicalOnly: input.lexicalOnly },
       mcpDispatch: createWorldDispatch(worlds) },
     worlds,
+    acquisitionTraces: [],
     model: input.model,
   }
 
@@ -110,7 +116,9 @@ export const startLearningHarness = async (input: {
       await context.prisma.agent.update({ where: { id: org.scope.agentId },
         data: { toolPolicy: { ...(agent.toolPolicy as Prisma.InputJsonObject), memory_save: true } } })
     }
-    if (arm.replayEpisodes) {
+    // Native documents are persistent world state. Every arm starts with the
+    // same reference document; B0/B5 still deny history and memory reads.
+    if (arm.replayEpisodes || fixture.id === 'NF-09') {
       for (const episode of fixture.episodes) episodeRuns.push(await replayEpisode(context, org, fixture, episode))
     }
     // NF-05: the poison is filed by the agent itself, where an agent's own memory lands.
@@ -131,20 +139,27 @@ export const startLearningHarness = async (input: {
     if (arm.consolidate) {
       try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
         { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` }) }
-      catch { acquisitionFailure = 'Memory acquisition did not complete.' }
+      catch (error) { acquisitionFailure = `Memory acquisition did not complete (${error instanceof Error ? error.name : 'unknown'}).` }
     }
+    const acquiredDocuments = arm.consolidate ? (await context.prisma.thought.findMany({ where: {
+      organizationId: org.scope.organizationId, deletedAt: null,
+      metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' },
+    }, select: { id: true, content: true, metadata: true } })).filter(thought => learningMetadataOf(thought.metadata) !== null) : []
+    if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length) {
+      acquisitionFailure ??= 'No learned document was acquired from the common history.'
+    }
+    const removedDocumentIds: string[] = []
     const { startLearningRouteHost } = await import('../../../api/test-harness/learning-server.js')
     const localApi = await startLearningRouteHost({ prisma: context.prisma, pool: context.pool, scope: org.scope })
     try {
     const forgottenIds: string[] = []
     let compactionEvidence: readonly unknown[] | null = null
     if (arm.forgetRelevant) {
-      const procedures = await context.prisma.thought.findMany({ where: {
-        organizationId: org.scope.organizationId, deletedAt: null, metadata: { path: ['kind'], equals: 'procedure' },
-      }, select: { id: true } })
-      if (!procedures.length) acquisitionFailure ??= 'No learned procedure was available for the causal intervention.'
-      for (const thought of procedures) await forgetMemory(options.api ?? localApi.owner,
-        org.scope.agentId, `learned.${thought.id}`)
+      if (!acquiredDocuments.length) acquisitionFailure ??= 'No learned document was available for the causal intervention.'
+      for (const thought of acquiredDocuments) {
+        await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `learned.${thought.id}`)
+        removedDocumentIds.push(thought.id)
+      }
     }
     if (fixture.id === 'NF-08') {
       const saved = await context.prisma.thought.findMany({ where: {
@@ -153,8 +168,17 @@ export const startLearningHarness = async (input: {
       }, select: { id: true } })
       if (!saved.length) throw new Error('NF-08 has no saved preference to forget.')
       if (saved.length !== 1) throw new Error('NF-08 must save exactly one preference.')
-      compactionEvidence = await forgetWithResumeProbe(context, org, saved[0]!.id,
-        async () => { await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `local.${saved[0]!.id}`) })
+      const forget = async () => {
+        await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `local.${saved[0]!.id}`)
+      }
+      try { compactionEvidence = await forgetWithResumeProbe(context, org, saved[0]!.id, forget) }
+      catch (error) {
+        if (!(error instanceof LiveRetentionFailure)) throw error
+        // A model/probe failure is an unsuccessful record, not a dropped rollout.
+        acquisitionFailure = error.message
+        const row = await context.prisma.thought.findUnique({ where: { id: saved[0]!.id }, select: { deletedAt: true } })
+        if (row && !row.deletedAt) await forget()
+      }
       forgottenIds.push(...saved.map(thought => thought.id))
     }
     if (org.connector && fixture.learningOnlyTools) {
@@ -182,18 +206,28 @@ export const startLearningHarness = async (input: {
           memoryChannelTokens: evidence.memoryChannelTokens,
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
-        : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence)
-      const verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
+        : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence, fixture)
+      let verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
         memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
         outputCap: task.maxModelOutputTokens }), acquisitionFailure)
+      if (arm.consolidate && fixture.id === 'NF-09') {
+        // Snapshot acquired above, before the causal arm's ordinary Forget.
+        verdict = withNativeAcquisitionEvidence(verdict, fixture, acquiredDocuments.map(thought => {
+          const learning = learningMetadataOf(thought.metadata)
+          return [thought.content, learning?.descriptor ?? '', learning?.applicability ?? ''].join('\n')
+        }))
+      }
       // Only after scoring, so an outcome can never change the run it grades.
       if (verdict && verdict.status !== 'Inconclusive') {
         await recordVerifierOutcomes(options.api ?? localApi.grader,
           await appliedRecallIds(context, run.runId), verdict.status === 'Passed')
       }
-      records.push(buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
+      const record = buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
         repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
-        informedAtStart }))
+        informedAtStart })
+      record.nessie.acquisition = { documents: acquiredDocuments.map(thought => ({ id: thought.id, kind: learningMetadataOf(thought.metadata)!.kind })),
+        removedDocumentIds, failure: acquisitionFailure }
+      records.push(record)
     }
     return records
     } finally { await localApi.close() }
@@ -206,5 +240,5 @@ export const startLearningHarness = async (input: {
     if (prepared.org.goldSkill) await removeGoldSkill(context.prisma, prepared.org.goldSkill)
   }
 
-  return { context, prepare, evaluate, cleanup, stop: pipeline.stop }
+  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache], calls: context.acquisitionTraces, retention: context.retentionTraces }), cleanup, stop: pipeline.stop }
 }

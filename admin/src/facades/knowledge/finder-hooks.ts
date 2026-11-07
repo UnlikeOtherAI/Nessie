@@ -17,6 +17,9 @@ import { knowledgeKeys } from './keys'
 import { refreshWrittenKnowledgePage, refreshWrittenKnowledgePages } from './written-directory'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { KnowledgePageRecord } from './hooks'
+import { useSavedKnowledgeRead, retryFailedKnowledgeRead } from './useSavedKnowledgeRead'
+import { SavedKnowledgeRootSchema, SavedKnowledgeVirtualPagesSchema,
+  restoreKnowledgeRoot, restoreKnowledgeVirtualPages } from './navigation-cache'
 
 /**
  * The Documents Finder's reads and writes
@@ -50,13 +53,16 @@ const search = (params: Record<string, string | undefined>): string => {
 export const useKnowledgeRoot = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useQuery<KnowledgeRoot>({
+  const query = useQuery<KnowledgeRoot>({
     enabled,
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(`${BASE}/root`),
     queryKey: knowledgeKeys.root,
     staleTime: 30_000,
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.root, knowledgeKeys.rootNavigation,
+    SavedKnowledgeRootSchema, restoreKnowledgeRoot)
 }
 
 // ── The virtual folders ─────────────────────────────────────────────────────
@@ -75,7 +81,7 @@ const nextCursorOf = <TRow>(page: VirtualPage<TRow>): string | undefined =>
 export const useLatestPages = (projectId?: string, enabled = true) => {
   const apiClient = useApiClient()
 
-  return useInfiniteQuery<VirtualPage<KnowledgeVirtualRow>>({
+  const query = useInfiniteQuery<VirtualPage<KnowledgeVirtualRow>>({
     enabled,
     getNextPageParam: nextCursorOf,
     initialPageParam: undefined as string | undefined,
@@ -84,14 +90,17 @@ export const useLatestPages = (projectId?: string, enabled = true) => {
         `${BASE}/latest${search({ cursor: pageParam as string | undefined, projectId })}`,
       ),
     queryKey: knowledgeKeys.latest(projectId),
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.latest(projectId), knowledgeKeys.latestNavigation(projectId),
+    SavedKnowledgeVirtualPagesSchema, restoreKnowledgeVirtualPages)
 }
 
 /** Shared with me — pages another person granted the viewer, newest first. */
 export const useSharedWithMe = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useInfiniteQuery<VirtualPage<KnowledgeSharedRow>>({
+  const query = useInfiniteQuery<VirtualPage<KnowledgeSharedRow>>({
     enabled,
     getNextPageParam: nextCursorOf,
     initialPageParam: undefined as string | undefined,
@@ -100,7 +109,10 @@ export const useSharedWithMe = (enabled = true) => {
         `${BASE}/shared-with-me${search({ cursor: pageParam as string | undefined })}`,
       ),
     queryKey: knowledgeKeys.sharedWithMe,
+    refetchInterval: retryFailedKnowledgeRead,
   })
+  return useSavedKnowledgeRead(query, knowledgeKeys.sharedWithMe, knowledgeKeys.sharedNavigation,
+    SavedKnowledgeVirtualPagesSchema, restoreKnowledgeVirtualPages)
 }
 
 /** Flattens the pages an infinite query holds into the rows a column draws. */

@@ -14,8 +14,8 @@ import {
   TeamIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentSpeakingStyleSchema } from './agent-speech.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
@@ -170,6 +170,7 @@ export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is 
  * has to live where both processes can see it.
  */
 export const ProjectRecordSchema = z.object({
+  archivedAt: TimestampSchema.nullable().optional(),
   id: ProjectIdSchema,
   name: NonEmptyStringSchema,
   avatarEmoji: z.string().min(1).max(32).nullable(),

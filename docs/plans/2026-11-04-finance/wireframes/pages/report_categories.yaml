@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5775
+        - id: row_7677
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5773
+            - id: button_7675
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_5774
+            - id: icon_7676
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5772
+            - id: heading_7674
               component: heading
               props:
                 text: Spending by category
                 level: 1
-            - id: button_5771
+            - id: button_7673
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_categories
-        - id: divider_5782
+        - id: divider_7684
           component: divider
           props: {}
-        - id: split_5781
+        - id: split_7683
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5780
+            - id: stack_7682
               component: stack
               props:
                 gap: 20
@@ -258,9 +258,21 @@ page:
                         variant: secondary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_context
+                          value: Spending by category · Studio team
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_task
+                          value: Ask agent to explain changes
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_actor
+                          value: CFO
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_5779
+            - id: section_7681
               component: section
               props: {}
               surface: false
@@ -281,16 +293,16 @@ page:
                   sizeKey: help_size_report_categories
                   collapsedKey: help_report_categories
               children:
-                - id: heading_5776
+                - id: heading_7678
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5777
+                - id: paragraph_7679
                   component: paragraph
                   props:
                     text: Spending by category
-                - id: button_5770
+                - id: button_7672
                   component: button
                   props:
                     label: Ask agent
@@ -301,9 +313,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Spending by category · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Spending by category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5778
+                - id: button_7680
                   component: button
                   props:
                     label: Close panel
@@ -317,13 +341,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5783
+        - id: text_7685
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7686
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5784
+        - id: nav_7687
           component: nav
           props:
             items:
@@ -349,7 +384,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5785
+        - id: nav_7688
           component: nav
           props:
             items:

@@ -246,7 +246,7 @@ export const moveProjectTaskToColumn = async (
     : input.agentId ? { assigneeUserId: null, assigneeAgentId: input.agentId } : null
   const autoAssignee = pickupAssignment
     ? { assigneeUserId: null, assigneeAgentId: pickupAssignment.agentId }
-    : unassigned && target === 'in_progress' ? mover : null
+    : !existing.externalLink && unassigned && target === 'in_progress' ? mover : null
   const assignmentData = autoAssignee ?? {}
 
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })

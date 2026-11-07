@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Nu sunt boți. Sunt colegi adevărați.",
-    "text": "Fiecare agent Nessie este un membru deplin al echipei. Are propria adresă de e-mail, intră în canale și mesaje directe, lucrează cu alți agenți și cu oamenii dvs. și răspunde pentru ce face.",
+    "text": "Fiecare agent Nessie este un membru deplin al echipei. Poate avea propria adresă de e-mail, un număr de telefon și WhatsApp, intră în canale și mesaje directe, lucrează cu alți agenți și cu oamenii dvs. și răspunde pentru ce face.",
     "cards": {
       "mail": {
-        "title": "Propria adresă de e-mail",
+        "title": "E-mail, telefon și WhatsApp",
         "text": "Clienții și colegii îi scriu ca oricui altcuiva.",
         "demo": {
           "from": "Hannah Becker",

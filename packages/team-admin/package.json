@@ -31,6 +31,10 @@
     "./telephone-call-admission": {
       "types": "./src/telephone-call-admission.ts",
       "default": "./dist/telephone-call-admission.js"
+    },
+    "./uoa-billing": {
+      "types": "./src/uoa-billing.ts",
+      "default": "./dist/uoa-billing.js"
     }
   },
   "scripts": {
@@ -64,7 +68,7 @@
     "test:ticket-grouping": "node --test --test-concurrency=1 --import tsx test/task-grouping-db.test.ts test/epic-column-order-db.test.ts",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
     "test:goals": "node --test --experimental-test-isolation=none --test-concurrency=1 --import tsx test/goal-*.test.ts",
-    "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/board-source-apply.test.ts test/board-source-writeback.test.ts test/board-source-identity.test.ts test/board-source-local-worker.test.ts test/board-source-worker-owner.test.ts test/task-event-origin-db.test.ts",
+    "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/board-source-apply.test.ts test/board-source-writeback.test.ts test/board-source-identity.test.ts test/board-source-local-worker.test.ts test/board-source-worker-owner.test.ts test/task-event-origin-db.test.ts test/github-repository-workflow.test.ts",
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts",
     "test:linear-placement": "node --test --test-concurrency=1 --import tsx test/linear-placement-team-db.test.ts test/linear-managed-move-db.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/linear-managed-columns.test.ts test/board-source-publication-lock-db.test.ts test/source-comment-actor-db.test.ts test/linear-route-lifecycle-db.test.ts test/linear-managed-move-db.test.ts test/linear-managed-overlap-db.test.ts test/linear-source-schema-contention-db.test.ts test/linear-outbound-match.test.ts test/board-source-apply-activity.test.ts test/board-source-apply.test.ts test/board-source-writeback.test.ts",
@@ -72,10 +76,12 @@
     "test:mail-events": "node --test --test-concurrency=1 --import tsx test/mail-event-authority.test.ts",
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-agent-reply-token.test.ts test/gmail-draft-create-replay.test.ts test/gmail-drafts.test.ts test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts test/run-trigger-lineage.test.ts",
     "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts",
+    "test:clients-services": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-services-db.test.ts",
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
     "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
+    "test:outreach": "node --test --test-concurrency=1 --import tsx \"test/outreach-*.test.ts\"",
     "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
     "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
@@ -90,7 +96,9 @@
     "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts",
     "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
-    "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts"
+    "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
+    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts",
+    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

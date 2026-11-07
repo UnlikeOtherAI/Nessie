@@ -1,3 +1,4 @@
+import { useProjects } from '../../facades/projects/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRedirect } from '../../navigation/redirect'
 /**
@@ -74,7 +75,9 @@ export const ProjectDashboardPage = () => {
   const redirect = useRedirect()
   const navigation = usePhoneNavigation()
   const dashboardPath = `/projects/${projectId}/dashboards/${dashboardId}`
-  const designerOpen = location.pathname.startsWith(`${dashboardPath}/designer`)
+  const { data: projects = [] } = useProjects()
+  const archived = Boolean(projects.find((project) => project.id === projectId)?.archivedAt)
+  const designerOpen = !archived && location.pathname.startsWith(`${dashboardPath}/designer`)
   const closeDesigner = () => navigation ? navigation.performRouteBack() : navigate(dashboardPath, { replace: true })
   const navigationLayout = useNavigationLayout()
   const reducedMotion = useReducedMotion()
@@ -127,7 +130,7 @@ export const ProjectDashboardPage = () => {
   useDashboardRealtime(dashboardId)
   const { data: dashboard, isLoading } = dashboardQuery
   const arrangement = useDashboardLayoutAutosave(dashboard)
-  const { editing } = arrangement
+  const editing = arrangement.editing && !archived
   const deletion = useDeleteDashboard()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const queryClient = useQueryClient()
@@ -185,6 +188,7 @@ export const ProjectDashboardPage = () => {
         <ScreenHeader
           actions={[
             {
+              disabled: archived,
               id: 'dashboard-designer',
               label: dashboardText('designer.title'),
               selected: designerOpen,
@@ -227,6 +231,7 @@ export const ProjectDashboardPage = () => {
                 priority: 100,
               }
               : {
+                disabled: archived,
                 id: 'dashboard-edit',
                 label: t('dashboardDetail.edit'),
                 onSelect: arrangement.begin,
@@ -274,12 +279,14 @@ export const ProjectDashboardPage = () => {
               </p>
               <button
                 className="admin-button admin-button-primary mt-4 mr-2"
+                disabled={archived}
                 onClick={() => navigate(`${dashboardPath}/designer`)} type="button"
               >
                 {dashboardText('designer.title')}
               </button>
               <button
                 className="admin-button admin-button-secondary mt-4"
+                disabled={archived}
                 onClick={() => {
                   arrangement.begin()
                   setShowAddWidget(true)

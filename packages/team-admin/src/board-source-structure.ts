@@ -1,3 +1,4 @@
+import { isGitHubRepositorySource, seedGitHubRepositoryWorkflow } from './github-repository-workflow.js'
 import { sourceInclude, mapBoardSource } from './board-source-records.js'
 export { mapBoardSource, listBoardSources, getBoardSourceDetail } from './board-source-records.js'
 import { consumeBoardSourceMutation } from './board-source-mutation-authority.js'
@@ -143,7 +144,8 @@ export const createBoardSource = async (
     await consumeBoardSourceMutation(tx, { organizationId: input.organizationId, projectId: input.projectId,
       connectionId: input.connectionId, actorUserId: input.createdByUserId, actorContext: input.actorContext,
       authority: input.sourceAuthority })
-    return tx.boardSource.create({
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR UPDATE`
+    const created = await tx.boardSource.create({
     data: {
       boardId: board.id,
       projectId: input.projectId,
@@ -153,6 +155,7 @@ export const createBoardSource = async (
       name: input.name,
       container: input.container as Prisma.InputJsonValue,
       containerKey: input.containerKey,
+      ...(isGitHubRepositorySource(input) ? { writeMode: 'read_write' as const } : {}),
       stateMapping: stateMapping as unknown as Prisma.InputJsonValue,
       fieldMappings: fieldMappings as unknown as Prisma.InputJsonValue,
       createdByUserId: input.createdByUserId,
@@ -162,6 +165,8 @@ export const createBoardSource = async (
     },
     include: sourceInclude,
   })
+    if (isGitHubRepositorySource(created)) await seedGitHubRepositoryWorkflow(tx, created, stateMapping)
+    return created
   })
   return mapBoardSource(source)
 }
@@ -438,3 +443,5 @@ const identityTargetsBelongToOrganization = async (
   ])
   return members === userIds.length && agents === agentIds.length
 }
+
+export { initializeGitHubRepositoryWorkflow, isGitHubRepositorySource } from './github-repository-workflow.js'

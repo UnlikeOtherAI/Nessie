@@ -21,6 +21,7 @@ type RowProps = {
   resolveAuthor: AuthorResolver
   actions: AnnotationActions
   canResolve: boolean
+  readOnly?: boolean
   topLevel: boolean
   onReply: () => void
 }
@@ -34,6 +35,7 @@ const CommentRow = ({
   resolveAuthor,
   actions,
   canResolve,
+  readOnly = false,
   topLevel,
   onReply,
 }: RowProps) => {
@@ -52,7 +54,7 @@ const CommentRow = ({
       data-nessie-site-agent-context-only={editing ? undefined : ''}
       data-nessie-site-agent-gestures={editing ? undefined : 'context'}
       onContextMenu={(event) => {
-        if (editing) return
+        if (editing || readOnly) return
         if ((event.target as Element).closest(
           'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
         )) return
@@ -61,7 +63,7 @@ const CommentRow = ({
         setOpen(true)
       }}
       onKeyDown={(event) => {
-        if (editing) return
+        if (editing || readOnly) return
         // Keyboard parity with the touch toggle makes the action bar reachable
         // without turning an ordinary fine-pointer click into sticky state.
         // Only respond when the row itself is focused, never a child control.
@@ -72,7 +74,7 @@ const CommentRow = ({
         }
       }}
       onPointerDown={(event) => {
-        if (editing) return
+        if (editing || readOnly) return
         if ((event.target as Element).closest(
           'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
         )) return
@@ -105,7 +107,7 @@ const CommentRow = ({
             <span className="text-xs text-[var(--success-text)]">{t('resolved')}</span>
           ) : null}
         </div>
-        {editing ? (
+        {editing && !readOnly ? (
           <div className="mt-1" onClick={stop}>
             <CommentComposer
               initialValue={annotation.body}
@@ -124,6 +126,7 @@ const CommentRow = ({
         {!editing ? <CommentActions
           canModify={isOwn}
           canResolve={canResolve}
+          readOnly={readOnly}
           currentUserId={currentUserId}
           onDelete={() => actions.remove(annotation.id)}
           onEdit={() => { setOpen(false); setEditing(true) }}
@@ -145,6 +148,7 @@ type CommentThreadProps = {
   authorLabel: AuthorResolver
   actions: AnnotationActions
   canResolve: boolean
+  readOnly?: boolean
   showAnchorQuote?: boolean
 }
 
@@ -155,6 +159,7 @@ export const CommentThread = ({
   authorLabel,
   actions,
   canResolve,
+  readOnly = false,
   showAnchorQuote,
 }: CommentThreadProps) => {
   const { t } = useTranslation('knowledgeContent')
@@ -175,6 +180,7 @@ export const CommentThread = ({
         actions={actions}
         annotation={annotation}
         canResolve={canResolve}
+        readOnly={readOnly}
         currentUserId={currentUserId}
         onReply={() => setReplying((value) => !value)}
         resolveAuthor={authorLabel}
@@ -188,6 +194,7 @@ export const CommentThread = ({
               actions={actions}
               annotation={reply}
               canResolve={canResolve}
+              readOnly={readOnly}
               currentUserId={currentUserId}
               key={reply.id}
               onReply={() => setReplying(true)}
@@ -198,7 +205,7 @@ export const CommentThread = ({
           ))}
         </div>
       ) : null}
-      {replying ? (
+      {replying && !readOnly ? (
         <div className="px-5 py-2" onClick={stop}>
           <CommentComposer
             autoFocus

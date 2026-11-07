@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 
 /** Recipient consent, delivery outcomes and public unsubscribe contracts. */
 /** Why a person left, as the public page asks it. */

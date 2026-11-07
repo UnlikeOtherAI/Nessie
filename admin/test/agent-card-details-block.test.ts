@@ -20,13 +20,14 @@ import { AgentCardBlocks } from '../src/components/features/channels/AgentCardBl
  * card says both at once, and `chips` is how a set of named things reads as a
  * set rather than as prose the reader has to parse.
  */
-const render = (blocks: PresentedAgentCardBlock[]): string =>
+const render = (blocks: PresentedAgentCardBlock[], detailsOpen = false): string =>
   renderToStaticMarkup(
     createElement(
       MemoryRouter,
       { initialEntries: ['/'] },
       createElement(AgentCardBlocks, {
         blocks,
+        detailsOpen,
         disabled: false,
         onSecretChange: () => {},
         onValueChange: () => {},
@@ -64,6 +65,13 @@ test('a chips block labels its row and never swallows the words', () => {
   assert.match(html, /agent-card-chips-label">Apps</)
   assert.match(html, /<li>Sales Portal<\/li>/)
   assert.match(html, /<li>Linear<\/li>/)
+})
+
+test('a review surface opens every message preview before approval', () => {
+  const html = render([{ type: 'details', summary: 'Czech',
+    blocks: [{ type: 'text', markdown: 'Dobrý den Jano.' }] }], true)
+  assert.match(html, /<details[^>]*\bopen=""/)
+  assert.match(html, /Dobrý den Jano\./)
 })
 
 test('a select input still renders as a dropdown beside the folded detail', () => {

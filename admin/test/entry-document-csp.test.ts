@@ -15,11 +15,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { runInNewContext } from 'node:vm'
 
 import {
   nginxDirectives, parseNginx, readNginxDocumentPolicy,
 } from '../../packages/spreadsheet/test/support/nginx-document-policy.mjs'
-import { THEME_IDS } from '../src/lib/theme-storage.js'
 
 const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = path.resolve(adminRoot, '..')
@@ -182,15 +182,15 @@ test('the PDF module worker is served as JavaScript under nosniff, precompressed
   assert.equal(nginxDirectives(assetLocation, 'expires').length, 0, 'expires would send a second Cache-Control')
 })
 
-test('the pre-paint theme list is the full set of concrete themes', () => {
-  // The script cannot import THEME_IDS — it runs before the bundle exists — so
-  // it restates them. A theme missing from its list paints as `nessie` for one
-  // frame and then jumps, which is the bug in miniature.
-  const listed = /var themes = \[([^\]]+)\]/.exec(bootScript)
-  assert.ok(listed, 'boot-theme.js no longer declares its `themes` array')
-  const themes = [...listed[1].matchAll(/'([^']+)'/g)].map(([, id]) => id)
-  // `organization` is painted from the cached CSS on its own branch, and
-  // `system` is a question rather than a palette.
-  const concrete = THEME_IDS.filter((id) => id !== 'organization' && id !== 'system')
-  assert.deepEqual([...themes].sort(), [...concrete].sort())
+test('first paint never activates a stale local theme or reading size before account reconciliation', () => {
+  const dataset: Record<string, string> = {}
+  const styles: { id?: string; textContent?: string }[] = []
+  runInNewContext(bootScript, {
+    document: { documentElement: { dataset }, createElement: () => ({}),
+      head: { appendChild: (style: typeof styles[number]) => styles.push(style) } },
+    localStorage: { getItem: () => { throw new Error('Cached preferences cannot decide authenticated first paint') } },
+  })
+  assert.equal(dataset.appearance, 'pending')
+  assert.equal(dataset.theme, undefined)
+  assert.equal(styles.length, 0, 'no cached theme CSS is activated')
 })

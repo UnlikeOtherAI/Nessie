@@ -181,6 +181,7 @@ export const ThreadInboxCard = ({
       {!isLoading && !hasFailed ? (
         <>
           <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
+            readOnly={channel?.viewerCanPost === false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
@@ -234,6 +235,7 @@ export const ThreadInboxCard = ({
             </button>
           ) : null}
           <ChannelMessageFeed bounded follow={false} initialPosition="preserve"
+            readOnly={channel?.viewerCanPost === false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
@@ -266,7 +268,7 @@ export const ThreadInboxCard = ({
             label={t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
             onChange={setAlsoSendToChannel}
           />
-          <ChannelComposer
+          {channel?.viewerCanPost !== false ? <ChannelComposer
             attachments={composer.attachments}
             inviteErrors={composer.inviteErrors}
             invitingAgentId={composer.invitingAgentId}
@@ -292,7 +294,7 @@ export const ThreadInboxCard = ({
             onSubmitText={(text, agentMentions) => void composer.sendText(text, agentMentions)}
             researchButton={researchButton}
             secretCapture={composer.secretCapture}
-          />
+          /> : null}
         </>
       ) : null}
 

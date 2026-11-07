@@ -23,6 +23,7 @@ export type FinderToolbarInput = {
   onSelectDocuments?: () => void
   onCreateDocument: (parentPageId: string | null) => void
   onCreateRootFolder?: () => void
+  onCreateWireframe?: (parentPageId: string | null) => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
@@ -32,6 +33,7 @@ export type FinderToolbarInput = {
   showViewAction: boolean
   sort: FinderSort
   spaceCanWrite: boolean
+  spaceReadPending?: boolean
   view: FinderView
 }
 
@@ -43,10 +45,12 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
     agentDraftCount: input.agentDraftCount,
     canManageSpace: input.canManageSpace,
     canWrite: input.spaceCanWrite && !input.isRootColumn,
+    spaceReadPending: input.spaceReadPending,
     isRootColumn: input.isRootColumn,
     isVirtualColumn: input.isVirtualColumn,
     needsReviewOnly: input.needsReviewOnly,
     onCreateDocument: () => input.onCreateDocument(input.activeParentPageId),
+    onCreateWireframe: input.onCreateWireframe ? () => input.onCreateWireframe?.(input.activeParentPageId) : undefined,
     onCreateSpreadsheet: input.onCreateSpreadsheet
       ? () => input.onCreateSpreadsheet?.(input.activeParentPageId)
       : undefined,

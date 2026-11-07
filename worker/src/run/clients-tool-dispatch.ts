@@ -16,7 +16,14 @@ import {
   CLIENTS_ASK_TOOL_ID,
   CLIENTS_TASKS_TOOL_ID,
 } from '@nessie/runtime'
+import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
+  CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
+  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID } from '@nessie/schemas'
+import { runClientsManagementTool } from './pa-tools/clients-management.js'
 
+import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
 import {
   runClientsHandoverTool,
   runClientsListTool,
@@ -26,6 +33,7 @@ import {
 import { runClientsTextTool } from './pa-tools/clients-text-tool.js'
 import { runClientsIdentityTool } from './pa-tools/clients-identity-tool.js'
 import { runClientsAskTool } from './pa-tools/clients-question.js'
+import { runClientsServiceRequestTool, runClientsServicesTool } from './pa-tools/clients-service-request.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
 
@@ -41,8 +49,21 @@ export const dispatchClientsTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case CLIENTS_CRM_WATCH_TOOL_ID:
+    case CLIENTS_OUTREACH_MANAGE_TOOL_ID:
+    case CLIENTS_TEMPLATE_MANAGE_TOOL_ID:
+    case CLIENTS_CRM_PROFILE_READ_TOOL_ID:
+    case CLIENTS_CRM_PROFILE_WRITE_TOOL_ID:
+    case CLIENTS_CRM_READ_TOOL_ID:
+    case CLIENTS_CRM_RECORD_WRITE_TOOL_ID:
+    case CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsManagementTool(toolName, context, args))
     case CLIENTS_ASK_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsAskTool(context, args))
+    case CLIENTS_SERVICES_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsServicesTool(context, args))
+    case CLIENTS_SERVICE_REQUEST_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsServiceRequestTool(context, args))
     case CLIENTS_LIST_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsListTool(context, args))
     case CLIENTS_READ_TOOL_ID:
@@ -53,6 +74,10 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsHandoverTool(context, args))
     case CLIENTS_TEXT_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsTextTool(context, args))
+    case CLIENTS_BATCH_PROPOSE_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsBatchProposeTool(context, args))
+    case CLIENTS_TEMPLATE_LIST_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsTemplateListTool(context, args))
     case CLIENTS_TASKS_TOOL_ID:
     case CLIENTS_IDENTITY_LOOKUP_TOOL_ID:
     case CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID:

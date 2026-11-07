@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6649
+        - id: row_8617
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6647
+            - id: button_8615
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_6648
+            - id: icon_8616
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6646
+            - id: heading_8614
               component: heading
               props:
                 text: Harbour Cafe · £24.60
                 level: 1
-            - id: button_6645
+            - id: button_8613
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_harbour_transaction
-        - id: divider_6656
+        - id: divider_8624
           component: divider
           props: {}
-        - id: split_6655
+        - id: split_8623
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6654
+            - id: stack_8622
               component: stack
               props:
                 gap: 20
@@ -139,7 +139,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account_card
-            - id: section_6653
+            - id: section_8621
               component: section
               props: {}
               surface: false
@@ -160,16 +160,16 @@ page:
                   sizeKey: help_size_harbour_transaction
                   collapsedKey: help_harbour_transaction
               children:
-                - id: heading_6650
+                - id: heading_8618
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6651
+                - id: paragraph_8619
                   component: paragraph
                   props:
                     text: Harbour Cafe · £24.60
-                - id: button_6644
+                - id: button_8612
                   component: button
                   props:
                     label: Ask agent
@@ -180,9 +180,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Harbour Cafe · £24.60 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Harbour Cafe · £24.60 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6652
+                - id: button_8620
                   component: button
                   props:
                     label: Close panel
@@ -196,13 +208,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6657
+        - id: text_8625
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8626
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6658
+        - id: nav_8627
           component: nav
           props:
             items:
@@ -228,7 +251,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6659
+        - id: nav_8628
           component: nav
           props:
             items:

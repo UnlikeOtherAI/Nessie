@@ -28,6 +28,11 @@ The UnlikeOtherAI App Store Connect record is `6826169435`, named **Nessie
 Works**. The installed app displays **Nessie**. The earlier `com.km.nessie`
 TestFlight app belongs to a different Apple team; its installs do not update
 into this app and must be installed again.
+Their sessions remain in separate iPadOS containers, even when both home-screen
+icons say Nessie. A style or navigation update does not authorize an identity
+migration. Direct device installs must use the
+[identity-checked installer](testing/ios-device-updates.md); keep the legacy app
+and its sign-in intact when a migration is explicitly requested.
 
 ## What ships to TestFlight
 

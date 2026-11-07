@@ -59,6 +59,8 @@ export type ReaderScripts = {
 
 export type LearningFixture = {
   id: string
+  /** Registered public variant; absent for the original research fixture. */
+  variantSeed?: number
   /** The research pack fixture it adapts; null for a Nessie-native fixture. */
   packFixtureId: string | null
   title: string

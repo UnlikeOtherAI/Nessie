@@ -30,6 +30,16 @@ both refresh credentials and assurance custody.
 
 ## Live admission
 
+Ordinary session refresh retains the new refresh token expiry returned by UOA,
+capped by the original assurance expiry. The previous transport token's expiry
+does not cap its successor: doing so would prevent UOA-authorized sliding renewal.
+This does not extend assurance, revive an expired token or change revocation checks.
+Nessie's signed UOA configuration requests seven days for an unremembered login
+and thirty days for a remembered login, with remembering enabled by default.
+This policy applies to newly issued sessions; existing credentials retain their
+issued deadlines. UOA's original assurance remains an absolute upper bound, so
+ordinary transport rotation alone does not promise indefinite sign-in.
+
 `validateUoaAssurance` performs a fresh authenticated
 `POST /org/assurance/validate` for the captured scope. It returns allowed, denied
 or unavailable; failures never reuse an allow. `recheckBy` remains an absolute
@@ -409,5 +419,12 @@ separate original authorizer. Commands from that source are cancelled; a shared
 session or conversation namespace remains open while any captured binding still
 has valid custody. Withdrawal of its last valid source in a later revocation
 batch closes it as well. Machine pairing and unrelated healthy sources survive.
+
+A saved local-model choice is a standing grant rather than captured work: Save
+proves its exact sign-in, and each later use admits the owner with one of their
+own open sign-ins in the agent's team (`listOpenUoaSignIns`), so the choice
+outlives the sign-in that saved it. UOA still decides that proof, and its custody
+row is locked and rechecked on consumption; see
+[local Ollama agents](local-ollama-agents.md#execution-and-storage).
 
 Saved settings and unattended work use `prepareSavedActorAuthority` with the application's existing admission factory before taking locks. Consumption rechecks the same persisted source and original local custody under the transaction; it cannot adopt another login. Bound legacy settings without an original source remain closed. Local legacy settings retain exact organisation and team membership checks. Captures persist stable references only.

@@ -110,7 +110,7 @@ credential, no secret and no vendor account (§2.1).
   architecture, osMajorVersion }, sandboxBackend, supervisor }`, and there is
   **no daemon version field** on the server.
 - **Closed operation catalogue.** `ExecutorOperationKeySchema`
-  (`packages/schemas/src/executor.ts:118`) has 21 keys, 17 implemented
+  (`executor/packages/protocol/src/executor.ts:118`) has 21 keys, 17 implemented
   (`ImplementedExecutorOperationKeySchema`); each has its own Zod argument
   schema, its own `ExecutorAgentOperationGrant` per `(executor, agent,
   operationKey)` and its own local-policy entry. The signed descriptor

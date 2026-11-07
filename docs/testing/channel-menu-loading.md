@@ -62,9 +62,32 @@ conversation opening at 1280×800 and 390×844. `CHANNEL_MENU_EVIDENCE_DIR`
 selects the screenshot/result directory. The fixtures contain no production
 content or credentials.
 
-Reload snapshot projection belongs to MENU-D in the
-[run checklist](../plans/2026-10-16-menu-loading.md). A successful cold/menu
-journey does not prove summary restoration before held responses. The final
-integrated read-cache suite must prove that separately. The user's original
-session-specific miss has not yet been reproduced; existing baseline cache
-restoration worked in a controlled diagnostic.
+The local headless admin `test:e2e:channel-doc-cache` gate separately proves
+reload restoration with all five expanded agent summary reads held on desktop
+and phone. It also refuses one obsolete room and checks that other channels and
+their summaries remain visible. The unit `test:channel-doc-cache` gate covers
+403/404 retirement during a pending mutation without saving optimistic edits.
+The same browser gate checks missed document updates after WebSocket reconnect,
+transient exact-read recovery and native bridge pull/foreground refresh. These
+checks exercise controlled boundaries, not the person's installed session.
+The shared cache bounds, live authority and lack of a server delta cursor are
+documented in [saved reads](../navigation/content-and-drafts.md#saved-reads-and-freshness).
+
+Cold message history has a separate rendering lifecycle from saved navigation.
+`ChannelMessageFeed` mounts its measured transcript only when it has rows or
+live content. An empty transcript used to initialize before the first history
+read; replacing its zero-sized contents with 55 messages produced a 0.0989
+desktop layout-shift entry despite a fixed outer viewport. The initial rows now
+mount together and land at the newest message. Thinking, optimistic posts,
+liveness and document chips can still mount a transcript without saved messages.
+
+Run admin `test:chat-virtualization`, `test:ui:channel-history` and typecheck
+through Turbo, then local headless `test:e2e:channel-history-loading`. The browser
+gate navigates from Appearance with no saved reads, delays metadata reads
+150–1300 ms, holds a 55-message history, checks its release and then uses browser
+Back/Forward to revisit cached history at 1280×800 and 390×844. Set
+`CHANNEL_HISTORY_OUTPUT` to the evidence directory; `CHANNEL_HISTORY_BASELINE=1`
+records the actual base without enforcing the history-shift assertion. It
+records all shifts and separately asserts zero after history release. A smaller
+0.0151 phone header-action shift before that release remains separate from the
+transcript correction; the shared header is unchanged.

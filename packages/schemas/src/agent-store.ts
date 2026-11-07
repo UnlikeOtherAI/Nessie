@@ -4,7 +4,7 @@ import {
   AgentStoreAudienceSchema,
   AgentStoreDetectorSchema,
 } from './agent-store-findings.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The Agent Store — the wire contract of the catalogue a person browses and

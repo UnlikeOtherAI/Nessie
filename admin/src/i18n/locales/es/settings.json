@@ -103,6 +103,8 @@
     "scheduledFailuresDescription": "Una tarea programada dejó de ejecutarse y requiere atención.",
     "clientsAttention": "Clientes que requieren atención",
     "clientsAttentionDescription": "Hay que volver a conectar un canal de Clientes, un agente necesita ayuda con un cliente o las respuestas automáticas están en pausa.",
+    "codingSessions": "Sesiones de programación",
+    "codingSessionsDescription": "Una sesión de programación en tu ordenador espera tu respuesta, termina su turno, falla o se cierra.",
     "assignedWork": "Trabajo asignado",
     "assignedWorkDescription": "Trabajo del proyecto que otra persona te ha asignado.",
     "publishedKnowledge": "Conocimiento publicado",
@@ -758,15 +760,15 @@
       },
       "clients_read": {
         "label": "Leer Clientes",
-        "detail": "Ver las conversaciones con clientes, contactos, listas de contactos, boletines y envíos de formularios que tú puedes ver."
+        "detail": "Leer las conversaciones con clientes, contactos, listas, boletines y formularios accesibles, además de envíos colectivos, plantillas de mensajes y servicios de los canales."
       },
       "clients_write": {
         "label": "Trabajar en Clientes",
-        "detail": "Añadir notas, tomar, asignar y cerrar conversaciones, mantener listas de contactos y preparar boletines. Cada boletín lo sigue enviando una persona."
+        "detail": "Gestionar conversaciones y listas de contactos, preparar boletines y envíos colectivos, y gestionar plantillas de mensajes y servicios de los canales. Cada boletín sigue enviándolo una persona."
       },
       "clients_send": {
         "label": "Escribir a clientes",
-        "detail": "Responder a clientes y empezar conversaciones por correo o SMS en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
+        "detail": "Responder o iniciar conversaciones por correo/SMS y enviar o reanudar envíos colectivos revisados en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
       },
       "website_tools": {
         "label": "Usar herramientas de sitios web",

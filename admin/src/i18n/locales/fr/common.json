@@ -315,7 +315,9 @@
     "admin": "Administration",
     "settings": "Paramètres",
     "knowledge": "Documents",
-    "projects": "Projets"
+    "projects": "Projets",
+    "dev": "Dev",
+    "finance": "Finances"
   },
   "threadPanel": {
     "thread": "Fil de discussion",

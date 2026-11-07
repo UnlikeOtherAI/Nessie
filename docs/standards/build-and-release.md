@@ -10,6 +10,29 @@ it is read when the work touches builds, packaging, or migrations rather than
 loaded into every session. `AGENTS.md` → "Workflow" carries the one-line
 summary and points here; **this file is the rule.**
 
+## Windows signing from Minis through SSH
+
+UnlikeOtherAI's existing Azure Artifact Signing publisher and certificate
+profile are also the public executor's Windows identity. The new repository
+contains the same non-secret endpoint, account, profile and expected signer
+EKU variables; it receives no copied Azure token or Nessie federated credential.
+
+Windows Web Account Manager can reject an SSH logon with `ERROR_NO_TOKEN`
+even while the person's desktop session has a working Azure CLI sign-in.
+Do not infer an expired account from that error. Run the lightweight signing
+step in the existing interactive Minis session, with a hidden process and a
+dedicated ignored artifacts directory. A one-shot task must run as that same
+local person and be removed only after its result has been recorded. Preserve
+the unsigned input and verify its source SHA and digest before signing a copy.
+Use the installed PowerShell executable's real path when its WindowsApps
+execution alias cannot run over SSH. Native compilation stays on Maxis.
+
+The signed output still needs the exact legal publisher, timestamp,
+profile-specific EKU and independent `signtool verify /pa /all /tw`, then a
+verified SHA-256 after transfer. This path proved signing the public source's
+native helper; it does not establish MSI installation, runtime custody or an
+automatic update journey.
+
 ## Desktop bundles
 
 - **Verification is scoped to the current task's changed component.** Native
@@ -46,7 +69,11 @@ accepted it, since a successful bundle build does not prove CSP delivery.
 
 ## Hosted admin across a deploy
 
-Each admin image serves only its own build's fingerprinted `/assets/`, and a
+Native wrappers use the complete accepted-release cache and explicit Update/Cancel
+flow described in [native admin caching](native-admin-cache.md). The automatic
+freshness recovery below applies to ordinary browser tabs.
+
+Each admin image serves only its own build's fingerprinted `/admin-assets/`, and a
 blue-green swap removes the previous build's files. A tab left open across a
 deploy keeps running the old build until `admin/src/lib/build-freshness.ts`
 notices the new asset signature (on focus, visibility and a five-minute
@@ -101,6 +128,14 @@ the first render, so the entry carries only what every screen needs:
   unseen.
 
 ## Android signing
+
+Expo prebuild pins Android to SHA-256-verified Gradle 8.14.3 through
+`mobile/plugins/with-android-gradle-version.js`. The current React Native
+0.83.10 Foojay resolver uses `IBM_SEMERU`, which Gradle 9 removed. Keep the
+wrapper pin until that upstream plugin is compatible; do not patch installed
+dependencies to make a build pass. Windows native compilation needs a short
+checkout path; local candidate procedures live in the
+[tablet verification guide](../testing/tablet-sidebar-navigation.md).
 
 - Android uses `com.unlikeotherai.nessie`. Expo prebuild generates the native project locally; Gradle signs the release APK with the dedicated Nessie app signing key. The prebuild plugin refuses a release build without all four `NESSIE_ANDROID_*` signing variables. Never use Expo Cloud for Android builds or commit a keystore.
 - Android FCM needs the ignored `mobile/google-services.json` at prebuild time. The `direct-download-release` environment supplies its base64 form through `NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64`; the release runner decodes it before building. The Firebase service-account private key belongs only in Nessie's encrypted production push credential store, not in GitHub's client-build secret. See [mobile push setup](../running-the-apps/mobile.md#android-fcm-prerequisite).
@@ -162,7 +197,7 @@ before runtime preparation or compilation. Both the direct app script and DMG
 producer use this gate; the release runner installs SwiftLint alongside XcodeGen.
 
 The Windows executor tray and macOS executor app package the same
-`packages/executor-console` assets. Keep that directory in both native bundle
+`executor/packages/executor-console` assets. Keep that directory in both native bundle
 inputs and the Windows CI scope. Shared Windows runtime and lease verification
 live in `executor/windows-common`; run its tests as well as each native host.
 
@@ -208,20 +243,24 @@ live in `executor/windows-common`; run its tests as well as each native host.
   source. `api/test/build-declaration-boundary.test.ts` resolves every export
   of every package the API reaches and fails when one does not land in that
   package's `dist`, so a new package or subpath export needs its mapping. Keep
+  explicit mappings for executor packages under `executor/packages/`; the
+  private `packages/*` wildcard cannot locate them. Wildcard type exports are
+  checked through every matching concrete source module, never a literal `*`.
+  The focused `test:build-declarations` Turbo gate builds prerequisites and runs
+  this declaration-resolution check without connecting to Postgres. Keep
   the source-based package exports and the `^typecheck` chain: this boundary
   changes neither a package's public types nor runtime module resolution.
   Nothing imports the API, so its build emits JavaScript only: no
   declarations, declaration maps or build info.
-- **The API typecheck stays on sources, and is the largest compiler in the
-  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
-  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
-  with every dependency's source, including the whole embedded worker, which
-  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
-  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
-  allowance, the next step is not a raise. Give Type Check the declarations:
-  build `--filter=@nessie/api^...` in that job and check the API against
-  `api/tsconfig.build.json`, as the build does. That costs building those
-  packages in Type Check as well.
+- **The API typecheck also uses dependency declarations.** The supported Turbo
+  task checks `api/tsconfig.build.json` with `--noEmit`, after both `^typecheck`
+  and `^build`. Dependencies retain their own source checks and their typecheck
+  hashes; their builds provide the declarations before the API check starts.
+  `api/tsconfig.json` remains the source-based editor configuration. Checking
+  every dependency's source again in the API program, including the embedded
+  worker, exceeded the 5 GiB compiler allowance in CI on 2026-11-04. The
+  declaration boundary avoids that duplicate work without raising the limit.
+  Run API typechecks through Turbo so both prerequisites are satisfied.
 - **`getPrismaClient` constructs the client at its default type.** It used to
   pass an object literal to `new PrismaClient(…)`. The constructor inferred a
   narrower options type, and assigning that `PrismaClient<{ log: … }>` to the

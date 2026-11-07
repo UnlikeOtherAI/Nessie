@@ -6,7 +6,7 @@ export const translationNamespaces = [
   'channels', 'agentConversations', 'agents', 'agentPage', 'opsBudget', 'operations', 'billing', 'triggers',
   'mailConnections', 'emailSignatures', 'comms', 'workflows', 'taskSets', 'apps', 'browserCloud', 'announcements',
   'workflowTools', 'settingsConnections', 'deepWater', 'deepCrm', 'dashboards', 'executors',
-  'hubspotSync', 'statusSentences', 'specialistTeams', 'commsCrm', 'commsSavedReplies', 'commsNewsletter', 'contactForms', 'modelTiers',
+  'hubspotSync', 'statusSentences', 'specialistTeams', 'commsCrm', 'commsSavedReplies', 'commsNewsletter', 'commsOutreach', 'commsOutbox', 'contactForms', 'modelTiers',
   'agentSetup',
   'emailTriggerReplies',
   'agentStore',
@@ -16,6 +16,8 @@ export const translationNamespaces = [
   'kelpie',
   'websiteChat',
   'siteAgents',
+  'outreachTemplates',
+  'dev', 'finance',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

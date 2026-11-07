@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4213
+        - id: row_6027
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4211
+            - id: button_6025
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts_page_2
-            - id: icon_4212
+            - id: icon_6026
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4210
+            - id: heading_6024
               component: heading
               props:
                 text: OfficeLab · credit note
                 level: 1
-            - id: button_4209
+            - id: button_6023
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_credit_note
-        - id: divider_4227
+        - id: divider_6041
           component: divider
           props: {}
-        - id: split_4226
+        - id: split_6040
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4225
+            - id: stack_6039
               component: stack
               props:
                 gap: 20
@@ -138,8 +138,8 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_source
-            - id: section_4224
+                          targetRoute: credit_note_source
+            - id: section_6038
               component: section
               props: {}
               surface: false
@@ -160,44 +160,44 @@ page:
                   sizeKey: help_size_credit_note
                   collapsedKey: help_credit_note
               children:
-                - id: heading_4214
+                - id: heading_6028
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4215
+                - id: paragraph_6029
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4216
+                - id: paragraph_6030
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4217
+                - id: paragraph_6031
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4218
+                - id: paragraph_6032
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4219
+                - id: paragraph_6033
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4220
+                - id: divider_6034
                   component: divider
                   props: {}
-                - id: heading_4221
+                - id: heading_6035
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4222
+                - id: paragraph_6036
                   component: paragraph
                   props:
                     text: OfficeLab · credit note
-                - id: button_4208
+                - id: button_6022
                   component: button
                   props:
                     label: Ask agent
@@ -208,9 +208,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · credit note · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · credit note · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4223
+                - id: button_6037
                   component: button
                   props:
                     label: Close panel
@@ -224,13 +236,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4228
+        - id: text_6042
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6043
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4229
+        - id: nav_6044
           component: nav
           props:
             items:
@@ -256,7 +279,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4230
+        - id: nav_6045
           component: nav
           props:
             items:

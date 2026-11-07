@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { TaskIdSchema, UserIdSchema } from './ids.js'
+import { TaskIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
 import { TicketWorkStatusSchema } from './ticket-work.js'
 
 /** Public attribution for a private worker; never an agent or work reference. */

@@ -1,0 +1,282 @@
+{
+  "title": "Dev",
+  "stage": {
+    "attention": "Te espera",
+    "running": "En marcha",
+    "idle": "Inactivo",
+    "finished": "Terminado",
+    "count_one": "{{count}} {{stage}}",
+    "count_other": "{{count}} {{stage}}"
+  },
+  "row": {
+    "label": "{{title}} — {{program}} en {{computer}}",
+    "title": "{{program}} en la carpeta {{folder}}",
+    "waiting": "Esperando una entrada",
+    "pending": {
+      "approval": "Necesita aprobación",
+      "question": "Tiene una pregunta",
+      "secret": "Pide un secreto"
+    },
+    "pendingElsewhere": "Esperando aprobación en {{program}}"
+  },
+  "filter": {
+    "label": "Acotar la lista",
+    "allPrograms": "Todos los programas",
+    "allComputers": "Todos los ordenadores"
+  },
+  "empty": {
+    "nothing": "No hay nada en marcha en los ordenadores a los que llegas.",
+    "nothingLive": "Ahora mismo no hay nada en marcha. El trabajo anterior está en las secciones de abajo."
+  },
+  "list": {
+    "loading": "Leyendo tus ordenadores…",
+    "error": "No se han podido leer tus ordenadores.",
+    "more": "Cargar más sesiones"
+  },
+  "home": {
+    "loading": "Leyendo tus ordenadores…",
+    "pick_one": "{{count}} trabajo en marcha",
+    "pick_other": "{{count}} trabajos en marcha",
+    "pickBody": "Elige uno de la lista para verlo en directo.",
+    "nothing": "Ahora mismo no hay nada en marcha",
+    "nothingBody": "El trabajo aparece aquí en cuanto un agente arranca Claude Code, Codex o una ventana de comandos en un ordenador al que llegas — y lo mismo con el que arranques tú.",
+    "browse": "Elige una sesión",
+    "connect": "Conectar un ordenador",
+    "connectTitle": "Conectar un ordenador",
+    "connectBody": "Consulta el trabajo de Claude Code, Codex y la terminal en un ordenador conectado."
+  },
+  "watch": {
+    "back": "Volver a Dev",
+    "facts": "{{program}} en la carpeta {{folder}}",
+    "existing": "arrancado fuera de Nessie",
+    "turns_one": "{{count}} turno",
+    "turns_other": "{{count}} turnos",
+    "cost": "{{amount}} USD hasta ahora",
+    "close": "Cerrar",
+    "closing": "Cerrando…",
+    "closeFailed": "La petición no ha llegado al ordenador. Puede estar desconectado — inténtalo en un momento."
+  },
+  "sections": {
+    "computers": "Ordenadores",
+    "active": "Sesiones activas",
+    "idle": "Sesiones inactivas",
+    "finished": "Sesiones terminadas"
+  },
+  "presence": {
+    "offline": "No responde",
+    "paused": "Apagado",
+    "error": "Error",
+    "pending_pairing": "Sin terminar",
+    "revoked": "Desconectado"
+  },
+  "computer": {
+    "label": "{{name}} — {{readings}}",
+    "running_one": "{{count}} en marcha aquí",
+    "running_other": "{{count}} en marcha aquí",
+    "none": "Todavía no hay ningún ordenador conectado."
+  },
+  "monitor": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "processes": "Procesos principales",
+    "process": "Proceso",
+    "history": "Últimos 60 segundos",
+    "cpuHistory": "Uso de CPU durante 60 segundos",
+    "gpuHistory": "Uso de GPU durante 60 segundos",
+    "capacity": "{{used}} de {{total}} GiB usados",
+    "uptime": "Tiempo activo: {{count}} horas",
+    "unavailable": "Este ordenador aún no envía lecturas del sistema.",
+    "offline": "No responde. Las lecturas aparecerán cuando el ordenador vuelva a conectarse.",
+    "online": "En línea",
+    "notFound": "Este ordenador no está disponible.",
+    "retry": "Reintentar",
+    "stale": "Última lectura: {{time}}. Esperando nuevos datos del ordenador.",
+    "historyStale": "60 segundos hasta la última lectura",
+    "noGpu": "Sin lectura de GPU.",
+    "noReading": "Sin lectura."
+  },
+  "subscriptions": {
+    "title": "Suscripciones",
+    "waiting": "Esperando datos de las cuentas de este ordenador.",
+    "remaining": "Queda un {{value}} %",
+    "resets": "Se restablece {{time}}",
+    "window": {
+      "session": "Periodo actual",
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "other": "Otro límite"
+    },
+    "status": {
+      "not_installed": "{{program}} no está instalado en {{computer}}.",
+      "signed_out": "No se ha iniciado sesión en {{program}} en {{computer}}. Inicia sesión allí para ver sus límites.",
+      "unavailable": "{{program}} no informó de los límites de uso de esta cuenta.",
+      "unsupported": "{{program}} no informa de límites de suscripción para este tipo de cuenta."
+    },
+    "hint": "Inicios de sesión de Claude Code y Codex en este ordenador.",
+    "program": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    }
+  },
+  "chat": {
+    "title": "Conversación",
+    "recent": "Se muestran los mensajes recientes. El historial anterior permanece en {{computer}}.",
+    "empty": "Aún no se ha registrado ninguna conversación.",
+    "message": "Mensaje",
+    "interrupt": "Interrumpir",
+    "error": "No se pudo confirmar la solicitud. Reintentar comprueba la misma solicitud sin enviarla dos veces.",
+    "retry": "Reintentar",
+    "statusError": "No se pudo cargar el estado de entrega.",
+    "unavailable": "No puedes enviar mensajes a esta sesión desde Nessie. Continúa en su cliente original en {{computer}}.",
+    "readOnly": "Solo lectura. Solo la persona que conectó {{computer}} puede responder solicitudes o enviar entradas.",
+    "role": {
+      "user": "Entrada",
+      "assistant": "Asistente",
+      "tool": "Herramienta",
+      "system": "Sistema"
+    },
+    "part": {
+      "thinking": "Razonamiento",
+      "tool_call": "Llamada a herramienta",
+      "tool_result": "Resultado de herramienta"
+    },
+    "send": {
+      "managed": "Enviar",
+      "queue": "Encolar para Codex (experimental)",
+      "push": "Enviar a Claude (experimental)"
+    },
+    "hint": {
+      "managed": "Envía tu mensaje al agente de programación. Conserva sus permisos.",
+      "queue": "Añade un mensaje a la cola del cliente Codex original. Nessie no puede confirmar cuándo se leerá.",
+      "push": "Envía un mensaje experimental a la sesión de Claude Code en ejecución. Nessie no puede confirmar su lectura.",
+      "decline": "Al enviar, rechazas la solicitud de arriba y {{program}} recibe tu mensaje como su siguiente instrucción.",
+      "secret": "Pega un secreto solo en su propio campo de arriba: un mensaje pasa a formar parte de la conversación."
+    },
+    "delivery": {
+      "pending": "Esperando a que {{computer}} confirme la entrega…",
+      "accepted": "{{computer}} aceptó la solicitud. Esto no confirma que el agente la haya leído.",
+      "failed": "{{computer}} rechazó la solicitud. No se entregó.",
+      "outcome_unknown": "Nessie no pudo confirmar la entrega y no volverá a enviar esta solicitud. Comprueba la sesión en {{computer}} antes de enviarla otra vez.",
+      "expired": "La solicitud caducó antes de confirmarse la entrega. Comprueba la sesión en {{computer}} antes de enviarla otra vez."
+    },
+    "share": "Compartir",
+    "tool": "Herramienta: {{name}}",
+    "offlineHint": "Podrás enviar cuando {{computer}} vuelva a conectarse.",
+    "restore": "Editar mensaje",
+    "remoteComputer": "el ordenador remoto",
+    "connected": "Conectado a {{computer}}",
+    "disconnected": "{{computer}} no responde. Podrás enviar cuando vuelva a conectarse.",
+    "interruptRequested": "Interrupción solicitada en {{computer}}.",
+    "declinePlaceholder": "Dile a {{program}} qué hacer en su lugar",
+    "declineSend": "Rechazar y enviar"
+  },
+  "request": {
+    "pill": {
+      "needsYou": "Te necesita",
+      "waiting": "En espera",
+      "elsewhere": "En espera",
+      "answered": "Respondida",
+      "cancelled": "Cancelada",
+      "expired": "Caducada",
+      "sending": "Enviando",
+      "sent": "Enviada"
+    },
+    "asks": {
+      "command": "{{program}} quiere ejecutar un comando",
+      "file_change": "{{program}} quiere cambiar archivos",
+      "permission": "{{program}} pide usar una herramienta",
+      "question": "{{program}} tiene una pregunta",
+      "secret": "{{program}} necesita un secreto"
+    },
+    "command": {
+      "folder": "Carpeta: {{folder}}"
+    },
+    "files": {
+      "label": "Archivos",
+      "add": "Nuevo",
+      "update": "Modificado",
+      "delete": "Eliminado",
+      "move": "Movido",
+      "diff": "Ver los cambios"
+    },
+    "decision": {
+      "approve": {
+        "accept": "Aprobar",
+        "accept_for_session": "Aprobar para esta sesión"
+      },
+      "allow": {
+        "accept": "Permitir",
+        "accept_for_session": "Permitir para esta sesión"
+      },
+      "decline": "Rechazar",
+      "cancel": "Detener el turno"
+    },
+    "question": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "submit": "Enviar",
+      "progress": "Pregunta {{index}} de {{count}}",
+      "secretHelp": "Se oculta mientras escribes. Nessie no volverá a mostrarlo."
+    },
+    "secret": {
+      "where": "Se guarda en {{destination}} en {{computer}}. Nunca aparece en esta conversación y Nessie no lo conserva.",
+      "whereEnv": "Se guarda como {{envName}} en {{destination}} en {{computer}}. Nunca aparece en esta conversación y Nessie no lo conserva.",
+      "whereComputer": "Se envía directamente a {{computer}}. Nunca aparece en esta conversación y Nessie no lo conserva.",
+      "save": "Guardar en {{destination}}",
+      "send": "Enviar"
+    },
+    "elsewhere": {
+      "approval": "Esperando aprobación en {{program}} en {{computer}}. Respóndela allí.",
+      "answer": "Esperando una respuesta en {{program}} en {{computer}}. Respóndela allí."
+    },
+    "offline": "Podrás responder cuando {{computer}} vuelva a conectarse.",
+    "delivery": {
+      "pending": "Esperando a que {{computer}} confirme tu respuesta…",
+      "accepted": "{{computer}} aceptó tu respuesta.",
+      "failed": "{{computer}} rechazó tu respuesta, así que no se aplicó nada. Responde de nuevo o comprueba la sesión en {{computer}}.",
+      "outcome_unknown": "Nessie no pudo confirmar que {{computer}} recibiera tu respuesta. Si la solicitud sigue esperando aquí, respóndela otra vez; {{computer}} solo acepta una respuesta.",
+      "expired": "Tu respuesta caducó antes de que {{computer}} la confirmara. Si la solicitud sigue esperando aquí, respóndela otra vez."
+    },
+    "refusal": {
+      "notPending": "Esta solicitud ya se respondió, se canceló o caducó, así que tu respuesta no se aplicó.",
+      "notAnswerable": "Solo {{program}} en {{computer}} puede responder a esta solicitud, así que tu respuesta no se aplicó. Respóndela allí.",
+      "alreadyAnswered": "Ya hay otra respuesta a esta solicitud en camino a {{computer}}, quizá desde otra pestaña, así que la tuya no se envió. Si la solicitud sigue esperando después, responde de nuevo.",
+      "invalid": "Esa respuesta no encaja con lo que se pidió, así que no se envió. Revisa la solicitud y responde de nuevo.",
+      "unavailable": "{{computer}} no responde ahora mismo, así que tu respuesta no se envió. Responde de nuevo cuando vuelva a conectarse.",
+      "other": "Nessie rechazó tu respuesta, así que no se aplicó nada. Revisa la solicitud y responde de nuevo si sigue esperando."
+    },
+    "settled": {
+      "accept": "Lo aprobaste.",
+      "accept_for_session": "Lo aprobaste para el resto de la sesión.",
+      "decline": "Lo rechazaste.",
+      "cancel": "Lo rechazaste y detuviste el turno.",
+      "answered": "Respondida.",
+      "answeredElsewhere": "Respondida en {{program}} en {{computer}}.",
+      "secretSaved": "Guardado en {{destination}}.",
+      "secretSent": "Enviado a {{computer}}.",
+      "interrupted": "Cancelada porque se interrumpió el turno.",
+      "cancelled": "Cancelada.",
+      "providerExited": "Caducó porque {{program}} se detuvo.",
+      "computerRestarted": "Caducó porque {{computer}} se reinició.",
+      "expired": "Caducada.",
+      "approved": "Aprobado.",
+      "approvedForSession": "Aprobado para el resto de la sesión.",
+      "declined": "Rechazado.",
+      "declinedAndStopped": "Rechazado, y el turno se detuvo."
+    },
+    "earlier_one": "{{count}} solicitud anterior",
+    "earlier_other": "{{count}} solicitudes anteriores"
+  },
+  "notice": {
+    "approval": "{{program}} necesita tu aprobación",
+    "question": "{{program}} tiene una pregunta para ti",
+    "secret": "{{program}} necesita un secreto tuyo",
+    "finished": "{{program}} ha terminado",
+    "failed": "{{program}} se detuvo con un error",
+    "body": "{{title}} · {{computer}}",
+    "open": "Abrir sesión",
+    "turnEnded": "{{program}} espera tu siguiente mensaje"
+  }
+}

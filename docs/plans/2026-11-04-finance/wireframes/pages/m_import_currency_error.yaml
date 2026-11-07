@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12852
+        - id: row_19003
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12850
+            - id: button_19001
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_12851
+            - id: icon_19002
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12849
+            - id: heading_19000
               component: heading
               props:
                 text: Check statement currency
                 level: 1
               size:
                 width: 180
-            - id: button_12848
+            - id: button_18999
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12860
+        - id: divider_19011
           component: divider
           props: {}
         - id: alert_2253
@@ -95,10 +95,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12861
+        - id: text_19012
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19013
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19014
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -109,31 +131,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_12853
+        - id: heading_19004
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12854
+        - id: paragraph_19005
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_12855
+        - id: divider_19006
           component: divider
           props: {}
-        - id: heading_12856
+        - id: heading_19007
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12857
+        - id: paragraph_19008
           component: paragraph
           props:
             text: Check statement currency
-        - id: button_12847
+        - id: button_18998
           component: button
           props:
             label: Ask agent
@@ -144,9 +166,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Check statement currency · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12858
+        - id: button_19009
           component: button
           props:
             label: Close panel

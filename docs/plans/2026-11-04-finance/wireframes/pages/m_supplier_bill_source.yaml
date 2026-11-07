@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12420
+        - id: row_18521
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12418
+            - id: button_18519
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_12419
+            - id: icon_18520
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12417
+            - id: heading_18518
               component: heading
               props:
                 text: Studio Power · reviewed invoice
                 level: 1
               size:
                 width: 180
-            - id: button_12416
+            - id: button_18517
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12432
+        - id: divider_18533
           component: divider
           props: {}
         - id: badge_2040
@@ -74,7 +74,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_12435
+            - id: section_18536
               component: section
               props:
                 title: ""
@@ -83,15 +83,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_12433
+                - id: paragraph_18534
                   component: paragraph
                   props:
                     text: "Field: Net"
-                - id: paragraph_12434
+                - id: paragraph_18535
                   component: paragraph
                   props:
                     text: "Value: £200.00"
-            - id: section_12438
+            - id: section_18539
               component: section
               props:
                 title: ""
@@ -100,15 +100,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_12436
+                - id: paragraph_18537
                   component: paragraph
                   props:
                     text: "Field: Tax"
-                - id: paragraph_12437
+                - id: paragraph_18538
                   component: paragraph
                   props:
                     text: "Value: £40.00"
-            - id: section_12441
+            - id: section_18542
               component: section
               props:
                 title: ""
@@ -117,15 +117,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_12439
+                - id: paragraph_18540
                   component: paragraph
                   props:
                     text: "Field: Total"
-                - id: paragraph_12440
+                - id: paragraph_18541
                   component: paragraph
                   props:
                     text: "Value: £240.00"
-            - id: section_12444
+            - id: section_18545
               component: section
               props:
                 title: ""
@@ -134,11 +134,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_12442
+                - id: paragraph_18543
                   component: paragraph
                   props:
                     text: "Field: Category"
-                - id: paragraph_12443
+                - id: paragraph_18544
                   component: paragraph
                   props:
                     text: "Value: Utilities"
@@ -161,10 +161,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12445
+        - id: text_18546
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18547
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18548
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -175,44 +197,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12421
+        - id: heading_18522
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12422
+        - id: paragraph_18523
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12423
+        - id: paragraph_18524
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12424
+        - id: paragraph_18525
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12425
+        - id: paragraph_18526
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12426
+        - id: paragraph_18527
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12427
+        - id: divider_18528
           component: divider
           props: {}
-        - id: heading_12428
+        - id: heading_18529
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12429
+        - id: paragraph_18530
           component: paragraph
           props:
             text: Studio Power · reviewed invoice
-        - id: button_12415
+        - id: button_18516
           component: button
           props:
             label: Ask agent
@@ -223,9 +245,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Studio Power · reviewed invoice · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12430
+        - id: button_18531
           component: button
           props:
             label: Close panel

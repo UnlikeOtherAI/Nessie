@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3779
+        - id: row_5574
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3777
+            - id: button_5572
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_3778
+            - id: icon_5573
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3776
+            - id: heading_5571
               component: heading
               props:
                 text: Harbour Cafe · HC-018
                 level: 1
-            - id: button_3775
+            - id: button_5570
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_ready
-        - id: divider_3793
+        - id: divider_5588
           component: divider
           props: {}
-        - id: split_3792
+        - id: split_5587
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3791
+            - id: stack_5586
               component: stack
               props:
                 gap: 20
@@ -74,9 +74,20 @@ page:
                     text: Ready
                     variant: outline
                 - id: paragraph_361
-                  component: paragraph
+                  component: stack
                   props:
-                    text: 1 November 2026 · £24.60 GBP · Meals
+                    gap: 4
+                  children:
+                    - id: paragraph_5589
+                      component: paragraph
+                      props:
+                        text: "1 November 2026 · £24.60 GBP · "
+                    - id: paragraph_5590
+                      component: paragraph
+                      props:
+                        text: "{{appState.harbour_category}}"
+                      stateBindings:
+                        text: "{{appState.harbour_category}}"
                 - id: section_368
                   component: section
                   props:
@@ -152,7 +163,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: harbour_history
-            - id: section_3790
+            - id: section_5585
               component: section
               props: {}
               surface: false
@@ -173,44 +184,44 @@ page:
                   sizeKey: help_size_receipt_ready
                   collapsedKey: help_receipt_ready
               children:
-                - id: heading_3780
+                - id: heading_5575
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3781
+                - id: paragraph_5576
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3782
+                - id: paragraph_5577
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3783
+                - id: paragraph_5578
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3784
+                - id: paragraph_5579
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3785
+                - id: paragraph_5580
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3786
+                - id: divider_5581
                   component: divider
                   props: {}
-                - id: heading_3787
+                - id: heading_5582
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3788
+                - id: paragraph_5583
                   component: paragraph
                   props:
                     text: Harbour Cafe · HC-018
-                - id: button_3774
+                - id: button_5569
                   component: button
                   props:
                     label: Ask agent
@@ -221,9 +232,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Harbour Cafe · HC-018 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Harbour Cafe · HC-018 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3789
+                - id: button_5584
                   component: button
                   props:
                     label: Close panel
@@ -237,13 +260,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3794
+        - id: text_5591
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5592
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3795
+        - id: nav_5593
           component: nav
           props:
             items:
@@ -269,7 +303,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3796
+        - id: nav_5594
           component: nav
           props:
             items:

@@ -17,6 +17,7 @@ import { seedRun } from '../pipeline.js'
 import { prepareNativeEpisode } from './native-episodes.js'
 import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
 import { frozenExtractor, type ExtractionCache } from './frozen-extraction.js'
+import { runInferenceGraph } from '../../src/run/inference.js'
 
 export type EpisodeRun = {
   toolNames: string[]
@@ -55,11 +56,20 @@ export const replayEpisode = async (context: HarnessContext, org: ArmOrganizatio
   episode: LearningEpisode): Promise<EpisodeRun> => {
   if (episode.calls.length === 0 && !fixture.world) {
     if (fixture.id !== 'NF-09') throw new Error(`No native episode setup for ${fixture.id}.`)
-    episode = await prepareNativeEpisode(context, org, episode)
+    episode = await prepareNativeEpisode(context, org, episode, fixture.variantSeed)
   }
   if (fixture.world) context.worlds.activate(org.scope.organizationId, openWorld(fixture, episode.snapshot, 'learning'))
   try {
     const run = await scriptedTurn(context, org, fixture, episode)
+    if (fixture.id === 'NF-09') {
+      const calls = await context.prisma.toolCall.findMany({ where: { runId: run.runId,
+        toolName: { startsWith: 'kb_' } }, select: { toolName: true, success: true } })
+      const expected = ['kb_list', 'kb_folder_create', 'kb_folder_create', 'kb_document_compose'].sort()
+      if (calls.some(call => call.success !== true)
+        || JSON.stringify(calls.map(call => call.toolName).sort()) !== JSON.stringify(expected)) {
+        throw new Error(`Native reference tools did not all succeed; inspect run ${run.runId} in organisation ${org.scope.organizationId}.`)
+      }
+    }
     await context.prisma.message.create({ data: { threadId: run.threadId, role: 'user', content: episode.feedback,
       userId: org.scope.userId } })
     const messages = await context.prisma.message.findMany({ where: { threadId: run.threadId },
@@ -114,7 +124,20 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
       const payload = buildRunMemoryConsolidationJobPayload(run.payload)
       await executeRunMemoryConsolidationJob({
         ...(freeze ? { candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`,
-          createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity },
+          createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
+            runInference: async (...args: Parameters<typeof runInferenceGraph>) => {
+              const result = await runInferenceGraph(...args)
+              const request = args[1]
+              context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
+                sourceRunId: payload.runId,
+                requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
+                  temperature: request.modelConfig.temperature ?? null,
+                  reasoningEffort: request.reasoningEffort ?? null,
+                  maxOutputTokens: request.maxOutputTokensOverride ?? null,
+                  responseFormat: request.responseFormat?.type ?? null },
+                output: typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
+              return result
+            } },
             { origin: payload.origin, sourceRunId: payload.runId })) } : {}),
         captureConfig: { modelClient: context.deps.modelClient, pool: context.pool, lexicalOnly: context.lexicalOnly },
         ...(context.deps.ledgerIdentity ? { ledgerIdentity: context.deps.ledgerIdentity } : {}),

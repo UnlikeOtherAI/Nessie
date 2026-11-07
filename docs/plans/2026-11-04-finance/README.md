@@ -1,6 +1,9 @@
 # Finance interface proposal
 
-Status: wireframe review. The user must review this prototype before production implementation begins.
+Status: frontend-only mock workspace in Nessie.
+The user requested every desktop and phone screen with mock data and no backend
+functionality. See [the mock workspace contract](../../testing/finance-mock.md).
+The source wireframes remain the reference inventory; production Finance is separate.
 
 ## Problem
 
@@ -39,13 +42,13 @@ Document status does not imply payment, ledger posting, bank matching or externa
 - Every human capability has structured agent access with the same selected-team, current-user and object permissions. Read/search/filter, create/edit, evidence access, status transitions, duplicate decisions, imports, reconciliation, schedules, reports, preferences and audit reads are covered.
 - Agents use existing Nessie conversations, attachments, tool grants and approval cards. Export requests carry an explicit selection/filter snapshot, currency/date basis and requested format. Results show included records, exclusions and downloadable files; sending externally requires the ordinary explicit recipient action.
 - Financial changes use stable retry keys and revision checks. A lost response must not create a second transaction, invoice or import. Bulk partial results name the unchanged rows and preserve recovery.
-- UOA remains the identity authority. Finance requires an explicit enabled flag and the current installation-superuser permission for the initial rollout, plus current selected-team access. An off or unavailable flag denies access, including agent work; no local SSO identity copy is introduced.
+- UOA remains the identity authority. Production Finance requires an explicit enabled flag and the current installation-superuser permission for the initial rollout, plus current selected-team access. An off or unavailable flag denies access, including agent work; no local SSO identity copy is introduced. The greenfield mock is deliberately visible to every signed-in team member by the user's instruction; its fictional access states do not grant real authority.
 - Existing Clients own customers; existing Apps own provider connections. The prototype includes those doorways without proposing duplicate management surfaces.
 
-## Implementation order after review
+## Production implementation order
 
 1. Agree on receipt/transaction/invoice links, money precision and access contract.
-2. Build the UOA availability integration and native Finance navigation.
+2. Add authoritative UOA availability and access checks to the Finance navigation.
 3. Implement receipt intake/review and linked accounts/transactions with agent tools in the same tranches.
 4. Add invoices/payments, reconciliation, recurrence, imports and reports, each with agent parity.
 5. Complete seven-language copy, real browser journeys, relevant API/worker checks and migration verification before release.
@@ -56,15 +59,20 @@ Empty setup, unknown amounts, zero amounts, multi-currency totals, stale/missing
 
 ## Non-goals
 
-No production Finance code or live flag mutation before user review. No embedded upstream application, separate Finance login, copied UOA profiles, export catalogue, payroll, tax filing, invented budgets, provider subscription management or new customer CRM. Agent-generated files remain part of ordinary chat. English wireframe copy is a design artifact; production delivery requires all seven supported locales.
+Real Finance operations and live flag mutations remain outside this mock delivery.
+No embedded upstream application, separate Finance login, copied UOA profiles,
+export catalogue, payroll, tax filing, invented budgets, provider subscription
+management or new customer CRM. Real agent-generated files remain part of ordinary
+chat. The user approved English imported screen copy for the in-app mock;
+Nessie's navigation and mock-mode controls support all seven UI languages.
 
 ## Review and verification
 
 WF CLI schema validation and static build must pass. Headless Playwright must visit every route, click each navigation/action edge and check relevant multi-step journeys at 1280px and 390px. Review findings and adopted/deferred decisions are recorded alongside the prototype. Screenshots are evidence of this mock interface only; they do not prove backend functionality.
 
-The prototype contains 330 named screens and states, including the grouped review index, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
+The prototype contains 547 named screens and states, including the grouped review index, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
 
-This is a scenario prototype. Forms accept edits, but most Continue/Save actions open a curated sample outcome rather than calculating or storing arbitrary input. Invoice send/payment examples retain their illustrated status during navigation. Chat demonstrates request, proposal, approval and file outcomes; it does not invoke a live agent. Sample file previews do not generate real exports. These limits must not be represented as completed production capabilities.
+This is a scenario prototype. Forms accept edits, but most Continue/Save actions open a curated sample outcome rather than calculating or storing arbitrary input. The named receipt review/category/duplicate decisions, evidence links, account archive/restore, invoice lifecycle, supplier payments and customer credit/refund examples retain their illustrated outcomes during navigation. Chat demonstrates request, proposal, approval and file outcomes; it does not invoke a live agent. Sample file previews do not generate real exports. These limits must not be represented as completed production capabilities.
 
 ### Reproduce the preview
 
@@ -84,3 +92,15 @@ For a focused correction, set `WF_REVIEW_ROUTE_IDS` to comma-separated route IDs
 without the `m_` prefix. Both desktop and phone variants run, followed by the
 invoice and access-loss journeys. Record the preceding full run and the focused
 revision separately; a focused result is not a new full-suite pass.
+For the full sweep, optional `WF_REVIEW_SHARDS=4` uses four isolated browser
+contexts per viewport on Maxis. Every independent edge starts from its source
+fixture; the continuous journey suite owns stateful multi-step checks.
+
+Run `node docs/plans/2026-11-04-finance/verify-journeys.cjs` with the same
+environment for continuous record-specific journeys, including leave/reopen,
+recovery, actor and team continuity. Each case starts a fresh prototype session;
+steps within a case preserve its state. Optional `WF_CAPTURE_MANIFEST` names a
+JSON file with `captureIds` for visibly changed routes only. This limits
+screenshots, while geometry and journey assertions still run on every visited
+screen. See [the journey audit](journey-audit.md) for the upstream benchmark,
+review rounds and current verification.

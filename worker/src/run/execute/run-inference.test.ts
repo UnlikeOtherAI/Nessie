@@ -10,6 +10,7 @@ import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { CompletionReviewFormatError, reviewFollowUp } from '../follow-up-review.js'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { reviewProposedToolAction } from './auto-review.js'
+import { reviewDiscovery } from './discovery-review.js'
 import { reserveChildInferenceAfterSibling } from './root-budget-retry.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
 import { routeInferenceTo } from '../inference-transport.fixture.js'
@@ -74,6 +75,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   const originalFetch = globalThis.fetch
   const requestModels: string[] = []
   let rejectProvider = false
+  let emptyOptionalReview = false
   const diagnosticSecret = `sk-${'x'.repeat(48)}`
   globalThis.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -82,6 +84,12 @@ test('review labels and format diagnostics reach the first durable metering writ
       const body = JSON.parse(init.body) as { model?: string }
       if (body.model) requestModels.push(body.model)
     }
+    if (emptyOptionalReview) return new Response(JSON.stringify({
+      id: 'empty-review', model: 'mock-model', choices: [{ index: 0,
+        message: { role: 'assistant', content: '', reasoning_content: 'Incomplete private reasoning.' },
+        finish_reason: 'length' }],
+      usage: { prompt_tokens: 20, completion_tokens: 1200, total_tokens: 1220 },
+    }), { status: 200, headers: { 'content-type': 'application/json' } })
     if (rejectProvider) return new Response(JSON.stringify({ error: {
       message: `Primary fixture rejection ${diagnosticSecret}`, type: 'invalid_request_error', code: 'invalid_request',
     } }), { status: 400, headers: { 'content-type': 'application/json' } })
@@ -176,6 +184,27 @@ test('review labels and format diagnostics reach the first durable metering writ
   })
   assert.equal(ledger.size, 5, 'terminal persistence remains idempotent')
   assert.deepEqual(ledger.get(sink[0]!.invocationId), first)
+  emptyOptionalReview = true
+  const optionalSink: InvocationRecord[] = []
+  const beforeOptional = requestModels.length
+  const emptyVerdict = await reviewDiscovery({
+    inference: { ...inference, decide: null },
+    messages: [coverProviderInputComponent({ role: 'user', content: 'Find the release note.' }, 'direct_prompt')],
+    initialMessages: [], invocationSink: optionalSink,
+    evidence: { emptySearches: 2, discoveryCalls: 2, recent: [],
+      proposed: [{ tool: 'kb_list', arguments: {} }] },
+  })
+  emptyOptionalReview = false
+  assert.equal(emptyVerdict, null, 'an empty optional verdict cannot refuse discovery')
+  assert.equal(requestModels.length, beforeOptional + 1, 'no repair or retry call is added')
+  assert.equal(optionalSink.length, 1)
+  const emptyRow = ledger.get(optionalSink[0]!.invocationId)!
+  assert.equal(emptyRow.totalTokens, 1220, 'reasoning-only usage remains fully charged')
+  assert.equal(emptyRow.metadata.responseEmpty, true)
+  assert.equal(emptyRow.metadata.reviewKind, 'discovery_continuation')
+  assert.equal(emptyRow.metadata.discoveryVerdict, 'invalid')
+  assert.equal((technicalBudget.reservations.at(-1) as { state: string }).state, 'confirmed')
+  assert.equal(ledger.size, 6)
   technicalBudget.reservations.push({ invocationId: 'concurrent-tool', state: 'reserved',
     tokens: 0, calls: 0, toolCalls: 1, activeMs: technicalBudget.limits.maxActiveMs })
   const requestsBeforeContention = requestModels.length
@@ -184,7 +213,7 @@ test('review labels and format diagnostics reach the first durable metering writ
     maxOutputTokens: 10, activeMs: 1000, child: true,
   }, undefined, 20)
   assert.equal(requestModels.length, requestsBeforeContention, 'held capacity cannot dispatch or downgrade')
-  assert.equal(ledger.size, 5)
+  assert.equal(ledger.size, 6)
   technicalBudget.reservations.splice(-2)
   rejectProvider = true
   const requestsBeforeFailure = requestModels.length
@@ -206,10 +235,10 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(failed.totalTokens, null)
   assert.match(String(failed.metadata.errorMessage), /Primary fixture rejection/)
   assert(!JSON.stringify(failed.metadata).includes(diagnosticSecret))
-  assert.equal(ledger.size, 6, 'the failed physical request reaches the canonical ledger before throwing')
+  assert.equal(ledger.size, 7, 'the failed physical request reaches the canonical ledger before throwing')
   await persistInvocationLedgerEvents(prisma, { actorContext: payload.actorContext,
     agentId: context.agent.id, runId: context.run.id, invocations: [primary.invocation] })
-  assert.equal(ledger.size, 6, 'terminal recovery cannot duplicate the failed request')
+  assert.equal(ledger.size, 7, 'terminal recovery cannot duplicate the failed request')
   assert.equal((technicalBudget.reservations.at(-1) as { state: string }).state, 'unknown')
 })
 
@@ -235,6 +264,27 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
     )], []),
     /secure storage/,
   )
+})
+
+test('local image preparation follows the pinned endpoint capability', async () => {
+  const { createRunInference } = await import('./run-inference.js')
+  for (const supportsVision of [false, true]) {
+    localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
+    let prepared: boolean | undefined
+    const inference = createRunInference(deps, payload, context, {
+      budgetModelOverride: null,
+      local: { binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
+        modelName: 'only-local', numCtx: 8192, revision: 1, supportsVision }, runFence: 'fence' },
+      subscription: null, thinkingRecorder: {} as ThinkingRecorder, utilityModel: null,
+    })
+    await assert.rejects(inference.runMain([coverProviderInputComponent(
+      { role: 'user', content: 'Read the photograph' }, 'conversation',
+    )], [], { prepareMessages: async (messages, model) => {
+      prepared = model.supportsVision
+      return messages
+    } }), /secure storage/)
+    assert.equal(prepared, supportsVision)
+  }
 })
 
 test('a local timeout keeps its classification and unknown liability after secret redaction', async () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { type GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
@@ -382,4 +382,70 @@ test('uncapped ordinary roots still deny inference and tools while paused or can
       runId: f.rootId, toolCallId: 'stopped-tool' }), { code: 'GOAL_NOT_ACTIVE' })
     assert.deepEqual(f.root.goalBudgetState.reservations, [])
   }
+})
+
+
+test('expired settlement retries the original receipt and records actual usage once', async () => {
+  const f = fixture(), id = randomUUID()
+  await f.reserve(id)
+  const update = f.tx.run.update
+  let attempts = 0
+  f.tx.run.update = async input => {
+    attempts += 1
+    if (attempts === 1) throw new Prisma.PrismaClientKnownRequestError('Transaction already closed', {
+      code: 'P2028', clientVersion: 'test',
+    })
+    return update(input)
+  }
+  const settlement = { rootRunId: f.rootId, invocationId: id, status: 'confirmed' as const,
+    inputTokens: 10, outputTokens: 5, activeMs: 100 }
+  await settleRootInference(f.prisma, settlement)
+  await settleRootInference(f.prisma, settlement)
+  assert.equal(attempts, 2)
+  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+  assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'confirmed')
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 15)
+})
+
+test('settlement retry recognises an already committed receipt', async () => {
+  const f = fixture(), id = randomUUID()
+  await f.reserve(id)
+  const update = f.tx.run.update
+  let writes = 0
+  f.tx.run.update = async input => {
+    writes += 1
+    await update(input)
+    throw new Prisma.PrismaClientKnownRequestError('Transaction result unavailable', {
+      code: 'P2028', clientVersion: 'test',
+    })
+  }
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: id, status: 'confirmed',
+    inputTokens: 10, outputTokens: 5, activeMs: 100 })
+  assert.equal(writes, 1)
+  assert.equal(f.root.goalBudgetState.reservations.length, 1)
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 15)
+})
+
+test('persistent transaction failure retains liability and stops after three attempts', async () => {
+  const f = fixture(), id = randomUUID()
+  await f.reserve(id)
+  const failure = new Prisma.PrismaClientKnownRequestError('Transaction expired', { code: 'P2028', clientVersion: 'test' })
+  let attempts = 0
+  f.tx.run.update = async () => { attempts += 1; throw failure }
+  await assert.rejects(settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: id, status: 'confirmed',
+    inputTokens: 10, outputTokens: 5, activeMs: 100 }), error => error === failure)
+  assert.equal(attempts, 3)
+  assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'reserved')
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 60)
+})
+
+test('settlement does not retry a non-transaction failure', async () => {
+  const f = fixture(), id = randomUUID()
+  await f.reserve(id)
+  const failure = new Prisma.PrismaClientKnownRequestError('Foreign key refusal', { code: 'P2003', clientVersion: 'test' })
+  let attempts = 0
+  f.tx.run.update = async () => { attempts += 1; throw failure }
+  await assert.rejects(settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: id, status: 'confirmed',
+    inputTokens: 10, outputTokens: 5, activeMs: 100 }), error => error === failure)
+  assert.equal(attempts, 1)
 })

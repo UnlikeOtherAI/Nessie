@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-import { ChannelIdSchema, ThreadIdSchema } from './ids.js'
+import { ChannelIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 import { PersonalAssistantConfigSummarySchema } from './jobs.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentRecordSchema, ChannelRecordSchema } from './team-records.js'
 
 /**

@@ -3,6 +3,7 @@ import { learningMetadataOf, markRecallApplied } from '@nessie/memory'
 import { recallMemories } from '../execute/memory.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { requireMemoryRun } from './memory-tools.js'
+import { memoryRecordKind } from '../memory-record-kind.js'
 import { readRememberBody } from './memory-read-remember.js'
 
 const PAGE_CHARS = 4000
@@ -51,5 +52,8 @@ export const runMemoryReadTool = async (
   const end = Math.min(content.length, offset + PAGE_CHARS)
   return JSON.stringify({ id: memory.id, state: linked?.state ?? learning?.state ?? null,
     content: content.slice(offset, end), nextOffset: end < content.length ? end : null,
-    evidence: 'Reading is not proof that this procedure applies or succeeds.' })
+    evidence: memoryRecordKind(memory.metadata) === 'episode'
+      ? 'An episode contains unverified requests and agent replies. A successful memory_read or retained evidence '
+        + 'proves this memory was retrieved, not that any earlier search, document read or task succeeded.'
+      : 'Reading is not proof that this procedure applies or succeeds.' })
 }

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3897
+        - id: row_5700
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3895
+            - id: button_5698
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: problems
-            - id: icon_3896
+            - id: icon_5699
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3894
+            - id: heading_5697
               component: heading
               props:
-                text: Damaged_scan.pdf
+                text: Receipt processing failed
                 level: 1
-            - id: button_3893
+            - id: button_5696
               component: button
               props:
                 label: Help / chat
@@ -55,19 +55,23 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_failed
-        - id: divider_3911
+        - id: divider_5714
           component: divider
           props: {}
-        - id: split_3910
+        - id: split_5713
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3909
+            - id: stack_5712
               component: stack
               props:
                 gap: 20
               children:
+                - id: paragraph_3914
+                  component: paragraph
+                  props:
+                    text: "Document: Damaged_scan.pdf"
                 - id: badge_408
                   component: badge
                   props:
@@ -92,8 +96,12 @@ page:
                         variant: primary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: damaged_stage
+                          value: Processing
                         - type: navigation
-                          targetRoute: receipt_processing
+                          targetRoute: damaged_processing
                     - id: button_411
                       component: button
                       props:
@@ -102,7 +110,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_manual
+                          targetRoute: damaged_manual
                     - id: button_412
                       component: button
                       props:
@@ -111,14 +119,23 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: upload
+                          targetRoute: damaged_replace
                 - id: paragraph_414
                   component: paragraph
                   props:
                     text: >-
                       Retrying creates no second receipt. Existing reviewed edits are preserved for
                       comparison.
-            - id: section_3908
+                - id: button_3086
+                  component: button
+                  props:
+                    label: View retained original
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: damaged_original
+            - id: section_5711
               component: section
               props: {}
               surface: false
@@ -139,44 +156,44 @@ page:
                   sizeKey: help_size_receipt_failed
                   collapsedKey: help_receipt_failed
               children:
-                - id: heading_3898
+                - id: heading_5701
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3899
+                - id: paragraph_5702
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3900
+                - id: paragraph_5703
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3901
+                - id: paragraph_5704
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3902
+                - id: paragraph_5705
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3903
+                - id: paragraph_5706
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3904
+                - id: divider_5707
                   component: divider
                   props: {}
-                - id: heading_3905
+                - id: heading_5708
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3906
+                - id: paragraph_5709
                   component: paragraph
                   props:
-                    text: Damaged_scan.pdf
-                - id: button_3892
+                    text: Studio · document Damaged_scan.pdf · same retained document
+                - id: button_5695
                   component: button
                   props:
                     label: Ask agent
@@ -186,10 +203,22 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Damaged_scan.pdf · Studio team
+                      value: Studio · document Damaged_scan.pdf · same retained document · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Studio · document Damaged_scan.pdf · same retained document · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3907
+                - id: button_5710
                   component: button
                   props:
                     label: Close panel
@@ -203,13 +232,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3912
+        - id: text_5715
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5716
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3913
+        - id: nav_5717
           component: nav
           props:
             items:
@@ -235,7 +275,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3914
+        - id: nav_5718
           component: nav
           props:
             items:

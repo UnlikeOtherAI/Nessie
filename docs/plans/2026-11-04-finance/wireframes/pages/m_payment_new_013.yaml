@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13342
+        - id: row_19575
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13340
+            - id: button_19573
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_overdue
-            - id: icon_13341
+            - id: icon_19574
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13339
+            - id: heading_19572
               component: heading
               props:
                 text: Record payment · INV-013
                 level: 1
               size:
                 width: 180
-            - id: button_13338
+            - id: button_19571
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13347
+        - id: divider_19580
           component: divider
           props: {}
         - id: paragraph_2769
@@ -91,7 +91,7 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_transactions
+              targetRoute: m_payment_pick_013
         - id: paragraph_2773
           component: paragraph
           props:
@@ -110,10 +110,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13348
+        - id: text_19581
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19582
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19583
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -124,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13343
+        - id: heading_19576
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13344
+        - id: paragraph_19577
           component: paragraph
           props:
             text: Record payment · INV-013
-        - id: button_13337
+        - id: button_19570
           component: button
           props:
             label: Ask agent
@@ -144,9 +166,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Record payment · INV-013 · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13345
+        - id: button_19578
           component: button
           props:
             label: Close panel

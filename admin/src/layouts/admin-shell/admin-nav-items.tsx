@@ -52,7 +52,7 @@ export type AdminNavItem = {
 };
 
 export type AdminNavGroupId =
-  | 'agents' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
+  | 'agents' | 'workflows' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
   | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses' | 'advanced';
 
 export type AdminNavGroup = {
@@ -60,8 +60,10 @@ export type AdminNavGroup = {
   heading: string;
   /** Stable mark for the content home, independent of viewer-specific children. */
   leading: SidebarMenuRow['leading'];
-  /** Pages that are the same control set in a personal or organisation scope. */
-  navigationMode?: 'scope';
+  /** Destinations presented as audience switches or tabs in their shared home. */
+  navigationMode?: 'scope' | 'tabs';
+  /** Initial URL state when opening this home from the Admin menu. */
+  homeSearch?: string;
   /** Specific copy for the destination section placed on this group's home. */
   doorwayTitleKey?: string;
   doorwayDescriptionKey?: string;
@@ -100,6 +102,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     id: 'agents',
     heading: 'Agents',
     leading: { icon: 'person' },
+    navigationMode: 'tabs',
     collapsedByDefault: true,
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
@@ -107,11 +110,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ownerOrAdmin, scopeHint: 'team' },
       {
         path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' },
-        linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.storeDescription',
       },
+    ],
+  },
+  {
+    id: 'workflows',
+    heading: 'Workflows',
+    leading: { icon: 'automations' },
+    homeSearch: '?tab=workflows',
+    items: [
       {
         path: '/admin/automations', label: 'Automations', leading: { icon: 'automations' },
-        linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.automationsDescription',
       },
     ],
   },
@@ -433,7 +442,7 @@ export const getAdminHomeDoorways = (
   viewer: AdminNavViewer,
 ): { group: AdminNavGroup; destinations: AdminNavItem[] } | null => {
   const group = ADMIN_NAV.find((candidate) =>
-    candidate.navigationMode !== 'scope'
+    !candidate.navigationMode
     && isAdminNavGroupVisible(candidate, viewer)
     && candidate.items.some((item) => item.path === pathname))
   if (!group || getAdminNavHome(group, viewer)?.path !== pathname) return null

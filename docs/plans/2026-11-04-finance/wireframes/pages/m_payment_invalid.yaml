@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11971
+        - id: row_17988
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11969
+            - id: button_17986
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new
-            - id: icon_11970
+            - id: icon_17987
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11968
+            - id: heading_17985
               component: heading
               props:
                 text: Check payment amount
                 level: 1
               size:
                 width: 180
-            - id: button_11967
+            - id: button_17984
               component: button
               props:
                 label: Help / chat
@@ -57,52 +57,63 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11979
+        - id: divider_17996
           component: divider
           props: {}
-        - id: alert_1897
+        - id: alert_3286
           component: alert
           props:
-            text: £800.00 exceeds the invoice’s £750.00 remaining balance. No payment was recorded.
+            text: >-
+              The amount applied to INV-014 cannot exceed its £750.00 remaining balance. Keep the true bank
+              receipt amount.
             variant: warning
-        - id: input_1898
-          component: input
+        - id: button_3287
+          component: button
           props:
-            label: Amount received · GBP
-            value: "800.00"
-            inputType: text
-        - id: row_1901
-          component: row
+            label: Allocate the £800.00 receipt
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_payment_overage
+        - id: button_3288
+          component: button
           props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1899
-              component: button
-              props:
-                label: Correct amount
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_payment_create
-            - id: button_1900
-              component: button
-              props:
-                label: Review transaction allocation
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_payment_pick
+            label: Correct the proposed allocation
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_payment_new
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11980
+        - id: text_17997
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17998
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17999
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -113,31 +124,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_11972
+        - id: heading_17989
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_11973
+        - id: paragraph_17990
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_11974
+        - id: divider_17991
           component: divider
           props: {}
-        - id: heading_11975
+        - id: heading_17992
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11976
+        - id: paragraph_17993
           component: paragraph
           props:
             text: Check payment amount
-        - id: button_11966
+        - id: button_17983
           component: button
           props:
             label: Ask agent
@@ -148,9 +159,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Check payment amount · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11977
+        - id: button_17994
           component: button
           props:
             label: Close panel

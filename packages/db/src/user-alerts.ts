@@ -354,6 +354,16 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
           commsConversationId: null,
           commsEndpoint: { is: { organizationId: input.organizationId, syncHealthCode: 'provider_needs_reauthorization' } },
         },
+        {
+          // A customer service that paused itself: shown while one of the
+          // channel's services is still paused for its health, so a manager
+          // re-saving it clears the row without a delete.
+          commsConversationId: null,
+          metadata: { path: ['reason'], equals: 'service_paused' },
+          commsEndpoint: { is: { organizationId: input.organizationId, services: { some: {
+            organizationId: input.organizationId, pausedAt: { not: null }, healthReason: { not: null },
+          } } } },
+        },
         clientsConversationStillPaused('agent_needs_help', input.organizationId),
         clientsConversationStillPaused('auto_replies_paused', input.organizationId),
       ],
@@ -402,6 +412,33 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
           metadata: { path: ['type'], equals: 'conflict' },
           executor: { is: { folderSyncConflicts: { some: { state: 'open' } } } },
         },
+      ],
+    },
+    {
+      // A coding session on a private computer (docs/executor-protocol/live-sessions.md):
+      // its pairing owner's alone, while they still own the computer. A wait
+      // surfaces only while the session still waits on something they can
+      // answer, so answering it — anywhere — stops it surfacing with nothing
+      // to delete; a finished turn, a failure or a close is history and stays.
+      // Removing the computer, or the session row, cascades the row away.
+      kind: 'executor_session',
+      executor: {
+        is: {
+          organizationId: input.organizationId,
+          pairingOwnerUserId: input.userId,
+          removedAt: null,
+          scopeKind: 'private',
+          status: { not: 'revoked' },
+        },
+      },
+      OR: [
+        {
+          metadata: { path: ['reason'], equals: 'waiting' },
+          executorHostSession: { is: { pendingKind: { not: null }, pendingAnswerable: true } },
+        },
+        { metadata: { path: ['reason'], equals: 'turn_finished' } },
+        { metadata: { path: ['reason'], equals: 'failed' } },
+        { metadata: { path: ['reason'], equals: 'closed' } },
       ],
     },
     {

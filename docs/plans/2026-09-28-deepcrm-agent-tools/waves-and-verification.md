@@ -18,7 +18,7 @@ packages/mcp-client/test/**                         + fixture server answering i
 packages/schemas/src/deepcrm.ts                     (new) DeepCrmToolGroupSchema, DeepCrmSyncStateSchema, DeepCrmGuideTextSchema,
                                                     DeepCrmAgentToolsResponseSchema, DeepCrmReadinessSchema, DeepCrmContinuationSchema
 packages/schemas/src/approval-records.ts            action 'deepcrm.tool.continue'; ApprovalContextSchema.deepCrm; ApprovalResumeState.deepCrm
-packages/schemas/src/access-context.ts              approval.approverIdentity
+executor/packages/protocol/src/access-context.ts              approval.approverIdentity
 packages/schemas/src/jobs.ts                        RunExecuteJobPayload.preparedToolCalls, deepCrmContinuation
 packages/schemas/src/integrations.ts                IntegratedProductResponse.crm
 packages/schemas/src/tools.ts                       SetAgentToolPolicyEntriesRequestSchema

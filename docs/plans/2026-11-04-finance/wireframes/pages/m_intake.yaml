@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11309
+        - id: row_17218
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11307
+            - id: button_17216
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_11308
+            - id: icon_17217
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11306
+            - id: heading_17215
               component: heading
               props:
                 text: Receipt intake
                 level: 1
               size:
                 width: 180
-            - id: button_11305
+            - id: button_17214
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11314
+        - id: divider_17223
           component: divider
           props: {}
         - id: section_1535
@@ -169,13 +169,65 @@ page:
           component: paragraph
           props:
             text: Messages from other teams and private mailboxes are not included automatically.
+        - id: divider_17224
+          component: divider
+          props: {}
+        - id: section_17227
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_17225
+              component: button
+              props:
+                label: Attachment accepted
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake_accepted
+            - id: button_17226
+              component: button
+              props:
+                label: Attachment rejected
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake_rejected
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11315
+        - id: text_17228
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17229
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17230
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -186,16 +238,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11310
+        - id: heading_17219
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11311
+        - id: paragraph_17220
           component: paragraph
           props:
-            text: Receipt intake
-        - id: button_11304
+            text: Studio receipt inbox · attachment intake only · permitted Studio mailbox
+        - id: button_17213
           component: button
           props:
             label: Ask agent
@@ -205,10 +257,18 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Receipt intake · Studio team
+              value: Studio receipt inbox · attachment intake only · permitted Studio mailbox · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11312
+        - id: button_17221
           component: button
           props:
             label: Close panel

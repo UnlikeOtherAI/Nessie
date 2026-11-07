@@ -14,6 +14,7 @@
     "comms": "Clientes",
     "channels": "Canales",
     "projects": "Proyectos",
+    "dev": "Dev",
     "knowledge": "Documentación",
     "admin": "Admin",
     "search": "Buscar",
@@ -51,6 +52,7 @@
       "backBoards": "Volver a los tableros",
       "backBoard": "Volver al tablero",
       "backDashboards": "Volver a los paneles",
+      "backDev": "Volver a Dev",
       "backAgent": "Volver al agente",
       "taskSets": "Conjuntos de tareas",
       "sessions": "Sesiones",
@@ -76,10 +78,14 @@
       "backAiModels": "Volver a Modelos de IA",
       "skills": "Habilidades",
       "toolFeedback": "Comentarios sobre herramientas del sistema",
-      "backContactForms": "Volver a formularios de contacto"
+      "backContactForms": "Volver a formularios de contacto",
+      "backTemplates": "Volver a las plantillas",
+      "backOutreach": "Volver a Outreach",
+      "backFinance": "Volver a Finanzas"
     },
     "projectsRail": "Proy.",
-    "helpAndFeedback": "Ayuda y comentarios"
+    "helpAndFeedback": "Ayuda y comentarios",
+    "finance": "Finanzas"
   },
   "focus": {
     "turnOff": "Desactivar el modo de concentración",
@@ -173,6 +179,7 @@
       },
       "groups": {
         "agents": "Agentes",
+        "workflows": "Workflows",
         "computers": "Ordenadores",
         "billing": "Uso + facturación",
         "security": "Seguridad",
@@ -282,7 +289,14 @@
     "noChannels": "Todavía no hay canales.",
     "deleteWarning": "Esta acción no se puede deshacer.",
     "delete": "Eliminar",
-    "deleteNamed": "¿Eliminar el proyecto «{{name}}»?"
+    "deleteNamed": "¿Eliminar el proyecto «{{name}}»?",
+    "archived": "Proyectos archivados",
+    "archive": "Archivar proyecto",
+    "restore": "Restaurar",
+    "archiveTitle": "¿Archivar {{name}}?",
+    "archiveBody": "Puedes seguir consultando todo el contenido de este proyecto. Nadie puede editarlo ni añadir documentos, tableros o paneles. Los paneles conservarán sus datos actuales hasta que se restaure el proyecto.",
+    "archiveError": "No se ha podido actualizar el proyecto. Inténtalo de nuevo.",
+    "archiveNotice": "Este proyecto está archivado. Su contenido es de solo lectura."
   },
   "projectSections": {
     "overview": "Resumen",

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12984
+        - id: row_19155
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12982
+            - id: button_19153
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_12983
+            - id: icon_19154
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12981
+            - id: heading_19152
               component: heading
               props:
                 text: No matching invoices
                 level: 1
               size:
                 width: 180
-            - id: button_12980
+            - id: button_19151
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12989
+        - id: divider_19160
           component: divider
           props: {}
         - id: input_2280
@@ -82,10 +82,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12990
+        - id: text_19161
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19162
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19163
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -96,16 +118,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_12985
+        - id: heading_19156
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12986
+        - id: paragraph_19157
           component: paragraph
           props:
             text: No matching invoices
-        - id: button_12979
+        - id: button_19150
           component: button
           props:
             label: Ask agent
@@ -116,9 +138,17 @@ page:
               scope: app
               stateKey: finance_context
               value: No matching invoices · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12987
+        - id: button_19158
           component: button
           props:
             label: Close panel

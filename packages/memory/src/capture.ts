@@ -127,7 +127,7 @@ const resolveMemoryCategory = (
   metadata: ThoughtMetadata | null,
 ): ThoughtMemoryCategory =>
   input.memoryCategory ?? (
-    metadata ? CATEGORY_BY_METADATA_TYPE[metadata.type] : 'fact'
+    metadata ? CATEGORY_BY_METADATA_TYPE[metadata.type] ?? 'fact' : 'fact'
   )
 
 const resolveCanonicalAudienceId = (

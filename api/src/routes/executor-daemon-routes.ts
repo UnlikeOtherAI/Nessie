@@ -36,6 +36,7 @@ import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
+import { registerExecutorDaemonSocketRoute } from './executor-daemon-socket-route.js'
 
 // The signed description, ids, epoch and signature beside the base64: well
 // under this, which leaves no room for a second image.
@@ -44,6 +45,7 @@ const ATTACHMENT_ENVELOPE_BYTES = 16 * 1024
 /** Public daemon handoff routes, isolated from browser-side executor management. */
 export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
+  registerExecutorDaemonSocketRoute(app, deps)
   app.post(
     '/api/executor-daemon/challenge',
     { config: { public: true } },
@@ -92,7 +94,7 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       if (!body) return reply
       try {
         // The connection, and the coding sessions the daemon must close.
-        const heartbeat = await reportExecutorHeartbeat(prisma, body)
+        const heartbeat = await reportExecutorHeartbeat(prisma, body, new Date(), deps.encryptionKeyRing)
         await notifyExecutorStatus(deps, request.log, body.executorId)
         return createApiResponse(ExecutorDaemonHeartbeatSchema.parse(heartbeat))
       } catch (error) {

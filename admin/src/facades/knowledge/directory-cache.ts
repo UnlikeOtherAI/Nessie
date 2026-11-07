@@ -36,7 +36,7 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
     if (!Array.isArray(query.state.data)) continue
     const key = query.queryKey
     const sameSpace = page?.spaceId === key[1]
-    const sharedRoot = key[2] === 'shared' ? key[3] : null
+    const sharedRoot = key[2] === 'shared' ? key[3] : key[2] === 'summaries' && key[3] === 'shared' ? key[4] : null
     const belongs = sameSpace && (sharedRoot
       ? page?.id === sharedRoot || result?.home.parentPath.some(parent => parent.id === sharedRoot)
       : result?.listInSpace)

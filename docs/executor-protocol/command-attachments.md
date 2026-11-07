@@ -8,7 +8,7 @@ beside it instead: the daemon takes them out of the result, keeps them on disk
 beside its recovery journal, and uploads each on its own signed request before
 the result's receipt. The result carries only references to them.
 
-The shapes are in `packages/schemas/src/executor-attachments.ts`; the rules
+The shapes are in `executor/packages/protocol/src/executor-attachments.ts`; the rules
 the daemon applies when it extracts an image are in
 [executor-local-mcp.md](../standards/executor-local-mcp.md) → "Images leave
 the result on the machine".

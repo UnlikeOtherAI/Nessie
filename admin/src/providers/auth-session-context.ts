@@ -65,6 +65,8 @@ export type AuthSessionContextValue = {
   setUoaLocale: (locale: string) => Promise<void>
   sessionMode: StoredTokenMode
   sessionState: AuthSessionState
+  /** Whether the initial live session reconciliation has settled (a snapshot is only a display hint). */
+  startupSettled?: boolean
   /** Why the sign-in screen is showing, when the person did not just sign out. */
   signedOutReason: SignedOutReason | null
   /** Make another of this device's sign-ins current (its refresh-cookie slot). */

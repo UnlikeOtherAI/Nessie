@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8128
+        - id: row_10184
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8126
+            - id: button_10182
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive_replace
-            - id: icon_8127
+            - id: icon_10183
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8125
+            - id: heading_10181
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
-            - id: button_8124
+            - id: button_10180
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_confirm
-        - id: divider_8135
+        - id: divider_10191
           component: divider
           props: {}
-        - id: split_8134
+        - id: split_10190
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8133
+            - id: stack_10189
               component: stack
               props:
                 gap: 20
@@ -88,6 +88,14 @@ page:
                         variant: danger
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: main_archived
+                          value: true
+                        - type: set_state
+                          scope: app
+                          stateKey: rent_replaced
+                          value: true
                         - type: navigation
                           targetRoute: account_archived_done
                     - id: button_2311
@@ -99,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account
-            - id: section_8132
+            - id: section_10188
               component: section
               props: {}
               surface: false
@@ -120,16 +128,16 @@ page:
                   sizeKey: help_size_account_archive_confirm
                   collapsedKey: help_account_archive_confirm
               children:
-                - id: heading_8129
+                - id: heading_10185
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8130
+                - id: paragraph_10186
                   component: paragraph
                   props:
                     text: Archive Main account?
-                - id: button_8123
+                - id: button_10179
                   component: button
                   props:
                     label: Ask agent
@@ -140,9 +148,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Archive Main account? · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Archive Main account? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8131
+                - id: button_10187
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +176,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8136
+        - id: text_10192
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10193
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8137
+        - id: nav_10194
           component: nav
           props:
             items:
@@ -188,7 +219,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8138
+        - id: nav_10195
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4989
+        - id: row_6849
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4987
+            - id: button_6847
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_4988
+            - id: icon_6848
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4986
+            - id: heading_6846
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-            - id: button_4985
+            - id: button_6845
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_draft
-        - id: divider_4999
+        - id: divider_6859
           component: divider
           props: {}
-        - id: split_4998
+        - id: split_6858
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4997
+            - id: stack_6857
               component: stack
               props:
                 gap: 20
@@ -73,21 +73,27 @@ page:
                   props:
                     text: Draft
                     variant: outline
-                - id: table_954
+                - id: table_3410
                   component: table
                   props:
                     columns:
                       - key: c0
-                        label: Description
+                        label: Line
                       - key: c1
-                        label: Amount
+                        label: Net
+                      - key: c2
+                        label: VAT
+                      - key: c3
+                        label: Total
                     rows:
                       - c0: Design services
-                        c1: £500.00
-                      - c0: VAT
-                        c1: £100.00
-                      - c0: Total
-                        c1: £600.00
+                        c1: £450.00
+                        c2: £90.00
+                        c3: £540.00
+                      - c0: Printed handbook
+                        c1: £60.00
+                        c2: £0.00
+                        c3: £60.00
                 - id: paragraph_955
                   component: paragraph
                   props:
@@ -126,7 +132,13 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice_issue
-            - id: section_4996
+                - id: paragraph_3411
+                  component: paragraph
+                  props:
+                    text: >-
+                      Invoice line basis: £510.00 net + £90.00 VAT = £600.00 GBP. Both lines remain on the
+                      issued document and its PDF.
+            - id: section_6856
               component: section
               props: {}
               surface: false
@@ -147,31 +159,31 @@ page:
                   sizeKey: help_size_invoice_draft
                   collapsedKey: help_invoice_draft
               children:
-                - id: heading_4990
+                - id: heading_6850
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4991
+                - id: paragraph_6851
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_4992
+                - id: divider_6852
                   component: divider
                   props: {}
-                - id: heading_4993
+                - id: heading_6853
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4994
+                - id: paragraph_6854
                   component: paragraph
                   props:
                     text: INV-015 · Oak & Co
-                - id: button_4984
+                - id: button_6844
                   component: button
                   props:
                     label: Ask agent
@@ -182,9 +194,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: INV-015 · Oak & Co · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-015 · Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4995
+                - id: button_6855
                   component: button
                   props:
                     label: Close panel
@@ -198,13 +222,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5000
+        - id: text_6860
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6861
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5001
+        - id: nav_6862
           component: nav
           props:
             items:
@@ -230,7 +265,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5002
+        - id: nav_6863
           component: nav
           props:
             items:

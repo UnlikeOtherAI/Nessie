@@ -149,7 +149,7 @@ export const registerBoardSourceConnectionRoutes = (
   // constant HTML page that posts the outcome to its opener — never a
   // caller-supplied return URL, which would be an open redirect with a token
   // in the query string.
-  app.get('/api/board-sources/connections/:provider/callback', async (request, reply) => {
+  app.get('/api/board-sources/connections/:provider/callback', { config: { public: true } }, async (request, reply) => {
     const query = request.query as { code?: string; state?: string; error?: string }
     if (!query.state || (!query.code && !query.error)) {
       return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))

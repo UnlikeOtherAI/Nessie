@@ -11,6 +11,13 @@ cleanup. The floor never substitutes for the reviewed migration digest.
 
 ## Runtime source revision
 
+The admin's native release archive is the explicit Docker volume
+`nessie-admin-release-archive`. Each nginx image publishes its verified immutable
+objects before its manifests at startup; blue-green replicas share the volume.
+It contains public application bytes, outlives retired containers, and must not
+be removed during worktree or image cleanup. See
+[native admin caching](../standards/native-admin-cache.md) for selection and repair.
+
 After verifying the backend image, `redeploy.sh` reads its
 `org.opencontainers.image.revision` label and supplies it to the API and worker
 as `NESSIE_SOURCE_REVISION`. Evaluation claims record that server-owned value.
@@ -153,6 +160,14 @@ way through `set-deepwater-events-secret.sh` and
 `set-companies-house-api-key.sh`: installed when the Actions secret is set,
 removed from the host `.env` when it is not, and never a reason to fail the
 deploy unless malformed.
+
+GitHub board OAuth uses the repository Actions secrets
+`NESSIE_BOARD_GITHUB_CLIENT_ID` and `NESSIE_BOARD_GITHUB_CLIENT_SECRET`.
+`set-github-board-credentials.mjs` receives the pair through the same SSH stdin
+transport before image promotion. Both missing removes the managed pair; a
+partial or malformed pair preserves the existing file and fails deployment.
+The workflow skips this step when the verified tree predates the installer.
+See [project board sources](configuration.md#project-board-sources).
 
 Before images, migrations, or a replacement container start, `redeploy.sh`
 runs `ensure-encryption-key-ring.sh` against the host-only Compose `.env`.

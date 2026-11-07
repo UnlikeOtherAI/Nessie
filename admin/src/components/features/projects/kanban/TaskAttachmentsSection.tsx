@@ -344,6 +344,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
           </button>
         ) : null}
         <input
+          disabled={!canEdit}
           aria-hidden="true"
           className="hidden"
           data-testid="task-attachments-input"

@@ -4,6 +4,34 @@ import test from 'node:test';
 import { isImageInput, isWindowsNative,
   scopesForFiles, verifiedBase } from './ci-scope.mjs';
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
+import { packageScopeForFiles } from './ci-package-scope.mjs';
+
+test('Turbo configuration alone selects no CI checks, at any workspace depth', () => {
+  for (const file of ['turbo.json', 'turbo.jsonc', 'admin/turbo.json',
+    'packages/runtime/turbo.json', 'executor/turbo.jsonc', 'desktop/turbo.json']) {
+    for (const [key, enabled] of Object.entries(scopesForFiles([file]))) {
+      assert.equal(enabled, false, `${file}: ${key}`);
+    }
+  }
+  assert.deepEqual(scopesForFiles(['turbo.json', 'packages/runtime/turbo.json', 'admin/src/App.tsx']),
+    scopesForFiles(['admin/src/App.tsx']));
+});
+
+test('explicit package scope includes changed packages and their dependents only', () => {
+  const manifests = { 'pnpm-workspace.yaml': 'packages:\n  - "admin"\n  - "packages/*"\n',
+    'admin/package.json': '{"name":"@nessie/admin"}',
+    'admin/test/fixture/package.json': '{"name":"fixture"}',
+    'packages/runtime/package.json': '{"name":"@nessie/runtime"}' };
+  const read = file => manifests[file] ?? null;
+  assert.equal(packageScopeForFiles(['admin/src/App.tsx', 'admin/src/other.ts'], read),
+    '--filter=...@nessie/admin');
+  assert.equal(packageScopeForFiles(['packages/runtime/src/index.ts', 'admin/src/App.tsx'], read),
+    '--filter=...@nessie/admin --filter=...@nessie/runtime');
+  assert.equal(packageScopeForFiles(['scripts/ci-scope.mjs'], read), '--filter=!*');
+  assert.equal(packageScopeForFiles(['admin/test/fixture/index.ts'], read), '--filter=...@nessie/admin');
+  assert.equal(packageScopeForFiles(['api/prisma/schema.prisma'], read), '--filter=*');
+  assert.equal(packageScopeForFiles(['api/prisma/migrations/example/migration.sql'], read), '--filter=*');
+});
 
 test('Windows-native scope includes every shipped Windows source tree', () => {
   for (const file of [
@@ -11,8 +39,8 @@ test('Windows-native scope includes every shipped Windows source tree', () => {
     'executor/service-windows/src/main.rs',
     'executor/packaging/windows/nessie-executor.wxs',
     'executor/guest/kernel/PIN',
-    'packages/executor-console/main.js',
-    'packages/runtime/src/index.ts',
+    'executor/packages/executor-console/main.js',
+    'executor/packages/support/src/url-safety.ts',
   ]) {
     assert.equal(isWindowsNative(file), true, file);
   }
@@ -22,6 +50,8 @@ test('Windows-native scope leaves unrelated product code to its own checks', () 
   for (const file of [
     'admin/src/App.tsx',
     'api/src/routes/projects.ts',
+    'packages/runtime/src/index.ts',
+    'packages/schemas/src/index.ts',
     'packages/runtime/test/budget.test.ts',
     'executor/menubar-macos/Sources/App/main.swift',
     'executor/packaging/macos/build-dmg.mjs',

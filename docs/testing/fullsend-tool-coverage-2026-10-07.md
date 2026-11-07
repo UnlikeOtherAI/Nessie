@@ -400,7 +400,7 @@ the old descriptor is not an omitted conversational tool.
 
 ## Conditional computer operations
 
-These are additional runtime descriptors, not registered conversational built-ins. Names derive from `worker/src/run/executor-tool-descriptors.ts`, `worker/src/run/coding-session-tools.ts`, and `packages/schemas/src/executor.ts`. Availability requires a paired machine, a reviewed active capability revision and the relevant owner/agent operation grant. Local MCP discovery is routed through `tool_catalog` and program groups; gateway dispatch names are not normal catalog operations.
+These are additional runtime descriptors, not registered conversational built-ins. Names derive from `worker/src/run/executor-tool-descriptors.ts`, `worker/src/run/coding-session-tools.ts`, and `executor/packages/protocol/src/executor.ts`. Availability requires a paired machine, a reviewed active capability revision and the relevant owner/agent operation grant. Local MCP discovery is routed through `tool_catalog` and program groups; gateway dispatch names are not normal catalog operations.
 
 | Name | Discovery / runtime condition | Status |
 | --- | --- | --- |

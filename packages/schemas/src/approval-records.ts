@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import {
   DeepCrmApprovalContextSchema,
   DeepCrmApprovalResumeStateSchema,
 } from './deepcrm.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * What an approval is asking for, as a closed vocabulary.
@@ -32,6 +32,13 @@ export const APPROVAL_ACTIONS = {
    * or approves, and the continuation is re-issued once as that person.
    */
   deepCrmToolContinue: 'deepcrm.tool.continue',
+  /**
+   * A customer's request for an `ask` channel service waits for a manager:
+   * Approve starts its service run as the approver's act.
+   */
+  clientsServiceRun: 'clients.service.run',
+  /** An outreach batch waits for a person's Send; the press admits it as them (docs/standards/outreach.md). */
+  clientsBatchSend: 'clients.batch.send',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -55,6 +62,8 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.knowledgePagePublish,
   APPROVAL_ACTIONS.toolInvoke,
   APPROVAL_ACTIONS.deepCrmToolContinue,
+  APPROVAL_ACTIONS.clientsServiceRun,
+  APPROVAL_ACTIONS.clientsBatchSend,
 ]
 
 /**
@@ -137,6 +146,8 @@ export type ApprovalResumeState = z.infer<typeof ApprovalResumeStateSchema>
 export const ResolveApprovalBodySchema = z.object({
   resolution: z.enum(['approved', 'rejected']),
   note: z.string().max(2000).optional(),
+  /** The outreach revision whose messages the person reviewed before pressing Send. */
+  outreachReview: z.object({ expectedRevision: z.number().int().positive() }).strict().optional(),
 }).strict()
 export type ResolveApprovalBody = z.infer<typeof ResolveApprovalBodySchema>
 

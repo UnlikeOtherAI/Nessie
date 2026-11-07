@@ -40,6 +40,7 @@ export const THEME_IDS: readonly Theme[] = [
 
 /** The person's explicit pick. Written only by the picker, never by a default. */
 const CHOICE_KEY = 'nessie.theme.choice'
+const PENDING_CHOICE_KEY = 'nessie.theme.pending-choice'
 /** The id last written to `data-theme`, so a reload paints it before React runs. */
 const APPLIED_KEY = 'nessie.theme.applied'
 /** The organisation palette's CSS, verbatim — a first-paint hint, never authority. */
@@ -81,6 +82,13 @@ export const readThemeChoice = (): Theme | null => {
 }
 
 export const writeThemeChoice = (theme: Theme): void => write(CHOICE_KEY, theme)
+
+/** Only an explicit signed-out pick may transfer to an account with no choice. */
+export const readPendingThemeChoice = (): Theme | null => {
+  const value = read(PENDING_CHOICE_KEY)
+  return isTheme(value) && !value.startsWith('custom:') && value !== 'team-default' ? value : null
+}
+export const writePendingThemeChoice = (theme: Theme | null): void => write(PENDING_CHOICE_KEY, theme)
 
 export const writeAppliedTheme = (theme: string): void => write(APPLIED_KEY, theme)
 

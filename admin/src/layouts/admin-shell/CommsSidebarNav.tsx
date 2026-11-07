@@ -21,6 +21,8 @@ import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-men
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
+import { isReactNativeWebView } from '../../lib/native-shell'
+import { withNativeFinanceDoorway } from '../../components/features/finance/native-menu'
 
 /**
  * The Clients menu: what the section knows, handed to the one sidebar menu as
@@ -39,6 +41,7 @@ export const CommsSidebarNav = () => {
   const [connectingMailbox, setConnectingMailbox] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
+  const { t: finance } = useTranslation('finance')
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
   const { recordsExpanded, controller, inboxExpanded, inboxLifecycleExpanded } = useClientsMenuExpansion()
@@ -109,7 +112,7 @@ export const CommsSidebarNav = () => {
     <>
       <SidebarMenu
         expansion={controller}
-        model={buildClientsMenuModel({
+        model={withNativeFinanceDoorway(buildClientsMenuModel({
           accounts,
           accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
           contactCounts: contactCounts.data,
@@ -142,7 +145,7 @@ export const CommsSidebarNav = () => {
           t: { comms },
           teamOpenCounts,
           teams,
-        })}
+        }), isReactNativeWebView(), finance('title'))}
       />
       <AddContactsDialog
         importId={null}

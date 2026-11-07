@@ -66,6 +66,7 @@ const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promis
   }
   const source = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
   vm.runInNewContext(source, {
+    importScripts: () => undefined, // Bundle caching has its own worker evaluation.
     Number,
     Promise,
     Response,

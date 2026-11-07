@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { CatalogClassificationSchema } from './catalog-content-review.js'
 
 import { McpServerScopeTypeSchema } from './mcp.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Apps catalogue — the wire contract for the consumer-facing catalogue.

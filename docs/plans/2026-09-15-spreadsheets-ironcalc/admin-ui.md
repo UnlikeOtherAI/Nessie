@@ -142,7 +142,7 @@ gone; the sites below are the ones that exist. Each is exhaustive over
 `KnowledgePageKind` on purpose, so the next kind is a compile error rather
 than a row that reads as a document.
 
-- `packages/schemas/src/knowledge.ts` — `KnowledgePageKindSchema`, the one
+- `executor/packages/protocol/src/knowledge.ts` — `KnowledgePageKindSchema`, the one
   spelling of the union. `packages/knowledge/src/types.ts` mirrors it for the
   server; `admin/src/facades/knowledge/hooks.ts` re-exports it.
 - `KnowledgeDocumentPane.tsx` — which pane opens; the spreadsheet chunk is

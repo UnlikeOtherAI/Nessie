@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Nevis boti. Īsti komandas biedri.",
-    "text": "Katrs Nessie aģents ir pilnvērtīgs jūsu komandas dalībnieks. Tam ir sava e-pasta adrese, tas piedalās kanālos un tiešajās ziņās, strādā kopā ar citiem aģentiem un jūsu cilvēkiem un atbild par savu darbu.",
+    "text": "Katrs Nessie aģents ir pilnvērtīgs jūsu komandas dalībnieks. Tam var būt sava e-pasta adrese, tālruņa numurs un WhatsApp, tas piedalās kanālos un tiešajās ziņās, strādā kopā ar citiem aģentiem un jūsu cilvēkiem un atbild par savu darbu.",
     "cards": {
       "mail": {
-        "title": "Sava e-pasta adrese",
+        "title": "E-pasts, tālrunis un WhatsApp",
         "text": "Klienti un kolēģi raksta tam kā ikvienam citam.",
         "demo": {
           "from": "Hannah Becker",

@@ -1,0 +1,22 @@
+[
+  {
+    "width": 1440,
+    "navigation": true,
+    "sharedStyle": true,
+    "sharedComponent": true,
+    "conflictRecovery": true,
+    "reconnect": true,
+    "privateChat": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "navigation": true,
+    "sharedStyle": true,
+    "sharedComponent": true,
+    "conflictRecovery": true,
+    "reconnect": true,
+    "privateChat": true,
+    "errors": []
+  }
+]

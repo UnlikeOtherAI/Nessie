@@ -1,0 +1,306 @@
+[
+  {
+    "variant": "baseline",
+    "device": "desktop",
+    "release": "9a0a0fdee7ac37f230b2062452d854decbee4395824a936c2362d5ccfd5f5ef3",
+    "engine": "156.0.8078.80",
+    "launchToNavigationMs": null,
+    "restored": {
+      "CTO": false,
+      "Jakub Rafaj": false,
+      "General": false,
+      "Planning": false
+    },
+    "capturedAt": 1793966840991,
+    "held": [
+      {
+        "path": "/api/channels",
+        "at": 1793966840889,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/users",
+        "at": 1793966840896,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966840896,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "visible"
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966840897,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "all"
+      },
+      {
+        "path": "/api/favorites",
+        "at": 1793966840897,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/auth/me",
+        "at": 1793966840958,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      }
+    ],
+    "staticRequests": [
+      {
+        "path": "/.nessie-native-admin-version.json",
+        "at": 1793966840752,
+        "status": 200,
+        "bytes": 173,
+        "api": false,
+        "finishedAt": 1793966840755
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "device": "phone",
+    "release": "9a0a0fdee7ac37f230b2062452d854decbee4395824a936c2362d5ccfd5f5ef3",
+    "engine": "156.0.8078.80",
+    "launchToNavigationMs": null,
+    "restored": {
+      "CTO": false,
+      "Jakub Rafaj": false,
+      "General": false,
+      "Planning": false
+    },
+    "capturedAt": 1793966857405,
+    "held": [
+      {
+        "path": "/api/channels",
+        "at": 1793966857315,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966857322,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "all"
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966857324,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "visible"
+      },
+      {
+        "path": "/api/favorites",
+        "at": 1793966857324,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/users",
+        "at": 1793966857325,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/auth/me",
+        "at": 1793966857359,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      }
+    ],
+    "staticRequests": [
+      {
+        "path": "/.nessie-native-admin-version.json",
+        "at": 1793966857204,
+        "status": 200,
+        "bytes": 173,
+        "api": false,
+        "finishedAt": 1793966857207
+      }
+    ]
+  },
+  {
+    "variant": "final",
+    "device": "desktop",
+    "release": "93717435e0413f2e7db5fe28754804962ea9084bacd22eaaeae81dfe3aff596c",
+    "engine": "156.0.8078.80",
+    "launchToNavigationMs": 975.0553999999975,
+    "restored": {
+      "CTO": true,
+      "Jakub Rafaj": true,
+      "General": true,
+      "Planning": true
+    },
+    "capturedAt": 1793966872684,
+    "held": [
+      {
+        "path": "/api/channels",
+        "at": 1793966872556,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/users",
+        "at": 1793966872562,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966872563,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "visible"
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966872563,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "all"
+      },
+      {
+        "path": "/api/favorites",
+        "at": 1793966872564,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/auth/me",
+        "at": 1793966872619,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      }
+    ],
+    "staticRequests": [
+      {
+        "path": "/.nessie-native-admin-version.json",
+        "at": 1793966872413,
+        "status": 200,
+        "bytes": 173,
+        "api": false,
+        "finishedAt": 1793966872417
+      }
+    ]
+  },
+  {
+    "variant": "final",
+    "device": "desktop",
+    "scenario": "live directory refusal retires the saved person",
+    "passed": true
+  },
+  {
+    "variant": "final",
+    "device": "desktop",
+    "scenario": "account switch clears saved navigation before new reads answer",
+    "passed": true
+  },
+  {
+    "variant": "final",
+    "device": "phone",
+    "release": "93717435e0413f2e7db5fe28754804962ea9084bacd22eaaeae81dfe3aff596c",
+    "engine": "156.0.8078.80",
+    "launchToNavigationMs": 1080.2386000000042,
+    "restored": {
+      "CTO": true,
+      "Jakub Rafaj": true,
+      "General": true,
+      "Planning": true
+    },
+    "capturedAt": 1793966892245,
+    "held": [
+      {
+        "path": "/api/channels",
+        "at": 1793966892120,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966892129,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "visible"
+      },
+      {
+        "path": "/api/agents",
+        "at": 1793966892130,
+        "status": 200,
+        "bytes": 0,
+        "api": true,
+        "scope": "all"
+      },
+      {
+        "path": "/api/favorites",
+        "at": 1793966892130,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/users",
+        "at": 1793966892131,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      },
+      {
+        "path": "/api/auth/me",
+        "at": 1793966892176,
+        "status": 200,
+        "bytes": 0,
+        "api": true
+      }
+    ],
+    "staticRequests": [
+      {
+        "path": "/.nessie-native-admin-version.json",
+        "at": 1793966891989,
+        "status": 200,
+        "bytes": 173,
+        "api": false,
+        "finishedAt": 1793966891994
+      }
+    ]
+  },
+  {
+    "variant": "final",
+    "device": "phone",
+    "scenario": "live directory refusal retires the saved person",
+    "passed": true
+  },
+  {
+    "variant": "final",
+    "device": "phone",
+    "scenario": "account switch clears saved navigation before new reads answer",
+    "passed": true
+  }
+]

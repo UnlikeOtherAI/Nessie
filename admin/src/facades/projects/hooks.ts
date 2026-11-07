@@ -35,6 +35,11 @@ export const useProjects = (enabled = true) => {
   })
 }
 
+export const useIsProjectArchived = (projectId: string | null | undefined): boolean => {
+  const { data: projects } = useProjects(Boolean(projectId))
+  return Boolean(projects?.find((project) => project.id === projectId)?.archivedAt)
+}
+
 /**
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.
@@ -222,5 +227,15 @@ export const useRemoveProjectMember = () => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.all })
       void queryClient.invalidateQueries({ queryKey: projectKeys.members(input.projectId) })
     },
+  })
+}
+
+export const useSetProjectArchived = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ projectId, archived }: { projectId: string; archived: boolean }) =>
+      apiClient.post<ProjectRecord>(`/api/projects/${projectId}/${archived ? 'archive' : 'restore'}`, {}, undefined, ProjectRecordSchema),
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }

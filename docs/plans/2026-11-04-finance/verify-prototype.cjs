@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const {createHash}=require('node:crypto');
 const { createRequire } = require('node:module');
 const wfRequire = createRequire(path.join(process.env.WF_CLI_ROOT, 'package.json'));
 const { chromium } = wfRequire('playwright');
@@ -16,6 +17,7 @@ const sitemap = yaml.load(fs.readFileSync(path.join(__dirname, 'wireframes/sitem
 const quick = process.argv.includes('--quick');
 const screenshotsOnly = process.argv.includes('--screenshots-only');
 const selectedPages = process.env.WF_REVIEW_ROUTE_IDS?.split(',').map(id => id.trim());
+const captureIds=process.env.WF_CAPTURE_MANIFEST?new Set(JSON.parse(fs.readFileSync(process.env.WF_CAPTURE_MANIFEST,'utf8')).captureIds):null;
 const errors = [];
 const results = [];
 const screenshots = [];
@@ -75,7 +77,7 @@ async function edges(page) {
     }).filter(edge => edge.target || edge.overlay));
 }
 
-async function survey(browser, mobile) {
+async function survey(browser, mobile, shard=0, shards=1) {
   const context = await browser.newContext({ viewport: { width: mobile ? 390 : 1280, height: mobile ? 844 : 900 } });
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
@@ -83,7 +85,8 @@ async function survey(browser, mobile) {
   const shared = new Set();
   const routes = sitemap.routes.filter(r => r.id.startsWith('m_') === mobile)
     .filter(r => !selectedPages || selectedPages.includes(r.id.replace(/^m_/, '')))
-    .filter(r => !quick || smokePages.includes(r.id.replace(/^m_/, '')));
+    .filter(r => !quick || smokePages.includes(r.id.replace(/^m_/, '')))
+    .filter((_,index)=>index%shards===shard);
   for (let r = 0; r < routes.length; r++) {
     const id = routes[r].id;
     let count = 0;
@@ -91,15 +94,19 @@ async function survey(browser, mobile) {
       await open(page, id, true);
       const shape = await inspect(page, id);
       const screenshot = `${id}.jpg`;
-      await page.screenshot({ path: path.join(out, screenshot), type: 'jpeg', quality: 82, fullPage: true });
-      screenshots.push({ id, title: shape.heading, file: screenshot, mobile });
+      if(!captureIds||captureIds.has(id)){
+        await page.screenshot({ path: path.join(out, screenshot), type: 'jpeg', quality: 82, fullPage: true });
+        const state=await page.evaluate(()=>JSON.stringify({text:document.body.innerText,values:[...document.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked])}));
+        screenshots.push({ id, title: shape.heading, file: screenshot, mobile,signature:createHash('sha256').update(state).digest('hex').slice(0,12) });
+      }
       if (!screenshotsOnly) {
         const candidates = await edges(page);
         for (const edge of candidates) {
           const sharedKey = `${edge.label}:${edge.target}`;
           if (edge.chrome && shared.has(sharedKey)) continue;
           try {
-            await open(page, id);
+            // These edges are independent; continuous state belongs to the journey suite.
+            await open(page, id, true);
             await edges(page);
             await page.locator(`[data-review-click="${edge.index}"]`).click();
             if (edge.target) {
@@ -146,7 +153,7 @@ async function journeys(browser, mobile) {
     await page.locator('.wf-field').filter({ has: page.getByText('Amount received · GBP', { exact: true }) }).locator('input').fill('600.00');
     await click('Record £600.00 payment', 'invoice_015_paid');
     await click('Back to invoices', 'invoices');
-    assert(await page.getByText('Paid · £0.00 outstanding', { exact: true }).isVisible(), 'Paid state was lost');
+    assert(await page.getByText('Paid · £0.00 outstanding', { exact: true }).filter({visible:true}).isVisible(), 'Paid state was lost');
     await open(page, prefix + 'payment_new', true);
     await click('Link an existing transaction', 'payment_pick');
     const match = page.getByRole('button').filter({ hasText: 'Oak & Co · INV-014' });
@@ -165,7 +172,8 @@ async function journeys(browser, mobile) {
 (async () => {
   const browser = await chromium.launch({ channel: process.env.WF_BROWSER_CHANNEL || 'chrome', headless: true });
   try {
-    await Promise.all([survey(browser, false), survey(browser, true)]);
+    const shards=Math.max(1,Math.min(4,Number(process.env.WF_REVIEW_SHARDS)||1));
+    await Promise.all([false,true].flatMap(mobile=>Array.from({length:shards},(_,shard)=>survey(browser,mobile,shard,shards))));
     if (!quick && !screenshotsOnly) { await journeys(browser, false); await journeys(browser, true); }
   } finally { await browser.close(); }
   const summary = { sourceRevision: process.env.WF_SOURCE_REVISION, pages: results.filter(r => r.clicked !== undefined).length, clicks: results.reduce((sum, r) => sum + (r.clicked || 0), 0), errors, results, screenshots };

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4390
+        - id: row_6212
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4388
+            - id: button_6210
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4389
+            - id: icon_6211
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4387
+            - id: heading_6209
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-            - id: button_4386
+            - id: button_6208
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction
-        - id: divider_4400
+        - id: divider_6222
           component: divider
           props: {}
-        - id: split_4399
+        - id: split_6221
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4398
+            - id: stack_6220
               component: stack
               props:
                 gap: 20
@@ -129,6 +129,12 @@ page:
                       component: icon
                       props:
                         name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
                 - id: tab_bar_611
                   component: tab_bar
                   props:
@@ -182,7 +188,17 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: template_edit
-            - id: section_4397
+                - id: paragraph_3709
+                  component: paragraph
+                  props:
+                    text: No receipt linked. The source document remains in Receipts.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+            - id: section_6219
               component: section
               props: {}
               surface: false
@@ -203,30 +219,30 @@ page:
                   sizeKey: help_size_transaction
                   collapsedKey: help_transaction
               children:
-                - id: heading_4391
+                - id: heading_6213
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4392
+                - id: paragraph_6214
                   component: paragraph
                   props:
                     text: >-
                       A linked receipt supplies evidence. Editing the transaction never silently changes its
                       source document.
-                - id: divider_4393
+                - id: divider_6215
                   component: divider
                   props: {}
-                - id: heading_4394
+                - id: heading_6216
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4395
+                - id: paragraph_6217
                   component: paragraph
                   props:
                     text: OfficeLab · £120.00
-                - id: button_4385
+                - id: button_6207
                   component: button
                   props:
                     label: Ask agent
@@ -237,9 +253,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · £120.00 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · £120.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4396
+                - id: button_6218
                   component: button
                   props:
                     label: Close panel
@@ -253,13 +281,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4401
+        - id: text_6223
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6224
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4402
+        - id: nav_6225
           component: nav
           props:
             items:
@@ -285,7 +324,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4403
+        - id: nav_6226
           component: nav
           props:
             items:

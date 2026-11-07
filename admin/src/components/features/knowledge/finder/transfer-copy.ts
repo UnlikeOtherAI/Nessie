@@ -91,6 +91,7 @@ export const transferSharingLine = (shareCount: number): string | null =>
 export const transferRefusalSentence = (
   code: string | undefined,
   _message: string | undefined,
+  fallbackSentence?: string,
 ): string => {
   switch (code) {
     case 'KNOWLEDGE_PAGE_NOT_FOUND':
@@ -114,7 +115,7 @@ export const transferRefusalSentence = (
     case 'TRANSFER_MIXED_SOURCES':
       return finderText('transferRefusalMixed', 'Move or copy items from one root folder at a time.')
     default:
-      return finderText('transferRefusalDefault', 'Those items could not be moved.')
+      return fallbackSentence ?? finderText('transferRefusalDefault', 'Those items could not be moved.')
   }
 }
 

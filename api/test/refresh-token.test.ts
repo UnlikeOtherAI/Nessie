@@ -26,6 +26,41 @@ import {
 
 const createFixture = createRefreshFixture
 
+test('a remembered session renews after eight idle days and beyond its initial transport deadline', async () => {
+  const day = 24 * 60 * 60 * 1_000
+  const started = Date.now()
+  const { fake, rawToken } = await createFixture(30 * day / 1_000)
+  let token = rawToken
+  for (const elapsedDays of [8, 31]) {
+    const now = new Date(started + elapsedDays * day)
+    const result = await consumeRefreshToken(fake.asClient(), {
+      authSecret: AUTH_SECRET, rawToken: token, now, ttlSeconds: 30 * day / 1_000,
+      refreshUoaSession: defaultUoaRefresh(now), advanceUoaSessionBinding: async () => undefined,
+    })
+    assert.equal(result.ok, true, `refresh at day ${elapsedDays}`)
+    if (!result.ok) return
+    assert.equal(result.expiresAt.getTime(), now.getTime() + 30 * day)
+    token = result.rawToken
+  }
+})
+
+test('UOA renewal retains the successor expiry beyond the previous refresh token deadline', async () => {
+  const { fake, rawToken } = await createFixture()
+  const now = new Date()
+  const predecessor = fake.findByHash(hashRefreshToken(rawToken))!
+  const credential = fake.uoaCredentials.get(predecessor.familyId)!
+  credential.refreshTokenExpiresAt = new Date(now.getTime() + 60_000)
+  const renewedExpiry = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1_000)
+  const result = await consume(fake, rawToken, now)
+  assert.equal(result.ok, true)
+  if (!result.ok) return
+  assert.equal(fake.uoaCredentials.get(predecessor.familyId)?.refreshTokenExpiresAt.getTime(),
+    renewedExpiry.getTime())
+  assert.equal(result.expiresAt.getTime(), now.getTime() + TTL_SECONDS * 1_000)
+  const later = await consume(fake, result.rawToken, new Date(now.getTime() + 120_000))
+  assert.equal(later.ok, true)
+})
+
 test('active refresh rotates local and encrypted upstream credentials atomically', async () => {
   const { fake, rawToken } = await createFixture()
   const now = new Date()

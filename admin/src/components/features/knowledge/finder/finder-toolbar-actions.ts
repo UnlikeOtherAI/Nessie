@@ -60,6 +60,7 @@ export type FinderToolbarInput = {
   agentDraftCount: number
   /** The active column can be written to: not virtual, and its space allows it. */
   canWrite: boolean
+  spaceReadPending?: boolean
   /** The active space has something to manage — visibility, members. */
   canManageSpace: boolean
   /** True at the Knowledge root, where New creates a space rather than a folder. */
@@ -71,6 +72,7 @@ export type FinderToolbarInput = {
   onCreateDocument: () => void
   onCreateFolder?: () => void
   /** Absent where the spreadsheet dialogs are not mounted; the rows are then absent. */
+  onCreateWireframe?: () => void
   onCreateSpreadsheet?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
@@ -147,10 +149,11 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     // One New. Folder, document and upload are four words apart, not two
     // buttons apart: a toolbar that asks "which button" before "which kind"
     // makes the person answer the same question twice.
-    ...(writable || canCreateRoot
+    ...(writable || canCreateRoot || (input.spaceReadPending && !input.isVirtualColumn && !input.isRootColumn)
       ? [{
           icon: 'plus' as const,
           id: 'new',
+          disabled: Boolean(input.spaceReadPending),
           items: [
             ...(input.onCreateFolder && (writable || canCreateRoot)
               ? [{
@@ -170,6 +173,7 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
             ...(writable
               ? newFileTypeItems({
                   openCreate: () => input.onCreateDocument(),
+                  openWireframeCreate: input.onCreateWireframe,
                   openSpreadsheetCreate: input.onCreateSpreadsheet
                     ? () => input.onCreateSpreadsheet?.()
                     : undefined,

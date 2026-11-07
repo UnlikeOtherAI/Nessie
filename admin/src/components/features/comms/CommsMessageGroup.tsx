@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import type { CommsConversationDetail, CommsCrmSuggestion, CommsMessage } from '@nessie/schemas'
+import type {
+  CommsConversationDetail, CommsConversationServiceRequest, CommsCrmSuggestion, CommsMessage,
+} from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { CommsMessageBubble } from './CommsMessageBubble'
 import { CommsCrmSuggestionCard } from './CommsCrmSuggestionCard'
+import { CommsServiceRequestLines } from './CommsServiceRequestLines'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { timeLabel } from './inbox-format'
 import { customerName, isMetaProvider, providerName } from './provider-names'
@@ -21,7 +24,7 @@ type Conversation = CommsConversationDetail['conversation']
  * Meta could not name reads as where they wrote from.
  */
 export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false,
-  suggestionsByMessage, translation, showMeta = true, showAvatar = true }: {
+  serviceRequestsByMessage, suggestionsByMessage, translation, showMeta = true, showAvatar = true }: {
   showMeta?: boolean
   showAvatar?: boolean
   readOnly?: boolean
@@ -29,6 +32,8 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
   messages: CommsMessage[]
   onDisposition: (message: CommsMessage) => void
   suggestionsByMessage?: Map<string, CommsCrmSuggestion[]>
+  /** The service requests each customer message led to. */
+  serviceRequestsByMessage?: Map<string, CommsConversationServiceRequest[]>
   translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
@@ -59,6 +64,9 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
       {!readOnly && suggestionsByMessage?.get(message.id)?.length ? (
         <CommsCrmSuggestionCard contact={conversation.contact} conversationId={conversation.id}
           suggestions={suggestionsByMessage.get(message.id) ?? []} />
+      ) : null}
+      {!readOnly && serviceRequestsByMessage?.get(message.id)?.length ? (
+        <CommsServiceRequestLines requests={serviceRequestsByMessage.get(message.id) ?? []} />
       ) : null}
     </div>
   ))

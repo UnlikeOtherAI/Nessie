@@ -144,6 +144,7 @@ export const KnowledgeWorkspace = ({
   // The open document or file node, with its attachments and versions.
   const documentPane = current ? (
     <KnowledgeDocumentPane
+      packageFilesInMenu={view === 'tree' && !stacked}
       bodyQuery={fullPageQuery}
       breadcrumbPages={breadcrumbPages}
       canWrite={canWrite}

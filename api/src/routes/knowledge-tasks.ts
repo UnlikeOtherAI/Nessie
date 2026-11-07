@@ -30,6 +30,7 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
+import { registerTaskDocumentLinkRoutes } from './task-document-links.js'
 
 // Ticket-bound documents + personal-space provisioning. Every /tasks/:taskId/*
 // route resolves the same "ticket team" — the org-wide "Project
@@ -58,6 +59,7 @@ export const registerKnowledgeTaskRoutes = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
 ): void => {
+  registerTaskDocumentLinkRoutes(app, deps)
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, buildDisclosureViewer, accessSpace } = createKnowledgeAccess(deps)
 

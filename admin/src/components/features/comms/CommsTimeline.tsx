@@ -1,6 +1,8 @@
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useMemo, useState } from 'react'
-import type { CommsConversationDetail, CommsCrmSuggestion, CommsMessage } from '@nessie/schemas'
+import type {
+  CommsConversationDetail, CommsConversationServiceRequest, CommsCrmSuggestion, CommsMessage,
+} from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
 import { useMarkCommsSeen } from '../../../facades/comms/seen'
@@ -11,6 +13,7 @@ import { useCommsChatScroll } from './useCommsChatScroll'
 import { CommsMessageGroup } from './CommsMessageGroup'
 import { buildVirtualTimeline, timelineDayLabel } from './timeline-groups'
 import { useCommsCrmSuggestions } from '../../../facades/comms/crm-suggestions'
+import { useCommsConversationServiceRequests } from '../../../facades/comms/services'
 
 /**
  * The conversation's messages, oldest first, as day-separated author runs
@@ -32,6 +35,7 @@ export const CommsTimeline = ({
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
   const crmSuggestions = useCommsCrmSuggestions(conversation.id)
+  const serviceRequests = useCommsConversationServiceRequests(conversation.id)
   const mutation = useCommsMutation(conversation.id)
   useMarkCommsSeen(conversation, latestMessages)
   const [error, setError] = useState('')
@@ -70,6 +74,13 @@ export const CommsTimeline = ({
     }
     return byMessage
   }, [crmSuggestions.data])
+  const serviceRequestsByMessage = useMemo(() => {
+    const byMessage = new Map<string, CommsConversationServiceRequest[]>()
+    for (const request of serviceRequests.data?.requests ?? []) {
+      byMessage.set(request.inboundMessageId, [...(byMessage.get(request.inboundMessageId) ?? []), request])
+    }
+    return byMessage
+  }, [serviceRequests.data])
   const { scroller, content, startPrepend, finishPrepend, onScroll } = useCommsChatScroll(conversation.id, messages)
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
@@ -140,6 +151,7 @@ export const CommsTimeline = ({
             showMeta={item.first}
             showAvatar={item.last}
             onDisposition={(message) => void disposition(message)}
+            serviceRequestsByMessage={serviceRequestsByMessage}
             suggestionsByMessage={suggestionsByMessage}
             translation={translation}
           />

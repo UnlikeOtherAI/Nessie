@@ -46,6 +46,11 @@ const MAX_KB_SEARCH_LIMIT = 8
 const DEFAULT_KB_SEARCH_LIMIT = 5
 const MAX_LIST_SPACES = 50
 
+// A published-only projection deliberately hides mutable draft titles. An empty
+// published body still has a readable page, but no caption to use as its link.
+const knowledgePageCaption = (page: Pick<KnowledgePageRecord, 'title' | 'publishedReadOnly'>): string =>
+  page.publishedReadOnly && !page.title.trim() ? 'Untitled published page' : page.title
+
 export const resolveKnowledgeDisclosureViewer = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<DisclosureViewer> => (await resolveKnowledgeAccessViewers(context)).disclosureViewer
@@ -160,9 +165,15 @@ export const runKbSearchTool = async (
     .filter((hit): hit is (typeof result.data)[number] => hit !== null)
 
   if (readableHits.length === 0) {
+    const filters = [fence ? 'channel folders' : null, input.spaceId ? 'space' : null,
+      input.projectId ? 'project' : null, input.taskId ? 'ticket' : null].filter(Boolean)
+    const scope = filters.length ? `Accessible pages with these filters: ${filters.join(', ')}.`
+      : 'Accessible knowledge pages across spaces; no space, project or ticket filter was supplied.'
     return {
       inputSummary: `query=${query}`,
-      outputPreview: `No knowledge-base pages matched "${query}".`,
+      knowledgeDiscovery: { kind: 'search', matches: 0 },
+      outputPreview: `No knowledge-base pages matched "${query}".\nSearch scope: ${scope} `
+        + 'This is a search miss, not proof that no document exists.',
       toolName: 'kb_search',
     }
   }
@@ -180,7 +191,7 @@ export const runKbSearchTool = async (
   const lines = readableHits.map((hit, index) =>
     [
       `${index + 1}. ${formatNessieResourceLink({
-        kind: 'document', id: hit.page.id, name: hit.page.title, spaceId: hit.page.spaceId,
+        kind: 'document', id: hit.page.id, name: knowledgePageCaption(hit.page), spaceId: hit.page.spaceId,
       })}`,
       `   pageId=${hit.page.id} spaceId=${hit.page.spaceId} kind=${hit.page.kind} status=${hit.page.status}`,
       `   publishedVersionId=${hit.page.publishedVersionId ?? 'none'}`,
@@ -190,6 +201,7 @@ export const runKbSearchTool = async (
 
   return {
     inputSummary: `query=${query}`,
+    knowledgeDiscovery: { kind: 'search', matches: readableHits.length },
     outputPreview: lines.join('\n'),
     toolName: 'kb_search',
   }
@@ -244,7 +256,7 @@ export const runKbPageReadTool = async (
       const lines = await readPreparedDocument(context, file, { kind: 'knowledge', pageId,
         versionId: version.id, origin, requestRunId: context.run.id,
         allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
-      return { toolName: 'kb_page_read', inputSummary: `pageId=${pageId} versionId=${version.id}`,
+      return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
         outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...lines].join('\n') }
     }
   } else if (requestsDocumentSections({ ...input,
@@ -258,7 +270,7 @@ export const runKbPageReadTool = async (
   const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)
 
   const lines = [
-    `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })}`,
+    `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: knowledgePageCaption(page), spaceId: page.spaceId })}`,
     `pageId=${page.id} spaceId=${page.spaceId} `
       + `${holdsMetadata ? `status=${page.status} ` : version.id === page.publishedVersionId ? 'status=published ' : ''}`
       + `kind=${page.kind}`,
@@ -272,6 +284,7 @@ export const runKbPageReadTool = async (
 
   return {
     inputSummary: `pageId=${pageId} versionId=${version.id} offset=${offset}`,
+    knowledgeDiscovery: { kind: 'read' },
     outputPreview: lines.join('\n'),
     toolName: 'kb_page_read',
   }
@@ -286,7 +299,7 @@ const renderPageTree = (nodes: KnowledgePageTreeNode[], spaceId: string): string
   const lines: string[] = []
   const walk = (node: KnowledgePageTreeNode, depth: number): void => {
     lines.push(`${'  '.repeat(depth)}- `
-      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: node.title, spaceId })} `
+      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: knowledgePageCaption(node), spaceId })} `
       + `(pageId=${node.id}, kind=${node.kind}, status=${node.status}, `
       + `publishedVersionId=${node.publishedVersionId ?? 'none'})`)
     for (const childId of node.childPageIds) {
@@ -359,7 +372,7 @@ const runKbListByTaskTool = async (
 
   const lines = visible.map(
     (page, index) => `${index + 1}. `
-      + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })} `
+      + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: knowledgePageCaption(page), spaceId: page.spaceId })} `
       + `(pageId=${page.id}, kind=${page.kind}, status=${page.status}, `
       + `publishedVersionId=${page.publishedVersionId ?? 'none'})`,
   )

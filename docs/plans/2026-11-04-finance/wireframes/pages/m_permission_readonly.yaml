@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11676
+        - id: row_17653
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11674
+            - id: button_17651
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_receipts
-            - id: icon_11675
+                  targetRoute: m_readonly_receipts
+            - id: icon_17652
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11673
+            - id: heading_17650
               component: heading
               props:
                 text: OfficeLab · OL-1082 · view only
                 level: 1
               size:
                 width: 180
-            - id: button_11672
+            - id: button_17649
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11681
+        - id: divider_17658
           component: divider
           props: {}
         - id: badge_1758
@@ -69,12 +69,12 @@ page:
           component: paragraph
           props:
             text: OfficeLab · £120.00 GBP · 2 November 2026
-        - id: paragraph_1760
+        - id: paragraph_2960
           component: paragraph
           props:
             text: >-
-              You may read this receipt, but your role cannot change it. Agents acting for you have the same
-              restriction.
+              Your access to OL-1082 is view-only. You and agents acting for you may explain it, but cannot
+              change this document.
         - id: row_1763
           component: row
           props:
@@ -90,7 +90,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_source
+                  targetRoute: m_readonly_source
             - id: button_1762
               component: button
               props:
@@ -99,14 +99,36 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_agent_request
+                  targetRoute: m_readonly_agent
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11682
+        - id: text_17659
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17660
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_teams
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17661
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -117,16 +139,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11677
+        - id: heading_17654
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11678
+        - id: paragraph_17655
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_11671
+        - id: button_17648
           component: button
           props:
             label: Ask agent
@@ -138,8 +160,8 @@ page:
               stateKey: finance_context
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
-              targetRoute: m_agent_request
-        - id: button_11679
+              targetRoute: m_readonly_agent
+        - id: button_17656
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8176
+        - id: row_10235
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8174
+            - id: button_10233
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_8175
+            - id: icon_10234
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8173
+            - id: heading_10232
               component: heading
               props:
                 text: Supplier invoices to pay
                 level: 1
-            - id: button_8172
+            - id: button_10231
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payables
-        - id: divider_8186
+        - id: divider_10245
           component: divider
           props: {}
-        - id: split_8185
+        - id: split_10244
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8184
+            - id: stack_10243
               component: stack
               props:
                 gap: 20
@@ -124,13 +124,44 @@ page:
                       component: icon
                       props:
                         name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: supplier_224_paid
+                      equals: false
                 - id: paragraph_2339
                   component: paragraph
                   props:
                     text: >-
                       Document review and payment status are separate. Recording a payment does not send
                       money.
-            - id: section_8183
+                - id: paragraph_3933
+                  component: paragraph
+                  props:
+                    text: No unpaid supplier invoices in this sample. SP-224 is paid in full.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: supplier_224_paid
+                      equals: true
+                - id: button_3934
+                  component: button
+                  props:
+                    label: View paid SP-224
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_bill
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: supplier_224_paid
+                      equals: true
+            - id: section_10242
               component: section
               props: {}
               surface: false
@@ -151,30 +182,30 @@ page:
                   sizeKey: help_size_payables
                   collapsedKey: help_payables
               children:
-                - id: heading_8177
+                - id: heading_10236
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_8178
+                - id: paragraph_10237
                   component: paragraph
                   props:
                     text: >-
                       Use this list to see supplier obligations. Link a payment already present in an account
                       before recording another one.
-                - id: divider_8179
+                - id: divider_10238
                   component: divider
                   props: {}
-                - id: heading_8180
+                - id: heading_10239
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8181
+                - id: paragraph_10240
                   component: paragraph
                   props:
                     text: Supplier invoices to pay
-                - id: button_8171
+                - id: button_10230
                   component: button
                   props:
                     label: Ask agent
@@ -185,9 +216,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Supplier invoices to pay · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Supplier invoices to pay · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8182
+                - id: button_10241
                   component: button
                   props:
                     label: Close panel
@@ -201,13 +244,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8187
+        - id: text_10246
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10247
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8188
+        - id: nav_10248
           component: nav
           props:
             items:
@@ -233,7 +287,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8189
+        - id: nav_10249
           component: nav
           props:
             items:

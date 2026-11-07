@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6518
+        - id: row_8479
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6516
+            - id: button_8477
               component: button
               props:
                 label: Back
@@ -34,18 +34,18 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: receipts
-            - id: icon_6517
+                  targetRoute: readonly_receipts
+            - id: icon_8478
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6515
+            - id: heading_8476
               component: heading
               props:
                 text: OfficeLab · OL-1082 · view only
                 level: 1
-            - id: button_6514
+            - id: button_8475
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_permission_readonly
-        - id: divider_6525
+        - id: divider_8486
           component: divider
           props: {}
-        - id: split_6524
+        - id: split_8485
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6523
+            - id: stack_8484
               component: stack
               props:
                 gap: 20
@@ -77,12 +77,12 @@ page:
                   component: paragraph
                   props:
                     text: OfficeLab · £120.00 GBP · 2 November 2026
-                - id: paragraph_1760
+                - id: paragraph_2960
                   component: paragraph
                   props:
                     text: >-
-                      You may read this receipt, but your role cannot change it. Agents acting for you have
-                      the same restriction.
+                      Your access to OL-1082 is view-only. You and agents acting for you may explain it, but
+                      cannot change this document.
                 - id: row_1763
                   component: row
                   props:
@@ -98,7 +98,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_source
+                          targetRoute: readonly_source
                     - id: button_1762
                       component: button
                       props:
@@ -107,8 +107,8 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: agent_request
-            - id: section_6522
+                          targetRoute: readonly_agent
+            - id: section_8483
               component: section
               props: {}
               surface: false
@@ -129,16 +129,16 @@ page:
                   sizeKey: help_size_permission_readonly
                   collapsedKey: help_permission_readonly
               children:
-                - id: heading_6519
+                - id: heading_8480
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6520
+                - id: paragraph_8481
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_6513
+                - id: button_8474
                   component: button
                   props:
                     label: Ask agent
@@ -150,8 +150,8 @@ page:
                       stateKey: finance_context
                       value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
-                      targetRoute: agent_request
-                - id: button_6521
+                      targetRoute: readonly_agent
+                - id: button_8482
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +165,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6526
+        - id: text_8487
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8488
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: readonly_teams
     - injectableId: global_navigation
       content:
-        - id: nav_6527
+        - id: nav_8489
           component: nav
           props:
             items:
@@ -180,11 +191,11 @@ page:
                 active: false
               - label: Clients
                 icon: address-book
-                route: clients
+                route: readonly_finance
                 active: false
               - label: Finance
                 icon: wallet
-                route: overview
+                route: readonly_finance
                 active: true
               - label: Projects
                 icon: folder
@@ -197,45 +208,45 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6528
+        - id: nav_8490
           component: nav
           props:
             items:
               - group: Finance
                 active: false
               - label: Overview
-                route: overview
+                route: readonly_finance
                 icon: chart-line
                 active: false
               - label: Receipts
-                route: receipts
+                route: readonly_receipts
                 icon: receipt
                 active: true
               - label: Transactions
-                route: transactions
+                route: readonly_finance
                 icon: list
                 active: false
               - label: Accounts
-                route: accounts
+                route: readonly_finance
                 icon: building-columns
                 active: false
               - label: Invoices
-                route: invoices
+                route: readonly_finance
                 icon: file-invoice
                 active: false
               - label: Suppliers
-                route: suppliers
+                route: readonly_finance
                 icon: store
                 active: false
               - label: Scheduled entries
-                route: schedules
+                route: readonly_finance
                 icon: calendar
                 active: false
               - label: Reports
-                route: reports
+                route: readonly_finance
                 icon: chart-pie
                 active: false
               - label: Preferences
-                route: preferences
+                route: readonly_finance
                 icon: sliders
                 active: false

@@ -85,6 +85,7 @@ jobs:
       - name: Checkout gate policy
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           persist-credentials: false
           ref: main
 
@@ -168,6 +169,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
       # Older verified ancestors predate CI image artifacts. Only those commits
@@ -260,6 +262,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
       - name: Set up SSH
@@ -328,6 +331,7 @@ jobs:
       - name: Checkout protected promotion policy
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ github.workflow_sha }}
           path: .deployment-policy
 
@@ -434,6 +438,21 @@ jobs:
           bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var DEEPWATER_EVENTS_SECRET -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepwater-events-secret.sh'
+
+      - name: Configure GitHub board-source credentials
+        env:
+          NESSIE_BOARD_GITHUB_CLIENT_ID: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_ID }}
+          NESSIE_BOARD_GITHUB_CLIENT_SECRET: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_SECRET }}
+        run: |
+          if [ ! -f infrastructure/compose/set-github-board-credentials.mjs ]; then
+            echo "::notice::This verified tree predates GitHub board credential installation."
+            exit 0
+          fi
+          GITHUB_BOARD_CREDENTIALS="$NESSIE_BOARD_GITHUB_CLIENT_ID"$'\n'"$NESSIE_BOARD_GITHUB_CLIENT_SECRET"
+          export GITHUB_BOARD_CREDENTIALS
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var GITHUB_BOARD_CREDENTIALS -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && node infrastructure/compose/set-github-board-credentials.mjs'
 
       - name: Configure Companies House API key
         # Optional, like the DeepWater key above: Nessie reads the UK company

@@ -11,9 +11,16 @@ import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
+import { clientsCrmTools } from './tools/clients-crm.js'
+import { clientsFollowupTools } from './tools/clients-followups.js'
+import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
+import { clientsCrmDecisionTools } from './tools/clients-crm-decisions.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
+import { clientsOutreachTools } from './tools/clients-outreach.js'
+import { clientsTemplateTools } from './tools/clients-templates.js'
+import { clientsServiceTools } from './tools/clients-services.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
 import { labelTools } from './tools/labels.js'
@@ -47,7 +54,14 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...clientsConversationTools(),
   ...clientsSendTools(),
   ...clientsContactTools(),
+  ...clientsCrmTools(),
+  ...clientsFollowupTools(),
+  ...clientsCrmProfileTools(),
+  ...clientsCrmDecisionTools(),
   ...clientsNewsletterTools(),
+  ...clientsOutreachTools(),
+  ...clientsTemplateTools(),
+  ...clientsServiceTools(),
   ...sitePageTools(),
 ]
 
@@ -106,8 +120,13 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
         + 'Documents are the knowledge base. '
         + 'Clients is the team’s customer side: nessie_clients_conversation_list is its inbox across '
         + 'email, SMS, Facebook, Instagram and website chat; contacts, contact lists, newsletters '
-        + '(prepared here, sent by a person) and contact forms sit beside it. Messaging a customer '
-        + '(nessie_clients_reply_send) needs its own permission. Every tool runs as the person who '
+        + '(prepared here, sent by a person) and contact forms sit beside it. '
+        + 'Native CRM records and typed fields are available through nessie_clients_crm_catalog_get; '
+        + 'read its model and revisions before creating or editing records with nessie_clients_crm_record_create/update. '
+        + 'Outreach batches, saved message templates and channel service setup are also available: '
+        + 'nessie_clients_outreach_list, nessie_clients_template_list and nessie_clients_service_channels_list. '
+        + 'Review a batch before sending its exact revision; sending or resuming needs clients_send. '
+        + 'Messaging a customer (nessie_clients_reply_send) needs its own permission. Every tool runs as the person who '
         + 'approved this credential and can reach only what they can reach.'
         + (multiTeam
           ? ' This connection reaches several teams (nessie_team_list); every call names one with `teamId`.'

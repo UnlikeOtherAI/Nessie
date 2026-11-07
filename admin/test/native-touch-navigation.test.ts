@@ -250,7 +250,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneHeader, /<IpadNativeAccountButton/)
   assert.match(phoneBand, /getNativePhoneHeaderHeight\(landscape\)/)
   assert.match(shell, /useScreenBar\(shellBar,/)
-  assert.match(shell, /active: navigationLayout === 'split' && nativeShell, layerKey: SHELL_LAYER_KEY/)
+  assert.match(
+    shell, /active: tabletToolbar \|\| \(navigationLayout === 'split' && nativeShell && !tabletSidebar\)/,
+  )
   assert.doesNotMatch(shell, /NativeIPadToolbarBridge/)
   assert.match(ipadTeam, /<NativeTeamAvatar/)
   assert.match(nativeTeamAvatar, /const useAvatarImageSource/)
@@ -375,7 +377,7 @@ test('an open row menu dismisses when the person taps outside it', () => {
   assert.match(menu, /useEffect\(\(\) => \{ setOpenMenuRowId\(null\) \}, \[pathname\]\)/)
 })
 
-test('the iPad reports its pinned list column so the shell can float the creation control over it', () => {
+test('native creation follows the pinned column on phones while sidebar tablets use the web rail', () => {
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const column = readSource('../src/layouts/admin-shell/native-list-column.ts')
   const resizable = readSource('../src/layouts/admin-shell/ResizableSidebar.tsx')
@@ -384,9 +386,9 @@ test('the iPad reports its pinned list column so the shell can float the creatio
   const nativePresentation = readSource('../../mobile/src/components/native-shell-presentation.ts')
   const nativeShell = readSource('../../mobile/src/lib/native-shell.ts')
 
-  // One bridge for both native shells: the phone's floating action and the
-  // iPad's column control call the same create handlers.
-  assert.match(shell, /nativeIPadApp \|\| nativePhoneApp \? \(\s*<NativeCreationBridge/)
+  // Phones and older iPad builds share the native creation bridge. Sidebar
+  // tablets reach the same creation actions through the shared web rail.
+  assert.match(shell, /!tabletSidebar && \(nativeIPadApp \|\| nativePhoneApp\) \? \(\s*<NativeCreationBridge/)
   // The column is resizable and its width is a per-section preference, so the
   // shell is told where it stands rather than deriving it.
   assert.match(resizable, /useNativeListColumnBridge\(sidebarRef, section\)/)
@@ -399,7 +401,8 @@ test('the iPad reports its pinned list column so the shell can float the creatio
   assert.match(nativePresentation, /listColumn: message\.section === null/)
   // The control belongs to the channels column, whatever screen is beside it.
   const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
-  assert.match(nativeFrame, /listColumn\?\.section === 'channels'/)
+  assert.match(nativeFrame, /!tablet && splitBar && showBar && listColumn\?\.section === 'channels'/)
+  assert.match(nativeFrame, /showBar && IS_IPAD \? \(\s*<IpadNativeChrome/)
   assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)
   assert.match(styles, /--nessie-native-list-column-clearance, 0px/)

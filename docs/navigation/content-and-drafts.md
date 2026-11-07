@@ -7,7 +7,9 @@ client for each admitted API origin, person, organisation and real team. A
 team switch retires the previous content generation synchronously, before the
 replacement session is rendered. Returning to the first team creates a fresh
 generation. Its saved read cache is namespaced by that team's identity; it is
-restored only after the current session has been verified.
+restored from the admitted session, or its exact bearer-bound startup display
+snapshot while the live session check runs. A refused or changed session retires
+that generation before replacement content appears.
 
 Content requests, query and mutation callbacks, redirects, streams and fetched
 image bytes retain their initiating generation. A retired generation cannot
@@ -40,18 +42,28 @@ restore selected reads before the authenticated app mounts.
 
 `lib/read-query-cache.ts` persists the explicit product-only allowlist in
 `providers/read-cache-policy.ts`: projects, paged project directory metadata,
-board definitions, favourites, agent menu records, agent-DM navigation bindings
-and the first page of each Channels conversation summary. Shared schemas in
+board definitions, favourites, agent menu records, channel navigation, scoped
+people display records, computer navigation, document navigation and the first
+page of each Channels conversation summary. Shared schemas in
 `saved-product-reads.ts` define the narrow menu and directory contracts. Full
 Agent, Channel, Personal Assistant and board-task DTOs are never hydrated from a
 partial saved record. Their complete screens continue to read the live API.
 
-A live `/me` response admits restoration before authenticated children mount.
-The saved scope is a SHA256 digest of the API/person/team binding and live
+A live `/me` response, or the exact bearer/account-slot/API-origin-bound startup
+display snapshot, supplies restoration before authenticated children mount. The
+live session check still runs immediately and replaces or withdraws that display.
+The saved scope is a SHA256 digest of the API/person/team binding and its
 entitlement fingerprint; the transient fingerprint input is never written.
-Human profiles, organisation/team hierarchy, memberships and permission fields
-are excluded, including nested fields. People, team and organisation query
-families stay in memory. Their names and controls appear when live reads answer.
+Full human profiles, organisation/team administration, memberships and permission
+fields are excluded, including nested fields. Canonical people, channel, team
+and organisation query families stay live. Separate navigation projections save
+channel labels, destinations, agent home-channel addresses and people's display
+names/avatar references on the person's device, within the same scoped generation.
+These UOA-owned display hints never become a server identity store or an access
+authority. Cached channel navigation keeps posting and management disabled until
+the canonical channel read answers. A canonical refusal retires these projections
+with their source family. Starred rows and agent pictures use the saved display
+directory rather than waiting for a second live agent lookup.
 A saved project row remains a navigation doorway; the destination performs its
 normal live access check. Membership chips and people on that row wait for its
 live directory response. Privileged actions never derive from a snapshot.
@@ -64,17 +76,30 @@ legacy revival path. The existing team content generation fences late responses,
 account/team switches and logout. A changed live authority digest cancels reads
 and clears the previous query client before exposing the replacement session.
 
-The snapshot remains bounded to 60 entries, 1,000,000 characters and 24 hours
-per result. Only changed eligible projections schedule a throttled write;
+The snapshot remains bounded to 60 entries and 1,000,000 characters. Results
+expire after 24 hours except computer navigation: known computer IDs, names,
+last-known presence and update times remain until a successful inventory read
+replaces them, even with an empty list. This narrow projection has priority
+within the snapshot bounds and stays in memory for the team's lifetime. It
+never hydrates the canonical executor list, access decisions, accounts, sessions
+or monitor readings. Canonical inventory refusal retires its saved projection;
+transient failures retain it. Other teams and accounts use their own snapshots.
+Only changed eligible projections schedule a throttled write;
 unrelated events and unchanged metadata write nothing. An unchanged successful
 read renews its saved timestamp after half the maximum age so deduplication does
-not prevent renewal. Writes defer during mutations and flush on page hide.
+not prevent renewal. Pending mutations cannot pause independent successful reads
+or the page-hide flush. During a mutation, persistence uses the last confirmed
+projection; a new canonical fetch and its matching derived projection may advance
+it, while manual optimistic changes wait for settlement.
 Quota/private-mode failures remove the old file and leave memory reads working.
 A 401 clears all saved data; 403/404 clears the refused query family, including
 its menu projection. A polled agent availability refusal clears only that
 availability read: it does not revoke the agent's independently admitted
 conversation list. Transient failures retain the last successful display and
 its original age; the Projects directory retains rows and offers Retry.
+Derived display queries inherit that canonical success timestamp, including
+after a failed refresh. Combining agent scopes gives live reads precedence over
+snapshots and lets each successful list, even an empty one, replace its scope.
 Task-transition rollback owns only its patched arrays and their exact query/data
 update receipt. A refusal, replacement or newer read prevents an older failed
 mutation from restoring its snapshots; untouched board envelopes are excluded.
@@ -83,6 +108,11 @@ retires that project's task reads together and preserves other project prefixes.
 Cross-project task arrays (the aggregate list, listed IDs and ticket searches)
 retire with it because they can contain the same rows. Transient errors do not
 retire successful reads or disable ordinary rollback.
+
+A channel-detail 403/404 retires that room and its bound conversation summaries.
+It removes the room from navigation without withdrawing other channels or agent
+menus, including while another mutation is pending. A channel search refusal
+does not revoke a room. A refused canonical channel list still retires its family.
 
 The Channels summary preserves names, destinations, grouping, unread counts and
 its first-page continuation, without messages or run state. Expanded agent IDs
@@ -99,8 +129,25 @@ from matching cards' actual titles. Other saved epic headings show translated
 loading text until the live read answers; hierarchy and progress still restore.
 Unknown remote/unassigned filters show loading or unavailable/Retry until the
 live read answers, rather than claiming there are no matching cards.
-Knowledge bodies, linked accounts, mail, credentials and authority are never
-saved. No document metadata family is added by this change.
+Documents saves narrow display projections for its root, selected space and
+project Documents address, page-summary tree, and first Latest/Shared page.
+Names, stable destinations, hierarchy, file types, sizes and timestamps restore
+without seeding canonical space/page queries. Bodies, arbitrary metadata,
+versions, grants and membership lists are excluded. Saved space/page data cannot
+enable creation, upload, rename or sharing; those actions wait for live facts.
+The action area uses the existing loading state while those facts are pending,
+without claiming that the folder is read-only. Empty successful reads replace
+the saved rows. A transient initial read retries every 30 seconds; a refusal
+retires its display projection. Knowledge bodies, linked accounts, mail,
+credentials and authority are never saved.
+
+Directory events still read and patch the exact changed row. Transient failures
+retry through that same coalescer with exponential delay capped at 30 seconds;
+team retirement cancels queued work. A WebSocket reconnection, browser return,
+native foreground event or online event reconciles mounted Channels/Documents
+queries and marks inactive reads stale. It keeps successful rows mounted while
+reads run. Startup and gap recovery use full entitled reads; there is no server
+delta cursor or event replay guarantee.
 
 Unused in-memory reads still survive for 30 minutes, independently of freshness.
 Existing realtime invalidations and navigation prewarming remain active. A
@@ -264,7 +311,7 @@ unsent state.
 const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving } =
   useDraft<T>(key, {
     initial,                                  // the baseline; equal to it = nothing to store
-    local: { debounceMs: 300 },               // localStorage buffer (default 300 ms)
+    local: { debounceMs: 300 },               // localStorage buffer (default 300 ms; page hide flushes it)
     server: { debounceMs: 2000, save },       // where an endpoint exists (default 2 s)
     isEmpty,                                  // optional: what "nothing to store" means
     revive,                                   // optional: storage is untrusted input

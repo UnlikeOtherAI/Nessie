@@ -16,11 +16,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_3348
+          - id: text_5122
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_3349
+          - id: button_5123
             component: button
             props:
               label: Review map
@@ -38,21 +38,14 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_3350
+          - id: text_5124
             component: text
             props:
               text: Nessie
           - id: team_label
             injectable: true
-          - id: button_3351
-            component: button
-            props:
-              label: Switch team
-              variant: link
-              size: lg
-            interaction:
-              - type: navigation
-                targetRoute: team_switch
+          - id: team_switch_control
+            injectable: true
       - id: navigation
         kind: persistent
         role: sidebar
@@ -65,7 +58,7 @@ templates:
         children:
           - id: global_navigation
             injectable: true
-          - id: divider_3352
+          - id: divider_5125
             component: divider
             props: {}
           - id: finance_navigation
@@ -90,11 +83,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_3348
+          - id: text_5122
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_3349
+          - id: button_5123
             component: button
             props:
               label: Review map
@@ -106,21 +99,13 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_3353
+          - id: nav_5126
             component: nav
             props:
               items:
-                - label: Channels
-                  icon: comments
+                - label: Nessie
                 - label: Clients
-                  icon: address-book
-                  route: clients
-                - label: Projects
-                  icon: folder
-                - label: Knowledge
-                  icon: book
-                - label: Admin
-                  icon: gear
+                  route: clients_finance_off
       - id: main
         kind: slot
         role: main
@@ -141,11 +126,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_3348
+          - id: text_5122
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_3349
+          - id: button_5123
             component: button
             props:
               label: Review map
@@ -175,11 +160,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_3354
+          - id: text_5127
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_3355
+          - id: button_5128
             component: button
             props:
               label: Review map
@@ -197,33 +182,19 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_3356
+          - id: text_5129
             component: text
             props:
               text: Nessie
           - id: team_label
             injectable: true
-          - id: button_3357
-            component: button
-            props:
-              label: Switch team
-              variant: link
-              size: lg
-            interaction:
-              - type: navigation
-                targetRoute: m_team_switch
+          - id: team_switch_control
+            injectable: true
       - id: mobile_menu
         kind: persistent
         children:
-          - id: button_3359
-            component: button
-            props:
-              label: Finance menu
-              variant: link
-              size: lg
-            interaction:
-              - type: navigation
-                targetRoute: m_finance_menu
+          - id: mobile_menu_control
+            injectable: true
       - id: main
         kind: slot
         role: main
@@ -244,11 +215,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_3354
+          - id: text_5127
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_3355
+          - id: button_5128
             component: button
             props:
               label: Review map
@@ -260,21 +231,13 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_3360
+          - id: nav_5131
             component: nav
             props:
               items:
-                - label: Channels
-                  icon: comments
+                - label: Nessie
                 - label: Clients
-                  icon: address-book
-                  route: m_clients
-                - label: Projects
-                  icon: folder
-                - label: Knowledge
-                  icon: book
-                - label: Admin
-                  icon: gear
+                  route: m_clients_finance_off
       - id: main
         kind: slot
         role: main
@@ -295,11 +258,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_3354
+          - id: text_5127
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_3355
+          - id: button_5128
             component: button
             props:
               label: Review map

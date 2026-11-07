@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6633
+        - id: row_8600
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6631
+            - id: button_8598
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_6632
+            - id: icon_8599
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6630
+            - id: heading_8597
               component: heading
               props:
                 text: Split OfficeLab transaction
                 level: 1
-            - id: button_6629
+            - id: button_8596
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_office_split
-        - id: divider_6640
+        - id: divider_8607
           component: divider
           props: {}
-        - id: split_6639
+        - id: split_8606
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6638
+            - id: stack_8605
               component: stack
               props:
                 gap: 20
@@ -98,7 +98,8 @@ page:
                           props:
                             label: Category
                             options:
-                              - Meals
+                              - Office supplies
+                              - Other expenses
                               - Travel
                             placeholder: Office supplies
                     - id: section_659
@@ -121,8 +122,9 @@ page:
                           props:
                             label: Category
                             options:
-                              - Meals
-                              - Tips
+                              - Office supplies
+                              - Other expenses
+                              - Travel
                             placeholder: Office supplies
                 - id: paragraph_661
                   component: paragraph
@@ -153,7 +155,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_ready_linked
-            - id: section_6637
+            - id: section_8604
               component: section
               props: {}
               surface: false
@@ -174,16 +176,16 @@ page:
                   sizeKey: help_size_office_split
                   collapsedKey: help_office_split
               children:
-                - id: heading_6634
+                - id: heading_8601
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6635
+                - id: paragraph_8602
                   component: paragraph
                   props:
                     text: Split OfficeLab transaction
-                - id: button_6628
+                - id: button_8595
                   component: button
                   props:
                     label: Ask agent
@@ -194,9 +196,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Split OfficeLab transaction · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Split OfficeLab transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6636
+                - id: button_8603
                   component: button
                   props:
                     label: Close panel
@@ -210,13 +224,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6641
+        - id: text_8608
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8609
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6642
+        - id: nav_8610
           component: nav
           props:
             items:
@@ -242,7 +267,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6643
+        - id: nav_8611
           component: nav
           props:
             items:

@@ -5,13 +5,7 @@ use tauri::{Theme, WebviewWindow};
 
 /// The desktop frame the admin paints is decided by the shell, never by a user
 /// agent string, so the platform is published before any other init script runs.
-const DESKTOP_INIT_SCRIPT: &str = concat!(
-    include_str!("desktop_notifications_init.js"),
-    // Both files end in an IIFE. A semicolon prevents the second one from
-    // being parsed as a call on the first one's undefined return value.
-    "\n;\n",
-    include_str!("desktop_build_freshness_init.js")
-);
+const DESKTOP_INIT_SCRIPT: &str = include_str!("desktop_notifications_init.js");
 
 /// Windows has no dock badge; its taskbar button carries a small overlay icon.
 #[cfg(windows)]
@@ -39,11 +33,13 @@ pub fn desktop_platform() -> &'static str {
 
 /// The platform literal is injected as JSON so the value can never terminate the
 /// assignment it sits in, whatever a future platform name looks like.
-pub fn desktop_init_script(platform: &str) -> String {
+pub fn desktop_init_script(platform: &str, admin_origin: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
     format!(
-        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        serde_json::to_string(admin_origin.trim_end_matches('/'))
+            .expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),
         cfg!(feature = "app-store"),
     )
@@ -192,7 +188,7 @@ mod tests {
 
     #[test]
     fn publishes_the_platform_before_the_existing_init_scripts_run() {
-        let script = desktop_init_script("linux");
+        let script = desktop_init_script("linux", "https://app.nessie.works");
         let published = script
             .find("window.__nessieDesktopPlatform = \"linux\";")
             .expect("the platform must be published");
@@ -200,13 +196,13 @@ mod tests {
             .find("__nessieDesktopRequestNotificationPermission")
             .expect("the notification bridge must still be included");
         assert!(published < notifications);
-        assert!(script.contains("\n;\n"));
-        assert!(script.contains("__nessieBuildFreshnessInstalled"));
+        assert!(script.contains("window.__nessieNativeAdminOrigin = \"https://app.nessie.works\";"));
+        assert!(!script.contains("checkForFreshBuild"));
     }
 
     #[test]
     fn publishes_direct_update_availability_before_the_admin_loads() {
-        let script = desktop_init_script("linux");
+        let script = desktop_init_script("linux", "https://app.nessie.works");
         assert!(script.contains(&format!(
             "window.__nessieDirectUpdater = {};",
             cfg!(feature = "direct-updater")
@@ -215,7 +211,7 @@ mod tests {
 
     #[test]
     fn publishes_whether_this_is_the_app_store_build_before_the_admin_loads() {
-        let script = desktop_init_script("macos");
+        let script = desktop_init_script("macos", "https://app.nessie.works");
         assert!(script.contains(&format!(
             "window.__nessieAppStore = {};",
             cfg!(feature = "app-store")

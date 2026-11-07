@@ -386,6 +386,9 @@
   "syncedTo_few": "Synchronizováno s {{count}} počítači",
   "syncedTo_other": "Synchronizováno s {{count}} počítači",
   "syncPaused": "Synchronizace na počítači {{name}} je pozastavená",
+  "newWireframe": "Nový drátěný model",
+  "wireframe": "Drátěný model",
+  "familyWireframe": "Drátěný model",
   "bulk": {
     "select": "Vybrat dokumenty",
     "selectAll": "Vybrat vše",

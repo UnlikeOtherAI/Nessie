@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10153
+        - id: row_15804
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10151
+            - id: button_15802
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: icon_10152
+            - id: icon_15803
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10150
+            - id: heading_15801
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
               size:
                 width: 180
-            - id: button_10149
+            - id: button_15800
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10158
+        - id: divider_15809
           component: divider
           props: {}
         - id: paragraph_822
@@ -108,10 +108,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10159
+        - id: text_15810
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15811
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15812
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -122,16 +144,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10154
+        - id: heading_15805
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10155
+        - id: paragraph_15806
           component: paragraph
           props:
             text: Adjust recorded balance
-        - id: button_10148
+        - id: button_15799
           component: button
           props:
             label: Ask agent
@@ -142,9 +164,17 @@ page:
               scope: app
               stateKey: finance_context
               value: Adjust recorded balance · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: "Ask agent"
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: "CFO"
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10156
+        - id: button_15807
           component: button
           props:
             label: Close panel

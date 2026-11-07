@@ -1,5 +1,6 @@
-import { EFFECTFUL_BUILTIN_TOOL_IDS } from '@nessie/runtime'
+import { clientsRecordCreateArgumentsHash, EFFECTFUL_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { ClientsCrmRecordWriteInputSchema, decodeCrmRevisionFields } from '@nessie/schemas'
 
 import type {
   ExecuteToolFn,
@@ -8,6 +9,8 @@ import type {
 } from '../tool-batch.js'
 import type { RecordedToolResult } from '../loop-resume.js'
 import { PREPARED_TOOL_CALL_ID_PREFIX } from './prepared-card-call.js'
+import { claimDispatch, settleDispatch, loadEffect, TOOL_EFFECT_STATES, type EffectRow } from './tool-effect-store.js'
+export { TOOL_EFFECT_STATES } from './tool-effect-store.js'
 
 // The durable half of tool idempotency (horizontal scaling, invariant 4).
 //
@@ -76,13 +79,6 @@ import { PREPARED_TOOL_CALL_ID_PREFIX } from './prepared-card-call.js'
  * `readRecordedResult`, and is read as unknown — which is what a throw meant
  * then and means now.
  */
-export const TOOL_EFFECT_STATES = {
-  completed: 'completed',
-  dispatched: 'dispatched',
-  failed: 'failed',
-  interrupted: 'interrupted',
-} as const
-
 /** States in which the tool RETURNED, so `result` is the outcome it reported. */
 const OBSERVED_STATES: ReadonlySet<string> = new Set([
   TOOL_EFFECT_STATES.completed,
@@ -105,12 +101,6 @@ export const unknownOutcomeMessage = (toolName: string): string =>
   + 'effect (a second message, mail, ticket or calendar entry). Check whether the action '
   + 'already happened before deciding what to do — and only call it again if you have '
   + 'established that it did not.'
-
-type EffectRow = {
-  result: Prisma.JsonValue | null
-  state: string
-  toolName: string
-}
 
 const readRecordedResult = (row: EffectRow): RecordedToolResult | null => {
   const raw = row.result
@@ -255,62 +245,6 @@ export const toolCallNeedsEffectRecord = (
   EFFECTFUL_BUILTIN_TOOL_IDS.has(toolName) || isExternalDispatch(toolName)
 
 /**
- * Claim the dispatch, in its own committed transaction.
- *
- * On its own deliberately: folded into a longer transaction it would become
- * durable only when that transaction committed, which is after the side effect
- * — precisely the window this exists to close. A single `createMany` runs in
- * Prisma's own implicit transaction, so the row is committed before the caller
- * dispatches anything.
- *
- * `skipDuplicates` is `INSERT … ON CONFLICT DO NOTHING` against the
- * `(run_id, tool_call_id)` unique index, so the count is the answer to "did
- * THIS execution claim the call". Zero means a row already exists — never
- * expected on the fast path, since the caller looked first, and the correct
- * answer to a race: whoever inserted first owns the dispatch.
- */
-const claimDispatch = async (
-  prisma: PrismaClient,
-  runId: string,
-  toolCallId: string,
-  toolName: string,
-): Promise<boolean> => {
-  const { count } = await prisma.runToolEffect.createMany({
-    data: [{ runId, state: TOOL_EFFECT_STATES.dispatched, toolCallId, toolName }],
-    skipDuplicates: true,
-  })
-  return count > 0
-}
-
-const settleDispatch = async (
-  prisma: PrismaClient,
-  runId: string,
-  toolCallId: string,
-  settled: { result: RecordedToolResult | null; state: string },
-): Promise<void> => {
-  await prisma.runToolEffect.updateMany({
-    data: {
-      ...(settled.result
-        ? { result: settled.result as unknown as Prisma.InputJsonValue }
-        : {}),
-      settledAt: new Date(),
-      state: settled.state,
-    },
-    where: { runId, state: TOOL_EFFECT_STATES.dispatched, toolCallId },
-  })
-}
-
-const loadEffect = (
-  prisma: PrismaClient,
-  runId: string,
-  toolCallId: string,
-): Promise<EffectRow | null> =>
-  prisma.runToolEffect.findUnique({
-    select: { result: true, state: true, toolName: true },
-    where: { runId_toolCallId: { runId, toolCallId } },
-  })
-
-/**
  * Delete a run's claims. Called from `updateRunStatus`, the same chokepoint
  * that sheds the crash checkpoint, for the same reason: a finished run has
  * nothing left to resume, and a suspended one is continued by a NEW run whose
@@ -384,6 +318,7 @@ export const createToolEffectLedger = (
   const dispatch = async (
     toolName: string,
     toolCallId: string,
+    args: Record<string, unknown>,
     execute: () => Promise<ExecutedToolResult>,
   ): Promise<ExecutedToolResult> => {
     // Two rounds at most. A conflicting row answers the call; the only way it
@@ -392,7 +327,11 @@ export const createToolEffectLedger = (
     // and the answer to that is to claim it again — never to run the tool on a
     // row this execution does not hold.
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      if (await claimDispatch(prisma, scope.runId, toolCallId, toolName)) break
+      const recordWrite = scope.normalizeToolName(toolName) === 'clients_crm_record_write'
+        ? ClientsCrmRecordWriteInputSchema.safeParse(args) : null
+      const argumentHash = recordWrite?.success ? clientsRecordCreateArgumentsHash({ ...recordWrite.data,
+        record: decodeCrmRevisionFields(recordWrite.data.record) }) : null
+      if (await claimDispatch(prisma, scope.runId, toolCallId, toolName, argumentHash)) break
       const row = await loadEffect(prisma, scope.runId, toolCallId)
       if (row) return answerFromRow(row, toolName, toolCallId)
     }
@@ -482,7 +421,7 @@ export const createToolEffectLedger = (
       }
       const answer = await answerBeforeAuthorizing(toolName, toolCallId)
       if (answer) return answer
-      return dispatch(toolName, toolCallId, () => seams.executeTool(toolName, args, toolCallId, signal))
+      return dispatch(toolName, toolCallId, args, () => seams.executeTool(toolName, args, toolCallId, signal))
     },
     prepareTool: prepareTool
       ? async (toolName, args, toolCallId) => {
@@ -502,7 +441,7 @@ export const createToolEffectLedger = (
         return {
           execute: (signal) => {
             signal?.throwIfAborted()
-            return dispatch(toolName, toolCallId, () => prepared.execute(signal))
+            return dispatch(toolName, toolCallId, args, () => prepared.execute(signal))
           },
           kind: 'execute',
         }

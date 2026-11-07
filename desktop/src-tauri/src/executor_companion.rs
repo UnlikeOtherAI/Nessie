@@ -454,7 +454,7 @@ mod tests {
     fn pairs_with_the_nessie_a_person_chose() {
         let contract = fs::read_to_string(
             Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../packages/schemas/src/executor-pairing-origins.ts"),
+                .join("../../executor/packages/protocol/src/executor-pairing-origins.ts"),
         )
         .expect("the pairing-origin contract");
         for (id, origin) in PAIRING_PRESETS {

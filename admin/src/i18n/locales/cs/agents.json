@@ -854,7 +854,8 @@
         "description": "Vyhledávání v adresáři týmu a změna předvoleb."
       }
     },
-    "checklistIncluded": "Součást přístupu k úkolům."
+    "checklistIncluded": "Součást přístupu k úkolům.",
+    "channelServiceGranted": "Uděluje kanál: služby vybírají jeho správci na stránce kanálu."
   },
   "deepCrm": {
     "sectionDescription": "Zákaznické záznamy v DeepCRM, jménem osoby, za kterou agent jedná. Zapněte celou skupinu nebo jednotlivý nástroj; každý nástroj pochází přímo z DeepCRM.",

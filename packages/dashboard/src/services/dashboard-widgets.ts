@@ -365,7 +365,9 @@ export const loadWidgetProjection = async (
 
   const widget = await context.prisma.dashboardWidget.findFirst({
     where: { id: input.widgetId, organizationId: context.actor.organizationId },
-    include: { source: true, dashboard: { select: { presentation: true, projectId: true } } },
+    include: { source: true, dashboard: { select: {
+      presentation: true, projectId: true, project: { select: { archivedAt: true } },
+    } } },
   })
   if (!widget) {
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
@@ -378,10 +380,12 @@ export const loadWidgetProjection = async (
     id: widget.dashboardId, organizationId: context.actor.organizationId, projectId: widget.dashboard.projectId,
   }, [widget.sourceId])
 
-  const dataset = widget.source.latestDatasetId
+  const datasetId = widget.dashboard.project.archivedAt
+    ? widget.archivedProjectDatasetId : widget.source.latestDatasetId
+  const dataset = datasetId
     ? await context.prisma.dashboardDataset.findFirst({
       where: {
-        id: widget.source.latestDatasetId,
+        id: datasetId,
         organizationId: context.actor.organizationId,
         sourceId: widget.sourceId,
       },
@@ -389,16 +393,26 @@ export const loadWidgetProjection = async (
     })
     : null
 
+  const frozen = widget.dashboard.project.archivedAt && widget.archivedProjectSource
+    ? widget.archivedProjectSource as {
+      outputColumns: unknown; lastValidatedAt: string | null; lastErrorCode: string | null
+      refreshMode: string; intervalMinutes: number | null; kind: string
+    }
+    : null
+  const projectedSource = { ...widget.source, latestDatasetId: datasetId,
+    ...(frozen ? { outputColumns: frozen.outputColumns, lastErrorCode: frozen.lastErrorCode,
+      refreshMode: frozen.refreshMode, intervalMinutes: frozen.intervalMinutes, kind: frozen.kind,
+      lastValidatedAt: frozen.lastValidatedAt ? new Date(frozen.lastValidatedAt) : null } : {}) }
   return buildWidgetProjection(
     {
       widget,
       projectId: widget.dashboard.projectId,
-      source: widget.source,
+      source: projectedSource,
       dataset,
       loadDataset: input.loadDataset,
       dashboardPresentation: widget.dashboard.presentation,
     },
-    options,
+    { ...options, ...(widget.dashboard.project.archivedAt ? { now: widget.dashboard.project.archivedAt } : {}) },
   )
 }
 

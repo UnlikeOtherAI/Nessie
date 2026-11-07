@@ -32,6 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       # The bundle takes its frontend from https://app.nessie.works, not from a
@@ -112,6 +113,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       # This job always reports. A Windows-native change runs the real Windows
@@ -342,7 +344,7 @@ jobs:
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
-          $package = Get-ChildItem dist -Filter 'NessieExecutor_*_x64.msi' | Select-Object -First 1
+          $package = Get-ChildItem executor/dist -Filter 'NessieExecutor_*_x64.msi' | Select-Object -First 1
           if (-not $package) { throw 'the Windows executor build did not produce an MSI' }
           & executor/packaging/windows/installer-smoke.ps1 -PackagePath $package.FullName
 

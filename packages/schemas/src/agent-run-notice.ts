@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { AgentFailureNoticeSchema, readAgentFailureNotice } from './agent-failure-notice.js'
-import { isPersonAuthoredMessageMetadata } from './messaging.js'
+import { isPersonAuthoredMessageMetadata } from '@nessie/executor-protocol/messaging'
 
 const envelope = { version: z.literal(1), partial: z.boolean() }
 export const AgentRunNoticeSchema = z.discriminatedUnion('key', [

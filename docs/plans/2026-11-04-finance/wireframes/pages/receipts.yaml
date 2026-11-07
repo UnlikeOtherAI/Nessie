@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3366
+        - id: row_5137
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3364
+            - id: icon_5135
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3363
+            - id: heading_5134
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_3365
+            - id: button_5136
               component: button
               props:
                 label: Add receipts
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: button_3362
+            - id: button_5133
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipts
-        - id: divider_3380
+        - id: divider_5151
           component: divider
           props: {}
-        - id: split_3379
+        - id: split_5150
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3378
+            - id: stack_5149
               component: stack
               props:
                 gap: 20
@@ -130,43 +130,200 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_11
-                      component: section
-                      props: {}
-                      surface: false
-                      layout:
-                        type: row
-                        gap: 12
-                        padding: 14
-                        align: center
-                      interaction:
-                        - type: navigation
-                          targetRoute: receipt_review
+                    - id: stack_4117
+                      component: stack
+                      props:
+                        gap: 16
                       children:
-                        - id: stack_8
-                          component: stack
-                          props:
-                            gap: 4
-                          size:
-                            width: 100%
+                        - id: section_4110
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_review
                           children:
-                            - id: text_6
+                            - id: stack_4107
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4105
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4106
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · category missing · compare source
+                                    variant: meta
+                            - id: text_4108
                               component: text
                               props:
-                                text: OfficeLab · OL-1082
-                            - id: text_7
+                                text: £120.00 · Needs review
+                            - id: icon_4109
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: office_category_saved
+                              equals: false
+                        - id: section_4116
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_review
+                          children:
+                            - id: stack_4113
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4111
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4112
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · Office supplies · compare source
+                                    variant: meta
+                            - id: text_4114
                               component: text
                               props:
-                                text: 2 Nov 2026 · uploaded by you · category suggestion to confirm
-                                variant: meta
-                        - id: text_9
-                          component: text
-                          props:
-                            text: £120.00 · Needs review
-                        - id: icon_10
-                          component: icon
-                          props:
-                            name: chevron-right
+                                text: £120.00 · Needs review
+                            - id: icon_4115
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: office_category_saved
+                              equals: true
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_ready
+                          equals: false
+                    - id: stack_4130
+                      component: stack
+                      props:
+                        gap: 16
+                      children:
+                        - id: section_4123
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_ready_linked
+                          children:
+                            - id: stack_4120
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4118
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4119
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · Office supplies · linked to Main account
+                                    variant: meta
+                            - id: text_4121
+                              component: text
+                              props:
+                                text: £120.00 · Ready
+                            - id: icon_4122
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: evidence_linked
+                              equals: true
+                        - id: section_4129
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_ready_unlinked
+                          children:
+                            - id: stack_4126
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4124
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4125
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · Office supplies · no transaction linked
+                                    variant: meta
+                            - id: text_4127
+                              component: text
+                              props:
+                                text: £120.00 · Ready
+                            - id: icon_4128
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: evidence_linked
+                              equals: false
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_ready
+                          equals: true
                     - id: section_17
                       component: section
                       props: {}
@@ -241,6 +398,55 @@ page:
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: euro_ready
+                          equals: false
+                    - id: section_4249
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_fx_ready
+                      children:
+                        - id: stack_4246
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4244
+                              component: text
+                              props:
+                                text: Eurotrain · ET-432
+                            - id: text_4245
+                              component: text
+                              props:
+                                text: 1 Nov · Travel · original currency EUR
+                                variant: meta
+                        - id: text_4247
+                          component: text
+                          props:
+                            text: €49.00 · Ready
+                        - id: icon_4248
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: euro_ready
+                          equals: true
                     - id: section_29
                       component: section
                       props: {}
@@ -315,6 +521,152 @@ page:
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_duplicate_decision
+                          equals: pending
+                    - id: stack_4319
+                      component: stack
+                      props:
+                        gap: 0
+                      children:
+                        - id: section_4284
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: office_email_review
+                          children:
+                            - id: stack_4281
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4279
+                                  component: text
+                                  props:
+                                    text: OfficeLab · email copy
+                                - id: text_4280
+                                  component: text
+                                  props:
+                                    text: Kept as separate purchase · retained original
+                                    variant: meta
+                            - id: text_4282
+                              component: text
+                              props:
+                                text: Needs review
+                            - id: icon_4283
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: office_duplicate_decision
+                              equals: separate
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_email_is_ready
+                          equals: false
+                    - id: section_4325
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: office_email_ready
+                      children:
+                        - id: stack_4322
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4320
+                              component: text
+                              props:
+                                text: OfficeLab · email copy
+                            - id: text_4321
+                              component: text
+                              props:
+                                text: Reviewed separate purchase · retained original
+                                variant: meta
+                        - id: text_4323
+                          component: text
+                          props:
+                            text: £120.00 · Ready
+                        - id: icon_4324
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_email_is_ready
+                          equals: true
+                    - id: section_4290
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_duplicate
+                      children:
+                        - id: stack_4287
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4285
+                              component: text
+                              props:
+                                text: OfficeLab · email copy
+                            - id: text_4286
+                              component: text
+                              props:
+                                text: Retained alternate · first upload kept
+                                variant: meta
+                        - id: text_4288
+                          component: text
+                          props:
+                            text: Duplicate
+                        - id: icon_4289
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_duplicate_decision
+                          equals: duplicate
                 - id: row_40
                   component: row
                   props:
@@ -344,7 +696,304 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts_page_2
-            - id: section_3377
+                - id: stack_4448
+                  component: stack
+                  props:
+                    gap: 16
+                  children:
+                    - id: section_4441
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_processing
+                      children:
+                        - id: stack_4438
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4436
+                              component: text
+                              props:
+                                text: Locked_invoice · RR-023
+                            - id: text_4437
+                              component: text
+                              props:
+                                text: Riverside Repairs · £180.00 GBP · unlocked replacement
+                                variant: meta
+                        - id: text_4439
+                          component: text
+                          props:
+                            text: Processing
+                        - id: icon_4440
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: locked_path
+                          equals: unlocked
+                    - id: section_4447
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_manual_review
+                      children:
+                        - id: stack_4444
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4442
+                              component: text
+                              props:
+                                text: Locked_invoice · RR-023
+                            - id: text_4443
+                              component: text
+                              props:
+                                text: >-
+                                  Riverside Repairs · £180.00 GBP · paper reviewed, encrypted original
+                                  retained
+                                variant: meta
+                        - id: text_4445
+                          component: text
+                          props:
+                            text: Processing
+                        - id: icon_4446
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: locked_path
+                          equals: manual
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: locked_stage
+                      equals: Processing
+                - id: stack_4461
+                  component: stack
+                  props:
+                    gap: 16
+                  children:
+                    - id: section_4454
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_review
+                      children:
+                        - id: stack_4451
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4449
+                              component: text
+                              props:
+                                text: Locked_invoice · RR-023
+                            - id: text_4450
+                              component: text
+                              props:
+                                text: Riverside Repairs · £180.00 GBP · unlocked replacement
+                                variant: meta
+                        - id: text_4452
+                          component: text
+                          props:
+                            text: Needs review
+                        - id: icon_4453
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: locked_path
+                          equals: unlocked
+                    - id: section_4460
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_manual_review
+                      children:
+                        - id: stack_4457
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4455
+                              component: text
+                              props:
+                                text: Locked_invoice · RR-023
+                            - id: text_4456
+                              component: text
+                              props:
+                                text: >-
+                                  Riverside Repairs · £180.00 GBP · paper reviewed, encrypted original
+                                  retained
+                                variant: meta
+                        - id: text_4458
+                          component: text
+                          props:
+                            text: Needs review
+                        - id: icon_4459
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: locked_path
+                          equals: manual
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: locked_stage
+                      equals: Needs review
+                - id: stack_4474
+                  component: stack
+                  props:
+                    gap: 16
+                  children:
+                    - id: section_4467
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_ready
+                      children:
+                        - id: stack_4464
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4462
+                              component: text
+                              props:
+                                text: Locked_invoice · RR-023
+                            - id: text_4463
+                              component: text
+                              props:
+                                text: Riverside Repairs · £180.00 GBP · unlocked replacement
+                                variant: meta
+                        - id: text_4465
+                          component: text
+                          props:
+                            text: Ready
+                        - id: icon_4466
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: locked_path
+                          equals: unlocked
+                    - id: section_4473
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_manual_ready
+                      children:
+                        - id: stack_4470
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4468
+                              component: text
+                              props:
+                                text: Locked_invoice · RR-023
+                            - id: text_4469
+                              component: text
+                              props:
+                                text: >-
+                                  Riverside Repairs · £180.00 GBP · paper reviewed, encrypted original
+                                  retained
+                                variant: meta
+                        - id: text_4471
+                          component: text
+                          props:
+                            text: Ready
+                        - id: icon_4472
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: locked_path
+                          equals: manual
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: locked_stage
+                      equals: Ready
+            - id: section_5148
               component: section
               props: {}
               surface: false
@@ -365,44 +1014,44 @@ page:
                   sizeKey: help_size_receipts
                   collapsedKey: help_receipts
               children:
-                - id: heading_3367
+                - id: heading_5138
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3368
+                - id: paragraph_5139
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3369
+                - id: paragraph_5140
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3370
+                - id: paragraph_5141
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3371
+                - id: paragraph_5142
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3372
+                - id: paragraph_5143
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3373
+                - id: divider_5144
                   component: divider
                   props: {}
-                - id: heading_3374
+                - id: heading_5145
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3375
+                - id: paragraph_5146
                   component: paragraph
                   props:
                     text: Receipts
-                - id: button_3361
+                - id: button_5132
                   component: button
                   props:
                     label: Ask agent
@@ -413,9 +1062,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Receipts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3376
+                - id: button_5147
                   component: button
                   props:
                     label: Close panel
@@ -429,13 +1090,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3381
+        - id: text_5152
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5153
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3382
+        - id: nav_5154
           component: nav
           props:
             items:
@@ -461,7 +1133,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3383
+        - id: nav_5155
           component: nav
           props:
             items:

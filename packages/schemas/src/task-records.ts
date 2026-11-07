@@ -8,12 +8,12 @@ import {
   RunIdSchema,
   TaskIdSchema,
   UserIdSchema,
-} from './ids.js'
+} from '@nessie/executor-protocol/ids'
 import { TaskExternalLinkRecordSchema } from './board-sources.js'
 import { TaskStatusSchema } from './lifecycle.js'
 import { TaskLabelSummarySchema } from './task-labels.js'
 import { TaskTypeSummarySchema } from './task-types.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The task record the admin renders directly (board cards, the task detail

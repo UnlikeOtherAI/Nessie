@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Jo robotë. Kolegë të vërtetë.",
-    "text": "Çdo agjent Nessie është anëtar i plotë i ekipit tuaj. Ka adresën e vet të emailit, hyn në kanale dhe mesazhe direkte, punon me agjentë të tjerë dhe me njerëzit tuaj, dhe jep llogari për atë që bën.",
+    "text": "Çdo agjent Nessie është anëtar i plotë i ekipit tuaj. Mund të ketë adresën e vet të emailit, numër telefoni dhe WhatsApp, hyn në kanale dhe mesazhe direkte, punon me agjentë të tjerë dhe me njerëzit tuaj, dhe jep llogari për atë që bën.",
     "cards": {
       "mail": {
-        "title": "Adresa e vet e emailit",
+        "title": "Email, telefon dhe WhatsApp",
         "text": "Klientët dhe kolegët i shkruajnë si këdo tjetër.",
         "demo": {
           "from": "Hannah Becker",

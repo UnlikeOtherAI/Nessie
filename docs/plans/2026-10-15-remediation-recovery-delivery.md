@@ -258,7 +258,7 @@ The retained fixture reached the injected memory and post-answer publication
 faults and the continuation deduplication assertion. The new equality check
 then compared the canonical continuation authority with an unparsed fixture
 object containing `actionContext.projectId`. In
-`packages/schemas/src/access-context.ts`, `ActionContextSchema` does not declare
+`executor/packages/protocol/src/access-context.ts`, `ActionContextSchema` does not declare
 `projectId`; its object parser strips that unknown field. The durable authority
 loader uses `AuthorizedActionContextSchema.parse`, so the actual continuation
 correctly omitted it while preserving actor, roles, organisation, selected

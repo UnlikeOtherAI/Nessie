@@ -9,7 +9,6 @@ import {
   formatRelativeAge,
   projectChannelRows,
   projectWorkQueue,
-  scopeTasksToBoard,
   summarizeWork,
 } from '../src/components/features/projects/project-dashboard-data.js'
 
@@ -103,15 +102,6 @@ test('work counts only open work, and counts every exception on it', () => {
   assert.deepEqual(counts, { open: 4, overdue: 1, urgent: 1, failed: 1, awaitingApproval: 1 })
 })
 
-test('scrum work counts are scoped to the active sprint, like the board', () => {
-  const tasks = [task({ iterationId: 'it-1' }), task({ iterationId: 'it-2' }), task({})]
-
-  assert.equal(
-    scopeTasksToBoard(tasks, { activeIterationId: 'it-1', isScrum: true }).length,
-    1,
-  )
-  assert.equal(scopeTasksToBoard(tasks, { activeIterationId: null, isScrum: false }).length, 3)
-})
 
 const queued = (overrides: Partial<QueueTask> & { id?: string }): QueueTask & { id: string } => ({
   id: overrides.id ?? 't',

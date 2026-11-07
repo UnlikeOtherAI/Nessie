@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install Tauri build prerequisites
         run: |
@@ -111,7 +113,7 @@ jobs:
           mkdir -p artifacts
           cp desktop/src-tauri/target/release/bundle/deb/*.deb artifacts/
           cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage artifacts/
-          cp dist/nessie-executor_*.deb artifacts/
+          cp executor/dist/nessie-executor_*.deb artifacts/
           cd artifacts
           sha256sum ./*.deb ./*.AppImage > SHA256SUMS
           cat SHA256SUMS
@@ -199,6 +201,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: KVM is present and usable by this runner
         run: |
@@ -284,7 +288,7 @@ jobs:
           export PATH="$RUNNER_TEMP/executor-tools:$PATH"
           cargo build --release --manifest-path executor/native/Cargo.toml
           node executor/packaging/linux/build-deb.mjs
-          sudo apt-get install --yes ./dist/nessie-executor_*.deb
+          sudo apt-get install --yes ./executor/dist/nessie-executor_*.deb
           # Root ownership is the Linux trust root: only an administrator can
           # produce it, which is what `verifyPrivateGuestVmFile` admits as a
           # packaged artifact. There is no jailer to check — the daemon runs
