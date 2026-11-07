@@ -24,3 +24,14 @@ host and embed page with controlled authentication HTTP. It proves public bridge
 publication, protected-frame handoff, a normal field write and retirement of the
 old bridge on a selected-team change. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside
 the checkout. It does not claim a live identity-provider sign-in or a model run.
+
+A crowded production board can truncate the bounded generic page scan. The card
+journey deliberately includes 240 additional ordinary page controls and requires
+that truncated observation to retain executable scoped card tools. Native tools
+without an application scope and genuinely incomplete capability registries
+remain ineligible. Fingerprints, privacy, current scopes and argument validation
+still apply; generic observation limits do not increase.
+
+`test:site-agent-tool-scopes` on API through Turbo verifies the same eligibility
+at model-tool selection and preserves exact invocation bindings. It runs
+without database reads. Procedure publication still requires a complete index.

@@ -48,3 +48,18 @@ test('ambiguous, truncated, mixed and action-smuggling responses never dispatch'
   assert.deepEqual(decision.answer(call('finish_turn', { reply: 'Which item?', turnState: 'needs_input' }), ''),
     { reply: 'Which item?', turnState: 'needs_input' })
 })
+
+test('partial page scans expose only scoped application tools with their current binding', () => {
+  const scoped = { ...input.page.capabilities[0]!, ref: 'scoped-ref', scope: { ref: 'scope-1', name: 'Board' } }
+  const partial = { ...input, page: { ...input.page, capabilityStatus: 'truncated' as const,
+    capabilities: [...input.page.capabilities, scoped] } }
+  const decision = buildSiteAgentModelTools(partial, false)
+  assert.equal(decision.tools.filter(tool => tool.toolName.startsWith('native_')).length, 1)
+  assert.deepEqual(decision.answer(call('native_0', { item: 'flour' }), ''), {
+    reply: '', action: { name: 'page_tool_execute', arguments: { ref: 'scoped-ref',
+      capabilityFingerprint: input.page.capabilityFingerprint, arguments: { item: 'flour' } } },
+  })
+  assert.throws(() => decision.answer(call('native_1'), ''))
+  assert.throws(() => buildSiteAgentModelTools({ ...partial, page: { ...partial.page,
+    capabilityStatus: 'unavailable' } }, false).answer(call('native_0'), ''))
+})
