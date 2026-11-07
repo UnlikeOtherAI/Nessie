@@ -5,7 +5,7 @@ The 12 assigned pages retain their authored financial choices, but the renderer 
 ## Ownership and evidence
 
 - Reviewer worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-bac1d3e3`.
-- Branch: `t3/bac1d3e3`; starting HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
+- Branch: `t3/review-transaction-editors` (initial T3 branch name `t3/bac1d3e3`); starting HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
 - Product baseline supplied for this review: `edfd19611e5fc4f5a8ca204300c59ac8f636d802`.
 - Copy-cleaned product source reviewed with `git show`: `28ae7f94a73a8b2800e1033e348d0b7837ee99d8`. Both authored JSON variants, renderer, presentation adapter and the committed assignment inventory were read. No mutable coordinator product files were used as final source.
 - Initial visual evidence: `27f06782de29deee515d89f23780045abce49250`. The coordinator supplied renderer/data/sidebar/en-GB parity with `edfd`; this does not establish identical shared-shell pixels.
