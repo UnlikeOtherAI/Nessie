@@ -49,11 +49,11 @@ Required instruction repair and same-run recovery: see the
 
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
-Whole-file preparation, research, source access and indexing recovery use
+Whole-file preparation, research, source access, indexing recovery and bulk document actions use
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
 journey locally for desktop and phone viewer states; see
-[document preview evidence](document-preview/README.md).
+[document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md).
 
 The per-feature Turbo gates and local headless journeys that used to sit in
 `AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what

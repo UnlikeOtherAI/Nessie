@@ -3,7 +3,7 @@ import { KnowledgeFolderPicker, type KnowledgeFolderTarget } from '../../../shar
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import { type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { useMovePages, useTransferPages } from '../../../../facades/knowledge/finder-hooks'
+import { MovePagesFailure, useKnowledgeRoot, useMovePages, useTransferPages } from '../../../../facades/knowledge/finder-hooks'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions } from '../../../shared/FormActions'
 import { TransferConsequenceLines, type TransferRefusal } from './TransferPrompt'
@@ -56,18 +56,22 @@ export const MoveToDialog = ({
   sourceSpaceId,
 }: MoveToDialogProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const rootQuery = useKnowledgeRoot(open && !root)
   const destinations = useMemo(
-    () => destinationsFromRoot(root).filter((space) => space.canWrite),
-    [root],
+    () => destinationsFromRoot(root ?? rootQuery.data).filter((space) => space.canWrite),
+    [root, rootQuery.data],
   )
   const [expanded, setExpanded] = useState<string | null>(sourceSpaceId)
   const [target, setTarget] = useState<Target | null>(null)
+  const [completedIds, setCompletedIds] = useState<string[]>([])
+  const remaining = pages.filter(page => !completedIds.includes(page.id))
   const [refusal, setRefusal] = useState<TransferRefusal | null>(null)
 
   // The item's own root is the one open on arrival, and reopening the dialog on
   // a different item must not leave the previous item's root expanded.
   useEffect(() => {
     if (!open) return
+    setCompletedIds([])
     setExpanded(sourceSpaceId)
     setTarget(null)
     setRefusal(null)
@@ -95,10 +99,13 @@ export const MoveToDialog = ({
   const sameRootMoveReady = Boolean(
     target && !crossRoot && target.parentPageId !== currentParentPageId,
   )
-  const sharesEnding = pages.reduce((total, page) => total + (page.shareCount ?? 0), 0)
+  const sharesEnding = remaining.reduce((total, page) => total + (page.shareCount ?? 0), 0)
   const pending = movePages.isPending || transferPages.isPending
 
   const fail = (error: unknown) => {
+    if (error instanceof MovePagesFailure) {
+      setCompletedIds(previous => [...previous, ...error.moved.map(page => page.id)])
+    }
     const detail = error as { code?: string; message?: string }
     setRefusal({ code: detail.code, message: detail.message })
   }
@@ -107,9 +114,9 @@ export const MoveToDialog = ({
     if (!target) return
     movePages.mutate(
       {
-        pageIds: pages.map((page) => page.id),
+        pageIds: remaining.map((page) => page.id),
         parentPageId: target.parentPageId,
-        revisions: Object.fromEntries(pages.map((page) => [page.id, page.revision])),
+        revisions: Object.fromEntries(remaining.map((page) => [page.id, pageById(page.id)?.revision ?? page.revision])),
         spaceId: sourceSpaceId,
       },
       { onError: fail, onSuccess: onClose },
@@ -119,7 +126,7 @@ export const MoveToDialog = ({
   const runTransfer = (operation: 'move' | 'copy') => {
     if (!target) return
     transferPages.mutate(
-      { operation, pageIds: pages.map((page) => page.id), sourceSpaceId, target },
+      { operation, pageIds: remaining.map((page) => page.id), sourceSpaceId, target },
       { onError: fail, onSuccess: onClose },
     )
   }
@@ -129,7 +136,7 @@ export const MoveToDialog = ({
     <Dialog
       onClose={onClose}
       open={open}
-      title={moveToDialogTitle({ count: pages.length, crossRoot })}
+      title={moveToDialogTitle({ count: remaining.length, crossRoot })}
     >
       <div className="grid gap-3">
         <KnowledgeFolderPicker roots={destinations} expanded={expanded} onExpand={setExpanded} target={target}
@@ -139,12 +146,15 @@ export const MoveToDialog = ({
 
         {crossRoot && destination ? (
           <TransferConsequenceLines
-            count={pages.length}
+            count={remaining.length}
             destination={destination}
             sharesEnding={sharesEnding}
           />
         ) : null}
 
+        {completedIds.length > 0 ? <p className="text-sm text-[color:var(--tx2)]" role="status">
+          {t('bulk.moveRemaining', { count: completedIds.length })}
+        </p> : null}
         {refusal ? (
           <FormActions>
             <span

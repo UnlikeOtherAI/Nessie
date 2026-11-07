@@ -67,6 +67,7 @@ export type FinderToolbarInput = {
   /** Latest and Shared with me are ordered by time; Sort has nothing to say. */
   isVirtualColumn: boolean
   needsReviewOnly: boolean
+  onSelectDocuments?: () => void
   onCreateDocument: () => void
   onCreateFolder?: () => void
   /** Absent where the spreadsheet dialogs are not mounted; the rows are then absent. */
@@ -140,6 +141,9 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
   const selectedView = views.find((option) => option.value === input.view)
 
   return [
+    ...(input.onSelectDocuments ? [{ id: 'select-documents',
+      label: finderText('bulk.select', 'Select documents'), icon: 'check' as const,
+      onSelect: input.onSelectDocuments, priority: 1 }] : []),
     // One New. Folder, document and upload are four words apart, not two
     // buttons apart: a toolbar that asks "which button" before "which kind"
     // makes the person answer the same question twice.

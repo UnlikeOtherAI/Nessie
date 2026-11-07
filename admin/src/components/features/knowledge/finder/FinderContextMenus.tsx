@@ -1,3 +1,4 @@
+import { useFinderPageActions } from './useFinderPageActions'
 import { pageLink } from '../../../../lib/document-link'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
@@ -10,7 +11,6 @@ import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/fin
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { useContextMenu } from '../../../overlays/useContextMenu'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
@@ -42,24 +42,8 @@ import type {
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
-import { deleteConfirmCopy, spaceAccessSummary } from './finder-menu-context'
+import { spaceAccessSummary } from './finder-menu-context'
 
-/**
- * Right-click, everywhere in the Finder (menus-and-dialogs.md §2–§4, §8).
- *
- * One hook, mounted once by the browser, that owns the menu's anchoring and
- * focus and every dialog a menu opens. A column calls `rowProps(row)` and
- * spreads the result on its `FinderRow`, `backgroundProps(column)` on the
- * column body, and renders `dialogs` once.
- *
- * What it does *not* do is decide what the menu contains: that is
- * `buildFinderMenu`, a pure function with its own suite. This file is the
- * wiring — which page the gesture landed on, where focus goes when the row it
- * opened on has just been deleted, and which dialog a label opens.
- */
-
-// The shapes every other wave compiles against, re-exported from the two
-// modules that own them so one import path answers for all of them.
 export type {
   FinderMenuActiveTarget, FinderMenuColumnRef, FinderMenuRowRef,
 } from './finder-menu-target'
@@ -82,6 +66,7 @@ export const useFinderMenus = ({
   selectedIds = [],
 }: UseFinderMenusOptions = {}): FinderMenus => {
   const knowledge = useKnowledge()
+  const pageActions = useFinderPageActions(renderMoveTo)
   const queryClient = useQueryClient()
   const navigate = useOpenRoute()
   const { me } = useAuthSession()
@@ -216,19 +201,8 @@ export const useFinderMenus = ({
         void navigator.clipboard?.writeText(pageLink(target, id, kind === 'folder'))
         pushToast({ body: '', title: t('linkCopied') })
       },
-      download: () => {
-        for (const page of targetPages.length > 0 ? targetPages : []) {
-          if (page.kind !== 'file') continue
-          const version = page.publishedVersion ?? page.latestVersion
-          if (version) {
-            window.open(
-              `/api/knowledge-base/pages/${page.id}/versions/${version.id}/download`,
-              '_blank',
-              'noopener',
-            )
-          }
-        }
-      },
+      download: () => virtualRow ? pageActions.downloadPage(virtualRow.id)
+        : pageActions.selectAction('download', targetPages),
       getInfo: () => {
         const target = infoTargetFor({ first, rootRow, space, virtualRow })
         if (target) {
@@ -241,11 +215,7 @@ export const useFinderMenus = ({
           })
         }
       },
-      moveTo: renderMoveTo
-        ? () => {
-          if (targetPages.length > 0) setDialog({ kind: 'move', pages: targetPages })
-        }
-        : undefined,
+      moveTo: renderMoveTo ? () => pageActions.selectAction('move', targetPages) : undefined,
       newDocument: () => knowledge.openCreate(parentPageId),
       newDocumentInside: () => knowledge.openCreate(first?.id ?? null),
       newFolder: onNewFolderIn ? () => onNewFolderIn(parentPageId) : undefined,
@@ -313,9 +283,7 @@ export const useFinderMenus = ({
           void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(space.id) })
         }
       },
-      remove: () => {
-        if (targetPages.length > 0) setDialog({ kind: 'delete', pages: targetPages })
-      },
+      remove: () => pageActions.selectAction('delete', targetPages),
       removeShare: () => {
         if (virtualRow && me?.user.id) {
           removeShare.mutate(
@@ -359,7 +327,7 @@ export const useFinderMenus = ({
     onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive,
+    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive, pageActions,
   ])
 
   const items = useMemo(() => (menuTarget
@@ -377,7 +345,6 @@ export const useFinderMenus = ({
     })
     : []), [accessFor, handlers, menuTarget, offersDocumentTrigger, ownPersonal, space])
 
-  // ── rowProps / backgroundProps ──────────────────────────────────────────
   const renameProps = useCallback((pageId: string): FinderRowRename | undefined => {
     if (renamingId !== pageId) return undefined
     const page = knowledge.pageById(pageId)
@@ -441,7 +408,6 @@ export const useFinderMenus = ({
     [gesturesFor, t],
   )
 
-  const confirm = dialog?.kind === 'delete' ? deleteConfirmCopy(dialog.pages) : null
 
   const dialogs = (
     <>
@@ -523,35 +489,12 @@ export const useFinderMenus = ({
           projectName={dialog.projectName}
         />
       ) : null}
-      {dialog?.kind === 'move' && renderMoveTo
-        ? renderMoveTo({
-          currentParentPageId: dialog.pages[0]?.parentPageId ?? null,
-          onClose: () => setDialog(null),
-          open: true,
-          pages: dialog.pages,
-          sourceSpaceId: dialog.pages[0]?.spaceId ?? space?.id ?? '',
-        })
-        : null}
-      {confirm ? (
-        <ConfirmDialog
-          body={confirm.body}
-          confirmLabel={confirm.confirmLabel}
-          destructive
-          onCancel={() => setDialog(null)}
-          onConfirm={() => {
-            const pages = dialog?.kind === 'delete' ? dialog.pages : []
-            setDialog(null)
-            void Promise.all(pages.map((page) => knowledge.archivePage(page.id)))
-              .catch(failed(t('couldNotDeleteThat')))
-          }}
-          open
-          pending={knowledge.archivePending}
-          title={confirm.title}
-        />
-      ) : null}
+      {pageActions.dialogs}
       {documentTriggerDialog}
     </>
   )
 
-  return { backgroundProps, dialogs, rowMenuButton, rowProps }
+  return { backgroundProps, dialogs, rowMenuButton, rowProps,
+    selectAction: pageActions.selectAction, downloadPending: pageActions.downloadPending,
+    pageActionOpen: pageActions.pageActionOpen }
 }

@@ -384,5 +384,20 @@
   "syncedTo": "Synced to {{count}} computers",
   "syncedTo_one": "Synced to {{count}} computer",
   "syncedTo_other": "Synced to {{count}} computers",
-  "syncPaused": "Sync paused on {{name}}"
+  "syncPaused": "Sync paused on {{name}}",
+  "bulk": {
+    "select": "Select documents",
+    "selectAll": "Select all",
+    "selected": "Selected: {{count}}",
+    "download": "Download ZIP",
+    "preparing": "Preparing ZIP…",
+    "hint": "Choose items to download, move or delete. Folders include their accessible contents.",
+    "downloadFailed": "Could not download the selection",
+    "downloadLimit": "Select up to 500 items with a combined size of 60 MiB.",
+    "deleteFailed": "Some items could not be deleted. Completed deletions are kept; retry the remaining items.",
+    "title": "Select items in {{folder}}",
+    "readHint": "Choose items to download. Folders include their accessible contents.",
+    "readOnly": "Published read-only items cannot be moved or deleted. Deselect them to continue.",
+    "moveRemaining": "Moved: {{count}}. Retry applies only to the remaining items."
+  }
 }
