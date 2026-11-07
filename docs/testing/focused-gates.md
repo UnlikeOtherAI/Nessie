@@ -104,6 +104,14 @@ readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
 
+## Starred sidebar rows
+
+`pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` checks that
+Channels and Projects omit inline stars throughout Starred, while each row
+retains its removal action in the shared row menu. Run locally and headless
+on desktop and phone; the suite also checks keyboard access and existing
+project menu actions.
+
 ## Sidebar name resizing
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
