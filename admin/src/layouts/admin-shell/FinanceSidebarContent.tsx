@@ -6,10 +6,10 @@ import navigation from '../../components/features/finance/data/navigation.json'
 import { useFinanceMock } from '../../components/features/finance/mock-store'
 import type { IconName } from '../../components/primitives/icons'
 
-const menuIcons: Record<(typeof FINANCE_MENU)[number] | 'review_map', IconName> = {
+const menuIcons: Record<(typeof FINANCE_MENU)[number], IconName> = {
   overview: 'dashboard', receipts: 'fileText', transactions: 'rows', accounts: 'credits',
   invoices: 'fileSpreadsheet', suppliers: 'organisation', schedules: 'calendarClock',
-  reports: 'barChart', preferences: 'settings', review_map: 'layers',
+  reports: 'barChart', preferences: 'settings',
 }
 
 export const FinanceSidebarContent = () => {
@@ -27,7 +27,7 @@ export const FinanceSidebarContent = () => {
     groups: [{ id: 'finance-menu', items: { status: 'ready',
       items: restricted ? [{ id: 'clients', kind: 'row', label: shell('navigation.comms'),
         leading: { icon: 'contacts' }, to: financeMockPath('clients_finance_off') }]
-        : [...FINANCE_MENU, 'review_map' as const].map(id => ({ id, kind: 'row', label: t(`menu.${id}`),
+        : FINANCE_MENU.map(id => ({ id, kind: 'row', label: t(`menu.${id}`),
           leading: { icon: menuIcons[id] },
           to: financeMockPath(destinations[id] ?? id), selection: owner === id ? 'current' : undefined,
         })) } }] }} />

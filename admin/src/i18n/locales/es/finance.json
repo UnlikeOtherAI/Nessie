@@ -1,10 +1,7 @@
 {
   "title": "Finanzas",
-  "mockNotice": "Datos de ejemplo · los cambios duran hasta recargar. Sin operaciones financieras reales.",
-  "allScreens": "Todas las pantallas de ejemplo",
-  "reset": "Restablecer datos de ejemplo",
-  "loading": "Cargando pantalla de ejemplo…",
-  "notFound": "Esta pantalla de ejemplo no existe.",
+  "loading": "Cargando página…",
+  "notFound": "Esta página no existe.",
   "menu": {
     "overview": "Resumen",
     "receipts": "Recibos",
@@ -14,10 +11,8 @@
     "suppliers": "Proveedores",
     "schedules": "Asientos programados",
     "reports": "Informes",
-    "preferences": "Preferencias",
-    "review_map": "Todas las pantallas de ejemplo"
+    "preferences": "Preferencias"
   },
   "switchTeam": "Cambiar de equipo",
-  "financeMenu": "Menú de Finanzas",
-  "uploadNotice": "Los archivos permanecen en este dispositivo. Esta demostración continúa con los archivos de ejemplo de abajo."
+  "financeMenu": "Menú de Finanzas"
 }

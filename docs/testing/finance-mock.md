@@ -3,10 +3,11 @@
 Finance is a mock-only section in Nessie's main navigation, immediately after
 Clients. Its owning home is `/finance`. Each named prototype screen has a stable
 `/finance/:screen` address, reachable through the ordinary Finance menu, its
-in-context actions, or **All mock screens**. On phones the section root is the
+in-context actions. The product does not expose the wireframe review catalog,
+reset controls, sample-data banners or prototype-state shortcuts. On phones the section root is the
 shared contextual menu; Overview opens the compact overview screen.
 Finance menu rows sit at the top level, without a repeated Finance group
-heading. Every row uses a shared icon, including the mock review catalog and
+heading. Every row uses a shared icon, including
 the Clients return row in restricted scenarios.
 Installed phone wrappers expose Finance in their Clients menu because their
 native tab lists are fixed. The existing screen bridge projects Finance onto
@@ -32,8 +33,10 @@ UI. Unit tests also prove that both review maps can reach every authored screen.
 The wireframe template's simulated Nessie chrome is replaced by the real Nessie
 shell, shared sidebar, screen header, navigation framework and overlay system.
 The authored mock screens use the shared table, sections, tabs and icons.
-The prototype's grouped review map remains available so every scenario can be
-opened without changing production permissions or inducing real failures.
+The source review maps remain in the compiled inventory for local coverage
+checks; the product menu contains only the nine financial destinations.
+Presentation removes reviewer-only state selectors and replaces implementation
+notes with ordinary financial copy while preserving the source inventory.
 
 ## Shared Help, assistant and WebMCP
 
@@ -71,8 +74,7 @@ importing, paying, exporting and fictional CFO workflow requests never invoke a
 financial API or provider. The automatic page assistant remains the existing
 Nessie service, rather than another mock conversation embedded in these pages.
 No new backend routes, migrations, storage, tools or financial authority exist.
-The upload picker explicitly distinguishes locally selected filenames from the
-sample files used by the authored outcome. Phone agent handoffs carry their
+The upload picker displays locally selected filenames. Phone agent handoffs carry their
 desktop counterpart's actor and task, and sent text is displayed as the local
 requested action. Error alerts retain their severity through the shared Notice;
 badges, loading blocks and checkboxes use the shared primitives.
@@ -82,7 +84,7 @@ financial tool or provider access.
 
 Changes are in memory for the current tab and admitted team context. Navigation
 retains them; reloading, signing out or changing the selected team resets them.
-Reset mock data restores the authored defaults. Mock team and access scenarios
+Local verification resets the page by reloading. Team and access scenarios
 change only the fictional screen context, never UOA membership or permissions.
 The shared Finance menu preserves each authored Studio, Retail or view-only
 destination map, including when a phone returns to the section root. Header
@@ -91,7 +93,7 @@ Save and Discard actions retain or restore the local form checkpoint; Clear
 filters resets that form's fields. These checkpoints remain in memory only.
 
 The user explicitly approved keeping imported wireframe copy in English for
-this mock. The Nessie navigation, mock-mode controls and notices are translated
+this mock. The Nessie navigation and loading/error messages are translated
 into all seven supported languages. Production Finance remains a separate
 implementation with its own access, money and agent contracts.
 This includes the contextual Switch team and Finance menu controls; the

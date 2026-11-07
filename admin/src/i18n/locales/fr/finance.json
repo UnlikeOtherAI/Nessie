@@ -1,10 +1,7 @@
 {
   "title": "Finances",
-  "mockNotice": "Données fictives · les modifications durent jusqu’au rechargement. Aucune opération financière réelle.",
-  "allScreens": "Tous les écrans de démonstration",
-  "reset": "Réinitialiser les données fictives",
-  "loading": "Chargement de la démonstration…",
-  "notFound": "Cet écran de démonstration n’existe pas.",
+  "loading": "Chargement de la page…",
+  "notFound": "Cette page n’existe pas.",
   "menu": {
     "overview": "Vue d’ensemble",
     "receipts": "Reçus",
@@ -14,10 +11,8 @@
     "suppliers": "Fournisseurs",
     "schedules": "Écritures planifiées",
     "reports": "Rapports",
-    "preferences": "Préférences",
-    "review_map": "Tous les écrans de démonstration"
+    "preferences": "Préférences"
   },
   "switchTeam": "Changer d’équipe",
-  "financeMenu": "Menu Finances",
-  "uploadNotice": "Les fichiers restent sur cet appareil. Cette démo utilise ensuite les fichiers exemples ci-dessous."
+  "financeMenu": "Menu Finances"
 }

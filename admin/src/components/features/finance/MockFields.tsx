@@ -1,11 +1,9 @@
 import { mockText, type MockNode, type MockRuntime } from './mock-types'
-import { useTranslation } from 'react-i18next'
 import { Checkbox } from '../../primitives/Checkbox'
 
 export const MockFields = ({ node, props, runtime }: {
   node: MockNode; props: Record<string, unknown>; runtime: MockRuntime
 }) => {
-  const { t } = useTranslation('finance')
   const label = mockText(props.label)
   const id = `finance-${node.id}`
   const value = runtime.fields[node.id] ?? mockText(node.component === 'textarea' ? props.value : props.value ?? props.placeholder)
@@ -28,6 +26,6 @@ export const MockFields = ({ node, props, runtime }: {
           onChange={event => change(event.target.value)} />}
     {props.help || props.hint ? <p className="text-sm text-[color:var(--tx2)]">{mockText(props.help ?? props.hint)}</p> : null}
     {node.component === 'upload' && value ? <div role="status" className="grid gap-1 text-sm text-[color:var(--tx2)]">
-      <p>{value}</p><p>{t('uploadNotice')}</p></div> : null}
+      <p>{value}</p></div> : null}
   </div>
 }

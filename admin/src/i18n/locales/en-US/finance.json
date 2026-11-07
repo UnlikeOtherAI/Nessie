@@ -1,10 +1,7 @@
 {
   "title": "Finance",
-  "mockNotice": "Mock data · changes last until you reload. No real financial actions.",
-  "allScreens": "All mock screens",
-  "reset": "Reset mock data",
-  "loading": "Loading mock screen…",
-  "notFound": "This mock screen does not exist.",
+  "loading": "Loading page…",
+  "notFound": "This page does not exist.",
   "menu": {
     "overview": "Overview",
     "receipts": "Receipts",
@@ -14,10 +11,8 @@
     "suppliers": "Suppliers",
     "schedules": "Scheduled entries",
     "reports": "Reports",
-    "preferences": "Preferences",
-    "review_map": "All mock screens"
+    "preferences": "Preferences"
   },
   "switchTeam": "Switch team",
-  "financeMenu": "Finance menu",
-  "uploadNotice": "Files stay on this device. This mock continues with the sample files listed below."
+  "financeMenu": "Finance menu"
 }

@@ -1,10 +1,7 @@
 {
   "title": "Finanze",
-  "mockNotice": "Dati di esempio · le modifiche durano fino al ricaricamento. Nessuna operazione finanziaria reale.",
-  "allScreens": "Tutte le schermate di esempio",
-  "reset": "Ripristina dati di esempio",
-  "loading": "Caricamento della schermata di esempio…",
-  "notFound": "Questa schermata di esempio non esiste.",
+  "loading": "Caricamento della pagina…",
+  "notFound": "Questa pagina non esiste.",
   "menu": {
     "overview": "Panoramica",
     "receipts": "Ricevute",
@@ -14,10 +11,8 @@
     "suppliers": "Fornitori",
     "schedules": "Registrazioni pianificate",
     "reports": "Report",
-    "preferences": "Preferenze",
-    "review_map": "Tutte le schermate di esempio"
+    "preferences": "Preferenze"
   },
   "switchTeam": "Cambia team",
-  "financeMenu": "Menu Finanze",
-  "uploadNotice": "I file restano su questo dispositivo. La demo prosegue con i file di esempio elencati sotto."
+  "financeMenu": "Menu Finanze"
 }

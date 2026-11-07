@@ -1,10 +1,7 @@
 {
   "title": "Finance",
-  "mockNotice": "Ukázková data · změny platí do obnovení stránky. Žádné skutečné finanční operace.",
-  "allScreens": "Všechny ukázkové obrazovky",
-  "reset": "Obnovit ukázková data",
-  "loading": "Načítání ukázkové obrazovky…",
-  "notFound": "Tato ukázková obrazovka neexistuje.",
+  "loading": "Načítání stránky…",
+  "notFound": "Tato stránka neexistuje.",
   "menu": {
     "overview": "Přehled",
     "receipts": "Účtenky",
@@ -14,10 +11,8 @@
     "suppliers": "Dodavatelé",
     "schedules": "Plánované zápisy",
     "reports": "Přehledy",
-    "preferences": "Předvolby",
-    "review_map": "Všechny ukázkové obrazovky"
+    "preferences": "Předvolby"
   },
   "switchTeam": "Přepnout tým",
-  "financeMenu": "Nabídka financí",
-  "uploadNotice": "Soubory zůstávají v tomto zařízení. Tato ukázka pokračuje s ukázkovými soubory uvedenými níže."
+  "financeMenu": "Nabídka financí"
 }

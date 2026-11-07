@@ -48,3 +48,40 @@ Auditors own separate worktrees, report files and local-only reproductions.
 The coordinator integrates all four reports, resolves overlaps, fixes in-scope
 items and records results in one final PR. Screenshots stay outside checkouts
 and are uploaded as PR attachments; they are never committed.
+
+## Page layout pass
+
+The user additionally requested a Sol review of every Finance page against
+Nessie's existing page structure, tables, pagination, forms and dialogs. The
+explicit [assignment inventory](layout/assignments.json) covers 495 financial
+screens at desktop and phone widths. It excludes the 52 wireframe review-index
+screens. Twenty coherent assignments cover each included screen exactly once;
+the four benchmark reviewers continue their functional comparison separately.
+
+Compact create/edit tasks should use the shared Dialog when appropriate;
+larger editors remain pages. Reviews must name the existing Nessie pattern,
+inspect each assigned screen visually, and give a disposition per screen.
+The coordinator owns shared rendering and integrates fixes in this branch.
+
+The user removed sample-data announcements from the product scope. Finance
+retains its frontend-only data and behavior, without banners, reset controls,
+the screen-catalog menu item, prototype-state selectors or implementation notes.
+This is a presentation requirement, not authorization for API work.
+
+### Copy cleanup verification
+
+The copy cleanup was exercised on Maxis in local headless Chromium through
+the real shell entry fixture: desktop Finance rail and phone Finance menu,
+then 15 page states at 1280 and 390 px, including local file selection.
+All 30 page presentations and both menu entry points passed; ordinary Finance
+fixture pages made no financial API requests or runtime errors. Before/after
+captures are under `D:\BuildArtifacts\nessie\finance-completeness-20261107\presentation-copy`.
+Source inspection of all 1,094 presented layouts and their titles found no
+remaining mock/prototype/sample/fictional/wireframe copy. Source parity, all
+seven locale catalogs and the changed-file ESLint check passed.
+
+These fixtures do not prove live SSO, production assistant inference or native
+installation. The additional full-scroll layout capture is separate from the
+focused copy checks; its first attempt timed out on a Vite reload while waiting
+for window load. The capture now waits for document readiness and the rendered
+screen, uses a fresh page per case, and saves progress receipts every ten cases.
