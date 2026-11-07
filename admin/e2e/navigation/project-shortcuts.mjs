@@ -35,6 +35,13 @@ try {
     if (before) {
       await page.getByText('Name and description', { exact: true }).waitFor()
       await page.screenshot({ path: `${output}/${device}-general-before.png`, animations: 'disabled' })
+      if (!device.startsWith('native-')) {
+        fixture.state.identity = 'image'
+        await page.reload()
+        await page.getByText('Name and description', { exact: true }).waitFor()
+        await page.waitForFunction(() => [...document.images].some(image => image.complete && image.naturalWidth > 0))
+        await page.screenshot({ path: `${output}/${device}-image-before.png`, animations: 'disabled' })
+      }
       if (device.startsWith('native-')) {
         fixture.state.superAdmin = true
         await page.reload()
