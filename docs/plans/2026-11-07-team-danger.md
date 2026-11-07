@@ -15,7 +15,8 @@ lifecycle is implemented and verified.
 
 The first dialog asks **Are you sure?** and names the team. Its Yes action opens
 a second dialog asking **Are you really really sure?!**. Only the second Yes
-submits. Both dialogs initially focus **Keep team**. Escape, Back and Cancel
+submits, after a 500 ms guard that rejects the first question's double-click.
+Both dialogs initially focus **Keep team**. Escape, Back and Cancel
 must leave billing and access untouched before submission. During submission,
 duplicate submits and dismiss paths are disabled. A team switch retires the
 confirmation. A failed or ambiguous request cannot display the completion screen;
@@ -81,6 +82,11 @@ completion screen. Screenshots go outside the checkout to
 `~/.nessie/testing/team-danger` (`TEAM_DANGER_SCREENSHOTS` overrides it).
 All new copy has seven locale variants. Run `pnpm lint:translations`.
 
+`pnpm --filter @nessie/admin test:ui:team-danger` also runs the shared confirm
+and dialog-shell rendering/interaction regressions locally. Pending dialogs
+visibly disable their close control. The archive prompts opt into stacked phone
+actions; the other confirmation layouts are unchanged.
+
 On 7 November 2026, Maxis (Windows, Node 24.19.0) exercised the working tree
 based on Nessie `66d6ddcc2bc9e56330808fe82d160ea97d077f75`, using Vite on
 6155 and headless Chromium. Both widths passed the main, cancel, pending and
@@ -89,6 +95,30 @@ retained the original request id. All seven locales rendered without horizontal
 overflow and with the final action inside the viewport. The translation lint,
 focused ESLint and runner syntax checks also passed. No API server, database,
 real UOA account, billing provider or native app was exercised.
+
+## Screenshot review follow-up
+
+The Opus screenshot review identified a possible double-click through both
+questions, long French actions crowding the phone dialog, uncertain failure
+wording, a misleading enabled-looking close control while pending, and ambiguity
+between a deletion schedule and its hold. Those findings are addressed in the
+presentation code and regression journey. The copy now calls deletion a marked
+intent and says it stays on hold; it does not imply a date or an automatic purge.
+The first question states that everyone loses access, and the final English
+question describes the consequences rather than using an imperative.
+
+The suggestion to introduce a filled red final button was not adopted: the shared
+`.admin-button-danger` rule intentionally tints text rather than filling the
+control. The new flow retains that shared treatment instead of creating a second
+destructive-button style. This decision does not change the requested red Danger
+destination.
+
+The follow-up passed on the same Maxis environment, exercising `b0ffbb08aa`
+plus the review corrections before commit: all 19 shared dialog tests, the
+headless journey at both widths, double-click rejection, translated button
+bounds in all seven locales, pending close-button state, ESLint and translation
+lint. The updated French, pending, refusal and completion phone screenshots were
+also visually inspected. Lifecycle effects remain unimplemented and unverified.
 
 These are UI-only checks, not evidence of billing cancellation, persisted
 archival, login hiding, computer disconnects or MCP revocation. Keep the browser

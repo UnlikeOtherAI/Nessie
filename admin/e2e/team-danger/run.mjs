@@ -20,7 +20,8 @@ try {
   assert((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'), 'Expected this checkout’s Vite server')
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-GB', reducedMotion: 'reduce' })
+    const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-GB',
+      reducedMotion: 'reduce', hasTouch: width === 390 })
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     page.on('requestfailed', (request) => console.error(`${request.url()}: ${request.failure()?.errorText}`))
@@ -48,9 +49,10 @@ try {
     await page.getByRole('dialog').waitFor({ state: 'detached' })
     assert.equal(await calls(), 0)
     await page.getByRole('button', { name: 'Delete team', exact: true }).click()
-    await page.getByRole('button', { name: 'Yes, continue' }).click()
+    await page.getByRole('button', { name: 'Yes, continue' }).dblclick({ delay: 50 })
     await page.getByRole('dialog', { name: 'Are you really really sure?!', exact: true }).waitFor()
-    await page.waitForFunction(() => document.activeElement?.getAttribute('data-testid') === 'confirm-dialog-cancel')
+    assert.equal(await calls(), 0, 'A double-click on the first Yes must not submit the archive')
+    await page.waitForFunction(() => !document.querySelector('[data-testid="confirm-dialog-confirm"]')?.disabled)
     await screenshot('final-confirmation')
     assert.equal(await calls(), 0)
     await page.keyboard.press('Escape')
@@ -58,6 +60,7 @@ try {
     assert.equal(await calls(), 0)
     await page.getByRole('button', { name: 'Delete team', exact: true }).click()
     await page.getByRole('button', { name: 'Yes, continue' }).click()
+    await page.waitForFunction(() => document.activeElement?.getAttribute('data-testid') === 'confirm-dialog-cancel')
     await page.getByRole('button', { name: 'Yes, delete team' }).click()
     await page.getByRole('heading', { name: 'Design Studio is archived' }).waitFor()
     assert.equal(await calls(), 1)
@@ -86,6 +89,7 @@ try {
     await page.getByRole('button', { name: 'Yes, delete team' }).click()
     await page.getByRole('button', { name: 'Stopping billing and access…' }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Keep team' }).isDisabled(), true)
+    assert.equal(await page.getByRole('button', { name: 'Close', exact: true }).isDisabled(), true)
     assert.equal(await calls(), 1)
     await page.keyboard.press('Escape')
     assert.equal(await page.getByRole('dialog').count(), 1)
@@ -98,11 +102,23 @@ try {
       await screenshot(`danger-${language}`)
       await page.getByTestId('team-danger-delete').click()
       await page.getByTestId('confirm-dialog-confirm').click()
+      await page.waitForFunction(() => !document.querySelector('[data-testid="confirm-dialog-confirm"]')?.disabled)
       await screenshot(`final-confirmation-${language}`)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       const button = await page.getByTestId('confirm-dialog-confirm').boundingBox()
       assert(button && button.x >= 0 && button.x + button.width <= width
         && button.y >= 0 && button.y + button.height <= 900, 'Final action must remain reachable')
+      const fits = await page.getByRole('dialog').evaluate((dialog) => {
+        const panel = dialog.getBoundingClientRect()
+        const style = getComputedStyle(dialog)
+        const left = panel.left + parseFloat(style.paddingLeft)
+        const right = panel.right - parseFloat(style.paddingRight)
+        return [...dialog.querySelectorAll('[data-testid^="confirm-dialog-"]')].every((action) => {
+          const bounds = action.getBoundingClientRect()
+          return bounds.left >= left - 1 && bounds.right <= right + 1
+        })
+      })
+      assert(fits, `${language}: translated actions must fit inside the dialog content`)
     }
     await page.close()
   }

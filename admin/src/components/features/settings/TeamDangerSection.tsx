@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
@@ -19,10 +19,17 @@ const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
   const [step, setStep] = useState<0 | 1 | 2>(0)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [finalReady, setFinalReady] = useState(false)
   const submitting = useRef(false)
   const requestId = useRef<string | null>(null)
+  // A double-click on the first Yes must not also press the second Yes.
+  useEffect(() => {
+    if (step !== 2) return
+    const timer = window.setTimeout(() => setFinalReady(true), 500)
+    return () => window.clearTimeout(timer)
+  }, [step])
   const confirm = async () => {
-    if (submitting.current) return
+    if (!finalReady || submitting.current) return
     submitting.current = true
     setPending(true)
     setFailed(false)
@@ -49,11 +56,15 @@ const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
     <ConfirmDialog key={step} open={step > 0} title={t(step === 1 ? 'danger.firstTitle' : 'danger.finalTitle')}
       body={<div className="space-y-4">
         <p>{t(step === 1 ? 'danger.firstBody' : 'danger.finalBody', { team: teamName })}</p>
-        {failed ? <Notice tone="danger" role="alert">{t('danger.failed')}</Notice> : null}
+        {failed ? <Notice tone="danger" role="alert">{t('danger.failed', { team: teamName })}</Notice> : null}
       </div>}
       cancelLabel={t('danger.keepTeam')}
       confirmLabel={t(pending ? 'danger.stopping' : step === 1 ? 'danger.firstConfirm' : 'danger.finalConfirm')}
-      destructive pending={pending} onCancel={() => { setFailed(false); setStep(0) }}
-      onConfirm={() => { if (step === 1) setStep(2); else void confirm() }} />
+      destructive pending={pending} confirmDisabled={step === 2 && !finalReady} stackActionsOnPhone
+      onCancel={() => { setFailed(false); setStep(0) }}
+      onConfirm={() => {
+        if (step === 1) { setFinalReady(false); setStep(2) }
+        else void confirm()
+      }} />
   </>
 }
