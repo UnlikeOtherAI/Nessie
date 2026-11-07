@@ -623,6 +623,7 @@
     "projectManagerError": "Impossible d’ouvrir le chef de projet. Réessayez."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Supprimez un autre raccourci de projet de cette équipe pour ajouter celui-ci.",
     "navigationShortcut": "Ajouter à la barre latérale/d’onglets",
     "navigationShortcutError": "Impossible d’enregistrer le raccourci. Veuillez réessayer.",
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",

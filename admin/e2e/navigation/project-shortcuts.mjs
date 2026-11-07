@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
-import { createProjectShortcutFixtures, ids } from './project-shortcut-fixtures.mjs'
+import { createProjectShortcutFixtures, ids, otherTeam } from './project-shortcut-fixtures.mjs'
 
 const output = process.env.PROJECT_SHORTCUT_EVIDENCE
 if (!output) throw Error('Set PROJECT_SHORTCUT_EVIDENCE outside the checkout')
@@ -65,6 +65,7 @@ try {
       await page.screenshot({ path: output + '/failure.png' }); throw error
     })
     assert.equal(await toggle.getAttribute('aria-checked'), 'true')
+    assert.deepEqual(fixture.state.writes[0]?.[otherTeam], ['11111111-1111-4111-8111-000000000901'])
     if (!device.startsWith('native-')) {
       await shortcut.click()
       await page.waitForURL(url => url.pathname === `/projects/${ids.project}`)
@@ -85,7 +86,7 @@ try {
     }
     fixture.state.fail = true
     await toggle.click()
-    await page.getByText('The service is temporarily unavailable. Try again in a moment.', { exact: true }).waitFor()
+    await page.getByRole('tabpanel', { name: 'General', exact: true }).getByRole('alert').waitFor()
     assert.equal(await toggle.getAttribute('aria-checked'), 'true')
     fixture.state.fail = false
     await toggle.click()

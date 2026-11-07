@@ -5,6 +5,7 @@ import { useProjects } from './hooks'
 export const useProjectShortcuts = () => {
   const { me, token } = useAuthSession()
   const { data: projects = [] } = useProjects()
-  const ids = me?.user.preferences?.navigationProjects ?? []
+  const teamId = me?.context.teamId
+  const ids = teamId ? me?.user.preferences?.navigationProjects?.[teamId] ?? [] : []
   return { token, projects: ids.flatMap(id => projects.filter(project => project.id === id && !project.archivedAt)) }
 }
