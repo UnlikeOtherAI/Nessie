@@ -256,5 +256,14 @@
       "computerRestarted": "Vypršelo, protože se počítač {{computer}} restartoval.",
       "expired": "Vypršelo."
     }
+  },
+  "notice": {
+    "approval": "{{program}} čeká na vaše schválení",
+    "question": "{{program}} má pro vás otázku",
+    "secret": "{{program}} od vás potřebuje tajný údaj",
+    "finished": "{{program}} skončil",
+    "failed": "{{program}} skončil s chybou",
+    "body": "{{title}} · {{computer}}",
+    "open": "Otevřít relaci"
   }
 }

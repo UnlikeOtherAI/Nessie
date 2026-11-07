@@ -252,5 +252,14 @@
       "computerRestarted": "Expired because {{computer}} restarted.",
       "expired": "Expired."
     }
+  },
+  "notice": {
+    "approval": "{{program}} needs your approval",
+    "question": "{{program}} has a question for you",
+    "secret": "{{program}} needs a secret from you",
+    "finished": "{{program}} finished",
+    "failed": "{{program}} stopped with an error",
+    "body": "{{title}} · {{computer}}",
+    "open": "Open session"
   }
 }

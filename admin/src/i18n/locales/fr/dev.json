@@ -252,5 +252,14 @@
       "computerRestarted": "Expiré parce que {{computer}} a redémarré.",
       "expired": "Expiré."
     }
+  },
+  "notice": {
+    "approval": "{{program}} attend votre validation",
+    "question": "{{program}} a une question pour vous",
+    "secret": "{{program}} a besoin d’un secret de votre part",
+    "finished": "{{program}} a terminé",
+    "failed": "{{program}} s’est arrêté sur une erreur",
+    "body": "{{title}} · {{computer}}",
+    "open": "Ouvrir la session"
   }
 }
