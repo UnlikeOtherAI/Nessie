@@ -160,7 +160,7 @@ test('new categories remain reachable without recategorising historical receipts
   let session = execute(initial(), 'category_new', 'button_3503').session
   assert.match(JSON.stringify(projectReportRecord(screens.categories!, 'categories', session)), /Training/)
   session = execute(session, 'category_archive', 'button_1504').session
-  assert.equal(session.state.office_category_archived, true)
+  assert.equal(session.records.categories.find(category => category.id === 'office')?.archived, true)
   assert.equal(session.records.office.category, 'Office supplies')
 })
 

@@ -27,6 +27,7 @@ import { readTeamContentContext } from '../../../lib/team-content-context'
 import { financeInventory } from './finance-inventory'
 import { financePageIcon } from './finance-navigation'
 import { IdentityTile } from '../../primitives/IdentityTile'
+import { settingsError, settingsFieldDestination, settingsFieldValues } from './settings-runtime'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -106,10 +107,12 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
     })),
     fields: { ...receiptFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
-        .map(([key, value]) => [key.slice(screenId.length + 1), value])) },
+        .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId) },
     act, navigate,
     field: (id, value) => {
       updateFinanceMock(current => setFinanceSearch(current, screenId, id, value))
+      const target = settingsFieldDestination(screenId, id, value)
+      if (target) void open(financeMockPath(target))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {
         void open(`/finance/${financeSearchFields[id]}`, { replace: true })
       }
@@ -140,6 +143,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize }: {
     <PageBody>
       <div className="grid min-w-0 gap-3">
       {downloadFailed ? <p role="alert">{t('downloadFailed')}</p> : null}
+      {settingsError(snapshot, screenId) ? <p role="alert">{t(`validation.${settingsError(snapshot, screenId)}`)}</p> : null}
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">

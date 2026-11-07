@@ -34,7 +34,14 @@
     "jpyPrecision": "Saisissez un nombre entier de yens.",
     "receiptTax": "Vérifiez la taxe sur l’original : £20.00.",
     "scheduleInterval": "Saisissez un intervalle d’au moins 1.",
-    "scheduleEnd": "La date de fin doit suivre la première occurrence."
+    "scheduleEnd": "La date de fin doit suivre la première occurrence.",
+    "settingsRequired": "Saisissez un nom avant de sauvegarder.",
+    "settingsSchedule": "Vérifiez le nom, le montant positif, le compte actif et les dates de récurrence.",
+    "settingsRate": "Saisissez un taux décimal positif fini, une date valide, des devises différentes et une source.",
+    "settingsCategory": "Saisissez un nom de catégorie et choisissez un remplacement actif du même type.",
+    "settingsPeriod": "Saisissez des dates valides, avec Du antérieur ou égal à Au.",
+    "settingsTemplate": "Vérifiez le nom du modèle, le montant et les comptes du virement.",
+    "settingsMovement": "Vérifiez le montant, le compte, la date et le bénéficiaire. Un virement exige un autre compte destinataire et le montant reçu."
   },
   "list": {
     "records": "Enregistrements",

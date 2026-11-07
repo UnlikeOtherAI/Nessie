@@ -34,7 +34,14 @@
     "jpyPrecision": "Zadejte celé číslo jenů.",
     "receiptTax": "Ověřte daň podle originálu: £20.00.",
     "scheduleInterval": "Zadejte interval alespoň 1.",
-    "scheduleEnd": "Datum ukončení musí být po prvním výskytu."
+    "scheduleEnd": "Datum ukončení musí být po prvním výskytu.",
+    "settingsRequired": "Před uložením zadejte název.",
+    "settingsSchedule": "Zkontrolujte název, kladnou částku, aktivní účet a data opakování.",
+    "settingsRate": "Zadejte konečný kladný desetinný kurz, platné datum, různé měny a zdroj.",
+    "settingsCategory": "Zadejte název kategorie a vyberte aktivní náhradu stejného typu.",
+    "settingsPeriod": "Zadejte platná data. Datum Od nesmí být po datu Do.",
+    "settingsTemplate": "Zkontrolujte název šablony, částku a účty převodu.",
+    "settingsMovement": "Zkontrolujte částku, účet, datum a příjemce. Převod vyžaduje jiný cílový účet a přijatou částku."
   },
   "list": {
     "records": "Záznamy",
