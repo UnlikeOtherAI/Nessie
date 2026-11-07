@@ -81,7 +81,7 @@ reducer or opening a success route does not close an item by itself.
 The implementation checkpoint adds shared browser-local records, cross-surface
 projections, real search and footer paging, responsive shared records/forms,
 scoped invoice recovery controls and local original-file downloads. On Maxis,
-21 focused unit checks and the admin typecheck pass. The headless local state
+23 focused unit checks and the checkpoint admin typecheck pass. The headless local state
 smoke passed 12 desktop/phone journeys, including receipt corrections across
 navigation, selected inbox address, a downloaded original/shared viewer and
 team retirement, dated rate readback, category edit/readback and invoice notes.
@@ -100,8 +100,17 @@ Source inspection of all 1,094 presented layouts and their titles found no
 remaining mock/prototype/sample/fictional/wireframe copy. Source parity, all
 seven locale catalogs and the changed-file ESLint check passed.
 
+The full-scroll copy-cleanup capture completed all 990 financial layouts in
+each of the baseline and cleaned revisions, including every scroll segment.
+Those captures document the copy cleanup, not the subsequent record-state work.
+
+The recurrence follow-up verifies 24 desktop/phone states: Never, entry count
+and end date on all three recurrence forms, retained values after switching,
+and the three template editors' shared Help with close/reopen behavior. Paired
+captures live under `D:\BuildArtifacts\nessie\finance-completeness-20261107\recurrence-form`.
+This closes the incorrect template-guidance finding; schedule validation,
+calculation and saved readback remain in the functional code audit's scope.
+
 These fixtures do not prove live SSO, production assistant inference or native
-installation. The additional full-scroll layout capture is separate from the
-focused copy checks; its first attempt timed out on a Vite reload while waiting
-for window load. The capture now waits for document readiness and the rendered
-screen, uses a fresh page per case, and saves progress receipts every ten cases.
+installation. The 20 functional code comparisons at checkpoint `2b95de5b` remain
+pending; no broad functional-completeness sign-off is claimed.

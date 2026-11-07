@@ -9,6 +9,8 @@ import { projectBusinessRecord } from '../src/components/features/finance/busine
 import { projectReportRecord } from '../src/components/features/finance/report-record'
 import { presentFinanceList, setFinanceSearch } from '../src/components/features/finance/finance-search'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { projectScheduleForm } from '../src/components/features/finance/schedule-form'
+import { financeInventory } from '../src/components/features/finance/finance-inventory'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
 const screens = JSON.parse(readFileSync(new URL('desktop.json', data), 'utf8')) as Record<string, MockScreen>
@@ -18,6 +20,43 @@ const initial = (): FinanceSession => ({ state: { ...defaults }, records: initia
 const nodes = (items: MockNode[]): MockNode[] => items.flatMap(node => [node, ...nodes(node.children ?? [])])
 const execute = (session: FinanceSession, screen: string, nodeId: string) => applyFinanceCommand(session,
   { screen, nodeId, actions: nodes(screens[screen]!.content).find(node => node.id === nodeId)?.interaction ?? [] })
+
+test('recurrence ending choices reveal only their applicable field and retain hidden drafts', () => {
+  for (const [screen, ends, count, date] of [
+    ['schedule_weekly', 'select_2148', 'input_2149', 'input_2150'],
+    ['schedule_yearly', 'select_2163', 'input_2164', 'input_2165'],
+    ['schedule_custom', 'select_2178', 'input_2179', 'input_2180'],
+  ] as const) {
+    const session = initial()
+    session.fields[`${screen}:${count}`] = '7'
+    session.fields[`${screen}:${date}`] = '2027-06-30'
+    const projectedIds = () => nodes(projectScheduleForm(screens[screen]!, screen, session).content)
+      .map(node => node.id)
+    assert.ok(!projectedIds().includes(count))
+    assert.ok(!projectedIds().includes(date))
+    session.fields[`${screen}:${ends}`] = 'After a number of entries'
+    assert.ok(projectedIds().includes(count))
+    assert.ok(!projectedIds().includes(date))
+    session.fields[`${screen}:${ends}`] = 'On a date'
+    assert.ok(!projectedIds().includes(count))
+    assert.ok(projectedIds().includes(date))
+    assert.equal(session.fields[`${screen}:${count}`], '7')
+    assert.equal(session.fields[`${screen}:${date}`], '2027-06-30')
+  }
+})
+
+test('each template editor contributes the same template guidance as its owning list', () => {
+  const mobile = JSON.parse(readFileSync(new URL('mobile.json', data), 'utf8')) as Record<string, MockScreen>
+  for (const inventory of [financeInventory(screens), financeInventory(screens, mobile)]) {
+    const prefix = inventory.templates ? '' : 'm_'
+    const help = nodes(inventory[`${prefix}templates`]!.content).find(node => node.id === 'paragraph_7380')?.props?.text
+    assert.ok(typeof help === 'string' && help.includes('Templates do not create entries on a schedule.'))
+    for (const [id, paragraph] of Object.entries({ template_edit: 'paragraph_7400',
+      template_income: 'paragraph_9751', template_transfer: 'paragraph_9805' })) {
+      assert.equal(nodes(inventory[`${prefix}${id}`]!.content).find(node => node.id === paragraph)?.props?.text, help)
+    }
+  }
+})
 
 test('saved receipt corrections share one record across review, list and reviewed editing', () => {
   let session = initial()
