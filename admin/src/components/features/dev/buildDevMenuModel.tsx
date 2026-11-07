@@ -9,6 +9,7 @@ import {
 } from '../../shared/sidebar-menu'
 import { EXECUTOR_CODING_AGENT_LABELS } from '../executors/executor-presentation'
 import { devTaskPath, type DevComputer, type DevStage, type DevTask } from '../../../lib/dev-work'
+import { ComputerStatusIcon } from './ComputerStatusIcon'
 
 /**
  * Dev's column is four sections at one level, as Channels lists Projects,
@@ -185,7 +186,7 @@ const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuIte
         <span className="truncate text-xs font-normal text-[color:var(--tx3)]">{line}</span>
       </span>
     ),
-    leading: { icon: 'computer' },
+    leading: <ComputerStatusIcon status={computer.status} />,
     prewarm: input.computerPath(computer.id),
     selection: input.currentComputerId === computer.id ? 'current' : undefined,
     testId: `dev-computer-${computer.id}`,
