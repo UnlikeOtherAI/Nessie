@@ -369,6 +369,7 @@
     "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs",
     "test:e2e:helper-availability": "node e2e/help-header/availability.mjs",
     "test:e2e:page-assistant-layout": "node e2e/help-header/layout.mjs",
+    "test:e2e:site-agent-locale": "node --max-old-space-size=5120 e2e/site-agent-pilot/locale-run.mjs",
     "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts",
     "test:e2e:login-hierarchy": "node e2e/login-hierarchy/verify.mjs",
     "test:e2e:document-folder-upload": "node e2e/document-folder-upload/run.mjs",
