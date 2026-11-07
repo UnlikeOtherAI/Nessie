@@ -111,7 +111,8 @@ export const ExecutorSessionQuestionCard = ({ context, request }: {
     setDrafts((current) => Object.fromEntries(Object.entries(current)
       .filter(([id]) => !questions.find((entry) => entry.id === id)?.secret)))
     context.onAnswered(request.id, { kind: 'answers' })
-    action.submit({ answer, id: crypto.randomUUID(), kind: 'answer' })
+    action.submit({ answer, id: crypto.randomUUID(), kind: 'answer' }, undefined,
+      questions.filter((entry) => entry.secret).map((entry) => entry.id))
   }
   const decide = (decision: ExecutorSessionDecision) => {
     context.onAnswered(request.id, { decision })

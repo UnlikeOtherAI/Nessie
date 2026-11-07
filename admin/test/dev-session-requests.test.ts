@@ -71,3 +71,17 @@ test('a question’s answer is the chosen labels and the person’s own words, i
     db: { chosen: [0], own: '' }, [free.id]: { chosen: [], own: 'x' },
   }), { answers: [{ questionId: 'db', values: ['Postgres'] }, { questionId: 'pool', values: ['x'] }], requestId: 'q' })
 })
+
+test('once the server has an answer, nothing typed masked stays in the page’s copy of it', async () => {
+  const { withoutSecrets } = await import('../src/facades/executors/session-actions')
+  const id = '11111111-0000-4000-8000-000000000002'
+  assert.equal(withoutSecrets({ answer: { decision: 'accept', requestId: 'r' }, id, kind: 'answer' }), undefined,
+    'a decision is kept as it was sent')
+  assert.equal(withoutSecrets({ answer: { answers: [{ questionId: 'db', values: ['Postgres'] }], requestId: 'r' },
+    id, kind: 'answer' }, ['token']), undefined, 'an answer with nothing masked is kept')
+  assert.deepEqual(withoutSecrets({ answer: { requestId: 'r', secret: 'hunter2' }, id, kind: 'answer' }),
+    { answer: { requestId: 'r' }, id, kind: 'answer' })
+  assert.deepEqual(withoutSecrets({ answer: { answers: [{ questionId: 'db', values: ['Postgres'] },
+    { questionId: 'token', values: ['hunter2'] }], requestId: 'r' }, id, kind: 'answer' }, ['token']),
+  { answer: { answers: [{ questionId: 'db', values: ['Postgres'] }], requestId: 'r' }, id, kind: 'answer' })
+})

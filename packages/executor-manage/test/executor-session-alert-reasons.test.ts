@@ -28,8 +28,15 @@ test('a wait the owner can answer alerts once per wait', () => {
     'waiting', 'a session first seen waiting')
   assert.equal(executorSessionAlertReason(transition({ status: 'waiting_for_input', pending: wait() },
     { status: 'waiting_for_input', pending: wait({ count: 2 }) })), null, 'a second request joins the same wait')
-  assert.equal(executorSessionAlertReason(transition({ status: 'waiting_for_input', pending: wait() },
-    { status: 'waiting_for_input', pending: wait({ since: '2026-11-07T10:05:00.000Z' }) })), 'waiting', 'a new wait')
+  assert.equal(executorSessionAlertReason(transition({ status: 'waiting_for_input', pending: wait({ count: 2 }) },
+    { status: 'waiting_for_input', pending: wait({ since: '2026-11-07T10:05:00.000Z' }) })), null,
+  'answering the first of two moves `since` to the second, which the owner was already told of')
+  assert.equal(executorSessionAlertReason(transition({ status: 'working' },
+    { status: 'waiting_for_input', pending: wait({ since: '2026-11-07T10:05:00.000Z' }) })), 'waiting',
+  'a new wait after the last one was answered')
+  assert.equal(executorSessionAlertReason(transition({ status: 'waiting_for_input', pending: wait({ answerable: false }) },
+    { status: 'waiting_for_input', pending: wait({ count: 2 }) })), 'waiting',
+  'the first request the owner can answer, beside one held by another app')
   assert.equal(executorSessionAlertReason(transition({}, { status: 'waiting_for_input',
     pending: wait({ answerable: false }) })), null, 'nothing the owner could answer from Nessie')
 })
