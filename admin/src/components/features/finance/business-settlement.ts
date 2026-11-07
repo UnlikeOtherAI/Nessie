@@ -119,7 +119,10 @@ const existingDraft = (session: FinanceSession, recordId: SettlementDraft['recor
   const balance = settlements(session, recordId)
   const available = movementAllocationBalance(session, movementId).unallocated
   const allocation = Math.min(available, kind === 'refund' ? balance.refundable : balance.due)
-  return { id: `allocation-${movementId}`, recordId, movementId, kind,
+  const base = `allocation-${movementId}`
+  const id = !session.records.business.allocations[base]?.linked ? base
+    : `${base}-${recordId}-${Object.keys(session.records.business.allocations).filter(key => key.startsWith(base)).length}`
+  return { id, recordId, movementId, kind,
     amount: Math.abs(Number(movement.amount)).toFixed(2), date: movement.date,
     allocation: (allocation / 100).toFixed(2), account: movement.account, currency: movement.currency }
 }
@@ -127,6 +130,16 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
   let { session, destination } = transition
   const { screen, nodeId } = command
   const b = session.records.business
+  const candidates: Record<string, [SettlementDraft['recordId'], string, SettlementDraft['kind']?]> = {
+    payment_link_confirm: ['inv014', 'oak014-existing'], payment_link_013: ['inv013', 'oak013-existing'],
+    supplier_pay_confirm: ['sp224', 'power-sp224b'], customer_refund_existing: ['inv014', 'oak-refund450', 'refund'],
+    paid_refund_link: ['inv014', 'oak-refund1200', 'refund'],
+  }
+  if (destination && destination !== screen && candidates[destination]) {
+    const draft = existingDraft(session, ...candidates[destination]!)
+    const error = validateSettlement(session, draft)
+    return { session: updateBusiness(session, { settlement: draft, error }), destination: error ? screen : destination }
+  }
   const review: Record<string, string> = { button_2774: 'payment_new_013', button_2064: 'supplier_pay_new' }
   if (nodeId && review[nodeId]) {
     const draft = prepare(session, review[nodeId]!)

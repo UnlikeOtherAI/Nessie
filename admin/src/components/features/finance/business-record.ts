@@ -142,7 +142,9 @@ export const businessDestination = (route: string, session: FinanceSession): str
     paid_refund_link: ['allocation-oak-refund1200', 'invoice'],
   }
   const linked = completed[route]
-  if (linked && session.records.business.allocations[linked[0]]?.linked) return linked[1]
+  const target = route === 'payment_link_013' ? 'inv013' : route === 'supplier_pay_confirm' ? 'sp224' : 'inv014'
+  const balance = settlements(session, target)
+  if (linked && (route.includes('refund') ? balance.refundable === 0 : balance.due === 0)) return linked[1]
   if (route === 'invoices_no_matches') return 'invoices'
   if (route === 'suppliers_no_matches') return 'suppliers'
   if (route === 'invoice_overdue' && settlements(session, 'inv013').due === 0) return 'invoice_013_paid'
@@ -150,6 +152,12 @@ export const businessDestination = (route: string, session: FinanceSession): str
   if (['invoice_paid', 'invoice_credited', 'paid_invoice_credited'].includes(route)) return 'invoice'
   if (route === 'invoice_015_current' || route === 'invoice_design_current' || route === 'invoice_remainder_current') return invoiceHome(session)
   const canonical = invoiceHome(session)
+  const b = session.records.business
+  if (b.invoices.inv015.deleted && invoiceForScreen(route, session) === 'inv015') {
+    if (b.invoiceDraft.deleted || !invoiceEditorScreens.includes(route)
+      && !(route === 'invoice_preview' && b.preview && !b.preview.deleted)) return 'invoices'
+    return route
+  }
   if (['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft',
     'invoice_issued', 'invoice_design_issued', 'invoice_remainder_issued', 'invoice_015_paid',
     'invoice_design_paid', 'invoice_remainder_paid', 'invoice_015_cancelled'].includes(route)) return canonical
