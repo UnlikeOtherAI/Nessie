@@ -81,7 +81,9 @@ const cases = [
       const text = await page.locator('[data-finance-screen]').innerText()
       const agent = text.split('\n').map(line => line.trim()).filter(Boolean)
       const actor = agent[agent.indexOf('Agent:') + 1]
-      return { pass: actor === 'CFO', detail: `Conversation opened from the CFO request names "${actor}"` }
+      const message = text.includes('Which receipts need review?')
+      return { pass: actor === 'CFO' && message,
+        detail: `Conversation opened from the CFO request names "${actor}"; sent text echoed: ${message}` }
     },
   },
   ...['card_payment_recorded', 'import_duplicate_included', 'calendar_power_payment'].map(screen => ({
@@ -93,6 +95,17 @@ const cases = [
       return { pass: fit.sw <= fit.cw + 1, detail: `"${title(screen)}" needs ${fit.sw}px, has ${fit.cw}px` }
     },
   })),
+  {
+    id: 'upload-distinguishes-local-and-sample-files', widths: [1280, 390], source: ['upload'],
+    run: async ({ start, page }) => {
+      await start('upload')
+      await page.locator('input[type="file"]').setInputFiles({ name: 'my-local-file.pdf',
+        mimeType: 'application/pdf', buffer: Buffer.from('%PDF mock input') })
+      const notice = await page.getByRole('status').filter({ hasText: 'This mock continues with the sample files' }).count()
+      const samples = await page.getByRole('heading', { name: 'Sample files used by this mock', exact: true }).count()
+      return { pass: notice === 1 && samples === 1, detail: `Local-only notice: ${notice}; sample section: ${samples}` }
+    },
+  },
   {
     id: 'failure-alert-is-announced-as-alert', widths: [1280, 390], source: ['receipt_failed'],
     run: async ({ start, page }) => {
@@ -137,7 +150,7 @@ try {
       try {
         const outcome = await item.run(helpers)
         results.push({ id: item.id, width, source: item.source, ...outcome })
-        if (!outcome.pass) await page.screenshot({ path: resolve(output, `${item.id}-${width}.png`), fullPage: true, animations: 'disabled' })
+        await page.screenshot({ path: resolve(output, `${item.id}-${width}.png`), fullPage: true, animations: 'disabled' })
       } catch (error) {
         results.push({ id: item.id, width, source: item.source, pass: false, detail: String(error).split('\n')[0] })
       }

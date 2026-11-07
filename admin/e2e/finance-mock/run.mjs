@@ -35,6 +35,7 @@ try {
         return images.filter(image => !image.naturalWidth).map(image => image.alt)
       })
       assert.deepEqual(brokenImages, [], `${id}: source images must load`)
+      await page.evaluate(() => document.fonts.ready)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false, `${id}: overflow at ${width}`)
       await page.screenshot({ path: resolve(output, `${id}-${width}.png`), fullPage: true, animations: 'disabled' })
       results.push({ id, width, status: 'rendered' })
