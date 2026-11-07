@@ -64,6 +64,24 @@ Writable empty folders name the actual translated New action.
 
 ## Verification
 
+Browser reload now restores narrow Documents navigation projections before live
+root, space, project Docs, agent Docs, Latest and Shared reads finish. Canonical permissions,
+memberships, versions and bodies remain live. Cached trees cannot enable write
+actions. The shared-root summary patcher recognizes both the current
+`summaries/shared` key and the existing full-list spelling, including saved trees.
+Transient directory failures retry without another event. Reconnect/foreground
+reconciliation keeps rows mounted, and native pull-to-refresh uses the selected
+team's QueryClient rather than the outer session client.
+
+Run `test:channel-doc-cache` and `test:ui:channel-doc-cache` through Turbo with
+`--filter=@nessie/admin`, then local headless `test:e2e:channel-doc-cache` on this
+worktree's ports. These admin tests use controlled HTTP/WebSocket data and need
+no database. They prove restoration during held reads at 1280/390 px, mutation
+snapshot safety, narrow refusal retirement, exact-read recovery, gap catch-up
+and iOS/Android bridge touch refresh. They do not prove installed native binaries
+or real API entitlement behavior. Matching screenshots and the exercised base
+are recorded in [cache evidence](../evidence/channel-doc-cache/README.md).
+
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
 and clean up their own organisation. The listing regression compares the old

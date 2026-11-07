@@ -1,5 +1,5 @@
 import { sha256Hex } from '../lib/sha256-hex'
-import { hashKey, type QueryKey } from '@tanstack/react-query'
+import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationSummarySchema, AgentDmNavigationRecordSchema,
   FavoriteRecordSchema, PaginationMetaSchema,
@@ -7,7 +7,7 @@ import {
   SavedProjectDirectoryEntrySchema, type MeResponse,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import { READ_CACHE_KEY } from '../lib/read-query-cache'
+import { READ_CACHE_KEY, type ReadRetirement } from '../lib/read-query-cache'
 import { scopedContentStorageKey, teamContentKey } from '../lib/team-content-context'
 import { agentKeys } from '../facades/agents/keys'
 import { channelKeys } from '../facades/channels/keys'
@@ -20,6 +20,7 @@ import {
 } from '../lib/navigation-read-projections'
 import { userKeys } from '../facades/users/keys'
 import { executorKeys } from '../facades/executors/keys'
+import { projectSavedKnowledgeRead } from '../facades/knowledge/navigation-cache'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 
@@ -58,7 +59,8 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     if (typeof key[1] === 'string' && PER_AGENT_READS.has(key[2])) return [[agentKeys.all[0], key[1]]]
     return [agentKeys.all]
   }
-  if (key[0] === channelKeys.all[0]) return [channelKeys.all, agentKeys.all]
+  if (same(key, channelKeys.all)) return [channelKeys.all, agentKeys.all]
+  if (key[0] === channelKeys.all[0]) return [key]
   if (key[0] === projectKeys.all[0]) return [projectKeys.all, taskKeys.all]
   if (key[0] === taskKeys.presentedAll[0]) return [taskKeys.presentedAll, taskKeys.all]
   // The board endpoint returns 404 for both a missing board and lost project
@@ -68,6 +70,20 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     && same(key, taskKeys.forBoard(key[1], key[3]))) return [taskKeys.forProject(key[1]),
     taskKeys.forProject(), taskKeys.listedAll, taskKeys.ticketSearchAll]
   return [key]
+}
+
+/** A single room's refusal removes that doorway, without retiring other rooms. */
+export const retireDeniedRead = (client: QueryClient, key: QueryKey): ReadRetirement => {
+  const id = key[2]
+  if (typeof id !== 'string' || !same(key, channelKeys.detail(id))) return { families: [], revisions: [] }
+  return {
+    revisions: [channelKeys.all, channelKeys.navigation, channelKeys.agentNavigation].map(queryKey => ({
+      key: queryKey,
+      update: (rows: unknown) => Array.isArray(rows) ? rows.filter(row => row.id !== id) : rows,
+    })),
+    families: client.getQueryCache().getAll().filter(query => query.queryKey[0] === agentKeys.all[0]
+      && query.queryKey[2] === 'conversations' && query.queryKey[4] === id).map(query => query.queryKey),
+  }
 }
 const ConversationPagesSchema = z.object({
   pages: z.array(z.object({
@@ -117,7 +133,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   else if (typeof key[1] === 'string' && typeof key[3] === 'string'
     && same(key, taskKeys.boardCards(key[1], key[3]))) schema = SavedBoardCardsSchema
   const result = schema?.safeParse(data)
-  return result?.success ? result.data : undefined
+  return result?.success ? result.data : projectSavedKnowledgeRead(key, data)
 }
 
 /** Live admission determines the binding; the stored scope never carries authority fields. */

@@ -681,6 +681,16 @@ cover Board, Dashboard, Clients, native withdrawal and worker continuations.
 
 ## Live directory rows
 
+Channels/Documents cache restoration and recovery use admin
+`test:channel-doc-cache` (unit), `test:ui:channel-doc-cache` (local component
+rendering), and local headless `test:e2e:channel-doc-cache`. The first two run
+through Turbo with `--filter=@nessie/admin`. The browser fixture runs on the
+assigned worktree ports and exercises 1280/390 px plus iOS/Android bridge touch
+refresh. No database, native build or production access is needed for this
+client-only gate. See [Documents menu loading](document-menu-loading.md) and
+[screenshot evidence](../evidence/channel-doc-cache/README.md). UI tasks never
+run in CI.
+
 `test:live-directory` through Turbo on `@nessie/admin` and `@nessie/api`, with
 `DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
 refusal, late results after a team switch, coalesced subscribers, edits during

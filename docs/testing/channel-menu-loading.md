@@ -62,9 +62,13 @@ conversation opening at 1280×800 and 390×844. `CHANNEL_MENU_EVIDENCE_DIR`
 selects the screenshot/result directory. The fixtures contain no production
 content or credentials.
 
-Reload snapshot projection belongs to MENU-D in the
-[run checklist](../plans/2026-10-16-menu-loading.md). A successful cold/menu
-journey does not prove summary restoration before held responses. The final
-integrated read-cache suite must prove that separately. The user's original
-session-specific miss has not yet been reproduced; existing baseline cache
-restoration worked in a controlled diagnostic.
+The local headless admin `test:e2e:channel-doc-cache` gate separately proves
+reload restoration with all five expanded agent summary reads held on desktop
+and phone. It also refuses one obsolete room and checks that other channels and
+their summaries remain visible. The unit `test:channel-doc-cache` gate covers
+403/404 retirement during a pending mutation without saving optimistic edits.
+The same browser gate checks missed document updates after WebSocket reconnect,
+transient exact-read recovery and native bridge pull/foreground refresh. These
+checks exercise controlled boundaries, not the person's installed session.
+The shared cache bounds, live authority and lack of a server delta cursor are
+documented in [saved reads](../navigation/content-and-drafts.md#saved-reads-and-freshness).
