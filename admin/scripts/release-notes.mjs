@@ -3,6 +3,7 @@ import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const hash = (text) => createHash('sha256').update(text).digest('hex')
+const newest = (a, b) => a.id === b.id ? 0 : a.id < b.id ? 1 : -1
 export const NOTE_PATH = /^([0-9]{4})[/]([0-9]{2})[/]([0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*)[.]json$/
 
 export const validateReleaseNote = (note, path) => {
@@ -33,7 +34,7 @@ export const readReleaseNotes = async (directory) => {
     }
   }
   await visit()
-  return notes.sort((a, b) => b.id.localeCompare(a.id))
+  return notes.sort(newest)
 }
 
 /** Source entries stay independent; immutable objects and monthly indexes are deduplicated. */
@@ -46,7 +47,7 @@ export const compileReleaseNotes = (notes) => {
     objects.set(sha256, bytes)
     return sha256
   }
-  for (const note of [...notes].sort((a, b) => b.id.localeCompare(a.id))) {
+  for (const note of [...notes].sort(newest)) {
     const month = note.date.slice(0, 7)
     if (!months.has(month)) months.set(month, [])
     months.get(month).push({ id: note.id, sha256: add(note) })
