@@ -43,6 +43,12 @@ class VaultAuthority {
 
   async read(prisma: VaultAuthorityDb): Promise<Standing> {
     if (this.#deadline <= Date.now() || this.#binding !== bindingOf(this.actor)) throw new SecretVaultAuthorityError()
+    const organization = await prisma.organization.findUnique({ where: { id: this.standing.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization || (organization.externalOrgId !== null && !organization.externalOrgId.trim())
+      || (organization.externalOrgId === null) !== (this.standing.subject === null)) {
+      throw new SecretVaultAuthorityError()
+    }
     const current = await consumeActorHumanAuthority(prisma, this.actor)
     if (current.status !== 'allowed') throw new SecretVaultAuthorityError(current.status === 'unavailable' ? 503 : 403)
     const { entitlements } = current
