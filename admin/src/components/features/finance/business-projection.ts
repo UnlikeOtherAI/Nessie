@@ -216,8 +216,9 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
       layout: { separators: 'between' }, children: suppliers.map(item => financeRecordRow(
         `${id === 'supplier_picker' ? 'business-pick-supplier-' : 'business-supplier-'}${item.id}`, item.name,
         `${item.category} · ${item.currency}`, item.id === 'power' ? `${money(settlements(session, 'sp224').due)} due`
-          : item.id === 'office' && !session.state.office_deleted
-            ? `${money(Math.round(Number(session.records.office.total) * 100) - 1200)} after credits` : '',
+          : item.id === 'office'
+            ? `${money((session.state.office_deleted ? 0 : Math.round(Number(session.records.office.total) * 100))
+              - 1200)} after credits` : '',
         id === 'supplier_picker' ? b.pickerOrigin ?? 'receipt_review'
           : item.id === 'power' ? 'supplier_power' : item.id === 'eurotrain' ? 'supplier_eurotrain'
             : item.id === 'cafe' ? 'supplier_cafe' : 'supplier')) }])
@@ -234,8 +235,9 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
     ])]
     if (supplierId === 'office' && !session.state.office_deleted) rows.push(financeRecordRow('business-office-document',
       `${office.supplier} · ${office.reference}`, `${office.date} · ${office.category}`, financeMoney(office.total ?? '120.00'),
-      session.state.office_ready ? 'receipt_ready_linked' : 'receipt_review'),
-    financeRecordRow('business-office-credit', 'OfficeLab · CN-1082', 'Credit note', '-£12.00', 'credit_note'))
+      session.state.office_ready ? 'receipt_ready_linked' : 'receipt_review'))
+    if (supplierId === 'office') rows.push(financeRecordRow('business-office-credit',
+      'OfficeLab · CN-1082', 'Credit note', '-£12.00', 'credit_note'))
     if (supplierId === 'power') rows.push(financeRecordRow('business-power-bill', 'SP-224', 'Studio Power',
       `${money(settlements(session, 'sp224').due)} due`, 'supplier_bill'))
     if (supplierId === 'cafe') rows.push(financeRecordRow('business-cafe-document', 'HC-018', 'Harbour Cafe', '£24.60', 'receipt_ready'))

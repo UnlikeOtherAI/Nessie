@@ -66,6 +66,9 @@ visibility bindings, not inputs to settlement calculations.
   destination balance, and leaves unused cash unallocated. Repeating the same
   allocation has no additional effect. A payment supporting an already recorded
   refund cannot be detached and make that refund inconsistent.
+  Allocating cash left after a partial reallocation creates a separate retained
+  allocation ID referencing the same movement; it does not overwrite the other
+  invoice's allocation.
 - `businessFieldValues` / `setBusinessField` connect the existing form renderer
   to the typed drafts. `invoiceFieldErrors` uses the existing `FormField` error
   wiring. `reduceBusinessRecord` accepts the pre-command session for scoped team
@@ -105,7 +108,7 @@ and shared guide/README changes.
 - `DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/finance_pure_tests`
   exported for `pnpm exec turbo run test:finance-session --filter=@nessie/admin
   --concurrency=2`. This is a pure-state suite; **no database coverage** is claimed.
-  The final focused suite passes **44 tests**, including **21 business tests**.
+  The final focused suite passes **47 tests**, including **24 business tests**.
 - Focused ESLint covers owned domain modules, changed shared wiring, tests and
   local browser scripts. A standalone strict TypeScript check covers
   `business-record.ts` and the domain test graph, not the admin project.
@@ -122,8 +125,9 @@ and shared guide/README changes.
   lifecycles, EUR preview, issuer settings, reminder, cancellation reason,
   merge/keep-separate, supplier creation from a receipt picker, existing incoming
   and outgoing cash allocation, and supplier credit-note refund linking.
-  The final replay passes **48 captured states**, 24 at each width, including
-  the ordinary overage doorway and empty Overdue payables choice.
+  The completed 48-state replay covers the ordinary overage doorway and empty
+  Overdue payables choice. The final replay also exercises creating a new draft
+  after deletion; its exact revision, state count and outcomes are in `results.json`.
 - The server resolves only this tree's source dependencies and uses admin 6655;
   API 6654 remains unused. It verifies served HTML contains `@vite/client`, then
   closes its server/browser in `finally`. The browser asserts no `/api/` requests,
@@ -181,3 +185,9 @@ forms/table/paging/header/Help/overlay use and translated Nessie controls. Brows
 verification found and fixed a supplier-control ID collision and same-screen
 confirmation selection reset; both have regression coverage. No other worker's
 reducers, delivery ledger or shared guide was edited.
+
+The final deletion/cash review also added regressions for New after draft
+deletion, retirement of deleted draft previews, an independent supplier credit
+surviving purchase deletion, and allocation of cash left after moving a partial
+allocation. A deleted draft becomes editable only through New or Restore; old
+draft document aliases remain retired until that explicit action.
