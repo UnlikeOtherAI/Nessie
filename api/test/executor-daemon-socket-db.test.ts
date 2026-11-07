@@ -49,9 +49,15 @@ dbTest('the doorbell triggers wake the replica holding the executor, at commit, 
     const otherExecutor = randomUUID()
     const right = replica([otherExecutor])
     try {
-      // Let both LISTEN connections take effect before anything is written.
-      await pause(500)
+      // Let both LISTEN connections take effect before anything is written. A
+      // LISTEN taking effect may have missed a notification, so it wakes every
+      // socket for every topic once; then the slate is clean.
+      await pause(1_000)
       const mine = left.wakes.get(executorId)!
+      for (const wakes of [mine, right.wakes.get(otherExecutor)!]) {
+        assert.deepEqual(wakes, [{ topics: ['commands', 'session_views', 'heartbeat'], viewer: false }])
+        wakes.length = 0
+      }
       await world.createCommand('leased')
       const sessionId = randomUUID()
       await prisma.executorHostSession.create({ data: {
