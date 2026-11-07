@@ -122,10 +122,10 @@ export const useOverlay = ({
     priority: OVERLAY_BACK_PRIORITY[layerKind],
   })
 
-  // A modal covers the document, so any native chrome placed over the page
+  // Modal and blocking dialogs cover the document, so native chrome over the page
   // beneath it is pointing at something the reader can no longer see.
   useEffect(() => {
-    if (!live || kind !== 'modal') return undefined
+    if (!live || (kind !== 'modal' && kind !== 'blocking')) return undefined
     return holdNativeChromeSuspended()
   }, [kind, live])
 

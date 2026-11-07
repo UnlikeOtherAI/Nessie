@@ -11,7 +11,9 @@ An overlay is one of four kinds — **Modal**, **Sheet**, **Popover**, **Card**
 modal, or the attachment viewer opened from inside one — a screenshot in the
 thought-process dialog, or a file in the ticket dialog's Attachments or its
 comments, `useAttachmentViewer(token, { blocking: true })` — since two modals
-tie on layer and Back and the one beneath would win). Each
+tie on layer and Back and the one beneath would win). App update decisions
+also use blocking so the shared Help/assistant rail cannot sit above their
+scrim or intercept the update decision. Each
 kind has one layer, one Back precedence and one motion, declared
 once in `navigation/overlay.ts` and mirrored as tokens:
 
@@ -206,7 +208,9 @@ edge-anchored over a scrim.
 
 `Dialog.dismissDisabled` also disables and dims the close button and removes
 it from keyboard navigation; the scrim, Escape and Back remain refused through
-the same overlay gate. `ConfirmDialog` can separately disable its confirm action
+the same overlay gate. If a focused control becomes disabled or is removed,
+the focus trap returns focus to its panel when the browser drops it onto the
+page body. A newer overlay that already owns focus keeps it. `ConfirmDialog` can separately disable its confirm action
 while keeping Cancel available, and can opt into stacked phone actions for long
 translated labels. These options do not change ordinary confirmation layouts.
 
