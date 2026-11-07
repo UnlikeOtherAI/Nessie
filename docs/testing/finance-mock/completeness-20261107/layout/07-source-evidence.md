@@ -7,7 +7,7 @@ This is a layout review of **27 pages / 54 desktop and phone layouts**, not a fu
 ## Ownership and evidence
 
 - Owned worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-217ca2d8`.
-- Branch: `t3/217ca2d8`.
+- Starting branch: `t3/217ca2d8`; delivery branch: `t3/finance-layout-review`.
 - Starting HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50`.
 - Assigned report: `docs/testing/finance-mock/completeness-20261107/layout/07-source-evidence.md`.
 - External analysis only: `D:\BuildArtifacts\nessie\finance-completeness-20261107\layout-review\07-source-evidence`.
@@ -206,9 +206,9 @@ Explicit structural no-change decisions:
 
 ## Limits and handoff
 
-At the last evidence check for this draft, every assigned B page/width was available and all **59 segments** were inspected. No B visual gap remains. The B partial manifest reports segment geometry; its revision attribution here follows the coordinator's stated baseline. The earlier A phone first fold for `linked_receipt_edit` did not show the entire form; B phone segments 0 and 1 close that gap.
+At the final evidence checkpoint, every assigned B page/width was available and all **59 segments** were inspected. No B visual gap remains. The completed `B\results.json` confirms `sourceRevision: edfd19611e5fc4f5a8ca204300c59ac8f636d802`; its capture-harness `revision` is `4ecd9d758e0b87b871e4961e3c43192e6f866401`. These are distinct provenance fields. The earlier A phone first fold for `linked_receipt_edit` did not show the entire form; B phone segments 0 and 1 close that gap.
 
-**Copy-cleaned C captures were not available at that check.** All 27 assigned IDs, at both 1280 and 390, remain unverified at source `28ae7f94a73a8b2800e1033e348d0b7837ee99d8` by image. Their expected segment lists cannot be asserted before the C manifest exists. This report distinguishes committed target-source confirmation from baseline visual evidence; it does not claim a final before/after acceptance.
+**No assigned copy-cleaned C capture was available at that check.** The C sweep had begun for other groups; its partial manifest had not yet reached any group 07 page. All 27 assigned IDs, at both 1280 and 390, remain unverified at source `28ae7f94a73a8b2800e1033e348d0b7837ee99d8` by image. Their expected segment lists cannot be asserted before their C records arrive. This report distinguishes committed target-source confirmation from baseline visual evidence; it does not claim a final before/after acceptance.
 
 No live browser interaction, arbitrary data entry, provider operation or money action was run by this reviewer. Proposed main/recovery checks above are the coordinator's implementation verification, not executed test claims. No dependency installation, build, typecheck, database, API/native server, Vite sweep or native build was started. ChatterBox registration/inbox tools were not available. No subdelegation, PR, merge or watch was performed.
 
