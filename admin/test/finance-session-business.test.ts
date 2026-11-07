@@ -339,6 +339,7 @@ test('saved numbering seeds the next draft and issuing snapshots the issuer exac
   session = field(session, 'invoice_settings', 'input_2478', 'BILL-')
   session = field(session, 'invoice_settings', 'input_2479', '090')
   session = execute(session, 'invoice_settings', 'button_2482').session
+  assert.equal(session.fields['invoice_settings:input_2479'], undefined)
   session = execute(session, 'invoices', 'button_6764').session
   assert.equal(session.records.business.invoiceDraft.reference, 'BILL-090')
   assert.equal(selectInvoice(session, 'inv015').reference, 'INV-015')
@@ -348,6 +349,8 @@ test('saved numbering seeds the next draft and issuing snapshots the issuer exac
   assert.equal(session.records.business.settings.input_2479, '091')
   session = field(session, 'invoice_settings', 'input_2473', 'Later issuer')
   session = execute(session, 'invoice_settings', 'button_2482').session
+  assert.equal(session.records.business.settings.input_2479, '091')
+  assert.equal(session.fields['invoice_settings:input_2473'], undefined)
   assert.match(view(session, 'invoice_issued_preview'), /Original issuer/)
   assert.doesNotMatch(view(session, 'invoice_issued_preview'), /Later issuer/)
 })
