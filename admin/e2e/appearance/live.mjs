@@ -14,6 +14,8 @@ let browser
 try {
   admin = await startAdmin({ workspaceSources: true })
   const seed = await seedTeam(api)
+  await call('/api/auth/me/navigation-sections', { token: seed.token, method: 'PATCH',
+    body: { teamId: seed.team.id, order: [] } })
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
   await warmAdmin(browser, '/settings/appearance')
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })

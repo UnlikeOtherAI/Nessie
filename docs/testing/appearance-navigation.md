@@ -76,3 +76,50 @@ mobile/test/appearance-native/NativeAppearanceTests.swift`, then run
 simulator. It changes the order through Appearance, inspects the actual native
 tab positions, adds and moves a project shortcut, and opens it. This fixture and
 runner are local-only and are never packaged or published.
+
+## Verification recorded on 7 November 2026
+
+The application changes are revision `a5ee8788be6ebb6f29243c5bdd0e840f65fcaab5`;
+later commits refine only verification and evidence. Maxis passed the four-package
+focused Turbo gate against an isolated PostgreSQL database, the admin/mobile/schema
+ordinary unit suites, changed-package lint and typechecks, translations, navigation
+gates and the shared table's two rendering checks. Headless Chromium passed the
+1280/390 Appearance journey, the real PostgreSQL-backed settings doorway and
+shortcut journey, and the existing mobile navigation journey in all seven locales.
+The live journey resets only its exclusive test account through the supported API
+before repeating the save/reload flow.
+
+On dictator, an existing iPhone 16 Pro Max simulator running iOS 26.5 passed the
+standalone XCTest journey at verification revision `f012876d42`: one test, zero
+failures, 39.680 seconds. It inspected native tab positions after a move, added and
+moved Website launch to the first position, opened it and found the project's Docs
+tile. The compatible build-25 simulator container's executable SHA-256 was
+`f73768ae4f883b1250f1e602e686c1df308b3210f8c1a4d4f89e5b3064542b4e`;
+the task's exported iOS JavaScript SHA-256 was
+`849db96d7b97b452f02821583c032ddb741c6717f1adf61df945b49cb041aea9`.
+The previously installed simulator app was restored afterwards.
+
+On Maxis's existing Android 15 emulator, the local candidate inherited the order
+saved by the iPhone and a Channels move changed the actual native tab positions.
+Its compatible native container came from `02b5acd90951e867053bda5105be6adb29d6b9b5`;
+the task-bundle APK SHA-256 was
+`149c4eb707ba1ec0ed56c67a6d670d7bb5aaaa9246cc620d3fa29ba391c0df6f`.
+After the fixture server restarted, the final Android shortcut/overflow rerun
+remained on connection recovery; those Android interactions are not claimed as
+passed. Initial system permission and unresponsive-app prompts also needed
+handling. Neither platform candidate is a redistributable release: both point at
+the loopback-only fixture. Physical devices and a release installation were not
+tested.
+
+The committed PNGs in `appearance-navigation/` cover only visibly changed states.
+Web Before images are the actual base revision `1a74bc3ff5c12ea78caa673d4d0b6aee5678a5ce`,
+with matching widths and default theme. Sections, picker, save failure and shortcut
+states have no prior equivalent. Native images show the new personal order and
+shortcut state, not an alleged base screenshot.
+
+The visual review prompted the app-icon explanation, the save status above the
+table, explicit saved-order restoration wording, distinct shortcut icons, the
+all-projects-added explanation, consistent Docs labels, a desktop Search doorway
+and removal-button tooltip. The shared anchored dropdown remains the requested
+custom HTML selector; selecting an option closes it and exposes Add shortcut.
+Existing theme-label clipping and shared card/table headings were left unchanged.
