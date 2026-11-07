@@ -108,7 +108,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
       }
       movement.splits = ledger.splitDraft.splits
     }
-    if (!ledger.submissions[screen]) session = commitLedgerMovement(session, movement)
+    if (!financeMovement(session, id, true)) session = commitLedgerMovement(session, movement)
     session = finishLedgerDraft(updateLedger(session, { selectedMovementId: id, splitDraft: undefined,
       movementOrigin: 'transactions' }), screen, id)
     destination = 'transaction'
@@ -126,7 +126,8 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
     const id = ledgerDraftId(session, screen)
-    if (!ledger.submissions[screen]) session = commitLedgerMovement(session, { id, payee, date, accountId: account.id,
+    if (!financeMovement(session, id, true)) session = commitLedgerMovement(session,
+    { id, payee, date, accountId: account.id,
       account: account.name, currency: account.currency,
       amount: ledgerAmount(income ? amount : -amount, account.currency),
       category: income ? 'Client income' : 'Other expenses', kind: income ? 'income' : 'expense', reference: '',

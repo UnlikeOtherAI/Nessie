@@ -1,5 +1,5 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { financeAccount, financeAccounts, accountBalanceMinor, ledgerAmount, ledgerDate, ledgerMinor,
+import { financeAccount, financeAccounts, financeMovement, accountBalanceMinor, ledgerAmount, ledgerDate, ledgerMinor,
   ledgerDraftId, finishLedgerDraft, ledgerFailure, updateLedger, commitLedgerMovement, clearLedgerFields,
   type LedgerAccount } from './ledger-model'
 
@@ -65,7 +65,8 @@ export const reduceLedgerAccounts = (command: FinanceCommand, result: FinanceTra
     const date = get('ledger-adjustment-date', '2026-11-04')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
     const id = ledgerDraftId(session, screen)
-    if (!ledger.submissions[screen]) session = commitLedgerMovement(session, { id, payee: reason, reference: '',
+    if (!financeMovement(session, id, true)) session = commitLedgerMovement(session,
+    { id, payee: reason, reference: '',
       date, accountId: account.id, account: account.name, currency: account.currency,
       amount: ledgerAmount(minor - accountBalanceMinor(session, account.id, date), account.currency),
       category: 'Balance adjustment', kind: 'adjustment', note: reason, history: [`Balance corrected to ${amount}: ${reason}`] })
