@@ -623,6 +623,7 @@
     "projectManagerError": "Impossibile aprire il responsabile di progetto. Riprova."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Rimuovi un’altra scorciatoia di progetto in questo team per aggiungere questa.",
     "navigationShortcut": "Aggiungi alla barra laterale/delle schede",
     "navigationShortcutError": "Impossibile salvare la scorciatoia. Riprova.",
     "permission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono modificarne le impostazioni.",

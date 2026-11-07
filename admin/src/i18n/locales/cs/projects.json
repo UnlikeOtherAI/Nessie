@@ -625,6 +625,7 @@
     "projectManagerError": "Projektového manažera se nepodařilo otevřít. Zkuste to znovu."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Chcete-li přidat tuto zkratku, odeberte jinou zkratku projektu v tomto týmu.",
     "navigationShortcut": "Přidat na postranní panel / lištu karet",
     "navigationShortcutError": "Zkratku se nepodařilo uložit. Zkuste to znovu.",
     "permission": "Nastavení mohou měnit pouze členové projektu nebo vlastník či správce organizace.",

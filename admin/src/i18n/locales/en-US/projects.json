@@ -623,6 +623,7 @@
     "projectManagerError": "Could not open Project Manager. Try again."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Remove another project shortcut in this team to add this one.",
     "navigationShortcut": "Add to sidebar/tab bar",
     "navigationShortcutError": "Could not save the shortcut. Please try again.",
     "permission": "Only members of this project, or an organization owner or admin, can change its settings.",

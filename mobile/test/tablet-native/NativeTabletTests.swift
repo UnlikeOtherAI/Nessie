@@ -103,6 +103,16 @@ final class NativeTabletTests: XCTestCase {
         capture("project-shortcut-more")
     }
 
+    func testCaptureProjectGeneralBefore() {
+        continueAfterFailure = false
+        app.launch()
+        let section = app.webViews.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS[c] %@", "Name and description")
+        ).firstMatch
+        XCTAssertTrue(section.waitForExistence(timeout: 90), app.debugDescription)
+        capture("project-general-before")
+    }
+
     func testPhoneTabs() {
         continueAfterFailure = false
         app.launch()

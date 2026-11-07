@@ -3,8 +3,10 @@
 Project settings → General owns the personal “Add to sidebar/tab bar” switch.
 It uses the shared Switch and saves `navigationProjects` through the existing
 account preferences API. Any reader who can open the project can choose their
-own shortcuts; shared project-edit permission is not required. Only up to twenty
-stable project IDs are stored in this preference, not project identity data.
+own shortcuts; shared project-edit permission is not required. The preference
+maps stable team IDs to up to twenty project IDs, without project identity data.
+Saving cleans inaccessible IDs in the selected team while retaining other teams'
+choices, so revoked projects cannot exhaust the team's shortcut slots.
 
 The selected team's live project list resolves those IDs. Missing, archived or
 inaccessible projects do not become navigation entries. Names and pictures come
