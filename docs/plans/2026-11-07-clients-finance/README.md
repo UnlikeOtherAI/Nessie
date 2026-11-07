@@ -35,7 +35,9 @@ Source revision: a18ffeb1d824366be32cdbd379e318d133e92863, inspected on 7 Novemb
 | Identity and tenancy | [Team model](../../standards/team-model.md) | Selected team remains the boundary for reads, links, writes, caches, exports, jobs and model inputs |
 | Earlier Finance design | [Finance proposal](../2026-11-04-finance/README.md) | Preserve its evidence/payment separation and customer-ownership intent; some current-behaviour and rollout prose predates the mock implementation |
 
-The CRM standard's directory introduction discusses entitled teams, while the project-wide selected-team rule forbids showing another team's data. The integration must verify the actual service guard and follow the selected-team rule. It must not silently extend a broad directory read into Finance. This discrepancy is an explicit discovery item.
+The CRM standard's directory introduction still describes entitled teams broadly. The full source chain is narrower: createCrmRecordService.list → listVisibleCustomerAuthorities → visibleCommsTeamIds admits only actor.tenant.teamId after live membership checks. The optional query filter cannot expand that set. Finance must preserve this existing guard, pin its requests to the selected team and refuse mismatched link/write scope. Correct the stale prose when implementing this boundary; do not invent a confirmed cross-team leak or duplicate the access system.
+
+Read the [decision register](decisions.md) and [detailed evaluation checklist](evaluations.md) alongside this plan.
 
 ## Proposed authority and data contract
 
