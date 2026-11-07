@@ -212,6 +212,7 @@ export const applyInboundItemInTransaction = async (
     await tx.taskExternalLink.update({
       where: { id: existing.id },
       data: {
+        inboundFingerprint: fingerprint,
         externalUpdatedAt: new Date(item.updatedAt),
         lastInboundAt: new Date(),
         remoteStateId: item.stateId,
@@ -387,6 +388,7 @@ export const applyInboundItemInTransaction = async (
     localAgentAssignment,
     remoteDeletedAt: providerArchived ? new Date() : null,
     inboundFingerprint: fingerprint,
+    ...(!config && !echo ? { outboundFingerprint: null } : {}),
     lastInboundAt: new Date(),
   }
   await tx.taskExternalLink.upsert({
