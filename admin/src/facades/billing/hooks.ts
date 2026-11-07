@@ -9,6 +9,7 @@ import type {
   BillingCreditsV1,
   BillingCustomerLocale,
   BillingHostedRedirectResponse,
+  BillingModeBoundAction,
   BillingRecurringAddonCancellationConfirmationV1,
   BillingRecurringAddonCancellationPreviewV1,
   BillingRecurringAddonsV1,
@@ -25,6 +26,7 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { billingApiUrl, useBillingLocale } from './presentation'
+import { isBillingContextError } from './action-errors'
 
 type BillingSessionScope = {
   organizationId: string
@@ -178,6 +180,15 @@ const invalidateFunding = (
   void queryClient.invalidateQueries({ queryKey: billingKeys.capability })
 }
 
+const useBillingActionRefusal = () => {
+  const queryClient = useQueryClient()
+  return (error: unknown) => {
+    if (isBillingContextError(error)) invalidateFunding(queryClient)
+  }
+}
+
+const displayedContext = (action: BillingModeBoundAction) => ({ billing_context: action.billing_context })
+
 /** All hosted funding actions share one native/browser handoff and mutation error path. */
 const useHostedBillingMutation = <TVariables,>(
   path: (value: TVariables) => string,
@@ -187,10 +198,12 @@ const useHostedBillingMutation = <TVariables,>(
   const apiClient = useApiClient()
   const context = useTeamContentContext()
   const locale = useBillingLocale()
+  const onError = useBillingActionRefusal()
   return useMutation<BillingHostedRedirectResponse, unknown, TVariables>({
     // Every hosted billing action renders its own refusal beside it (billingActionErrorMessage), in UOA's words;
     // the app-wide toast would say a second, vaguer thing over it.
-    onError: () => undefined,
+    onError,
+    retry: false,
     mutationFn: async (value) => openBillingHostedRedirect(
       await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)),
       context, checkoutWindow?.current,
@@ -198,23 +211,29 @@ const useHostedBillingMutation = <TVariables,>(
   })
 }
 
-export const useUoaBillingCreditTopUp = (checkoutWindow?: RefObject<Window | null>) => useHostedBillingMutation<string>(
-  (offerId) => `/api/billing/credits/top-ups/${offerId}`, undefined, checkoutWindow,
+export const useUoaBillingCreditTopUp = (checkoutWindow?: RefObject<Window | null>) => useHostedBillingMutation<
+  BillingModeBoundAction & { offerId: string }
+>(
+  ({ offerId }) => `/api/billing/credits/top-ups/${offerId}`, displayedContext, checkoutWindow,
 )
 
-export const useUoaBillingAutoTopUpSetup = () => useHostedBillingMutation<string>(
-  (optionId) => `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+export const useUoaBillingAutoTopUpSetup = () => useHostedBillingMutation<
+  BillingModeBoundAction & { optionId: string }
+>(
+  ({ optionId }) => `/api/billing/credits/auto-top-up/options/${optionId}/setup`, displayedContext,
 )
 
 export const useUoaBillingAutoTopUpSelect = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
-  return useMutation<void, unknown, string>({
+  const onError = useBillingActionRefusal()
+  return useMutation<void, unknown, BillingModeBoundAction & { optionId: string }>({
     // The automatic top-up dialog renders its own refusal.
-    onError: () => undefined,
-    mutationFn: (optionId) => apiClient.post(
-      billingApiUrl(`/api/billing/credits/auto-top-up/options/${optionId}/select`, locale),
+    onError,
+    retry: false,
+    mutationFn: (action) => apiClient.post(
+      billingApiUrl(`/api/billing/credits/auto-top-up/options/${action.optionId}/select`, locale), displayedContext(action),
     ),
     onSuccess: () => invalidateFunding(queryClient),
   })
@@ -224,16 +243,20 @@ export const useUoaBillingAutoTopUpDisable = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
-  return useMutation<void>({
+  const onError = useBillingActionRefusal()
+  return useMutation<void, unknown, BillingModeBoundAction>({
     // The automatic top-up dialog renders its own refusal.
-    onError: () => undefined,
-    mutationFn: () => apiClient.post(billingApiUrl('/api/billing/credits/auto-top-up/disable', locale)),
+    onError,
+    retry: false,
+    mutationFn: (action) => apiClient.post(
+      billingApiUrl('/api/billing/credits/auto-top-up/disable', locale), displayedContext(action),
+    ),
     onSuccess: () => invalidateFunding(queryClient),
   })
 }
 
-export const useUoaBillingAutoTopUpRecover = () => useHostedBillingMutation<void>(
-  () => '/api/billing/credits/auto-top-up/recover',
+export const useUoaBillingAutoTopUpRecover = () => useHostedBillingMutation<BillingModeBoundAction>(
+  () => '/api/billing/credits/auto-top-up/recover', displayedContext,
 )
 
 /** UOA chooses and verifies billing recipients; the browser supplies no target. */
@@ -249,16 +272,24 @@ export const useUoaBillingFundingRequest = () => {
   })
 }
 
-export const useUoaBillingRecurringAddonCheckout = () => useHostedBillingMutation<string>(
-  (offerId) => `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
+export const useUoaBillingRecurringAddonCheckout = () => useHostedBillingMutation<
+  BillingModeBoundAction & { offerId: string }
+>(
+  ({ offerId }) => `/api/billing/recurring-addons/offers/${offerId}/subscribe`, displayedContext,
 )
 
 export const useUoaBillingRecurringAddonCancellationPreview = () => {
   const apiClient = useApiClient()
   const locale = useBillingLocale()
-  return useMutation<BillingRecurringAddonCancellationPreviewV1, unknown, string>({
-    mutationFn: (subscriptionId) => apiClient.post(
-      billingApiUrl(`/api/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`, locale),
+  const onError = useBillingActionRefusal()
+  return useMutation<
+    BillingRecurringAddonCancellationPreviewV1, unknown, BillingModeBoundAction & { subscriptionId: string }
+  >({
+    onError,
+    retry: false,
+    mutationFn: (action) => apiClient.post(
+      billingApiUrl(`/api/billing/recurring-addons/subscriptions/${action.subscriptionId}/cancellation/preview`, locale),
+      displayedContext(action),
     ),
   })
 }
@@ -296,17 +327,20 @@ export const useUoaBillingStatement = () => {
 }
 
 export const useUoaBillingHostedAction = () => useHostedBillingMutation<
-  'portal' | 'upgrade' | { id: 'upgrade'; fixedSeatQuantity: number }
+  BillingModeBoundAction & { id: 'portal' | 'upgrade'; fixedSeatQuantity?: number }
 >(
-  (action) => `/api/billing/actions/${typeof action === 'string' ? action : action.id}`,
-  (action) => typeof action === 'string' ? undefined : { fixed_seat_quantity: action.fixedSeatQuantity },
+  (action) => `/api/billing/actions/${action.id}`,
+  (action) => ({ ...displayedContext(action), fixed_seat_quantity: action.fixedSeatQuantity }),
 )
 
 export const useUoaBillingCancellationPreview = () => {
   const apiClient = useApiClient()
   const locale = useBillingLocale()
-  return useMutation<BillingCancellationPreviewV1>({
-    mutationFn: () => apiClient.post(billingApiUrl('/api/billing/cancellation/preview', locale)),
+  const onError = useBillingActionRefusal()
+  return useMutation<BillingCancellationPreviewV1, unknown, BillingModeBoundAction>({
+    onError,
+    retry: false,
+    mutationFn: (action) => apiClient.post(billingApiUrl('/api/billing/cancellation/preview', locale), displayedContext(action)),
   })
 }
 

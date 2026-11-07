@@ -527,6 +527,9 @@
       "env": ["DATABASE_URL"],
       "cache": false
     },
+    "test:billing-mode": {
+      "dependsOn": ["^build"], "env": ["DATABASE_URL"], "cache": false
+    },
     "test:billing-statement": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
