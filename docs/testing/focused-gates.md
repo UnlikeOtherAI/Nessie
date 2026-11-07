@@ -104,10 +104,11 @@ readiness in conversation headers and the Channels menu, including bottom-right
 avatar placement for online and offline agents. Run it locally and headless;
 see [local model availability](local-ollama-agents.md).
 
-## Sidebar name resizing
+## Sidebar rows
 
 See [Docs browsing gates](focused-gates/docs-browsing.md) for filename, category,
 resize-pill and headless shrink/grow checks.
+Starred row menus use `@nessie/admin test:e2e:sidebar-menu-component` locally and headless on desktop and phone.
 
 ## Page loading
 
