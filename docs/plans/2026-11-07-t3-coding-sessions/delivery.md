@@ -16,7 +16,8 @@ not existing implementation claims.
 T01 fixes the shared protocol, source/storage mapping, receipts and capability
 ledger. T02 then extracts and composes the real session engine at the exact
 source revision, incorporating the coordinator's source-only ports proof.
-T03 repairs canonical UOA admission independently after T01. Runtime, transport
+T03 repairs existing canonical UOA readers independently; new source/grant
+backfills depend on T01's schema. Runtime, transport
 and gateway consumers start only after their required foundation commits have
 landed, from that updated integration base. Do not let twenty workers invent
 twenty incompatible command, state or environment schemas in parallel.
@@ -62,7 +63,7 @@ owner. T20 owns cross-boundary acceptance rather than all other workers' tests.
 | --- | --- | --- | --- |
 | T01 Protocol, storage and integration manifests | E `packages/protocol/src/t3-session/**`, `test/t3-session-contracts/**`; N `api/prisma/schema.prisma`, new `api/prisma/migrations/*_t3_session_foundation/**`, `packages/schemas/src/t3-session/**`. Own first-party package manifests, root workspace/lock/Turbo/CI-scope wiring and shared export/composition registration changes needed by all tranches, plus the eventual executor gitlink. Upstream vendor manifests belong to T02. | D02 agreement | Correlated typed operations, full method/command/resource ledger, source mappings, durable receipt/index schema, version negotiation and no private public-build dependency. P02/P04/P36/P37. Export the actual schema before consumers start. |
 | T02 Pinned engine source extraction and composition | E `vendor/t3-session/**`, `patches/t3-session/extraction/**`, `src/t3-session/engine/**`, `scripts/build-t3-session-engine.mjs`, `scripts/verify-t3-session-source.mjs`, `test/t3-session-source/**`, `THIRD_PARTY_NOTICES.md`. Own immutable upstream inclusion, session-only Effect layers and explicit host/credential/process interfaces. Do not implement provider/native ports belonging to T05/T10/T11. | T01; independent source-only extraction/ports proof; D01 | Public reproducible closure and original session logic, exact revision/digests/patches, real storage/history composition, no `runServer`, downloader or excluded exporters. P05/P08/P09/P35/P38 source gate. |
-| T03 UOA session authority repair | N `packages/executor-manage/src/executor-session-access.ts`, `executor-session-shares.ts`, `executor-session-changes.ts`, `executor-sharing-people.ts`, new `session-authority/**`; `api/src/routes/executor-person-displays.ts`, existing share handlers in `api/src/routes/executor-session-views.ts`; focused `test/t3-session-authority-*` in owning packages. Replace legacy local profile/membership readers and revalidate audiences. | T01 | Exact-team roster/subject references and display resolution; product-grant backfill through T01 migration interface. No duplicate identity store or org-admin private bypass. P30/P36; D05. |
+| T03 UOA session authority repair | N `packages/executor-manage/src/executor-session-access.ts`, `executor-session-shares.ts`, `executor-session-changes.ts`, `executor-sharing-people.ts`, new `session-authority/**`; `api/src/routes/executor-person-displays.ts`, existing share handlers in `api/src/routes/executor-session-views.ts`; focused `test/t3-session-authority-*` in owning packages. Replace legacy local profile/membership readers and revalidate audiences. | Existing reader repair is independent; T01 for new source/grant backfills | Exact-team roster/subject references and display resolution; product-grant backfill through T01 migration interface. No duplicate identity store or org-admin private bypass. P30/P36; D05. |
 | T04 Durable state, import and handoff | E `src/t3-session/state/**`, `src/t3-session/import/**`, `src/t3-session/ownership/**`, `test/t3-session-import/**`. Own state paths/locks, read-only source adapters, v2/v1 capture, complete catalog, provenance/native aliases, tombstones and explicit handoff journal. Existing source directories/databases remain untouched. | T01/T02; native stop/acquire interface T05/T10/T11 before executable handoff | Read-only/history phase can land first; handoff stays unavailable until its evidence is integrated. P03–P06/P19/P23; preserve sequence cutover and no imported executable outbox. |
 | T05 Native child admission and immutable runtime | E `src/t3-session/host/**`, `src/executor-child-command.ts`, `src/personal-host-execution.ts`, `src/windows-machine-host.ts`, `src/coding-session/agent-process.ts`; native custody/manifest/launch files under `native/**`, `windows-common/**`, `windows-service/**` only when actually required; platform packaging scripts that include the engine. Own native creation, supervisor lifetime, state-lock retention, payload digests and stop proof. | T01/T02 extraction ports; D03 | No mutable Node/loader/downloader escape, no arbitrary coding/terminal bypass while protected. Publish exact OS file list before splitting further. P06/P27/P38. Signing/installation is separately authorized and evidenced, never implied by compilation. |
 | T06 Executor session transport lane | E `src/t3-session/transport/**`, `src/t3-session-relay.ts`, `test/t3-session-transport/**`. Add bounded signed operation/subscription/byte transport beside the wake-only doorbell; use injected existing daemon registration through T01. | T01/T02/T05 | Cancellation, credit windows, fairness, source cursors versus relay ordinals, reconnect and epoch/generation fencing. No arbitrary local proxy. P02/P09/P10/P37. |
@@ -104,7 +105,7 @@ client routes, rather than authority to add a second browser product.
 ```mermaid
 flowchart TD
   T01[01 Protocol and storage] --> T02[02 Source extraction and ports]
-  T01 --> T03[03 UOA repair]
+  T03[03 UOA reader repair]
   T02 --> T04[04 Import and ownership]
   T02 --> T05[05 Native runtime admission]
   T05 --> T06[06 Executor transport]
@@ -199,7 +200,10 @@ ChatterBox tools and contacted no siblings.
 
 Before database gates, verify the actual isolated PostgreSQL has pgvector,
 pgcrypto and pg_trgm and that repository migrations/generation completed.
-Coordinator V01's current bounded database preparation is not yet that result.
+V01 has verified PostgreSQL 16.15, pgvector 0.8.7, pgcrypto and pg_trgm on Maxis,
+including isolated roles and negative-auth checks. Consumers must migrate their
+own separate API/worker targets before testing; no product suites ran during
+resource preparation. Preserve that bounded service through final verification.
 Set `DATABASE_URL` for Turbo or Postgres suites can silently skip. Recheck Maxis
 load/reservations and worktree ports before heavy work; no normal services in
 Fedora and no displaced existing listener. After each server start/restart,
