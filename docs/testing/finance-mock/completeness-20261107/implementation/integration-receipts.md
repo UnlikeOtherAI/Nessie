@@ -21,7 +21,12 @@ validation, line totals, canonical history, captured Ready and Harbour after
 OfficeLab deletion. These fixture checks make no backend, SSO or native claims.
 
 Visual inspection found a clipped phone receipt total inside a table. Receipt
-and schedule named facts now use the existing KeyValueList. The coordinator is
-rerunning the flows after this rendered change. Transaction creation/picking,
+and schedule named facts now use the existing KeyValueList. Final reruns at
+`353edbd6cb4811b9137317b52ad90c9d2aeee646` passed both journeys again: **40 receipt
+and 42 settings states**, no page errors, Finance API requests or document
+overflow. Both recorded clean source. The coordinator inspected the corrected
+phone receipt totals and schedule facts. Final receipts are in the external
+`integration-receipts-final` and `integration-receipts-settings-final` directories.
+The owned fixture server stopped. Transaction creation/picking,
 ledger corrections, intake/files/source bytes and the existing layout backlog
 remain open as documented in the worker report. No final PR or merge is claimed.
