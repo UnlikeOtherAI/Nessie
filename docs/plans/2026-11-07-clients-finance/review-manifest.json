@@ -75,13 +75,41 @@
     },
     {
       "round": 3,
-      "status": "in_progress",
+      "status": "complete",
       "reviewers": [
         {
           "area": "experience",
           "branch": "t3/client-finance-journey-review",
           "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bf17b359",
           "commit": "7d23528a6b44441aafd8e37a3ba9c4ed1ad0389d"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/client-finance-authority-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-1502820f",
+          "commit": "aadce10d4c7c93ccdd3aa2783847ce1a10ac0415",
+          "commits": [
+            "2441c52d8db715db6542f27e54a95a65907e3bfd",
+            "aadce10d4c7c93ccdd3aa2783847ce1a10ac0415"
+          ]
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/client-finance-discovery-1",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bc8dac52",
+          "commit": "f18bdfe55f0803632e5d8d7debbc669c2b686199"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/review-forecasting-gates",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-749ef0ab",
+          "commit": "f6b661ff160f373a499712d550592ac90e0b6f6e"
+        },
+        {
+          "area": "security",
+          "branch": "t3/round-three-security-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-d937792a",
+          "commit": "7fbd071b156996c8b6b9eb569455564d46da91d6"
         }
       ]
     }

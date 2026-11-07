@@ -104,4 +104,16 @@ Round 2 is complete: all five independent reports integrated and all findings ha
 
 ## Round 3 experience disposition
 
-[Experience review](reviews/round-3-experience.md), original 7d23528a6b44441aafd8e37a3ba9c4ed1ad0389d, found no new blocking or coherent contract defect. Prior journey findings are design-closed, while runtime/manual evidence remains outstanding. Accepted its three evaluation refinements in UI-011, UI-017 and REC-009: incomplete mandatory-field recovery, mounted rollout removal and accessible successor recovery. These refine existing cases rather than inflate the case count. The other four round 3 perspectives remain pending.
+[Experience review](reviews/round-3-experience.md), original 7d23528a6b44441aafd8e37a3ba9c4ed1ad0389d, found no new blocking or coherent contract defect. Prior journey findings are design-closed, while runtime/manual evidence remains outstanding. Accepted its three evaluation refinements in UI-011, UI-017 and REC-009: incomplete mandatory-field recovery, mounted rollout removal and accessible successor recovery. These refine existing cases rather than inflate the case count. The other four round 3 perspectives are integrated below.
+
+## Round 3 remaining dispositions
+
+| Review or finding | Decision | Evaluation |
+| --- | --- | --- |
+| Authority review | No new finding; namespace fencing, scoped remap and export-mirror issues design-closed; adapter/race evidence still required | REF-011/012, UI-015, PROVIDER-011 |
+| R3-ACCOUNTING-01 | Accepted: cumulative line and tax/residual capacity, fixed partial-credit rounding, no capacity restoration by refund/allocation reversal | MONEY-016/017 |
+| R3-FORECASTING-01 | Accepted: schedule instant/businessDate separate from elapsed UTC learned horizons; resolved endpoints and sequence ties explicit | FORECAST-021 |
+| R3-FORECASTING-02 | Accepted: one frozen candidate per final holdout, consumed registry and campaign audit; tuning needs untouched data; label restatement remains versioned | FORECAST-022 |
+| Security review | No new finding; refined derived/paraphrased assistant context, permanently retired namespaces and late-response repaint | SEC-016, REC-008, SEC-013 |
+
+Round 3 is complete with five integrated reports. Three new findings are resolved in design; other perspectives established no new defects. All implementation evidence remains unexecuted. Round 4 will challenge revised contracts and consistency across the annexes.
