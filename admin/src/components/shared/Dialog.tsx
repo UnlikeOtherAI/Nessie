@@ -129,6 +129,8 @@ type DialogProps = {
   headerActions?: ReactNode
   /** A fixed action row below the scrolling body, for multi-step forms. */
   footer?: ReactNode
+  /** Optional tighter viewport cap; the shared safe-area limit still applies. */
+  maxHeight?: CSSProperties['maxHeight']
   onClose: () => void
   open: boolean
   size?: DialogSize
@@ -143,6 +145,7 @@ export const Dialog = ({
   headerActions,
   footer,
   initialFocusRef,
+  maxHeight,
   onClose,
   open,
   size = 'md',
@@ -181,7 +184,8 @@ export const Dialog = ({
           className="create-channel-panel"
           ref={overlay.panelRef}
           role="dialog"
-          style={{ ...PANEL_STYLE[size], ...(footer ? FOOTER_PANEL_STYLE : undefined) }}
+          style={{ ...PANEL_STYLE[size], ...(footer ? FOOTER_PANEL_STYLE : undefined),
+            ...(maxHeight ? { maxHeight: `min(${PANEL_MAX_HEIGHT}, ${maxHeight})` } : undefined) }}
           tabIndex={-1}
         >
           <div className="create-channel-header shrink-0">

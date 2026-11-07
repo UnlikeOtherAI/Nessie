@@ -39,6 +39,6 @@ test('archive survives replacement containers, concurrent publication and a conf
     await assert.rejects(publish(conflict), /immutable admin release file/)
     assert.equal(await readFile(join(archive, 'objects/shared.js'), 'utf8'), 'shared')
     assert.deepEqual((await readdir(join(archive, 'manifests'))).sort(), ['a.json', 'b.json'])
-    assert.deepEqual((await readdir(archive)).sort(), ['manifests', 'objects'])
+    assert.deepEqual((await readdir(archive)).sort(), ['manifests', 'notes', 'objects'])
   } finally { await rm(root, { recursive: true, force: true }) }
 })
