@@ -6,7 +6,6 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
 
 import type { FastifyInstance } from 'fastify'
-import { Prisma } from '@prisma/client'
 import {
   MeResponseSchema,
   UpdateMyAvatarRequestSchema,
@@ -48,6 +47,8 @@ import {
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
 import { registerAuthMeRoute } from './auth-me.js'
+import { registerNavigationSectionRoutes } from './auth-navigation-sections.js'
+import { patchUserPreferences } from '../services/user-preferences.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -160,13 +161,13 @@ export const registerAuthCoreRoutes = (
   )
 
   registerAuthMeRoute(app, deps)
+  registerNavigationSectionRoutes(app, deps)
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
-    const existing = (authenticatedState.user.preferences ?? {}) as Record<string, unknown>
     if (body.theme?.startsWith('custom:')) {
       const actor = authenticatedState.actorContext
       const teamId = actor.tenant.teamId
@@ -177,18 +178,10 @@ export const registerAuthCoreRoutes = (
         return reply
       }
     }
-    const nextPreferences: Record<string, unknown> = { ...existing }
-    if (authenticatedState.claims.providerType === 'uoa') delete nextPreferences.language
-    for (const [key, value] of Object.entries(body)) {
-      if (value === undefined) continue
-      if (authenticatedState.claims.providerType === 'uoa' && key === 'language') continue
-      if (value === null) delete nextPreferences[key]
-      else nextPreferences[key] = value
-    }
-    const updatedUser = await prisma.user.update({
-      where: { id: authenticatedState.claims.sub },
-      data: { preferences: nextPreferences as Prisma.InputJsonValue },
-    })
+    const patch = { ...body }
+    const uoa = authenticatedState.claims.providerType === 'uoa'
+    if (uoa) delete patch.language
+    const updatedUser = await patchUserPreferences(prisma, authenticatedState.claims.sub, patch, uoa ? ['language'] : [])
     return createApiResponse(MeResponseSchema.parse(
       await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
         assuranceResolver: deps.uoaAssuranceResolver,
