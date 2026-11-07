@@ -39,7 +39,7 @@ projection version changes, before resuming the saved comment page. The refresh
 preserves both clocks, retries its own page cursor, and never changes GitHub.
 `open-issues.test.ts` covers this recovery from an already-complete history
 checkpoint and an older partial history cursor. In the live board, map both
-closed reasons to Done and compare column counts and issue IDs with GitHub.
+closed reasons to Closed and compare column counts and issue IDs with GitHub.
 
 
 ## Repository issue workflow
@@ -74,3 +74,6 @@ three columns, then move a controlled issue through Open → In Progress → Clo
 → Open. Check its actual GitHub state and labels after every move. Close it on
 GitHub while the label remains and check that Nessie renders it in Closed without
 removing that label. Compare all visible issue IDs against the repository.
+
+The automatic-column screenshots and their exact revisions are in
+[workflow evidence](evidence/github-issue-workflow/README.md).
