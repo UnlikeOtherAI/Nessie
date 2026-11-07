@@ -19,11 +19,20 @@ export const useExecutorSessionAction = (executorId: string, sessionId: string, 
   return { change, status }
 }
 
-/** What one action asked for, without a secret answer's value once the server has it. */
-const withoutSecret = (body: ExecutorSessionActionBody): ExecutorSessionActionBody => {
-  if (body.answer?.secret === undefined) return body
+/**
+ * What one action asked for, without what was typed masked once the server
+ * has it: a secret request's value, and the answers to questions asked as
+ * secret (`maskedQuestionIds`). Undefined when nothing needs removing.
+ */
+export const withoutSecrets = (
+  body: ExecutorSessionActionBody, maskedQuestionIds: readonly string[] = [],
+): ExecutorSessionActionBody | undefined => {
+  const masked = new Set(maskedQuestionIds)
+  const hidden = body.answer?.answers?.some((entry) => masked.has(entry.questionId)) ?? false
+  if (!body.answer || (body.answer.secret === undefined && !hidden)) return undefined
   const answer = { ...body.answer }
   delete answer.secret
+  if (answer.answers) answer.answers = answer.answers.filter((entry) => !masked.has(entry.questionId))
   return { ...body, answer }
 }
 
@@ -34,9 +43,10 @@ const withoutSecret = (body: ExecutorSessionActionBody): ExecutorSessionActionBo
  * rather than sending a second one; once the server has it, the action's own
  * status is followed until it settles.
  *
- * A secret answer's value is held only until the server has the action: it is
- * needed for a retry of that same id and for nothing after. The mutation is
- * reset then so its variables do not keep it either.
+ * A secret answer's value, and a masked question's answer, is held only until
+ * the server has the action: it is needed for a retry of that same id and for
+ * nothing after. The mutation is reset then so its variables do not keep it
+ * either.
  */
 export const useTrackedSessionAction = (executorId: string, sessionId: string) => {
   const [submitted, setSubmitted] = useState<ExecutorSessionActionBody>()
@@ -47,12 +57,14 @@ export const useTrackedSessionAction = (executorId: string, sessionId: string) =
   const action = useExecutorSessionAction(executorId, sessionId, tracked)
   const outcome = tracked ? action.status.data : action.change.data
   const busy = action.change.isPending || Boolean(tracked && !action.status.data) || outcome?.state === 'pending'
+  const masked = useRef<readonly string[]>([])
   const post = (body: ExecutorSessionActionBody) => {
     action.change.mutate(body, {
       onSuccess: (result) => {
         setTracked(result.id)
-        if (body.answer?.secret !== undefined) {
-          setSubmitted(withoutSecret(body))
+        const kept = withoutSecrets(body, masked.current)
+        if (kept) {
+          setSubmitted(kept)
           action.change.reset()
         }
         received.current?.()
@@ -72,10 +84,12 @@ export const useTrackedSessionAction = (executorId: string, sessionId: string) =
     },
     retry: () => { if (submitted) post(submitted) },
     statusFailed: action.status.isError,
-    submit: (body: ExecutorSessionActionBody, onReceived?: () => void) => {
+    /** `maskedQuestionIds` names the questions whose answers were typed masked. */
+    submit: (body: ExecutorSessionActionBody, onReceived?: () => void, maskedQuestionIds: readonly string[] = []) => {
       setSubmitted(body)
       setTracked(undefined)
       received.current = onReceived
+      masked.current = maskedQuestionIds
       post(body)
     },
     submitted,
