@@ -83,7 +83,8 @@ button.monitor-computer-link:hover { color: var(--accent); }
 .monitor-reset-label { font-size: 10px; font-weight: 400; color: var(--tx2); }
 .computers-dashboard[data-layout="1c"] .monitor-quota-primary { flex-wrap: wrap; justify-content: space-between; }
 .computers-dashboard[data-layout="1c"] .monitor-quota-primary strong { font-size: 18px; }
-.computers-dashboard[data-layout="1b"] .monitor-machines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
+.computers-dashboard[data-layout="1b"] .monitor-machines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); grid-auto-rows: min-content; align-content: start; }
+.monitor-machines > .monitor-notice { grid-column: 1 / -1; }
 .computers-dashboard[data-layout="1b"] .monitor-machine { display: flex; flex-direction: column; align-items: stretch; padding: 16px; border-right: 1px solid var(--sep); }
 .computers-dashboard[data-layout="1b"] .monitor-compute { flex-direction: column; gap: 20px; }
 .computers-dashboard[data-layout="1b"] .monitor-identity { min-height: 126px; }

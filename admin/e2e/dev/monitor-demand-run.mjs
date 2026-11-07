@@ -87,7 +87,16 @@ try {
       await page.locator('main').evaluate(element => element.removeAttribute('inert'))
       await waitUntil(() => server.monitor.watching(), 'uncovering the same screen renews demand')
     }
-    await press(page.locator('main').getByRole('button', { name: /Back/ }).first())
+    assert.equal(await page.locator('main').getAttribute('data-fixture-path'), `/dev/computers/${server.executorId}`,
+      JSON.stringify({ reason: 'the same computer stays open throughout visibility recovery', navigation }))
+    try { await press(page.locator('main').getByRole('button', { name: /Back/ }).first()) }
+    catch (error) {
+      console.error(JSON.stringify({ navigation, buttons: await page.locator('main button').evaluateAll(buttons =>
+        buttons.map(button => ({ name: button.getAttribute('aria-label'), text: button.textContent }))),
+      mainInert: await page.locator('main').evaluate(element => element.inert) }))
+      throw error
+    }
+    await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-fixture-path') === '/dev')
     if (width === 1280) assert(server.monitor.watching(), 'Back to the visible fleet keeps its monitor active')
     assert.deepEqual(errors, [])
     await context.close()

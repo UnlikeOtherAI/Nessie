@@ -24,6 +24,13 @@ const settleLayout = async (page, layout) => {
   const machines = await page.locator('.monitor-machine').count()
   assert.equal(await page.locator('.monitor-numerals').count(), layout === '1c' ? machines : 0)
   assert.equal(await page.locator('.monitor-compute-bar').count(), layout === '1b' ? machines * 2 : 0)
+  if (layout === '1b' && await page.locator('.monitor-notice').count()) {
+    const notice = await page.locator('.monitor-notice').first().boundingBox()
+    const first = await page.locator('.monitor-machine').first().boundingBox()
+    const column = await page.locator('.monitor-machines').boundingBox()
+    assert(first.y >= notice.y + notice.height - 1, 'offline notices span above the computer columns')
+    assert(Math.abs(first.x - column.x) < 1, 'the first computer keeps the first column')
+  }
 }
 const capture = async (page, name) => {
   const file = `${name}.png`
