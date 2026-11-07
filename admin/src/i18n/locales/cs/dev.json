@@ -243,6 +243,14 @@
       "outcome_unknown": "Nessie nedokázala potvrdit, že počítač {{computer}} vaši odpověď obdržel. Pokud tu žádost stále čeká, odpovězte znovu; počítač {{computer}} přijme jen jednu odpověď.",
       "expired": "Vaše odpověď vypršela dřív, než ji počítač {{computer}} potvrdil. Pokud tu žádost stále čeká, odpovězte znovu."
     },
+    "refusal": {
+      "notPending": "Tento požadavek už byl zodpovězen, zrušen nebo vypršel, takže se vaše odpověď neuplatnila.",
+      "notAnswerable": "Na tento požadavek může odpovědět jen {{program}} na počítači {{computer}}, takže se vaše odpověď neuplatnila. Odpovězte tam.",
+      "alreadyAnswered": "Na počítač {{computer}} už míří jiná odpověď na tento požadavek, možná z jiné karty, takže se ta vaše neodeslala. Pokud bude požadavek potom stále čekat, odpovězte znovu.",
+      "invalid": "Tato odpověď neodpovídá tomu, na co se požadavek ptá, takže se neodeslala. Zkontrolujte požadavek a odpovězte znovu.",
+      "unavailable": "Počítač {{computer}} teď neodpovídá, takže se vaše odpověď neodeslala. Odpovězte znovu, až se připojí.",
+      "other": "Nessie vaši odpověď odmítla, takže se nic neprovedlo. Zkontrolujte požadavek, a pokud stále čeká, odpovězte znovu."
+    },
     "settled": {
       "accept": "Schválili jste to.",
       "accept_for_session": "Schválili jste to pro zbytek relace.",

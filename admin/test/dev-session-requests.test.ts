@@ -3,9 +3,11 @@ import test from 'node:test'
 import type { ExecutorSessionRequest } from '@nessie/schemas'
 
 import {
-  approvalDecisions, approvalDeclinedByMessage, draftValues, orderSessionRequests, questionAnswer,
-  questionAnswered, settledOutcomeKey,
+  answeredHere, answerRefusalKey, approvalDecisions, approvalDeclinedByMessage, draftValues, orderSessionRequests,
+  questionAnswer, questionAnswered, settledOutcomeKey,
 } from '../src/components/features/executors/executor-session-requests'
+import { actionRefusal } from '../src/facades/executors/session-actions'
+import { ApiClientError } from '@nessie/client-core'
 
 const request = (id: string, patch: Partial<ExecutorSessionRequest> = {}): ExecutorSessionRequest => ({
   answerable: true, id, kind: 'command', openedAt: '2026-11-05T12:00:00.000Z', status: 'pending', title: id, ...patch,
@@ -70,4 +72,34 @@ test('a question’s answer is the chosen labels and the person’s own words, i
   assert.deepEqual(questionAnswer(request('q', { kind: 'question', questions: [question, free] }), {
     db: { chosen: [0], own: '' }, [free.id]: { chosen: [], own: 'x' },
   }), { answers: [{ questionId: 'db', values: ['Postgres'] }, { questionId: 'pool', values: ['x'] }], requestId: 'q' })
+})
+
+test('each refusal of an answer reads as what happened, and an unknown one as a plain refusal', () => {
+  assert.equal(answerRefusalKey('EXECUTOR_SESSION_REQUEST_NOT_PENDING'), 'notPending')
+  assert.equal(answerRefusalKey('EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE'), 'notAnswerable')
+  assert.equal(answerRefusalKey('EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED'), 'alreadyAnswered')
+  assert.equal(answerRefusalKey('EXECUTOR_SESSION_ANSWER_INVALID'), 'invalid')
+  assert.equal(answerRefusalKey('EXECUTOR_STATE_TRANSITION_INVALID'), 'unavailable')
+  assert.equal(answerRefusalKey('EXECUTOR_CODING_SESSION_NOT_FOUND'), 'other')
+})
+
+test('only an outright refusal is said without Retry; anything that may have reached the server keeps it', () => {
+  const refusal = (status: number, code?: string) => new ApiClientError('refused', code, status)
+  assert.equal(actionRefusal(refusal(409, 'EXECUTOR_SESSION_REQUEST_NOT_PENDING')), 'EXECUTOR_SESSION_REQUEST_NOT_PENDING')
+  assert.equal(actionRefusal(refusal(400, 'EXECUTOR_SESSION_ANSWER_INVALID')), 'EXECUTOR_SESSION_ANSWER_INVALID')
+  assert.equal(actionRefusal(refusal(404)), 'UNKNOWN')
+  assert.equal(actionRefusal(refusal(429, 'RATE_LIMITED')), null)
+  assert.equal(actionRefusal(refusal(408)), null)
+  assert.equal(actionRefusal(refusal(502)), null)
+  assert.equal(actionRefusal(new TypeError('Failed to fetch')), null)
+})
+
+test('a refused answer is not this page’s answer: the settled card says what really happened', () => {
+  const answered = request('a', { decision: 'accept', status: 'answered' })
+  assert.equal(answeredHere({ decision: 'accept' }), true)
+  assert.equal(answeredHere({ kind: 'refused' }), false)
+  assert.equal(answeredHere(undefined), false)
+  assert.equal(settledOutcomeKey(answered, { kind: 'refused' }), 'approved', 'said without “you”')
+  assert.equal(settledOutcomeKey(request('b', { reason: 'answered_elsewhere', status: 'answered' }), { kind: 'refused' }),
+    'answeredElsewhere')
 })

@@ -49,6 +49,7 @@ type PreferenceValues = {
   pushAssignedWork: boolean
   pushBudgetAlerts: boolean
   pushClientsAttention: boolean
+  pushCodingSessions: boolean
   pushEnabled: boolean
   pushMentions: boolean
   pushMessages: boolean
@@ -67,6 +68,7 @@ const valuesOf = (preferences: UserPreferences, browserTimeZone: string): Prefer
   pushAssignedWork: preferences.pushAssignedWork ?? true,
   pushBudgetAlerts: preferences.pushBudgetAlerts ?? true,
   pushClientsAttention: preferences.pushClientsAttention ?? true,
+  pushCodingSessions: preferences.pushCodingSessions ?? true,
   pushEnabled: preferences.pushEnabled ?? true,
   pushMentions: preferences.pushMentions ?? true,
   pushMessages: preferences.pushMessages ?? true,
@@ -189,6 +191,7 @@ export const NotificationPreferencesForm = ({
         pushAssignedWork={values.pushAssignedWork}
         pushBudgetAlerts={values.pushBudgetAlerts}
         pushClientsAttention={values.pushClientsAttention}
+        pushCodingSessions={values.pushCodingSessions}
         pushTriggerHealth={values.pushTriggerHealth}
         pushEnabled={values.pushEnabled}
         pushMentions={values.pushMentions}
@@ -198,6 +201,7 @@ export const NotificationPreferencesForm = ({
         setPushAssignedWork={switchTo('pushAssignedWork')}
         setPushBudgetAlerts={switchTo('pushBudgetAlerts')}
         setPushClientsAttention={switchTo('pushClientsAttention')}
+        setPushCodingSessions={switchTo('pushCodingSessions')}
         showBudgetAlerts={isOrganizationAdmin}
         setPushTriggerHealth={switchTo('pushTriggerHealth')}
         setPushEnabled={(next) => {

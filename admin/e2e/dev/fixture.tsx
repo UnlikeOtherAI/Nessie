@@ -18,8 +18,10 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { DevSessionNotifier } from '../../src/components/features/dev/DevSessionNotificationBridge'
 import { useExecutorRealtime } from '../../src/facades/executors/realtime'
 import { ToastProvider } from '../../src/providers/ToastProvider'
-import { emitSessionChange, installFakeActivitySocket } from './live'
+import { dropActivitySockets, emitSessionChange, installFakeActivitySocket } from './live'
 import { REQUESTS, settle } from './requests'
+import { AttentionSession, answerAttention, attention, BellBar } from './attention'
+import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -39,7 +41,12 @@ import '../../src/providers/notifications.css'
  *   state=pending          sessions in the column waiting on approvals, a
  *                          question and a client Nessie cannot answer for
  *   live=1                 the activity socket is a stub a test drives through
- *                          `window.devFixture.emit`, with the shell's toasts
+ *                          `window.devFixture.emit` and `drop`, with the shell's toasts
+ *   refuse=<code>          Nessie refuses an answer with this error code, and the
+ *                          session changes as that refusal says it has
+ *   bell=1                 the alerts bell above the screens, with a row for
+ *                          each reason a session rings its owner (./attention.tsx)
+ *   page=notifications     the notification settings page instead of Dev
  *   theme=<id>             a built-in theme; the product default when absent
  */
 
@@ -113,7 +120,7 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
   ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
     status: mode === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
-const entry = params.get('page') === 'computer'
+const entry = params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
@@ -136,25 +143,62 @@ const rowOf = <Row extends { sessionId: string; status: string }>(row: Row) => {
 }
 const tasks = () => (state === 'first' ? [] : state === 'one' ? listed.slice(0, 1) : listed).map(rowOf)
 
-/** What a test reads back and drives: what was sent, how often the list was read, a live change. */
+/** Whether the watched computer answers; a refusal for being offline turns it off. */
+let online = params.get('offline') !== '1'
+
+/**
+ * What a test reads back and drives: what was sent, how often the list and
+ * the session were read, a live change, a dropped socket.
+ */
 const answers = new Map<string, { requestId: string; sessionId: string }>()
 const fixture = {
+  attention,
   delivered: [] as { id: string; kind: string; message?: string; answer?: { secret?: string } }[],
   listReads: 0,
-  /** The computer reports a change: what the session now asks, its status, or both. */
-  emit: (sessionId: string, change: { requests?: string; status?: ExecutorCodingSessionStatus }) => {
+  viewReads: 0,
+  /**
+   * The computer reports a change: what the session now asks, its status, or
+   * both. `quiet` changes the session without telling the socket, as a change
+   * made while the tab was not connected.
+   */
+  emit: (sessionId: string, change: { requests?: string; status?: ExecutorCodingSessionStatus }, quiet = false) => {
     const row = listed.find((candidate) => candidate.sessionId === sessionId)
     if (!row) throw new Error(`Dev fixture has no session ${sessionId}`)
     if (change.requests !== undefined) asked.set(sessionId, REQUESTS[change.requests] ?? [])
     if (change.status) statuses.set(sessionId, change.status)
     const current = rowOf(row)
+    if (quiet) return
     emitSessionChange({
       executorId: row.executorId, pending: current.pending ?? null, sessionId,
       status: current.status as ExecutorCodingSessionStatus, updatedAt: new Date().toISOString(),
     })
   },
+  /** The activity socket drops; the shell reconnects on its own ladder. */
+  drop: dropActivitySockets,
+  /** The watched computer answers again. */
+  reconnectComputer: () => { online = true },
 }
 Object.assign(window, { devFixture: fixture })
+
+/**
+ * Nessie's refusal of an answer, as the actions route sends it, and what the
+ * refusal says about the session, so the page that reads it again finds it so.
+ */
+const refuse = (code: string, sessionId: string, requestId: string): Response => {
+  const change = (patch: (request: ExecutorSessionRequest) => ExecutorSessionRequest) =>
+    asked.set(sessionId, (asked.get(sessionId) ?? []).map((request) =>
+      request.id === requestId ? patch(request) : request))
+  if (code === 'EXECUTOR_SESSION_REQUEST_NOT_PENDING') {
+    change((request) => ({ ...request, reason: 'answered_elsewhere', status: 'answered' }))
+  }
+  if (code === 'EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE') {
+    change((request) => ({ ...request, answerable: false, decisions: undefined }))
+  }
+  if (code === 'EXECUTOR_STATE_TRANSITION_INVALID') online = false
+  return new Response(JSON.stringify({ error: { code, message: 'Refused by the Dev fixture' } }), {
+    headers: { 'content-type': 'application/json' }, status: code === 'EXECUTOR_SESSION_ANSWER_INVALID' ? 400 : 409,
+  })
+}
 
 /**
  * One stubbed answer per read the section makes. Anything else is refused
@@ -162,11 +206,15 @@ Object.assign(window, { devFixture: fixture })
  * in the picture instead of reading as "there is none".
  */
 const answer = (url: string, init?: RequestInit): unknown => {
+  const attentionAnswer = answerAttention(url, init)
+  if (attentionAnswer !== undefined) return attentionAnswer
   if (url.includes('/actions')) {
     const sessionId = url.split('/')[5] ?? ''
     const body = init?.body ? JSON.parse(String(init.body)) as typeof fixture.delivered[number] & {
       answer?: { requestId: string; secret?: string }
     } : null
+    const refusal = params.get('refuse')
+    if (body?.answer && refusal) return refuse(refusal, sessionId, body.answer.requestId)
     if (body) {
       if (!fixture.delivered.some((item) => item.id === body.id)) fixture.delivered.push(body)
       if (body.answer) answers.set(body.id, { requestId: body.answer.requestId, sessionId })
@@ -194,6 +242,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
   if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
     // The watched session is the one the switches describe; any other is a
     // plain managed conversation, as a toast's Open session lands on.
+    fixture.viewReads += 1
     const viewed = listed.find((row) => row.sessionId === url.split('/')[5]) ?? watched
     const own = viewed === watched
     const viewMode = own ? mode : 'managed'
@@ -210,7 +259,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
             text: 'I changed the menu label to **Rename column**. The focused checks pass.' },
             { kind: 'tool_call', name: 'Edit', text: 'BoardColumnMenu.tsx' }] }],
       } : null,
-      online: params.get('offline') !== '1',
+      online,
       screen: params.get('screen') === 'none' ? null
         : { ansi: SCREEN, capturedAt: minutesAgo(0), cols: 120, kind: 'terminal', rows: 36 },
       session: { ...(own && native ? { origin: 'external' } : {}), agent: viewed.agent, root: viewed.root,
@@ -244,7 +293,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
   }
   if (url.includes('/access')) return { data: { canManage: false, executorId: STUDIO } }
   if (url.startsWith('/api/executors')) return { data: state === 'first' ? [] : COMPUTERS.map((computer) =>
-    computer.id === STUDIO && params.get('offline') === '1' ? { ...computer, status: 'offline' } : computer) }
+    computer.id === STUDIO && !online ? { ...computer, status: 'offline' } : computer) }
   throw new Error(`Dev fixture has no answer for ${url}`)
 }
 
@@ -253,7 +302,8 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // match on the address alone rather than on whatever form it arrives in.
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
-  return Promise.resolve(new Response(JSON.stringify(answer(pathname + search, init)), {
+  const result = answer(pathname + search, init)
+  return Promise.resolve(result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
   }))
 }) as typeof window.fetch
@@ -307,12 +357,14 @@ void initializeLocalization().then(() => {
             shellItems: { items: [], handlers: {} }, rootItemsEnabled: false,
             teamLabel: 'Fixture', controls: { team: null, account: null },
           }}><PhoneNavigationProvider>
-          <ToastProvider>
+          <ToastProvider><AttentionSession>
             {params.get('live') === '1' ? <LiveUpdates /> : null}
+            {params.get('bell') === '1' ? <BellBar /> : null}
             <Routes>
+              <Route element={<NotificationsPage />} path="/settings/notifications" />
               <Route element={<Fixture />} path="*" />
             </Routes>
-          </ToastProvider>
+          </AttentionSession></ToastProvider>
           </PhoneNavigationProvider></ShellStateProvider></LocalBackProvider>
         </MemoryRouter>
       </ApiClientProvider>

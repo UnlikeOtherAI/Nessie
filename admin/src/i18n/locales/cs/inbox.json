@@ -119,6 +119,22 @@
       "disk_full": "Jednomu z vašich počítačů došlo místo na disku pro synchronizované dokumenty.",
       "held_deletes": "Jeden z vašich počítačů zadržuje mazání, dokud nerozhodnete.",
       "engine_error": "Synchronizace dokumentů na jednom z vašich počítačů narazila na problém."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Čeká na vaše schválení",
+        "question": "Má otázku",
+        "secret": "Žádá o tajný údaj",
+        "waiting": "Čeká na vaši odpověď",
+        "turn_finished": "Dokončila tah",
+        "failed": "Selhala",
+        "closed": "Ukončena"
+      },
+      "named": "{{reason}}: {{title}} na počítači {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: relace programování na počítači {{computer}}",
+      "unnamed": "{{reason}}: relace programování",
+      "unknown": "Relace programování vyžaduje vaši pozornost"
     }
   }
 }

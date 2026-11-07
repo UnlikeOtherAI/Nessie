@@ -62,10 +62,6 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
-  'facades/executors/session-actions.ts':
-    'useTrackedSessionAction exposes change.isError as `unconfirmed`, which ExecutorSessionDelivery renders as an '
-    + 'inline alert with Retry for a message or an answer; status read failures have their own alert. The dev '
-    + 'browser journey loses a response after dispatch and verifies retry preserves the same action ID.',
   'layouts/admin-shell/ProjectsSidebarNav.tsx':
     'Archive and restore render archiveProject.isError beside their controls. The project-archives browser journey '
     + 'verifies both refusals and successful retries on desktop and phone.',

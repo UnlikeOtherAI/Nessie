@@ -119,6 +119,22 @@
       "disk_full": "Auf einem Ihrer Computer ist kein Platz mehr für synchronisierte Dokumente.",
       "held_deletes": "Einer Ihrer Computer hält Löschungen zurück, bis Sie entscheiden.",
       "engine_error": "Die Dokumentsynchronisierung auf einem Ihrer Computer hat ein Problem."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Braucht Ihre Freigabe",
+        "question": "Hat eine Frage",
+        "secret": "Bittet um ein Geheimnis",
+        "waiting": "Wartet auf Ihre Antwort",
+        "turn_finished": "Hat ihren Zug beendet",
+        "failed": "Fehlgeschlagen",
+        "closed": "Beendet"
+      },
+      "named": "{{reason}}: {{title}} auf {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: eine Programmiersitzung auf {{computer}}",
+      "unnamed": "{{reason}}: eine Programmiersitzung",
+      "unknown": "Eine Programmiersitzung braucht Ihre Aufmerksamkeit"
     }
   }
 }
