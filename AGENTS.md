@@ -447,7 +447,7 @@ when one changes, the same turn updates it, not this section.
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
-  [connecting MCP clients](docs/connecting-mcp-clients.md), including selected-team ticket assignment; board-card page MCP and WebMCP checks follow [card tool coverage](docs/testing/focused-gates.md#board-card-tool-coverage). The directory
+  [connecting MCP clients](docs/connecting-mcp-clients.md), including selected-team ticket assignment; board-card page MCP and WebMCP checks follow [card tool coverage](docs/testing/card-tools.md). The directory
   listings are [MCP directory submissions](docs/mcp-directory-submissions.md).
 - **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
