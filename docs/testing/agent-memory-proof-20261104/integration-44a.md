@@ -82,7 +82,7 @@ The answer reported no text and linked an Untitled published page. The tester
 clicked the link inside the actual agent answer. The route canonicalized to
 the requested item 529f0167-6bb5-4319-a5b3-e84870130235; a fresh DOM observation
 confirmed personality.md, Version 1, an empty body and no comments.
-The saved [answer screenshot](evidence/integration-44a-answer.jpg) is from that
+The saved answer screenshot is from that
 actual conversation. No final-file screenshot was captured in this phase;
 the actual file's DOM and URL were inspected.
 

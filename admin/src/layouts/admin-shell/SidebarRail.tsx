@@ -75,6 +75,7 @@ export const SidebarRail = ({
       className={[
         'admin-sidebar-rail flex h-full w-[65px] flex-col items-center overflow-x-hidden overflow-y-auto',
         'bg-[color:var(--rail)] px-2 pt-2',
+        showIdentityControls ? '' : 'admin-sidebar-rail--native-toolbar',
       ].join(' ')}
     >
       {showIdentityControls ? <TeamSwitcher /> : null}

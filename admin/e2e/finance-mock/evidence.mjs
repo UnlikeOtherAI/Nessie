@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 
@@ -7,7 +8,7 @@ const require = createRequire(resolve(REPO_ROOT, 'api/package.json'))
 const sharp = require('sharp')
 const artifacts = process.env.FINANCE_EVIDENCE_DIR
 if (!artifacts) throw new Error('Set FINANCE_EVIDENCE_DIR to the verified screenshot directory')
-const output = resolve(REPO_ROOT, 'docs/testing/finance-mock/evidence')
+const output = resolve(homedir(), '.nessie', 'testing', 'finance-mock', 'evidence')
 const manifest = JSON.parse(await readFile(resolve(REPO_ROOT, 'admin/src/components/features/finance/data/manifest.json'), 'utf8'))
 const ids = Object.keys(manifest.titles)
 const results = JSON.parse(await readFile(resolve(artifacts, 'results.json'), 'utf8'))
@@ -64,7 +65,9 @@ if (!bodyOnly) await writeFile(resolve(output, 'index.json'), JSON.stringify({ b
   navigation: entry, rows, journeys: results.journeys }, null, 2) + '\n')
 const ref = process.env.FINANCE_EVIDENCE_REF
 if (ref) {
-  const image = file => `https://github.com/UnlikeOtherAI/Nessie/blob/${ref}/docs/testing/finance-mock/evidence/${file}?raw=true`
+  // Screenshots never enter the repository: run gh pr edit --body-file from `output`
+  // with --attach for each file (50 per command) and gh rewrites these paths.
+  const image = file => `./${file}`
   const body = [
     '## Summary', '',
     'Add Finance after Clients in Nessie, with all 547 desktop mock screens and 547 phone counterparts from the prototype. Forms, receipt decisions, invoice/payment examples, reconciliation, recovery states and agent conversations use fictional data and browser-local state. No financial backend, provider action, migration or agent execution is added.', '',

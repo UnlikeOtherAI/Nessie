@@ -5,6 +5,7 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
+Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
 checks intake, evidence, financial outcomes and leave/reopen continuity.
@@ -503,7 +504,7 @@ Build the admin's workspace dependencies first through Turbo
 the journey starts the source-based API and Vite server from its own checkout.
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
-- Ticket document/folder links: run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
+- Ticket documents and automatic folders: `pnpm exec turbo run test:empty-document-folders --filter=@nessie/api --concurrency=2` covers database-free route fixtures and archive planning. Run local headless admin `test:e2e:empty-document-folders`; see [the folder audit](automatic-document-folders.md). For document/folder links, run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 
@@ -600,7 +601,7 @@ input, and makes no hosted billing request. Credit-budget creation saves only
 when Add budget is clicked. Clicking it with the required cap blank now shows a
 shared inline field error and sends no write; the same journey then adds a
 valid budget. It verifies desktop and mobile layouts, field ARIA and write
-blocking.
+blocking. Billing access and retry use `@nessie/admin test:e2e:billing-access`; see [customer billing](../standards/customer-billing.md).
 
 `pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
 plan, add-on, statement and credit-refusal surfaces as each shell publishes
@@ -964,29 +965,8 @@ Appearance tabs, personal team navigation and shortcuts: [Appearance navigation]
 
 ## Live Computers and conversations
 
-For executor monitoring, local Claude/Codex quotas, recent saved history, inventory
-paging, owner input and encrypted conversation relay, export an isolated migrated
-DATABASE_URL and run pnpm exec turbo run test:computer-data
---filter=@nessie/executor --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=2.
-The gate covers actual OS sampling, provider response projection, bounded native
-transcripts, independent observation, signed transport, selected-team access,
-owner-only accounts/input, encrypted storage, expiry and revocation.
-
-Run pnpm --filter @nessie/admin test:e2e:dev locally and headlessly on this worktree's
-ports. It exercises computer selection, desktop/390 px conversation layouts, Send,
-Queue, channel Push, Interrupt, shared read-only and offline controls. It
-also covers partial lists, the empty-home connect doorway, restoring refused
-input and preserving submitted text beside uncertain delivery results. Losing a
-response after dispatch shows an inline error; Retry preserves the request ID.
-Fixture data
-exists only under admin/e2e/dev. Native package/inference verification is separate;
-read-only CLI probes do not prove installed custody or successful provider inference.
-
-The executor's test:conversation-control gate exercises the actual bridge/host
-process flow with a scripted provider. Invoke it through Turbo (public checkout:
-//#test:conversation-control with scripts/turbo.public.json). Source Windows
-launches can be rejected by installed custody; do not bypass that refusal or
-claim installed inference from the read-only probes.
+See [computer and conversation gates](focused-gates/live-computers.md) for the
+focused Turbo command, local browser journey and native verification scope.
 
 ## Superuser section rollout
 

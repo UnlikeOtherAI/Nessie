@@ -36,6 +36,7 @@ export const KnowledgeTransferJobPayloadSchema = z.object({
   target: z.object({
     spaceId: z.string().uuid(),
     parentPageId: z.string().uuid().nullable(),
+    taskId: z.string().uuid().optional(),
   }),
   actor: z.object({
     actorId: z.string().min(1),

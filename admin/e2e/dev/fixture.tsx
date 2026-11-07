@@ -23,6 +23,7 @@ import { REQUESTS, settle } from './requests'
 import { AttentionSession, answerAttention, attention, BellBar } from './attention'
 import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
+import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -308,11 +309,15 @@ const answer = (url: string, init?: RequestInit): unknown => {
   throw new Error(`Dev fixture has no answer for ${url}`)
 }
 
+const monitorFetch = window.fetch.bind(window)
 window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // The client may resolve a relative path against the page's own origin, so
   // match on the address alone rather than on whatever form it arrives in.
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
+  if (params.get('liveMonitor') === '1' && (pathname === '/api/executors' || pathname.endsWith('/monitor'))) {
+    return monitorFetch(input, init)
+  }
   const result = answer(pathname + search, init)
   const response = result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
@@ -321,6 +326,7 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof window.fetch
 
 const noAction = () => undefined
+const monitorLayer = () => document.querySelector<HTMLElement>('main')
 const FIXTURE_USER = '33333333-0000-4000-8000-000000000001'
 
 /** The shell's live wiring for Dev — its executor subscription and its toasts — over the stub socket. */
@@ -343,7 +349,8 @@ const Fixture = () => {
       </div>
       <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
-          <Route element={<DevComputerPage />} path="/dev/computers/:executorId" />
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevComputerPage /></OverlayLayerProvider>}
+            path="/dev/computers/:executorId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />
           <Route element={<DevHomePage />} path="*" />
         </Routes>

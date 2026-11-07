@@ -5,6 +5,9 @@ Clients. Its owning home is `/finance`. Each named prototype screen has a stable
 `/finance/:screen` address, reachable through the ordinary Finance menu, its
 in-context actions, or **All mock screens**. On phones the section root is the
 shared contextual menu; Overview opens the compact overview screen.
+Finance menu rows sit at the top level, without a repeated Finance group
+heading. Every row uses a shared icon, including the mock review catalog and
+the Clients return row in restricted scenarios.
 Installed phone wrappers expose Finance in their Clients menu because their
 native tab lists are fixed. The existing screen bridge projects Finance onto
 Clients for wrappers that do not advertise a Finance tab, preserving the exact
@@ -17,8 +20,9 @@ they cannot cover the mock menu.
 
 The complete Finance wireframe inventory contains 547 desktop screens and 547
 phone counterparts. The native React renderer retains every authored main-slot
-node, help overlay, interaction, visibility condition, state binding and source
-image. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
+node, interaction, visibility condition, state binding and source image in its
+compiled inventory. Presentation replaces the prototype help/chat chrome with
+Nessie's shared Help and automatic assistant. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
 data modules plus a manifest of screen names, routes and source hashes. Run it
 with `--check` to reject drift. Unsupported component and action kinds must fail
 verification instead of silently disappearing.
@@ -31,11 +35,41 @@ The authored mock screens use the shared table, sections, tabs and icons.
 The prototype's grouped review map remains available so every scenario can be
 opened without changing production permissions or inducing real failures.
 
+## Shared Help, assistant and WebMCP
+
+The desktop template's right pane and phone `page_help` drawer are presentation
+inputs, not extra panels. Their written guidance contributes to the same
+`HelpRail` / `HelpRailLayout` used by other pages and to the shell's persistent
+`SiteAgentGlobalRail`. Prototype Help/chat, Ask agent and Close panel controls
+inside that chrome are removed. Pages without guidance rely on the shell's
+automatic assistant doorway. Dedicated fictional CFO workflow screens and their
+record actions remain mock screens; they are separate from the page assistant.
+
+All Finance routes use the existing page-tool SDK and WebMCP registration owned
+by the shell. Ordinary buttons, links, tabs, checkboxes, text/date/number fields
+and selects use their actual React callbacks through observed references. No
+parallel Finance dispatcher or privileged financial tool is added. Scrolling
+and inspecting again reach controls below the fold; stale references are refused.
+File inputs retain the SDK's explicit human-picker boundary and never grant the
+assistant access to files on the device. The automatic page assistant uses
+Nessie's existing authenticated conversation service; operating the Finance
+mock still cannot perform a real financial action.
+
+`shared-help-run.mjs` exercises the real shared host provider and global rail
+with a controlled connection-recovery state, plus native WebMCP inspection,
+field fill, Clear filters and stale-reference rejection on desktop and phone.
+`shared-help-sweep.mjs` inventories every rendered layout and compares its
+ordinary visible controls to distinct advertised SDK references. Its opt-in
+fixture supplies a native WebMCP producer and stub sign-in; it does not prove a
+live host session, autonomous model execution or a financial backend.
+
 All records, organisations, teams, balances, agent replies and success/failure
 outcomes are fictional. Forms accept browser-local edits. Authored actions retain
 their prescribed sample outcomes; they do not calculate or store arbitrary
 financial records. File inputs retain filenames only. Sending, connecting,
-importing, paying, exporting and agent requests never invoke an API or provider.
+importing, paying, exporting and fictional CFO workflow requests never invoke a
+financial API or provider. The automatic page assistant remains the existing
+Nessie service, rather than another mock conversation embedded in these pages.
 No new backend routes, migrations, storage, tools or financial authority exist.
 The upload picker explicitly distinguishes locally selected filenames from the
 sample files used by the authored outcome. Phone agent handoffs carry their
@@ -96,6 +130,8 @@ loading state uses the existing list skeleton.
 `node admin/e2e/finance-mock/entry-run.mjs` additionally clicks the real desktop
 rail, phone browser bar and installed-shell Clients menu. It supplies unrelated
 shell reads with fixture responses; it does not verify SSO or a native install.
+`node admin/e2e/finance-mock/menu-run.mjs` verifies the flat menu, one shared icon
+per row, desktop/phone entry to Receipts and the restricted Clients return.
 `node admin/e2e/finance-mock/evidence.mjs` makes the labelled contact sheets and
 PR screenshot table from the external capture directory. Its committed index
 records the full sweep, focused follow-up and navigation revisions separately.

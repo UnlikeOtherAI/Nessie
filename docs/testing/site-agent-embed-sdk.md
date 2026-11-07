@@ -1,5 +1,13 @@
 # Drop-in site-agent SDK
 
+The host's `<html lang>` is the interface-locale hint. The authenticated page
+bridge sends bounded `language` metadata on connection and when that attribute
+changes; malformed language tags are omitted as an empty hint. This message
+does not retire the page epoch or reload the frame. The frame exposes
+`getLanguage` and `subscribeLanguage` for presentation, and chat requests carry
+an optional bounded BCP 47 `locale` as a reply default. A person's own language
+or language request takes precedence, including languages outside the UI catalog.
+
 The host includes one built script. No bundler or provider key is required. The basic unauthenticated-host setup is:
 
 ```html

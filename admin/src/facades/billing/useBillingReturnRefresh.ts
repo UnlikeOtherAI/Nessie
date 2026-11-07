@@ -173,6 +173,6 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     continuePaymentPending: continuePending,
     continuePaymentError: continueError,
     refresh,
-    status: capability.isError ? 'failed' as const : status,
+    status: capability.isError && (checkoutSerial !== null || request > 0) ? 'failed' as const : status,
   }
 }

@@ -118,6 +118,16 @@ action can start newly authorized owed work while retaining the earlier failure.
   `/admin/billing` (Credits and billing) is the customer billing surface, and
   a person's own `/settings/usage` (Usage) is the same screen's member
   projection; both contain only these UOA-authored models.
+  Both pages wait for the billing capability before rendering dependent panels.
+  A failed capability read shows one billing-access error whose Retry rechecks
+  that prerequisite. A normal page visit never reports a payment failure;
+  payment-return checks run only after checkout or an explicit payment refresh.
+  After access recovers, the balance, region and available actions load without
+  reloading the page or starting a purchase.
+  The headless `@nessie/admin test:e2e:billing-access` journey exercises both
+  pages at desktop and phone widths, including a failed retry and recovery.
+  `--before` captures the base outage state; `BILLING_ACCESS_PROOF_DIR` selects
+  the evidence directory outside the worktree.
   `/admin/billing/cycles` opens from Credits and billing. Its cursor-paginated
   list and detail remain bound to the selected team. Only a verified current
   organisation billing manager may see the separate organisation subscription

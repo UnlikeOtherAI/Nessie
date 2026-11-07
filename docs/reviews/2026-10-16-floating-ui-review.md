@@ -23,12 +23,12 @@ Chromium was headless Microsoft Edge, controlled with local `playwright-core`.
 
 | Example | Exact steps | Observed geometry | Picture |
 | --- | --- | --- | --- |
-| Phone, before opening | At 390 × 844, open `/e2e/agent-store/index.html?scenario=apps`; scroll the green Connected dot on **Chatter 2** into view | Trigger left 33 px, top 410 px | [Before tap](floating-ui-20261016/app-status-390-before.png) |
-| Phone, left clipping | Tap that dot using Playwright `locator.tap()` in a touch-enabled context | Tooltip left **−68.484 px**, width 226.969 px, top 350 px. Its title and sentence start are outside the viewport | [Current clipped hint](floating-ui-20261016/app-status-390-open.png) |
-| Phone, right clipping | On the same page, scroll back to Featured, reveal **Forge 1**'s green two-account dot, tap it | Tooltip right **417.820 px** in a 390 px viewport. The horizontal shelf also clips its descendant | [Current clipped Featured hint](floating-ui-20261016/app-featured-390-clipped.png) |
-| Desktop control, correct | At 1280 × 844, open the same fixture, hover Chatter 2's Connected dot | Tooltip left 298.703 px, right 525.672 px; title and sentence visible | [Current desktop hint](floating-ui-20261016/app-status-1280-open.png) |
-| Phone header control, correct | At 390 × 844, open `/e2e/page-header/index.html`; press Sandstone's **More page actions**; scroll the document down 80 px | Menu left 79.250 px, right 374 px. Top changes from 106.125 to 26.125 px, following the trigger | [Open](floating-ui-20261016/header-390-open.png), [after scrolling](floating-ui-20261016/header-390-scroll.png) |
-| Desktop header control, correct | At 1280 × 844, same header fixture; press Sandstone's **Configure**; scroll down 80 px | Menu left 772.125 px, right 1066.875 px. Top changes from 94.125 to 14.125 px | [After scrolling](floating-ui-20261016/header-1280-scroll.png) |
+| Phone, before opening | At 390 × 844, open `/e2e/agent-store/index.html?scenario=apps`; scroll the green Connected dot on **Chatter 2** into view | Trigger left 33 px, top 410 px | Before tap |
+| Phone, left clipping | Tap that dot using Playwright `locator.tap()` in a touch-enabled context | Tooltip left **−68.484 px**, width 226.969 px, top 350 px. Its title and sentence start are outside the viewport | Current clipped hint |
+| Phone, right clipping | On the same page, scroll back to Featured, reveal **Forge 1**'s green two-account dot, tap it | Tooltip right **417.820 px** in a 390 px viewport. The horizontal shelf also clips its descendant | Current clipped Featured hint |
+| Desktop control, correct | At 1280 × 844, open the same fixture, hover Chatter 2's Connected dot | Tooltip left 298.703 px, right 525.672 px; title and sentence visible | Current desktop hint |
+| Phone header control, correct | At 390 × 844, open `/e2e/page-header/index.html`; press Sandstone's **More page actions**; scroll the document down 80 px | Menu left 79.250 px, right 374 px. Top changes from 106.125 to 26.125 px, following the trigger | Open, after scrolling |
+| Desktop header control, correct | At 1280 × 844, same header fixture; press Sandstone's **Configure**; scroll down 80 px | Menu left 772.125 px, right 1066.875 px. Top changes from 94.125 to 14.125 px | After scrolling |
 
 The phone examples are ordinary taps on existing controls, with no injected
 geometry or changed styles. Desktop uses hover, matching the component's
@@ -36,7 +36,7 @@ pointer behavior. Both Apps captures reported zero page errors. The fixture
 is a source-only preview of the existing AppCard and AppsCatalogue; these are
 not screenshots of a production account. All PNGs were visually inspected.
 
-[Isolated Floating UI comparison](floating-ui-20261016/app-status-390-floating-diagnostic.png)
+Isolated Floating UI comparison
 is explicitly labelled **DIAGNOSTIC ONLY — not shipped**. In the same synthetic
 fixture, a copy of the existing tooltip was portalled to the document body and
 positioned with the installed `@floating-ui/dom`'s `computePosition`, `offset(8)`,

@@ -9,6 +9,16 @@ const id = '82bef2fb-6ce3-425b-8f97-27ad14803ce6'
 const header = { protocol: SITE_AGENT_EMBED_PROTOCOL, channelId: id, instanceId: id, epoch: id, sequence: 1 }
 
 describe('the authenticated-frame page bridge grammar', () => {
+  it('accepts bounded locale metadata without allowing instructions or extra fields', () => {
+    for (const language of ['cs', 'en-GB', 'ja', 'zh-Hant', '']) {
+      const message = { ...header, type: 'language', language }
+      assert.deepEqual(readEmbedMessage(message), message)
+    }
+    for (const language of ['reply in English', 'x'.repeat(36), '<script>', null]) {
+      assert.equal(readEmbedMessage({ ...header, type: 'language', language }), null)
+    }
+    assert.equal(readEmbedMessage({ ...header, type: 'language', language: 'cs', token: 'secret' }), null)
+  })
   it('accepts only exact source-bound hello/ready shapes with public identifiers', () => {
     const hello = { protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'connect', installationId: id,
       instanceId: id, channelId: id }

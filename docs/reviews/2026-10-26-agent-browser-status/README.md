@@ -25,11 +25,11 @@ coverage retains the freshly admitted actor during input and lease renewal.
 
 | State | Before | After |
 | --- | --- | --- |
-| Desktop · browser grant on after reload | ![Desktop Before](before/desktop.png) | ![Desktop After](after/desktop.png) |
-| Phone · browser grant on after reload | ![Phone Before](before/phone.png) | ![Phone After](after/phone.png) |
+| Desktop · browser grant on after reload | Desktop Before | Desktop After |
+| Phone · browser grant on after reload | Phone Before | Phone After |
 
 Existing manual doorway, desktop and phone:
 
-![Desktop · own conversation → Browser → Team](after/desktop-direct.png)
+Desktop · own conversation → Browser → Team
 
-![Phone · own conversation → Browser → Team](after/phone-direct.png)
+Phone · own conversation → Browser → Team

@@ -15,6 +15,8 @@ export type SiteAgentFrameTransport = {
   execute: (name: string, args: unknown, signal?: AbortSignal) => Promise<SiteAgentResult>
   subscribeEpoch: (listener: (page: EmbedPage) => void) => () => void
   getPage: () => EmbedPage
+  getLanguage: () => string
+  subscribeLanguage: (listener: (language: string) => void) => () => void
   isVisible: () => boolean
   subscribeVisibility: (listener: (visible: boolean) => void) => () => void
   dismiss: () => void
@@ -40,6 +42,8 @@ export const connectSiteAgentFrame = (options: {
   let disposed = false
   let ready = false
   let visible = true
+  let language = ''
+  const languageListeners = new Set<(language: string) => void>()
   let page: EmbedPage | null = null
   const listeners = new Set<(page: EmbedPage) => void>()
   const visibilityListeners = new Set<(visible: boolean) => void>()
@@ -68,6 +72,7 @@ export const connectSiteAgentFrame = (options: {
     port = null
     listeners.clear()
     visibilityListeners.clear()
+    languageListeners.clear()
     if (!ready) reject(new Error('frame_closed'))
   }
   const request = (type: 'inspect' | 'execute', name?: string, args?: unknown, signal?: AbortSignal) => {
@@ -97,6 +102,12 @@ export const connectSiteAgentFrame = (options: {
     if (message.type === 'resource-result' && resources.receive(message)) return
     if ((message.type === 'chat-command' || message.type === 'page-presented' || message.type === 'page-revoked')
       && chat.receive(message)) return
+    if (message.type === 'language') {
+      if (!ready || message.epoch !== page?.epoch) { dispose(); return }
+      language = message.language
+      for (const listener of languageListeners) listener(language)
+      return
+    }
     if (message.type === 'closed') { dispose(); return }
     if (message.type === 'suspended' || message.type === 'resumed') {
       if (!ready || message.epoch !== page?.epoch) { dispose(); return }
@@ -117,6 +128,8 @@ export const connectSiteAgentFrame = (options: {
         resolve({ ...(options.chatControls ? { chat, resources } : {}), descriptors: PAGE_TOOL_DESCRIPTORS, inspect: (signal) => request('inspect', undefined, undefined, signal),
           execute: (name, args, signal) => request('execute', name, args, signal), subscribeEpoch: (listener) => {
             listeners.add(listener); return () => { listeners.delete(listener) }
+          }, getLanguage: () => language, subscribeLanguage: (listener) => {
+            languageListeners.add(listener); return () => { languageListeners.delete(listener) }
           }, getPage: () => ({ ...page! }), isVisible: () => visible, subscribeVisibility: (listener) => {
             visibilityListeners.add(listener); return () => { visibilityListeners.delete(listener) }
           }, dismiss: () => {

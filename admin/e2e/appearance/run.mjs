@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createAppearanceFixture } from './fixtures.mjs'
 import { verifyShortcutNavigation } from './bridge.mjs'
 
-const output = resolve(process.env.APPEARANCE_EVIDENCE_DIR || '.artifacts/appearance')
+const output = resolve(process.env.APPEARANCE_EVIDENCE_DIR || join(homedir(), '.nessie', 'testing', 'appearance-navigation'))
 const baseline = process.env.APPEARANCE_BASELINE === '1'
 await mkdir(output, { recursive: true })
 const server = await startAdmin({ workspaceSources: true })
@@ -128,5 +129,3 @@ try {
   }
   if (!baseline) await verifyShortcutNavigation(browser)
 } finally { await browser.close(); await server.stop() }
-
-
