@@ -124,6 +124,10 @@ action can start newly authorized owed work while retaining the earlier failure.
   payment-return checks run only after checkout or an explicit payment refresh.
   After access recovers, the balance, region and available actions load without
   reloading the page or starting a purchase.
+  The headless `@nessie/admin test:e2e:billing-access` journey exercises both
+  pages at desktop and phone widths, including a failed retry and recovery.
+  `--before` captures the base outage state; `BILLING_ACCESS_PROOF_DIR` selects
+  the evidence directory outside the worktree.
   `/admin/billing/cycles` opens from Credits and billing. Its cursor-paginated
   list and detail remain bound to the selected team. Only a verified current
   organisation billing manager may see the separate organisation subscription
