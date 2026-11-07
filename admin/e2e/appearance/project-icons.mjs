@@ -138,6 +138,19 @@ try {
         `/projects/${fixture.projectId}`), fixture)
       await page.waitForFunction(previous => window.__projectIconMessages.filter(message =>
         message.type === 'nessie:project-shortcuts').at(-1)?.shortcuts[0].image !== previous, icons[0])
+      await page.emulateMedia({ colorScheme: 'light' })
+      await page.goto(`${adminUrl}/settings/appearance`)
+      await page.getByRole('radio', { name: 'System', exact: true }).click()
+      await page.waitForFunction(() => window.__projectIconMessages.filter(message =>
+        message.type === 'nessie:project-shortcuts').at(-1)?.shortcuts[2].image?.startsWith('data:image/png;base64,'))
+      const lightFolder = await page.evaluate(() => window.__projectIconMessages.filter(message =>
+        message.type === 'nessie:project-shortcuts').at(-1).shortcuts[2].image)
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.waitForFunction(previous => {
+        const image = window.__projectIconMessages.filter(message =>
+          message.type === 'nessie:project-shortcuts').at(-1)?.shortcuts[2].image
+        return image?.startsWith('data:image/png;base64,') && image !== previous
+      }, lightFolder)
     } catch (error) {
       console.error(JSON.stringify({ platform, project: fixture.state.projects[0],
         body: (await page.locator('body').innerText()).slice(0, 700), messages: await page.evaluate(() =>

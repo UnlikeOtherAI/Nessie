@@ -166,3 +166,43 @@ Existing theme-label clipping and shared card/table headings were left unchanged
 The final review inspected all 19 images and found no blockers. Platform-specific
 shortcut symbols and the shared autosave spacing remain as captured. Long browser
 tab labels already use ellipsis and cause the bar to offer More when needed.
+
+## Project picture follow-up
+
+At `625c755d0b`, Maxis passed the 50-task admin/mobile lint, typecheck and focused
+navigation gate, the bounded project-image parser tests, translations and the
+navigation-surface gate. Headless Chromium checked saved emoji, uploaded pictures,
+default folders, picker options and More at 1280/390 px; changing an emoji through
+Project settings refreshed navigation immediately and after reload. A refused
+picture read fell back to the folder. The existing project-shortcut journey also
+passed on desktop, tablet, browser phone and both native bridge variants.
+The final palette adjustment at `e4187a342b` passed admin/mobile lint and
+typechecks. Both native bridge variants also republished the default folder PNG
+when System appearance changed from light to dark.
+
+The iPhone 16 Pro Max simulator on dictator (iOS 26.5) passed the local XCTest
+journey with the final admin bundle, including selecting the picture project.
+Its native container was built locally in Release from `9e84cb017b`; its native
+inputs, including the original-colour UIImage patch, match the integrated main.
+Executable SHA-256: `e015216b30aef84c4aa0d098771e21070e8eff419151082450ed0f5004a3c4a4`.
+Mobile JavaScript SHA-256: `3d376eddfa0cd49caf097f9b7c19d771407b91aa8cef2c250f11e335f2b520a2`.
+The saved fixture release recovered after its immutable objects were retained;
+the supported Update action loaded the new release without clearing app data.
+
+Maxis's existing Android 15 emulator also displayed the final emoji, uploaded
+picture and default folder with small arrows. Selecting Design system opened
+the project and kept its picture in colour. The compatible native container
+came from `02b5acd90951e867053bda5105be6adb29d6b9b5`; the final local APK SHA-256
+was `737cef4dde8aed32f610fb61c7f88e626bba881cd93680858c58eb0b4f9376f9`.
+Its JavaScript SHA-256 was `bf80fd97275164246da1ef85ffccad9c35e29fda566f51fcc08c2a5d504ad5ba`.
+The existing Android signing certificate was verified. A cached-fixture Update
+attempt timed out, so the final comparison used independent loopback origins;
+Android update recovery is not claimed. No emulator restart or app-data reset
+was used to obtain the captures.
+
+Before captures use actual main `fb8e7bf570` with matching fixture projects,
+themes and viewports. The visual review prompted normal-sized More icons,
+larger navigation emoji and darker default folders. The link arrow remains 6 px
+as requested. Picker options have no shortcut arrow until added to navigation.
+These are local fixture candidates, not distributable releases. Physical devices
+and release installations were not tested.
