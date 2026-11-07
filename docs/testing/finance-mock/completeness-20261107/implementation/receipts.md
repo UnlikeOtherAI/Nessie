@@ -14,9 +14,10 @@ movement references belong to that record. The former `records.office` and
 - Implemented without subdelegation or another checkout. No primary, sibling,
   benchmark or parent worktree was written. No PR, merge or watch was requested.
 - Historical code-round-2 probes remain pinned to `2b95de5b`; none was rewritten.
-- Verification initially exercised the implementation working tree on the base
-  above. The final exercised code revision is recorded in the external
-  `browser-results.json` and the delivery response.
+- Headless acceptance exercised the clean implementation revision
+  `82d25e80f19dafee11cdff87b7c8e273c41d8d12`; the follow-up adds only the typed
+  source handoff and its unit coverage/report. Final revision is also recorded
+  in external `browser-results.json` and the delivery response.
 
 Read AGENTS, UI design, Unslop, navigation/overlays/native-shell, testing,
 focused gates, Finance mock and implementation ownership contracts, the receipt
@@ -68,6 +69,9 @@ Use these exports rather than new OfficeLab flags or another receipt store:
   `additionalLedgerMovement`; receipt storage never copies a cash balance.
 - `receiptSourceAvailable(session, receiptId, sourceId?)` applies retention and
   deletion before source access. Capture sources retain page identity/order.
+- `sourceTask: {receiptId, mode: 'attach' | 'replace', returnRoute}` carries the
+  exact manual/replacement origin to the file-handling tranche, including while
+  the manual record is being saved. It is not an uploaded-byte store.
 - `receiptForScreen`, `receiptFieldValues`, `editReceiptField` and
   `commitReceipt` supply the existing renderer/editor contract.
 - `withReceiptRoute` and `receiptNavigationPath` retain explicit identity in the
@@ -88,7 +92,7 @@ Use these exports rather than new OfficeLab flags or another receipt store:
 - **C05-001/003/004/005, C06-002 and C07-003/004:** intake rules, selected File/Blob
   handling, replacements, uploaded-source bytes and missing-original/download
   recovery remain dependent work. Manual Attach original still needs that
-  tranche to consume its originating receipt identity. This branch does not
+  tranche to consume `sourceTask.receiptId`. This branch does not
   claim that a selected filename is retained uploaded bytes.
 - Ledger deletion/reassignment and business evidence consumers must use the
   typed association selectors/mutation above. The final integrated journey
@@ -120,7 +124,7 @@ its focused Turbo dependency build restored a matching cached artifact locally.
 No admin bundle, full project build/typecheck, API/worker/DB or native build ran.
 
 - `DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/finance_pure pnpm exec turbo
-  run test:finance-session --filter=@nessie/admin --concurrency=2`: **50 pass**,
+  run test:finance-session --filter=@nessie/admin --concurrency=2`: **51 pass**,
   zero failures/skips. This is a pure local gate with **no database coverage**.
 - Focused ESLint over all changed code/tests: passed. Receipt-module TypeScript
   diagnostics: zero; this was not the full admin/project typecheck.

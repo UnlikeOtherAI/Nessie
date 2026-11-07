@@ -28,6 +28,7 @@ export type ReceiptDomain = {
     source: string; currency: string; category: string }
   bulkResult?: { updated: string[]; unchanged: string[]; category: string }
   movementTask?: { receiptId: string; mode: 'create' | 'choose'; returnRoute: string; evidenceReceiptId?: string }
+  sourceTask?: { receiptId: string; mode: 'attach' | 'replace'; returnRoute: string }
 }
 const base: ReceiptFields = { type: 'Receipt', supplier: 'OfficeLab', reference: 'OL-1082', date: '2026-11-02',
   currency: 'GBP — British pound', net: '100.00', tax: '20.00', total: '120.00', category: 'Office supplies',
