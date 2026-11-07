@@ -26,7 +26,7 @@ export const DevComputerPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('watch.back')} leading={computer
-        ? <ComputerStatusIcon status={computer.status}><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
+        ? <ComputerStatusIcon status={computer.status} variant="header"><OsGlyph os={snapshot?.os} /></ComputerStatusIcon>
         : <OsGlyph os={snapshot?.os} />}
         onBack={() => openRoute('/dev')} title={computer?.label ?? t('title')} />
       <PageBody>
