@@ -49,5 +49,29 @@
     "details": "Détails",
     "amountStatus": "Montant / état",
     "range": "{{start}}–{{end}} sur {{total}}"
+  },
+  "receipts": {
+    "addManual": "Saisir un reçu manuellement",
+    "checkProcessing": "Vérifier le résultat du traitement",
+    "removeLine": "Supprimer la ligne",
+    "removeLineTitle": "Supprimer cette ligne ?",
+    "leaveTitle": "Enregistrer ce reçu avant de quitter ?",
+    "leaveBody": "Vos modifications ne sont pas enregistrées.",
+    "keepEditing": "Continuer la modification",
+    "saveAndLeave": "Enregistrer et quitter",
+    "sourceUnavailable": "Aucun original n’est disponible pour ce reçu.",
+    "validation": {
+      "required": "Saisissez une valeur.",
+      "date": "Saisissez une date valide.",
+      "currency": "Choisissez une devise prise en charge.",
+      "amount": "Saisissez un montant fini et positif ou nul avec la précision de cette devise.",
+      "totals": "Le montant net plus la taxe doit être égal au total.",
+      "lineTax": "Précisez le traitement fiscal de chaque ligne avant de marquer le reçu comme prêt.",
+      "lines": "Les montants des lignes doivent correspondre à ceux du reçu avant de le marquer comme prêt.",
+      "quantity": "Saisissez une quantité finie et strictement positive avec au plus six décimales.",
+      "lineNet": "Le montant net doit être égal à la quantité multipliée par le prix unitaire.",
+      "choice": "Choisissez une valeur avant de continuer."
+    },
+    "editReceipt": "Modifier le reçu"
   }
 }

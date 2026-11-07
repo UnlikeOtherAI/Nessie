@@ -49,5 +49,29 @@
     "details": "Podrobnosti",
     "amountStatus": "Částka / stav",
     "range": "{{start}}–{{end}} z {{total}}"
+  },
+  "receipts": {
+    "addManual": "Zadat doklad ručně",
+    "checkProcessing": "Zkontrolovat výsledek zpracování",
+    "removeLine": "Odebrat položku",
+    "removeLineTitle": "Odebrat tuto položku?",
+    "leaveTitle": "Uložit doklad před odchodem?",
+    "leaveBody": "Vaše změny nebyly uloženy.",
+    "keepEditing": "Pokračovat v úpravách",
+    "saveAndLeave": "Uložit a odejít",
+    "sourceUnavailable": "Pro tento doklad není k dispozici originál.",
+    "validation": {
+      "required": "Zadejte hodnotu.",
+      "date": "Zadejte platné datum.",
+      "currency": "Vyberte podporovanou měnu.",
+      "amount": "Zadejte konečnou nezápornou částku s přesností této měny.",
+      "totals": "Součet základu a daně musí odpovídat celkové částce.",
+      "lineTax": "Před označením za připravený vyřešte daňové zacházení všech položek.",
+      "lines": "Před označením za připravený musí částky položek odpovídat dokladu.",
+      "quantity": "Zadejte kladné konečné množství s nejvýše šesti desetinnými místy.",
+      "lineNet": "Základ musí odpovídat množství násobenému jednotkovou cenou.",
+      "choice": "Před pokračováním vyberte hodnotu."
+    },
+    "editReceipt": "Upravit doklad"
   }
 }

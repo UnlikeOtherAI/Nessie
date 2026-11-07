@@ -90,10 +90,10 @@ test('canonical selection and conflict recovery retain the explicit chosen value
 test('saved receipt lines appear on the owning line surface and cancel adds none', () => {
   let session = initial()
   session.fields = { 'receipt_line_new:input_336': 'Shipping', 'receipt_line_new:input_338': '5.00' }
-  assert.equal(execute(session, 'receipt_line_new', 'button_343').session.records.receiptLines.length, 0)
+  assert.equal(execute(session, 'receipt_line_new', 'button_343').session.records.receipts.byId.office!.lines.length, 1)
   session = execute(session, 'receipt_line_new', 'button_342').session
   assert.match(JSON.stringify(projectReceiptRecord(screens.receipt_lines!, 'receipt_lines', session)), /Shipping/)
-  assert.equal(session.records.receiptLines.length, 1)
+  assert.equal(session.records.receipts.byId.office!.lines.length, 2)
 })
 
 test('import confirmation makes all six reviewed records inspectable exactly once', () => {
@@ -161,7 +161,7 @@ test('new categories remain reachable without recategorising historical receipts
   assert.match(JSON.stringify(projectReportRecord(screens.categories!, 'categories', session)), /Training/)
   session = execute(session, 'category_archive', 'button_1504').session
   assert.equal(session.records.categories.find(category => category.id === 'office')?.archived, true)
-  assert.equal(session.records.office.category, 'Office supplies')
+  assert.equal(session.records.receipts.byId.office!.values.category, 'Office supplies')
 })
 
 test('search narrows records, shows no-matches and clears without erasing other record state', () => {
