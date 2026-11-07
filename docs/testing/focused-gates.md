@@ -5,6 +5,7 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
+Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
 checks intake, evidence, financial outcomes and leave/reopen continuity.
@@ -281,16 +282,8 @@ attachment viewer's separate headless journey verifies its web doorway.
 
 ## MCP endpoint sign-in
 
-The MCP endpoint's OAuth 2.1 authorization server (registration, PKCE code
-exchange, refresh rotation, revocation, discovery), the Server Card and AI
-Catalog, the alias origin, the request size, the device grant and tool effect
-declarations and titles use `test:mcp-oauth` on `@nessie/api` through Turbo with an
-exclusive migrated `DATABASE_URL`; see
-[paired agents](../standards/paired-agents.md). The HTTP per-tool team admission regression uses
-`test:mcp-team-admission` on `@nessie/api` through Turbo. Its synthetic UOA
-transport checks exact-team proof, retry after an outage and revocation without
-a database or live provider. The consent screen is verified
-headless against the local admin at `/settings/security?authorize=<request>`.
+OAuth, discovery, consent and per-tool team admission checks follow
+[the MCP endpoint gate](mcp-endpoint.md).
 
 ## Runs, budgets and recovery
 
@@ -502,8 +495,8 @@ Build the admin's workspace dependencies first through Turbo
 (`pnpm exec turbo run build --filter='@nessie/admin^...' --concurrency=2`);
 the journey starts the source-based API and Vite server from its own checkout.
 
-- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
-- Ticket document/folder links: run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
+- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Card opening, per-column scrolling and paired-MCP assignment checks follow [card tools](card-tools.md).
+- Ticket documents and automatic folders: `pnpm exec turbo run test:empty-document-folders --filter=@nessie/api --concurrency=2` covers database-free route fixtures and archive planning. Run local headless admin `test:e2e:empty-document-folders`; see [the folder audit](automatic-document-folders.md). For document/folder links, run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 
@@ -963,6 +956,9 @@ Tablet sidebar navigation: [browser flow and native checks](tablet-sidebar-navig
 Startup theme ordering, reading size, locale and UOA avatar bytes: [startup appearance](startup-appearance.md).
 
 ## Live Computers and conversations
+
+On-demand statistics: `test:computer-data` and local `@nessie/admin test:e2e:monitor-demand`;
+[setup and assertions](../executor-protocol/computer-monitoring.md).
 
 For executor monitoring, local Claude/Codex quotas, recent saved history, inventory
 paging, owner input and encrypted conversation relay, export an isolated migrated

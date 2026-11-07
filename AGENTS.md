@@ -447,7 +447,7 @@ when one changes, the same turn updates it, not this section.
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
-  [connecting MCP clients](docs/connecting-mcp-clients.md), and the directory
+  [connecting MCP clients](docs/connecting-mcp-clients.md), including selected-team ticket assignment; board-card page MCP and WebMCP checks follow [card tool coverage](docs/testing/card-tools.md). The directory
   listings are [MCP directory submissions](docs/mcp-directory-submissions.md).
 - **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
@@ -555,7 +555,7 @@ when one changes, the same turn updates it, not this section.
   labels belong to the ticket's home board (`Task.boardId ??` the project
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
-  For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
+  Ticket reads never create folders; the [folder audit](docs/testing/automatic-document-folders.md) records other producers. For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
@@ -625,7 +625,7 @@ when one changes, the same turn updates it, not this section.
   [`docs/standards/local-ollama-agents.md`](docs/standards/local-ollama-agents.md)
   before touching local discovery, bindings, host transport, presence or its
   user/executor surfaces.
-  Owner-configured OpenAI vision requires explicit model consent and inline bytes; follow [the endpoint contract](docs/plans/2026-10-09-executor-openai-endpoints.md#images).
+  A saved choice mirrors whatever model its computer runs: its reported (or owner-entered) context and vision; follow [the endpoint contract](docs/plans/2026-10-09-executor-openai-endpoints.md#images).
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read

@@ -7551,6 +7551,7 @@ model Executor {
   localMcp               Json?                           @map("local_mcp")
   monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")
+  monitorRequestedUntil DateTime?                       @map("monitor_requested_until")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
@@ -11686,12 +11687,27 @@ model LocalInferenceHost {
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")
+  modelContexts            LocalInferenceModelContext[]
 
   @@index([organizationId, custodianUserId])
   @@unique([executorId, role, personalProfileId])
   @@index([inferenceResourceId])
   @@index([organizationId, lastSeenAt])
   @@map("local_inference_hosts")
+}
+
+/// The context window a host's owner entered for one model whose provider
+/// reports none. A reported context always wins; this only fills the gap.
+model LocalInferenceModelContext {
+  hostId        String             @map("host_id") @db.Uuid
+  modelName     String             @map("model_name")
+  contextTokens Int                @map("context_tokens")
+  setByUserId   String             @map("set_by_user_id") @db.Uuid
+  updatedAt     DateTime           @updatedAt @map("updated_at")
+  host          LocalInferenceHost @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  @@id([hostId, modelName])
+  @@map("local_inference_model_contexts")
 }
 
 /// Public key authority for one user-owned cloud host. It never contains provider credentials.

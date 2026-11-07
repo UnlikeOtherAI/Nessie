@@ -499,6 +499,17 @@
       "shared": "Počítač {{computer}} je sdílený s celým týmem, takže s tímto agentem na něm může mluvit každý. Odpovídá vždy na jednu zprávu; ostatní počkají, až na ně přijde řada.",
       "notShared": "Na počítači {{computer}} můžete s tímto agentem mluvit jen vy. Aby ho mohl používat i tým, sdílejte počítač s celým týmem.",
       "share": "Sdílet {{computer}}"
+    },
+    "context": {
+      "missing": "Váš počítač neuvádí kontextové okno tohoto modelu. Zadejte ho, abyste model mohli používat.",
+      "edit": "Změňte kontextové okno, které jste pro tento model zadali.",
+      "label": "Kontextové okno (tokeny)",
+      "save": "Uložit kontext",
+      "entered": "Kontextové okno: {{tokens}} tokenů, zadali jste ho vy.",
+      "change": "Změnit",
+      "invalid": "Zadejte celé číslo tokenů, nejvýše 1 000 000.",
+      "failed": "Kontextové okno se nepodařilo uložit. Zkuste to znovu.",
+      "required": "Abyste mohli model používat, zadejte níže jeho kontextové okno."
     }
   },
   "accountsPresentation": {

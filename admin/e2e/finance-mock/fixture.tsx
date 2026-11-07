@@ -8,6 +8,7 @@ import { PhoneContextualRoot } from '../../src/layouts/admin-shell/PhoneContextu
 import { useViewport } from '../../src/hooks/useViewport'
 import { retireTeamContent } from '../../src/lib/team-content-context'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { FinanceSharedAssistant, assistantClient } from './shared-assistant'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '../../src/styles.css'
 
@@ -18,7 +19,7 @@ const Fixture = () => {
   const { pathname } = useLocation()
   const phone = !useViewport().atLeast.md
   const menuOnly = phone && pathname === '/finance'
-  return <div className="flex h-screen min-h-0 bg-[color:var(--main)] text-[color:var(--tx)]">
+  return <div className="flex h-screen min-h-0 min-w-0 w-full flex-1 bg-[color:var(--main)] text-[color:var(--tx)]">
     <div className={`${menuOnly ? 'block w-full' : 'hidden w-60 md:block'} shrink-0`}>
       {phone ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot> : <FinanceSidebarNav />}
     </div>
@@ -30,12 +31,14 @@ const Fixture = () => {
 document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'
 const root = document.getElementById('root')
 if (!root) throw new Error('Finance fixture root is missing')
-const router = createMemoryRouter([{ element: <NavigationFixtureFrame />, children: [{ path: '*', element: <Fixture /> }] }], {
+const fixture = params.get('assistant') === '1' ? <FinanceSharedAssistant><Fixture /></FinanceSharedAssistant> : <Fixture />
+const router = createMemoryRouter([{ element: <NavigationFixtureFrame />, children: [{ path: '*', element: fixture }] }], {
   initialEntries: [params.get('entry') === 'menu' ? '/finance' : `/finance/${screen}`],
 })
 void initializeLocalization().then(() => createRoot(root).render(
 <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-  <ApiClientProvider client={createApiClient({ baseUrl: '', token: 'finance-mock-fixture' })}>
+  <ApiClientProvider client={params.get('assistant') === '1' ? assistantClient
+    : createApiClient({ baseUrl: '', token: 'finance-mock-fixture' })}>
     <RouterProvider router={router} />
   </ApiClientProvider>
 </QueryClientProvider>))

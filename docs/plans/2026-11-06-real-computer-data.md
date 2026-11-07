@@ -7,6 +7,9 @@ rows stay inside Computers; selecting a session opens the shared session view.
 
 - Replace preview-only machine snapshots with executor-observed CPU/GPU history,
   RAM, disk, uptime and top process readings. Missing measurements remain unknown.
+- Keep the last 60 seconds on each executor and upload only when an entitled
+  person opens its monitor. Send the cached minute first, then renew the live
+  feed while the monitor remains visible; abandoned views expire automatically.
 - Discover Claude Code and Codex locally, report the actual account/plan and
   provider-reported remaining usage windows and reset times per computer.
 - Match T3's Claude/Codex saved-session discovery and history rather than only

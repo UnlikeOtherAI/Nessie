@@ -17,6 +17,13 @@ this layout exists to prevent.
 
 ## Internal document and folder links
 
+Opening or listing a ticket's Documents never provisions a space or folder.
+New notes, spreadsheets and uploads are filed directly in the project's
+Documents space with their ticket association. Existing ticket folders and their
+contents remain readable; no per-ticket container is created automatically.
+Folder links remain explicit and use the same access checks as document links.
+See the [automatic folder audit](../testing/automatic-document-folders.md).
+
 The ticket dialog's Documents section owns links to existing internal documents
 and folders. Its Link document or folder action opens the shared document picker,
 including readable project documents, general knowledge and direct page shares
@@ -32,12 +39,20 @@ folder descendants. An inaccessible source returns an unavailable link without
 its title. A link does not grant document access.
 
 When only the person can read the source, the action asks before making a copy
-in the ticket's project Documents folder. The warning names the new audience and
+in the ticket's project Documents space. The warning names the new audience and
 explains that future updates and original history do not follow. Cancelling adds
 nothing. Confirming uses the existing acknowledged transfer API: folders retain
 their contents, files get independent bytes, and spreadsheets get a fresh editable
-head containing their current cells. Provenance restrictions still apply; copying
+head containing their current cells. Preparing the warning creates no folder.
+Confirmed copies target the project Documents root and explicitly bind their
+copied roots to the ticket, including queued copies. The transfer rechecks the
+ticket's project under a row lock. Provenance restrictions still apply; copying
 cannot release material the destination is forbidden to receive.
+
+`POST /api/knowledge-base/tasks/:taskId/pages` accepts `kind: document | spreadsheet`
+(default `document`), and creates either at the project Documents root.
+Ticket copy destinations carry `taskId` with `parentPageId: null`; the transfer
+accepts that binding only for copies into the ticket project’s canonical Documents space.
 
 REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
 `DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the

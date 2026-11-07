@@ -170,7 +170,6 @@ const task: TaskRecord = {
   viewerCanEdit: scenario !== 'viewer',
 } as unknown as TaskRecord
 
-
 const attachment = (
   id: string,
   filename: string,
@@ -262,7 +261,7 @@ const users = [
   { displayName: 'Jana Nováková', email: 'jana@example.test', id: COLLEAGUE },
 ]
 const agents = [{
-  id: AGENT, lastActivityAt: T0, name: 'Perf agent', role: 'performance investigator',
+  id: AGENT, channelIds: [], lastActivityAt: T0, name: 'Perf agent', role: 'performance investigator',
   status: 'idle', systemManaged: false, visibility: 'team',
 }]
 const board = createFixtureBoard(BOARD, PROJECT, COLUMN_TODO, COLUMN_DOING)
@@ -277,7 +276,8 @@ const projects = [
 ]
 
 const checklistFixture = createChecklistFixture(TASK)
-const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1')
+const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1',
+  params.has('emptyDocs'), params.has('legacyTicketFolder'), task.title ?? 'Ticket documents')
 const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)
 Object.assign(window, { taskDialogDocumentUploaded: documentsFixture.uploaded })
 let commentPostFailed = false
@@ -317,6 +317,7 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
   if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
@@ -401,7 +402,9 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
 const client = {
   delete: mutate('DELETE'),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => ({
+    data: await get(path), meta: { hasMore: false, nextCursor: null, prevCursor: null },
+  }),
   patch: mutate('PATCH'),
   post: mutate('POST'),
   put: mutate('PUT'),

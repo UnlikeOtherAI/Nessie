@@ -357,6 +357,8 @@ export const KB_FOLDER_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
   description: 'Create one folder inside an accessible Documents space or parent folder. Reuses the exact same '
     + 'live folder name in that parent on retries. Resolve space and parent ids with kb_list; supply one folder '
     + 'name, not a path. Returns pageId to use as parentPageId in kb_document_compose. '
+    + 'Do not pre-create empty folders for tickets, agents or planned work. Create a folder only when the person '
+    + 'explicitly asks for one or when filing actual documents into it. '
     + 'Conflicting files or duplicate folders require resolution in Documents.',
   parameters: { type: 'object', properties: {
     spaceId: { type: 'string', description: 'Documents space id' },

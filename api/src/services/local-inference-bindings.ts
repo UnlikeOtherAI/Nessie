@@ -11,6 +11,7 @@ import {
 import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
   type UoaSessionIdentity, type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
+import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
 export class LocalInferenceBindingError extends Error {
   override readonly name = 'LocalInferenceBindingError'
@@ -204,6 +205,12 @@ export const prepareLocalInferenceBindingInTransaction = async (
     throw new LocalInferenceBindingError('MODEL_NOT_LOCAL',
       'That model is not currently verified as local on the selected computer.')
   }
+  // The context the provider reports for this model, else the one its owner entered; never a guess.
+  const numCtx = modelContext(model, await enteredModelContexts(tx, host.id))
+  if (numCtx === null) {
+    throw new LocalInferenceBindingError('CONTEXT_REQUIRED',
+      'This computer does not report the model\'s context window. Enter it to use this model.')
+  }
   if (model.inferenceSource?.kind === 'chatgpt' && !await personalInferenceHostSourceIsCurrent(tx, {
     hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id, source: model.inferenceSource,
   })) throw new LocalInferenceBindingError('SOURCE_CHANGED', 'The ChatGPT account changed; select it again.')
@@ -233,9 +240,7 @@ export const prepareLocalInferenceBindingInTransaction = async (
       hostId: host.id,
       manifestDigest: model.manifestDigest,
       modelName: model.name,
-      numCtx: model.inferenceSource?.kind === 'chatgpt' ? model.numCtxCap!
-        : model.identitySource === 'owner_configuration'
-        ? model.numCtxCap ?? 8_192 : Math.min(8_192, model.numCtxCap ?? 8_192),
+      numCtx,
       organizationId: input.organizationId,
       ...(input.editorUoaIdentity ? { preparedEditorUoaIdentity: input.editorUoaIdentity } : {}),
       preparedEditorTokenVersion: editor.tokenVersion,
