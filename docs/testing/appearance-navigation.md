@@ -212,5 +212,11 @@ Before captures use actual main `fb8e7bf570` with matching fixture projects,
 themes and viewports. The visual review prompted normal-sized More icons,
 larger navigation emoji and darker default folders. The link arrow remains 6 px
 as requested. Picker options have no shortcut arrow until added to navigation.
+The shared icon library owns the 6px badge geometry. Its guard and the project
+avatar guard are included in the 26-test Appearance gate. The library migration
+preserved the reviewed web pixels; the desktop picker comparison differed only
+by one RGB level on its focus border. Native bridge journeys sample the emitted
+PNG's badge background and arrow against the active theme tokens after choosing
+System light/dark and an uploaded custom palette on both iOS and Android.
 These are local fixture candidates, not distributable releases. Physical devices
 and release installations were not tested.

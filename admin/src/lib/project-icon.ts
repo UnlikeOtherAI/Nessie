@@ -1,10 +1,9 @@
 import { identityTileRadius } from './identity-shape'
 import { NATIVE_CHROME_PALETTE_SELECTOR } from './native-chrome-theme'
 import { readNativeShellInfo } from './native-shell'
+import { PROJECT_SHORTCUT_ARROW_PATH, PROJECT_SHORTCUT_ARROW_SIZE } from '../components/primitives/icons/registry'
 
 export const PROJECT_FOLDER_PATH = 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z'
-export const PROJECT_SHORTCUT_ARROW_PATH = 'M3 21 21 3M4 3h17v17'
-export const PROJECT_SHORTCUT_ARROW_SIZE = 6
 
 const roundedRect = (
   context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number,
@@ -26,6 +25,10 @@ export const renderProjectTabIcon = async (imageUrl: string | null, emoji: strin
   canvas.height = size * 3
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Project icon canvas is unavailable')
+  const android = readNativeShellInfo()?.platform === 'android'
+  const probe = document.querySelector(android ? NATIVE_CHROME_PALETTE_SELECTOR : '.admin-frame')
+  const palette = getComputedStyle(probe ?? document.documentElement)
+  const colour = (name: string) => palette.getPropertyValue(name).trim()
   context.scale(3, 3)
   if (imageUrl) {
     const image = new Image()
@@ -45,18 +48,15 @@ export const renderProjectTabIcon = async (imageUrl: string | null, emoji: strin
     context.fillText(emoji, size / 2, size / 2)
   } else {
     context.save()
-    const android = readNativeShellInfo()?.platform === 'android'
-    const probe = document.querySelector(android ? NATIVE_CHROME_PALETTE_SELECTOR : '.admin-frame')
-    const palette = getComputedStyle(probe ?? document.documentElement)
-    context.strokeStyle = palette.getPropertyValue(android ? '--tx3' : '--tx2').trim() || '#334155'
+    context.strokeStyle = colour(android ? '--tx3' : '--tx2')
     context.lineWidth = 1.8
     context.lineCap = 'round'
     context.lineJoin = 'round'
     context.stroke(new Path2D(PROJECT_FOLDER_PATH))
     context.restore()
   }
-  context.fillStyle = '#ffffff'
-  context.strokeStyle = '#cbd5e1'
+  context.fillStyle = colour('--panel')
+  context.strokeStyle = colour('--sep')
   context.lineWidth = 0.5
   roundedRect(context, 16, 16, 8, 8, 2)
   context.fill()
@@ -64,7 +64,7 @@ export const renderProjectTabIcon = async (imageUrl: string | null, emoji: strin
   context.save()
   context.translate(17, 17)
   context.scale(PROJECT_SHORTCUT_ARROW_SIZE / 24, PROJECT_SHORTCUT_ARROW_SIZE / 24)
-  context.strokeStyle = '#475569'
+  context.strokeStyle = colour('--tx2')
   context.lineWidth = 3.5
   context.lineCap = 'round'
   context.lineJoin = 'round'

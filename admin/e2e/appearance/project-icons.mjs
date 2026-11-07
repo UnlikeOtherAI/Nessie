@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { exampleCustomTheme, ThemeSettingsSchema } from '@nessie/schemas/custom-theme'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { createProjectIconsFixture } from './project-icons-fixture.mjs'
 
@@ -13,6 +14,29 @@ const { adminUrl, startAdmin, warmAdmin } = await import(source)
 const output = resolve(process.env.PROJECT_ICONS_EVIDENCE_DIR || join(homedir(), '.nessie/testing/project-navigation-icons'))
 const baseline = process.env.PROJECT_ICONS_BASELINE === '1'
 const phase = baseline ? 'before' : 'after'
+
+const assertNativeBadgePalette = (page, platform) => page.waitForFunction(async platform => {
+  const shortcuts = window.__projectIconMessages.filter(message => message.type === 'nessie:project-shortcuts')
+    .at(-1)?.shortcuts.slice(0, 3)
+  if (shortcuts?.length !== 3 || shortcuts.some(tab => !tab.image)) return false
+  const element = document.querySelector(platform === 'android' ? '.admin-frame > .native-chrome-palette' : '.admin-frame')
+  const palette = getComputedStyle(element ?? document.documentElement)
+  const canvas = document.createElement('canvas'); canvas.width = 72; canvas.height = 72
+  const context = canvas.getContext('2d')
+  const colour = token => {
+    context.clearRect(0, 0, 72, 72)
+    context.fillStyle = palette.getPropertyValue(token).trim(); context.fillRect(0, 0, 1, 1)
+    return Array.from(context.getImageData(0, 0, 1, 1).data).join(',')
+  }
+  const background = colour('--panel'), foreground = colour('--tx2')
+  for (const shortcut of shortcuts) {
+    const image = new Image(); image.src = shortcut.image; await image.decode()
+    context.clearRect(0, 0, 72, 72); context.drawImage(image, 0, 0)
+    if (Array.from(context.getImageData(52, 60, 1, 1).data).join(',') !== background
+      || Array.from(context.getImageData(60, 53, 1, 1).data).join(',') !== foreground) return false
+  }
+  return true
+}, platform)
 
 const changeProjectEmoji = async (page, selectProject, fixture) => {
   await selectProject()
@@ -112,6 +136,13 @@ try {
   if (!baseline) for (const platform of ['ios', 'android']) {
     const fixture = await createProjectIconsFixture()
     const { context, page } = await createCommsPage(browser, fixture, 390, 900)
+    const manifest = exampleCustomTheme(); manifest.name = 'Project icon palette'
+    Object.assign(manifest.colors, { sep: '#9ca3af', tx2: '#273449' })
+    const themeCatalog = ThemeSettingsSchema.parse({
+      themes: [{ id: '33333333-3333-4333-8333-333333333333', scope: 'team', manifest }],
+      organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false,
+    })
+    await context.route('**/api/themes', route => route.fulfill({ json: { data: themeCatalog } }))
     await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204,
       headers: { 'access-control-allow-origin': '*' } }))
     await context.addInitScript(platform => {
@@ -134,6 +165,7 @@ try {
         assert.equal(png.readUInt32BE(16), 72); assert.equal(png.readUInt32BE(20), 72)
         assert.ok(icon.length <= 48 * 1024)
       }
+      await assertNativeBadgePalette(page, platform)
       await changeProjectEmoji(page, () => page.evaluate(path => window.__nessieSelectTab(path),
         `/projects/${fixture.projectId}`), fixture)
       await page.waitForFunction(previous => window.__projectIconMessages.filter(message =>
@@ -143,6 +175,7 @@ try {
       await page.getByRole('radio', { name: 'System', exact: true }).click()
       await page.waitForFunction(() => window.__projectIconMessages.filter(message =>
         message.type === 'nessie:project-shortcuts').at(-1)?.shortcuts[2].image?.startsWith('data:image/png;base64,'))
+      await assertNativeBadgePalette(page, platform)
       const lightFolder = await page.evaluate(() => window.__projectIconMessages.filter(message =>
         message.type === 'nessie:project-shortcuts').at(-1).shortcuts[2].image)
       await page.emulateMedia({ colorScheme: 'dark' })
@@ -151,6 +184,10 @@ try {
           message.type === 'nessie:project-shortcuts').at(-1)?.shortcuts[2].image
         return image?.startsWith('data:image/png;base64,') && image !== previous
       }, lightFolder)
+      await assertNativeBadgePalette(page, platform)
+      await page.getByRole('radio', { name: manifest.name, exact: true }).click()
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'custom:33333333-3333-4333-8333-333333333333')
+      await assertNativeBadgePalette(page, platform)
     } catch (error) {
       console.error(JSON.stringify({ platform, project: fixture.state.projects[0],
         body: (await page.locator('body').innerText()).slice(0, 700), messages: await page.evaluate(() =>
