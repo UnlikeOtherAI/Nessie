@@ -7,7 +7,7 @@ import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { useAutosave } from '../../../hooks/useAutosave'
 import { LogoPanel } from './LogoPanel'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
-import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../components/shared/SettingsRows'
+import { SettingsGroup, SettingsLinkRow } from '../../../components/shared/SettingsRows'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 
 /**
@@ -69,31 +69,29 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
         <SettingsGroup title={t('organization.name')}>
-          <SettingsRow title={t('organization.organisationName')}>
-            <div className="grid w-full max-w-2xl gap-1">
-              <FormField
-                className="min-w-0 [&>label]:sr-only"
-                error={nameError}
-                help={organization?.nameManagedExternally ? t('organization.managedNameHelp') : undefined}
-                label={t('organization.organisationName')}
-              >
-                <Input
-                  disabled={isLoading}
-                  onBlur={commit}
-                  onChange={(event) => {
-                    setName(event.target.value)
-                    setNameError(undefined)
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') commit()
-                  }}
-                  placeholder={t('organization.organisationName')}
-                  value={name}
-                />
-              </FormField>
-              <SaveStatus error={refusal} onRetry={nameError ? undefined : autosave.retry} state={autosave.state} />
-            </div>
-          </SettingsRow>
+          <div className="settings-group-inset grid min-w-0 gap-1">
+            <FormField
+              className="min-w-0"
+              error={nameError}
+              help={organization?.nameManagedExternally ? t('organization.managedNameHelp') : undefined}
+              label={t('organization.organisationName')}
+            >
+              <Input
+                disabled={isLoading}
+                onBlur={commit}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setNameError(undefined)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commit()
+                }}
+                placeholder={t('organization.organisationName')}
+                value={name}
+              />
+            </FormField>
+            <SaveStatus error={refusal} onRetry={nameError ? undefined : autosave.retry} state={autosave.state} />
+          </div>
         </SettingsGroup>
 
         <LogoPanel />
