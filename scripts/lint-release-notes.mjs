@@ -17,9 +17,9 @@ export const lintReleaseNotes = async ({ cwd = process.cwd(), base, branch } = {
   if (!ancestor) throw new Error('Cannot resolve the release-note base; fetch origin/main or set RELEASE_NOTES_BASE')
   const prefix = 'admin/release-notes/'
   const changes = git(['diff', '--no-renames', '--name-status', ancestor, '--', prefix])
-    .split(String.fromCharCode(10)).filter(Boolean).map((line) => line.split(String.fromCharCode(9)))
+    .split(/\r?\n/).filter(Boolean).map((line) => line.split('\t'))
   const untracked = git(['ls-files', '--others', '--exclude-standard', '--', prefix])
-    .split(String.fromCharCode(10)).filter(Boolean).map((file) => ['A', file])
+    .split(/\r?\n/).filter(Boolean).map((file) => ['A', file])
   const files = [...changes, ...untracked]
   if (files.some(([status]) => status !== 'A')) {
     throw new Error('Published release notes are immutable. Add a new note instead of editing, renaming or deleting one.')

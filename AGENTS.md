@@ -81,7 +81,6 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task or changing a browser-only shared schema does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
 - Linux CI dependency installation uses bounded retries; see [CI dependencies](docs/standards/testing.md#ci-with-isolated-databases).
-- Every PR adds an immutable English release-note entry; format, required CI gate, archive and future grouped releases follow [release notes](docs/standards/release-notes.md).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
 - **No screenshots in the repository; every PR embeds its screenshots in its description** with `gh pr create|edit|comment --attach`, which uploads them to GitHub rather than the repo, and `pnpm lint` rejects any tracked image outside the product asset folders: follow [pull request screenshots](docs/standards/pull-request-screenshots.md).
@@ -148,7 +147,7 @@ before changing a port, a resolver or a dev script.
 
 ## Build (production / CI)
 
-- Admin releases use [SemVer](docs/standards/admin-releases.md): deployments from `main` automatically bump PATCH only for changed admin bundles; set `admin/release-version.json` to the next `MAJOR.MINOR.0` for features or `MAJOR.0.0` for breaking changes.
+- Admin releases use [SemVer](docs/standards/admin-releases.md); every PR adds an immutable English entry under the [release notes standard](docs/standards/release-notes.md), which covers the required CI gate, archive and future grouped releases.
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
