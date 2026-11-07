@@ -330,3 +330,41 @@ so a shared fix can close every affected item with the same verification receipt
 | [L20-007](layout/20-agents-scenarios.md) | P3: align numeric columns through the shared table metadata | Open: implementation and browser verification in progress. |
 | [L20-008](layout/20-agents-scenarios.md) | P3: remove the separator left by a removed reviewer-only section | Open: implementation and browser verification in progress. |
 
+
+## Functional code comparisons, round 2
+
+These reports compare checkpoint `2b95de5b` with pinned reference code. Each report maps prior findings; repeated observations here do not represent independent additions to the original 179-item count. A completed audit is not a completed fix.
+
+| Finding | Functional gap | Disposition |
+| --- | --- | --- |
+| [C04-005](code-round-2/04-receipt-duplicates-conflicts.md) | P1: a reviewed OfficeLab match opens a previously selected imported transaction | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-001](code-round-2/04-receipt-duplicates-conflicts.md) | P1: selecting Email copy still fails canonical/alternate identity on normal reopening | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-002](code-round-2/04-receipt-duplicates-conflicts.md) | P1: Continue rewrites a confirmed duplicate decision before the person confirms again | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-004](code-round-2/04-receipt-duplicates-conflicts.md) | P1: conflict recovery discards unrelated edits and does not carry the selected total into downstream reviews | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-009](code-round-2/04-receipt-duplicates-conflicts.md) | P1: deleting the first upload leaves its original reachable through duplicate comparison | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-006](code-round-2/04-receipt-duplicates-conflicts.md) | P1: Search/Create alternatives abandon the receipt-linking task | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-008](code-round-2/04-receipt-duplicates-conflicts.md) | P1: completed Xero draft outcome is forgotten as soon as the receipt reopens | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-003](code-round-2/04-receipt-duplicates-conflicts.md) | P2: Keep separate records the fixed default reason instead of the entered one | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C04-007](code-round-2/04-receipt-duplicates-conflicts.md) | P2: receipt history reports a category change that disagrees with the saved correction | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-001](code-round-2/06-scan-damaged-locked.md) | P1: Recovery editors accept corrections but save fixture facts | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-004](code-round-2/06-scan-damaged-locked.md) | P1: Ordinary accepted scans stay Processing without an outcome action | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-006](code-round-2/06-scan-damaged-locked.md) | P1: Later correction reaches a success page without a correction | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-002](code-round-2/06-scan-damaged-locked.md) | P1: Replacement pickers do not determine the retained replacement | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-005](code-round-2/06-scan-damaged-locked.md) | P1: Capture identity is stored only at Ready; subsequent choices read the old source | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-003](code-round-2/06-scan-damaged-locked.md) | P2: Completed damaged/locked documents reopen a finished review decision | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C06-007](code-round-2/06-scan-damaged-locked.md) | P2: The completed-capture redirect removes normal receipt actions | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-001](code-round-2/09-transaction-editors.md) | P1: New and edited transactions never become the saved record | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-002](code-round-2/09-transaction-editors.md) | P1: Transfer review/record ignores values and later reads unsaved edits | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-003](code-round-2/09-transaction-editors.md) | P1: Harbour split changes OfficeLab; saved allocation has no checkpoint or validation | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-004](code-round-2/09-transaction-editors.md) | P1: Child purchase ignores payee/amount and repeated posting overwrites one flag | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-005](code-round-2/09-transaction-editors.md) | P1: Record income returns a pre-existing fixed record | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-006](code-round-2/09-transaction-editors.md) | P1: Transaction removal misses tagged/day surfaces and scoped details | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-007](code-round-2/09-transaction-editors.md) | P2: Cancel leaves discarded transaction edits in the next editor opening | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C09-008](code-round-2/09-transaction-editors.md) | P2: Save and Remove location have identical navigation-only behavior | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-001](code-round-2/12-reconciliation.md) | P1: Statement setup accepts values it never reviews or reconciles | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-002](code-round-2/12-reconciliation.md) | P1: Reviewing a completed statement permits edits without reopening | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-003](code-round-2/12-reconciliation.md) | P1: Statement rows can open a different locally selected record | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-004](code-round-2/12-reconciliation.md) | P1: Reconciliation does not consume local ledger changes or repairs | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-005](code-round-2/12-reconciliation.md) | P1: Card and EUR Finish have no retained result or account doorway | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-006](code-round-2/12-reconciliation.md) | P2: Progress, investigation and account readback disagree | Open: pinned-code reproduction integrated; implementation and browser verification required. |
+| [C12-007](code-round-2/12-reconciliation.md) | P2: Reopen accepts a reason but retains no decision history | Open: pinned-code reproduction integrated; implementation and browser verification required. |
