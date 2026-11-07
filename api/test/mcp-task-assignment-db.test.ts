@@ -83,6 +83,9 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   reachable = false
   assert.match(JSON.stringify(await call('nessie_task_assign', { taskId: task.id, assignee: null })), /not found|can reach/)
   reachable = true
+  context.actorContext = { ...actorContext, tenant: { ...actorContext.tenant, teamId: randomUUID() } }
+  assert.equal((await call('nessie_task_assign', { taskId: task.id, assignee: null })).isError, true)
+  context.actorContext = actorContext
   const load = context.taskAssignees
   context.taskAssignees = async () => { throw new Error('Canonical directory unavailable') }
   assert.equal((await call('nessie_task_assign', { taskId: task.id,
@@ -92,5 +95,9 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { writeMode: 'read_only' } })
   const refused = await call('nessie_task_assign', { taskId: s.task.id, assignee: null })
   assert.match(JSON.stringify(refused), /read.only/i)
+  assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).assigneeAgentId, s.agent.id)
+  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { writeMode: 'read_write' } })
+  const unlinked = await call('nessie_task_assign', { taskId: s.task.id, assignee: { kind: 'user', id: s.user.id } })
+  assert.match(JSON.stringify(unlinked), /ASSIGNEE_NOT_LINKED/)
   assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).assigneeAgentId, s.agent.id)
 })
