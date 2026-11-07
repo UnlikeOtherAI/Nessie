@@ -73,9 +73,23 @@ const base64FromBytes = (buffer: ArrayBuffer): string => {
 
 export const loadNativeAvatar = async (
   url: string,
-  options: { fetchImpl?: AvatarFetch; signal?: AbortSignal } = {},
+  options: { fetchImpl?: AvatarFetch; signal?: AbortSignal; purpose?: 'person' | 'mark' } = {},
 ): Promise<AvatarImageSource> => {
   if (url.startsWith('data:')) {
+    // Account pictures are authenticated UOA bytes relayed by the WebView.
+    // They include JPEG, WebP and generated SVG, unlike uploaded theme marks.
+    if (options.purpose === 'person') {
+      const match = /^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/]+={0,2})$/.exec(url)
+      if (!match || url.length > 350_000) throw new Error('Invalid inline account picture')
+      if (match[1] === 'image/svg+xml') {
+        const bytes = atob(match[2])
+        const xml = decodeURIComponent(Array.from(bytes, (byte) =>
+          `%${byte.charCodeAt(0).toString(16).padStart(2, '0')}`).join(''))
+        if (!xml.trim()) throw new Error('Avatar SVG is empty')
+        return { kind: 'svg', xml }
+      }
+      return { kind: 'raster', uri: url, fit: 'cover' }
+    }
     const logo = CustomThemeLogoDataUriSchema.safeParse(url)
     if (!logo.success) throw new Error('Theme avatars require a bounded PNG data URI')
     return { kind: 'raster', uri: logo.data, fit: 'contain' }
