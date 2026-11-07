@@ -1,3 +1,4 @@
+import type { FinderPageAction } from './useFinderPageActions'
 import type { HTMLAttributes, ReactNode } from 'react'
 import type {
   KnowledgeAccessSummary,
@@ -42,6 +43,9 @@ export type FinderBackgroundMenuProps = HTMLAttributes<HTMLElement> & {
 
 /** The whole hook, as a type a column can take as one prop. */
 export type FinderMenus = {
+  selectAction: (action: FinderPageAction, pages: KnowledgePageRecord[]) => void
+  downloadPending: boolean
+  pageActionOpen: boolean
   rowProps: (row: FinderMenuRowRef) => FinderRowMenuProps
   /** The same menu behind a row's "⋯", where a row has one (the tree). */
   rowMenuButton: (row: FinderMenuRowRef) => FinderRowMenuButton
@@ -116,6 +120,4 @@ export type FinderDialogState =
       spaceId?: string
       pageId?: string
     }
-  | { kind: 'delete'; pages: KnowledgePageRecord[] }
-  | { kind: 'move'; pages: KnowledgePageRecord[] }
   | null

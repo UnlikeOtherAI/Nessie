@@ -69,7 +69,7 @@ Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
-Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
 
 ## Workflow
 

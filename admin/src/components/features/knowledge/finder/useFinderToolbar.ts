@@ -20,6 +20,7 @@ export type FinderToolbarInput = {
   isRootColumn: boolean
   isVirtualColumn: boolean
   needsReviewOnly: boolean
+  onSelectDocuments?: () => void
   onCreateDocument: (parentPageId: string | null) => void
   onCreateRootFolder?: () => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
@@ -38,6 +39,7 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
   const [creatingFolderIn, setCreatingFolderIn] = useState<string | null>(null)
 
   const actions = buildFinderToolbarActions({
+    onSelectDocuments: input.onSelectDocuments,
     agentDraftCount: input.agentDraftCount,
     canManageSpace: input.canManageSpace,
     canWrite: input.spaceCanWrite && !input.isRootColumn,

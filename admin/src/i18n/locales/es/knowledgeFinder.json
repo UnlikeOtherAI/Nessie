@@ -384,5 +384,20 @@
   "syncedTo": "Sincronizado con {{count}} ordenadores",
   "syncedTo_one": "Sincronizado con {{count}} ordenador",
   "syncedTo_other": "Sincronizado con {{count}} ordenadores",
-  "syncPaused": "Sincronización en pausa en {{name}}"
+  "syncPaused": "Sincronización en pausa en {{name}}",
+  "bulk": {
+    "select": "Seleccionar documentos",
+    "selectAll": "Seleccionar todo",
+    "selected": "Seleccionados: {{count}}",
+    "download": "Descargar ZIP",
+    "preparing": "Preparando ZIP…",
+    "hint": "Elige elementos para descargar, mover o eliminar. Las carpetas incluyen el contenido al que tienes acceso.",
+    "downloadFailed": "No se pudo descargar la selección",
+    "downloadLimit": "Selecciona hasta 500 elementos con un tamaño total de 60 MiB.",
+    "deleteFailed": "No se pudieron eliminar algunos elementos. Los elementos ya eliminados siguen eliminados; vuelve a intentarlo con los restantes.",
+    "title": "Seleccionar elementos en {{folder}}",
+    "readHint": "Elige elementos para descargar. Las carpetas incluyen el contenido al que tienes acceso.",
+    "readOnly": "Los elementos publicados de solo lectura no se pueden mover ni eliminar. Desmárcalos para continuar.",
+    "moveRemaining": "Movidos: {{count}}. Solo se reintentará con los elementos restantes."
+  }
 }

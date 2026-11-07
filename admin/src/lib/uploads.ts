@@ -1,4 +1,4 @@
-import { assertCurrentTeamContent, readTeamContentContext } from './team-content-context'
+import { assertCurrentTeamContent, readTeamContentContext, type TeamContentContext } from './team-content-context'
 import { AttachmentRecordSchema, createApiResponseSchema, type AttachmentRecord } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 import {
@@ -118,6 +118,13 @@ export const downloadAuthedPath = async (
   const res = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
   const blob = native ? await readNativeDownloadBlob(res) : await res.blob()
+  await saveDownloadBlob(blob, filename, context)
+}
+
+/** Save generated exports through the same browser/native owner as downloaded files. */
+export const saveDownloadBlob = async (
+  blob: Blob, filename: string, context: TeamContentContext,
+): Promise<void> => {
   assertCurrentTeamContent(context)
   if (await downloadNativeFile(blob, filename, context.signal)) return
   assertCurrentTeamContent(context)
@@ -129,4 +136,40 @@ export const downloadAuthedPath = async (
   anchor.click()
   anchor.remove()
   URL.revokeObjectURL(objectUrl)
+}
+
+/** Bounded authenticated bytes for an in-memory export, fenced to its original team. */
+export const readExportBytes = async (
+  path: string, token: string | null, maxBytes: number, context: TeamContentContext,
+): Promise<Uint8Array> => {
+  assertCurrentTeamContent(context)
+  const headers = new Headers()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  const response = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+  if (Number(response.headers.get('content-length')) > maxBytes) {
+    await response.body?.cancel()
+    throw new RangeError('export-size')
+  }
+  if (!response.body) return new Uint8Array()
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        await reader.cancel()
+        throw new RangeError('export-size')
+      }
+      chunks.push(value)
+    }
+  } finally { reader.releaseLock() }
+  assertCurrentTeamContent(context)
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length }
+  return bytes
 }
