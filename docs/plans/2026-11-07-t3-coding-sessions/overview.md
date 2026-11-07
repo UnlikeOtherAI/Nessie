@@ -11,6 +11,12 @@ Nessie clients and compatible T3 clients use one session service. Statistics,
 token counts, quotas, telemetry, billing, and unrelated product administration
 are outside this work.
 
+Coding-session questions retain their structured forms and delivery semantics.
+Every supplied secret goes through Nessie's existing internal security secret
+storage before scoped host delivery, with no parallel T3 vault or secret values
+in session history. Two independent auditors must trace the complete question
+and secret flows, including storage failure, retries, revocation and deletion.
+
 ## Architecture decision
 
 Use the pinned MIT T3 session engine as an executor-owned, immutable child, with

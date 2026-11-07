@@ -430,8 +430,17 @@ Plans remain typed artifacts. Implementing a plan is a normal default-mode turn
 with `sourcePlanRef`, validated against the active plan/project. Mobile currently
 copies/saves plans; its existing card does not have web's implementation button.
 Keep dedicated secret requests separate from ordinary persisted question answers.
+Every supplied coding-session secret must be saved through Nessie's existing
+internal security secret storage, using its canonical authorized vault write
+path. Persist only the scoped vault reference and nonsensitive delivery metadata
+in the session boundary; do not add a T3 vault or store secret values as question
+answers, transcripts, receipts, drafts or logs. Vault persistence and provider
+delivery are separate outcomes: a storage failure cannot report Save succeeded,
+and an uncertain delivery cannot create another vault entry on retry.
 Use existing sealed host delivery, owner-only files/DACLs, short-lived one-use
-references and erasure on delivery/expiry. No duplicate durable server vault.
+references and erasure of delivery material on delivery/expiry. That erasure
+does not delete the canonical saved secret. Reuse, rotation, deletion and access
+remain governed by the internal secret store and fresh UOA-backed authority.
 
 Preserve `attachments.createUploadUrl` and raw-byte POST, exact byte count/digest,
 expiry, idempotent identical upload and conflicting-byte refusal. Claim pending
