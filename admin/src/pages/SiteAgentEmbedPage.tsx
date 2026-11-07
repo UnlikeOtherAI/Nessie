@@ -14,8 +14,18 @@ import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { SiteAgentProvider } from '../providers/SiteAgentProvider'
 
 import { SiteAgentHostEmbedPage } from './SiteAgentHostEmbedPage'
+import { useSiteAgentFrameLanguage } from '../hooks/useSiteAgentFrameLanguage'
+import { SiteAgentFrameLocalization } from '../providers/SiteAgentFrameLocalization'
 
 export const SiteAgentEmbedPage = () => {
+  const [params] = useSearchParams()
+  return <SiteAgentFrameLocalization language={params.get('lang')}
+    pending={<main className="flex h-dvh"><SiteAgentLoading /></main>}>
+    <SiteAgentEmbedSessionPage />
+  </SiteAgentFrameLocalization>
+}
+
+const SiteAgentEmbedSessionPage = () => {
   const { publicId = '' } = useParams()
   const [params] = useSearchParams()
   const auth = useAuthSession()
@@ -31,7 +41,7 @@ export const SiteAgentEmbedPage = () => {
   if (session.hostIdentity) return <SiteAgentHostEmbedPage publicId={publicId}
     hostOrigin={params.get('hostOrigin') ?? ''} assistantName={session.hostIdentity.assistantName}
     presentation={params.get('presentation') === 'product' ? 'product' : undefined}
-    controls={params.get('sdk') === 'chat-v1'} language={params.get('lang') ?? undefined} />
+    controls={params.get('sdk') === 'chat-v1'} />
   return <TeamQueryProvider key={content.generation}>
     <SiteAgentEmbedContent reconnect={session.retry} />
   </TeamQueryProvider>
@@ -47,6 +57,7 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
   const content = useTeamContentContext()
   const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated', requestedOrigin)
   const [transport, setTransport] = useState<SiteAgentFrameTransport | null>(null)
+  useSiteAgentFrameLanguage(transport)
   const [error, setError] = useState<'signIn' | 'connection' | null>(null)
   const [connectionAttempt, setConnectionAttempt] = useState(0)
   const [signingIn, setSigningIn] = useState(false)

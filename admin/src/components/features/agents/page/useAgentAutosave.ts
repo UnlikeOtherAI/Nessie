@@ -174,6 +174,10 @@ export const useAgentAutosave = ({
     if (!option.localInferenceHostId || !option.localManifestDigest) {
       throw new Error(i18n.t('localInference.binding.modelUnavailable', { ns: 'settingsConnections' }))
     }
+    // Its computer reports no context window: the field under the model asks for it, then saves again.
+    if (option.source === 'local' && option.contextWindowTokens === undefined) {
+      throw new Error(i18n.t('localInference.context.required', { ns: 'settingsConnections' }))
+    }
     const prepared = await prepareLocal({
       agentId,
       hostId: option.localInferenceHostId,

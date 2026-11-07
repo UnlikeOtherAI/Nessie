@@ -1,10 +1,11 @@
 # Personal project shortcuts
 
 Project settings → General owns the personal “Add to sidebar/tab bar” switch.
-It uses the shared Switch and saves `navigationProjects` through the existing
-account preferences API. Any reader who can open the project can choose their
+It uses the shared Switch and saves the same `navigationSections[teamId]` order
+as Appearance → Sections through `/api/auth/me/navigation-sections`.
+Any reader who can open the project can choose their
 own shortcuts; shared project-edit permission is not required. The preference
-maps stable team IDs to up to twenty project IDs, without project identity data.
+maps stable team IDs to at most eighty section/project references, without project identity data.
 Saving cleans inaccessible IDs in the selected team while retaining other teams'
 choices, so revoked projects cannot exhaust the team's shortcut slots.
 
@@ -12,20 +13,21 @@ The selected team's live project list resolves those IDs. Missing, archived or
 inaccessible projects do not become navigation entries. Names and pictures come
 from that same list and change with the project. The shared ProjectAvatar draws
 the uploaded picture, emoji or default folder in the rail, browser tabs and More.
-Shortcuts follow Channels and Clients; overflow keeps the other sections reachable.
+New shortcuts follow the first two saved sections; Appearance can reorder them.
+The existing order is retained when removing a shortcut. Overflow keeps other sections reachable.
 Turning a shortcut off removes the personal doorway, not the project.
 
 Native phone shells advertise `projectShortcuts: true`. The hosted UI publishes
-`nessie:project-shortcuts` with at most twenty project IDs, names, canonical
+`nessie:project-shortcuts` with at most eighty project IDs, names, canonical
 project paths, current selection and inline PNG pictures. Pictures are rasterized
-at 72 × 72 for the two directly visible project slots; overflow uses the shared
+at 72 × 72 for directly visible project slots; overflow uses the shared
 web avatar without a second native picture read. The native parser accepts at
 most 128 KiB per picture and rejects external/blob addresses, duplicate IDs and
-non-project paths. Both phone bars
-share the compact four-tab-plus-More projection while shortcuts exist. With no
-shortcuts Android retains its original six tabs and iPhone its existing More.
-The enabled Computers section remains in native More regardless of shortcut
-count. Android's compact More tab displays the summed attention badges of the
+non-project paths. This message supplies picture bytes only; the existing
+`nessie:navigation-tabs` message owns tab ordering, destinations and selection.
+iPhone retains four tabs plus More; Android uses More above six destinations.
+The enabled Computers section remains reachable in its saved position.
+Android's compact More tab displays the summed attention badges of the
 sections moved into it; the original six-tab layout retains its section badges.
 Shortcut taps use the existing route dispatcher; section taps retain the tab
 ledger. Authentication routes clear native shortcuts. Older wrappers expose

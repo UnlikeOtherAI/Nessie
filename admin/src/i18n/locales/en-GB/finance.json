@@ -3,8 +3,6 @@
   "mockNotice": "Mock data · changes last until you reload. No real financial actions.",
   "allScreens": "All mock screens",
   "reset": "Reset mock data",
-  "help": "Help / chat",
-  "close": "Close",
   "loading": "Loading mock screen…",
   "notFound": "This mock screen does not exist.",
   "menu": {

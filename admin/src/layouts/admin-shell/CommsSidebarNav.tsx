@@ -1,4 +1,4 @@
-import { useSectionFeatures } from '../../navigation/useSectionFeatures'
+import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'

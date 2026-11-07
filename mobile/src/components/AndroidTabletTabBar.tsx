@@ -8,10 +8,11 @@ import type { NativeTabNavigationState } from '../lib/native-shell-layout'
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
-import { nativeTabTitles } from '../lib/tabs'
+import { nativeTabTitles, TABS, type TabDef } from '../lib/tabs'
 import { useNativeCopy } from '../i18n/native'
 
 type AndroidTabletTabBarProps = {
+  tabs?: TabDef[]
   navigationState?: NativeTabNavigationState
   onMore?: () => void
   activeIndex: number
@@ -46,6 +47,7 @@ export const AndroidTabletTabBar = ({
   onIndexChange,
   rippleColor,
   surfaceColor,
+  tabs: destinations = TABS,
 }: AndroidTabletTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const { width, fontScale } = useWindowDimensions()
@@ -54,8 +56,9 @@ export const AndroidTabletTabBar = ({
   // the type or clipping destinations. Larger text reaches this layout sooner.
   const dockWidth = Math.min(width * 0.96, 700)
   const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
-  const baseTabs = nativeTabTitles(copy.tabs)
-  const compact = navigationState ? compactNativeTabNavigationState(navigationState, copy.tabs.more) : null
+  const baseTabs = nativeTabTitles(copy.tabs, destinations)
+  const compact = navigationState && navigationState.routes.length > 6
+    ? compactNativeTabNavigationState(navigationState, copy.tabs.more) : null
   const tabs = compact ? compact.routes.map(route => ({ ...route,
     materialIcon: baseTabs.find(tab => tab.key === route.key)?.materialIcon ?? (route.key === 'more' ? 'more-horiz' : 'folder-open'),
   })) : baseTabs

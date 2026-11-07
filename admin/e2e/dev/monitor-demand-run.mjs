@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startMonitorDemandServer } from './monitor-demand-server.mjs'
+
+const waitUntil = async (ready, label, timeout = 30_000) => {
+  const end = Date.now() + timeout
+  while (!ready() && Date.now() < end) await new Promise(done => setTimeout(done, 100))
+  assert.ok(ready(), label)
+}
+const server = await startMonitorDemandServer()
+let admin
+let browser
+try {
+  admin = await startAdmin({ reuseExisting: false })
+  assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
+  browser = await launchBrowser()
+  // Warm the real local ring before any viewer requests it. The only traffic is liveness.
+  while (Date.now() - server.startedAt < 63_000) {
+    console.log('Sampling locally; no statistics requested or uploaded')
+    await new Promise(done => setTimeout(done, Math.min(10_000, 63_000 - (Date.now() - server.startedAt))))
+  }
+  assert.equal(server.stats.uploads.length, 0, 'idle executors send no statistics')
+  assert.ok(server.stats.ready, 'the signed daemon doorbell connected')
+  const output = resolve(REPO_ROOT, 'e2e/screenshots/monitor-demand')
+  await mkdir(output, { recursive: true })
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ locale: 'en-GB', hasTouch: width === 390,
+      viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
+    const press = locator => width === 390 ? locator.tap() : locator.click()
+    await page.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
+    await press(page.getByTestId(`dev-computer-${server.executorId}`))
+    await page.locator('main').getByRole('heading', { name: 'Top processes' }).waitFor({ timeout: 45_000 })
+    const first = server.stats.uploads[0].snapshot
+    assert.ok(first.history.length >= 8, 'the first upload already has measured history')
+    assert.ok(Date.parse(first.history.at(-1).at) - Date.parse(first.history[0].at) >= 40_000)
+    assert.ok(first.memoryTotalBytes > 0)
+    await page.locator('main').getByText(first.processor, { exact: false }).waitFor()
+    const curve = page.getByRole('img', { name: 'CPU usage over 60 seconds' }).locator('path')
+    assert.match(await curve.getAttribute('d'), /L/, 'the CPU chart draws the measured history')
+    await page.screenshot({ path: resolve(output, `live-${width}.png`), fullPage: true })
+    if (width === 1280) {
+      // Drive the document visibility event consumed by the actual query hook.
+      await page.evaluate(() => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      await new Promise(done => setTimeout(done, 1_000))
+      const reads = server.stats.reads
+      await waitUntil(() => !server.monitor.watching(), 'hiding the monitor expires its upload request', 20_000)
+      assert.equal(server.stats.reads, reads, 'a hidden tab does not renew demand')
+      const uploads = server.stats.uploads.length
+      await new Promise(done => setTimeout(done, 5_500))
+      assert.equal(server.stats.uploads.length, uploads, 'statistics stop after expiry')
+      await page.evaluate(() => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      await waitUntil(() => server.stats.uploads.length > uploads, 'returning to the monitor resumes fresh readings')
+      await page.locator('main').evaluate(element => element.setAttribute('inert', ''))
+      await new Promise(done => setTimeout(done, 1_000))
+      const coveredReads = server.stats.reads
+      await waitUntil(() => !server.monitor.watching(), 'a covered retained screen expires its request', 20_000)
+      assert.equal(server.stats.reads, coveredReads)
+      await page.locator('main').evaluate(element => element.removeAttribute('inert'))
+      await waitUntil(() => server.monitor.watching(), 'uncovering the same screen renews demand')
+    }
+    await press(page.locator('main').getByRole('button', { name: /Back/ }).first())
+    await waitUntil(() => !server.monitor.watching(), 'Back stops the feed after the bounded lease', 20_000)
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  assert.deepEqual(server.stats.errors, [])
+  console.log(JSON.stringify({ result: 'passed', firstHistoryPoints: server.stats.uploads[0].snapshot.history.length,
+    uploads: server.stats.uploads.length, monitorReads: server.stats.reads, snapshots: output }))
+} finally {
+  await browser?.close()
+  if (admin) await stopProcess(admin)
+  await server.stop()
+}

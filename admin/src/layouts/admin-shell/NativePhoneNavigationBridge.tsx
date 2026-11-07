@@ -168,8 +168,7 @@ export const NativePhoneNavigationBridge = () => {
     target.__nessieNativeBack = () => navigation?.performBack()
     target.__nessieSelectTab = (path: string) => {
       if (typeof path === 'string' && path.startsWith('/')) {
-        if (path.startsWith('/projects/')) void navigation?.open(path)
-        else navigation?.selectTab(nativeTabRoot(path))
+        navigation?.selectTab(nativeTabRoot(path))
       }
     }
     return () => {

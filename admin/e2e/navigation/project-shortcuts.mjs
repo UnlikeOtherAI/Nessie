@@ -16,12 +16,12 @@ try {
   for (const device of ['desktop', 'tablet', 'phone', 'native-phone', 'native-android']
     .filter(device => !process.env.PROJECT_SHORTCUT_DEVICE || device === process.env.PROJECT_SHORTCUT_DEVICE)) {
     const width = device === 'desktop' ? 1280 : device === 'tablet' ? 820 : 390
-    const fixture = createProjectShortcutFixtures()
+    const fixture = createProjectShortcutFixtures(before ? { pinned: [ids.project] } : {})
     const { context, page } = await createCommsPage(browser, fixture, width, 900)
     if (device === 'tablet' || device.startsWith('native-')) await context.addInitScript(({ phone, platform }) => {
       window.__messages = []
       window.__nessieNativeShell = { platform, formFactor: phone ? 'phone' : 'ipad',
-        navigation: phone ? 'tabs' : 'sidebar', tabletToolbar: !phone, projectShortcuts: true }
+        navigation: phone ? 'tabs' : 'sidebar', tabletToolbar: !phone, projectShortcuts: true, navigationTabs: true }
       window.ReactNativeWebView = { postMessage: message => window.__messages.push(JSON.parse(message)) }
     }, { phone: device.startsWith('native-'), platform: device === 'native-android' ? 'android' : 'ios' })
     page.setDefaultTimeout(60_000)
@@ -73,7 +73,8 @@ try {
       await page.screenshot({ path: output + '/failure.png' }); throw error
     })
     assert.equal(await toggle.getAttribute('aria-checked'), 'true')
-    assert.deepEqual(fixture.state.writes[0]?.[otherTeam], ['11111111-1111-4111-8111-000000000901'])
+    assert.equal(fixture.state.writes[0]?.teamId, ids.team)
+    assert.notEqual(fixture.state.writes[0]?.teamId, otherTeam)
     if (!device.startsWith('native-')) {
       await shortcut.click()
       await page.waitForURL(url => url.pathname === `/projects/${ids.project}`)
@@ -120,7 +121,7 @@ try {
         await page.evaluate(() => window.__nessieToggleTabMenu())
         const menu = page.getByRole('menu')
         await menu.getByRole('menuitem', { name: /^(Computers|Dev)$/ }).waitFor()
-        assert.equal(await menu.getByRole('menuitem', { name: /^(Docs|Knowledge)$/ }).count(), pinned.length)
+        assert.equal(await menu.getByRole('menuitem', { name: /^(Docs|Knowledge)$/ }).count(), 1)
         await page.screenshot({ path: `${output}/${device}-superuser-more-${pinned.length}-after.png`, animations: 'disabled' })
         await menu.getByRole('menuitem', { name: /^(Computers|Dev)$/ }).click()
         await page.waitForURL(url => url.pathname === '/dev')
@@ -144,6 +145,24 @@ try {
       await last.click()
       await page.waitForURL(url => url.pathname.endsWith('/11111111-1111-4111-8111-000000000218'))
     }
+    fixture.state.accessible = true
+    fixture.state.superAdmin = false
+    fixture.state.extraProjects = 0
+    fixture.state.pinned = []
+    const customOrder = ['admin', 'channels', 'comms', 'projects', 'knowledge', 'search']
+    fixture.state.order = customOrder
+    await page.goto(settings)
+    await toggle.waitFor()
+    await toggle.click()
+    await page.waitForFunction(() => document.querySelector('[aria-label="Add to sidebar/tab bar"]')
+      ?.getAttribute('aria-checked') === 'true')
+    await page.waitForFunction(() => !document.querySelector('[aria-label="Add to sidebar/tab bar"]')?.disabled)
+    assert.deepEqual(fixture.state.writes.at(-1).order.slice(0, 3), ['admin', 'channels', `project:${ids.project}`])
+    await toggle.click()
+    await page.waitForFunction(() => document.querySelector('[aria-label="Add to sidebar/tab bar"]')
+      ?.getAttribute('aria-checked') === 'false')
+    await page.waitForFunction(() => !document.querySelector('[aria-label="Add to sidebar/tab bar"]')?.disabled)
+    assert.deepEqual(fixture.state.writes.at(-1).order, customOrder)
     assert.deepEqual(errors, [])
     console.log(`PASS ${device}: switch, persistence, picture, emoji, default, retry and access filtering`)
     await context.close()

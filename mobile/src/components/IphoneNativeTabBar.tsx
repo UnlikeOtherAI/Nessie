@@ -8,9 +8,10 @@ import {
 } from '../lib/compact-native-tab-navigation'
 import { getIphoneTabBarHostHeight } from '../lib/iphone-tab-bar'
 import { type NativeTabNavigationState } from '../lib/native-shell-layout'
-import { TABS } from '../lib/tabs'
+import { TABS, type TabDef } from '../lib/tabs'
 
 type IphoneNativeTabBarProps = {
+  tabs?: TabDef[]
   activeTintColor: string
   bottomInset: number
   inactiveTintColor: string
@@ -31,6 +32,7 @@ export const IphoneNativeTabBar = ({
   navigationState,
   onIndexChange,
   onMore,
+  tabs = TABS,
 }: IphoneNativeTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const iphoneState = compactNativeTabNavigationState(navigationState, copy.tabs.more)
@@ -48,7 +50,7 @@ export const IphoneNativeTabBar = ({
         if (route.image) return { uri: route.image }
         if (route.key.startsWith('project:')) return { sfSymbol: 'folder' }
         if (route.key === 'more') return { sfSymbol: 'ellipsis' }
-        const tab = TABS.find((item) => item.key === route.key)
+        const tab = tabs.find((item) => item.key === route.key)
         return tab ? { sfSymbol: tab.sfSymbol } : undefined
       }}
       navigationState={iphoneState}

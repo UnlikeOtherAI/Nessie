@@ -5,7 +5,14 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
-import { createCommsPage } from '../comms/browser-context.mjs'
+import { createCommsPage as createBaseCommsPage } from '../comms/browser-context.mjs'
+
+const createCommsPage = async (...args) => {
+  const result = await createBaseCommsPage(...args)
+  await result.context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204,
+    headers: { 'access-control-allow-origin': '*' } }))
+  return result
+}
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 import { waitForStackSettled } from './lib/freeze.mjs'
 
@@ -58,7 +65,7 @@ try {
       }
       await more.waitFor()
       assert.deepEqual(await bar.locator(':scope > button').allTextContents(),
-        [copy.channels, copy.comms, copy.projects, copy.knowledge, copy.more])
+        [copy.channels, copy.comms, copy.projects, copy.knowledgeRail, copy.more])
       assert.equal(await bar.getByRole('button', { name: copy.comms, exact: true }).getAttribute('aria-current'), 'page')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
 
@@ -110,7 +117,7 @@ try {
         assert.equal(await bar.locator(':scope > button').count(), expected, `${locale}/${width}: stable fit`)
       }
       assert.deepEqual(await bar.locator(':scope > button').allTextContents(),
-        [copy.channels, copy.comms, copy.projects, copy.knowledge, copy.admin, copy.search])
+        [copy.channels, copy.comms, copy.projects, copy.knowledgeRail, copy.admin, copy.search])
       await bar.getByRole('button', { name: copy.admin, exact: true }).click()
       await page.waitForURL((url) => url.pathname === '/admin')
       await selected(copy.admin)
@@ -128,7 +135,7 @@ try {
 
       if (locale === 'en-GB') {
         for (const [label, path] of [[copy.channels, '/channels'], [copy.projects, '/projects'],
-          [copy.knowledge, '/knowledge-base']]) {
+          [copy.knowledgeRail, '/knowledge-base']]) {
           await bar.getByRole('button', { name: label, exact: true }).click()
           await page.waitForURL((url) => url.pathname === path)
           await selected(label)
@@ -138,8 +145,10 @@ try {
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/admin')
         await selected(copy.more)
-        await page.getByRole('link', { name: 'Access keys', exact: true }).click()
-        await page.waitForURL((url) => url.pathname === '/admin/keys')
+        const keys = page.getByRole('link', { name: 'Access keys', exact: true })
+        const keysPath = new URL(await keys.getAttribute('href'), page.url()).pathname
+        await keys.click()
+        await page.waitForURL((url) => url.pathname === keysPath)
         await selected(copy.more)
         await more.click()
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()

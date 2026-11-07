@@ -4,7 +4,7 @@ import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar
 export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
 
 /** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts). */
-export type ScreenSection = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search'
+export type ScreenSection = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'admin' | 'search'
 
 /**
  * The `nessie:list-column` bridge message's section — the five shell sections
@@ -20,6 +20,7 @@ export type ScreenType = 'root' | 'detail' | 'nested' | 'tabHost' | 'flow'
 /** Messages emitted by the hosted admin across the persistent WebView bridge. */
 export type NativeShellMessage = {
   shortcuts?: unknown
+  tabs?: unknown
   accent?: string
   direction?: string
   durationMs?: number
@@ -86,6 +87,8 @@ export type NativeShellMessage = {
 }
 
 const SCREEN_SECTIONS: ReadonlySet<string> = new Set<ScreenSection>([
+  'finance',
+  'dev',
   'channels',
   'comms',
   'projects',

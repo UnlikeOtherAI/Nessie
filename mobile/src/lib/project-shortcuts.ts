@@ -4,7 +4,7 @@ export type ProjectShortcut = { id: string; title: string; path: string; image: 
 
 /** Only bounded project addresses and inline pictures cross this bridge. */
 export const parseProjectShortcuts = (value: unknown): ProjectShortcut[] => {
-  if (!Array.isArray(value) || value.length > 20) return []
+  if (!Array.isArray(value) || value.length > 80) return []
   const seen = new Set<string>()
   return value.flatMap((item): ProjectShortcut[] => {
     if (!item || typeof item.id !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(item.id)
@@ -17,15 +17,13 @@ export const parseProjectShortcuts = (value: unknown): ProjectShortcut[] => {
   })
 }
 
-/** Sections retain their identities; shortcuts are destinations within Projects. */
-export const withProjectShortcuts = (
+/** Navigation tabs own ordering and selection; this message supplies picture bytes only. */
+export const withProjectShortcutPictures = (
   state: NativeTabNavigationState, shortcuts: ProjectShortcut[],
 ): NativeTabNavigationState => {
   if (!shortcuts.length) return state
-  const routes = [...state.routes.slice(0, 2), ...shortcuts.map(shortcut => ({
-    key: `project:${shortcut.id}`, title: shortcut.title, image: shortcut.image ?? undefined,
-  })), ...state.routes.slice(2)]
-  const selected = shortcuts.find(shortcut => shortcut.selected)
-  const key = selected ? `project:${selected.id}` : state.routes[state.index]?.key
-  return { routes, index: Math.max(0, routes.findIndex(route => route.key === key)) }
+  return { ...state, routes: state.routes.map(route => {
+    const shortcut = shortcuts.find(item => route.key === `project:${item.id}`)
+    return shortcut ? { ...route, image: shortcut.image ?? undefined } : route
+  }) }
 }

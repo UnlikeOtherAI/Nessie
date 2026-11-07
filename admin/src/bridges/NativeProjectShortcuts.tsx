@@ -4,6 +4,7 @@ import { useProjectShortcuts } from '../facades/projects/shortcuts'
 import { useAuthedObjectUrl } from '../hooks/useAuthedFile'
 import { useDataUrl } from '../hooks/useDataUrl'
 import type { ProjectRecord } from '../lib/api-client'
+import { useSectionFeatures } from '../providers/useSectionFeatures'
 
 const stamp = (project: ProjectRecord) => `${project.avatarAttachmentId}:${project.avatarEmoji}`
 const emojiImage = (emoji: string | null | undefined): string | null => {
@@ -50,10 +51,12 @@ const Picture = ({ project, token, onPicture }: {
 /** The native bar receives bytes, never authenticated or document-local blob URLs. */
 export const NativeProjectShortcuts = () => {
   const { projects, token } = useProjectShortcuts()
+  const directIds = useSectionFeatures().items.slice(0, 4).map(item => item.id)
+  const visibleProjects = projects.filter(project => directIds.includes(`project:${project.id}`))
   const { pathname } = useLocation()
-  // Both native phone bars have two project slots before More. Overflow uses
+  // Only directly visible tabs need native picture bytes. Overflow uses
   // the shared web avatar; it does not need a second native picture read.
-  const pictureIds = projects.slice(0, 2).map(project => project.id).join('\0')
+  const pictureIds = visibleProjects.map(project => project.id).join('\0')
   const [pictures, setPictures] = useState<Record<string, { stamp: string; image: string | null }>>({})
   const onPicture = useCallback((id: string, stamp: string, image: string | null) => {
     setPictures(current => {
@@ -67,18 +70,19 @@ export const NativeProjectShortcuts = () => {
   useEffect(() => {
     const target = window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } }
     const bridge = target.ReactNativeWebView
-    bridge?.postMessage(JSON.stringify({ type: 'nessie:project-shortcuts', shortcuts: projects.map((project, index) => {
+    bridge?.postMessage(JSON.stringify({ type: 'nessie:project-shortcuts', shortcuts: projects.map(project => {
       const path = `/projects/${project.id}`
       return { id: project.id, title: project.name, path,
-        image: index < 2 && pictures[project.id]?.stamp === stamp(project) ? pictures[project.id]?.image ?? null : null,
+        image: pictureIds.split('\0').includes(project.id) && pictures[project.id]?.stamp === stamp(project)
+          ? pictures[project.id]?.image ?? null : null,
         selected: pathname === path || pathname.startsWith(`${path}/`) }
     }) }))
-  }, [pathname, pictures, projects])
+  }, [pathname, pictureIds, pictures, projects])
   useEffect(() => () => {
     const target = window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } }
     target.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:project-shortcuts', shortcuts: [] }))
   }, [])
-  return <>{projects.slice(0, 2).map(project => (
+  return <>{visibleProjects.map(project => (
     <Picture key={project.id} project={project} token={token} onPicture={onPicture} />
   ))}</>
 }

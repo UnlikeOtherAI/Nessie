@@ -11,6 +11,7 @@
 
 export type NativeShellInfo = {
   projectShortcuts?: boolean
+  navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
   tabletToolbar?: boolean
   platform?: string
