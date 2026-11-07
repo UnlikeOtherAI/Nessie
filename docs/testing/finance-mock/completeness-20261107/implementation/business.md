@@ -191,3 +191,7 @@ deletion, retirement of deleted draft previews, an independent supplier credit
 surviving purchase deletion, and allocation of cash left after moving a partial
 allocation. A deleted draft becomes editable only through New or Restore; old
 draft document aliases remain retired until that explicit action.
+The ordinary numbering/Clients follow-up also caught a saved settings field
+masking the advanced next number. Settings Save/Back now retire only that editor's
+pending fields, so reopening reads the committed counter and cannot reset it
+when a later issuer edit is saved.

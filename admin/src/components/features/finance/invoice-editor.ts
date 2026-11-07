@@ -156,5 +156,10 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
     }
     session = updateBusiness(session, { settings, error: undefined })
   }
+  if (destination === 'invoice_settings' && screen !== 'invoice_settings'
+    || screen === 'invoice_settings' && destination !== 'invoice_settings') {
+    session = { ...session, fields: Object.fromEntries(Object.entries(session.fields)
+      .filter(([key]) => !key.startsWith('invoice_settings:'))) }
+  }
   return { session, destination }
 }
