@@ -14,6 +14,10 @@ fresh assertion of the exact selected organisation and team. It stores no
 second team lifecycle or membership authority. Backend-only and MCP agent
 credentials cannot initiate the human confirmation flow.
 
+Danger has the shared page assistant's parameter-free route identity. That
+registration grants no archive authority; mutation still requires the person's
+exact-team session. The signed-out receipt has no authenticated helper route.
+
 The upstream contract is
 [`UnlikeOtherAuthenticator`'s shared team archive](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/blob/main/Docs/Auth/team-archive.md):
 
@@ -95,6 +99,8 @@ source-bound signed-out receipts, role/team/agent refusals, forged or mismatched
 proofs and upstream failure. The existing MCP and computer-source withdrawal
 suites cover the reused admission and revocation machinery. No native app build
 or installation is required for these API/admin changes.
+The admin archive gate also checks destination visibility, route catalogues,
+standalone-window composition and the page-assistant route allowlist.
 
 The explicit development fixture runs the real Danger page, Advanced destination
 registry, tenant gate and receipt page against fixture authority:
