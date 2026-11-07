@@ -290,6 +290,14 @@ test('a selection containing somebody else’s shared page cannot be moved or de
   assert.ok(!list.some((label) => label.startsWith('Delete')))
 })
 
+test('documents and folders can download together, while published-only selections cannot mutate', () => {
+  const pages = [page({ id: 'a', publishedReadOnly: true }), page({ id: 'b', kind: 'folder' })]
+  const list = ids({ kind: 'selection', pages })
+  assert.ok(list.includes('download'))
+  assert.ok(!list.includes('move-to'))
+  assert.ok(!list.includes('delete'))
+})
+
 // ── Shape ───────────────────────────────────────────────────────────────────
 
 test('no menu ever starts, ends or doubles a separator', () => {

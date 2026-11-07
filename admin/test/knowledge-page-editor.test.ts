@@ -80,12 +80,13 @@ test('published pages use a three-dot actions menu instead of redundant publicat
   assert.doesNotMatch(preview, /<Pill[^>]*>[\s\S]*?published[\s\S]*?<\/Pill>/)
 })
 
-test('archiving a page uses the existing endpoint and returns to its parent', () => {
+test('archiving returns to the parent only when the deleted page is in the open path', () => {
   const hooks = read('../../../facades/knowledge/hooks.ts')
   const mutations = read('useKnowledgeMutations.ts')
   assert.match(hooks, /apiClient\.delete<KnowledgePageRecord>/)
-  assert.match(mutations, /const nextPath = pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)
-  assert.match(mutations, /browseTo\(nextPath\)/)
+  assert.match(mutations,
+    /if \(pageIndex >= 0\) \{\s*browseTo\(currentPath\.slice\(0, pageIndex\)\)\s*closeOverlays\(\)/)
+  assert.doesNotMatch(mutations, /pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)
 })
 
 test('the document preview shows a clickable breadcrumb trail from its space', () => {
