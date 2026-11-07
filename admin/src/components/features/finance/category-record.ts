@@ -93,6 +93,7 @@ export const projectCategoryRecord = (screen: MockScreen, id: string, session: F
   const editor = fields[id] ? categoryEditor(session, id) : undefined
   const category = session.records.categories.find(item => item.id === editor?.recordId)
   let result = mapFinanceScreen(screen, node => {
+    if (id === 'categories' && node.id === 'paragraph_2554') return null
     if (fields[id]?.[node.id] && editor) {
       const key = fields[id]![node.id]!, value = editor.values[key]!
       const options = key === 'parent' ? ['Expenses', 'Income', 'None'] : key === 'kind'
