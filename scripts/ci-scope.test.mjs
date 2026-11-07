@@ -193,6 +193,15 @@ test('component build inputs select their own image instead of every component',
   }
 });
 
+test('pinned T3 contract producer inputs reach every dependent image', () => {
+  for (const file of ['executor/packages/t3-session-source/build.mjs',
+    'executor/packaging/session-engine/source.mjs', 'executor/packaging/session-engine/source-lock.json',
+    'executor/packaging/session-engine/snapshot.mjs', 'executor/packaging/session-engine/resolver.mjs']) {
+    const scope = scopesForFiles([file]);
+    for (const image of ['image_app', 'image_admin', 'image_web']) assert.equal(scope[image], true, `${file}: ${image}`);
+  }
+});
+
 test('main scope uses a successful ancestor of its own workflow, leaving failed changes in the diff', () => {
   const run = (id, extra = {}) => ({ id, conclusion: 'success', event: 'push', head_branch: 'main',
     path: '.github/workflows/ci.yml', head_repository: { full_name: 'UnlikeOtherAI/Nessie' },

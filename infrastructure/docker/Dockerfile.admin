@@ -34,6 +34,8 @@ COPY executor/packages/ executor/packages/
 COPY executor/scripts/compile.mjs executor/scripts/compile.mjs
 COPY executor/scripts/native-lockfile.mjs executor/scripts/native-lockfile.mjs
 COPY executor/tsconfig.base.json executor/tsconfig.base.json
+# Pinned contracts generation uses the committed capsule reader and resolver.
+COPY executor/packaging/session-engine/source.mjs executor/packaging/session-engine/source-lock.json executor/packaging/session-engine/snapshot.mjs executor/packaging/session-engine/resolver.mjs executor/packaging/session-engine/
 COPY admin/ admin/
 COPY api/package.json api/package.json
 COPY api/prisma/ api/prisma/
