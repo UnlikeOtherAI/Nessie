@@ -45,7 +45,7 @@ const AgentDocumentsTeam = ({
 }) => {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const { selectedSpace, spacesLoaded, spacesLoadFailed } = useKnowledge()
+  const { selectedSpace, spacesLoaded, spacesLoadFailed, spaceReadPending } = useKnowledge()
 
   if (spacesLoadFailed) {
     return <EmptyState>{t('documents.spaceUnavailable')}</EmptyState>
@@ -67,7 +67,7 @@ const AgentDocumentsTeam = ({
               ? t('documents.overTokenLimit')
               : t('documents.guidance')}
           </span>
-          {!selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}
+          {!spaceReadPending && !selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}
         </Notice>
       </div>
       <div className="min-h-0 flex-1">

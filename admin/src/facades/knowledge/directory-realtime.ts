@@ -8,6 +8,7 @@ import { settleDirectoryReads } from '../realtime/settle-reads'
 import { knowledgeKeys } from './keys'
 import { cacheKnowledgePage, cacheKnowledgeSpace, loadedKnowledgePages } from './directory-cache'
 import type { KnowledgePageRecord } from './hooks'
+import { finishDirectoryRecovery, scheduleDirectoryRecovery } from '../navigation-directory/recovery'
 
 type KnowledgeEvent = Extract<DirectoryUpdatedEvent, { kind: 'knowledge-page' | 'knowledge-space' }>
 const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
@@ -88,7 +89,13 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
         } else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))
-  })().finally(() => reads.delete(key))
+  })().then(() => { finishDirectoryRecovery(cache, key) }, error => {
+    if (isCurrentTeamContent(content)) {
+      scheduleDirectoryRecovery(cache, key,
+        () => refreshKnowledgeDirectory(cache, api, entry.event as KnowledgeEvent), error)
+    }
+    throw error
+  }).finally(() => reads.delete(key))
   reads.set(key, entry)
   return entry.promise
 }

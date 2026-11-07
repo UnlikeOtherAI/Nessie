@@ -8,7 +8,7 @@ export const useSavedProductRead = <T>(key: QueryKey, schema: z.ZodType<T, z.Zod
   error: unknown
 }, sourceKey: QueryKey): T | undefined => {
   const client = useQueryClient()
-  const { data: saved } = useQuery<T>({ queryKey: key, queryFn: skipToken })
+  const { data: saved } = useQuery<T>({ queryKey: key, queryFn: skipToken, meta: { savedReadSource: sourceKey } })
   const denied = Boolean(source.error && typeof source.error === 'object' && 'status' in source.error
     && [401, 403, 404].includes(Number(source.error.status)))
   const projected = useMemo(() => source.data === undefined ? undefined : schema.parse(source.data),

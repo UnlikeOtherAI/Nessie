@@ -316,6 +316,11 @@ export const ChannelMessageFeed = ({
   const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
   const firstDate = visibleFeedItems[0]?.kind === 'date' ? visibleFeedItems[0] : null
   const transcriptItems = firstDate ? visibleFeedItems.slice(1) : visibleFeedItems
+  // The transcript owns measured rows and its initial scroll position. Mount it
+  // with actual content, rather than turning a pre-existing empty list into the
+  // whole history when the first read answers.
+  const hasTranscript = feedItems.length > 0 || optimisticMessages.length > 0
+    || pendingMessages.length > 0 || showLivenessHint || documentChips.length > 0
   // Index of the last actual message; a deleted message only leaves a tombstone
   // bubble when something follows it (otherwise it just disappears).
   const lastMessageIndex = transcriptItems.reduce(
@@ -372,7 +377,7 @@ export const ChannelMessageFeed = ({
           {firstDate ? <FeedDateDivider key={firstDate.key} item={firstDate}
             collapsed={collapsedDateKeys.has(firstDate.key)}
             onToggle={toggleDateKey} /> : null}
-          <VirtualTranscript bounded={bounded} items={transcriptItems} follow={follow}
+          {hasTranscript ? <VirtualTranscript bounded={bounded} items={transcriptItems} follow={follow}
             initialPosition={initialPosition} scopeKey={conversationScope}
             itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
             retainKeys={[editingMessageId, activeActionMessageId, revealMessageId, focusedDateKey]}
@@ -473,7 +478,7 @@ export const ChannelMessageFeed = ({
 
           {documentChips}
           <div className="h-3" />
-          </>} />
+          </>} /> : null}
           {attachmentViewer}
           {documentDialog}
           {thoughtProcessDialog}
