@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
-import { useSectionFeatures } from '../../navigation/useSectionFeatures';
+import { useSectionFeatures } from '../../providers/useSectionFeatures';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { useNavLabel } from '../../navigation/useNavLabel';
