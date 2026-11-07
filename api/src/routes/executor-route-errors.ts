@@ -38,6 +38,9 @@ export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean 
             || error.code === 'EXECUTOR_COMMAND_ATTACHMENT_REFUSED'
             || error.code === 'EXECUTOR_PROMOTION_STALE'
             || error.code === 'EXECUTOR_PROMOTION_UNAVAILABLE'
+            || error.code === 'EXECUTOR_SESSION_REQUEST_NOT_PENDING'
+            || error.code === 'EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE'
+            || error.code === 'EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED'
           ? 409
           : 400
   sendApiError(reply, status, error.code, error.message)
