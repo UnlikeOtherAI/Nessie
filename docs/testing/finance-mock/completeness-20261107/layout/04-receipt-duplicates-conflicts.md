@@ -5,7 +5,7 @@ The comparison and receipt/history surfaces can keep their page layouts. Four co
 ## Ownership and revisions
 
 - Reviewer worktree: `C:\Users\ondre\.t3\worktrees\Nessie\t3-7f307d62`.
-- Reviewer branch: `t3/7f307d62`.
+- Reviewer branch at delivery: `t3/review-receipt-duplicates-conflicts` (initial inspection reported `t3/7f307d62`; T3 renamed the assigned branch during the review).
 - Reviewer starting HEAD: `fb8e7bf570c6b24706d88ebfc86517765ef3ba50` (the supplied worktree's actual HEAD, not the product baseline).
 - Product baseline: `edfd19611e5fc4f5a8ca204300c59ac8f636d802`.
 - Current product source reviewed: `28ae7f94a73a8b2800e1033e348d0b7837ee99d8`, read exclusively with `git show` from the coordinator integration repository. Mutable integration files were not treated as product evidence.
