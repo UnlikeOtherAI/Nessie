@@ -301,7 +301,7 @@ so a shared fix can close every affected item with the same verification receipt
 | [L18-005](layout/18-schedules-templates.md) | P2: inactive recurrence-limit fields compete with the chosen end rule | Open: implementation and browser verification in progress. |
 | [L18-006](layout/18-schedules-templates.md) | P2: two compact tasks deserve the shared dialog shell | Open: implementation and browser verification in progress. |
 | [L18-007](layout/18-schedules-templates.md) | P2: the missed-entry amount/date controls do not share a baseline | Open: implementation and browser verification in progress. |
-| [L18-008](layout/18-schedules-templates.md) | P2: template editors contribute the wrong Help guidance | Open: implementation and browser verification in progress. |
+| [L18-008](layout/18-schedules-templates.md) | P2: template editors contribute the wrong Help guidance | Fixed: all three editors reuse the Templates guidance; desktop/phone opening, dismissal and reopening verified by `recurrence-form.mjs`, with paired external captures. |
 | [L18-009](layout/18-schedules-templates.md) | P3: schedule page marks disagree with their menu owner | Open: implementation and browser verification in progress. |
 | [L18-010](layout/18-schedules-templates.md) | P3: schedule facts become repetitive column-label prose on phone | Open: implementation and browser verification in progress. |
 

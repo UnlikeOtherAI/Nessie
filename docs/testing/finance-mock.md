@@ -40,6 +40,10 @@ their row boundaries and numeric alignment through the shared DataTable;
 non-tabular records use RowList. Fields and commit actions use the shared form
 primitives. Financial list paging sits in PageFooter and retains `page` and
 `limit` in the route; authored second-page routes remain accepted entry points.
+Weekly, yearly and custom recurrence editors show only the end-count or end-date
+field selected by Ends. Switching the option retains each local draft value.
+Template editors contribute the owning Templates page's guidance to shared Help,
+instead of the unrelated schedule guidance in the original editor panes.
 The source review maps remain in the compiled inventory for local coverage
 checks; the product menu contains only the nine financial destinations.
 Presentation removes reviewer-only state selectors and replaces implementation
@@ -119,6 +123,13 @@ section mounts. Production financial permissions remain a separate contract. The
 uses Nessie's contextual root; authored menu screens stay in the review catalog.
 
 ## Local verification
+
+`node admin/e2e/finance-mock/recurrence-form.mjs` exercises all three recurrence
+ending choices and retained values, plus Help opening and phone dismissal for
+all three template editors, at 1280 and 390 pixels. Set the same evidence and
+revision variables as the other Finance journeys. `FINANCE_RECURRENCE_BASE=1`
+captures the pre-change implementation with its original visible fields and
+guidance; it does not claim the corrected behavior. This suite is local-only.
 
 Run `node admin/scripts/finance-mock-source.mjs --check` for source parity, then
 `pnpm lint:translations` and `pnpm lint:navigation-surfaces`.
