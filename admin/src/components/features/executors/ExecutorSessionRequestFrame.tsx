@@ -76,13 +76,11 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
             <h3 className="agent-card-title" title={request.title}>{request.title}</h3>
             <Pill size="sm" tone={pill.tone}>{t(`request.pill.${pill.key}`)}</Pill>
           </div>
-          <p className="agent-card-subtitle">
-            {t(`request.asks.${request.kind}`, params)}
-          </p>
+          {pending ? <p className="agent-card-subtitle">{t(`request.asks.${request.kind}`, params)}</p> : null}
         </div>
       </header>
       {pending && children ? <div className="agent-card-body">{children}</div> : null}
-      <footer className="agent-card-footer" data-testid="dev-request-footer">
+      <footer className={`agent-card-footer${pending ? '' : ' !mt-1'}`} data-testid="dev-request-footer">
         {!pending ? (
           <span className="text-xs text-[color:var(--tx2)]">
             {t(`request.settled.${settledOutcomeKey(request, context.answered[request.id])}`, params)}
