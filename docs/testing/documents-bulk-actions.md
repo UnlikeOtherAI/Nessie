@@ -43,7 +43,7 @@ packing is lazy-loaded and uses stored entries to avoid recompressing uploads.
 Run the admin `test:document-workflow` task through Turbo with `DATABASE_URL`
 exported. Its selected unit cases do not access Postgres. They cover archive
 subtrees, safe names, collisions, invalid selections and bounds, plus existing
-Finder menus, selection, confirmations and native byte-export contracts.
+Finder menus, selection, confirmations, editor navigation and native byte-export contracts.
 
 Run local headless `pnpm --filter @nessie/admin test:e2e:documents-bulk` with
 `DOCUMENTS_BULK_EVIDENCE_DIR` outside the worktree, this worktree's fixed
@@ -80,6 +80,6 @@ original uploaded-file Download remains an ordinary file rather than a ZIP.
 
 The final local journey passed at 1280 px (columns, list, tree and project Docs)
 and 390 px (Documents and project Docs), plus a read-only recursive folder
-export. Eighty focused unit cases passed without skips. Admin typecheck, all
+export. Ninety-one focused unit cases passed without skips. Admin typecheck, all
 seven locale catalogs, changed-source ESLint, navigation, layer, copy and
 Markdown checks passed. Screenshots were visually inspected at both widths.
