@@ -41,8 +41,8 @@ export const Checkbox = ({
     <input
       aria-describedby={description ? `${id}-description` : undefined}
       checked={checked}
-      // In a row the box follows the label in the document, so it paints above the label's stretched box and is
-      // pressed directly too; `order-first` keeps it on the left.
+      // Keep the input above its stretched label for pointer/WebMCP hit testing. The isolated row confines z-[1];
+      // order-first keeps the input on the left without relying on DOM paint order.
       className={`${row || touch ? 'relative z-[1] order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
       disabled={disabled}
       id={id}
