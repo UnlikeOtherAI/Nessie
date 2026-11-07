@@ -1,4 +1,5 @@
 import { UoaBillingError } from './uoa-billing-client.js'
+import { unboundBillingActionBody } from './uoa-billing-displayed-action.js'
 
 type UoaAction = {
   enabled: boolean
@@ -35,6 +36,7 @@ export const requireUoaFrozenAction = <T extends UoaAction>(
   expected: {
     body: Readonly<Record<string, unknown>>
     bodyMatch?: 'contains' | 'exact'
+    allowBillingContext?: boolean
     id: string
     kind: string
     path: string
@@ -51,7 +53,7 @@ export const requireUoaFrozenAction = <T extends UoaAction>(
     || !(expected.bodyMatch === 'contains'
       ? containsBody
       : hasExactUoaActionBody)(
-      action.request.body,
+      expected.allowBillingContext ? unboundBillingActionBody(action.request.body) : action.request.body,
       expected.body,
     )
   ) {

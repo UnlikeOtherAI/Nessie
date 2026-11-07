@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
-import { useSectionFeatures } from '../../providers/useSectionFeatures';
+import { useMainNavigation } from './useMainNavigation';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { useNavLabel } from '../../navigation/useNavLabel';
@@ -17,7 +17,7 @@ import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon';
 // switching tabs follows the same pop/replace/push decisions the native tab
 // bar and the Back doorway make.
 export const MobileTabBar = () => {
-  const { items } = useSectionFeatures();
+  const items = useMainNavigation();
   const { pathname } = useLocation();
   const navigation = usePhoneNavigation();
   const closeTransientMenus = useCloseTransientMenus();

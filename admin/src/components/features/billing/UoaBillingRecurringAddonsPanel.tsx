@@ -104,11 +104,12 @@ export const UoaBillingRecurringAddonsPanel = () => {
                     key={action.id}
                     onClick={() => {
                       if (action.id === 'subscribe') {
-                        checkout.mutate(offer.id)
+                        checkout.mutate({ offerId: offer.id, billing_context: action.request.body.billing_context })
                         return
                       }
                       cancellationPreview.mutate(
-                        action.request.body.subscription_id,
+                        { subscriptionId: action.request.body.subscription_id,
+                          billing_context: action.request.body.billing_context },
                         {
                           onSuccess: (result) => {
                             setConfirmation(null)

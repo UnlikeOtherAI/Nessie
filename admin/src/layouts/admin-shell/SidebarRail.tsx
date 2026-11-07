@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
-import { useSectionFeatures } from '../../providers/useSectionFeatures';
+import { useMainNavigation } from './useMainNavigation';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
@@ -38,7 +38,7 @@ export const SidebarRail = ({
   pathname,
   showIdentityControls = true,
 }: SidebarRailProps) => {
-  const SIDEBAR_RAIL_ITEMS = useSectionFeatures().items;
+  const SIDEBAR_RAIL_ITEMS = useMainNavigation();
   const navigation = usePhoneNavigation();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
   const { t } = useTranslation('shell');

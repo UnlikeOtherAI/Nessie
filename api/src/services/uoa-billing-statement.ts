@@ -29,6 +29,7 @@ import {
   parseBillingStatementV2,
 } from './uoa-billing-protocol.js'
 import { assertStripeRedirectUrl } from './uoa-billing-redirect.js'
+import { displayedBillingActionBody, type DisplayedBillingAction } from './uoa-billing-displayed-action.js'
 
 const NESSIE_PRODUCT = 'nessie'
 const STATEMENT_PATH = '/billing/v2/customer-statement'
@@ -101,6 +102,7 @@ const actionFor = (
   return requireUoaFrozenAction(matches, {
     body: createUoaBillingSubjectBody(subject),
     bodyMatch: 'contains',
+    allowBillingContext: true,
     id,
     kind: expected.kind,
     path: expected.path,
@@ -121,10 +123,10 @@ export const getUoaBillingStatement = async (
 export const executeUoaBillingHostedAction = async (
   prisma: BillingStatementPrisma,
   actorContext: AuthorizedActionContext,
-  id: HostedActionId,
+  selection: DisplayedBillingAction & { id: HostedActionId; fixedSeatQuantity?: number },
   deps?: UoaBillingClientDeps,
-  fixedSeatQuantity?: number,
 ): Promise<BillingHostedRedirectResponse> => {
+  const { id, fixedSeatQuantity } = selection
   const client = await createUoaBillingClient(prisma, actorContext, deps)
   const statement = await loadStatement(client)
   const action = actionFor(
@@ -141,7 +143,7 @@ export const executeUoaBillingHostedAction = async (
       'Select a valid fixed seat quantity before checkout.', 400)
   }
   const response = await client.post(action.request.path, {
-    ...action.request.body,
+    ...displayedBillingActionBody(action.request.body, selection),
     ...(id === 'upgrade' && fixedSeats ? { fixed_seat_quantity: fixedSeatQuantity } : {}),
   })
   if (id === 'upgrade') {
@@ -186,6 +188,7 @@ export const executeUoaBillingHostedAction = async (
 export const createUoaBillingCancellationPreview = async (
   prisma: BillingStatementPrisma,
   actorContext: AuthorizedActionContext,
+  displayed: DisplayedBillingAction,
   deps?: UoaBillingClientDeps,
 ): Promise<BillingCancellationPreviewV1> => {
   const client = await createUoaBillingClient(prisma, actorContext, deps)
@@ -195,7 +198,7 @@ export const createUoaBillingCancellationPreview = async (
     client.subject,
   )
   const preview = parseBillingCancellationPreviewV1(
-    await client.post(action.request.path, action.request.body),
+    await client.post(action.request.path, displayedBillingActionBody(action.request.body, displayed)),
   )
   if (!preview) {
     return invalidUoaBillingResponse('an invalid cancellation preview')

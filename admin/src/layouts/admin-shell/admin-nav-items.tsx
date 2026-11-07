@@ -23,6 +23,7 @@ export type AdminNavViewer = {
 };
 
 export type AdminNavItem = {
+  tone?: 'danger';
   path: string;
   label: string;
   /** The mark before the label, by its name in the icon library. */
@@ -369,6 +370,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
         leading: { icon: 'debug' },
       },
+      { path: '/admin/advanced/danger', label: 'Danger', tone: 'danger', leading: { icon: 'trash' },
+        visibleTo: ({ isUoaSession, isOwner, isAdmin }) => isUoaSession && (isOwner || isAdmin) },
     ],
   },
 ];
@@ -411,6 +414,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/agent-store-review': 'agentStoreReview',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',
+  '/admin/advanced/danger': 'danger',
 }
 
 export const adminNavItemTranslationKey = (path: string): string | undefined => {

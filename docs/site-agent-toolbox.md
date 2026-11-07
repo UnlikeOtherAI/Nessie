@@ -416,3 +416,9 @@ page dispatcher, including scope, privacy, stale-reference and disposal checks.
 This bridge works without a browser-native `document.modelContext`; it does not
 install a substitute browser API. Native WebMCP and hosted-page MCP share the
 same dispatcher and current capability index.
+
+A truncated generic page observation does not disable a complete registered
+application capability with its own visible scope and bounded inspection.
+Unscoped native tools still need a complete page observation, and incomplete
+capability registries remain unavailable for execution. The snapshot continues
+to report truncation; local execution preserves its original fingerprint.
