@@ -149,6 +149,7 @@ export const TopBarSearch = ({
             setQuery(event.target.value)
             setOpen(true)
           }}
+          onClick={() => setOpen(true)}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder={organization?.name

@@ -79,9 +79,15 @@ const Fixture = () => {
 }
 await initializeLocalization()
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-const client = { get: async () => ({ data: [] }) } as unknown as ApiClient
+const client = {
+  get: async (url: string) => url.startsWith('/api/apps') ? { apps: [], pagination: { total: 0 } } : [],
+  post: async () => [],
+  getPage: async () => ({ data: [], pagination: { nextCursor: null } }),
+} as unknown as ApiClient
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={client}>
-    <MemoryRouter><LocalBackProvider><TransientMenuProvider><Fixture /></TransientMenuProvider></LocalBackProvider></MemoryRouter>
+    <MemoryRouter><LocalBackProvider><TransientMenuProvider>
+      <Fixture />
+    </TransientMenuProvider></LocalBackProvider></MemoryRouter>
   </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
 )
