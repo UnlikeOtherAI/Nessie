@@ -54,6 +54,7 @@ import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
 import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
+import { NativeProjectShortcuts } from '../bridges/NativeProjectShortcuts';
 import { SidebarRail } from './admin-shell/SidebarRail';
 import { TopBar } from './admin-shell/TopBar';
 import { TransientMenuProvider } from './admin-shell/TransientMenuContext';
@@ -394,7 +395,7 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
-                {nativePhoneApp ? <NativeTabMenu /> : null}
+                {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}
                 <SkipToContentLink />
                 <div className={frameClassName} data-navigation={navigationLayout}>
                   {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}

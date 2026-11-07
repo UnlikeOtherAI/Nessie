@@ -183,6 +183,12 @@ A missing secret stops the install before any fetch: the action reports
 variable. A frozen install resolves every pinned Git entry in the lockfile, so
 every image needs both tokens even when its filter skips the packages.
 
+Frozen installs also read every registered `patchedDependencies` file before
+applying workspace filters. Keep both `packages/knowledge/patches/` and
+`mobile/patches/` in Docker contexts and copy them before `pnpm install`, including
+the standalone gateway image. Mobile source and dependencies remain excluded
+from server images; the patch files are install inputs even when mobile is not.
+
 ## Lint gates and generation ordering
 
 The backend image pins Node 22's Debian Trixie slim variant for the local
