@@ -103,7 +103,8 @@ export const AndroidTabletTabBar = ({
         {tabs.map((tab, index) => {
           const active = index === (compact?.index ?? activeIndex)
           const color = active ? activeTintColor : inactiveTintColor
-          const badge = badgeCounts[tab.key as keyof NativeAttentionBadges] ?? 0
+          const badge = compact ? Number(compact.routes[index]?.badge ?? 0)
+            : badgeCounts[tab.key as keyof NativeAttentionBadges] ?? 0
 
           return (
             <Pressable

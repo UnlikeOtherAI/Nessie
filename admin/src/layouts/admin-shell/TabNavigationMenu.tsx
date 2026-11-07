@@ -26,9 +26,11 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
   const items = useMainNavigation()
   // Installed wrappers own four fixed tabs and reach Finance through Clients.
   // Browser tabs use the filtered order.
+  const nativeDirectIds = new Set(items.filter(item => !['finance', 'dev'].includes(item.id))
+    .slice(0, 4).map(item => item.id))
   const sections = native
     ? readNativeShellInfo()?.projectShortcuts
-      ? items.filter(item => !['finance', 'dev'].includes(item.id)).slice(4)
+      ? items.filter(item => item.id !== 'finance' && !nativeDirectIds.has(item.id))
       : items.filter(item => !['channels', 'comms', 'finance', 'projects', 'knowledge'].includes(item.id))
     : items.slice(4)
   const published = toPublishedBar({ title: '', leading: null, onBack: null, navigate: () => {},

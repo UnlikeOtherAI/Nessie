@@ -24,6 +24,9 @@ most 128 KiB per picture and rejects external/blob addresses, duplicate IDs and
 non-project paths. Both phone bars
 share the compact four-tab-plus-More projection while shortcuts exist. With no
 shortcuts Android retains its original six tabs and iPhone its existing More.
+The enabled Computers section remains in native More regardless of shortcut
+count. Android's compact More tab displays the summed attention badges of the
+sections moved into it; the original six-tab layout retains its section badges.
 Shortcut taps use the existing route dispatcher; section taps retain the tab
 ledger. Authentication routes clear native shortcuts. Older wrappers expose
 shortcuts through their existing More menu until updated.
