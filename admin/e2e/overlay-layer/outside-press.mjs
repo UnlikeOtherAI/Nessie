@@ -7,13 +7,14 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const evidence = resolve(process.env.POPOVER_EVIDENCE_DIR ?? resolve(homedir(), '.nessie/testing/popover-dismiss'))
-const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_OVERLAY_LAYER_E2E_FIXTURE: '1' } })
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_POPOVER_DISMISS_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 await mkdir(evidence, { recursive: true })
 try {
   for (const touch of [false, true]) {
     const name = touch ? 'phone' : 'desktop'
     const context = await browser.newContext({ hasTouch: touch, viewport: { width: touch ? 390 : 1280, height: 900 } })
+    await context.route('**/api/**', (route) => route.fulfill({ status: 401, json: { error: { message: 'Signed out fixture' } } }))
     const page = await context.newPage()
     const errors = []
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
@@ -27,7 +28,14 @@ try {
     const menu = (label = 'Account actions') => page.getByRole('menu', { name: label, exact: true })
     const count = () => page.locator('[data-count]').innerText()
     const closed = async (label) => menu(label).waitFor({ state: 'detached' })
-    const open = async () => { await press(button('Open menu')); await menu().waitFor() }
+    let captured = false
+    const open = async () => {
+      await press(button('Open menu')); await menu().waitFor()
+      if (!captured) {
+        await page.screenshot({ path: resolve(evidence, name + '-open.png') })
+        captured = true
+      }
+    }
     await page.goto(ADMIN_URL + '/e2e/overlay-layer/outside-press.html')
     await page.locator('[data-ready="true"]').waitFor()
 
@@ -88,7 +96,7 @@ try {
     await page.keyboard.press('Escape')
     await closed()
 
-    const sections = page.locator('button.tabbar-trigger')
+    const sections = page.getByRole('button', { name: 'Sections', exact: true })
     await open()
     await press(sections)
     await closed()

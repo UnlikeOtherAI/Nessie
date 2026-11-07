@@ -108,6 +108,7 @@ export default defineConfig(({ command, mode }) => {
   const includeTaskDialogFixture = env.NESSIE_TASK_DIALOG_E2E_FIXTURE === '1'
   const includeBoardListFixture = env.NESSIE_BOARD_LIST_E2E_FIXTURE === '1'
   const includeOverlayLayerFixture = env.NESSIE_OVERLAY_LAYER_E2E_FIXTURE === '1'
+  const includePopoverDismissFixture = env.NESSIE_POPOVER_DISMISS_E2E_FIXTURE === '1'
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
   const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
@@ -160,6 +161,7 @@ export default defineConfig(({ command, mode }) => {
     },
   }] : [])],
   build: { assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
+  ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
@@ -335,7 +337,7 @@ export default defineConfig(({ command, mode }) => {
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
-      || includeUiCatalogFixture || includeReplyBroadcastFixture || includeOverlayLayerFixture
+      || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentSetupFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
