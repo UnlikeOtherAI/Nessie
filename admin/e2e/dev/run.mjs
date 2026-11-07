@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkAttention } from './attention-checks.mjs'
 import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
 
 /**
@@ -205,6 +206,7 @@ try {
   assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '?create=private')
   await context.close()
   await checkLiveSessions(browser, output)
+  await checkAttention(browser, output)
   console.log(`Dev pictures taken: ${output}`)
 } finally {
   await browser.close()
