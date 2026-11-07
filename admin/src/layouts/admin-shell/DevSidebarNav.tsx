@@ -7,7 +7,7 @@ import {
 import { devComputers, groupDevTasks } from '../../lib/dev-work'
 import { SidebarMenu, type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu'
 import { useDevTasks } from '../../facades/executors/dev-tasks'
-import { useExecutors } from '../../facades/executors/hooks'
+import { useComputerNavigation } from '../../facades/executors/navigation'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useCookieBackedSidebarSections } from './useCookieBackedSidebarSections'
 
@@ -22,7 +22,7 @@ export const DevSidebarNav = ({ pathname }: { pathname: string }) => {
   const { t: common } = useTranslation('common')
   const locale = i18n.resolvedLanguage ?? i18n.language
   const { hasMore, loadMore, loadingMore, query, tasks } = useDevTasks()
-  const executors = useExecutors()
+  const executors = useComputerNavigation()
 
   // A cookie name cannot carry the group id's colon.
   const cookieName = useCallback((id: string) => `devMenuCollapsed-${id.replace(/^group:/, '')}`, [])

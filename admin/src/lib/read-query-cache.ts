@@ -31,11 +31,13 @@ type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 type Projection = { json: string; updatedAt: number }
 
 /** A bounded disk projection of selected React Query reads, never authority. */
-export const createReadQueryCache = ({ queryClient, storage, project, deniedFamilies, now = Date.now }: {
+export const createReadQueryCache = ({ queryClient, storage, project, deniedFamilies, retain, now = Date.now }: {
   queryClient: QueryClient
   storage: () => Store
   project: (key: QueryKey, data: unknown) => unknown | undefined
   deniedFamilies?: (key: QueryKey) => QueryKey[]
+  /** Durable navigation metadata, still subject to scope retirement and live refusal. */
+  retain?: (key: QueryKey) => boolean
   now?: () => number
 }) => {
   let scope: string | null = null
@@ -50,11 +52,11 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
     try { storage().removeItem(READ_CACHE_KEY) } catch { /* Storage is optional. */ }
   }
   const cancelSave = () => { clearTimeout(timer); timer = undefined }
-  const fresh = (at: number) => at <= now() && now() - at < READ_CACHE_MAX_AGE
+  const fresh = (key: QueryKey, at: number) => at <= now() && (retain?.(key) || now() - at < READ_CACHE_MAX_AGE)
   const projectQuery = (
     key: QueryKey, data: unknown, updatedAt: number,
   ): (Projection & { data: unknown }) | undefined => {
-    if (data === undefined || !fresh(updatedAt)) return undefined
+    if (data === undefined || !fresh(key, updatedAt)) return undefined
     const projected = project(key, data)
     return projected === undefined ? undefined : { json: JSON.stringify(projected), data: projected, updatedAt }
   }
@@ -68,7 +70,8 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
       const next = new Map<string, Projection>()
       let size = JSON.stringify({ version: READ_CACHE_VERSION, scope, entries: [] }).length
       const queries = queryClient.getQueryCache().getAll()
-        .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+        .sort((a, b) => Number(Boolean(retain?.(b.queryKey))) - Number(Boolean(retain?.(a.queryKey)))
+          || b.state.dataUpdatedAt - a.state.dataUpdatedAt)
       for (const query of queries) {
         const value = projectQuery(query.queryKey, query.state.data, query.state.dataUpdatedAt)
         if (!value) { observed.delete(query.queryHash); continue }
@@ -77,7 +80,7 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
         const previous = persisted.get(query.queryHash)
         // An identical successful refresh renews age only when needed. Ordinary
         // realtime notifications must not rewrite an otherwise identical file.
-        const updatedAt = previous?.json === value.json && fresh(previous.updatedAt)
+        const updatedAt = previous?.json === value.json && fresh(query.queryKey, previous.updatedAt)
           && value.updatedAt - previous.updatedAt < RENEW_AFTER ? previous.updatedAt : value.updatedAt
         const entry = { key: [...query.queryKey], data: value.data, updatedAt }
         const length = JSON.stringify(entry).length + 1

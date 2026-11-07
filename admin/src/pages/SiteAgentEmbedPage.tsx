@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BillingRecoveryNotice } from '../components/features/billing/BillingRecoveryNotice'
 import { SiteAgentChat } from '../components/shared/SiteAgentChat'
+import { SiteAgentLoading } from '../components/shared/SiteAgentLoading'
 import { useSiteAgentEmbedConfig } from '../facades/site-agents/embed'
 import { signInSiteAgent } from '../lib/site-agent-sign-in'
 import { useSiteAgentEmbedSession } from '../hooks/useSiteAgentEmbedSession'
@@ -21,10 +22,9 @@ export const SiteAgentEmbedPage = () => {
   const session = useSiteAgentEmbedSession(publicId, params.get('hostOrigin'), auth.sessionState, auth.redeemLoginCode)
   const { t } = useTranslation('common')
   const content = useTeamContentContext()
-  if (session.state !== 'ready') return <main className="flex h-dvh flex-col justify-end gap-3 p-4">
-    <p role={session.state === 'failed' ? 'alert' : 'status'}>
-      {t(session.state === 'failed' ? 'siteAgent.connectionRefused' : 'siteAgent.connecting')}
-    </p>
+  if (session.state !== 'ready') return <main
+    className={`flex h-dvh flex-col gap-3 bg-[color:var(--main)] ${session.state === 'failed' ? 'justify-end p-4' : ''}`}>
+    {session.state === 'failed' ? <p role="alert">{t('siteAgent.connectionRefused')}</p> : <SiteAgentLoading />}
     {session.state === 'failed' ? <button className="admin-button admin-button-secondary min-h-11"
       onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
   </main>
@@ -89,15 +89,15 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
     finally { setSigningIn(false) }
   }
   const signedIn = auth.sessionState === 'authenticated'
-  return <main className="flex h-dvh min-h-0 flex-col gap-4 bg-[color:var(--panel)] p-4 text-[color:var(--tx)]"
+  return <main className="flex h-dvh min-h-0 flex-col gap-4 bg-[color:var(--main)] text-[color:var(--tx)]"
     data-nessie-site-agent-ignore onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented || !transport) return
       event.preventDefault()
       event.stopPropagation()
       transport.dismiss()
     }}>
-    {auth.sessionState === 'loading' ? <p role="status">{t('siteAgent.connecting')}</p>
-      : !signedIn ? <section className="mt-auto grid gap-3">
+    {auth.sessionState === 'loading' ? <SiteAgentLoading />
+      : !signedIn ? <section className="mt-auto grid gap-3 p-4">
       <p className="text-sm text-[color:var(--tx2)]">{t('siteAgent.signInExplanation')}</p>
       {error === 'signIn' ? <p className="text-sm text-[color:var(--danger)]" role="alert">
         {t('siteAgent.signInFailed')}</p> : null}
@@ -111,8 +111,8 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
       admission={{ enabled: true, canTeach: config.data?.canTeach === true }}>
       <SiteAgentChat onReconnect={reconnect} creditRecovery={<BillingRecoveryNotice embedded />} />
     </SiteAgentProvider> : !error && !config.isError && !(config.data && !permitted)
-      ? <p className="mt-auto" role="status">{t('siteAgent.connecting')}</p> : null}
-    {error === 'connection' || config.isError || (config.data && !permitted) ? <div className="mt-auto grid gap-2">
+      ? <SiteAgentLoading /> : null}
+    {error === 'connection' || config.isError || (config.data && !permitted) ? <div className="mt-auto grid gap-2 p-4">
       <p className="text-sm text-[color:var(--danger)]" role="alert">
         {t(error === 'signIn' ? 'siteAgent.signInFailed' : 'siteAgent.connectionRefused')}
       </p>
