@@ -43,11 +43,18 @@ test('saved document navigation survives StrictMode and transient refreshes; wri
   }
   const root = createRoot(dom.window.document.getElementById('root')!)
   const state = () => JSON.parse(dom.window.document.querySelector('pre')!.textContent!)
+  const waitForRender = async (ready: () => boolean) => {
+    for (let attempt = 0; attempt < 50 && !ready(); attempt++) {
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)) })
+    }
+    assert(ready(), 'the query observer notification reaches the rendered surface')
+  }
   try {
     await act(async () => root.render(h(StrictMode, null, h(QueryClientProvider, { client }, h(Host)))))
     assert.deepEqual(state(), { title: space.name, canWrite: false, saved: true, loading: false, failed: false })
     assert.equal(client.getQueryData(knowledgeKeys.space(id)), undefined)
-    await act(async () => { release(space); await pending; await new Promise(resolve => setTimeout(resolve, 0)) })
+    await act(async () => { release(space); await pending })
+    await waitForRender(() => state().canWrite === true)
     assert.deepEqual(state(), { title: space.name, canWrite: true, saved: false, loading: false, failed: false })
     await act(async () => {
       await client.fetchQuery({ queryKey: knowledgeKeys.space(id), staleTime: 0,
@@ -59,8 +66,8 @@ test('saved document navigation survives StrictMode and transient refreshes; wri
     await act(async () => {
       await client.fetchQuery({ queryKey: knowledgeKeys.space(id), staleTime: 0,
         queryFn: async () => { throw Object.assign(new Error('Refused'), { status: 403 }) } }).catch(() => undefined)
-      await new Promise(resolve => setTimeout(resolve, 0))
     })
+    await waitForRender(() => state().failed === true)
     assert.equal(state().title, undefined)
     assert.equal(state().canWrite, undefined)
     assert.equal(state().failed, true)

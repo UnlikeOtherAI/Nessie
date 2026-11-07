@@ -6,7 +6,9 @@
   "scripts": {
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",
     "test:ui:channel-doc-cache": "node scripts/run-tests.mjs ui test/knowledge-navigation-render.test.ts test/pull-to-refresh.test.ts test/pull-to-refresh-gesture.test.ts test/cold-start-seeding.test.ts test/column-browser-nested-stage.test.ts test/navigation-interruption.test.ts test/nested-stage-viewport.test.ts test/phone-back-swipe-viewport.test.ts",
-    "test:e2e:channel-doc-cache": "node e2e/channel-doc-cache/loading.mjs && node e2e/channel-doc-cache/recovery.mjs",
+    "test:e2e:channel-doc-cache": "node e2e/channel-doc-cache/loading.mjs && node e2e/channel-doc-cache/recovery.mjs && node e2e/channel-doc-cache/history-layout.mjs",
+    "test:e2e:channel-history-loading": "node e2e/channel-doc-cache/history-layout.mjs",
+    "test:ui:channel-history": "node scripts/run-tests.mjs ui test/chat-history-scroll.test.ts test/virtual-transcript-memory.test.ts",
     "test:native-admin-cache": "node scripts/run-tests.mjs unit test/stale-build-recovery.test.ts test/service-worker-call-push.test.ts && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs",
     "test:agent-mentions": "node scripts/run-tests.mjs unit test/form-errors.test.ts test/channel-composer-invite-buttons.test.ts",
     "test:e2e:agent-memories": "node e2e/agent-setup/memories.mjs",

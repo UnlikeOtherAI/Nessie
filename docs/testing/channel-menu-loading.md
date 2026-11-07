@@ -72,3 +72,22 @@ transient exact-read recovery and native bridge pull/foreground refresh. These
 checks exercise controlled boundaries, not the person's installed session.
 The shared cache bounds, live authority and lack of a server delta cursor are
 documented in [saved reads](../navigation/content-and-drafts.md#saved-reads-and-freshness).
+
+Cold message history has a separate rendering lifecycle from saved navigation.
+`ChannelMessageFeed` mounts its measured transcript only when it has rows or
+live content. An empty transcript used to initialize before the first history
+read; replacing its zero-sized contents with 55 messages produced a 0.0989
+desktop layout-shift entry despite a fixed outer viewport. The initial rows now
+mount together and land at the newest message. Thinking, optimistic posts,
+liveness and document chips can still mount a transcript without saved messages.
+
+Run admin `test:chat-virtualization`, `test:ui:channel-history` and typecheck
+through Turbo, then local headless `test:e2e:channel-history-loading`. The browser
+gate navigates from Appearance with no saved reads, delays metadata reads
+150–1300 ms, holds a 55-message history, checks its release and then uses browser
+Back/Forward to revisit cached history at 1280×800 and 390×844. Set
+`CHANNEL_HISTORY_OUTPUT` to the evidence directory; `CHANNEL_HISTORY_BASELINE=1`
+records the actual base without enforcing the history-shift assertion. It
+records all shifts and separately asserts zero after history release. A smaller
+0.0151 phone header-action shift before that release remains separate from the
+transcript correction; the shared header is unchanged.
