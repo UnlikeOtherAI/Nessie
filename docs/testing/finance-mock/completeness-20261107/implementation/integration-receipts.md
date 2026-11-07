@@ -11,8 +11,17 @@ commands. Recurrence field navigation keeps the settings destination through the
 shared route-path adapter. The settings regression test reads historical receipt
 classification from the canonical record instead of the removed `records.office`.
 
-The coordinator is rerunning combined unit checks and both domains' local
-headless journeys. Until that recheck is recorded, the worker's receipt evidence
-does not establish acceptance of the combined tree. Transaction creation/picking,
+Combined verification at `2376bde45a` passed 68 unit cases and both local headless
+journeys: 40 receipt and 42 settings desktop/phone states. Translation lint,
+source parity and focused ESLint passed; the navigation declaration gate also
+passed after adding receipt query state. Evidence is outside Git under
+`D:\BuildArtifacts\nessie\finance-completeness-20261107\integration-receipts`
+and `integration-receipts-settings`. The coordinator inspected dirty Back,
+validation, line totals, canonical history, captured Ready and Harbour after
+OfficeLab deletion. These fixture checks make no backend, SSO or native claims.
+
+Visual inspection found a clipped phone receipt total inside a table. Receipt
+and schedule named facts now use the existing KeyValueList. The coordinator is
+rerunning the flows after this rendered change. Transaction creation/picking,
 ledger corrections, intake/files/source bytes and the existing layout backlog
 remain open as documented in the worker report. No final PR or merge is claimed.
