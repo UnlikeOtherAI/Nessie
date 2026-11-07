@@ -70,7 +70,7 @@ renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 Tablet native chrome, the compatible Android Gradle pin and local-only simulator/HTTP fixture follow [tablet navigation verification](docs/testing/tablet-sidebar-navigation.md).
 Appearance must resolve before screen data and first content paint; focused recovery and native avatar checks follow [startup appearance](docs/testing/startup-appearance.md).
-Appearance tabs, personal per-team section ordering, project shortcuts and native tab publication follow [Appearance navigation](docs/testing/appearance-navigation.md).
+Appearance tabs, personal team navigation and native tab publication follow [Appearance navigation](docs/testing/appearance-navigation.md); the General switch and project pictures follow [project shortcuts](docs/testing/project-shortcuts.md).
 
 Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
 
@@ -165,7 +165,7 @@ before changing a port, a resolver or a dev script.
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
   its workspace dependencies, and prepares the packaged runtime before Tauri
   builds; keep that ordering aligned with the Windows desktop workflow.
-- Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
+- Everything else — workspace patches in filtered Docker contexts, backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
   [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md).
 

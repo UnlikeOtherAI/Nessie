@@ -12,6 +12,7 @@ RUN corepack enable
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json ./
 COPY packages/push/ packages/push/
 COPY packages/knowledge/patches/ packages/knowledge/patches/
+COPY mobile/patches/ mobile/patches/
 COPY gateway/ gateway/
 
 RUN pnpm install --frozen-lockfile --filter @nessie/gateway...
