@@ -20,8 +20,9 @@ they cannot cover the mock menu.
 
 The complete Finance wireframe inventory contains 547 desktop screens and 547
 phone counterparts. The native React renderer retains every authored main-slot
-node, help overlay, interaction, visibility condition, state binding and source
-image. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
+node, interaction, visibility condition, state binding and source image in its
+compiled inventory. Presentation replaces the prototype help/chat chrome with
+Nessie's shared Help and automatic assistant. `admin/scripts/finance-mock-source.mjs` compiles the source into two lazy
 data modules plus a manifest of screen names, routes and source hashes. Run it
 with `--check` to reject drift. Unsupported component and action kinds must fail
 verification instead of silently disappearing.
@@ -33,6 +34,33 @@ shell, shared sidebar, screen header, navigation framework and overlay system.
 The authored mock screens use the shared table, sections, tabs and icons.
 The prototype's grouped review map remains available so every scenario can be
 opened without changing production permissions or inducing real failures.
+
+## Shared Help, assistant and WebMCP
+
+The desktop template's right pane and phone `page_help` drawer are presentation
+inputs, not extra panels. Their written guidance contributes to the same
+`HelpRail` / `HelpRailLayout` used by other pages and to the shell's persistent
+`SiteAgentGlobalRail`. Prototype Help/chat, Ask agent and Close panel controls
+inside that chrome are removed. Pages without guidance rely on the shell's
+automatic assistant doorway. Dedicated fictional CFO workflow screens and their
+record actions remain mock screens; they are separate from the page assistant.
+
+All Finance routes use the existing page-tool SDK and WebMCP registration owned
+by the shell. Ordinary buttons, links, tabs, checkboxes, text/date/number fields
+and selects use their actual React callbacks through observed references. No
+parallel Finance dispatcher or privileged financial tool is added. Scrolling
+and inspecting again reach controls below the fold; stale references are refused.
+File inputs retain the SDK's explicit human-picker boundary and never grant the
+assistant access to files on the device. An assistant request cannot perform a
+real financial action in this section.
+
+`shared-help-run.mjs` exercises the real shared host provider and global rail
+with a controlled connection-recovery state, plus native WebMCP inspection,
+field fill, Clear filters and stale-reference rejection on desktop and phone.
+`shared-help-sweep.mjs` inventories every rendered layout and compares its
+ordinary visible controls to distinct advertised SDK references. Its opt-in
+fixture supplies a native WebMCP producer and stub sign-in; it does not prove a
+live host session, autonomous model execution or a financial backend.
 
 All records, organisations, teams, balances, agent replies and success/failure
 outcomes are fictional. Forms accept browser-local edits. Authored actions retain
