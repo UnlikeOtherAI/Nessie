@@ -83,3 +83,11 @@ shell reads with fixture responses; it does not verify SSO or a native install.
 `node admin/e2e/finance-mock/evidence.mjs` makes the labelled contact sheets and
 PR screenshot table from the external capture directory. Its committed index
 records the full sweep, focused follow-up and navigation revisions separately.
+
+The local adversarial replay is
+`node admin/e2e/finance-mock/adversarial-sol.mjs`. It independently compares all
+authored nodes and image bytes, then checks scenario continuity, conditional
+header destinations, saved/discarded fields, cleared filters and exact mock
+navigation translations in all seven locales. It writes expected/observed
+results and screenshots to `FINANCE_EVIDENCE_DIR` and exits nonzero on a failed
+expectation. It is not part of CI or the ordinary package test command.
