@@ -153,7 +153,7 @@ test('category drafts never cross records and archive uses the selected replacem
   session = edit(session, 'category_archive', { select_1503: 'Travel' })
   session = act(session, 'category_archive', 'button_1504').session
   assert.equal(resolveFinanceCategoryForNewUse(session, 'office')?.id, 'travel')
-  assert.equal(session.records.office.category, 'Office supplies')
+  assert.equal(session.records.receipts.byId.office!.values.category, 'Office supplies')
   assert.equal(session.records.categories.find(item => item.id === 'category-1')?.name, 'Training')
   const categories = flatten(projected(session, 'transaction_new').content).find(node => node.id === 'select_624')!
   assert.ok(!(categories.props!.options as string[]).includes('Office supplies'))
