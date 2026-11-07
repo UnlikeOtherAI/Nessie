@@ -72,6 +72,18 @@
           "commit": "f8eeca628e47bc217e71d5e237a67d5b8710395b"
         }
       ]
+    },
+    {
+      "round": 3,
+      "status": "in_progress",
+      "reviewers": [
+        {
+          "area": "experience",
+          "branch": "t3/client-finance-journey-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bf17b359",
+          "commit": "7d23528a6b44441aafd8e37a3ba9c4ed1ad0389d"
+        }
+      ]
     }
   ]
 }

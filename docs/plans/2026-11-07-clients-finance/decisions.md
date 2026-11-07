@@ -101,3 +101,7 @@ Forecast history begins with W07, not W10. The revised quantitative values are e
 | R2-SECURITY-03 | Accepted: reuse bounded isolated parser controls; extraction stays disabled until exact tested limits exist | SEC-015 |
 
 Round 2 is complete: all five independent reports integrated and all findings have dispositions. The operational contracts are in operations.md. Round 3 reviews their consistency and executable acceptance boundaries. Design acceptance remains separate from unexecuted implementation checks.
+
+## Round 3 experience disposition
+
+[Experience review](reviews/round-3-experience.md), original 7d23528a6b44441aafd8e37a3ba9c4ed1ad0389d, found no new blocking or coherent contract defect. Prior journey findings are design-closed, while runtime/manual evidence remains outstanding. Accepted its three evaluation refinements in UI-011, UI-017 and REC-009: incomplete mandatory-field recovery, mounted rollout removal and accessible successor recovery. These refine existing cases rather than inflate the case count. The other four round 3 perspectives remain pending.
