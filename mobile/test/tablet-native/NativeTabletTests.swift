@@ -100,7 +100,7 @@ final class NativeTabletTests: XCTestCase {
         })
         XCTAssertTrue(more.isHittable)
         more.tap()
-        XCTAssertTrue(app.webViews.descendants(matching: .any).matching(identifier: "Knowledge").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.webViews.descendants(matching: .any).matching(identifier: "Docs").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         capture("project-shortcut-more")
     }
 
@@ -111,6 +111,7 @@ final class NativeTabletTests: XCTestCase {
             NSPredicate(format: "label CONTAINS[c] %@", "Name and description")
         ).firstMatch
         XCTAssertTrue(section.waitForExistence(timeout: 90), app.debugDescription)
+        XCTAssertFalse(app.switches["Add to sidebar/tab bar"].firstMatch.exists)
         capture("project-general-before")
     }
 
