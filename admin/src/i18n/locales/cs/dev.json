@@ -256,7 +256,11 @@
       "cancelled": "Zrušeno.",
       "providerExited": "Vypršelo, protože se {{program}} zastavil.",
       "computerRestarted": "Vypršelo, protože se počítač {{computer}} restartoval.",
-      "expired": "Vypršelo."
+      "expired": "Vypršelo.",
+      "approved": "Schváleno.",
+      "approvedForSession": "Schváleno pro zbytek relace.",
+      "declined": "Odmítnuto.",
+      "declinedAndStopped": "Odmítnuto a tah byl zastaven."
     },
     "earlier_one": "{{count}} starší žádost",
     "earlier_few": "{{count}} starší žádosti",
