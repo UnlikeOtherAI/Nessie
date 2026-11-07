@@ -5,6 +5,9 @@ Clients. Its owning home is `/finance`. Each named prototype screen has a stable
 `/finance/:screen` address, reachable through the ordinary Finance menu, its
 in-context actions, or **All mock screens**. On phones the section root is the
 shared contextual menu; Overview opens the compact overview screen.
+Finance menu rows sit at the top level, without a repeated Finance group
+heading. Every row uses a shared icon, including the mock review catalog and
+the Clients return row in restricted scenarios.
 Installed phone wrappers expose Finance in their Clients menu because their
 native tab lists are fixed. The existing screen bridge projects Finance onto
 Clients for wrappers that do not advertise a Finance tab, preserving the exact
@@ -96,6 +99,8 @@ loading state uses the existing list skeleton.
 `node admin/e2e/finance-mock/entry-run.mjs` additionally clicks the real desktop
 rail, phone browser bar and installed-shell Clients menu. It supplies unrelated
 shell reads with fixture responses; it does not verify SSO or a native install.
+`node admin/e2e/finance-mock/menu-run.mjs` verifies the flat menu, one shared icon
+per row, desktop/phone entry to Receipts and the restricted Clients return.
 `node admin/e2e/finance-mock/evidence.mjs` makes the labelled contact sheets and
 PR screenshot table from the external capture directory. Its committed index
 records the full sweep, focused follow-up and navigation revisions separately.
