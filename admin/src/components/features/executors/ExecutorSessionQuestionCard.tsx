@@ -91,7 +91,7 @@ export const ExecutorSessionQuestionCard = ({ context, request }: {
   context: SessionRequestContext; request: ExecutorSessionRequest
 }) => {
   const { t } = useTranslation('dev')
-  const action = useTrackedSessionAction(context.executorId, context.sessionId)
+  const action = useTrackedSessionAction(context.executorId, context.sessionId, context.onRefused)
   const questions = request.questions ?? []
   const [index, setIndex] = useState(0)
   const [drafts, setDrafts] = useState<Record<string, QuestionDraft>>({})

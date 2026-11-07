@@ -19,7 +19,7 @@ export const ExecutorSessionSecretCard = ({ context, request }: {
   context: SessionRequestContext; request: ExecutorSessionRequest
 }) => {
   const { t } = useTranslation('dev')
-  const action = useTrackedSessionAction(context.executorId, context.sessionId)
+  const action = useTrackedSessionAction(context.executorId, context.sessionId, context.onRefused)
   const [value, setValue] = useState('')
   const params = {
     computer: context.computer, destination: request.destination ?? '', envName: request.envName ?? '',

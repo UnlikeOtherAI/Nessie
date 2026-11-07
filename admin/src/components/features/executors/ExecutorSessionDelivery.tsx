@@ -10,18 +10,26 @@ export type SessionDeliveryState = NonNullable<TrackedSessionAction['outcome']>[
  * Where one owner action stands: waiting for the computer to confirm it,
  * accepted, refused, unconfirmable or expired — and, when the server never
  * confirmed it had the action at all, a Retry that repeats the same action.
+ * When Nessie itself refused it outright, nothing was stored and the same
+ * action would be refused again, so the refusal is said with no Retry.
  * A message and an answer read their own sentences for each state; the
  * states, their tones and Retry are this one component's.
  */
-export const ExecutorSessionDelivery = ({ action, describe, extra }: {
+export const ExecutorSessionDelivery = ({ action, describe, describeRefusal, extra }: {
   action: TrackedSessionAction
   describe: (state: SessionDeliveryState) => string
+  /** What Nessie's refusal, by its error code, means for the person and what they do next. */
+  describeRefusal: (code: string) => string
   /** What follows the sentence for one state: the sent message, an Edit button. */
   extra?: (state: SessionDeliveryState) => ReactNode
 }) => {
   const { t } = useTranslation('dev')
   const state = action.outcome?.state
   return <>
+    {action.refused ? <Notice data-testid="dev-refusal" role="alert" tone="warning">
+      {describeRefusal(action.refused)}
+      {extra?.('failed')}
+    </Notice> : null}
     {state ? <Notice data-testid="dev-delivery" role={state === 'failed' ? 'alert' : 'status'}
       tone={state === 'failed' ? 'danger' : state === 'outcome_unknown' || state === 'expired' ? 'warning' : 'neutral'}>
       {describe(state)}
