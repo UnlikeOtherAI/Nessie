@@ -184,6 +184,13 @@ test('account creation, rename, archive and restore drive active account choices
   session = execute(session, 'account_edit', 'button_803').session
   assert.equal(session.records.ledger.accounts[id]?.name, 'Travel reserve')
   assert.equal(session.records.ledger.accounts[id]?.parentId, undefined)
+  assert.ok(!JSON.stringify(projectLedgerRecord(screens.account_archive!, 'account_archive', session))
+    .includes('One scheduled entry'))
+  session = execute(session, 'account_archive_confirm', 'button_2310').session
+  assert.equal(session.records.ledger.accounts[id]?.archived, true)
+  assert.equal(Boolean(session.state.rent_replaced), false)
+  session = execute(session, 'main_account_restore', 'button_4050').session
+  assert.equal(session.records.ledger.accounts[id]?.archived, false)
   session = navigate(session, 'accounts', 'account')
   session = execute(session, 'account_archive_confirm', 'button_2310').session
   assert.equal(session.records.ledger.accounts.main?.archived, true)
@@ -214,6 +221,8 @@ test('income and child cash purchases consume inputs; a new doorway creates a di
   session = fields(session, 'child_transaction_new', { input_3369: 'Stationery Store', input_3370: '11.50' })
   session = execute(session, 'child_transaction_new', 'button_3372').session
   assert.equal(accountBalanceMinor(session, session.records.ledger.childAccountId!), 1850)
+  assert.equal(financeMovement(session, session.records.ledger.selectedMovementId)?.date, '2026-11-05')
+  assert.equal(financeMovement(session, session.records.ledger.selectedMovementId)?.category, 'Office supplies')
   session = navigate(session, 'child_account', 'child_transaction_new')
   session = execute(session, 'child_transaction_new', 'button_3372').session
   assert.equal(accountBalanceMinor(session, session.records.ledger.childAccountId!), 1050)
@@ -266,6 +275,10 @@ test('mapping snapshots save actual values and cancel does not mutate a saved ma
 })
 
 test('reconciliation validates setup, retains completion, blocks stale edits and records reopen history', () => {
+  const controls = nodes(projectLedgerRecord(screens.reconcile_match!, 'reconcile_match', initial()).content)
+    .filter(node => node.component === 'checkbox')
+  assert.equal(controls.length, 6)
+  assert.ok(controls.some(node => node.id === 'checkbox_2646' && String(node.props?.label).startsWith('Studio rent')))
   assert.equal(execute(fields(initial(), 'reconcile', { input_829: '', input_830: 'NaN' }),
     'reconcile', 'button_834').destination, 'reconcile')
   let session = execute(initial(), 'reconcile_match', 'button_2652').session

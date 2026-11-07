@@ -40,20 +40,20 @@ export const projectLedgerReconciliation = (source: MockScreen, id: string, sess
     candidates.map(item => ledgerMovementRow(session, item)), true)
   if (id === 'reconcile_difference') screen = replaceFinanceRecords(screen, candidates.filter(item => !selected.includes(item.id))
     .map(item => ledgerMovementRow(session, item)), true)
-  let insertedCheckboxes = false
   screen = mapFinanceScreen(screen, node => {
     if (id === 'reconcile_reopen' && node.id === heading) return { ...node,
       props: { ...node.props, text: `Reopen statement to ${statement.date}?` } }
     if (['input_830', 'input_1855', 'input_1846'].includes(node.id)) return { ...node,
       props: { ...node.props, label: `Closing balance · ${account.currency}` } }
-    if (id === 'reconcile_match' && node.component === 'checkbox') {
-      if (insertedCheckboxes) return null
-      insertedCheckboxes = true
-      return { id: 'ledger-reconciliation-candidates', component: 'stack', children: candidates.map(item => ({
+    if (id === 'reconcile_match' && node.children?.some(child => child.component === 'checkbox')) {
+      const controls: MockNode[] = candidates.map(item => ({
         id: Object.keys(ledgerMatchIds).find(key => ledgerMatchIds[key] === item.id) ?? `ledger-match-${item.id}`,
         component: 'checkbox', props: { label: `${item.payee} · ${financeMoney(item.amount, item.currency)} · ${item.date}`,
           checked: selected.includes(item.id), disabled: statement.status === 'complete' },
-      })) }
+      }))
+      const first = node.children.find(child => child.component === 'checkbox')
+      return { ...node, children: node.children.flatMap(child => child === first ? controls
+        : child.component === 'checkbox' ? [] : [child]) }
     }
     if (['stat_2642', 'stat_864'].includes(node.id)) return { ...node, props: { ...node.props, value: close } }
     if (['stat_2643', 'stat_865'].includes(node.id)) return { ...node, props: { ...node.props,
