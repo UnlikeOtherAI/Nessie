@@ -52,7 +52,8 @@ export const statementDifference = (session: FinanceSession, statement = selecte
 }
 export const ledgerReconciliationFields = (screen: string, session: FinanceSession): Record<string, string> => {
   if (screen === 'reconcile_reopen') return { input_902:
-    `Correct ${financeMovement(session, session.records.ledger.selectedMovementId)?.payee ?? 'the transaction'}` }
+    session.records.ledger.correctionRequest ? ''
+      : `Correct ${financeMovement(session, session.records.ledger.selectedMovementId)?.payee ?? 'the transaction'}` }
   const entry = setup[screen]
   if (entry) {
     const account = financeAccount(session, reconciliationAccountId(session, screen))!
@@ -146,7 +147,7 @@ export const reduceLedgerReconciliation = (command: FinanceCommand, result: Fina
   }
   if (screen === 'reconcile_reopen' && ['button_903', 'button_3237'].includes(nodeId ?? '')) {
     const movement = financeMovement(session, session.records.ledger.selectedMovementId)
-    const reason = financeField(session, screen, 'input_902', `Correct ${movement?.payee ?? 'the transaction'}`).trim()
+    const reason = financeField(session, screen, 'input_902', ledgerReconciliationFields(screen, session).input_902).trim()
     if (!reason) return ledgerFailure(session, screen, 'required')
     if (statement.status === 'complete') {
       session = updateLedger(clearLedgerFields(session, 'reconcile_match'), {

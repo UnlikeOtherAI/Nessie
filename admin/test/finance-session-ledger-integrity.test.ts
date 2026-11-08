@@ -10,6 +10,7 @@ import { financeMovement, financeMovements, updateLedger, commitLedgerMovement, 
 import { commitLedgerTransferRecord, retireLedgerTransfer } from '../src/components/features/finance/ledger-mutation'
 import { selectedStatement, statementCandidates, statementDifference, statementSelectedIds,
   statementOpeningMinor } from '../src/components/features/finance/ledger-reconciliation'
+import { ledgerReconciliationFields } from '../src/components/features/finance/ledger-reconciliation'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
@@ -136,6 +137,7 @@ test('PF02-02/CZ-PF-01: exact -10 GBP Oct31 insertion requires explicit reopen a
   session = act(result.session, 'transaction_new', 'ledger-review-period').session
   assert.deepEqual(session.records.receipts.movementTask, task)
   assert.equal(session.records.ledger.selectedStatementId, 'statement-october')
+  assert.equal(ledgerReconciliationFields('reconcile_reopen', session).input_902, '')
   const cancelled = act(session, 'reconcile_reopen', 'button_904')
   assert.equal(cancelled.destination, 'transaction_new')
   assert.equal(cancelled.session.records.ledger.statements['statement-october']?.status, 'complete')
