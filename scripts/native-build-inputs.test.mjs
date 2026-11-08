@@ -9,7 +9,8 @@ const root = new URL('../', import.meta.url);
 const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
   'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
-  'packages/schemas/src/crm-record-watch.ts'];
+  'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/finance-issuer.ts',
+  'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts'];
 const contractNames = browserContracts.flatMap(file => {
   const source = readFileSync(new URL(file, root), 'utf8');
   const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
@@ -21,7 +22,7 @@ const contractNames = browserContracts.flatMap(file => {
 // Inspect the actual excluded contracts, rather than treating every server
 // helper containing "SiteAgent" as a dependency on browser schemas.
 const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
-  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch)(?:\\.[jt]s)?['"]`);
+  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch|finance-(?:issuer|capabilities|money))(?:\\.[jt]s)?['"]`);
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
@@ -245,4 +246,20 @@ test('schema barrel changes skip only audited browser exports, retaining unknown
     assert.deepEqual(filterNativeInputs([file], () => native, () => browser, platform), [file]);
     assert.deepEqual(filterNativeInputs([file], () => null, () => browser, platform), [file]);
   }
+});
+
+
+test('audited finance-money subpath alone retains native artifacts while unknown exports select builds', () => {
+  const file = 'packages/schemas/package.json';
+  const before = JSON.stringify({ name: '@nessie/schemas', exports: { '.': { default: './dist/index.js' } } });
+  const finance = JSON.stringify({ name: '@nessie/schemas', exports: { '.': { default: './dist/index.js' },
+    './finance-money': { types: './src/finance-money.ts', default: './dist/finance-money.js' } } });
+  const unknown = JSON.stringify({ name: '@nessie/schemas', exports: { '.': { default: './dist/index.js' },
+    './unknown-native': { default: './dist/native.js' } } });
+  for (const platform of ['linux', 'windows']) {
+    assert.equal(nativeConfigurationChanged(file, before, finance, platform), false);
+    assert.equal(nativeConfigurationChanged(file, finance, before, platform), false);
+    assert.equal(nativeConfigurationChanged(file, before, unknown, platform), true);
+  }
+  assert.match('import { FinanceMoneySchema as Money } from "@nessie/schemas/finance-money"', browserContractUse);
 });

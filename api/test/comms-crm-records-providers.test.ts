@@ -147,7 +147,7 @@ test('DeepCRM refuses a foreign object with the same id and missing business sch
     protectedFields: [],
     call: async () => ({ content: [], isError: true, structuredContent: { code: 'UNKNOWN_OBJECT_TYPE' } }),
   })
-  await assert.rejects(missing.schema(), /CRM_SCHEMA_UNAVAILABLE/)
+  await assert.rejects(missing.schema(), { status: 404, code: 'CRM_RECORD_NOT_FOUND' })
 })
 
 test('DeepCRM preserves structured names by the live field type and preserves other structured values', async () => {
@@ -441,4 +441,19 @@ test('DeepCRM stage removal archives only omitted options and keeps category, po
   assert.deepEqual(options, [{ id: 'open', label: 'Open', color: 'green', archived: true },
     { id: 'old', label: 'Old', color: 'red', archived: true }, { id: 'new', label: 'New' }])
   assert(!JSON.stringify(written).includes('"icon"'), 'product icon metadata must not enter the provider contract')
+})
+
+
+test('native schema refusal preserves canonical denied, missing and upstream error classes', async () => {
+  for (const [nativeCode, status, code] of [
+    ['POLICY_DENIED', 403, 'CRM_UNAUTHORIZED'],
+    ['ACCESS_DENIED', 403, 'CRM_UNAUTHORIZED'],
+    ['ROLE_REQUIRED', 403, 'CRM_UNAUTHORIZED'],
+    ['UNKNOWN_OBJECT_TYPE', 404, 'CRM_RECORD_NOT_FOUND'],
+    ['INTERNAL_ERROR', 502, 'CRM_UPSTREAM_ERROR'],
+  ] as const) {
+    const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+      call: async () => ({ content: [], isError: true, structuredContent: { code: nativeCode } }) })
+    await assert.rejects(provider.schema(), { status, code })
+  }
 })

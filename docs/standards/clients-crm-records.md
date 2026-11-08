@@ -530,3 +530,5 @@ native record; list membership remains a separate post-create step.
 A failed required local draft write keeps the entered values editable and sends
 no create. Its message tells the person to keep the window open and try again;
 it never claims those unsaved values will survive closing or shows an exception.
+
+Native schema errors use the same canonical DeepCRM payload classifier as record reads: policy denial remains denied, a missing native object remains not found, and unknown upstream failure remains an upstream error. Finance context does not reinterpret all schema errors as an outage.
