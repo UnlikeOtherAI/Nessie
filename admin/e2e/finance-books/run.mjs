@@ -56,7 +56,14 @@ try {
       await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
       await page.getByRole('heading', { name: 'Xero', exact: true }).first().waitFor()
       assert.equal(await setup.count(), 1)
+      await setup.getByText(copy.nativeIndependent, { exact: true }).waitFor()
+      const identifiers = setup.locator('details')
+      assert.equal(await identifiers.getAttribute('open'), null)
       await take(page, viewport.width, 'ready')
+      await identifiers.locator('summary').click()
+      await identifiers.getByText('30000000-0000-4000-8000-000000000001', { exact: true }).waitFor()
+      await take(page, viewport.width, 'identifiers')
+      await identifiers.locator('summary').click()
       await setup.getByRole('button', { name: copy.review, exact: true }).click()
       const checkbox = setup.getByRole('checkbox')
       await checkbox.waitFor()
@@ -67,12 +74,18 @@ try {
       await setup.getByRole('button', { name: copy.save, exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
-      assert.ok((await dialog.textContent()).includes('all relevant sales records'))
+      await dialog.getByRole('heading', { name: copy.confirmTitle, exact: true }).waitFor()
+      await dialog.getByText(copy.declaration, { exact: true }).waitFor()
+      await dialog.getByText(copy.exclusive, { exact: true }).waitFor()
+      for (const name of ['Synthetic team', 'Synthetic studio books', 'Xero · This team'])
+        await dialog.getByText(name, { exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
+        .filter(call => call.method === 'PUT').length), 0)
       const privacy = await inspectFinancePrivacy(page, sourceUrl, ['Synthetic studio books',
         'Synthetic team', '20000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001'])
       evidence.push({ width: viewport.width, name: 'confirmation-privacy', disposition: privacy.disposition })
       await take(page, viewport.width, 'declare')
-      await dialog.getByRole('button', { name: copy.save, exact: true }).click()
+      await dialog.getByRole('button', { name: copy.confirmOwnership, exact: true }).click()
       await setup.getByText(copy.configured, { exact: true }).waitFor()
       assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
         .filter(call => call.method === 'PUT').length), 1)
@@ -91,7 +104,8 @@ try {
       await take(page, viewport.width, 'failed-main'); throw error
     } finally { await page.close() }
     const reasons = { viewDenied: 'viewDenied', adminDenied: 'adminDenied', private: 'connectionMissing',
-      missing: 'credentialMissing', providerDenied: 'providerDenied', expired: 'preparationExpired' }
+      missing: 'credentialMissing', rejected: 'credentialRejected', inactive: 'connectionInactive',
+      noBooks: 'booksMissing', unauthorized: 'booksNotAuthorized', providerDenied: 'providerDenied', expired: 'preparationExpired' }
     for (const [mode, reason] of Object.entries(reasons)) {
       const state = await browser.newPage({ viewport })
       const errors = []
@@ -102,12 +116,24 @@ try {
         await setup.waitFor()
         if (mode === 'expired') await setup.getByRole('button', { name: copy.review, exact: true }).click()
         await setup.getByText(copy.errors[reason], { exact: true }).waitFor()
-        await take(state, viewport.width, mode)
+        if (['viewDenied', 'adminDenied', 'private', 'missing', 'providerDenied', 'expired'].includes(mode))
+          await take(state, viewport.width, mode)
+        else evidence.push({ width: viewport.width, name: mode, captured: false })
         assert.equal(await setup.getByRole('checkbox').count(), 0)
         if (mode === 'viewDenied') {
           await setup.getByRole('button', { name: copy.accessRules, exact: true }).click()
           await state.getByTestId('policy-home').waitFor()
         } else if (mode !== 'adminDenied') {
+          if (mode !== 'expired') {
+            assert.equal(await setup.getByRole('button', { name: copy.accessRules, exact: true }).count(), 0)
+            await setup.getByRole('button', { name: copy.openAccounts, exact: true }).click()
+            await state.getByTestId('app-detail-tabpanel-accounts').waitFor()
+            assert.equal(await state.evaluate(() => window.__financeBooksFixture.router.state.location.search),
+              '?tab=accounts')
+            await chooseAppTab(state, 'about')
+            await setup.getByText(copy.errors[reason], { exact: true }).waitFor()
+            evidence.push({ width: viewport.width, name: mode + '-accounts-doorway' })
+          }
           await state.evaluate(() => { window.__financeBooksFixture.state.mode = 'ready' })
           await setup.getByRole('button', { name: copy.checkAgain, exact: true }).click()
           await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
@@ -119,6 +145,30 @@ try {
         await take(state, viewport.width, mode + '-failed'); throw error
       } finally { await state.close() }
     }
+    const sameNames = await browser.newPage({ viewport })
+    try {
+      await sameNames.goto(base + '?mode=homonyms')
+      const setup = sameNames.getByTestId('finance-books-setup')
+      const select = setup.getByRole('combobox', { name: copy.connection, exact: true })
+      await setup.getByText('Synthetic studio books', { exact: true }).waitFor()
+      const options = await select.locator('option').allTextContents()
+      assert.ok(options[0].includes('20000000-0000-4000-8000-000000000001'))
+      assert.ok(options[1].includes('20000000-0000-4000-8000-000000000002'))
+      assert.notEqual(await setup.locator('details').getAttribute('open'), null)
+      await take(sameNames, viewport.width, 'homonyms')
+      await setup.getByRole('button', { name: copy.review, exact: true }).click()
+      await setup.getByRole('checkbox').check()
+      await select.selectOption('20000000-0000-4000-8000-000000000002')
+      await setup.getByText('30000000-0000-4000-8000-000000000002', { exact: true }).waitFor()
+      assert.equal(await setup.getByRole('checkbox').count(), 0)
+      await setup.getByRole('button', { name: copy.review, exact: true }).click()
+      assert.equal(await setup.getByRole('checkbox').isChecked(), false)
+      assert.equal(await sameNames.evaluate(() => window.__financeBooksFixture.state.calls
+        .filter(call => call.method === 'PUT').length), 0)
+      evidence.push({ width: viewport.width, name: 'homonym-exact-selection', captured: false })
+    } catch (error) {
+      await take(sameNames, viewport.width, 'homonyms-failed'); throw error
+    } finally { await sameNames.close() }
     const policyPage = await browser.newPage({ viewport })
     try {
       await policyPage.goto(base + '?mode=viewDenied&role=admin')
@@ -133,7 +183,7 @@ try {
         ['view', 'admin'])
       await action.selectOption('admin')
       await dialog.getByText(policyCopy.financeBooksScope, { exact: true }).waitFor()
-      await take(policyPage, viewport.width, 'access-rule-books')
+      evidence.push({ width: viewport.width, name: 'access-rule-doorway', captured: false })
       await policyPage.keyboard.press('Escape')
       await dialog.waitFor({ state: 'detached' })
       assert.equal(await policyPage.evaluate(() => window.__financeBooksFixture.state.calls
