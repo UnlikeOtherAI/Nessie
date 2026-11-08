@@ -85,3 +85,11 @@ The source gate adds duplicate-ID and bounded-correlation cases. A later explici
 cases and all 32 original-engine cases, zero failures/skips. The initial memory
 refusal and launcher error remain preserved; see
 [the exact checkpoint and resource evidence](../../reviews/2026-11-08-t04-historical-privacy.md).
+
+The runtime gate's real writer-incarnation fixture requires
+`T3_RUNTIME_FIXTURE_ROOT` naming an approved private artifact root outside all
+checkouts and durable user state. It checks the actual scoped writer/database,
+stable incarnation within one acquisition, successor identity and closed-owner
+refusal; it preserves its files. Missing setup fails rather than skips. This
+fixture is authored/unrun and joins the coordinator's single integrated engine
+qualification, not an independent worker install or native launch.
