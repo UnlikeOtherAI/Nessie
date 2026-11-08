@@ -2,7 +2,8 @@
 
 Status: production registration authored on the 8 November MCP worker branch;
 runtime qualification remains pending. External `/mcp` and ordinary worker runs
-compose the real T3 finite-read gateway. Retained issuer/import management keeps
+compose the real T3 finite gateway, including original `orchestration.launchThread`.
+Retained issuer/import management keeps
 its eight canonical registrations. Neither registration establishes live source,
 human or native runtime authority.
 
@@ -33,7 +34,7 @@ descriptors still require their own production binding.
 `@nessie/executor-manage/coding-session-tools` exports `CodingSessionToolGateway`,
 `boundCodingSessionTools` and `callCodingSessionTool`. The interface is an
 integration contract, not an authority issuer. The root export
-`createT3CodingSessionToolGateway` implements the supported finite reads through
+`createT3CodingSessionToolGateway` implements the supported finite reads and launch through
 the canonical broker, with fresh selected-team, source, ownership, sharing,
 custody, all-target and revocation admission on each call.
 Neither a bound-tool name nor an injected test callback establishes that proof.
@@ -54,14 +55,59 @@ actual selected-team actor for every call. The constructor captures no actor.
 External tool listing describes implementations, not entitlement or readiness;
 schema lookup and invocation require the current credential scope.
 
-The raw RPC implementation intersection currently contains only
+The raw RPC read implementation intersection contains
 `orchestration.getArchivedShellSnapshot`, `orchestration.getThreadFamily`,
-`orchestration.getThreadTitles`, `orchestration.getThreadProjection` and
-`orchestration.searchThread`. Each has its original named tool and input codec,
+`orchestration.getThreadTitles`, `orchestration.getThreadProjection`,
+`orchestration.getOlderSettledThreads` and `orchestration.searchThread`.
+Each has its original named tool and input codec,
 requires read permission, has no mutation receipt, and may be read again.
 Calls are bounded to 30 seconds and 128 KiB of projected finite output. No
-conditional VCS method, mutation, stream or native operation is added by this
-composition; these require their own actual handler and authority producers.
+conditional VCS method, stream or standalone native-source operation is added by
+this composition; these require their own actual handler and authority producers.
+
+### Original launch command
+
+`t3_session_rpc_orchestration_launchThread` joins the same implementation
+inventory. External `/mcp` registers it as
+`nessie_t3_session_rpc_orchestration_launchThread`; ordinary main and inline
+worker execution discover and dispatch it through `attachRunT3Tools` and
+`createExecutorToolExecution`. There is no second dispatcher. The UI
+`createT3FiniteReadGateway` still excludes launch. The named tool uses the
+original input codec, execute policy and `readOnlyHint: false`. Internal callers
+need both the protected named operation key and `coding_sessions_execute` in
+the current agent policy; external callers need that scope on their current
+credential. Read permission alone does not permit launch.
+
+The gateway requires matching outer and original input `commandId`, preserves
+the original input and all extracted targets, and calls
+`admitT3ActorInspectionTarget` with the actual actor and command purpose.
+This fresh UOA/private-owner/whole-source admission selects routing only.
+`createT3RuntimeLease` checks signed runtime liveness; `executeT3Operation`
+then uses canonical inspection, protected graph proof, exact saved authority
+restoration and normal command admission. Original result projection remains
+owned by the broker. No retained read grant widens to execution, and tools
+cannot enroll keys, affirm ownership or submit a human approval.
+
+`t3ToolLaunchIdentity` derives transport identity from the exact JSON tuple
+`[executorId, environmentId, commandId]`. SHA-256 consumes domain, NUL and tuple;
+the domains are `nessie.t3.tool-launch.correlation.v1` and
+`nessie.t3.tool-launch.reader.v1`. The correlation is `t3-tool-launch:` plus
+the full hexadecimal digest; the reader uses the first 128 bits with UUIDv8
+version/variant bits. This is not authority or a command fingerprint. Saved
+actor, original request, HMAC and routing comparisons remain mandatory. Changed
+input with the same command must reach the same identity and be refused by those
+comparisons; a transient tool call ID never creates another attempt.
+
+There is no automatic mutation retry. Failures after entering execution return
+`CODING_SESSION_OUTCOME_UNKNOWN`, original command ID, correlation and
+`retry: reconcile_same_command`. Earlier refusal reports execution unavailable
+with unknown prior outcome. The exchange closes only a relay it acquired;
+the gateway does not cancel a prior attempt merely because a denied retry used
+the same reader. Closed, expired or ambiguous attempts cannot reopen a reader.
+Positive cross-call reconciliation still requires the broker owner's persisted
+relay/receipt producer; the retry marker does not claim that producer exists.
+The finite deadline and 128 KiB tool envelope limit still apply. Oversized
+mutation output is unknown, never a successful truncation or proof of no effect.
 
 ### Fenced T3 catalog tools
 
@@ -271,10 +317,10 @@ a new ID. No tool starts verification or submits approval/local confirmation.
 
 | Capability | Source contract in this checkpoint | Required production binding |
 | --- | --- | --- |
-| T3 retained/archived/nested catalog, search and family | Five raw finite-read registrations plus four fenced catalog tools through canonical services | Qualify live source/catalog publication and all-target projection; oversized finite catalogs refuse without completeness claims |
+| T3 retained/archived/nested catalog, search and family | Six raw finite-read registrations plus four fenced catalog tools through canonical services | Qualify live source/catalog publication and all-target projection; oversized finite catalogs refuse without completeness claims |
 | All/T3/native Codex/native Claude source filter | Agreed canonical `listExecutorSessionCatalog(prisma, actor, {executorId?, source, cursor?, limit?})`, route `/api/executor-sessions/catalog` | Parent-integrated catalog and home identity admission; provider never substitutes for source |
 | Native Codex and native Claude reads/control | Existing native bridge remains unchanged | Native owners' admitted operations with exact source IDs and supported receipt semantics |
-| T3 create/send/queue/steer/stop/lifecycle | Per-command and per-method original input codecs | Canonical broker, lifecycle handlers and custody; no generic command tool |
+| T3 create/send/queue/steer/stop/lifecycle | Original launch tool registered through the actual broker; other commands remain withheld | Qualify launch inspection/graph/native execution and result projection; remaining handlers and custody must bind separately |
 | Questions, plans and saved-secret delivery | Sealed answer operation excluded from ordinary tool catalog | T13 canonical save/use/reference broker and original request binding; no plaintext fields |
 | Files/workspace/review/lineage | Original supported RPC inventory and schemas | Respective resource owners and original encoded result projection |
 | Interactive apps and terminals | Finite inventory; streaming operations withheld | Producing-item/destination admission, secure form boundary and bounded resource service |
@@ -349,6 +395,17 @@ and remains denied; no fixture manufactures successful source or human authority
 They are authored and unrun. Positive active/older/archive/family reads and
 same-cursor recovery after live revocation still require the root's integrated
 runtime and WebMCP browser journey.
+
+Launch additions to `t3-tool-gateway.test.ts`, the real `/mcp` endpoint fixture
+and the ordinary worker composition fixture cover the original codec, exact
+command equality, target preservation, execute-only registration, read-only
+denial, withdrawn policy/registry/team, stable transport identity and same-ID
+unavailable retries. They never inject successful authority. These fixtures
+are authored and unrun. Positive launch needs the integrated signed inspection,
+native graph and SYSTEM creator, broker result projection, and a real provider
+journey. Terminal retry/reconciliation needs its concrete persisted producer;
+no positive replay is claimed. Root must run the focused gate and rebuild the
+worker before exercising main and inline agent calls.
 
 After integration, exercise both real tool surfaces against all three sources:
 full source-filtered paging/history; a permitted create/send/queue/steer/stop;

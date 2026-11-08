@@ -1036,9 +1036,22 @@ named-operation/scope policy withdrawal and registry disablement. Neither
 substitutes a successful human/source/runtime authority producer. These new
 fixtures are authored and unrun. Root's serial lane must also rebuild the worker
 (`pnpm --filter @nessie/worker build`) before checking the embedded runtime.
-Live acceptance requires the five offered finite reads through external MCP and
+Live acceptance requires the six offered finite reads through external MCP and
 an ordinary internal agent run, then grant withdrawal and same-input recovery;
 record exact environment/source revisions and actual outputs.
+
+The executor-manage task also includes `test/t3-tool-gateway.test.ts`. Launch
+fixtures cover the original command codec/targets, read-only UI exclusion,
+deterministic transport identity and unavailable/unknown outcomes without
+successful authority mocks. Actual endpoint and worker fixtures add the named
+launch tool, independent execute scope, policy/registry/team withdrawal and
+same-command retry across distinct tool call IDs. All additions are authored
+and unrun. After integration, use the registered external tool and ordinary
+main/inline agent path to launch against an enrolled signed native runtime;
+inspect the original projected result, IDs and provenance. Exercise loss after
+dispatch and closed-reader refusal. Positive terminal reconciliation must wait
+for the canonical persisted relay/receipt producer; never reopen a cancelled
+reader or substitute a new command/correlation to pass the journey.
 
 Catalog additions in those production endpoint/worker fixtures cover the actual
 canonical catalog service, exact method grants, revocation and same-input retry.

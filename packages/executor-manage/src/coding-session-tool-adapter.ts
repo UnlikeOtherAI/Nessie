@@ -36,7 +36,8 @@ export const boundedCodingSessionToolResult = (value: unknown, commandId?: strin
  * current custody at dispatch/replay/resource-read, including the decoded input
  * policy's mutation admission and durable receipt. These adapters grant none
  * of those rights. The root-exported createT3CodingSessionToolGateway binds
- * supported finite reads to the production broker; streams remain unbound.
+ * supported finite reads and launchThread to the production broker; streams
+ * remain unbound. A launch retry keeps its original command and transport IDs.
  */
 export interface CodingSessionToolGateway {
   /** Bound finite implementations/projectors, never ledger rows or a snapshot of actor entitlement. */
