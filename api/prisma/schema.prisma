@@ -8255,6 +8255,7 @@ model ExecutorT3ExecutionGraph {
   issuer ExecutorT3ExecutionIssuer @relation(fields: [issuerId], references: [id], onDelete: Cascade)
   inspection ExecutorT3ExecutionInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
   reservations ExecutorT3ExecutionReservation[]
+  secretReads ExecutorT3ExecutionSecretRead[]
   @@index([executorId, environmentId, correlationId], map: "t3_execution_graph_operation_idx")
   @@map("executor_t3_execution_graphs")
 }
@@ -8296,6 +8297,22 @@ model ExecutorT3ExecutionFrame {
   reservation ExecutorT3ExecutionReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
   @@index([reservationId], map: "t3_execution_frame_reservation_idx")
   @@map("executor_t3_execution_frames")
+}
+
+/// Immutable per-environment-slot issuance, never secret values or provider reservations.
+model ExecutorT3ExecutionSecretRead {
+  id String @id @db.Char(64)
+  graphId String @map("graph_id") @db.Char(64)
+  environmentIndex Int @map("environment_index")
+  preparationReceipt Json @map("preparation_receipt")
+  preparationReceiptDigest String @map("preparation_receipt_digest")
+  payload String
+  observedAt DateTime @map("observed_at")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+  @@unique([graphId, environmentIndex], map: "t3_execution_secret_read_graph_slot_key")
+  @@map("executor_t3_execution_secret_reads")
 }
 
 model ExecutorT3NativeAlias {
