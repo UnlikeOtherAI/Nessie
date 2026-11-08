@@ -82,7 +82,8 @@ export const projectHomeRecovery = (screen: MockScreen, id: string, session: Fin
         control('home-return-receipts', 'home.openReceipts', 'receipts')])
   }
   const values = target.kind === 'receipt' ? receiptDraftValues(target.screen, receiptSession(session, target)) : undefined
-  const reference = values ? `${values.supplier} · ${values.reference}` : session.records.business.invoiceDraft.reference
+  const reference = values ? `${values.supplier} · ${values.reference} · ${values.currency.slice(0, 3)}`
+    : session.records.business.invoiceDraft.reference
   screen = mapFinanceScreen(screen, node => node.component === 'heading' && node.props?.level === 1 ? {
     ...node, props: { ...node.props, text: reference },
   } : node.props?.label === 'Back' ? { ...node, interaction: [{ type: 'navigation', targetRoute: target.screen }] } : node)
