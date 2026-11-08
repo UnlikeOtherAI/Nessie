@@ -1,3 +1,5 @@
+import { sourceEvidenceTasks } from './source-evidence-presentation'
+
 /** Explicit presentation decisions for all 495 authored financial routes. No label/intent classification. */
 export type FinanceTaskRoute = {
   kind: 'dialog'; home: string; dismissId?: string; review: string
@@ -5,6 +7,7 @@ export type FinanceTaskRoute = {
 export type FinanceRoutePresentation = FinanceTaskRoute | { kind: 'page'; review: string }
 
 export const financeTaskRoutes: Readonly<Record<string, FinanceTaskRoute>> = {
+  ...sourceEvidenceTasks,
   overview_customise: { kind: 'dialog', home: 'overview', review: 'L01' },
   retail_account_new: { kind: 'dialog', home: 'retail_configured', review: 'L01' },
   retail_setup: { kind: 'dialog', home: 'retail_empty', review: 'L01' },
@@ -150,13 +153,9 @@ const pageRoutes: ReadonlyArray<{ review: string; ids: readonly string[] }> = [
     'scan_single_review', 'scan_single_source',
   ] },
   { review: 'L07', ids: [
-    'credit_note_download', 'credit_note_source', 'evidence_view_edit', 'evidence_view_edit_2',
-    'evidence_view_edit_2_download', 'evidence_view_edit_download', 'evidence_view_new', 'evidence_view_new_2',
-    'evidence_view_new_2_download', 'evidence_view_new_download', 'linked_receipt_edit', 'linked_receipt_source',
-    'linked_receipt_source_2', 'linked_receipt_source_2_download', 'linked_receipt_source_download', 'new_transaction_evidence',
-    'new_transaction_evidence_attach', 'new_transaction_evidence_pick', 'new_transaction_evidence_unlinked', 'receipt_source',
-    'receipt_source_2', 'receipt_source_2_download', 'receipt_source_download', 'transaction_evidence',
-    'transaction_evidence_attach', 'transaction_evidence_pick', 'transaction_evidence_unlinked',
+    'credit_note_source', 'evidence_view_edit', 'evidence_view_edit_2', 'evidence_view_new', 'evidence_view_new_2',
+    'linked_receipt_edit', 'linked_receipt_source', 'linked_receipt_source_2', 'new_transaction_evidence',
+    'receipt_source', 'receipt_source_2', 'transaction_evidence',
   ] },
   { review: 'L08', ids: [
     'account', 'account_archived_done', 'account_card', 'account_eur',

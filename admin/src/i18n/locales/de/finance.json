@@ -185,6 +185,14 @@
     "draftEvidenceHelp": "Diese Belege gehören zum Transaktionsentwurf. Speichern Sie die Transaktion, um die Zuordnung zu bestätigen.",
     "evidenceHelp": "Originaldateien dieses Belegs. Die Finanzwerte stehen in der Transaktion."
   },
+  "sourceEvidence": {
+    "originalReady": "Das Original ist erhalten. Sie können die ausgewählte Datei ansehen oder herunterladen.",
+    "returnOriginal": "Zurück zum Original",
+    "noEvidence": "Kein Beleg ist verknüpft.",
+    "noDraftEvidence": "Für diesen Transaktionsentwurf ist kein Beleg ausgewählt.",
+    "unlinked": "Die Verknüpfung mit der Transaktion wurde entfernt. Der Beleg und seine Originaldateien bleiben erhalten.",
+    "draftUnlinked": "Der Beleg ist für diesen Transaktionsentwurf nicht mehr ausgewählt. Seine Originaldateien bleiben erhalten."
+  },
   "reports": {
     "noData": "Für diese Auswahl gibt es keine Transaktionen.",
     "count": "Anzahl der Transaktionen",

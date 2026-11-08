@@ -185,6 +185,14 @@
     "draftEvidenceHelp": "This evidence belongs to the transaction draft. Save the transaction to commit its association.",
     "evidenceHelp": "Original files for this receipt. Financial values are shown in the transaction."
   },
+  "sourceEvidence": {
+    "originalReady": "Original retained. Preview or download the selected file.",
+    "returnOriginal": "Return to original",
+    "noEvidence": "No receipt is linked.",
+    "noDraftEvidence": "No receipt is selected for this transaction draft.",
+    "unlinked": "The transaction link has been removed. The receipt and its originals are retained.",
+    "draftUnlinked": "The receipt is no longer selected for this transaction draft. Its originals are retained."
+  },
   "reports": {
     "noData": "No transactions match this selection.",
     "count": "Transaction count",
