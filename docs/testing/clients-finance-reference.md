@@ -112,9 +112,12 @@ Before changing `deepCrmMcpUrl` from A to B:
    client was read at B. A deliberate reset at A also requires a new generation
    with the same endpoint.
 
-A lost transition response is resolved by rereading capabilities: a mismatch
-includes the current namespace ID. Retrying the old expected ID refuses rather
-than rotating twice. Transition configuration remains installation-owned and
+A lost transition response can be reconciled by retrying its unchanged body and
+expected ID. A committed transition refuses the stale CAS and returns the current
+namespace ID without a CRM read, including during a CRM outage. This recovers
+current metadata; it does not prove that another operator has left the target
+configuration unchanged. Inspect the intended deployment state before a new CAS.
+Capabilities also include the namespace ID on an endpoint mismatch. Transition configuration remains installation-owned and
 super-admin-only; ordinary CRM permissions never grant it. It has no member UI
 or assistant tool. API-origin checks are shared with existing metadata mutations.
 
@@ -283,3 +286,9 @@ unclaimed. All 117 central acceptance boxes remain unchanged.
 Client query matches the native scalar primary name through an explicit attribute/contains filter; personal names use the supported full-name value shape. The same canonical CRM adapter serves both CRM and Finance. At the inspected DeepCRM revision, record-query.ts includes explicit filter attributes in preauthorization, and compileRecordSet applies attributeReadAccess to row membership. This avoids the broader text index whose content can include a protected primary name. Native attribute denial remains denied; no unfiltered or full-text fallback runs. This is a source-contract proof and controlled adapter regression, not a live-provider permission claim.
 
 Sources: [native query admission](https://github.com/UnlikeOtherAI/deepcrm.live/blob/7ab7ca7809fa13bff921edb739bbe0480c9219be/api/src/services/record-query.ts), [record-set compiler](https://github.com/UnlikeOtherAI/deepcrm.live/blob/7ab7ca7809fa13bff921edb739bbe0480c9219be/packages/schema-engine/src/query/compile.ts), and [row/attribute visibility](https://github.com/UnlikeOtherAI/deepcrm.live/blob/7ab7ca7809fa13bff921edb739bbe0480c9219be/packages/schema-engine/src/records/visibility.ts).
+
+## Forward database hardening
+
+Migration 20261108015000 preserves the original binding migration. An installation-setting CHECK covers both INSERT and UPDATE, requires exactly the namespace/endpoint shape, a canonical UUID and a bounded HTTPS endpoint shape. Runtime URL canonicalization remains authoritative for accepted configuration; the database does not verify a remote endpoint. The operator transition reads the UUID separately, so a valid-generation malformed endpoint can be repaired without a provider read. The transition locks the setting row before its advisory lock, matching direct SQL update triggers. Missing settings cannot be initialized by this mutation.
+
+A binding DELETE trigger preserves active and retired IDs while their owning organisation and team exist. PostgreSQL owner-lifecycle cascades remain permitted. No maintenance deletion can make an old ID available for a new namespace. Added exclusive PostgreSQL cases cover a deliberately overlapped direct-row writer, stale-CAS recovery during source outage, INSERT/UPDATE shape rejection, duplicate-barrier retention and team cascade. These cases are authored and syntax-checked; SQL execution remains pending.

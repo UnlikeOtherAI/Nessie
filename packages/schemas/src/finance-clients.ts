@@ -52,7 +52,7 @@ export const FinanceClientSearchQuerySchema = z.object({ role: FinanceClientRole
   limit: z.coerce.number().int().min(1).max(100).default(25) }).strict()
 export const FinanceClientResolveQuerySchema = FinanceClientRefSchema
 export const FinanceClientNamespaceTransitionSchema = z.object({ expectedNamespaceId: z.string().uuid(),
-  endpoint: z.string().url(),
+  endpoint: z.string().url().max(4096),
   confirmed: z.literal(true) }).strict()
 export const FinanceClientNamespaceSchema = z.object({ namespaceId: z.string().uuid() }).strict()
 export type FinanceClientRef = z.infer<typeof FinanceClientRefSchema>
