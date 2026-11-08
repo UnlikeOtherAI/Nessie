@@ -145,3 +145,11 @@ Further friction recorded during these checks:
 The installed app has not yet received these changes. Live explicit owner
 confirmation, signed installed multiple-account authentication, a real LAN
 inference request and the original subscription-funded agent task remain open.
+
+The API focused gate initially failed because its assurance fixture writes a
+real encrypted proof to PostgreSQL despite mocking executor records. A fresh
+disposable loopback PostgreSQL database on Maxis was initialized and migrated;
+all five owner-confirmation tests then passed with no skips through Turbo.
+The dedicated database shut down cleanly. The gate documentation now states
+that database prerequisite explicitly. The API source exercised was 03331b8b9b;
+subsequent parent changes only advance the executor pin and verification docs.
