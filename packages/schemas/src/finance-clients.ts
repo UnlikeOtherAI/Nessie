@@ -50,6 +50,15 @@ export const FinanceClientSearchQuerySchema = z.object({ role: FinanceClientRole
   authorityBindingId: z.string().uuid(), query: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().min(1).max(8192).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(25) }).strict()
+/** Scope comes from the original human; callers must name the exact current binding and role object. */
+export const FinanceClientCreateAdmissionQuerySchema = z.object({ role: FinanceClientRoleSchema,
+  authorityBindingId: z.string().uuid(), nativeObjectId: NativeId }).strict()
+/** Request-start-bounded form-entry observation, never a write grant or reusable authorization token. */
+export const FinanceClientCreateAdmissionSchema = z.object({ binding: FinanceClientBindingSchema,
+  principalId: z.string().uuid(), role: FinanceClientRoleSchema, nativeObjectId: z.string().uuid(),
+  objectType: NativeId, schemaVersion: z.string(), nativeSchemaVersion: z.number().int().nonnegative(),
+  create: z.enum(['allowed', 'approval_required', 'denied']),
+  observedAt: z.string().datetime({ offset: true }), provenance: FinanceClientProvenanceSchema }).strict()
 export const FinanceClientResolveQuerySchema = FinanceClientRefSchema
 export const FinanceClientNamespaceTransitionSchema = z.object({ expectedNamespaceId: z.string().uuid(),
   endpoint: z.string().url().max(4096),
@@ -69,3 +78,5 @@ export type FinanceClientProvenance = z.infer<typeof FinanceClientProvenanceSche
 export type FinanceClientContactField = z.infer<typeof FinanceClientContactFieldSchema>
 export type FinanceClientErrorDetails = z.infer<typeof FinanceClientErrorDetailsSchema>
 export type FinanceClientNamespaceTransition = z.infer<typeof FinanceClientNamespaceTransitionSchema>
+export type FinanceClientCreateAdmissionQuery = z.infer<typeof FinanceClientCreateAdmissionQuerySchema>
+export type FinanceClientCreateAdmission = z.infer<typeof FinanceClientCreateAdmissionSchema>

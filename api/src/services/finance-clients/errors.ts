@@ -15,6 +15,8 @@ export const financeClientFailure = (error: unknown): FinanceClientError => {
     error.code === 'UNAUTHORIZED' ? 'denied' : 'unavailable',
     error.code === 'UNAUTHORIZED' ? 'FINANCE_CLIENT_DENIED' : 'FINANCE_CLIENT_UNAVAILABLE')
   if (error instanceof CrmRecordError) {
+    if (error.code === 'CRM_CREATE_ADMISSION_UNSUPPORTED')
+      return new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_CREATE_ADMISSION_UNSUPPORTED')
     if (error.code === 'CRM_SEARCH_UNSUPPORTED')
       return new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_SEARCH_UNSUPPORTED')
     if (error.status === 403) return new FinanceClientError(403, 'denied', 'FINANCE_CLIENT_DENIED')
