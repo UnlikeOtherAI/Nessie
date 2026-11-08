@@ -158,3 +158,11 @@ Executor PR #22 merged as 30ba47d5bef31b0960b77215b468d9ca7277c0d3
 after Verify and all Linux/macOS/Windows native CI checks passed. The Nessie
 parent pin now names that merged revision. This is source integration, not
 an installed release or completion of the live subscription task.
+
+A focused headless Computers fixture on Maxis now verifies the existing
+Confirm it’s mine control at 390/1280 px: the notice appears for the new API
+projection, sends one confirmation and disappears on success. The admin
+renderer is unchanged; API responses are fixture-backed, not live acceptance.
+The initial blank page was a missing client-core build in the fresh checkout;
+building the admin's shared dependencies through Turbo resolved it without
+producing a production admin bundle.
