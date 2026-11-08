@@ -196,15 +196,19 @@ try {
     if (!base) {
       const sweep = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
       for (const id of assigned) {
+        // Fresh tabs have no Retail setup or records. The ordinary flow above exercises those owned details.
+        const destination = ({ retail_account: 'retail_accounts', retail_receipt_review: 'retail_receipts',
+          retail_receipt_ready: 'retail_receipts', retail_configured: 'retail_setup', retail_capture: 'retail_setup',
+          retail_account_new: 'retail_setup' })[id] ?? id
         const current = await sweep.newPage(); active = current
         current.on('pageerror', error => errors.push(String(error)))
         current.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
         await current.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded', timeout: 180000 })
-        await current.locator(`[data-finance-screen="${id}"]`).waitFor()
+        await current.locator(`[data-finance-screen="${destination}"]`).waitFor()
         await current.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
         const text = await current.locator('main').innerText()
         assert.equal(await current.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, id)
-        pages.push({ id, width, text, overflow: false })
+        pages.push({ requestedId: id, id: destination, width, text, overflow: false })
         await current.close()
       }
       await sweep.close()
