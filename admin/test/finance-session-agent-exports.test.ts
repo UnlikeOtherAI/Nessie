@@ -253,6 +253,22 @@ test('C20-007: approval retains exact Unicode edits, subject, actor and immutabl
   const reminder = session.records.business.deliveries['inv013-reminder']!
   assert.equal(reminder.subject, '  Upomínka  '); assert.match(reminder.message, /2026-10-30/)
 })
+test('C20-004/007: reminder readback respects saved read access and another actor cannot approve a review', () => {
+  let session = command(initial(), 'invoice_overdue', 'reminder-entry', 'agent_reminder').session
+  const review = session.records.agents.messageReviews.inv013!
+  const switched = withAgent(session, { actor: 'Personal assistant' })
+  const refused = command(switched, 'agent_reminder', 'button_2462', 'reminder_sent')
+  assert.equal(refused.destination, 'agent_reminder')
+  assert.equal(refused.session.records.agents.error!.key, 'sourceChanged')
+  assert.equal(refused.session.records.agents.messageReviews.inv013, review)
+  assert.equal(Object.keys(refused.session.records.business.deliveries).length, 0)
+  session = command(session, 'agent_reminder', 'button_2462', 'reminder_sent').session
+  session = access(session, 'checkbox_1726', false)
+  assert.equal(resolveFinanceDestination('reminder_sent', session), 'agent_denied')
+  assert.doesNotMatch(JSON.stringify(projectFinanceRecords(screens.reminder_sent!, 'reminder_sent', session, screens)),
+    /accounts@oak.example|Invoice INV-013 for/)
+})
+
 test('C20-008/04-001: report question retains its current query and return owner; blank questions cannot reuse prior text', () => {
   let session = command(initial(), 'report_income', 'button_1342', 'agent_report_request').session
   const report = currentAgentReport(session)
