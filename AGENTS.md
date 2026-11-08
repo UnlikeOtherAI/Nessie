@@ -4,7 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md). Session page-tool coverage and outstanding qualification follow [session WebMCP](docs/testing/session-webmcp.md).
 
-Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md).
+Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 

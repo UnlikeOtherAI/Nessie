@@ -102,6 +102,28 @@ The public lane/signature leg uses the public root task of the same name with
 normal public build and grants no native execution proof.
 
 ## Retained capture and other source gates
+## Retained original-owner boundary
+
+`pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage
+--concurrency=1` retains `^build` prerequisites and a 512 MiB test process.
+Export an isolated `DATABASE_URL` and `TZ=UTC`; the new fixtures simulate Prisma
+storage and UOA transport while consuming the actual canonical admission
+factory. They do not replace database concurrency or live UOA qualification.
+The public `test:t3-session-import-source` gate also runs
+`test/t3-session-import/original-owner.test.mjs` with its existing builtin
+type-erasure prerequisite. Run it through the public Turbo graph with
+`T3_SESSION_IMPORT_REFERENCE` set to the verified original source repository.
+Both updated gates are authored but unrun pending an explicit serial resource
+window. No dependency installation or compiler ran in the source lane.
+
+Manual acceptance remains blocked: an admitted person must open the same exact
+retained T3 thread through Dev/computer Sessions, WebMCP and internal/external
+MCP, observe the canonical prerequisite result, then exercise only a separately
+integrated legitimate positive admission. No positive original-human producer
+or reachable broker/tool/UI composition is supplied by this tranche. See the
+[evidence and required contract](../../plans/2026-11-07-t3-coding-sessions/retained-owner-admission.md).
+
+## Existing capture and contract gates
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
@@ -189,3 +211,13 @@ stable incarnation within one acquisition, successor identity and closed-owner
 refusal; it preserves its files. Missing setup fails rather than skips. This
 fixture is authored/unrun and joins the coordinator's single integrated engine
 qualification, not an independent worker install or native launch.
+## Prospective import enrollment and lease fences
+
+The same retained-owner gate includes retained-import-proof.test.ts and
+retained-import-fences-postgres.test.ts. Export an isolated DATABASE_URL for the
+Turbo run; without it the PostgreSQL fence case skips. The five signature/nonce
+fixtures and database case are authored and unrun in the SOURCE/TINY window.
+Run the real native issuer/enrollment/import journey after the parent integrates
+the physical producer, 09000 migration, UOA step-up surface and held runtime
+composition; see [the authority contract](../../plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+No unrelated native build is authorized by this documentation or test command.
