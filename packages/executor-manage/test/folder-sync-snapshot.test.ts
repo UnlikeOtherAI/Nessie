@@ -209,7 +209,9 @@ dbTest('changes describe every page they name, report archives and lost access a
     assert.equal(archived.pages.length, 0)
 
     // The space becomes an agent's own: it leaves the mirror.
-    await prisma.knowledgeSpace.update({ where: { id: world.spaces.project.id }, data: { privateToAgentId: world.agent.id } })
+    await prisma.knowledgeSpace.update({
+      where: { id: world.spaces.project.id }, data: { privateToAgentId: world.agent.id },
+    })
     const lost = await changes(prisma, world, archived.cursors)
     assert.equal(lost.spacesChanged, true)
     assert.equal(lost.cursors[world.spaces.project.id], undefined)
