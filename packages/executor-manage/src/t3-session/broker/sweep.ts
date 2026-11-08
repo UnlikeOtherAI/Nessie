@@ -7,10 +7,12 @@ import { lockExecutorConnection } from '../../executor-daemon-proof.js'
  */
 export async function sweepT3Broker(prisma: PrismaClient, now = new Date()) {
   const due = await prisma.$queryRaw<{ executorId: string }[]>(Prisma.sql`
-    SELECT DISTINCT executor_id::text AS "executorId" FROM (
-      SELECT executor_id FROM executor_t3_relays WHERE expires_at <= ${now}
-      UNION SELECT executor_id FROM executor_t3_deliveries WHERE expires_at <= ${now} AND state <> 'expired'
-    ) pending LIMIT 20`)
+    SELECT executor_id::text AS "executorId" FROM (
+      SELECT executor_id, expires_at FROM executor_t3_relays WHERE expires_at <= ${now}
+      UNION ALL SELECT executor_id, expires_at FROM executor_t3_deliveries
+        WHERE expires_at <= ${now} AND state <> 'expired'
+      UNION ALL SELECT executor_id, expires_at FROM executor_t3_runtimes WHERE expires_at <= ${now}
+    ) pending GROUP BY executor_id ORDER BY min(expires_at), executor_id LIMIT 20`)
   let erased = 0
   for (const { executorId } of due) {
     erased += await prisma.$transaction(async tx => {
@@ -26,6 +28,11 @@ export async function sweepT3Broker(prisma: PrismaClient, now = new Date()) {
           executorId, environmentId: row.environmentId, correlationId: row.correlationId,
         } } })
       }
+      const runtimes = await tx.executorT3Runtime.findMany({ where: { executorId, expiresAt: { lte: now } },
+        select: { environmentId: true }, orderBy: { expiresAt: 'asc' }, take: 100 })
+      if (runtimes.length) await tx.executorT3Runtime.deleteMany({ where: {
+        executorId, environmentId: { in: runtimes.map(row => row.environmentId) }, expiresAt: { lte: now },
+      } })
       return rows.length
     })
     await expireT3Deliveries(prisma, executorId, 100, now)
