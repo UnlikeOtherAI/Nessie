@@ -75,6 +75,9 @@ and `EXECUTION_ISSUER_REVISION`; run `pnpm --filter @nessie/admin
 test:e2e:execution-issuer-render`. It captures 1280/390 px pending-local,
 pending-human, code, active, expired, revoked, revoke-confirmation, error and busy
 states. It calls no API and performs no genuine approval.
+The 390px context enables actual touch/mobile emulation, checks the shared 44px
+control targets and scrolls the last action into view. A CSS-only preview resize
+does not establish those touch-media behaviors.
 
 The real-app journey takes `EXECUTION_ISSUER_URL` (an exact existing review),
 `EXECUTION_ISSUER_STORAGE_STATE`, `EXECUTION_ISSUER_REVISION` and
@@ -91,7 +94,17 @@ nonowner denial, expired offer/challenge/code, epoch/revision change, UOA outage
 account/team/route change and uncertain delivery. Root selects and qualifies the
 exact upgraded signed executor. This admin tranche makes no native claim.
 
-Changed-state evidence has not been captured. Compare the base Computer/Sessions
-page with the new doorway at matching widths/theme. Mark new dialog states
+On Maxis, the presentation runner passed all nine states at both 1280 and 390px
+against private `af54c52b7e14fe022b2ff4101a27e34408279047` and public
+`bb529f3e8006b35dd555eacc624419d11a2ee44f`. The phone run used touch emulation;
+every button/input met the 44px target and the final actions remained reachable.
+Evidence is outside Git under
+`D:/BuildArtifacts/nessie/t3-7a4698a9-verification/issuer-render-touch-af54-bb529`.
+These synthetic states do not establish real approval, revocation or native
+execution. The UI-design skill's Opus screenshot review remains unrun because
+T3 reported Claude Code unauthenticated.
+
+Compare the base Computer/Sessions page with the new doorway at matching
+widths/theme. Mark new dialog states
 “no prior equivalent” beside their After images. Screenshots stay outside Git
 and go in the parent's final PR after actual verification.
