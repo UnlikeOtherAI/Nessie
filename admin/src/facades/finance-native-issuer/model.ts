@@ -102,6 +102,9 @@ export const issuerFieldForIssue = (path: PropertyKey[]): IssuerField | null => 
     region: 'region', postalCode: 'postalCode', countryCode: 'addressCountry', lines: 'address1' }
   if (path.includes('ukTaxPointBasis')) return path.includes('validFrom') ? 'ukFrom'
     : path.includes('validThrough') ? 'ukUntil' : 'ukMethod'
-  for (const key of path) if (fields[String(key)]) return fields[String(key)]
+  for (const key of path) {
+    const field = fields[String(key)]
+    if (field) return field
+  }
   return null
 }

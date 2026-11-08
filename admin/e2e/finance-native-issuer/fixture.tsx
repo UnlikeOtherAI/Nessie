@@ -1,3 +1,4 @@
+import { OrganizationIdSchema, TeamIdSchema } from '@nessie/executor-protocol/ids'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -23,7 +24,8 @@ const fixture = createIssuerFixture(params.get('state') === 'first')
 if (params.get('state') === 'viewOnly') fixture.actions({ configure: false, createSeries: false })
 if (params.get('state') === 'denied') fixture.actions({ view: false, configure: false, createSeries: false })
 const me = makeMe('member'); me.user.superAdmin = true
-me.context.organizationId = issuerIds.organizationId; me.context.teamId = issuerIds.teamId
+me.context.organizationId = OrganizationIdSchema.parse(issuerIds.organizationId)
+me.context.teamId = TeamIdSchema.parse(issuerIds.teamId)
 activateTeamContent({ apiOrigin: location.origin, userId: me.user.id,
   organizationId: issuerIds.organizationId, teamId: issuerIds.teamId })
 Object.assign(window, { __issuerFixture: fixture, __issuerRetire: retireTeamContent })
