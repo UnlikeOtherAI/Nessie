@@ -1,5 +1,9 @@
 # T3 session verification gates
 
+Cancellation across authenticated mutation renewal is additionally covered by
+`pnpm exec turbo run test --filter=@nessie/client-core --concurrency=1` with the
+same isolated `DATABASE_URL`; the new cases remain unrun.
+
 The private Turbo registry includes the public catalog, control, workspace,
 physical-source, client and interactive focused gates, plus the shared coding
 session MCP gate. Browser/UI suites remain local-only and are not added to CI.
