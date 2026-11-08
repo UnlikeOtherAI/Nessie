@@ -32,8 +32,8 @@ const fixture = async (t: TestContext) => {
       [ledgerId, f.org.id, f.team.id])
     await client.query('INSERT INTO finance_native_issuers(id,ledger_id) VALUES($1,$2)', [issuerId, ledgerId])
   })
-  const action = async (name: string, resultId: string, work: (operationId: string) => Promise<void>,
-    key = randomUUID(), inputHash = hash({ name, resultId })) => tx(client, async () => {
+  const writeAction = async (name: string, resultId: string, work: (operationId: string) => Promise<void>,
+    key = randomUUID(), inputHash = hash({ name, resultId })) => {
     // All callers lock before rows; issue additionally takes the pre-existing draft-team lock first.
     if (name === 'invoice.issue') await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
       ['finance-drafts:' + f.org.id + ':' + f.team.id])
@@ -46,7 +46,8 @@ const fixture = async (t: TestContext) => {
     await client.query('INSERT INTO finance_native_events(ledger_id,sequence,operation_id,kind,entity_id,effective_at)' +
       " VALUES($1,0,$2,$3,$4,'1970-01-01')", [ledgerId, id, name, resultId])
     return { id, key, inputHash }
-  })
+  }
+  const action: typeof writeAction = (...args) => tx(client, () => writeAction(...args))
   await action('issuer.configure', issuerId, async operationId => {
     await client.query('INSERT INTO finance_native_issuer_versions(ledger_id,issuer_id,version,configuration,' +
       'configuration_hash,operation_id) VALUES($1,$2,1,$3,$4,$5)',
@@ -140,7 +141,7 @@ const fixture = async (t: TestContext) => {
     'SELECT (d.gross_amount-coalesce(sum(a.amount),0))::text due FROM finance_native_documents d LEFT JOIN ' +
     'finance_native_allocations a ON a.invoice_id=d.id AND NOT EXISTS(SELECT 1 FROM ' +
     'finance_native_allocation_reversals r WHERE r.allocation_id=a.id) WHERE d.id=$1 GROUP BY d.id', [id])).rows[0]!.due
-  return { f, client, ledgerId, issuerId, invoiceSeries, action, draft, document, invoice, credit,
+  return { f, client, ledgerId, issuerId, invoiceSeries, action, writeAction, draft, document, invoice, credit,
     settlement, allocate, reverse, refund, outstanding }
 }
 
@@ -284,4 +285,46 @@ dbTest('a replica that touches rows before acquiring the busy ledger lock refuse
     await assert.rejects(insert(), state('55P03'))
   } finally { await n.client.query('ROLLBACK') }
   await assert.rejects(insert(), state('23514'), 'retry reaches deferred receipt completeness after the lock is free')
+})
+
+
+dbTest('released savepoints cannot admit a second complete action in one ledger transaction', async t => {
+  const n = await fixture(t)
+  const series = async () => {
+    const id = randomUUID()
+    return n.writeAction('series.create', id, async operationId => {
+      await n.client.query('INSERT INTO finance_native_series(id,ledger_id,issuer_id,kind,prefix,first_number,' +
+        'next_number,numbering_policy,operation_id) VALUES($1,$2,$3,\'invoice\',$4,1,1,$5,$6)',
+      [id, n.ledgerId, n.issuerId, 'SAVEPOINT/' + id, policy('fixture-numbering'), operationId])
+    })
+  }
+  const read = () => n.client.query('SELECT o.id,o.action,o.result_id,o.xmin::text insert_transaction,' +
+    'pg_current_xact_id()::text outer_transaction,e.sequence,e.entity_id FROM finance_native_operations o ' +
+    'JOIN finance_native_events e ON e.operation_id=o.id WHERE o.ledger_id=$1 ORDER BY e.sequence', [n.ledgerId])
+  await n.client.query('BEGIN')
+  try {
+    await n.client.query('SAVEPOINT first_action')
+    const first = await series()
+    await n.client.query('RELEASE SAVEPOINT first_action')
+    const before = (await read()).rows
+    const original = before.find(row => row.id === first.id)
+    assert.ok(original)
+    assert.notEqual(original.insert_transaction, original.outer_transaction, 'the first receipt has a child xmin')
+    await n.client.query('SAVEPOINT second_action')
+    let refusal: unknown
+    try { await series() } catch (error) { refusal = error }
+    if (!refusal) {
+      const admitted = (await read()).rows
+      await n.client.query('RELEASE SAVEPOINT second_action')
+      await n.client.query('COMMIT')
+      t.diagnostic('Retained savepoint regression evidence: ' + JSON.stringify({ ledgerId: n.ledgerId, admitted }))
+      assert.fail('a second complete native action was committed in the same outer transaction')
+    }
+    assert.ok(state('23514')(refusal), 'the second action must hit the native transaction guard')
+    await n.client.query('ROLLBACK TO SAVEPOINT second_action')
+    await n.client.query('RELEASE SAVEPOINT second_action')
+    assert.deepEqual((await read()).rows, before, 'the first immutable receipt and event survive refusal')
+    await n.client.query('COMMIT')
+    await tx(n.client, series) // A new top-level transaction may accept its own complete action.
+  } finally { await n.client.query('ROLLBACK') }
 })
