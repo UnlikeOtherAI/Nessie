@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, rename, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { ExecutorCodingSessionAuthoritySchema } from '@nessie/executor-protocol'
 import { sessionEffectFixture } from './support/executor-session-effect-fixture.js'
 import { createCodingBridge } from '../../executor/src/coding-session/managed-bridge.js'
 import { loadCodingSessionsConfig } from '../../executor/src/coding-session/config.js'
@@ -25,7 +26,7 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
           agentEnv: { inheritUserSession: false } } }))
         const loaded = await loadCodingSessionsConfig(configPath)
         process.env.NESSIE_CODING_SESSIONS_CONFIG_DIGEST = loaded.digest
-        const claim = await claimManagedStart(f.stateDir, f.effect.scope, f.effect)
+        const claim = await claimManagedStart(f.stateDir, ExecutorCodingSessionAuthoritySchema.parse(f.effect.scope), f.effect)
         const paths = codingSessionPaths(f.stateDir, claim.sessionId)
         await mkdir(paths.inbox, { recursive: true })
         const meta = { ...f.meta, sessionId: claim.sessionId }
@@ -42,7 +43,7 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
           startEvidence: managedSessionEvidence(meta.originalManagedStart, meta.sessionId, meta.ownerKey) }
         // Explicit crash-phase fixture: this is not evidence of a live installed launch.
         if (phase === 'after-outcome' || phase === 'conflicting-outcome') {
-          await recordManagedStartOutcome(f.stateDir, f.effect.scope, result)
+          await recordManagedStartOutcome(f.stateDir, ExecutorCodingSessionAuthoritySchema.parse(f.effect.scope), result)
         }
         if (phase === 'conflicting-outcome') {
           const path = join(f.stateDir, 'accepted-starts', `${f.commandId}.outcome.json`)

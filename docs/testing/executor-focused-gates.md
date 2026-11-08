@@ -61,6 +61,11 @@ T03C provider acknowledgement changes add `agent-process-input.test.ts` to the
 existing public `test:executor-private-assignments` Turbo gate. It covers delayed
 pipe acknowledgement, exit before acknowledgement, late callback refusal,
 expired queued carriers, automatic-reply grammar and uncertain withdrawal.
+`t3-session-effect.test.ts` in the same gate covers forged grants, separate
+original/native target fields, issuer substitution, expired grants and a
+refusal followed by a late permit. Native matching uses the bounded
+`session_effect::scope::tests` filter. Parent integration of the T07 public
+grant client/schema and T08 private admission is a prerequisite for composition.
 `test:personal-inference` covers mandatory leased/unleased child clearance;
 `test:live-sessions` covers the asynchronous withdrawal callers. Source syntax
 checks do not qualify these tests. The approved serial window must use this
