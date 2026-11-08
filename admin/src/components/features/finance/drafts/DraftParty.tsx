@@ -10,6 +10,8 @@ import { FinanceClientState } from '../live/FinanceClientState'
 import { DraftCommercial, DraftTextField, type DraftFieldProps } from './DraftFields'
 
 type Slot = 'billTo' | 'payer' | 'deliveryContact'
+const chooserLabel = { billTo: 'drafts.chooseBillTo', payer: 'drafts.choosePayer',
+  deliveryContact: 'drafts.chooseDeliveryContact' } as const
 export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => void; remove?: () => void;
   copy: (path: string, value: unknown) => void }) => {
   const { t } = useTranslation('finance')
@@ -17,7 +19,7 @@ export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => 
   return <Section title={t(draftPartyLabels[props.slot])} description={props.disabled
       ? t(draftReadOnlyPartyHintLabels[props.slot]) : t(draftPartyHintLabels[props.slot])}
     actions={!props.disabled ? <div className="flex flex-wrap gap-2"><button type="button"
-      className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={props.choose}>{t('drafts.chooseParty')}</button>
+      className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={props.choose}>{t(chooserLabel[props.slot])}</button>
       {party && props.remove ? <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"
         onClick={props.remove}>{t('drafts.clearParty')}</button> : null}</div> : undefined}>
     {party ? <>

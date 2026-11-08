@@ -154,7 +154,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
         </> : null}
       </div>}
     </PageBody>
-    {picking && editor.active ? <FinanceDraftClientPicker personOnly={picking === 'deliveryContact'}
+    {picking && editor.active ? <FinanceDraftClientPicker slot={picking} personOnly={picking === 'deliveryContact'}
       beforeCover={cover} onClose={() => setPicking(null)} onSelect={client => {
         if (!editor.canEdit || (picking === 'deliveryContact' && client.role !== 'person')) return
         draft.setDraft(current => replaceParty(current, picking,

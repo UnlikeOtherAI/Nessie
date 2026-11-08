@@ -4,6 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./consumed-source-sink": {
+      "types": "./src/consumed-source-sink.ts",
+      "default": "./dist/consumed-source-sink.js"
+    },
+    "./finance-native-source": {
+      "types": "./src/finance-native-source.ts",
+      "default": "./dist/finance-native-source.js"
+    },
     "./kelpie": {
       "types": "./src/kelpie.ts",
       "default": "./dist/kelpie.js"
@@ -73,6 +81,7 @@
     "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/responses-input.test.ts test/codex-responses-stream.test.ts test/grok-responses-wire.test.ts test/product-awareness-wire.test.ts test/personal-plan-ledger.test.ts test/personal-inference-admission.test.ts",
     "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts test/grok-responses-wire.test.ts",
     "test:disclosure-authority": "node --test --test-concurrency=1 --import tsx test/disclosure-access.test.ts test/disclosure-grants.test.ts test/saved-actor-authority-postgres.test.ts",
+    "test:finance-native-disclosure": "node --test --test-concurrency=1 --import tsx test/finance-native-source-evidence.test.ts test/disclosure-reply-basis.test.ts",
     "test:sso-consumer-fixtures": "node --test --test-concurrency=1 --import tsx test/deepcrm-mcp-identity-agent.test.ts test/private-ticket-owner-grant.test.ts",
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/file-service-transfer.test.ts test/file-service-strip-metadata.test.ts",
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-visibility-db.test.ts test/agent-access-unavailable.test.ts test/disclosure-access.test.ts test/disclosure-predicate.test.ts test/disclosure-grants.test.ts test/disclosure-reply-basis.test.ts",
