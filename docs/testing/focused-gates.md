@@ -10,7 +10,7 @@ Finance local agent requests and generated file bytes: the same `test:finance-se
 Turbo unit gate plus local-only `node admin/e2e/finance-mock/implementation/agent-exports.mjs`;
 see [contracts and evidence](finance-mock/completeness-20261107/implementation/agent-exports.md).
 Finance browser-local record transitions: `DATABASE_URL=… pnpm exec turbo run test:finance-session --filter=@nessie/admin`;
-this unit-only gate makes no database or provider calls. See [the delivery ledger](finance-mock/completeness-20261107/delivery.md).
+this unit-only gate makes no database or provider calls. See [the delivery ledger](finance-mock/completeness-20261107/delivery.md) and [account presentation/browser gates](finance-mock/completeness-20261107/page-finishing/08-accounts.md).
 Finance filters, selection, category bulk review and tag decisions use the same unit gate and the local-only
 [filters/bulk journey](finance-mock/completeness-20261107/implementation/filters-bulk.md#verification).
 Finance home/Retail consumer acceptance runs locally and headless with

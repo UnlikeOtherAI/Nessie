@@ -438,5 +438,13 @@
     "newSupplier": "Nouveau fournisseur",
     "newTemplate": "Nouveau modèle",
     "newTransaction": "Nouvelle transaction"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Devise : {{currency}}. Les transactions existantes conservent cette devise.",
+    "parentAccount": "Compte parent",
+    "recordedBalance": "Solde enregistré",
+    "childBalances": "Soldes des sous-comptes",
+    "currency": "Devise",
+    "parentBalances": "Compte parent · soldes par devise."
   }
 }

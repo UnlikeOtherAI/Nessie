@@ -438,5 +438,13 @@
     "newSupplier": "Nuovo fornitore",
     "newTemplate": "Nuovo modello",
     "newTransaction": "Nuova transazione"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Valuta: {{currency}}. Le transazioni esistenti mantengono questa valuta.",
+    "parentAccount": "Conto principale",
+    "recordedBalance": "Saldo registrato",
+    "childBalances": "Saldi dei sottoconti",
+    "currency": "Valuta",
+    "parentBalances": "Conto principale · saldi per valuta."
   }
 }

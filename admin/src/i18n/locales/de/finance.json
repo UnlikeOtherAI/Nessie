@@ -438,5 +438,13 @@
     "newSupplier": "Neuer Lieferant",
     "newTemplate": "Neue Vorlage",
     "newTransaction": "Neue Transaktion"
+  },
+  "accountPresentation": {
+    "currencyFixed": "Währung: {{currency}}. Bestehende Buchungen behalten diese Währung.",
+    "parentAccount": "Übergeordnetes Konto",
+    "recordedBalance": "Erfasster Kontostand",
+    "childBalances": "Kontostände der Unterkonten",
+    "currency": "Währung",
+    "parentBalances": "Übergeordnetes Konto · Kontostände nach Währung."
   }
 }
