@@ -14,7 +14,8 @@ export const review = T3ExecutionIssuerReviewSchema.parse({
       releaseDigest: 'e'.repeat(64), serviceImageDigest: 'f'.repeat(64) } },
   challenge: { version: 1, enrollmentId, executorId, pairedOrigin: 'https://api.example',
     descriptorDigest: `sha256:${'1'.repeat(64)}`, nonce: '2'.repeat(64),
-    issuedAtMs: 4_097_894_400_000, expiresAtMs: 4_097_894_700_000 },
+    issuedAtMs: Date.parse('2099-11-08T11:00:00.000Z'),
+    expiresAtMs: Date.parse('2099-11-08T11:05:00.000Z') },
 })
 export const offer = { offerId, descriptor: review.descriptor, expiresAt: review.expiresAt, status: 'pending' as const }
 export const approval = { keyId: review.keyId,
