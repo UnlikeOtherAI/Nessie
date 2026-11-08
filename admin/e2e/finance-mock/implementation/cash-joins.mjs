@@ -117,7 +117,7 @@ try {
     if (!base) {
       assert.equal(await page.getByLabel('Type', { exact: true }).inputValue(), 'Refund')
       await click('Save transaction'); await wait('transaction')
-      await screen('transaction').getByText('£120.00', { exact: true }).waitFor()
+      await screen('transaction').getByText('£120.00', { exact: true }).first().waitFor()
       await capture('credit-note-cash', true)
       flows.push({ width, name: 'credit note prefills and commits a positive expense refund with retained evidence' })
     }
