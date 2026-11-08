@@ -13,7 +13,6 @@ import { admitFolderSyncRequest, signedPayloadOf, type FolderSyncDeps } from './
 import { folderSyncError } from './folder-sync-errors.js'
 import {
   describePage,
-  effectiveIncludeSensitive,
   listMirroredSpaces,
   mirroredPageWhere,
   readMirroredPages,
@@ -91,9 +90,8 @@ export const snapshotFolderSync = async (
 ): Promise<FolderSyncSnapshotResponse> => {
   const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
   const organizationId = admission.executor.organizationId
-  const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
   const mirrored = await listMirroredSpaces(prisma, {
-    organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer, includeSensitive,
+    organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer,
   })
   const spaceIds = [...mirrored.spaces.keys()]
   const spacesDigest = spacesDigestOf(spaceIds)
@@ -123,7 +121,7 @@ export const snapshotFolderSync = async (
     const read = await readMirroredPages(prisma, deps, {
       viewer: admission.viewer,
       where: {
-        organizationId, ...mirroredPageWhere([spaceId], mirrored.includeSensitive),
+        organizationId, ...mirroredPageWhere([spaceId]),
         ...(after ? { id: { gt: after } } : {}),
       },
       orderBy: { id: 'asc' },

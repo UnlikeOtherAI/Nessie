@@ -49,7 +49,7 @@ dbTest('the sync routes answer the contract over HTTP', async () => {
     assert.equal(waiting.statusCode, 409)
     assert.equal(waiting.json().error.code, 'EXECUTOR_FOLDER_SYNC_NOT_CONFIRMED')
 
-    await confirmFolderSync(prisma, world.owner, world.executorId, { includeSensitive: true })
+    await confirmFolderSync(prisma, world.owner, world.executorId)
     const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
     const snapshot = await post('/api/executor-daemon/sync/snapshot', world.signed('snapshot', { cursor: null }))
     assert.equal(snapshot.statusCode, 200, snapshot.body)

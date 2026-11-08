@@ -166,11 +166,16 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
   }
 }
 
-/** The machine asks (handshake) and the owner allows: the sync is live. */
-export const goLive = async (prisma: PrismaClient, world: SyncWorld, includeSensitive = true) => {
+/**
+ * The machine asks (handshake) and the owner allows: the sync is live. A
+ * daemon still sends its retired `includeSensitive` choice, which nothing reads.
+ */
+export const goLive = async (prisma: PrismaClient, world: SyncWorld, daemonChoice = true) => {
   const { handshakeFolderSync } = await import('../src/folder-sync-record.js')
   const { confirmFolderSync } = await import('../src/folder-sync-person.js')
-  await handshakeFolderSync(prisma, { adminOrigin: 'https://acme.nessie.test', maxUploadBytes: 64 * 1024 * 1024 },
-    world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive } }) as never)
-  await confirmFolderSync(prisma, world.owner, world.executorId, { includeSensitive })
+  const handshake = await handshakeFolderSync(prisma,
+    { adminOrigin: 'https://acme.nessie.test', maxUploadBytes: 64 * 1024 * 1024 },
+    world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: daemonChoice } }) as never)
+  await confirmFolderSync(prisma, world.owner, world.executorId)
+  return handshake
 }
