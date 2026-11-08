@@ -160,7 +160,7 @@ try {
       await click('Save rate'); await ready('report_income'); await capture('dated-rate-report')
       const report = (await data()).records.reports.current
       assert.ok(report.sources.filter(source => source.currency === 'GBP').every(source => !source.exclusion))
-      await click('Resolve missing rate'); await click('Add or correct a dated rate'); await ready('exchange_rate_edit')
+      await click('Review rates'); await click('Add or correct a dated rate'); await ready('exchange_rate_edit')
       assert.equal(await field('From currency').inputValue(), 'GBP'); assert.equal(await field('Rate: 1 GBP in CZK').inputValue(), '29.0000')
       await field('Rate: 1 GBP in CZK').fill('99'); await click('Cancel'); await ready('exchange_rates')
       await click('Add or correct a dated rate'); assert.equal(await field('Rate: 1 GBP in CZK').inputValue(), '29.0000')
