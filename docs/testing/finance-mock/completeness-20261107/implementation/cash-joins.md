@@ -55,7 +55,9 @@ this handoff scope.
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
   `replaceFinanceBody` retains only the actual header and optional divider;
-  divider-free evidence pickers cannot retain a second authored OfficeLab row.
+  divider-free evidence pickers cannot retain an authored candidate beside the
+  canonical choices. OfficeLab's PDF and email receipt remain distinct choices;
+  filenames distinguish their otherwise identical financial details.
 - `cash-allocation-policy.ts` guards the ledger commit primitive and editor
   decisions. Allocation recovery opens the owning existing payment surface.
   Unlink/reallocation use its existing confirmation; refund-supported allocations

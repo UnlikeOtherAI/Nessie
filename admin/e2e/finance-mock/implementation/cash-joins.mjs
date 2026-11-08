@@ -200,8 +200,13 @@ try {
     await start('transaction_new')
     await click('Manage receipt evidence'); await wait('new_transaction_evidence')
     await click('Choose existing receipt'); await wait('new_transaction_evidence_pick')
-    if (!base) assert.equal(await page.locator('button[data-finance-node]')
-      .filter({ hasText: /OfficeLab.*OL-1082/ }).count(), 1)
+    if (!base) {
+      for (const [id, filename] of [['office', 'OfficeLab.pdf'], ['office-email', 'OfficeLab-email.pdf']]) {
+        const choice = page.locator(`[data-finance-node="cash-evidence-pick:${id}"]`)
+        assert.equal(await choice.count(), 1)
+        await choice.getByText(new RegExp(filename.replaceAll('.', '\\.'))).waitFor()
+      }
+    }
     await capture('new-evidence-picker')
 
     await start('transaction_new')
