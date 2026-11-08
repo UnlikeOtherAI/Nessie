@@ -1,10 +1,11 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { OrganisationCancellationPreview, OrganisationCancellationConfirmation } from './organisation-types'
+import type { OrganisationCancellationPreview, OrganisationCancellationConfirmation, OrganisationAddons,
+  OrganisationAddonCancellationPreview, OrganisationAddonCancellationConfirmation } from './organisation-types'
 import type { RefObject } from 'react'
 import { useQuery,
   useQueryClient, } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { BillingCancellationConfirmRequest, BillingCreditsV1, BillingCustomerLocale, BillingHostedRedirectResponse, BillingModeBoundAction, BillingRecurringAddonCancellationConfirmationV1, BillingRecurringAddonCancellationPreviewV1, BillingRecurringAddonsV1, BillingStatementV2 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCancellationConfirmRequest, BillingCreditsV1, BillingCustomerLocale, BillingHostedRedirectResponse, BillingModeBoundAction, BillingStatementV2, BillingOrganisationFinancialScopeV1 } from '@unlikeotherai/billing-statement-protocol'
 import type {
   MeResponse,
   UoaBillingCapability,
@@ -148,16 +149,16 @@ export const useUoaBillingCredits =(options: { pollForAttention?: boolean } = {}
   return { ...query, data: canRead ? query.data : undefined }
 }
 
-export const useUoaBillingRecurringAddons = () => {
+export const useUoaBillingRecurringAddons = (financialScope?: BillingOrganisationFinancialScopeV1) => {
   const apiClient = useApiClient()
   const capability = useUoaBillingCapability()
   const locale = useBillingLocale()
   const canRead = capability.isSuccess && capability.data.canManageBilling
-  const query = useQuery<BillingRecurringAddonsV1>({
+  const query = useQuery<OrganisationAddons>({
     enabled: canRead,
-    queryKey: billingRecurringAddonsKey(capability.data?.scope ?? {
+    queryKey: [...billingRecurringAddonsKey(capability.data?.scope ?? {
       organisationId: 'pending', teamId: 'pending', tokenVersion: -1, userId: 'pending',
-    }, locale),
+    }, locale), financialScope?.mode, financialScope?.epoch, financialScope?.revision],
     queryFn: () => apiClient.get(billingApiUrl('/api/billing/recurring-addons', locale)),
     refetchOnWindowFocus: false,
     retry: false,
@@ -279,7 +280,7 @@ export const useUoaBillingRecurringAddonCancellationPreview = () => {
   const locale = useBillingLocale()
   const onError = useBillingActionRefusal()
   return useMutation<
-    BillingRecurringAddonCancellationPreviewV1, unknown, BillingModeBoundAction & { subscriptionId: string }
+    OrganisationAddonCancellationPreview, unknown, BillingModeBoundAction & { subscriptionId: string }
   >({
     onError,
     retry: false,
@@ -295,7 +296,7 @@ export const useUoaBillingRecurringAddonCancellationConfirm = () => {
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
   return useMutation<
-    BillingRecurringAddonCancellationConfirmationV1,
+    OrganisationAddonCancellationConfirmation,
     unknown,
     { choice: 'cancel_addon'; idempotency_key: string; preview_token: string }
   >({

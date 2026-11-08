@@ -5,6 +5,7 @@ import test from 'node:test'
 import {
   billingCreditsV1ConformanceFixture,
   billingRecurringAddonV1ConformanceFixtures,
+  type BillingOrganisationFinancialTypes as Financial,
 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
@@ -12,12 +13,14 @@ import {
   createUoaBillingAutoTopUpSetup,
   createUoaBillingCreditTopUp,
   createUoaBillingRecurringAddonCancellationPreview,
+  createUoaBillingRecurringAddonCheckout,
   getUoaBillingCredits,
   getUoaBillingRecurringAddons,
   updateUoaBillingAutoTopUp,
 } from '../src/services/uoa-billing-funding.js'
 import {
   UoaBillingError,
+  NESSIE_UOA_BILLING_APP_KEY_ENV,
 } from '../src/services/uoa-billing-client.js'
 import {
   actorContext,
@@ -111,6 +114,36 @@ test('rejects cross-product and cross-team funding projections', async () => {
         && error.code === 'UOA_BILLING_RESPONSE_INVALID',
     )
   }
+})
+
+test('organisation add-ons accept explicit null team and retain the original displayed checkout binding', async () => {
+  const serialized = JSON.stringify(recurringAddons).replaceAll('"team_id":"uoa-team"', '"team_id":null')
+  const addons = JSON.parse(serialized) as Financial['addons_response']
+  for (const offer of addons.offers) for (const action of offer.actions) {
+    action.enabled = true
+    action.disabled_reason = null
+    Object.assign(action.request.body, { billing_context: 'newly-refetched-binding' })
+  }
+  const actor = { ...actorContext, tenant: { organizationId: actorContext.tenant.organizationId } }
+  const storage = { ...prisma(), organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) } }
+  const requests: Array<{ path: string; body: Record<string, unknown> }> = []
+  const deps = { env: { ...env, [NESSIE_UOA_BILLING_APP_KEY_ENV]: undefined },
+    fetchImpl: (async (input, init) => {
+      const path = new URL(String(input)).pathname
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>
+      requests.push({ path, body })
+      assert.equal(body.team_id, null)
+      assert.equal(new Headers(init?.headers).get('x-uoa-app-key'), env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE)
+      return Response.json(path === '/billing/v1/recurring-addons' ? addons
+        : { redirect_url: 'https://checkout.stripe.com/c/pay/organisation-addon' })
+    }) as typeof fetch }
+  await getUoaBillingRecurringAddons(storage as never, actor as never, deps)
+  await createUoaBillingRecurringAddonCheckout(storage as never, actor as never,
+    { offerId: addons.offers[0]!.id, billing_context: 'original-displayed-binding' }, deps)
+  assert.equal(requests.at(-1)?.body.billing_context, 'original-displayed-binding')
+  assert.deepEqual(requests.map((request) => request.path), [
+    '/billing/v1/recurring-addons', '/billing/v1/recurring-addons', '/billing/v1/recurring-addons/checkout',
+  ])
 })
 
 test('re-fetches and relays the exact frozen credit top-up action', async () => {

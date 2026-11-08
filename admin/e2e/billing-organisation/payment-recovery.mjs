@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
-import { organisationOverview } from './fixtures.mjs'
+import { organisationOverview, organisationAddons } from './fixtures.mjs'
 import { respondBillingShell } from './shell.mjs'
 
 /** Real routed controls with synthetic payment boundaries; no Stripe operation. */
@@ -41,6 +41,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         const json = (data) => route.fulfill({ json: { data } })
         if (path === '/api/billing/capability') return json({ canManageBilling: true, canReadStatement: true,
           scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
+        if (path === '/api/billing/recurring-addons') return json(organisationAddons(subject, 'sandbox', token).recurring_addons)
         if (path === '/api/billing/overview') {
           const overview = organisationOverview({ credits, statement, subject, billingContext: token })
           for (const option of overview.sections.funding.data.automatic_top_up.options) {

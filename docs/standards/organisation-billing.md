@@ -5,6 +5,10 @@ credit-shortage recovery lead to the same page. It shows the bill accrued as of
 the source timestamp, confirmed spendable credits, top-up, automatic top-up,
 subscription actions and history together. Cycles and legal invoices are detail
 doorways. Local operational estimates remain in `/admin/usage`.
+Existing recurring add-ons remain on this home as an independently loaded UOA
+organisation projection. Their checkout and cancellation use the same financial
+actor, lifecycle key, strict schema family and original displayed context.
+Add-on query caches also include the displayed mode, epoch and revision.
 
 ## Authority and financial scope
 

@@ -2,6 +2,23 @@ import { readFile } from 'node:fs/promises'
 
 const source = JSON.parse(await readFile(new URL(
   '../../../packages/billing-statement-protocol/fixtures/billing-organisation-v1.example.json', import.meta.url), 'utf8'))
+const addonSource = JSON.parse(await readFile(new URL(
+  '../../../packages/billing-statement-protocol/fixtures/billing-recurring-addons-v1.example.json', import.meta.url), 'utf8'))
+
+export const organisationAddons = (subject, mode, billingContext, offers = false) => {
+  const fixture = structuredClone(addonSource)
+  fixture.recurring_addons.product.identifier = 'nessie'
+  fixture.recurring_addons.subject = { user_id: subject.user_id,
+    organisation_id: subject.organisation_id, team_id: subject.team_id }
+  fixture.recurring_addons.collection.stripe_mode = mode === 'live' ? 'live' : 'test'
+  if (!offers) fixture.recurring_addons.offers = []
+  for (const offer of fixture.recurring_addons.offers) for (const action of offer.actions) {
+    Object.assign(action, { enabled: true, disabled_reason: null })
+    Object.assign(action.request.body, subject, { billing_context: billingContext })
+  }
+  Object.assign(fixture.cancellation_preview.confirm_action.body, subject)
+  return fixture
+}
 
 /** Synthetic canonical organisation responses for the real browser boundary. */
 export const organisationOverview = ({ credits, statement, subject, billingContext }) => {

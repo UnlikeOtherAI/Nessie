@@ -13,10 +13,7 @@ import {
   type BillingCreditsV1,
   type BillingCreditFundingRequestV1,
   type BillingHostedRedirectResponse,
-  type BillingRecurringAddonCancellationConfirmationV1,
-  type BillingRecurringAddonCancellationPreviewV1,
-  type BillingRecurringAddonsManagerV1,
-  type BillingRecurringAddonsV1,
+  type BillingOrganisationFinancialTypes as Financial,
 } from '@unlikeotherai/billing-statement-protocol'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -34,19 +31,17 @@ import {
   type UoaBillingClient,
   type UoaOrganisationBillingClient,
   type UoaBillingClientDeps,
-  type UoaBillingSubject,
+  type UoaOrganisationBillingSubject,
 } from './uoa-billing-client.js'
 import {
   parseBillingCreditsV1,
-  parseBillingRecurringAddonCancellationConfirmationV1,
-  parseBillingRecurringAddonCancellationPreviewV1,
-  parseBillingRecurringAddonsV1,
 } from './uoa-billing-protocol.js'
 import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
 import { recordUoaBillingFundingRequest } from './uoa-billing-alerts.js'
 import { parseBillingCreditFundingRequestV1 } from './uoa-billing-protocol.js'
 import { displayedBillingActionBody, type DisplayedBillingAction } from './uoa-billing-displayed-action.js'
 import { confirmedOrganisationSection, loadUoaBillingOrganisationOverview } from './uoa-billing-organisation.js'
+import { parseOrganisationFinancial } from './uoa-billing-organisation-protocol.js'
 
 const NESSIE_PRODUCT = 'nessie'
 
@@ -60,10 +55,10 @@ const hasExactSubject = (
     subject: {
       user_id: string
       organisation_id: string
-      team_id: string
+      team_id: string | null
     }
   },
-  subject: UoaBillingSubject,
+  subject: Pick<UoaOrganisationBillingSubject, 'userId' | 'organizationId' | 'teamId'>,
 ): boolean =>
   value.subject.user_id === subject.userId
   && value.subject.organisation_id === subject.organizationId
@@ -89,9 +84,9 @@ const loadCredits = async (
 }
 
 const loadRecurringAddons = async (
-  client: UoaBillingClient,
-): Promise<BillingRecurringAddonsV1> => {
-  const addons = parseBillingRecurringAddonsV1(
+  client: UoaOrganisationBillingClient,
+): Promise<Financial['addons_response']> => {
+  const addons = parseOrganisationFinancial('addons_response',
     await client.post(
       BILLING_RECURRING_ADDONS_READ_PATH,
       createUoaBillingSubjectBody(client.subject),
@@ -132,29 +127,23 @@ export const getUoaBillingRecurringAddons = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
-): Promise<BillingRecurringAddonsV1> =>
-  loadRecurringAddons(await createUoaBillingClient(prisma, actorContext, deps))
-
-const unavailable = (): never => {
-  throw new UoaBillingError(
-    'UOA_BILLING_ACTION_UNAVAILABLE',
-    'This billing action is unavailable.',
-    409,
-  )
-}
+): Promise<Financial['addons_response']> =>
+  managerAddons(await loadRecurringAddons(await createUoaOrganisationBillingClient(prisma, actorContext, deps)))
 
 const isManagerAddons = (
-  addons: BillingRecurringAddonsV1,
-): addons is BillingRecurringAddonsManagerV1 =>
+  addons: Financial['addons_response'],
+): addons is Extract<Financial['addons_response'], { viewer: { role: 'billing_manager' } }> =>
   addons.viewer.role === 'billing_manager'
 
 const loadOrganisationFunding = async (client: UoaOrganisationBillingClient) =>
   confirmedOrganisationSection((await loadUoaBillingOrganisationOverview(client)).sections.funding)
 
 const managerAddons = (
-  addons: BillingRecurringAddonsV1,
-): BillingRecurringAddonsManagerV1 => {
-  if (!isManagerAddons(addons)) return unavailable()
+  addons: Financial['addons_response'],
+): Extract<Financial['addons_response'], { viewer: { role: 'billing_manager' } }> => {
+  if (!isManagerAddons(addons)) {
+    throw new UoaBillingError('BILLING_MANAGER_REQUIRED', 'Only organisation and team admins can view billing.', 403)
+  }
   return addons
 }
 
@@ -311,7 +300,7 @@ export const createUoaBillingRecurringAddonCheckout = async (
   selection: DisplayedBillingAction & { offerId: string },
   deps?: UoaBillingClientDeps,
 ): Promise<BillingHostedRedirectResponse> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const { offerId } = selection
   const addons = managerAddons(await loadRecurringAddons(client))
   const matches = addons.offers
@@ -333,8 +322,8 @@ export const createUoaBillingRecurringAddonCancellationPreview = async (
   actorContext: AuthorizedActionContext,
   selection: DisplayedBillingAction & { subscriptionId: string },
   deps?: UoaBillingClientDeps,
-): Promise<BillingRecurringAddonCancellationPreviewV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+): Promise<Financial['addon_cancellation_preview_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const { subscriptionId } = selection
   const addons = managerAddons(await loadRecurringAddons(client))
   const matches = addons.offers
@@ -352,7 +341,7 @@ export const createUoaBillingRecurringAddonCancellationPreview = async (
     kind: 'confirmation_dialog',
     path: BILLING_RECURRING_ADDONS_CANCELLATION_PREVIEW_PATH,
   })
-  const preview = parseBillingRecurringAddonCancellationPreviewV1(
+  const preview = parseOrganisationFinancial('addon_cancellation_preview_response',
     await client.post(action.request.path, displayedBillingActionBody(action.request.body, selection)),
   )
   if (
@@ -384,10 +373,10 @@ export const confirmUoaBillingRecurringAddonCancellation = async (
   actorContext: AuthorizedActionContext,
   request: UoaRecurringAddonCancellationConfirmationRequest,
   deps?: UoaBillingClientDeps,
-): Promise<BillingRecurringAddonCancellationConfirmationV1> => {
-  const client = await createUoaBillingClient(prisma, actorContext, deps)
+): Promise<Financial['addon_cancellation_confirmation_response']> => {
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
   const confirmation =
-    parseBillingRecurringAddonCancellationConfirmationV1(
+    parseOrganisationFinancial('addon_cancellation_confirmation_response',
       await client.post(BILLING_RECURRING_ADDONS_CANCELLATION_CONFIRM_PATH, {
         ...createUoaBillingSubjectBody(client.subject),
         ...request,
