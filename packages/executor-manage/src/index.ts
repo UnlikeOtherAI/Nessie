@@ -296,6 +296,11 @@ export {
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
 export * from './t3-session/environments/index.js'
+export { T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema,
+  consumeT3ExecutionIssuerOffer, pendingT3ExecutionIssuerChallenges, consumeT3ExecutionIssuerProof,
+  createT3ExecutionIssuerEnrollment, readT3ExecutionIssuerEnrollment, startT3ExecutionIssuerVerification,
+  approveT3ExecutionIssuerEnrollment,
+  revokeT3ExecutionIssuerEnrollment } from './t3-session/authorization/native-execution-issuer.js'
 export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
 export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
 export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
