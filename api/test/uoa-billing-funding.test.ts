@@ -6,6 +6,7 @@ import {
   billingCreditsV1ConformanceFixture,
   billingRecurringAddonV1ConformanceFixtures,
   type BillingOrganisationFinancialTypes as Financial,
+  type BillingOrganisationFinancialScopeV1,
 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
@@ -52,7 +53,7 @@ const recurringAddons = bindFixture({
   ...billingRecurringAddonV1ConformanceFixtures.recurring_addons,
   subject: exactSubject,
 })
-const addonScope = { ...organisationCapabilities().financial_scope!, mode: 'sandbox' as const }
+const addonScope: BillingOrganisationFinancialScopeV1 = { ...organisationCapabilities().financial_scope!, mode: 'sandbox' }
 const addonCapability = { ...organisationCapabilities(), financial_scope: addonScope }
 
 test('loads exact shared credits and recurring add-ons for the active team', async () => {
