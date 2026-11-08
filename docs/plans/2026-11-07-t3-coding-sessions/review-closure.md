@@ -44,7 +44,11 @@ share the original Schema namespace and codec, with one Schema module and 306
 Effect source modules. The source cache/input Turbo gate reports two passing
 checks with no skips. Workspace-root target extraction and required pending
 webhook ownership are corrected; their runtime authorization remains unbound.
-API declaration mapping and additive root/native-alias schema work continue.
+API declaration mapping is integrated from private
+`b87287350b822d0819a138cf0c75991b9d03da74`: the two schema subpaths and the
+executor protocol subpath now point at their actual built declarations. Its
+existing declaration gate still awaits V03's completed prerequisite builds.
+Additive root/native-alias schema work continues.
 
 P02 reports 27 actual-source checks passing with no skips under a 512 MiB heap.
 They reproduce the rejected logger canaries and verify corrected correlation,
@@ -72,7 +76,8 @@ This proves connectivity, not forced relay-outage recovery or session parity.
 ## Original foundation findings and remaining consumers
 
 The independent review of the original T01 checkpoint found these issues; the
-source corrections above close items 2, 4 and 5 at their source boundary:
+source corrections above close items 1, 2, 4 and 5 at their source boundary;
+their consumer and runtime evidence remains separately required:
 
 1. Map the schema subpaths to the real built declarations in the API compiler
    boundary: `dist/t3-session/index.d.ts` and `dist/t3-session/receipts.d.ts`.
