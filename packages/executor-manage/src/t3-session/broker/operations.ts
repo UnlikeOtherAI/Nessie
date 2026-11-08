@@ -37,7 +37,7 @@ async function* exchange(deps: T3BrokerDeps, context: T3BrokerContext,
   const signal = AbortSignal.any([caller, context.invalidated])
   await current(context, request, signal)
   const row = await enqueueT3Operation(deps, context.credential, context.readerId, request,
-    new Date(), context.initiation)
+    new Date(), context.initiation, signal)
   try {
     for (;;) {
       await current(context, request, signal)

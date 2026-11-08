@@ -5,6 +5,8 @@ import { prepareT3OperationAdmission, consumeT3OperationAdmission, projectT3Oper
   consumeT3NativeEffectAdmission, prepareT3ActorOperationAdmission, prepareT3UiOperationAdmission,
   refreshT3ActorOperationAdmission,
   captureT3OperationReference, lockT3OperationAdmissions,
+  prepareT3OperationInspection, prepareT3ActorOperationInspection, refreshT3OperationInspection,
+  consumeT3OperationInspectionSource,
   type T3OperationAdmission } from '../authorization/operation-admission.js'
 import type { T3InitiationReference, T3OperationInitiation } from '../authorization/operation-initiation.js'
 import type { T3CredentialReference } from '../authorization/credential-access.js'
@@ -26,6 +28,7 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
       initiation: admission.initiation, provenance: admission.provenance,
       reference: { version: 1 as const, credential: captureT3OperationReference(admission), initiation: admission.initiation },
       consume: (tx: Prisma.TransactionClient) => consumeT3OperationAdmission(tx, admission),
+      consumeInspection: (tx: Prisma.TransactionClient) => consumeT3OperationInspectionSource(tx, admission),
       project: async (reply: ExecutorT3LaneReply, tx: Prisma.TransactionClient): Promise<ExecutorT3LaneReply> => {
         await consumeT3OperationAdmission(tx, admission)
         if (reply.kind === 'transport-error') return reply
@@ -48,6 +51,16 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
   }
   return {
     prepare,
+    async inspect(request: ExecutorT3LaneOperation, credential: T3BrokerCredential,
+      signal: AbortSignal, initiation?: T3OperationInitiation) {
+      requireT3(credential.kind !== 'ui', 'T3_OPERATION_UNBOUND')
+      return wrap(credential.kind === 'actor'
+        ? await prepareT3ActorOperationInspection(services, { request, actor: credential.actor }, signal)
+        : await prepareT3OperationInspection(services, { request, credential, initiation }, signal))
+    },
+    async restoreInspection(input: Parameters<typeof refreshT3OperationInspection>[1], signal: AbortSignal) {
+      return wrap(await refreshT3OperationInspection(services, input, signal))
+    },
     /** Only persisted broker records use restoration. Public contexts carry a
      * sealed initiation; a serialized origin is never a user authentication input.
      */
