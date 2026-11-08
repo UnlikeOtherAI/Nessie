@@ -344,3 +344,12 @@ cleanup. These are authored/unrun in SOURCE/TINY. Parent qualification must
 exercise the actual single writer/SQL graph through inspection, accepted ACK,
 original reserve/open and source/custody loss, and verify that cold-only
 availability never exposes retained reads or execution without admission.
+
+Native phase/frame transport fixtures are registered in the public executor's
+`test:t3-session-broker`: `test/t3-native-execution-transport.test.ts` uses the
+actual API/fetch boundary to check daemon signature and original relay selectors,
+exact receipt bytes, cross-operation/epoch substitution, parent cancellation,
+expired acknowledgements and response bounds. Synthetic envelopes assert only
+transport behavior. Run through the existing focused Turbo gate after parent
+integration; no native authority or installed execution is established by these
+fixtures. The source checkpoint authored these cases without running them.
