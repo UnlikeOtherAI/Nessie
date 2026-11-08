@@ -247,3 +247,35 @@ The remaining native serializer correlation and fixed immutable Claude history
 entry remain absent. T03C's byte-process checkpoint is not assumed integrated.
 Actual retained publication/read, T3 execution, native Codex/Claude and
 WebMCP/internal/external MCP journeys remain pending and unclaimed.
+
+## Activation bootstrap integration
+
+Exact admitted parent public `646df693c28df61a920336b83f620e8b8cf27f6e`
+was fast-forwarded and pushed in this worker's public branch. It includes
+Owner1's actual bootstrap authority and operation-binding producer. Public
+runtime checkpoint `d8a33b7b49d816f633103a95a1d980542c1dde52` is pushed.
+
+`withCapturedRetainedRuntime` now accepts only `{ challenge, receipt }`.
+Inside the actual held callback, after signed consent activation, it obtains
+`local.bootstrapAuthority('capture')` and verifies the authority's generation
+matches the held local generation. Caller-supplied cold `captureLease` input is
+removed. The same original capture/resume and held graph consume that authority.
+The exact source/database/recheck, single destination SQL and teardown are retained.
+
+Selected-thread consent refuses before destination storage opens. Its pending
+bootstrap read+publish correction proves only the finite approved selection;
+it cannot authorize whole-source capture or inherited/shared closure. The
+existing reader closure gate remains unchanged. Publication must consume the
+separate local publish bootstrap authority inside the same callback.
+
+Signed T07 `catalogLeases` delivery is still not parent-integrated, so no
+`describe/open` admission or ready announcement is installed. Native byte
+transport source is integrated but serializer correlation and Claude history
+entry remain unbound; no native execution follows from bootstrap consent.
+
+Changed only public `src/t3-session/runtime/retained-capture.ts` and
+`docs/session-runtime.md`, plus this private report. One builtin syntax parse
+at 192 MiB and diff/line-cap checks passed; no imports were linked. No tests,
+compiler, install, database, native or browser execution ran. Existing fixtures
+and all actual user/tool journeys remain unrun. The private indexed executor
+pin remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
