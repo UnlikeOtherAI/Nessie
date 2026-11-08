@@ -70,7 +70,7 @@ try {
     await ready('invoice_issued')
     const initialData = await records(), id = initialData.business.selectedInvoiceId
     const original = structuredClone(initialData.business.invoices[id]), cash = structuredClone(initialData.movements)
-    await openCredit(); await field('Credit amount · EUR').fill('120.00')
+    await openCredit(); await field(base ? 'Credit amount · GBP' : 'Credit amount · EUR').fill('120.00')
     await field('Reason').fill('Returned service and handbook')
     await page.getByRole('checkbox', { name: 'Tax breakdown reviewed', exact: true }).check()
     if (base) {
