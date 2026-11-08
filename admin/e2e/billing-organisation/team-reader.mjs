@@ -86,7 +86,8 @@ export const verifyTeamReader = async ({ browser, device, width, output }) => {
         assert.equal(await page.getByTestId('remaining-credits').count(), 0)
         assert.equal(await page.getByRole('button', { name: 'Buy credits', exact: true }).count(), 0)
         assert.equal(await page.getByTestId('uoa-billing-recurring-addons').count(), 0)
-        await captureBillingState(page, resolve(output, `${device}-team-reader-${scenario}.png`),
+        const capturedState = scenario === 'unavailable' ? 'unavailable-recovered' : scenario
+        await captureBillingState(page, resolve(output, `${device}-team-reader-${capturedState}.png`),
           page.getByTestId('team-usage-overview'))
         if (scenario === 'revoked') {
           allowed = false
