@@ -10,7 +10,7 @@ import { readExecutorSessionView } from '../src/executor-session-views.js'
 import { requestExecutorSessionAction } from '../src/executor-session-actions.js'
 import { requestExecutorCodingSessionClose, takeExecutorCodingSessionClosesInTransaction } from '../src/executor-coding-session-closes.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from '../src/executor-private-session-owner.js'
-import { assertExecutorOwnerRenewal } from '../src/executor-owner-renewal.js'
+import { assertExecutorOwnerRenewal, renewExecutorOwnerInTransaction } from '../src/executor-owner-renewal.js'
 import { updateExecutorSharing } from '../src/executor-sharing.js'
 import { setPrivateAssignment } from '../src/executor-private-assignments.js'
 import { getExecutorForUser } from '../src/executor-records.js'
@@ -33,6 +33,41 @@ test('accepted start replay is idempotent and another start cannot retarget its 
     }), before)
     assert.equal(await f.raw.executorPrivateSessionAdmission.count({ where: { executorId: f.executorId } }), 1)
     assert.equal((await f.raw.executorCommand.findUniqueOrThrow({ where: { id: conflicting } })).state, 'started')
+  } finally { await f.cleanup() }
+})
+
+test('changing a renewed carrier scope fences accepted work without erasing immutable original history', async () => {
+  const f = await originalCodingFixture()
+  try {
+    const started = await f.start(), originalId = f.proofs.get(f.ownerId)!
+    const renewed = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: true })
+    await f.raw.uoaAssuranceCredential.update({ where: { id: originalId },
+      data: { expiresAt: new Date(Date.now() - 1_000) } })
+    await f.prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, renewed, f.executorId))
+    await f.connect()
+    const input = { executorId: f.executorId, sessionId: started.sessionId }
+    await readExecutorSessionView(f.prisma, f.encryption, renewed, input)
+    const capturedAt = new Date().toISOString()
+    await f.report([started.summary], [{ sessionId: started.sessionId, ownerKey: f.ownerKey,
+      screen: { ansi: 'Synthetic renewed control', cols: 80, rows: 24, kind: 'terminal', capturedAt },
+      conversation: { messages: [], truncated: false, capturedAt, sendMode: 'managed', canInterrupt: true } }])
+    await requestExecutorSessionAction(f.prisma, f.encryption, renewed, input,
+      { id: randomUUID(), kind: 'interrupt' })
+    const before = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const custodyId = renewed.actionContext.uoaIdentity!.assuranceCredentialId!
+    await f.raw.uoaAssuranceCredential.update({ where: { id: custodyId }, data: { tokenVersion: 2 } })
+    const after = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    assert.ok(after.authorizationRevision > before.authorizationRevision)
+    assert.ok(after.activeConnectionEpoch > before.activeConnectionEpoch)
+    assert.equal((await f.raw.executorSessionAction.findFirstOrThrow({ where: input })).state, 'failed')
+    assert.equal((await f.raw.executorSessionAction.findFirstOrThrow({ where: input })).payloadCiphertext, null)
+    const original = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: f.executorId } })
+    assert.equal(original.originalAssuranceCredentialId, originalId)
+    assert.equal(original.invalidatedAt, null, 'current custody scope does not relabel immutable historical ownership')
+    assert.equal(await f.raw.executorPrivateSessionAdmission.count({ where: input }), 1)
+    assert.ok(await f.raw.executorCodingSessionCloseRequest.count({ where: {
+      executorId: f.executorId, reason: 'access_revoked', resolvedAt: null,
+    } }))
   } finally { await f.cleanup() }
 })
 
