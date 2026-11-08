@@ -53,5 +53,25 @@
     },
     "searchHint": "Vyhledejte klienta podle jména a vyberte konkrétní záznam.",
     "pageLabel": "Stránka {{page}}"
+  },
+  "evidence": {
+    "title": "Vybrat existující soubor",
+    "explanation": "Vyberte soubor ze zdroje, který si nyní můžete přečíst. Přidáním odkazu se původní přístupová práva nemění.",
+    "source": "Zdroj",
+    "chooseSource": "Vyberte zdroj",
+    "search": "Hledat podle názvu souboru",
+    "loading": "Ověřování dostupných souborů…",
+    "error": "Soubory se nepodařilo načíst.",
+    "empty": "V tomto zdroji neodpovídají žádné dostupné soubory.",
+    "noSource": "Nejprve vyberte zprávu, e-mail, úkol nebo výsledek z počítače v jeho stávajícím zobrazení.",
+    "withheld": "Ověřují se pouze soubory z vybraného zdroje. Nepodporované nebo nepřístupné soubory se nezobrazují. Nahrané soubory a Dokumenty zde nejsou k dispozici.",
+    "fileDetails": "{{mime}} · {{bytes}} bajtů",
+    "chooseNamed": "Vybrat {{name}} ({{mime}}, {{bytes}} bajtů)",
+    "resultCount_one": "{{count}} dostupný soubor",
+    "resultCount_few": "{{count}} dostupné soubory",
+    "resultCount_many": "{{count}} dostupného souboru",
+    "resultCount_other": "{{count}} dostupných souborů",
+    "checking": "Ověřování přístupu k souboru…",
+    "selectionFailed": "Tento soubor již není dostupný. Zkontrolujte zdroj a zkuste to znovu."
   }
 }

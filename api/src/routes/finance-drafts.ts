@@ -3,7 +3,8 @@ import { z, ZodError } from 'zod'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { FinanceDraftWriteSchema, FinanceDraftDeleteSchema, FinanceDraftInventoryQuerySchema,
   FinanceDraftMutationResultSchema, FinanceDraftRecordSchema, FinanceDraftInventorySchema,
-  FinanceDraftReceiptReadbackSchema, FinanceDraftCapabilitiesSchema } from '@nessie/schemas'
+  FinanceDraftReceiptReadbackSchema, FinanceDraftCapabilitiesSchema,
+  FinanceDraftEvidenceQuerySchema, FinanceDraftEvidencePageSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createFinanceDraftService } from '../services/finance-drafts/service.js'
 import { FinanceMoneyError } from '../services/finance-money/index.js'
@@ -49,6 +50,13 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
       return sendApiError(reply, 503, 'FINANCE_DRAFT_UNAVAILABLE', 'FINANCE_DRAFT_UNAVAILABLE')
     }
   }
+  app.post(Base + '/evidence/query', async (request, reply) => {
+    const actor = await actorFor(request, reply, true)
+    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const input = parseInput(FinanceDraftEvidenceQuerySchema, request.body, reply)
+    if (!input) return reply
+    return answer(reply, async () => FinanceDraftEvidencePageSchema.parse(await service.evidence(actor, input)))
+  })
   app.get(Base + '/capabilities', async (request, reply) => {
     const actor = await actorFor(request, reply)
     if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
