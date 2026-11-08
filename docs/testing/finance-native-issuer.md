@@ -87,3 +87,8 @@ shared sameFinanceNativeId helper. PostgreSQL returns canonical lower-case UUID 
 that spelling must not turn a committed uppercase-UUID command into a delivery failure.
 The complete command hash remains exact, so changing UUID spelling under the same key
 is still an operation collision rather than a rewritten original intent.
+
+A held setup-reconciliation response rebases the latest local buffer, not the form
+snapshot captured when the check began. The original key and proof remain immutable.
+A local-only mounted regression covers edits made while the rejection proof waits;
+its execution remains part of the UI gate and is not ordinary CI coverage.

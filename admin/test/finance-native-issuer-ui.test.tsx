@@ -4,6 +4,7 @@ import { act } from 'react'
 import { retireTeamContent } from '../src/lib/team-content-context'
 import { mountIssuerEditor } from './finance-native-issuer-ui-fixture'
 import { retainIssuerAttempt, pendingIssuerAttempts } from '../src/facades/finance-native-issuer/journal'
+import { issuerAttemptHash } from '../src/facades/finance-native-issuer/attempts'
 import { issuerSetup } from '../src/facades/finance-native-issuer/model'
 
 // Component/hook rendering: local-only; parent must register only in a UI task, never ordinary test or CI.
@@ -132,4 +133,37 @@ test('a held response cannot publish acceptance into a retired team context', as
     assert.equal(f.editor.draft.draft.receipt, null)
     assert.equal(f.editor.active, false)
   } finally { await f.close() }
+})
+
+test('explicit namespace review retains edits made while its rejection proof is held', async () => {
+  const f = await mountIssuerEditor()
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  try {
+    const buffer = f.editor.draft.draft
+    const scope = { ...buffer.scope, issuerId: crypto.randomUUID() }
+    const attempt = { action: 'issuer.configure' as const,
+      command: issuerSetup(scope, null, buffer.form, crypto.randomUUID()) }
+    const saved = f.editor.record.data!.issuer!
+    const proof = { status: 'namespace_rejected' as const,
+      original: { ledgerId: attempt.command.ledgerId, key: attempt.command.key,
+        inputHash: await issuerAttemptHash(attempt) },
+      canonical: { ledgerId: buffer.scope.ledgerId, issuerId: saved.configuration.reference.issuerId,
+        configurationVersion: saved.configuration.reference.configurationVersion } }
+    let entered = false
+    f.gateway.reconcileSetup = async () => { entered = true; await held; return proof }
+    assert.equal(retainIssuerAttempt(attempt), true)
+    await act(async () => f.editor.draft.setDraft({ ...buffer, scope, base: null, attempt }))
+    await f.waitFor(() => f.editor.canRebaseSetup)
+    let task: Promise<void>
+    await act(async () => { task = f.editor.continueCurrent() })
+    await f.waitFor(() => entered)
+    await act(async () => f.editor.change('contact', 'Edited while checking the original'))
+    release(); await act(async () => task!)
+    assert.equal(f.editor.draft.draft.form.contact, 'Edited while checking the original')
+    assert.equal(f.editor.draft.draft.attempt, null)
+    assert.equal(f.editor.draft.draft.history.at(-1)?.attempt.command.key, attempt.command.key)
+    assert.equal(f.editor.draft.draft.history.at(-1)?.rejection?.original.inputHash, proof.original.inputHash)
+    assert.equal(f.writes.length, 0, 'review does not submit a replacement effect')
+  } finally { release(); await f.close() }
 })
