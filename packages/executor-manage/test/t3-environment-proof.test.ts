@@ -35,6 +35,7 @@ test('DPoP verifies actual ES256 signatures and exact method, public URL, token 
   const forged = await new SignJWT(claims).setProtectedHeader({ typ: 'dpop+jwt', alg: 'ES256', jwk })
     .sign(wrong.privateKey)
   await assert.rejects(verifyT3Dpop({ ...input, proof: forged }, now), rejected)
-  await assert.rejects(verifyT3Dpop({ ...input, proof: await sign({}, await exportJWK(keys.privateKey)) }, now), rejected)
+  await assert.rejects(verifyT3Dpop({ ...input,
+    proof: await sign({}, await exportJWK(keys.privateKey)) }, now), rejected)
   await assert.rejects(verifyT3Dpop({ ...input, proof: 'malformed' }, now), rejected)
 })

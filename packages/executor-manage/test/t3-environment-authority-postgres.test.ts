@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   admitT3EnvironmentScope, connectT3Environment, listT3Environments, readT3Environment,
 } from '../src/t3-session/environments/index.js'
+import { t3EnvironmentAvailability, t3EnvironmentSelect } from '../src/t3-session/environments/directory.js'
 import { leaseTestPrisma } from './lease-fixture.js'
 import { seedT3EnvironmentWorld } from './t3-environment-fixture.js'
 
@@ -11,7 +12,7 @@ if (!process.env.DATABASE_URL) throw Error('T3_ENVIRONMENT_REQUIRES_MIGRATED_ISO
 const origin = 'https://api.nessie.test'
 const denied = { code: 'T3_ENVIRONMENT_NOT_FOUND' }
 
-test('directory preserves exact identities and offline entries without a private-admin or shared-session bypass', async () => {
+test('directory requires whole-source consent and offline status does not become authorization denial', async () => {
   const prisma = leaseTestPrisma()
   const world = await seedT3EnvironmentWorld(prisma)
   try {
@@ -19,10 +20,7 @@ test('directory preserves exact identities and offline entries without a private
     const admin = (await world.actorFor(world.adminId))!
     const reader = (await world.actorFor(world.memberId))!
     const listed = await listT3Environments(prisma, owner, origin)
-    assert.equal(listed.environments.length, 1)
-    assert.equal(listed.environments[0]?.environmentId, world.environmentId)
-    assert.equal(listed.environments[0]?.availability, 'transport_unbound')
-    assert.equal(listed.environments[0]?.connectable, false)
+    assert.deepEqual(listed, { environments: [] })
     assert.deepEqual(await listT3Environments(prisma, admin, origin), { environments: [] })
     assert.deepEqual(await listT3Environments(prisma, reader, origin), { environments: [] })
     await assert.rejects(listT3Environments(prisma, JSON.parse(JSON.stringify(owner)), origin),
@@ -32,12 +30,15 @@ test('directory preserves exact identities and offline entries without a private
       routeKey: world.routeKey, expectedEnvironmentId: world.environmentId,
     }), denied)
     await prisma.executor.update({ where: { id: world.executorId }, data: { status: 'offline' } })
-    assert.equal((await listT3Environments(prisma, owner, origin)).environments[0]?.availability, 'offline')
+    const offline = await prisma.executorT3Environment.findUniqueOrThrow({ where: { routeKey: world.routeKey },
+      select: t3EnvironmentSelect })
+    assert.equal(offline.environmentId, world.environmentId)
+    assert.equal(t3EnvironmentAvailability(offline, new Date()), 'offline')
     await assert.rejects(connectT3Environment(prisma, owner, origin, {
       routeKey: world.routeKey, expectedEnvironmentId: world.environmentId,
-    }), { code: 'T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND' })
+    }), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
     const ambientProject = { ...owner, tenant: { ...owner.tenant, projectId: randomUUID() } }
-    assert.equal((await listT3Environments(prisma, ambientProject, origin)).environments.length, 1)
+    assert.equal((await listT3Environments(prisma, ambientProject, origin)).environments.length, 0)
     await assert.rejects(listT3Environments(prisma, {
       ...owner, tenant: { ...owner.tenant, teamId: randomUUID() },
     }, origin), { code: 'T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE' })
@@ -56,7 +57,7 @@ test('pairing and exact-thread sharing cannot replace prospective source-owner c
       purpose: 'read' as const, scope: { kind: 'thread' as const, threadId: world.threadId } }
     for (const actor of [owner, reader]) {
       await assert.rejects(admitT3EnvironmentScope(prisma, actor, origin, input),
-        { code: 'T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND' })
+        { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
     }
     await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, {
       ...input, scope: { kind: 'environment' },
@@ -71,7 +72,7 @@ test('pairing and exact-thread sharing cannot replace prospective source-owner c
       ...input, expectedEnvironmentId: world.environmentId.toUpperCase(),
     }), { code: 'T3_ENVIRONMENT_SOURCE_MISMATCH' })
     await prisma.executorHostSessionShare.deleteMany({ where: { executorId: world.executorId } })
-    await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, input), denied)
+    await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, input), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
     world.allowed.delete(world.holderId)
     await assert.rejects(connectT3Environment(prisma, owner, origin, {
       routeKey: world.routeKey, expectedEnvironmentId: world.environmentId,
@@ -89,7 +90,9 @@ test('source conflicts and executor removal remain unavailable without electing 
     const owner = (await world.actorFor(world.holderId))!
     await prisma.executorT3SourceRoot.create({ data: { executorId: world.executorId, environmentId: world.environmentId,
       physicalRootKey: `different:${randomUUID()}` } })
-    assert.equal((await readT3Environment(prisma, owner, origin, world.routeKey)).availability, 'source_conflict')
+    const conflict = await prisma.executorT3Environment.findUniqueOrThrow({ where: { routeKey: world.routeKey },
+      select: t3EnvironmentSelect })
+    assert.equal(t3EnvironmentAvailability(conflict, new Date()), 'source_conflict')
     await assert.rejects(connectT3Environment(prisma, owner, origin, {
       routeKey: world.routeKey, expectedEnvironmentId: world.environmentId,
     }), { code: 'T3_ENVIRONMENT_SOURCE_CONFLICT' })

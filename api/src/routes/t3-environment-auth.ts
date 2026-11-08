@@ -3,6 +3,7 @@ import {
   connectT3Environment, exchangeT3EnvironmentBootstrap, issueT3EnvironmentSocketTicket,
   readT3EnvironmentAuthSession, renewT3EnvironmentCredential, revokeT3EnvironmentCredential,
   t3AuthFailure, unauthenticatedT3Session, T3EnvironmentError,
+  resolveExecutorSessionDetail, connectExecutorT3SessionDetail,
 } from '@nessie/executor-manage'
 import { z } from 'zod'
 import { parseInput } from '../lib/api.js'
@@ -19,9 +20,38 @@ const connect = expectedEnvironment.extend({ access: z.enum(['read', 'execute'])
 const familyParams = T3EnvironmentRouteParams.extend({ familyId: z.string().uuid() }).strict()
 const authFailure = (error: unknown) => t3AuthFailure(error instanceof z.ZodError
   ? new T3EnvironmentError('T3_ENVIRONMENT_REQUEST_INVALID') : error)
+const detailRoute = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
+const detailHint = z.object({ sourceHint: z.enum(['t3', 'codex', 'claude', 'terminal']).optional() }).strict()
 
 /** Human connection grants and original credential wire share the canonical production authority services. */
 export const registerT3EnvironmentAuthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  for (const action of ['resolve', 'connect'] as const) {
+    app.route({ method: action === 'resolve' ? 'GET' : 'POST',
+      url: `/api/executors/:executorId/coding-sessions/:sessionId/detail${action === 'connect' ? '/connect' : ''}`,
+      bodyLimit: 1024, handler: async (request, reply) => {
+        reply.header('Cache-Control', 'no-store')
+        const actor = deps.requireActorContext(request, reply)
+        if (!actor) return reply
+        const params = parseInput(detailRoute, request.params, reply)
+        const hint = parseInput(detailHint, action === 'resolve' ? request.query : request.body ?? {}, reply)
+        if (!params || !hint) return reply
+        const controller = new AbortController()
+        const cancel = () => controller.abort()
+        request.raw.once('aborted', cancel)
+        reply.raw.once('close', cancel)
+        try {
+          const producer = action === 'resolve' ? resolveExecutorSessionDetail : connectExecutorT3SessionDetail
+          return await producer(deps.prisma, actor, resolvePublicOrigin(request, deps.config),
+            { ...params, ...hint }, controller.signal)
+        } catch (error) {
+          if (sendT3EnvironmentError(reply, error)) return reply
+          throw error
+        } finally {
+          request.raw.removeListener('aborted', cancel)
+          reply.raw.removeListener('close', cancel)
+        }
+      } })
+  }
   app.post('/api/t3/environments/:routeKey/connect', { bodyLimit: 8192 }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const actor = deps.requireActorContext(request, reply)

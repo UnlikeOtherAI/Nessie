@@ -6,6 +6,7 @@ test('public mounts preserve one prefix and explicit websocket path', () => {
   const endpoint = t3EnvironmentEndpoint('https://api.nessie.test', 'opaque:原文')
   assert.equal(endpoint.httpBaseUrl, 'https://api.nessie.test/t3/environments/opaque%3A%E5%8E%9F%E6%96%87/')
   assert.equal(endpoint.wsBaseUrl, 'wss://api.nessie.test/t3/environments/opaque%3A%E5%8E%9F%E6%96%87/ws')
+  assert.equal(endpoint.providerKind, 'manual')
   assert.equal(t3EnvironmentEndpoint('http://127.0.0.1:5454', 'route').wsBaseUrl,
     'ws://127.0.0.1:5454/t3/environments/route/ws')
   for (const origin of ['https://user:pass@api.test', 'http://remote.test', 'file:///tmp',
@@ -24,5 +25,7 @@ test('proof targets bind the exact public endpoint and method, never proxy paths
   }
   assert.throws(() => requireT3PublicProofTarget({ ...input, method: 'GET' }), { code: 'T3_ENVIRONMENT_PROOF_MISMATCH' })
   requireT3PublicProofTarget({ ...input, endpoint: 'websocket', method: 'GET',
-    publicUrl: 'wss://api.nessie.test/t3/environments/route/ws' })
+    publicUrl: 'https://api.nessie.test/t3/environments/route/ws' })
+  assert.throws(() => requireT3PublicProofTarget({ ...input, endpoint: 'websocket', method: 'GET',
+    publicUrl: 'wss://api.nessie.test/t3/environments/route/ws' }), { code: 'T3_ENVIRONMENT_PROOF_MISMATCH' })
 })

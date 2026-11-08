@@ -24,6 +24,7 @@ export const consumeT3CredentialAuthority = async (
   prisma: T3EnvironmentDb, actor: AuthorizedActionContext, family: ExecutorT3CredentialFamily,
   target: T3CredentialTarget, purpose: 'read' | 'command', now: Date,
 ) => {
+  now = new Date(Math.max(now.getTime(), Date.now()))
   if (family.revokedAt || family.expiresAt <= now
     || (purpose === 'command' && family.access !== 'execute')
     || family.organizationId !== actor.tenant.organizationId || family.teamId !== actor.tenant.teamId

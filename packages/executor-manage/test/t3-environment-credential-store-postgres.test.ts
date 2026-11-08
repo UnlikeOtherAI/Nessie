@@ -41,6 +41,7 @@ test('credential persistence keeps hashes and atomically serializes consumption,
     assert.equal(races.filter(result => result.status === 'rejected').length, 1)
     const access = await prisma.executorT3Credential.findFirstOrThrow({ where: { familyId: family.id, kind: 'access' } })
     const socket = await prisma.$transaction(tx => insertT3Credential(tx, family, 'socket', new Date(), access.id, 'rpc'))
+    await assert.rejects(prisma.$transaction(tx => insertT3Credential(tx, family, 'socket', new Date(), access.id)))
     assert.ok(socket.credential.expiresAt <= access.expiresAt)
     const socketRaces = await Promise.all([1, 2].map(() => prisma.executorT3Credential.updateMany({
       where: { id: socket.credential.id, consumedAt: null }, data: { consumedAt: new Date() },
@@ -60,7 +61,8 @@ test('credential persistence keeps hashes and atomically serializes consumption,
     await prisma.executorT3CredentialFamily.update({ where: { id: family.id }, data: { revokedAt: new Date() } })
     await assert.rejects(prisma.$transaction(tx => lockT3CredentialFamily(tx, family.id, new Date())),
       { code: 'T3_ENVIRONMENT_CREDENTIAL_REVOKED' })
-    await assert.rejects(prisma.executorT3CredentialFamily.update({ where: { id: family.id }, data: { revokedAt: null } }))
+    await assert.rejects(prisma.executorT3CredentialFamily.update({ where: { id: family.id },
+      data: { revokedAt: null } }))
     await prisma.executorT3CredentialFamily.delete({ where: { id: family.id } })
     assert.equal(await prisma.executorT3Credential.count({ where: { familyId: family.id } }), 0)
     assert.equal(await prisma.executorT3ProofReplay.count({ where: { familyId: family.id } }), 0)
