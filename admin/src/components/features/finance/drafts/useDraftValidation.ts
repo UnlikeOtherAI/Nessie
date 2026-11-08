@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
 import { draftFieldId, draftFieldIssues, draftFieldTab, draftValidationKeys,
@@ -7,6 +7,8 @@ import { draftFieldId, draftFieldIssues, draftFieldTab, draftValidationKeys,
 export const useDraftValidation = (buffer: DraftBuffer, enabled: boolean,
   setTab: (tab: 'parties' | 'document' | 'lines' | 'files') => void) => {
   const { t } = useTranslation('finance')
+  const scope = useId()
+  const fieldId = useCallback((path: string) => draftFieldId(scope, path), [scope])
   const issues = useMemo(() => draftFieldIssues(buffer), [buffer])
   const [reviewed, setReviewed] = useState<DraftFieldIssue[]>([])
   const [focusPath, setFocusPath] = useState<string | null>(null)
@@ -19,14 +21,14 @@ export const useDraftValidation = (buffer: DraftBuffer, enabled: boolean,
   useEffect(() => {
     if (!enabled || focusPath === null) return
     const frame = window.requestAnimationFrame(() => {
-      const field = document.getElementById(draftFieldId(focusPath))
+      const field = document.getElementById(fieldId(focusPath))
       field?.focus(); field?.scrollIntoView({ block: 'center' }); setFocusPath(null)
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [enabled, focusPath])
+  }, [enabled, fieldId, focusPath])
   const errors = Object.fromEntries(reviewed.filter(previous => issues.some(current => current.path === previous.path
     && current.kind === previous.kind)).map(issue => [issue.path, t(draftValidationKeys[issue.kind])]))
-  return { errors, review: () => setReviewed(issues), firstError: () => {
+  return { errors, fieldId, review: () => setReviewed(issues), firstError: () => {
     setReviewed(issues)
     const first = issues.find(issue => issue.path)
     if (first) { setTab(draftFieldTab(first.path)); setFocusPath(first.path) }

@@ -2,12 +2,11 @@ import { draftFieldLabels, draftTaxLabels } from './labels'
 import { useTranslation } from 'react-i18next'
 import type { DraftBuffer, DraftLineBuffer } from '../../../../facades/finance-drafts/model'
 import { lineBuffer, newLine } from '../../../../facades/finance-drafts/model'
-import { draftFieldId } from '../../../../facades/finance-drafts/validation'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
-export const DraftLines = ({ buffer, disabled, change, errors }: {
-  buffer: DraftBuffer; disabled: boolean; change: (lines: DraftLineBuffer[]) => void; errors?: Record<string, string>
+export const DraftLines = ({ buffer, disabled, change, errors, fieldId }: {
+  buffer: DraftBuffer; disabled: boolean; change: (lines: DraftLineBuffer[]) => void; errors?: Record<string, string>; fieldId?: (path: string) => string
 }) => {
   const { t } = useTranslation('finance')
   const lines = buffer.lines ?? buffer.base?.lines.map(lineBuffer) ?? []
@@ -19,11 +18,11 @@ export const DraftLines = ({ buffer, disabled, change, errors }: {
         onClick={() => change(lines.filter((_, i) => i !== index))}>{t('drafts.removeLine')}</button> : undefined}>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">{(['description', 'quantity', 'unitPrice', 'discountPercent'] as const)
         .map(key => <FormField key={key} label={t(draftFieldLabels[key])}
-          id={errors ? draftFieldId('lines.' + index + '.' + key) : undefined}
+          id={fieldId?.('lines.' + index + '.' + key)}
           error={errors?.['lines.' + index + '.' + key]}><Input disabled={disabled}
           inputMode={key === 'description' ? 'text' : 'decimal'} value={line[key]}
           onChange={event => update(index, { [key]: event.target.value })} /></FormField>)}
-        <FormField label={t('drafts.fields.tax')} id={errors ? draftFieldId('lines.' + index + '.mode') : undefined}
+        <FormField label={t('drafts.fields.tax')} id={fieldId?.('lines.' + index + '.mode')}
           error={errors?.['lines.' + index + '.mode']}><Select disabled={disabled} value={line.mode}
           onChange={event => { const mode = event.target.value as DraftLineBuffer['mode']; update(index, { mode,
             components: mode === 'none' ? [] : line.components.length ? line.components
@@ -35,7 +34,7 @@ export const DraftLines = ({ buffer, disabled, change, errors }: {
       {line.mode === 'inclusive' || line.mode === 'exclusive' ? <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]">
         {line.components.map((component, componentIndex) => <div className="flex flex-wrap items-end gap-2" key={component.id}>
           <FormField className="min-w-0 flex-1" label={t('drafts.fields.rate', { number: componentIndex + 1 })}
-            id={errors ? draftFieldId('lines.' + index + '.components.' + componentIndex + '.rate') : undefined}
+            id={fieldId?.('lines.' + index + '.components.' + componentIndex + '.rate')}
             error={errors?.['lines.' + index + '.components.' + componentIndex + '.rate']}><Input inputMode="decimal"
             disabled={disabled} value={component.rate} onChange={event => update(index, {
               components: line.components.map((c, i) => i === componentIndex ? { ...c, rate: event.target.value } : c),

@@ -1,5 +1,5 @@
 import type { DraftBuffer } from './model'
-import { inspectDraftContent } from './model'
+import { fieldText, inspectDraftContent } from './model'
 
 export type DraftFieldIssue = { path: string; kind: keyof typeof draftValidationKeys }
 export const draftValidationKeys = {
@@ -31,7 +31,11 @@ export const draftFieldIssues = (buffer: DraftBuffer): DraftFieldIssue[] => {
         kind = field
       } else { path = ''; kind = 'document' }
     } else if (keys.includes('lines') && keys.includes('address')) {
-      path = keys.slice(0, keys.indexOf('lines')).join('.') + '.line1'; kind = 'addressLines'
+      const at = keys.indexOf('lines'); const owner = keys.slice(0, at).join('.')
+      const controls = ['line1', 'line2'].filter((field, index) =>
+        (buffer.edits[owner + '.' + field] ?? fieldText(buffer, owner + '.lines.' + index)) !== '')
+      const field = keys[at + 1] === undefined ? 'line1' : controls[Number(keys[at + 1])] ?? 'line1'
+      path = owner + '.' + field; kind = keys[at + 1] === undefined ? 'addressLines' : 'text'
     } else if (keys.at(-1) === 'countryCode') kind = 'countryCode'
     else if (keys[0] === 'issueDate' || keys[0] === 'dueDate') kind = 'date'
     else if (keys[0] === 'currency') kind = 'currency'
@@ -42,7 +46,7 @@ export const draftFieldIssues = (buffer: DraftBuffer): DraftFieldIssue[] => {
   }
   return [...result.values()]
 }
-export const draftFieldId = (path: string) => 'finance-draft-field-' + path.replaceAll('.', '-')
+export const draftFieldId = (scope: string, path: string) => scope + '-finance-draft-' + path.replaceAll('.', '-')
 export const draftFieldTab = (path: string) => path.startsWith('lines.') ? 'lines' as const
   : ['billTo.', 'payer.', 'deliveryContact.', 'serviceLocation.'].some(owner => path.startsWith(owner))
     ? 'parties' as const : 'document' as const
