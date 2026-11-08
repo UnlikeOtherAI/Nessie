@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts",
+    "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts",
     "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",

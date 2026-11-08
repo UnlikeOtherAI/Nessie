@@ -141,6 +141,7 @@ export const ExecutorConversation = ({
     </>} />
     {saveFailed ? <Notice role="alert" tone="warning">{t('detail.draftNotSaved')}</Notice> : null}
     {canInteract && (sendKind || conversation.canInterrupt) ? <form className="grid gap-2"
+      data-session-composer="true" data-session-action-blocked={blocked ? 'true' : 'false'}
       onSubmit={(event) => {
       event.preventDefault()
       if (sendKind && message.trim() && !blocked) void send(sendKind)
