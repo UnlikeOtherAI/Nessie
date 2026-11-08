@@ -5,8 +5,9 @@ It is not acceptance of W07a. All 117 central evaluations remain unchecked.
 The original worker evidence below is a source handoff. Integrated execution is
 recorded separately in [the evidence record](clients-finance-evidence.md). At
 20b593abb5 on Maxis, forward deployment and all 55 API/database, two schema and
-one Xero identity cases passed with no skips. Fresh installation and rendered
-acceptance remain pending.
+one Xero identity cases passed with no skips. Fresh installation applied all 750 migrations at 608640bd52 on Maxis. The local
+headless books/policy journey completed 34 entries at a6d1cff424 on desktop and
+phone, with no failures. Visual review and integrated acceptance remain pending.
 
 The other four receivables prerequisites remain unavailable:
 current Finance invoice-read admission, reviewed provider-contact/client
