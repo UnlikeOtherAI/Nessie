@@ -95,7 +95,12 @@ export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   assert.notEqual(created, fixtureDraftId)
   await page.getByRole('button', { name: 'Choose client', exact: true }).nth(1).click()
   await page.getByRole('dialog').getByRole('combobox').first().selectOption('person')
-  await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).click()
+  await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'PUT'
+      && new URL(response.url()).pathname === '/api/finance/drafts/' + created
+      && response.request().postDataJSON().content?.payer?.role === 'person'),
+    page.getByRole('button').filter({ hasText: 'two@example.invalid' }).click(),
+  ])
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   assert.equal(fixture.rows.get(created).content.billTo.role, 'business')
   assert.equal(fixture.rows.get(created).content.payer.role, 'person')
@@ -111,7 +116,12 @@ export const conflictJourney = async ({ page, context, fixture, adminUrl, take }
     await page.goto(route); await second.goto(route)
     await page.getByRole('textbox', { name: 'Terms', exact: true }).waitFor()
     await second.getByRole('textbox', { name: 'Terms', exact: true }).waitFor()
-    await page.getByRole('textbox', { name: 'Terms', exact: true }).fill('First tab accepted')
+    await Promise.all([
+      page.waitForResponse(response => response.request().method() === 'PUT'
+        && new URL(response.url()).pathname === '/api/finance/drafts/' + fixtureDraftId
+        && response.request().postDataJSON().content?.terms?.value === 'First tab accepted'),
+      page.getByRole('textbox', { name: 'Terms', exact: true }).fill('First tab accepted'),
+    ])
     await page.getByText('Saved to Finance.', { exact: true }).waitFor()
     await second.getByRole('textbox', { name: 'Terms', exact: true }).fill('Second tab local words')
     await second.getByText(/This document changed elsewhere/).waitFor()

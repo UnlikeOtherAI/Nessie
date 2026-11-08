@@ -6,8 +6,8 @@ import { makeMe } from '../live-entitlements/data'
 export const BOOKS_CONNECTION = '20000000-0000-4000-8000-000000000001'
 export const BOOKS_ID = '30000000-0000-4000-8000-000000000001'
 export const BOOKS_GENERATION = '40000000-0000-4000-8000-000000000001'
-export const makeBooksUiFixture = (mode = 'ready') => {
-  const me = makeMe('member')
+export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') => {
+  const me = makeMe(organizationRole)
   me.user.superAdmin = mode !== 'pilotOff'
   let readBarrier: Promise<void> | null = null; let releaseRead = () => {}
   let prepareBarrier: Promise<void> | null = null; let releasePrepare = () => {}
@@ -40,6 +40,11 @@ export const makeBooksUiFixture = (mode = 'ready') => {
   }
   const base = '/api/finance/books/connections/' + BOOKS_CONNECTION
   const client = {
+    getPage: async (path: string) => {
+      state.calls.push({ method: 'GET', path })
+      if (!path.startsWith('/api/policy/rules?')) throw Error('Unexpected synthetic paged GET ' + path)
+      return { data: [], meta: { limit: 25, total: 0, hasMore: false, nextCursor: null, prevCursor: null } }
+    },
     get: async (path: string) => {
       state.calls.push({ method: 'GET', path })
       if (path === '/api/teams') return [{ id: me.context.teamId, name: 'Synthetic team' }]
