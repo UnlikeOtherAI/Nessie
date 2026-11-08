@@ -87,6 +87,10 @@ const settleSavedClaim = async (input: { prisma: PrismaClient; authority: Secret
   if (current.state === 'saved') {
     // A deleted or revoked record remains historically saved; retry cannot recreate it.
     if (!existing || existing.status !== 'active' || existing.reference !== claim.reference
+      || existing.organizationId !== claim.organizationId || existing.scopeType !== 'personal'
+      || existing.scopeId !== claim.actorId || existing.ownerUoaSubject !== claim.subject
+      || existing.createdById !== claim.actorId || existing.name !== claim.name
+      || existing.vaultReference !== claim.vaultReference
       || (existing.expiresAt && existing.expiresAt <= new Date())) {
       throw new SessionSecretError('saved_record_unavailable')
     }

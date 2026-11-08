@@ -26,7 +26,9 @@ authority grant or replacement receipt book. Approval records lacking explicit
 options and provider-specific numeric/boolean forms remain unsupported here.
 
 Native masked forms still hit C05's pre-codec refusal. T04 historical projection
-is unchanged; these changes neither reconstruct missing sensitivity provenance
+now masks independently different context labels even when the associated
+attachment name/MIME already equal the sentinel. Exact association determines
+classification; unrelated descriptors stay intact. These changes neither reconstruct missing sensitivity provenance
 nor unredact retained history. Plans remain original typed artifacts and normal
 `sourcePlanRef` turns, outside the request approval union.
 
@@ -68,10 +70,17 @@ reliably erased in memory; no lifetime plaintext cache is introduced.
 
 ## Required integration before enabling any ingress
 
-1. T01 must land the production metadata schema. The proposed DDL is
-   `api/test/fixtures/session-secret-save-claims.sql`; it is **not a migration**.
-   Coordinate command-receipt retention and organisation deletion semantics
-   before adopting it. No ORM model or production database was changed here.
+1. Integrate and qualify T13's authorized `SessionSecretSaveClaim` model and
+   additive `20261108007000_session_secret_save_claims` migration. It replaces the
+   test-only DDL. Production database migration has **not** run. The target has
+   an exact metadata-only key set, immutable identity and terminal state. Insert
+   locks the existing command receipt and checks its actor/org/team/subject and
+   environment conflict state. Saved transition requires the matching active
+   canonical Secret. Claims survive receipt, executor, team and Secret cleanup;
+   there is deliberately no cascading receipt/Secret FK. Only deletion of the
+   owning organisation removes them. These retained references never grant access
+   or copy UOA profiles/membership. Same-command retries after receipt recreation
+   still find the original claim; a deleted canonical Secret cannot be recreated.
 2. T07/T09 must supply the canonical opaque command claim and original-session
    control admission for the exact request and destination, with current custody,
    epoch/generation and revocation checks. `requireSessionSecretCommand` checks
@@ -124,12 +133,16 @@ for the missing producers above, rather than advertising an enabled capability.
 Authored: original-source helper and codec/validation fixtures; synthetic
 Infisical lost-response, exact-value, conflicting-value, bounded/error and sealed
 delivery fixtures; keyed fingerprint and receipt separation fixtures; real
-PostgreSQL/C04 authority use-grant fixture. Save-claim PostgreSQL concurrency,
-audit-loss recovery and route journeys still need the production schema and
-broker binding before their final fixtures can be completed.
+PostgreSQL/C04 authority use-grant fixture; production save-claim concurrency,
+immutable identity/target, rejected metadata slots, receipt cleanup, organisation
+cascade, lost vault acknowledgement and concurrent reconciliation fixtures.
+Reconciliation asserts one canonical audit row and independent untouched engine/
+provider evidence. Expired, revoked and deleted saved records refuse recreation.
+Fault-injected audit-write failure and real route/callback races remain unqualified.
 
 Only built-in bounded source generation, Node syntax parsing and Git whitespace
 checks ran. No dependencies were installed, no compiler/Turbo/test suite or
 database ran, and no server/browser/native/provider session was launched.
-The serial qualification request is pending with the parent. No runtime or
+The coordinator will qualify the combined integrated graph; workers must not
+install or reserve their own lane. No runtime or
 manual acceptance is claimed. See the [focused gate](../../testing/secret-session-answers.md).
