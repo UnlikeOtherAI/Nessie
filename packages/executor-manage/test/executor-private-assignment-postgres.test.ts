@@ -116,7 +116,9 @@ test('prepared confirmation binds original actor custody and target subject, wit
     f.subjects.set(f.memberId, subject)
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: subject } })
     await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
-      undefined, await f.people(f.owner)), /prepare the change again/u)
+      undefined, await f.people(f.owner)), /no longer pending/u)
+    assert.equal((await f.raw.executorContinuation.findUniqueOrThrow({ where: { id: prepared.accessChangeId } }))
+      .status, 'rejected')
     const restored = await prepareExecutorAccessChange(f.prisma, f.owner, { executorId: f.executorId,
       change: { kind: 'private_assignment', action: 'set', assignment: grant(f.executorId, f.memberId).assignment },
     }, await f.people(f.owner))
