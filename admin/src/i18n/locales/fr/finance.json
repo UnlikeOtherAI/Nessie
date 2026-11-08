@@ -228,7 +228,7 @@
   },
   "evidence": {
     "title": "Choisir un fichier existant",
-    "explanation": "Choisissez un fichier dans une source que vous pouvez actuellement consulter. Ajouter une référence conserve ses droits d’accès d’origine.",
+    "explanation": "Consultez un fichier provenant d’une source accessible, puis liez ce fichier précis. Ses règles d’accès d’origine continuent de s’appliquer.",
     "source": "Source",
     "chooseSource": "Choisir une source",
     "search": "Rechercher un nom de fichier",
@@ -242,13 +242,21 @@
     "resultCount_one": "{{count}} fichier disponible",
     "resultCount_other": "{{count}} fichiers disponibles",
     "checking": "Vérification de l’accès au fichier…",
-    "selectionFailed": "Ce fichier n’est plus disponible. Vérifiez la source et réessayez.",
+    "selectionFailed": "Ce fichier n’est plus accessible pour vous. Ouvrez la source pour vérifier l’accès ou choisissez un autre fichier.",
     "chooseFile": "Choisir un fichier existant",
     "chooseTicket": "Choisir un ticket",
-    "ticketHint": "Choisissez un ticket auquel vous avez accès, puis un de ses fichiers enregistrés.",
+    "ticketHint": "Choisissez un ticket que vous pouvez lire, puis consultez l’un de ses fichiers enregistrés.",
     "noTickets": "Aucun ticket trouvé.",
     "noTicketFiles": "Ce ticket ne contient aucun fichier enregistré que vous pouvez lier.",
     "ticketBatch": "{{title}} · fichiers {{start}}–{{end}}",
-    "removeLink": "Retirer le lien"
+    "removeLink": "Retirer le lien",
+    "previewFile": "Aperçu du fichier",
+    "previewNamed": "Aperçu du fichier {{name}} ({{mime}}, {{bytes}} octets)",
+    "linkFile": "Lier ce fichier",
+    "openSource": "Ouvrir la source",
+    "sourceLabel": "Source : {{label}}",
+    "metadataDenied": "Vous n’avez actuellement pas accès à ce fichier lié. Le lien est conservé dans le brouillon.",
+    "downloadFailed": "Le fichier n’a pas pu être téléchargé. Votre brouillon et le lien vers le fichier restent inchangés.",
+    "previewRequired": "Consultez l’aperçu avant de lier ce fichier. Si l’aperçu est indisponible, ouvrez la source ou choisissez un autre fichier."
   }
 }

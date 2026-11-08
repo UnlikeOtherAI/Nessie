@@ -228,7 +228,7 @@
   },
   "evidence": {
     "title": "Scegli un file esistente",
-    "explanation": "Scegli un file da una fonte che puoi leggere attualmente. Aggiungere un riferimento conserva i permessi di accesso originali.",
+    "explanation": "Visualizza un file da un’origine a cui puoi accedere, poi collega quel file esatto. Le regole di accesso originali restano valide.",
     "source": "Fonte",
     "chooseSource": "Scegli una fonte",
     "search": "Cerca per nome del file",
@@ -242,13 +242,21 @@
     "resultCount_one": "{{count}} file disponibile",
     "resultCount_other": "{{count}} file disponibili",
     "checking": "Verifica dell’accesso al file…",
-    "selectionFailed": "Questo file non è più disponibile. Controlla la fonte e riprova.",
+    "selectionFailed": "Questo file non è più disponibile per te. Apri l’origine per verificare l’accesso oppure scegli un altro file.",
     "chooseFile": "Scegli file esistente",
     "chooseTicket": "Scegli un ticket",
-    "ticketHint": "Scegli un ticket a cui hai accesso, poi uno dei suoi file salvati.",
+    "ticketHint": "Scegli un ticket che puoi leggere, poi visualizza uno dei suoi file salvati.",
     "noTickets": "Nessun ticket trovato.",
     "noTicketFiles": "Questo ticket non contiene file salvati che puoi collegare.",
     "ticketBatch": "{{title}} · file {{start}}–{{end}}",
-    "removeLink": "Rimuovi collegamento"
+    "removeLink": "Rimuovi collegamento",
+    "previewFile": "Anteprima del file",
+    "previewNamed": "Anteprima del file {{name}} ({{mime}}, {{bytes}} byte)",
+    "linkFile": "Collega questo file",
+    "openSource": "Apri origine",
+    "sourceLabel": "Origine: {{label}}",
+    "metadataDenied": "Al momento non hai accesso a questo file collegato. Il collegamento rimane nella bozza.",
+    "downloadFailed": "Non è stato possibile scaricare il file. La bozza e il collegamento al file restano invariati.",
+    "previewRequired": "Visualizza l’anteprima prima di collegare il file. Se non è disponibile, apri l’origine oppure scegli un altro file."
   }
 }

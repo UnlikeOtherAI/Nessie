@@ -16,12 +16,12 @@ export const queryFinanceDraftEvidence = async (prisma: PrismaClient, actor: Aut
     id: { in: input.attachmentIds } }, take: 100,
   select: { id: true, organizationId: true, uploaderId: true, messageId: true, knowledgePageId: true,
     emailMessageId: true, commsMessageId: true, taskId: true, executorCommandId: true,
-    filename: true, mime: true, sizeBytes: true } })
+    filename: true, mime: true, sizeBytes: true, removedAt: true } })
   const authorized = async () => {
     const allowed = []
     for (const file of await load()) {
       const source = financeDraftFileSource(file)
-      if (source?.kind === input.source.kind && source.id === input.source.id
+      if (!(source?.kind === 'ticket' && file.removedAt !== null) && source?.kind === input.source.kind && source.id === input.source.id
         && await canUseFinanceDraftFile(prisma, actor, file)) allowed.push(financeDraftFileMetadata(file))
     }
     return allowed

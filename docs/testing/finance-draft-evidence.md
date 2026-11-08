@@ -110,7 +110,7 @@ in-flight selection. Abort/ignore every response whose generation is retired.
 The host must retire active, query data and protected source labels immediately
 on original-authority loss, renewal failure, hidden/covered page, unmount or
 identity/team/source changes. It renews authority before reactivation. Do not
-persist this directory's metadata. onChoose must itself check the live host
+persist this directory's metadata. onPreview and the later Link action must themselves check the live host
 mount/identity/lease and the new one-ID response before accepting a reference;
 a late promise or old click cannot commit selection.
 
@@ -118,9 +118,9 @@ The view also refuses mismatched requestId, actor/team/org, source, filter and
 page responses, and clears metadata immediately when closed or inactive. Dialog
 owns Back, Escape, focus trap and restore. Its title/Back label are generic;
 all source labels, input values, filenames, metadata and pagination render
-inside data-nessie-private, including portalled content. A preview must use the
-existing authenticated linked-file route and ViewableAttachment.privateContent.
-The picker itself neither previews nor reads bytes.
+inside data-nessie-private, including portalled content. The picker itself neither previews nor reads bytes. Its host opens the shared
+private AttachmentViewer through the source-bound adapter below before accepting
+a link; a saved-link route is never used to preview an unsaved selection.
 
 ## Focused evidence and remaining verification
 
@@ -176,3 +176,134 @@ After a person chooses a ticket, the host reads its current canonical task detai
 The editor stores at most 20 evidence references and offers Remove link without deleting source bytes. Unsaved links wait for the ordinary durable draft save before exposing the existing linked-file metadata and download route. Directory metadata is not persisted. Current message, email, Clients-message and computer source readers still need their own host selection adapters; this doorway offers tickets only.
 
 The local headless draft runner includes desktop and phone source selection, same-name exact selection, refused selection and retry, accepted save/remove, hidden late-success retirement and actual page_inspect privacy checks. These authored journeys and the schema/API/component suites remain unexecuted at this integration checkpoint. The focused task registrations and native-input audit include finance-draft-evidence; native app source/build inputs remain unchanged.
+
+
+## Same-name preview and exact reopening (V05/S06)
+
+This source tranche starts at 04326aad9d217e0b3d147ddd325bed2319a2ab0a in the
+clean tool-prepared C:/Users/ondre/.t3/worktrees/Nessie/t3-322fac3c worktree,
+branch t3/finance-draft-evidence. It addresses the two visual reports' V05/S06
+findings. It is not package, database, browser or product acceptance.
+
+The owning home remains the saved draft's Linked evidence panel. Choose existing
+file uses TicketSearchPicker and the canonical task detail/attachment readers.
+Each exact-ID row says Preview file and shows permitted MIME type and byte size.
+Opening Preview makes a new one-ID directory query. The shared AttachmentViewer
+then shows the original bytes, type/size and current canonical ticket label.
+Link this file makes another fresh one-ID query and refuses changed filename,
+MIME or size. It never matches names. Unsupported previews keep Link unavailable;
+Open source and choosing another file remain available when authorised. A text
+preview keeps the existing 512 KiB truncation notice. No new parser, extraction,
+byte store or universal image/PDF/media size limit is claimed. A readiness
+notification describes delivered text/media metadata/image or PDF byte readiness,
+not successful complete parsing, a legal determination or an access grant.
+
+Saved links reread metadata and their actual source reference. The linked row
+retains type/size and resolves ticket labels through the same canonical human
+reader. Preview file uses the saved draft byte route, reopening the exact ID.
+Download uses the same authenticated path. Selection refusal, metadata refusal
+and byte-download failure have separate seven-locale messages. Metadata refusal
+withholds filenames and source labels. Every refusal leaves the draft, file link,
+receipt and original source unchanged. No failed file read is evidence of a
+failed draft save or permission to remove a link.
+
+Open source uses the existing project board/ticket deep link through useOpenRoute
+when the canonical ticket has a project. For a projectless ticket it replaces the
+picker with the existing TaskDialog, or opens that same dialog from the saved
+row. This is the actual source view with its normal access/edit rules, not a
+Finance copy or a new ticket route. It is not screenshot context for the changed
+Finance UI. No filename, human name or body enters a URL. Other saved holder
+kinds retain exact authenticated preview/download but add no invented source
+label or doorway; their human selection/label adapters remain outside this
+initial ticket doorway.
+
+### Authenticated source-bound bytes
+
+GET /api/finance/drafts/evidence/:sourceKind/:sourceId/files/:attachmentId is the
+narrow pre-link adapter. Params use the existing strict source-kind/UUID schema.
+It requires current original human Finance View, selected-team membership and
+pilot admission, then exact primary-holder equality plus canonical attachment
+ACL before FileService.openStream. It repeats holder/ACL checks after acquisition,
+checks the opened attachment's ID, organisation, primary source and storage key,
+and destroys a refused stream. A removed ticket file is not a new selection;
+existing saved links preserve the source's supported retained-file read rules.
+No signed-object redirect, permanent URL or source-wide inventory is introduced.
+
+GET /api/finance/drafts/:draftId/files/:attachmentId/source returns only the
+existing strict source reference after the saved-link and original file checks.
+The existing metadata and byte endpoints still require a saved link. Both byte
+routes accept only an optional UUID requestId query parameter, a browser preview
+generation with no authority meaning. Each mounted preview creates a fresh one
+so the shared viewer cannot reuse a previously delivered image/PDF blob cache
+entry instead of making a current byte request. Direct downloads do not use that
+cache. All Finance routes remain private, no-store; no bytes are copied to the
+draft. No schema/barrel, Prisma, migration, dependency or native input changes.
+
+The host retires its viewer synchronously from current reader/identity state and
+request generation when source, principal, team, visibility, covered layer or
+lease changes. Unmount and explicit preview closure invalidate pending selection
+callbacks. Source-reader refresh creates a new generation and cannot reopen an
+old portal. Link accepts only the still-mounted original selection. The generic
+Back label and complete viewer panel (including filename, source label, body and
+controls) retain data-nessie-private. Already delivered bytes, downloads and
+user-made copies cannot be retracted; closing a viewer makes no erasure claim.
+
+The only shared-viewer seam is additive: exported AttachmentViewer with optional
+source-owned actions, description, readiness notification and download-error copy.
+Those render inside its existing private panel and overlay framework. Ordinary
+useAttachmentViewer callers retain their defaults. No new overlay, renderer,
+download transport or privacy mechanism was introduced.
+
+### Authored verification and parent wiring
+
+All runtime cases below are UNEXECUTED by this worker. The coordinator owns the
+reserved Maxis environment, exact integrated revision and all rendered evidence.
+
+- api/test/finance-draft-evidence-db.test.ts adds real-service pre-link success,
+  strict/no-store/no-redirect and saved-link refusal; same-name independent byte
+  preview and exact saved reopening; ACL/holder/FileService identity withdrawal;
+  separate missing bytes/metadata while preserving the saved link and revision.
+- admin/test/finance-draft-evidence-ui.test.tsx retains controlled duplicate-ID,
+  request/source/filter/actor/team retirement, private portal and keyboard checks,
+  with Preview replacing immediate row selection.
+- admin/test/finance-draft-preview-ui.test.tsx is a new local-only rendering file
+  discovered by the normal admin UI runner. It checks exact authenticated paths,
+  distinct reopen generations, private name/body/source, disabled failed/pending
+  links and unmounted held-byte responses. Include it in test:ui:finance-drafts's
+  focused file list; never add it to ordinary unit tests or CI.
+- admin/e2e/finance-drafts/evidence-journey.mjs extends the existing local headless
+  desktop/phone journey: preview each duplicate, link with Enter, select denial
+  after preview, reopen/download exact bytes, canonical source opening, hidden
+  pending link/bytes, source mismatch and original-source withdrawal. It uses
+  the real router and actual page_inspect privacy probe. The fixture explicitly
+  refuses unsaved use of every saved-link route. The runner's existing metadata
+  and byte denial captures now assert their separate truthful messages.
+
+Run the schema/API Finance draft Turbo gate with exported exclusive migrated
+DATABASE_URL, TZ=UTC and the hosted encryption ring. Run both evidence UI files
+individually through node scripts/run-tests.mjs ui and through the local focused
+UI alias. Run the changed shared viewer's existing private/ordinary regression
+journeys and the Finance draft journey locally/headless on Maxis. Full translation
+and navigation gates remain parent work. No new central gate or package command
+was edited here. Source-only syntax, exact-config ESLint, translation key and
+diff checks are reported separately by the worker and cannot replace these runs.
+
+Changed rendered states needing matching actual-base/final 1280/390 screenshots:
+source file list; new pre-link preview for each same-name file; denied selection
+inside that viewer; linked exact file with source/type/size; saved-file preview;
+metadata refusal and byte-download failure. The new pre-link states have no base
+equivalent. Do not capture unchanged source screens merely because Open source
+visits them. The coordinator owns final side-by-side PR uploads and independent
+visual review; this worker creates no PR and checks no central acceptance case.
+
+
+Worker source check result for this tranche: 17 changed TS/TSX/browser modules
+passed TypeScript parser syntax checks and the exact repository ESLint rules
+with zero errors/warnings. Installed parser/linter dependencies were read from
+the existing primary checkout; only module-resolution locations changed in the
+ignored temporary lint loader. No package sources or built workspace exports
+were borrowed. Seven evidence catalogs contain every English key with matching
+interpolation; Czech retains its valid existing resultCount_few plural. All
+changed code files are below 500 lines and git diff --check passes. These are
+source checks only. No compiler, package/Turbo, database, component, browser,
+server, native or SSH workload ran on Minis.

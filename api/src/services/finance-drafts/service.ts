@@ -6,7 +6,8 @@ import { FinanceDraftContentSchema, FinanceDraftWriteSchema, FinanceDraftDeleteS
   FinanceDraftInventoryQuerySchema, FinanceDraftInventorySchema, FinanceDraftRecordSchema,
   FinanceDraftCapabilitiesSchema,
   type AuthorizedActionContext, type PolicyAction, type FinanceDraftWrite, type FinanceDraftDelete,
-  type FinanceDraftInventoryQuery, type FinanceClientResolution, type FinanceDraftEvidenceQuery } from '@nessie/schemas'
+  type FinanceDraftInventoryQuery, type FinanceClientResolution, type FinanceDraftEvidenceQuery,
+  FinanceDraftEvidenceSourceSchema, type FinanceDraftEvidenceSource } from '@nessie/schemas'
 import type { createFinanceClientService } from '../finance-clients/service.js'
 import { canonicalFinanceCrmEndpoint } from '../finance-clients/namespace.js'
 import { financeDraftPolicyActor, requireFinanceDraftAccess, withFinanceDraftAuthority } from './access.js'
@@ -14,7 +15,8 @@ import { checkPolicy } from '../policy.js'
 import { draftFailure } from './errors.js'
 import { queryFinanceDraftEvidence } from './evidence-directory.js'
 import { financeDraftCalculation, financeDraftParties, financeDraftReferenceKey, acceptFinanceDraftSources } from './content.js'
-import { validateFinanceDraftFiles, openFinanceDraftFile, readFinanceDraftFileMetadata } from './files.js'
+import { validateFinanceDraftFiles, openFinanceDraftFile, readFinanceDraftFileMetadata, requireFinanceDraftFile,
+  financeDraftFileSource } from './files.js'
 import { fenceFinanceDraftReferences } from './fence.js'
 import { financeDraftHash, lockFinanceDraftTeam, findFinanceDraftOperation, financeDraftReceipt,
   readFinanceDraftOperation, replayFinanceDraftOperation, financeDraftOperationScope } from './receipts.js'
@@ -161,6 +163,23 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
   return {
     evidence: (source: AuthorizedActionContext, input: FinanceDraftEvidenceQuery) =>
       withFinanceDraftAuthority(deps.prisma, source, 'view', actor => queryFinanceDraftEvidence(deps.prisma, actor, input)),
+    async evidenceFile(source: AuthorizedActionContext, expectedSource: FinanceDraftEvidenceSource,
+      attachmentId: string) {
+      const holder = FinanceDraftEvidenceSourceSchema.parse(expectedSource)
+      let opened: Awaited<ReturnType<typeof openFinanceDraftFile>> | undefined
+      try {
+        return await withFinanceDraftAuthority(deps.prisma, source, 'view', async actor => {
+          opened = await openFinanceDraftFile(deps.prisma, deps.fileService, actor, attachmentId, holder)
+          return opened
+        })
+      } catch (error) { opened?.stream.destroy(); throw error }
+    },
+    fileSource: (source: AuthorizedActionContext, id: string, attachmentId: string) =>
+      withFinanceDraftAuthority(deps.prisma, source, 'view', async actor => {
+        await requireLinkedFile(actor, id, attachmentId)
+        const file = await requireFinanceDraftFile(deps.prisma, actor, attachmentId)
+        return FinanceDraftEvidenceSourceSchema.parse(financeDraftFileSource(file))
+      }),
     capabilities: (source: AuthorizedActionContext) => withFinanceDraftAuthority(deps.prisma, source, 'view',
       async actor => {
         const policyActor = financeDraftPolicyActor(actor)

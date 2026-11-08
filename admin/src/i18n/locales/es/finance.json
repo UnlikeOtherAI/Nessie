@@ -228,7 +228,7 @@
   },
   "evidence": {
     "title": "Elegir un archivo existente",
-    "explanation": "Elige un archivo de una fuente que puedas leer actualmente. Añadir una referencia conserva sus permisos originales.",
+    "explanation": "Revisa un archivo de un origen al que tengas acceso y vincula ese archivo exacto. Sus reglas de acceso originales siguen vigentes.",
     "source": "Fuente",
     "chooseSource": "Elige una fuente",
     "search": "Buscar por nombre de archivo",
@@ -242,13 +242,21 @@
     "resultCount_one": "{{count}} archivo disponible",
     "resultCount_other": "{{count}} archivos disponibles",
     "checking": "Comprobando el acceso al archivo…",
-    "selectionFailed": "Este archivo ya no está disponible. Comprueba la fuente e inténtalo de nuevo.",
+    "selectionFailed": "Este archivo ya no está disponible para ti. Abre el origen para comprobar el acceso o elige otro archivo.",
     "chooseFile": "Elegir archivo existente",
     "chooseTicket": "Elegir un ticket",
-    "ticketHint": "Elige un ticket al que tengas acceso y después uno de sus archivos guardados.",
+    "ticketHint": "Elige un ticket que puedas leer y revisa uno de sus archivos almacenados.",
     "noTickets": "No se encontraron tickets.",
     "noTicketFiles": "Este ticket no tiene archivos guardados que puedas vincular.",
     "ticketBatch": "{{title}} · archivos {{start}}–{{end}}",
-    "removeLink": "Quitar enlace"
+    "removeLink": "Quitar enlace",
+    "previewFile": "Vista previa del archivo",
+    "previewNamed": "Vista previa del archivo {{name}} ({{mime}}, {{bytes}} bytes)",
+    "linkFile": "Vincular este archivo",
+    "openSource": "Abrir origen",
+    "sourceLabel": "Origen: {{label}}",
+    "metadataDenied": "Actualmente no tienes acceso a este archivo vinculado. El vínculo se conserva en el borrador.",
+    "downloadFailed": "No se pudo descargar el archivo. Tu borrador y el vínculo al archivo no han cambiado.",
+    "previewRequired": "Revisa la vista previa antes de vincular el archivo. Si no se puede mostrar, abre el origen o elige otro archivo."
   }
 }

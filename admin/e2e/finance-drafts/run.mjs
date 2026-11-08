@@ -71,7 +71,7 @@ try {
       await page.screenshot({ path: resolve(shots, width + '-failed-evidence.png'), fullPage: true })
       failures.push({ width, url: page.url(), body: await page.locator('body').innerText(),
         unhandled: fixture.unhandled, error: String(error) }); throw error
-    } finally { fixture.releaseEvidenceSelection(); await context.close() }
+    } finally { fixture.releaseEvidenceSelection(); fixture.releaseEvidenceBytes(); await context.close() }
   }
   const capture = async (page, name) => {
     await settled(page)
@@ -186,7 +186,8 @@ try {
     const { page, context } = await createCommsPage(browser, fixture, 390, 900)
     try {
       await page.goto(adminUrl + '/finance/live/drafts/' + fixtureDraftId + '?tab=files')
-      await page.getByText(/linked file could not be downloaded/).waitFor()
+      await page.getByText('The file could not be downloaded. Your draft and file link are unchanged.',
+        { exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Download', exact: true }).count(), 0)
       await capture(page, 'file-metadata-denied')
       evidence.push({ name: 'original-source-file-metadata-denial' })
