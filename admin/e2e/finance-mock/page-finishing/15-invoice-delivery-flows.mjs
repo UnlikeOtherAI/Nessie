@@ -1,23 +1,23 @@
 import assert from 'node:assert/strict'
-import { ADMIN_URL } from '../../navigation/lib/config.mjs'
 import { assertAdvertisedCoverage } from '../../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 
 /** Ordinary financial controls, with direct route entry only for provider-owned recovery examples. */
-export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click, button, capture, receipts, base }) => {
-  const records = () => page.evaluate(async () => {
+export const runInvoiceDeliveryFlows = async ui => {
+  const { width, start, wait, click, button, capture, receipts, base } = ui
+  const records = () => ui.page.evaluate(async () => {
     const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
     let records
     updateFinanceMock(session => { records = structuredClone(session.records); return session })
     return records
   })
-  const dialog = () => page.getByRole('dialog')
-  const back = async id => { await page.getByRole('button', { name: /^Back from / }).click(); await wait(id) }
+  const dialog = () => ui.page.getByRole('dialog')
+  const back = async id => { await ui.page.getByRole('button', { name: /^Back from / }).click(); await wait(id) }
   const dismiss = async id => { await dialog().getByRole('button', { name: 'Close', exact: true }).click(); await wait(id) }
-  await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?entry=menu`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link',
+  await start()
+  await ui.page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link',
     { name: 'Invoices', exact: true }).click()
   await wait('invoices')
-  await page.getByRole('row', { name: /INV-014/ }).click(); await wait('invoice')
+  await ui.page.getByRole('row', { name: /INV-014/ }).click(); await wait('invoice')
   await click('Credit or cancel', 'invoice_cancel')
   if (!base) assert.match(await dialog().innerText(), /Payments remain in history/)
   await click('Prepare credit note', 'invoice_credit')
@@ -30,7 +30,7 @@ export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click,
     await click('Edit credit', 'invoice_credit')
     assert.equal(await dialog().getByLabel('Credit amount · GBP', { exact: true }).inputValue(), '100.00')
     await click('Review credit note', 'invoice_credit_review')
-    await page.keyboard.press('Escape'); await wait('invoice_credit')
+    await ui.page.keyboard.press('Escape'); await wait('invoice_credit')
     assert.equal(await dialog().getByLabel('Credit amount · GBP', { exact: true }).inputValue(), '100.00')
     await dismiss('invoice_cancel'); await dismiss('invoice')
     assert.equal(Object.keys((await records()).business.credits).length, 0)
@@ -40,7 +40,7 @@ export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click,
     await dialog().getByLabel('Reason', { exact: true }).fill('Customer kept GB SAMPLE 001\nReduced project scope')
     await click('Ask agent to prepare the credit', 'agent_credit')
     assert.equal(Object.keys((await records()).business.credits).length, 0)
-    assert.match(await page.locator('[data-finance-screen="agent_credit"]').innerText(), /Reduced project scope/)
+    assert.match(await ui.page.locator('[data-finance-screen="agent_credit"]').innerText(), /Reduced project scope/)
     await start('invoice')
     await click('Credit or cancel', 'invoice_cancel')
     await click('Prepare credit note', 'invoice_credit')
@@ -83,19 +83,19 @@ export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click,
   receipts.push({ width, flow: 'preview-pdf-cancel-issue-invalid-cancel-keep-confirm', result: 'one retained cancellation reason' })
 
   await start('preferences')
-  await page.locator('[data-finance-node="section_2488"]').click(); await wait('invoice_settings')
-  await page.getByLabel('Payment instructions', { exact: true }).fill('Use the invoice reference.\nQuote GB SAMPLE 001 exactly.')
-  await page.getByLabel('Business address', { exact: true }).fill('10 Example Street\nLondon\nUnited Kingdom')
+  await ui.page.locator('[data-finance-node="section_2488"]').click(); await wait('invoice_settings')
+  await ui.page.getByLabel('Payment instructions', { exact: true }).fill('Use the invoice reference.\nQuote GB SAMPLE 001 exactly.')
+  await ui.page.getByLabel('Business address', { exact: true }).fill('10 Example Street\nLondon\nUnited Kingdom')
   await capture('settings-multiline')
   await back('preferences')
   assert.equal((await records()).business.settings.input_2476, 'Pay to Northstar Studio using the invoice reference.')
-  await page.locator('[data-finance-node="section_2488"]').click(); await wait('invoice_settings')
-  assert.equal(await page.getByLabel('Payment instructions', { exact: true }).inputValue(),
+  await ui.page.locator('[data-finance-node="section_2488"]').click(); await wait('invoice_settings')
+  assert.equal(await ui.page.getByLabel('Payment instructions', { exact: true }).inputValue(),
     'Pay to Northstar Studio using the invoice reference.')
-  await page.getByLabel('Payment instructions', { exact: true }).fill('Keep GB SAMPLE 001\nUse the invoice reference.')
+  await ui.page.getByLabel('Payment instructions', { exact: true }).fill('Keep GB SAMPLE 001\nUse the invoice reference.')
   await click('Save invoice details', 'preferences')
-  await page.locator('[data-finance-node="section_2488"]').click(); await wait('invoice_settings')
-  assert.equal(await page.getByLabel('Payment instructions', { exact: true }).inputValue(),
+  await ui.page.locator('[data-finance-node="section_2488"]').click(); await wait('invoice_settings')
+  assert.equal(await ui.page.getByLabel('Payment instructions', { exact: true }).inputValue(),
     'Keep GB SAMPLE 001\nUse the invoice reference.')
   receipts.push({ width, flow: 'settings-back-save-reopen', result: 'Back discarded; Save retained exact multiline prose' })
 
@@ -115,16 +115,16 @@ export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click,
   }
   if (base) return
   // Shared assistant/WebMCP uses the existing fixture and the same modal-owned controls.
-  await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=invoice_credit&assistant=1`,
+  await ui.page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=invoice_credit&assistant=1`,
     { waitUntil: 'domcontentloaded' })
   await wait('invoice_credit')
   await button('Assistant').click()
-  await page.getByTestId('help-rail').filter({ visible: true }).waitFor()
-  await page.evaluate(() => window.__fixtureHistoryBack()); await wait('invoice_credit')
-  const inventory = await page.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
+  await ui.page.getByTestId('help-rail').filter({ visible: true }).waitFor()
+  await ui.page.evaluate(() => window.__fixtureHistoryBack()); await wait('invoice_credit')
+  const inventory = await ui.page.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
     .execute({ limit: 100 }, { signal: new AbortController().signal }))
   assert.equal(inventory.status, 'observed')
-  const census = await page.evaluate(() => window.__financeControlInventory())
+  const census = await ui.page.evaluate(() => window.__financeControlInventory())
   const coverage = await assertAdvertisedCoverage(page, inventory, `invoice credit ${width}`, census)
   assert.ok(inventory.value.controls.some(control => control.name === 'Credit amount · GBP'))
   await dismiss('invoice')

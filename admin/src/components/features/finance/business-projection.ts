@@ -16,6 +16,7 @@ import { invoiceEditorPresentation } from './invoice-presentation'
 import { projectInvoiceDelivery } from './invoice-delivery-presentation'
 import { financeRecordNodes } from './finance-collections'
 import { taxTreatmentKeys } from './tax-treatment'
+import { settingsAccountLabel } from './configuration-references'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -67,7 +68,8 @@ const allocationRows = (session: FinanceSession, recordId: InvoiceId | 'sp224'):
   settlements(session, recordId).allocations.map(item => {
     const movement = financeMovement(session, item.movementId)
     return financeRecordRow(`business-allocation-${item.id}`, movement?.reference ?? item.movementId,
-      `${movement?.date ?? ''} · ${movement?.account ?? ''} · ${item.linked ? 'Allocated' : 'Unallocated'} · ${item.kind}`,
+      `${movement?.date ?? ''} · ${settingsAccountLabel(session, movement?.accountId ?? '')}`
+        + ` · ${item.linked ? 'Allocated' : 'Unallocated'} · ${item.kind}`,
       money(item.amount, movement?.currency), recordId === 'sp224' ? 'supplier_payment' : 'invoice_payment')
   })
 const candidateRows = (session: FinanceSession, movementId: string, id: string, route: string): MockNode[] => {
@@ -75,9 +77,11 @@ const candidateRows = (session: FinanceSession, movementId: string, id: string, 
   if (!movement) return []
   const available = movementAllocationBalance(session, movementId).unallocated
   if (id.startsWith('business-reviewed-')) return [financeParagraph(id,
-    `${movement.reference} · ${movement.date} · ${movement.account} · ${financeMoney(movement.amount, movement.currency)}`)]
+    `${movement.reference} · ${movement.date} · ${settingsAccountLabel(session, movement.accountId ?? '')}`
+      + ` · ${financeMoney(movement.amount, movement.currency)}`)]
   return available > 0 ? [financeRecordRow(id, `${movement.reference} · ${movement.payee}`,
-    `${movement.date} · ${movement.account} · Unallocated`, money(available, movement.currency), route)] : []
+    `${movement.date} · ${settingsAccountLabel(session, movement.accountId ?? '')} · Unallocated`,
+    money(available, movement.currency), route)] : []
 }
 const invoiceRow = (session: FinanceSession, record: Invoice): MockNode => {
   const row = financeRecordRow(
@@ -191,7 +195,8 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
     const allocation = b.allocations[paymentAllocationId(session, screen.id.replace(/^m_/, ''))]
     const movement = allocation && financeMovement(session, allocation.movementId)
     rows.splice(0, rows.length, ...allocation && movement ? [financeParagraph('business-payment-readback',
-      `${movement.reference} · ${money(allocation.amount, movement.currency)} · ${movement.date} · ${movement.account}`
+      `${movement.reference} · ${money(allocation.amount, movement.currency)} · ${movement.date}`
+      + ` · ${settingsAccountLabel(session, movement.accountId ?? '')}`
       + ` · ${allocation.linked ? 'Allocated' : 'Unallocated'} · ${allocation.movementId}`),
     financeButton('business-payment-cash', 'View account', 'transaction'),
     financeButton('business-payment-invoice', 'View invoice', !['inv012', 'inv013', 'inv014'].includes(allocation.recordId) ? invoiceHome(session, allocation.recordId as InvoiceId)
@@ -218,7 +223,8 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   if (b.settlement && ['payment_review_013', 'supplier_pay_new_confirm', 'payment_overage_review'].includes(id)) {
     const draft = b.settlement
     rows.push(financeParagraph('business-settlement-review',
-      `${draft.amount} ${draft.currency} · ${draft.date} · ${draft.account} · allocation ${draft.allocation ?? draft.amount}`))
+      `${draft.amount} ${draft.currency} · ${draft.date} · ${settingsAccountLabel(session, draft.accountId ?? '')}`
+      + ` · allocation ${draft.allocation ?? draft.amount}`))
   }
   if (b.settlement?.movementId === 'oak014-overage' && ['payment_overage_review', 'payment_overage_done'].includes(id)) {
     const cash = movementAllocationBalance(session, 'oak014-overage')
@@ -260,7 +266,8 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
     } })
     if (b.settlement && id === 'supplier_pay_new_confirm') rows.push(table('business-supplier-payment-review', [
       { c0: 'Amount paid', c1: `${b.settlement.amount} ${b.settlement.currency}` },
-      { c0: 'Payment date', c1: b.settlement.date }, { c0: 'Account', c1: b.settlement.account },
+      { c0: 'Payment date', c1: b.settlement.date },
+      { c0: 'Account', c1: settingsAccountLabel(session, b.settlement.accountId ?? '') },
     ], undefined, { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0] }))
     if (id === 'supplier_pay') rows.push(...candidateRows(session, 'power-sp224b', 'section_2058', 'supplier_pay_confirm'))
     if (id === 'supplier_pay_confirm') rows.push(...candidateRows(session, 'power-sp224b', 'business-reviewed-sp224b', id))

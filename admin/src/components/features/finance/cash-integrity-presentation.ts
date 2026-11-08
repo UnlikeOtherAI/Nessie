@@ -7,6 +7,7 @@ import { cashAllocations } from './cash-allocation-policy'
 import { cashButton } from './cash-handoff-presentation'
 import { correctionsFor } from './cash-correction'
 import { receiptForScreen } from './receipt-editor'
+import { settingsAccountLabel } from './configuration-references'
 import type { MockNode, MockScreen } from './mock-types'
 
 const paymentScreens = ['invoice_payment', 'supplier_payment', 'power_payment', 'calendar_invoice_payment',
@@ -91,14 +92,12 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
     }
   }
   // New business cash uses the same active account/currency choices as ledger entry creation.
-  const currencies: Record<string, string> = { payment_new_015: session.records.business.invoices[invoiceForScreen(id, session) ?? 'inv015']?.currency ?? 'GBP',
-    invoice_design_payment: session.records.business.invoices[invoiceForScreen(id, session) ?? 'inv015']?.currency ?? 'GBP',
-    invoice_remainder_payment: session.records.business.invoices[invoiceForScreen(id, session) ?? 'inv015']?.currency ?? 'GBP' }
+  const currency = session.records.business.invoices[invoiceForScreen(id, session)!]?.currency ?? 'GBP'
   const accountFields = ['select_1892', 'select_2772', 'select_1767', 'select_2062', 'select_2428']
   screen = mapFinanceScreen(screen, node => accountFields.includes(node.id) ? { ...node, props: { ...node.props,
     options: financeAccounts(session).filter(account => !account.archived
-    && account.currency === (currencies[id] ?? 'GBP'))
-      .map(account => `${account.name} · ${account.currency}`),
+    && account.currency === currency)
+      .map(account => ({ value: account.id, label: settingsAccountLabel(session, account.id) })),
   } } : node)
   return screen
 }

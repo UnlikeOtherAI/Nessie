@@ -5,6 +5,7 @@ import { financeButton, financeField, financeMoney, financeParagraph, mapFinance
   replaceFinanceBody, type FinanceSession } from './finance-records'
 import { financeMovement, ledgerAmount } from './ledger-model'
 import { settlementFieldValues } from './business-settlement'
+import { settingsAccountLabel } from './configuration-references'
 import { visibleNode, type MockNode, type MockScreen } from './mock-types'
 
 const family = new Set(['customer_refund', 'customer_refund_done', 'customer_refund_existing',
@@ -112,14 +113,15 @@ export const projectPaymentTask = (source: MockScreen, id: string, session: Fina
     const amount = result ? allocation?.amount : draft?.movementId === movement.id
       ? minorUnits(draft.allocation ?? draft.amount) : undefined
     rows.push(facts('payment-cash-facts', [
-      ['transaction', movement.reference], ['date', movement.date], ['account', movement.account],
+      ['transaction', movement.reference], ['date', movement.date],
+      ['account', settingsAccountLabel(session, movement.accountId ?? '')],
       ['cashAmount', financeMoney(movement.amount, movement.currency)],
       ...amount !== undefined ? [['allocated', money(amount)] as [string, string]] : [],
       [result ? 'unallocated' : 'availableBefore', money(cash.unallocated)],
     ]))
   } else if (review && draft && !draft.movementId) {
     rows.push(facts('payment-draft-facts', [['amount', financeMoney(draft.amount, draft.currency)],
-      ['date', draft.date], ['account', draft.account]]))
+      ['date', draft.date], ['account', settingsAccountLabel(session, draft.accountId ?? '')]]))
   }
   if (id === 'paid_invoice_credit') {
     rows.push(facts('payment-credit-facts', [['paid', money(balance.paid)], ['credited', money(balance.credit)],

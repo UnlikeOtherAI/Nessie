@@ -119,12 +119,27 @@ try {
     await click('button_1886'); await wait('invoice')
     flows.push({ width, name: 'Invoices row, existing payment, choose again, Escape, reopen and commit' })
 
-    await start('invoice_overdue'); await page.getByRole('button', { name: 'Record payment', exact: true }).click()
+    if (!base) {
+      await start('accounts')
+      await page.getByRole('button', { name: 'New account', exact: true }).click(); await wait('account_new')
+      await page.getByLabel('Name', { exact: true }).fill('Reserve bank')
+      await page.getByLabel('Opening balance', { exact: true }).fill('0.00')
+      await page.getByLabel('Balance date', { exact: true }).fill('2026-11-01')
+      await page.getByRole('button', { name: 'Create account', exact: true }).click(); await wait('account')
+      if (width === 390) await page.getByRole('button', { name: 'Finance menu', exact: true }).click()
+      await page.getByRole('navigation', { name: 'Finance', exact: true })
+        .getByRole('link', { name: 'Invoices', exact: true }).click()
+      await page.getByLabel('Search invoices', { exact: true }).fill('INV-013')
+      await page.getByRole('button', { name: /INV-013 · Oak/ }).click(); await wait('invoice_overdue')
+    } else await start('invoice_overdue')
+    await page.getByRole('button', { name: 'Record payment', exact: true }).click()
     await wait('payment_new_013')
     await field('Amount received · GBP', '0'); await click('button_2774'); await wait('payment_new_013')
     await capture('new-payment-invalid', width)
     await field('Amount received · GBP', '123.45'); await field('Date', '2026-11-06')
-    await page.getByLabel('Account', { exact: true }).selectOption({ label: 'Reserve bank · GBP' })
+    await page.getByLabel('Account', { exact: true }).selectOption({ label: base
+      ? 'Reserve bank · GBP' : 'Reserve bank · GBP · #2' })
+    const chosenAccount = await page.getByLabel('Account', { exact: true }).inputValue()
     await click('button_2774'); await wait('payment_review_013'); await capture('new-payment-review', width)
     if (!base) {
       const text = await foreground().innerText()
@@ -132,7 +147,14 @@ try {
     }
     await click('button_2930'); await wait('payment_new_013')
     assert.equal(await page.getByLabel('Amount received · GBP', { exact: true }).inputValue(), '123.45')
-    await click('button_2774'); await click('button_2929'); await wait('invoice_overdue')
+    await click('button_2774'); await click('button_2929'); await wait('invoice_013_paid')
+    assert.match(await foreground().innerText(), /176.55/)
+    assert.match(await foreground().innerText(), /123.45/)
+    if (!base) {
+      assert.equal((await records()).movements['new-payment_new_013-1'].accountId, chosenAccount)
+      assert.match(await foreground().innerText(), /Reserve bank · GBP · #2/)
+      await capture('same-name-payment-posted', width)
+    }
     flows.push({ width, name: 'INV-013 rejected zero, edited amount/date/account, review Back and partial-payment commit' })
 
     await start('invoice'); await click('button_990'); await click('business-overage-entry'); await wait('payment_overage')

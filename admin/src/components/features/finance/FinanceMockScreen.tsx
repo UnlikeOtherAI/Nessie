@@ -325,7 +325,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
         act(back.interaction ?? [], back.id)
       } : undefined}
       leading={screenId === 'clients_customer' ? <IdentityTile size={24} imageUrl={null}
-        label="Oak & Co" fallback={{ kind: 'initials', text: 'OC' }} />
+        label={title ?? t('notFound')} fallback={{ kind: 'initials', text: 'OC' }} />
         : screenId.startsWith('agent_') || screenId === 'readonly_agent' ? <IdentityTile size={24} imageUrl={null}
         label={actor} fallback={{ kind: 'initials', text: actor === 'Personal assistant' ? 'PA' : 'CFO' }} />
         : <Icon name={financePageIcon(screenId,
