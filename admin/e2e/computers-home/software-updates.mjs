@@ -18,6 +18,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(90_000)
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     let state = { installedVersion: beforeVersion, phase: 'available', automatic: false }

@@ -4,6 +4,12 @@ import { useComputerSoftware, useRequestComputerUpdate } from '../../../../facad
 import { Section } from '../../../shared/PageBody'
 import { FormError } from '../../../shared/FormActions'
 
+const PHASE_WORDS = {
+  idle: 'software.current', checking: 'software.phases.checking', available: 'software.phases.available',
+  downloading: 'software.phases.downloading', waiting: 'software.phases.waiting', installing: 'software.phases.installing',
+  restarting: 'software.phases.restarting', failed: 'software.phases.failed', unsupported: 'software.phases.unsupported',
+} as const
+
 /** Installed version and the update action, reached from the computer's existing Overview. */
 export const ComputerSoftwarePanel = ({ executorId, canManage }: { executorId: string; canManage: boolean }) => {
   const { t } = useTranslation('computerPage')
@@ -33,7 +39,7 @@ export const ComputerSoftwarePanel = ({ executorId, canManage }: { executorId: s
   const status = queued ? t('software.queued')
     : changed ? t('software.updated', { version: software?.installedVersion })
       : software?.phase === 'idle' ? t(software.lastCheckedAt ? 'software.current' : 'software.notChecked')
-        : software ? t('software.phases.' + software.phase, {
+        : software ? t(PHASE_WORDS[software.phase], {
           version: software.targetVersion ?? software.availableVersion ?? '',
         }) : t('software.notReported')
   return (
