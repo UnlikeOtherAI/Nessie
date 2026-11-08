@@ -1,3 +1,4 @@
+import { registerKelpiePresentationRoutes } from './kelpie-presentation.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { KelpieError } from '@nessie/runtime/kelpie'
@@ -7,6 +8,7 @@ import type { RouteDeps } from './types.js'
 
 /** The trusted native host asks through the person's existing Nessie session. */
 export const registerKelpieHostRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerKelpiePresentationRoutes(app, deps)
   app.post('/api/kelpie/session', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)

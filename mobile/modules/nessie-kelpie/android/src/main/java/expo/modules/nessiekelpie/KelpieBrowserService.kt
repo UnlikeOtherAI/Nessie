@@ -139,7 +139,14 @@ class KelpieBrowserService : Service() {
     private fun present(id: String) {
         presentationDeadline?.cancel()
         presentation?.invoke(false)
-        presentation = { ok -> result(id, ok) }
+        presentation = { ok ->
+            if (ok) browser?.let { current ->
+                send(3, JSONObject().put("protocolVersion", 1).put("nonce", nonce)
+                    .put("requestId", id).put("session", provider?.sessionID).put("action", "connection")
+                    .put("installationId", current.connectionInstallationId).toString())
+            }
+            result(id, ok)
+        }
         startActivity(Intent(this, KelpieBrowserActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         activity?.takeIf { it.hasWindowFocus() }?.let { presented() }

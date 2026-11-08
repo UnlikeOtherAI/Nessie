@@ -43,6 +43,10 @@ void HostSession::VerifyOwner(const Grant& grant) {
   if (Json::parse(response.body).at("sub") != grant.subject) throw Failure(401);
 }
 std::string HostSession::subject() const { return subject_; }
+std::string HostSession::session_id() const {
+  std::lock_guard lock(mutex_);
+  return local_binding_.empty() ? (grant_ ? grant_->session : "") : local_binding_;
+}
 std::shared_ptr<::kelpie::account::HostSession> HostSession::Provider() {
   auto provider = std::make_shared<::kelpie::account::HostSession>();
   const auto owner = shared_from_this();

@@ -212,3 +212,22 @@ entry-point ownership, per-person storage and the integration acceptance flows a
 tracked in [embedded Kelpie](../plans/2026-11-08-embedded-kelpie.md). The API adapter
 does not by itself establish a reachable native browser. Its focused test is part
 of the existing API test:kelpie Turbo gate with DATABASE_URL exported.
+
+## Presenting Nessie Browser from a conversation
+
+`kelpie_browsers` accepts `action: list | open` (list is the default). Open
+brings the embedded Browser forward on the exact native document that sent the
+requesting person's message; it is unavailable to messages without that
+structural context and does not override an explicitly selected connected
+browser. It waits at most 30 seconds for presentation, UOA verification and the
+matching live gateway installation. Success returns a device ID retained for
+subsequent work and continuation runs. An unavailable sending device reports
+failure without choosing another computer.
+
+The composer reference is a random document identifier, never a credential.
+The server persists only product references on `kelpie_presentations`, owned by
+the durable tool call. GET `/api/kelpie/presentations` reads pending requests
+for the current requester/team/conversation/document; POST to its request ID
+acknowledges failure or a matching ready installation. Run cancellation, pause,
+expiry, tool denial, team or document replacement refuse stale work. The
+separate native presentation descriptor preserves older accepted clients.

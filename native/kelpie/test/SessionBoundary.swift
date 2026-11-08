@@ -110,7 +110,8 @@ struct SessionBoundary {
         precondition(retainedTransport.closed && retainedPresentation.closed >= 2)
         let localPresentation = Presentation()
         let unavailable = AccountTransport()
-        let localController = NessieKelpieController(nonce: nonce, presentation: localPresentation, transport: { unavailable }) { _ in }
+        var connections: [[String: Any]] = []
+        let localController = NessieKelpieController(nonce: nonce, presentation: localPresentation, transport: { unavailable }) { connections.append($0) }
         let localMessage: [String: Any] = ["type": "nessie:kelpie", "protocolVersion": 1, "nonce": nonce.uuidString,
             "requestId": UUID().uuidString, "action": "openLocal",
             "profile": ["subject": "person-a", "session": String(repeating: "b", count: 64)]]
@@ -120,6 +121,13 @@ struct SessionBoundary {
         localController.hide()
         try await localController.receive(localOpen)
         precondition(localPresentation.sessions[0] === localPresentation.sessions[1])
+        precondition(connections.count == 2)
+        for connection in connections {
+            precondition(connection["action"] as? String == "connection")
+            precondition((connection["installationId"] as? String).flatMap(UUID.init(uuidString:)) != nil)
+            precondition(connection["session"] as? String == String(repeating: "b", count: 64))
+        }
+        precondition(connections[0]["installationId"] as? String == connections[1]["installationId"] as? String)
         localController.retire()
         print("PASS: local presentation without authority, grant verification, revocation, retained runtime and document boundaries")
     }

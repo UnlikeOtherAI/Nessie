@@ -62,6 +62,11 @@ final class NessieKelpieController {
             provider?.reject(requestID: requestID, status: status)
         default: throw KelpieUOASession.Failure(status: 400)
         }
+        if action == "open" || action == "openLocal", let browser, let provider {
+            emit(["protocolVersion": 1, "nonce": nonce.uuidString.lowercased(),
+                  "requestId": request, "session": provider.sessionID,
+                  "action": "connection", "installationId": browser.connectionInstallationID])
+        }
     }
 
     private func accept(_ grant: NessieKelpieGrant, action: String, requestID: UUID) async throws {

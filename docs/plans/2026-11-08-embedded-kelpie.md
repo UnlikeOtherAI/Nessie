@@ -328,3 +328,14 @@ Local capability publication uses a separate nonce-matched
 `__nessieNativeKelpie` object keeps its exact two-field shape so older accepted
 admin clients with a strict capability schema retain their existing doorway.
 The module-internal `localBrowser` flag never adds a field to that older object.
+
+The assistant's explicit `kelpie_browsers action=open` now requests presentation
+from the exact native document captured by the person's immutable composer
+context. A 30-second, tool-call-owned request is bound to requester, UOA owner,
+team and conversation. The existing real-time transport announces it; the
+active conversation re-reads it through the authenticated API. Native open
+reports a non-secret, profile-scoped installation reference. Acknowledgement
+requires the matching ready, non-revoked gateway installation before the
+assistant receives its device ID. Later browser work in the continuation chain
+retains that device. Failure never selects another ready computer. These changes
+are implemented but their focused and installed verification is still pending.

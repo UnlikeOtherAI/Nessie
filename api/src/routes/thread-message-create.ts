@@ -189,6 +189,7 @@ export const registerCreateThreadMessageRoute = (
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
+      ...(body.nativeBrowserClientId ? { nativeBrowserClientId: body.nativeBrowserClientId } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
@@ -241,7 +242,9 @@ export const registerCreateThreadMessageRoute = (
       const originalMetadata = result.message.metadata
       const originalKelpieDevice = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata) ? originalMetadata.kelpieDeviceId : undefined
-      if (originalKelpieDevice !== body.kelpieDeviceId) {
+      const originalBrowserClient = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata) ? originalMetadata.nativeBrowserClientId : undefined
+      if (originalKelpieDevice !== body.kelpieDeviceId || originalBrowserClient !== body.nativeBrowserClientId) {
         sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
           'This send already exists with a different Kelpie browser. Check the conversation before sending again.')
         return reply

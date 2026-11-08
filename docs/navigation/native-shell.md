@@ -792,3 +792,10 @@ while retaining local tabs. Native adapters advertise the capability only after
 they implement these actions. Older shells keep the existing grant-before-open
 protocol. The subject reference comes from `/me.auth.uoaSubject`, not Nessie's
 product user id, and never authorizes a gateway connection.
+
+The nonce-matched `__nessieNativeKelpiePresentation` descriptor additionally
+advertises assistant presentation. After a successful native open, a
+`nessie:kelpie-host-request` event with action `connection` carries the
+profile-scoped installation UUID and existing local session fence. This
+reference selects the already authenticated gateway inventory and grants no
+authority by itself. Browser website documents receive no host bridge.

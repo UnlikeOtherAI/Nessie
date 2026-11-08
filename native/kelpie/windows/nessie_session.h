@@ -27,6 +27,7 @@ class HostSession : public std::enable_shared_from_this<HostSession> {
   void Deauthorize();
   void Retire();
   std::string subject() const;
+  std::string session_id() const;
   const std::string& local_binding() const { return local_binding_; }
  private:
   Grant Current(bool force = false);
