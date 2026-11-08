@@ -2,10 +2,12 @@ import { createHash, sign } from 'node:crypto'
 import { T3EffectAuthorityCheckSchema, T3EffectGrantReferenceSchema, T3_EFFECT_SIGNATURE_DOMAIN,
   type T3EffectAuthorityChecked } from '@nessie/schemas/t3-session'
 import { canonicalExecutorJson, canonicalExecutorPayload } from '../../executor-canonical-json.js'
-import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
+import { authorizeExecutorDaemonControlCall, authorizeExecutorDaemonControlCallInTransaction }
+  from '../../executor-daemon.js'
 import { relayOperation, t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { requireT3 } from './validation.js'
 import { resolveT3BrokerRouting } from './routing.js'
+import { lockT3BrokerAuthorities } from './authority.js'
 
 /** Dedicated T3 grant, never the native managed-start session_authority route.
  * Signing settings belong to the existing Nessie application JWKS identity.
@@ -25,7 +27,9 @@ export async function checkT3EffectAuthority(deps: T3BrokerDeps,
     && original.requestDigest === input.selection.requestDigest
     && request.runtimeGeneration === input.selection.runtimeGeneration, 'T3_EFFECT_BINDING_MISMATCH')
   const authority = await deps.authorization.restore(request, original.authorityReference)
-  return authorizeExecutorDaemonControlCall(deps.prisma, control, async tx => {
+  return deps.prisma.$transaction(async tx => {
+    await lockT3BrokerAuthorities(tx, [authority])
+    return authorizeExecutorDaemonControlCallInTransaction(tx, control, async tx => {
     const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(input.selection) })
     requireT3(row && row.requestCiphertext && row.expiresAt > new Date()
       && ['offered', 'responding'].includes(row.state) && row.requestDigest === original.requestDigest
@@ -47,5 +51,6 @@ export async function checkT3EffectAuthority(deps: T3BrokerDeps,
     await authority.consume(tx)
     return { grant, keyId: issuer.kid, signature: sign('RSA-SHA256',
       Buffer.from(canonicalExecutorPayload(T3_EFFECT_SIGNATURE_DOMAIN, grant)), issuer.privateKeyPem).toString('base64url') }
+    })
   })
 }

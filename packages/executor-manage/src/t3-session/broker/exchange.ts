@@ -2,12 +2,13 @@ import type { ExecutorT3Relay, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decodeExecutorT3LaneOperation, decodeExecutorT3LaneReply, encodeExecutorT3LaneReply,
   T3_LANE_LIMITS, type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
-import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
+import { authorizeExecutorDaemonControlCall, authorizeExecutorDaemonControlCallInTransaction }
+  from '../../executor-daemon.js'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from '../../executor-command-codec.js'
 import { parseT3LaneExchange, requireT3LaneCorrelation } from './lane-codec.js'
 import { t3RelayDigest } from './crypto.js'
 import { requireT3, T3BrokerError } from './validation.js'
-import type { T3BrokerAuthorization } from './authority.js'
+import { lockT3BrokerAuthorities, type T3BrokerAuthorization } from './authority.js'
 import { recordT3RuntimeAnnouncements, resolveT3BrokerRouting } from './routing.js'
 import { T3EnvironmentError } from '../authorization/errors.js'
 import { retireT3Relay } from './retire.js'
@@ -53,7 +54,13 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)) throw error
     }
   }))
-  return authorizeExecutorDaemonControlCall(deps.prisma, control, async tx => {
+  return deps.prisma.$transaction(async tx => {
+    await lockT3BrokerAuthorities(tx, [...prepared.values()])
+    return authorizeExecutorDaemonControlCallInTransaction(tx, control,
+      tx => exchangePrepared(tx), new Date())
+  })
+
+  async function exchangePrepared(tx: Prisma.TransactionClient) {
     const result: T3LaneExchangeResult = { acknowledged: [], offers: [], controls: [] }
     const consume = async (tx: Prisma.TransactionClient, row: ExecutorT3Relay) => {
       const authority = prepared.get(JSON.stringify([row.environmentId, row.correlationId]))
@@ -168,5 +175,5 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       }
     }
     return result
-  }, new Date(now.getTime() + Math.max(0, Date.now() - now.getTime())))
+  }
 }

@@ -46,6 +46,8 @@ protected actor references restore through `refreshT3ActorOperationAdmission`.
 MCP origin is captured before human derivation. Dispatch and each result read
 repeat the shared authority consumption. Calls have a 30-second ceiling and
 erase demand on exit; the shared tool output ceiling remains 128 KiB.
+The routing admission also receives the exact original method/command so an
+explicit tool grant cannot be inferred from target access alone.
 
 Workers 20/21 own registration and explicit per-call tool grants. T08's internal
 actor path also needs their canonical persisted grant consumer for subsequent
@@ -61,6 +63,18 @@ consent. A tray creator's lease cannot serve another recipient. Initial runtime
 composition rejects unsupported multi-grant operations atomically. Actor and
 catalog-lease producer imports require parent integration; source-only fixtures
 do not establish a successful user/tool journey.
+
+Actor policy locks must precede executor locks. The existing daemon control
+boundary now exposes `authorizeExecutorDaemonControlCallInTransaction`; the
+original wrapper delegates to that same signature/epoch/liveness implementation.
+The broker calls T08's opaque `lockT3OperationAdmissions` through
+`lockT3BrokerAuthorities` before its executor lock on enqueue/read and before the
+shared signed core on exchange/effect. Signed paths retain their authenticated
+preflight before preparing saved actors outside the transaction. Mixed exchanges
+prelock the full bounded batch in canonical order. The actor batch-lock producer
+must be integrated before this ordering can be qualified. A real PostgreSQL fixture for
+signature and epoch rejection through the shared transaction core is authored
+and unrun.
 
 ## Ordered publication
 

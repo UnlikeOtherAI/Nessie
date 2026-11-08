@@ -7,11 +7,13 @@ import { relayOperation, t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { requireT3LaneCorrelation } from './lane-codec.js'
 import { resolveT3BrokerRouting } from './routing.js'
 import { eraseT3Attempt, retireT3Relay } from './retire.js'
+import { lockT3BrokerAuthorities } from './authority.js'
 
 export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3Relay) {
   const request = relayOperation(deps, identity)
   const authority = await deps.authorization.restore(request, identity.authorityReference)
   return deps.prisma.$transaction(async tx => {
+    await lockT3BrokerAuthorities(tx, [authority])
     await lockExecutorConnection(tx, identity.executorId)
     await authority.consume(tx)
     const routing = await resolveT3BrokerRouting(tx, request)

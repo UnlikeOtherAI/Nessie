@@ -10,10 +10,28 @@ import { exchangeExecutorT3Operations } from '../src/t3-session/broker/exchange.
 import { sweepT3Broker } from '../src/t3-session/broker/sweep.js'
 import { resolveT3BrokerRouting } from '../src/t3-session/broker/routing.js'
 import { createT3RuntimeLease } from '../src/t3-session/broker/runtime-lease.js'
+import { authorizeExecutorDaemonControlCallInTransaction } from '../src/executor-daemon.js'
 import { completeT3CatalogPublicationInTransaction, writeT3CatalogPageInTransaction }
   from '../src/t3-session/source-index/publication-store.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('caller-owned control transaction retains the actual machine signature and epoch fences', async t => {
+  const f = await t3BrokerFixture(t)
+  const payload = { executorId: f.executorId, connectionEpoch: '1', observedAt: f.now.toISOString(),
+    operation: 't3.operations.exchange' }
+  const control = { ...payload, payload, signature: f.signPayload('t3_operations', payload).signature,
+    type: 't3_operations' as const }
+  let calls = 0
+  const invoke = (input = control) => f.prisma.$transaction(tx =>
+    authorizeExecutorDaemonControlCallInTransaction(tx, input, async () => { calls++; return 'authenticated' }, f.now))
+  await assert.rejects(invoke({ ...control, signature: 'forged' }), { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  assert.equal(calls, 0)
+  await assert.rejects(invoke({ ...control, connectionEpoch: '2' }), { code: 'EXECUTOR_CONNECTION_FENCED' })
+  assert.equal(calls, 0)
+  assert.equal(await invoke(), 'authenticated')
+  assert.equal(calls, 1)
+})
 
 databaseTest('idle runtime lease invalidates on signed registry replacement and refuses expired readiness', async t => {
   const f = await t3BrokerFixture(t)
