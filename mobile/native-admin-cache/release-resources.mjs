@@ -1,4 +1,5 @@
 import { installReleaseDOM } from './release-dom.mjs'
+import { prepareReleaseFrame, serializeReleaseDocument } from './release-frame.mjs'
 import { linkReleaseModule } from './release-modules.mjs'
 
 /** Receives verified bytes from the accepted release, never API responses or a newer deployment. */
@@ -115,6 +116,7 @@ export const createReleaseResources = (files, origin = location.origin) => {
   }
   const html = (raw, main = true) => {
     const document = new DOMParser().parseFromString(raw, 'text/html')
+    if (!main) prepareReleaseFrame(document, resources, resolve)
     for (const node of document.querySelectorAll('[src],link[href],[style]')) {
       if (node.hasAttribute('style')) node.setAttribute('style', css(node.getAttribute('style')))
       const key = node.hasAttribute('src') ? 'src' : 'href'
@@ -144,7 +146,7 @@ export const createReleaseResources = (files, origin = location.origin) => {
       importMap = '<script type="importmap"' + (policy ? ' nonce="' + policy.nonce + '"' : '') + '>'
         + JSON.stringify({imports}).replaceAll('<', '\\u003c') + '</script>'
     }
-    return '<!doctype html>' + document.documentElement.outerHTML.replace('<!--nessie-native-import-map-->', importMap)
+    return '<!doctype html>' + serializeReleaseDocument(document).replace('<!--nessie-native-import-map-->', importMap)
   }
   return {resources, urls, resolve, assetURL, css, fetchResource, workerURL, html, import:importModule, meta,
     dispose:() => { for (const url of temporary) URL.revokeObjectURL(url) }}

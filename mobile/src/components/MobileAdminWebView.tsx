@@ -124,7 +124,9 @@ export const MobileAdminWebView = ({
         onLoadStart(event.nativeEvent.url)
       }}
       onMessage={(event) => {
-        const phase = cachedDocument && nativeAdminCacheMessage(event.nativeEvent.data, event.nativeEvent.url, sourceUri)
+        const phase = cachedDocument && nativeAdminCacheMessage(
+          event.nativeEvent.data, event.nativeEvent.url, sourceUri,
+        )
         if (!phase) { onMessage(event); return }
         if (cachePhase.current !== 'loading') return
         if (phase === 'preparing') onCachePreparing()

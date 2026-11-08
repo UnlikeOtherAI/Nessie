@@ -3,6 +3,7 @@ import { createReleaseResources, installReleaseResources } from '../../native-ad
 const text = value => new TextEncoder().encode(value)
 const source = (path, body, type = 'text/javascript') => ({ path, bytes: text(body), type })
 const files = [
+  source('/frame.js', "parent.postMessage({fixture:'cached-frame-loaded'}, '*')"),
   source('/boot-theme.js', "globalThis.documentProbeBoot = 'classic-before-module'"),
   source('/worklet.js', "registerProcessor('cache-probe', class extends AudioWorkletProcessor {process(){return true;}})"),
   {path:'/empty.wasm', bytes:new Uint8Array([0,97,115,109,1,0,0,0]), type:'application/wasm'},
@@ -14,6 +15,13 @@ const files = [
     const modules = {'./lazy.js': () => import('./lazy.js')};
     modules[moduleKey]().then(value => reportProbe({keyRetained:value.marker}));
     WebAssembly.instantiateStreaming(fetch('/empty.wasm')).then(() => reportProbe({wasm:true}));
+    const frame = document.createElement('iframe');
+    frame.sandbox = 'allow-scripts';
+    frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src ' + location.origin + '/frame.js"><script src="/frame.js"></script>';
+    addEventListener('message', event => {
+      if (event.source === frame.contentWindow && event.data?.fixture === 'cached-frame-loaded') reportProbe({frame:true});
+    });
+    document.body.append(frame);
     const audio = new AudioContext();
     audio.audioWorklet.addModule('/worklet.js').then(() => {reportProbe({worklet:true});return audio.close();})
       .catch(error => reportProbe({workletError:String(error)}));
