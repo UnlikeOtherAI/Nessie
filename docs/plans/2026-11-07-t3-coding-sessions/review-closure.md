@@ -472,3 +472,25 @@ on Maxis/Node 24.19.0. They overlap. New privacy and combined digests are
 This small correction remains isolated pending updated engine qualification.
 The integrated executor pin is still `5688c25`; neither the incomplete custody
 work nor T04's unqualified source has been admitted.
+
+## Passive capture integration acceptance
+
+Root accepted public `de04a67455297b1a5ade8fbcd87422f622ff156a` as an inert,
+synthetically qualified passive capture prerequisite. The public integration
+branch contains that exact tuple; the private gitlink advances with this record.
+Root independently verified all 50 committed source hashes from the currentness
+receipt and inspected the entry/final published-generation guards. The owner ran
+normal build/types and all 27 registered importer/currentness cases on Maxis,
+with zero skips; the exact evidence is in
+[the correction report](../../reviews/2026-11-08-t04-currentness-correction.md).
+The earlier independent declaration/privacy review remains applicable to the
+unchanged engine bytes. This is not a new root runtime test execution.
+
+The obsolete-generation finding is corrected for the exercised wrappers and
+races. Legacy54 chronological insertion and frozen V2 legacy divergence refusal
+have executed evidence. First-baseline provenance is still not established by a
+local fingerprint. Missing historical mask classification, physical-source and
+original-human admission producers, the server gateway and real-machine parity
+remain open. No live source is enabled by this acceptance, and no authority is
+inferred from fixture callbacks. T03C's separate runtime custody branch remains
+unintegrated pending positive protected Windows launch qualification.
