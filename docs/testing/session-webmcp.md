@@ -110,6 +110,18 @@ constructor or receive its encryption key ring, actor objects or runtime routing
 authority. No alternate RPC endpoint or generic HTTP tool is introduced here.
 The constructor checkpoint is source evidence, not a positive binding or journey.
 
+Private browser-contract checkpoint `d8f61a2f6f272baa0a1e0eb40b5fb3f6a4d7a04a`
+adds `@nessie/schemas/t3-session/finite-read`: `T3FiniteReadBody` retains the
+original encoded method/input union, with canonical body/params/method/result
+schemas and `t3FiniteReadPath(executorId)`. Its POST body is only
+`{environmentId,method,input}`. The exact boundary admits archived-shell snapshot,
+thread family, titles, projection and search reads; it does not advertise other
+reads, commands or streams. Results are the same bounded projected text envelope.
+This contract was inspected read-only. Its route is not yet registered; parent
+T08 integration and the root-owned typed admin facade are prerequisites to page
+registration. No source readiness is inferred from the method enum. The page
+adapter must still use original tool codecs and the shared decoded-input policy.
+
 With the admitted base, reconcile each operation against
 its actual canonical handler and current page control. Add catalog discovery,
 filter and continuation tools using the canonical catalog contracts; retain
