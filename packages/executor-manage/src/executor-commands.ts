@@ -34,14 +34,10 @@ export type ExecutorCommandCreateInput = {
  * not exactly the binding's (`executor-coding-session-owner.ts`).
  */
 export const createExecutorCommand = async (
-  prisma: Pick<
-    PrismaClient,
-    'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorCommand'
-    | 'executorConversationLease' | 'executorStandingPolicy' | 'executorCodingSessionCloseRequest' | 'executorCodingSessionSource' | 'uoaAssuranceCredential'
-  >,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: ExecutorCommandCreateInput,
 ): Promise<void> => {
-  await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload)
+  await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload, input.actorContext)
   await touchExecutorConversationLeaseForBinding(prisma, input.bindingId)
   await prisma.executorCommand.create({
     data: {
@@ -145,7 +141,7 @@ export const pollExecutorCommandInTransaction = async (
     // a refusal is its result, stated in words the model can pass on, and never
     // a poll failure that would hold every later command behind it.
     try {
-      await assertExecutorMcpCallPayload(tx, command.bindingId, payload)
+      await assertExecutorMcpCallPayload(tx, command.bindingId, payload, prepared?.actorContext)
     } catch (error) {
       if (!(error instanceof ExecutorError) || !REFUSED_AT_DELIVERY.has(error.code)) throw error
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, {

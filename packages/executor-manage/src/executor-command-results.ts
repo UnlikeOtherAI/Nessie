@@ -13,6 +13,7 @@ import {
   executorCommandDigest,
 } from './executor-command-codec.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { admitExecutorSessionStart, type PreparedExecutorSessionStartAdmission } from './executor-private-session-admission.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -60,6 +61,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
   executorId: string,
   receiptInput: unknown,
   result: Record<string, unknown> | undefined,
+  preparedAdmission?: PreparedExecutorSessionStartAdmission | null,
 ): Promise<void> => {
   const receipt = ExecutorCommandReceiptSchema.parse(receiptInput)
   const resultDigest = checkResult(receipt, result)
@@ -92,6 +94,9 @@ export const recordExecutorCommandReceiptInTransaction = async (
         'A completed executor command cannot receive a different result.',
       )
     }
+    if (receipt.state === 'result_acknowledged' && result) {
+      await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, result, preparedAdmission)
+    }
     return
   }
   if (!validTransition(command.state, receipt.state)) {
@@ -119,6 +124,9 @@ export const recordExecutorCommandReceiptInTransaction = async (
       state: receipt.state,
     },
   })
+  if (receipt.state === 'result_acknowledged' && result) {
+    await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, result, preparedAdmission)
+  }
   let terminalSessionState: 'attention' | 'failed' | 'stopped' | null = null
   const sessionId = command.binding.sessionId
   if (receipt.state === 'result_acknowledged' && sessionId) {

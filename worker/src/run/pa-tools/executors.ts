@@ -9,69 +9,18 @@ import {
   prepareExecutorWorkspacePromotion,
   type ExecutorAccessChange,
 } from '@nessie/executor-manage'
-import { formatExecutorTicketWork } from '@nessie/team-admin'
+import { formatExecutorTicketWork, prepareExecutorAssignmentRoster } from '@nessie/team-admin'
+import { requireDelegatedExecutorSurface } from './executor-human-surface.js'
 import { writeAuditEntry } from '@nessie/db'
 import {
   ImplementedExecutorOperationKeySchema,
-  parseAgentId,
-  parseUserId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { runDelegatesToRequestingPerson } from '../delegated-identity.js'
-import { requireActingUserId } from './access.js'
 import { postAgentCard } from './agent-card-post.js'
 import { postExecutorAccessCard } from './executor-access-card.js'
 import { formatSection } from './tool-output.js'
-
-/**
- * The surface an executor tool may act on: a run that delegates to the person
- * it is talking to, in that person's own private room.
- *
- * It used to be keyed on `agentKind === 'personal_assistant'` plus the PA's own
- * channel type. That is the defect `runDelegatesToRequestingPerson` was written
- * to remove — the Agent Designer is `agentKind: 'shared'` and delegates just as
- * completely inside its own home DM, so keying on the kind made the whole
- * executor estate invisible to it with no failing check anywhere.
- *
- * The predicate replaces the kind test, NOT the equality test below it. Both
- * arms of the predicate are surface-keyed, so a shared channel and a
- * non-delegating agent are still refused; `originatingUserId === actingUserId`
- * is what additionally refuses an unattended run, which has no requester to act
- * as and must never reconstruct one.
- */
-const requireDelegatedExecutorSurface = (
-  context: BuiltinToolRuntimeContext,
-): AuthorizedActionContext => {
-  const userId = requireActingUserId(context)
-  const runContext = context.runContext
-  if (
-    !runContext
-    || !runDelegatesToRequestingPerson({
-      agentKind: runContext.agent.agentKind,
-      dmKey: runContext.channel.dmKey,
-      organizationId: runContext.channel.organizationId,
-      systemChannelType: runContext.channel.systemChannelType,
-      systemSlug: runContext.agent.systemSlug,
-    })
-    || context.run.originatingUserId !== userId
-  ) {
-    throw new Error(
-      'Executor management is available only in the requesting user’s own private '
-      + 'conversation with an assistant that acts with their authority.',
-    )
-  }
-  return {
-    ...context.actorContext,
-    actor: { actorId: parseUserId(userId), actorType: 'user' },
-    actionContext: {
-      ...context.actorContext.actionContext,
-      agentId: parseAgentId(context.agentId),
-      effectiveUserId: parseUserId(userId),
-    },
-  }
-}
 
 const requireId = (value: unknown, name: string): string => {
   if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
@@ -215,11 +164,13 @@ const prepare = async (
   executorId: string,
   change: ExecutorAccessChange,
 ): Promise<ToolExecutionResult> => {
-  const actorContext = requireDelegatedExecutorSurface(context)
+  const actorContext = await requireDelegatedExecutorSurface(context)
+  const people = change.kind === 'private_assignment'
+    ? await prepareExecutorAssignmentRoster(context.prisma, actorContext) : undefined
   const prepared = await prepareExecutorAccessChange(context.prisma, actorContext, {
     executorId,
     change,
-  })
+  }, people)
   await auditPreparedAccessChange(context, actorContext, prepared)
   if (change.kind === 'agent_executor_access' && change.state === 'allowed') {
     await postExecutorAccessCard(context, actorContext, { ...prepared, agentId: change.agentId })
@@ -256,7 +207,7 @@ const prepare = async (
 export const runExecutorListTool = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<ToolExecutionResult> => {
-  const actorContext = requireDelegatedExecutorSurface(context)
+  const actorContext = await requireDelegatedExecutorSurface(context)
   const executors = await listVisibleExecutors(context.prisma, actorContext)
   return {
     inputSummary: '',
@@ -273,11 +224,12 @@ export const runExecutorInspectTool = async (
   context: BuiltinToolRuntimeContext,
   input: { executorId: unknown },
 ): Promise<ToolExecutionResult> => {
-  const actorContext = requireDelegatedExecutorSurface(context)
+  const actorContext = await requireDelegatedExecutorSurface(context)
   const executorId = requireId(input.executorId, 'executorId')
+  const people = await prepareExecutorAssignmentRoster(context.prisma, actorContext)
   const [found, access] = await Promise.all([
     getExecutorForUser(context.prisma, actorContext, executorId),
-    getExecutorAccessView(context.prisma, actorContext, executorId),
+    getExecutorAccessView(context.prisma, actorContext, executorId, people),
   ])
   if (!found) throw new Error('Executor not found.')
   const descriptorRevisions = access?.canManage
@@ -312,7 +264,7 @@ export const runExecutorInspectTool = async (
 export const runExecutorPairTool = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<ToolExecutionResult> => {
-  requireDelegatedExecutorSurface(context)
+  await requireDelegatedExecutorSurface(context)
   return {
     inputSummary: '',
     outputPreview:
@@ -435,7 +387,7 @@ export const runExecutorWorkspacePromotionPrepareTool = async (
   context: BuiltinToolRuntimeContext,
   input: { reviewCommandId: unknown },
 ): Promise<ToolExecutionResult> => {
-  const actorContext = requireDelegatedExecutorSurface(context)
+  const actorContext = await requireDelegatedExecutorSurface(context)
   const encryptionSecret = context.executorCommandEncryptionSecret
   if (!encryptionSecret) {
     throw new Error('Executor promotion review is unavailable because encrypted executor receipt access is not configured.')
