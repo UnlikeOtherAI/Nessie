@@ -1,5 +1,15 @@
 # Executor focused gates
 
+- T03C finite authority uses `test:executor-private-assignments` on executor-manage
+  and public executor through Turbo, concurrency one, with a dedicated migrated
+  `DATABASE_URL`. The registered `executor-session-boundary-postgres.test.ts`
+  exercises signed command/view checks with real captured admissions, A1 after
+  A0 collection, replaced demand and epoch withdrawal. The public render-free
+  tests cover strict scopes, digest projection and pre-sidecar result rejection.
+  API's existing custody-route gate includes the owning viewer and signed
+  authority routes. These registrations are not qualification; original native
+  catalog admission/order and installed host execution remain separate evidence.
+
 - DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.

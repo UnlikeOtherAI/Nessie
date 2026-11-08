@@ -119,6 +119,8 @@ export const verifyExecutorSessionCommandAuthority = async (
   if (selected.operation !== 'session_list' && selected.operation !== 'session_start'
     && (!record(args.arguments) || args.arguments.sessionId !== selected.admissions[0]?.sessionId)) throw denied()
   for (const row of selected.admissions) {
+    await db.$queryRaw(Prisma.sql`SELECT session_id FROM executor_private_session_admissions
+      WHERE executor_id = ${row.executorId}::uuid AND session_id = ${row.sessionId}::uuid FOR SHARE`)
     if (!await db.executorPrivateSessionAdmission.findFirst({ where: { executorId: row.executorId,
       generationId: row.originalOwnerGeneration, sessionId: row.sessionId, ownerKey: row.ownerKey,
       commandId: row.startCommandId, evidenceDigest: row.evidenceDigest } })) throw denied()

@@ -3,8 +3,38 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { executorCustodyHttpFixture } from './support/executor-custody-http-fixture.js'
 import { mintPrivateAssignmentProof } from '../../packages/executor-manage/test/private-assignment-fixture.js'
+import { executorCodingSessionResultScope } from '@nessie/schemas'
+import { executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
 
 if (!process.env.DATABASE_URL) throw new Error('ORIGINAL_CUSTODY_HTTP_REQUIRES_ISOLATED_DATABASE')
+
+test('owning HTTP viewer route issues a finite signed lease and refuses replaced demand at publication', async () => {
+  const f = await executorCustodyHttpFixture()
+  try {
+    const started = await f.start()
+    const phone = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
+    f.as(phone)
+    const path = `/api/executors/${f.executorId}/coding-sessions/${started.sessionId}/view?conversation=1`
+    const view = await f.app.inject({ method: 'GET', url: path })
+    assert.equal(view.statusCode, 200, view.body)
+    const offers = await f.report([])
+    const scope = offers.requests[0]!.codingSessionAuthority!
+    const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), commandId: scope.commandId,
+      selectionDigest: executorCommandDigest(executorCodingSessionResultScope(scope)), kind: 'view', phase: 'execute',
+      observedAt: new Date().toISOString(), requestNonce: randomUUID() }
+    const checked = await f.app.inject({ method: 'POST', url: '/api/executor-daemon/session-authority',
+      payload: { ...payload, signature: f.signControl('session_authority', payload) } })
+    assert.equal(checked.statusCode, 200, checked.body)
+    assert.equal(checked.json().data.purpose, 'read')
+    assert.deepEqual(executorCodingSessionResultScope(checked.json().data.authority), executorCodingSessionResultScope(scope))
+    const replaced = await f.app.inject({ method: 'GET', url: path })
+    assert.equal(replaced.statusCode, 200, replaced.body)
+    const publish = { ...payload, phase: 'publish', requestNonce: randomUUID(), observedAt: new Date().toISOString() }
+    const refused = await f.app.inject({ method: 'POST', url: '/api/executor-daemon/session-authority',
+      payload: { ...publish, signature: f.signControl('session_authority', publish) } })
+    assert.notEqual(refused.statusCode, 200)
+  } finally { await f.cleanup() }
+})
 
 test('real sessions HTTP/realtime admit the same original human on A0 and unrelated phone A1 without custody renewal', async () => {
   const f = await executorCustodyHttpFixture()
