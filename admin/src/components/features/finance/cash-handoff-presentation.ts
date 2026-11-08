@@ -13,8 +13,8 @@ export const cashButton = (id: string, key: string, route: string): MockNode => 
   ...financeButton(id, key, route), props: { labelKey: `cashJoins.${key}`, variant: 'secondary' },
 })
 const evidenceRow = (receipt: ReceiptRecord, id: string, route: string): MockNode => financeRecordRow(id,
-  `${receipt.values.supplier} · ${receipt.values.reference
-    || receipt.sources.find(item => item.id === receipt.sourceId)?.filename || ''}`,
+  [receipt.values.supplier, receipt.values.reference
+    || receipt.sources.find(item => item.id === receipt.sourceId)?.filename || ''].filter(Boolean).join(' · '),
   `${receipt.values.date} · ${receipt.status}`,
   receiptMoney(receipt.values.total, receipt.values.currency), route)
 const controls = (screen: MockScreen): MockNode[] => {
