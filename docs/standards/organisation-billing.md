@@ -9,6 +9,12 @@ Existing recurring add-ons remain on this home as an independently loaded UOA
 organisation projection. Their checkout and cancellation use the same financial
 actor, lifecycle key, strict schema family and original displayed context.
 Add-on query caches also include the displayed mode, epoch and revision.
+The private add-on read carries that exact displayed organisation/mode/epoch/revision.
+After loading it, the API rechecks current UOA manager authority and financial
+scope before publishing; the browser also rejects an opposing collection mode.
+The retired team `GET /api/billing/credits` and `/api/billing/statement` routes
+are absent. Current credits and bills come only from the manager-authorized
+organisation overview.
 
 ## Authority and financial scope
 
@@ -117,6 +123,11 @@ at read time and are visible across the organisation; their origin team is not
 an access filter. An authority outage hides those alerts while the rest of the
 bell remains usable. Missing product references produce an honest undelivered
 result and a retryable Ask control.
+
+While the shell or shortage recovery is active, the lightweight capability
+decision refreshes every minute, including successful member decisions. It
+pauses in the background. A promotion can expose the manager doorway and a
+demotion removes cached financial controls without navigation or refocusing.
 
 The shell, overview and embedded funding recovery read the organisation overview,
 not the legacy team credits projection. UOA alone supplies attention facts;

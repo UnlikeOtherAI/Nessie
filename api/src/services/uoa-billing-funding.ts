@@ -14,6 +14,7 @@ import {
   type BillingCreditFundingRequestV1,
   type BillingHostedRedirectResponse,
   type BillingOrganisationFinancialTypes as Financial,
+  type BillingOrganisationFinancialScopeV1,
 } from '@unlikeotherai/billing-statement-protocol'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -40,7 +41,8 @@ import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
 import { recordUoaBillingFundingRequest } from './uoa-billing-alerts.js'
 import { parseBillingCreditFundingRequestV1 } from './uoa-billing-protocol.js'
 import { displayedBillingActionBody, type DisplayedBillingAction } from './uoa-billing-displayed-action.js'
-import { confirmedOrganisationSection, loadUoaBillingOrganisationOverview } from './uoa-billing-organisation.js'
+import { confirmedOrganisationSection, loadUoaBillingOrganisationOverview,
+  loadUoaBillingOrganisationCapabilities } from './uoa-billing-organisation.js'
 import { parseOrganisationFinancial } from './uoa-billing-organisation-protocol.js'
 
 const NESSIE_PRODUCT = 'nessie'
@@ -127,8 +129,29 @@ export const getUoaBillingRecurringAddons = async (
   prisma: BillingFundingPrisma,
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
-): Promise<Financial['addons_response']> =>
-  managerAddons(await loadRecurringAddons(await createUoaOrganisationBillingClient(prisma, actorContext, deps)))
+  displayedScope?: BillingOrganisationFinancialScopeV1,
+): Promise<Financial['addons_response']> => {
+  if (!displayedScope) throw new UoaBillingError('BILLING_CONTEXT_REQUIRED', 'Refresh billing options first.', 409)
+  const client = await createUoaOrganisationBillingClient(prisma, actorContext, deps)
+  const addons = managerAddons(await loadRecurringAddons(client))
+  // The final lightweight read is the publication point. A mode round-trip
+  // still changes the revision, so an intervening change cannot pass this check.
+  const capability = await loadUoaBillingOrganisationCapabilities(client)
+  if (!capability.capabilities.can_manage_billing || !capability.capabilities.can_view_billing
+    || !capability.financial_scope) {
+    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation and team admins can view billing.', 403)
+  }
+  const current = capability.financial_scope
+  const mode = displayedScope.mode === 'live' ? 'live' : 'test'
+  if (current.organisation_id !== displayedScope.organisation_id || current.mode !== displayedScope.mode
+    || current.epoch !== displayedScope.epoch || current.revision !== displayedScope.revision
+    || (addons.collection.stripe_mode !== null && addons.collection.stripe_mode !== mode)
+    || (addons.collection.stripe_mode === null && addons.offers.some((offer) =>
+      offer.actions.some((action) => action.enabled)))) {
+    throw new UoaBillingError('BILLING_CONTEXT_STALE', 'Review the updated billing options.', 409)
+  }
+  return addons
+}
 
 const isManagerAddons = (
   addons: Financial['addons_response'],
