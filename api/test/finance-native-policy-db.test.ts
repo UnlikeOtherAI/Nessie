@@ -11,7 +11,7 @@ const dbAvailable = Boolean(process.env.DATABASE_URL
   && new URL(process.env.DATABASE_URL).pathname.includes('clients_finance'))
 const dbTest = dbAvailable ? test : test.skip
 const matrix = {
-  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign'],
+  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
 } as const

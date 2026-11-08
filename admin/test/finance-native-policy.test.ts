@@ -6,7 +6,7 @@ import { POLICY_RESOURCE_TYPES, policyActionsFor, isTeamFinanceRule, isNativeFin
   policyRuleBody, type CreateRuleInput } from '../src/facades/policy/form'
 
 const matrix = {
-  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign'],
+  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
 } as const

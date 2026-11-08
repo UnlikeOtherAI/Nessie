@@ -15,7 +15,7 @@ import type { CreateRuleInput } from '../src/facades/policy/form'
 import type { PolicyRule } from '../src/facades/policy/hooks'
 
 const matrix = {
-  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign'],
+  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
 } as const
@@ -113,7 +113,7 @@ test('Access rules uses the existing dialog for every native pair, translated la
     await ui.waitFor(() => Boolean(ui.dialog()))
     assert.ok(ui.dialog()!.textContent?.includes('Finance settlements.Link'))
     assert.equal(ui.dialog()!.textContent?.includes('finance_settlement'), false)
-    assert.equal(ui.state.calls.length, 13, 'opening Delete confirmation has no policy effect')
+    assert.equal(ui.state.calls.length, 14, 'opening Delete confirmation has no policy effect')
   } finally { await ui.close() }
 })
 
