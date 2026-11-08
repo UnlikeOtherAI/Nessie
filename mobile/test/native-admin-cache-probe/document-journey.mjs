@@ -46,7 +46,7 @@ try {
   try {
     await page.waitForFunction(() => documentProbeState.module && documentProbeState.lazyModule
       && documentProbeState.worker && documentProbeState.css && documentProbeState.image
-      && documentProbeState.wasm && documentProbeState.cycle && (documentProbeState.worklet || documentProbeState.workletError), null, {timeout:10000})
+      && documentProbeState.wasm && documentProbeState.cycle && documentProbeState.frame && (documentProbeState.worklet || documentProbeState.workletError), null, {timeout:10000})
   } catch (error) {
     process.stdout.write(JSON.stringify(await page.evaluate(() => globalThis.documentProbeState)) + '\n')
     throw error
@@ -56,6 +56,7 @@ try {
   assert.equal(result.boot, 'classic-before-module')
   assert.equal(result.keyRetained, 'cached-lazy-loaded')
   assert.equal(result.wasm, true)
+  assert.equal(result.frame, true)
   assert.equal(result.worklet, true)
   assert.equal(result.cycle, 'cycle-retained')
   assert.equal(result.lazyModule, 'cached-lazy-loaded')
