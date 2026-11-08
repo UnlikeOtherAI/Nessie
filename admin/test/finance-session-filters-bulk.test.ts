@@ -201,6 +201,15 @@ test('empty selection, archived/invalid categories, stale team epochs and Cancel
 })
 
 test('C02-003 join: receipt bulk uses immutable selections, current categories and live lock gates', () => {
+  const picker = nodes(projectFinanceRecords(screens.receipt_bulk!, 'receipt_bulk', initial()).content)
+    .filter(node => node.component === 'checkbox')
+  assert.ok(picker.some(node => String(node.props?.labelSuffix).includes('OfficeLab.pdf')))
+  assert.ok(!picker.some(node => node.id === 'collection-select:receipts:office-email'))
+  const separated = initial()
+  separated.records.receipts.duplicate.kind = 'separate'
+  const separatePicker = nodes(projectFinanceRecords(screens.receipt_bulk!, 'receipt_bulk', separated).content)
+    .filter(node => node.component === 'checkbox')
+  assert.ok(separatePicker.some(node => String(node.props?.labelSuffix).includes('OfficeLab-email.pdf')))
   let session = select(initial(), 'receipts', ['harbour', 'eurotrain'])
   session = run(session, 'receipt_bulk', 'button_547').session
   session = edit(session, 'bulk_category', { select_551: 'Other expenses' })
