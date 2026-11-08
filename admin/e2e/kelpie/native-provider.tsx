@@ -5,7 +5,8 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 
 declare global {
   interface Window {
-    __kelpieFixture: { grants: number; person: (value: string | null) => void; team: (value: string) => void; release: () => void }
+    __kelpieFixture: { grants: number; person: (value: string | null) => void;
+      team: (value: string) => void; release: () => void }
   }
 }
 
@@ -30,6 +31,6 @@ export const KelpieNativeFixtureProvider = ({ children }: { children: ReactNode 
       resource: 'https://api.nessie.works/api/kelpie/connect' }
   } } as unknown as ApiClient
   return <AuthSessionContext.Provider value={auth}><ApiClientProvider client={api}>
-    <NativeKelpieBridge />{children}
+    <NativeKelpieBridge /><span hidden data-testid="fixture-person">{person}</span>{children}
   </ApiClientProvider></AuthSessionContext.Provider>
 }
