@@ -24,7 +24,13 @@ lifetime also expires when a retained task background becomes inactive.
 
 The combined Turbo Finance gate passes 236 unit cases with zero failures/skips
 and no database coverage. Focused Finance/test/page/FormActions ESLint passes.
-Strict UI types and combined browser/file-download acceptance remain pending.
+Strict UI types pass at clean `62f66f4daf`, alongside 30 cash flows/60 captures,
+82 collection receipts and 52 report receipts at 1280/390. The agent replay
+verified the report request, source identity and actual CSV downloads, then
+found duplicate input IDs between retained background records and a selection
+dialog. Inactive backgrounds now namespace their input, label, help and error
+IDs; active field addresses remain stable. The replay asserts ID uniqueness
+and uses accessible checkbox labels. Full agent/download acceptance is pending.
 The isolated worker's evidence is indexed in [agent exports](agent-exports.md),
 including its exact exercised revision and supported CSV/JSON byte profiles.
 

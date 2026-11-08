@@ -37,6 +37,8 @@ export type MockScreen = {
 }
 export type MockRuntime = {
   screenId?: string
+  /** Retained inert backgrounds keep distinct label/help/error IDs from the active screen. */
+  fieldIdPrefix?: string
   state: MockState
   fields: Record<string, string>
   fieldErrors?: Record<string, string | FinanceFieldIssue>

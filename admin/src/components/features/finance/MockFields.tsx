@@ -10,14 +10,14 @@ export const MockFields = ({ node, props, runtime }: {
 }) => {
   const { t } = useTranslation('finance')
   const label = (props.labelKey ? t(mockText(props.labelKey)) : mockText(props.label)) + mockText(props.labelSuffix)
-  const id = `finance-${node.id}`
+  const id = `finance-${runtime.fieldIdPrefix ?? ''}${node.id}`
   const value = props.readOnly && props.value !== undefined ? mockText(props.value)
     : runtime.fields[node.id] ?? mockText(node.component === 'textarea' ? props.value : props.value ?? props.placeholder)
   const change = (next: string) => runtime.field(node.id, next)
   const invalid: Record<string, string> = { input_2403: 'scheduleInterval', input_2405: 'scheduleEnd' }
   const issue = runtime.fieldErrors?.[node.id]
   const errorKey = typeof issue === 'string' ? issue : issue?.key
-  const errorField = typeof issue === 'object' ? issue.group : id
+  const errorField = typeof issue === 'object' ? `${runtime.fieldIdPrefix ?? ''}${issue.group}` : id
   const error = props.errorKey ? t(mockText(props.errorKey)) : errorKey
     ? t(errorKey.includes('.') ? errorKey : `validation.${errorKey}`)
     : invalid[node.id] ? t(`validation.${invalid[node.id]}`) : undefined

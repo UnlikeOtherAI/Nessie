@@ -97,6 +97,8 @@ export const runAgentExportsFlows = async ({ page, width, screen, wait, click, r
   await click('Save changes'); await wait('receipt_saved')
   await menu('Receipts'); await page.getByLabel('Search receipts', { exact: true }).fill('')
   await click('Select receipts'); await wait('receipt_bulk'); await chosen([])
+  const fieldIds = await page.locator('[id^="finance-"]').evaluateAll(nodes => nodes.map(node => node.id))
+  assert.equal(new Set(fieldIds).size, fieldIds.length, 'retained background and task fields have distinct IDs')
   await page.getByRole('button', { name: 'Ask about selected receipts', exact: true }).click()
   await wait('receipt_bulk'); await page.getByRole('alert').waitFor(); await capture('selection-empty')
   await chosen(['OfficeLab', 'Eurotrain'])
