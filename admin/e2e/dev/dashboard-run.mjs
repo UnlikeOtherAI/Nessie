@@ -54,7 +54,7 @@ try {
     const claude = page.getByTestId('dashboard-account').filter({ hasText: 'owner@example.test' }).filter({ hasText: 'Claude' })
     assert.equal(await claude.count(), 1)
     assert.match(await claude.innerText(), /Studio Mac · Maxis/)
-    assert.equal(await page.locator('.monitor-ci-pull').count(), 1, 'One PR shared by two computers appears once')
+    assert.equal(await page.locator('.monitor-ci').count(), 0, 'CI has its own page')
     for (const layout of ['1a', '1b', '1c']) {
       await page.getByTestId(`dashboard-layout-${layout}`).click()
       await settleLayout(page, layout)

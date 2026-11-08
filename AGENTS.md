@@ -947,4 +947,4 @@ recovery and current acceptance gaps follow
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
 Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).
 
-Live computer readings, account pooling and the three layouts follow [the dashboard guide](docs/testing/computer-dashboard.md); native history and input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).
+Live computer readings, account pooling, the three layouts and the separate Failing CI page follow [the dashboard guide](docs/testing/computer-dashboard.md); native history and input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).
