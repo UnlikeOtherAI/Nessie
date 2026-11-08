@@ -11,7 +11,7 @@ import android.webkit.WebView
 /** Runs in :kelpie before Application.onCreate and before any SDK WebView API. */
 class KelpieWebViewProvider : ContentProvider() {
     override fun onCreate(): Boolean {
-        check(Build.VERSION.SDK_INT >= 28) { "The browser process requires Android 28" }
+        if (Build.VERSION.SDK_INT < 28) error("The browser process requires Android 28")
         val owner = checkNotNull(context)
         check(Application.getProcessName() == owner.packageName + ":kelpie")
         // Android requires a different directory for each process using WebView.

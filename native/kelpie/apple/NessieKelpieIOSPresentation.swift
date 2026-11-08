@@ -37,9 +37,9 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
         await withCheckedContinuation { continuation in
             presenter.present(navigation, animated: true) { continuation.resume() }
         }
-        guard self.navigation === navigation, navigation.presentingViewController != nil else {
-            throw KelpieUOASession.Failure(status: 503)
-        }
+        // An external scene can connect while the local presentation animation is pending.
+        // A move of this same controller is a successful presentation, not a terminal close.
+        guard isPresented(session) else { throw KelpieUOASession.Failure(status: 503) }
     }
 
     func connected(_ scene: UIWindowScene) {
@@ -74,6 +74,13 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
         browser?.detach()
         browser = nil
         hideLocal()
+    }
+
+    private func isPresented(_ session: KelpieBrowserSession) -> Bool {
+        guard let browser, browser.session === session,
+              let window = browser.viewController.viewIfLoaded?.window, !window.isHidden else { return false }
+        if let externalScene, window.windowScene === externalScene { return true }
+        return window === mainWindow && navigation?.presentingViewController != nil
     }
 
     private func hideLocal() {
