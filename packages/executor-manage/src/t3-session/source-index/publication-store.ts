@@ -1,4 +1,4 @@
-import { Prisma, type ExecutorT3CatalogPublication } from '@prisma/client'
+import type { Prisma, ExecutorT3CatalogPublication, ExecutorT3CatalogEntry } from '@prisma/client'
 import { requireT3 } from '../broker/validation.js'
 import { lockT3Source } from './currentness.js'
 import { requireT3CatalogOrder, t3CatalogDigest,
@@ -33,6 +33,28 @@ const receipt = (row: ExecutorT3CatalogPublication) => ({ publicationId: row.id,
   captureGeneration: row.captureGeneration, selectionKey: row.selectionKey,
   nextPage: row.nextPage, nextEntry: row.nextEntry, totalPages: row.totalPages, totalEntries: row.totalEntries })
 
+async function requireCapturedEntries(tx: Prisma.TransactionClient, row: ExecutorT3CatalogPublication,
+  entries: readonly Pick<ExecutorT3CatalogEntry, 'threadId' | 'sourceState'>[],
+  phase: 'page' | 'completion') {
+  const sources = await tx.executorT3SessionSource.findMany({ where: { executorId: row.executorId,
+    environmentId: row.environmentId, physicalRootKey: row.physicalRootKey,
+    threadId: { in: [...new Set(entries.map(entry => entry.threadId))] },
+  }, select: { threadId: true, captureGeneration: true, sourceHighWater: true, captureDigest: true,
+    sourceState: true, importState: true, legacyHydratedGeneration: true } })
+  const byId = new Map(sources.map(source => [source.threadId, source]))
+  for (const entry of entries) {
+    const source = byId.get(entry.threadId)
+    requireT3(source && source.captureGeneration === row.captureGeneration
+      && source.sourceHighWater === row.sourceHighWater && source.captureDigest === row.snapshotDigest,
+    'T3_CATALOG_SOURCE_NOT_CAPTURED')
+    requireT3(source.sourceState === entry.sourceState,
+      phase === 'page' ? 'T3_CATALOG_SOURCE_STATE_CONFLICT' : 'T3_CATALOG_SOURCE_NOT_CAPTURED')
+    if (entry.sourceState !== 'deleted') requireT3(source.importState === 'history_ready'
+      && source.legacyHydratedGeneration === row.captureGeneration,
+    phase === 'page' ? 'T3_CATALOG_SOURCE_NOT_HYDRATED' : 'T3_CATALOG_SOURCE_NOT_CAPTURED')
+  }
+}
+
 export async function writeT3CatalogPageInTransaction(tx: Prisma.TransactionClient,
   input: T3CatalogPublicationRecord, page: T3CatalogPageInput, digest = t3CatalogDigest(page)) {
   const row = await publication(tx, input)
@@ -52,20 +74,7 @@ export async function writeT3CatalogPageInTransaction(tx: Prisma.TransactionClie
   } })
   requireT3(row.nextEntry === 0 || last, 'T3_CATALOG_PAGE_GAP')
   requireT3CatalogOrder(page.entries, last)
-  const ids = [...new Set(page.entries.map(entry => entry.threadId))]
-  const sources = await tx.executorT3SessionSource.findMany({ where: { executorId: input.executorId,
-    environmentId: input.environmentId, physicalRootKey: input.physicalRootKey, threadId: { in: ids },
-  } })
-  const byId = new Map(sources.map(source => [source.threadId, source]))
-  for (const entry of page.entries) {
-    const source = byId.get(entry.threadId)
-    requireT3(source && source.captureGeneration === input.captureGeneration
-      && source.sourceHighWater === row.sourceHighWater && source.captureDigest === row.snapshotDigest,
-    'T3_CATALOG_SOURCE_NOT_CAPTURED')
-    requireT3(source.sourceState === entry.sourceState, 'T3_CATALOG_SOURCE_STATE_CONFLICT')
-    if (entry.sourceState !== 'deleted') requireT3(source.importState === 'history_ready'
-      && source.legacyHydratedGeneration === input.captureGeneration, 'T3_CATALOG_SOURCE_NOT_HYDRATED')
-  }
+  await requireCapturedEntries(tx, row, page.entries, 'page')
   await tx.executorT3CatalogPage.create({ data: { publicationId: row.id, pageOrdinal: page.pageOrdinal,
     digest, firstEntry: page.firstEntry, entryCount: page.entries.length } })
   await tx.executorT3CatalogEntry.createMany({ data: page.entries.map((entry, index) => ({ ...entry,
@@ -88,23 +97,26 @@ export async function completeT3CatalogPublicationInTransaction(tx: Prisma.Trans
   requireT3(pages === row.totalPages && entries === row.totalEntries, 'T3_CATALOG_INCOMPLETE')
   // Even completed replay rechecks current capture evidence. A stale receipt
   // cannot resurrect visibility after replacement, lost hydration or revocation.
-  const invalid = await tx.$queryRaw<{ found: number }[]>(Prisma.sql`
-    SELECT 1 AS found FROM executor_t3_catalog_entries c JOIN executor_t3_session_sources s
-      ON (s.executor_id, s.environment_id, s.thread_id) = (c.executor_id, c.environment_id, c.thread_id)
-    WHERE c.publication_id = ${row.id}::uuid AND (s.physical_root_key IS DISTINCT FROM ${row.physicalRootKey}
-      OR s.capture_generation IS DISTINCT FROM ${row.captureGeneration}
-      OR s.source_high_water IS DISTINCT FROM ${row.sourceHighWater}
-      OR s.capture_digest IS DISTINCT FROM ${row.snapshotDigest} OR s.source_state <> c.source_state
-      OR (s.source_state <> 'deleted' AND (s.legacy_hydrated_generation IS DISTINCT FROM ${row.captureGeneration}
-        OR s.import_state <> 'history_ready'))) LIMIT 1`)
-  requireT3(invalid.length === 0, 'T3_CATALOG_SOURCE_NOT_CAPTURED')
+  // Explicit batches avoid a stale-statistics nested-loop plan that scanned all
+  // source rows once per catalog entry. The source lock stays held throughout;
+  // neither validation nor completion releases or renews publication authority.
+  for (let first = 0; first < row.totalEntries; first += 500) {
+    const batch = await tx.executorT3CatalogEntry.findMany({ where: {
+      publicationId: row.id, ordinal: { gte: first, lt: first + 500 },
+    }, orderBy: { ordinal: 'asc' }, select: { ordinal: true, threadId: true, sourceState: true } })
+    requireT3(batch.length === Math.min(500, row.totalEntries - first)
+      && batch.every((entry, index) => entry.ordinal === first + index), 'T3_CATALOG_INCOMPLETE')
+    await requireCapturedEntries(tx, row, batch, 'completion')
+  }
   if (row.scope === 'source') {
-    const unseen = await tx.$queryRaw<{ found: number }[]>(Prisma.sql`
-      SELECT 1 AS found FROM executor_t3_session_sources s WHERE s.executor_id = ${row.executorId}::uuid
-      AND s.environment_id = ${row.environmentId} AND s.physical_root_key = ${row.physicalRootKey}
-      AND s.source_state <> 'deleted' AND NOT EXISTS (SELECT 1 FROM executor_t3_catalog_entries c
-        WHERE c.publication_id = ${row.id}::uuid AND c.thread_id = s.thread_id) LIMIT 1`)
-    requireT3(unseen.length === 0, 'T3_CATALOG_UNSEEN_SOURCES')
+    // Every distinct published member was checked above against this exact
+    // source. Equal live cardinality therefore proves no live member is unseen.
+    const [sourceCount, publishedCount] = await Promise.all([
+      tx.executorT3SessionSource.count({ where: { executorId: row.executorId, environmentId: row.environmentId,
+        physicalRootKey: row.physicalRootKey, sourceState: { not: 'deleted' } } }),
+      tx.executorT3CatalogEntry.count({ where: { publicationId: row.id, sourceState: { not: 'deleted' } } }),
+    ])
+    requireT3(sourceCount === publishedCount, 'T3_CATALOG_UNSEEN_SOURCES')
     await tx.executorT3SourceRoot.update({ where: { executorId_physicalRootKey: {
       executorId: row.executorId, physicalRootKey: row.physicalRootKey,
     } }, data: { legacyHydratedGeneration: row.captureGeneration, catalogCompleteGeneration: row.captureGeneration } })

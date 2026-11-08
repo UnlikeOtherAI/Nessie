@@ -13,31 +13,40 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed before the latest cold-port followup | Combined runtime extraction; manifest `47e16c5fe007e44e7253c150ae5ee6b1390e47bf51bed98c379b947a7b7c3a58` |
+| Strict original engine build | Passed | Combined runtime extraction; manifest `345b17a5cbf8913815ac1b482393e72d7612994e0b905bea9d2c1fe14323b9be` |
 | Engine and client focused Turbo suites | 11 engine and 20 client tests passed; zero skips | Original SQLite migrations, history paging, replay, pruning, reopen, package consumers and browser client behavior |
-| Windows service `cargo check --locked` | Passed | Public `ea74232e550657a57efc9169d0d198ef40e094e5`, including SYSTEM session host and held source snapshot |
-| Native helper `cargo check --locked` | Passed | Same public revision; later finite provider/frame changes require another check |
+| Windows service `cargo check --locked` | Passed | Public `a8c282ad3d8666396262c2383391c6ce60eae88c`, including SYSTEM session host, provider homes and finite frame/effect producer |
+| Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
 | Translation lint | Passed in all seven locales | Integrated enrollment UI and catalog strings |
 | Navigation surface gate | Passed; seven regression tests, zero skips | 204 classified routes and existing route-action rules |
-| Prisma generation and migration deploy | Passed through 760 migrations | Dedicated local API database; includes original-session authority `11000`, immutable frames `11001` and UOA grant guard `11002` |
+| Prisma generation and migration deploy | Passed through 761 migrations | Dedicated local API database; includes original-session authority `11000`, immutable frames `11001`, UOA grant guard `11002` and cold inspection registry `11003` |
 | Executor management package build | Passed after 12 dependency builds | Strict declarations; named authority/lease/broker types, original ID codecs and original ISO date cursor |
 | Frame/backend prerequisite build | Passed; 13 tasks | Strict executor-manage, source contracts, protocol and schemas after frame/reconciliation integration |
 | Environment authority Turbo suite | 32 passed, zero skips | Actual isolated PostgreSQL; issuer/frame storage and cryptographic/seal boundaries |
 | Catalog Turbo suites | Four passed, zero skips | Management directory and shared catalog schema/projector |
-| Broker Turbo suite | Latest 42 passed, one failed; zero skips | The 5,101-entry completion query exceeded the default transaction timeout on rerun; initial run passed that case and exposed three corrected storage fixtures |
-| Retained-owner Turbo suite | Latest 17 passed, one failed; zero skips | Legacy diagnostic fixture correction still being qualified; canonical import fixtures passed |
-| Original native session authority Turbo suite | Eight passed, six failed; zero skips | Exposed an old operation-grant SQL membership-mirror guard and stale local-session fixtures; additive `11002` and fixture fixes require rerun |
+| Broker Turbo suite | 46 passed, zero skips | Includes unchanged 5,101-entry completion/paging under the default transaction timeout, immutable receipts and separate cold inspection routing |
+| Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
+| Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
+| Public signed-lane/effect Turbo suite | 16 passed, zero skips | Actual effect signatures, exact correlation, finite fragments and cold inspection ACK lifecycle |
+| Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
+| Private assignment/lifecycle Turbo suite | 34 passed, six failed; zero skips | Five durable reference/continuation invalidation failures assigned for additive repair; one foreign-executor fixture omitted its required pairing owner and is corrected for rerun |
+| Public private-assignment/byte Turbo suite | 34 passed, six failed; zero skips | All six failures occurred at the synthetic unspawned ChildProcess's absent stdio array; fixture initialization corrected, byte/ACK cases still require rerun |
+| Windows common Cargo suite | 54 passed, zero ignored | Actual Windows common schemas, signatures, custody and handle helpers |
+| Windows service Cargo suite | 62 passed, one failed; zero ignored | Real directory rename unexpectedly succeeded with metadata-only handles; directory share-accounting repair is awaiting combined rerun |
 | Selected Node runtime probe | Node 24.19.0 passed; installed Node 22.23.4 refused | Real SQLite denied-operation and transaction-state checks; no installation performed |
 
-The native compiler results precede the finite protected provider/frame producers.
-Those sources require combined compilation and installed verification. The full
-executor CLI build exposed declaration errors outside the smaller engine build;
-explicit original types are being integrated without widening service/error
-requirements. No CLI packaging pass is claimed yet.
+The current finite provider/frame sources compile in both Windows binaries.
+Native suites and installed verification remain separate. Full executor CLI and
+backend builds passed all 15 tasks, repeated after the cold inspection registry
+and lifecycle integration. The original manifest is now
+`345b17a5cbf8913815ac1b482393e72d7612994e0b905bea9d2c1fe14323b9be`;
+the 11 engine and 20 client cases passed again against it. No installed package
+or positive provider launch is claimed.
 
 Runtime packaging and executor CI/build jobs now require Node 24. Preparation
-probes the selected and copied binaries instead of treating a JavaScript target
-as API compatibility. The installed Node 22 runtime cannot qualify the new held
+probes the selected binary and pins the copied bytes by SHA-256 instead of treating a JavaScript target
+as API compatibility. The host-shaped fixture executes the staged runtime.
+The installed Node 22 runtime cannot qualify the new held
 SQLite reader. Existing signed installations remain unchanged.
 
 Fixture corrections preserve the actual boundaries: unknown legacy shares are
@@ -46,6 +55,20 @@ relay rows obey byte/expiry constraints, and local viewer tests create actual
 local team membership. The legacy retained diagnostic fake now honors the
 native selector's explicit T3 exclusion instead of manufacturing a matching row.
 No positive original-owner evidence is supplied by these fixtures.
+
+The catalog timeout was reproduced with `EXPLAIN (ANALYZE, BUFFERS)`: stale
+statistics selected an executor-only source index, removed 5,101 rows per outer
+entry, touched 32,156,906 buffers and took 8.887 seconds. Completion now reuses
+bounded 500-row source-evidence checks under the existing source lock. Distinct
+verified members plus equal live cardinality preserve the no-unseen-source
+condition. No timeout increase or total-entry cap is introduced. The unchanged
+5,101-entry regression passed in the next full broker suite.
+
+Production browser verification reached the genuine UOA sign-in page in a new
+headless preview tab. The profile has no signed-in Nessie/UOA session; no account,
+factor, enrollment or production session was created. The tab was closed. This
+is an access prerequisite check, not authenticated Dev acceptance or screenshot
+evidence for the changed screens.
 
 ## Isolated database
 
