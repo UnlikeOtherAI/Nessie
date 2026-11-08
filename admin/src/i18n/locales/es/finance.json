@@ -176,5 +176,24 @@
       "invalidRoute": "La dirección del borrador o el filtro de cliente está incompleto o no es válido.",
       "fileDenied": "No se pudo descargar el archivo vinculado con tus permisos actuales."
     }
+  },
+  "evidence": {
+    "title": "Elegir un archivo existente",
+    "explanation": "Elige un archivo de una fuente que puedas leer actualmente. Añadir una referencia conserva sus permisos originales.",
+    "source": "Fuente",
+    "chooseSource": "Elige una fuente",
+    "search": "Buscar por nombre de archivo",
+    "loading": "Comprobando archivos disponibles…",
+    "error": "No se pudieron cargar los archivos.",
+    "empty": "No hay archivos disponibles que coincidan en esta fuente.",
+    "noSource": "Primero elige un mensaje, correo, tarea o resultado de un ordenador en su vista correspondiente.",
+    "withheld": "Solo se comprueban los archivos de la fuente elegida. Se omiten los archivos no compatibles o sin acceso. Las cargas y Documentos no están disponibles aquí.",
+    "fileDetails": "{{mime}} · {{bytes}} bytes",
+    "chooseNamed": "Elegir {{name}} ({{mime}}, {{bytes}} bytes)",
+    "resultCount_one": "{{count}} archivo disponible",
+    "resultCount_many": "{{count}} archivos disponibles",
+    "resultCount_other": "{{count}} archivos disponibles",
+    "checking": "Comprobando el acceso al archivo…",
+    "selectionFailed": "Este archivo ya no está disponible. Comprueba la fuente e inténtalo de nuevo."
   }
 }

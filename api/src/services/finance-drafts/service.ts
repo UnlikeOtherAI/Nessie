@@ -6,12 +6,13 @@ import { FinanceDraftContentSchema, FinanceDraftWriteSchema, FinanceDraftDeleteS
   FinanceDraftInventoryQuerySchema, FinanceDraftInventorySchema, FinanceDraftRecordSchema,
   FinanceDraftCapabilitiesSchema,
   type AuthorizedActionContext, type PolicyAction, type FinanceDraftWrite, type FinanceDraftDelete,
-  type FinanceDraftInventoryQuery, type FinanceClientResolution } from '@nessie/schemas'
+  type FinanceDraftInventoryQuery, type FinanceClientResolution, type FinanceDraftEvidenceQuery } from '@nessie/schemas'
 import type { createFinanceClientService } from '../finance-clients/service.js'
 import { canonicalFinanceCrmEndpoint } from '../finance-clients/namespace.js'
 import { financeDraftPolicyActor, requireFinanceDraftAccess, withFinanceDraftAuthority } from './access.js'
 import { checkPolicy } from '../policy.js'
 import { draftFailure } from './errors.js'
+import { queryFinanceDraftEvidence } from './evidence-directory.js'
 import { financeDraftCalculation, financeDraftParties, financeDraftReferenceKey, acceptFinanceDraftSources } from './content.js'
 import { validateFinanceDraftFiles, openFinanceDraftFile, readFinanceDraftFileMetadata } from './files.js'
 import { fenceFinanceDraftReferences } from './fence.js'
@@ -158,6 +159,8 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
     })
   }
   return {
+    evidence: (source: AuthorizedActionContext, input: FinanceDraftEvidenceQuery) =>
+      withFinanceDraftAuthority(deps.prisma, source, 'view', actor => queryFinanceDraftEvidence(deps.prisma, actor, input)),
     capabilities: (source: AuthorizedActionContext) => withFinanceDraftAuthority(deps.prisma, source, 'view',
       async actor => {
         const policyActor = financeDraftPolicyActor(actor)

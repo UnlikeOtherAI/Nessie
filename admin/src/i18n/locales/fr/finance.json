@@ -176,5 +176,24 @@
       "invalidRoute": "L’adresse du brouillon ou le filtre client est incomplet ou invalide.",
       "fileDenied": "Le fichier lié n’a pas pu être téléchargé avec vos droits actuels."
     }
+  },
+  "evidence": {
+    "title": "Choisir un fichier existant",
+    "explanation": "Choisissez un fichier dans une source que vous pouvez actuellement consulter. Ajouter une référence conserve ses droits d’accès d’origine.",
+    "source": "Source",
+    "chooseSource": "Choisir une source",
+    "search": "Rechercher un nom de fichier",
+    "loading": "Vérification des fichiers disponibles…",
+    "error": "Les fichiers n’ont pas pu être chargés.",
+    "empty": "Aucun fichier disponible ne correspond dans cette source.",
+    "noSource": "Choisissez d’abord un message, un e-mail, un ticket ou un résultat d’ordinateur dans sa vue habituelle.",
+    "withheld": "Seuls les fichiers de la source choisie sont vérifiés. Les fichiers non pris en charge ou inaccessibles sont omis. Les téléversements et Documents ne sont pas disponibles ici.",
+    "fileDetails": "{{mime}} · {{bytes}} octets",
+    "chooseNamed": "Choisir {{name}} ({{mime}}, {{bytes}} octets)",
+    "resultCount_one": "{{count}} fichier disponible",
+    "resultCount_many": "{{count}} fichiers disponibles",
+    "resultCount_other": "{{count}} fichiers disponibles",
+    "checking": "Vérification de l’accès au fichier…",
+    "selectionFailed": "Ce fichier n’est plus disponible. Vérifiez la source et réessayez."
   }
 }

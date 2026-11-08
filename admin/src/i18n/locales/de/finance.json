@@ -176,5 +176,23 @@
       "invalidRoute": "Diese Entwurfsadresse oder der Kundenfilter ist unvollständig oder ungültig.",
       "fileDenied": "Die verknüpfte Datei konnte mit Ihrem aktuellen Zugriff nicht heruntergeladen werden."
     }
+  },
+  "evidence": {
+    "title": "Vorhandene Datei auswählen",
+    "explanation": "Wählen Sie eine Datei aus einer Quelle, die Sie aktuell lesen dürfen. Ein Verweis ändert die ursprünglichen Zugriffsrechte nicht.",
+    "source": "Quelle",
+    "chooseSource": "Quelle auswählen",
+    "search": "Dateinamen suchen",
+    "loading": "Verfügbare Dateien werden geprüft…",
+    "error": "Die Dateien konnten nicht geladen werden.",
+    "empty": "In dieser Quelle stimmen keine verfügbaren Dateien überein.",
+    "noSource": "Wählen Sie zuerst eine Nachricht, E-Mail, ein Ticket oder ein Computerergebnis in der jeweiligen Ansicht aus.",
+    "withheld": "Nur Dateien aus der gewählten Quelle werden geprüft. Nicht unterstützte oder unzugängliche Dateien werden ausgelassen. Uploads und Dokumente sind hier nicht verfügbar.",
+    "fileDetails": "{{mime}} · {{bytes}} Bytes",
+    "chooseNamed": "{{name}} auswählen ({{mime}}, {{bytes}} Bytes)",
+    "resultCount_one": "{{count}} verfügbare Datei",
+    "resultCount_other": "{{count}} verfügbare Dateien",
+    "checking": "Dateizugriff wird geprüft…",
+    "selectionFailed": "Diese Datei ist nicht mehr verfügbar. Prüfen Sie die Quelle und versuchen Sie es erneut."
   }
 }
