@@ -99,7 +99,10 @@ arbitrary database-owner SQL or survive a database restore that rewinds history.
 ## Persistence and concurrency
 
 The new forward migration is
-20261108040000_finance_books_binding. It adds:
+20261108040000_finance_books_binding. The subsequent forward correction
+20261108040001_finance_books_catalogue_lock_order preserves that committed
+migration and removes the catalogue/instance inverse wait. Both must be applied.
+The schema adds:
 
 - McpServerInstance.financeBooksVersion: a durable UUID generation, independent
   of ordinary updatedAt, health, token expiry and secret encryption revisions.
@@ -140,7 +143,10 @@ declarations on namespace/tenant, catalogue transport/auth identity, scope,
 credential placement, reset, pause or deletion. The override trigger uses
 instance FOR UPDATE NOWAIT so a row-first override writer refuses rather than
 forming an inverse instance/override deadlock. The supported callback already
-owns that row. Callers retry a refused transient write through their supported
+owns that row. Canonical probe completion also updates catalogue purpose metadata
+after owning the instance. A catalogue source mutation therefore takes all affected
+instance rows in ID order with NOWAIT before fencing, refusing a busy connection
+instead of waiting in that inverse order. Callers retry a refused transient write through their supported
 operation; no stuck item is deleted.
 
 Credential placement on a shared connection conservatively fences the whole
