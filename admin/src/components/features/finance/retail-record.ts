@@ -6,7 +6,7 @@ import { clearFileSelection, fileDraft } from './receipt-files'
 
 /** Authored Retail scenario data. This is neither a UOA team nor an entitlement store. */
 export type RetailRecords = {
-  currency?: string; currencyDraft?: string; accounts: Record<string, LedgerAccount>
+  currency?: string; currencyDraft?: string; currencyOrigin?: string; accounts: Record<string, LedgerAccount>
   accountDraft?: Pick<LedgerAccount, 'id' | 'name' | 'currency' | 'opening'>
   selectedAccountId?: string; nextAccount: number; accountOrigin?: string
   receipts: ReceiptDomain; error?: { screen: string; key: string }
@@ -64,13 +64,15 @@ export const reduceRetailRecord = (command: FinanceCommand, result: FinanceTrans
   const { screen, nodeId = '' } = command
   let retail = session.records.home.retail
   if (destination === 'retail_setup' && screen !== destination) session = updateRetail(session, {
-    currencyDraft: retail.currency ?? 'GBP', error: undefined,
+    currencyDraft: retail.currency ?? 'GBP', currencyOrigin: screen.startsWith('retail_') ? screen : 'retail_empty',
+    error: undefined,
   })
   if (screen === 'retail_setup' && nodeId === 'button_1923') {
     const currency = retail.currencyDraft ?? retail.currency ?? 'GBP'
     if (!currencies.includes(currency)) return failure(session, screen, 'retailCurrency')
     session = updateRetail(session, { currency, currencyDraft: undefined, error: undefined })
   } else if (screen === 'retail_setup' && destination && destination !== screen) {
+    if (['retail-cancel', 'button_8929'].includes(nodeId)) destination = retail.currencyOrigin ?? 'retail_empty'
     session = updateRetail(session, { currencyDraft: undefined, error: undefined })
   }
   if (destination === 'retail_account_new' && screen !== destination) session = updateRetail(session, {
