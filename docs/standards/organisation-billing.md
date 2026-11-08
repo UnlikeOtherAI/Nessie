@@ -15,6 +15,10 @@ scope before publishing; the browser also rejects an opposing collection mode.
 The retired team `GET /api/billing/credits` and `/api/billing/statement` routes
 are absent. Current credits and bills come only from the manager-authorized
 organisation overview.
+This changes financial scope, member visibility and the old admin/API contract,
+so the admin declares release 2.0.0 under the SemVer standard. Native installer
+versions remain independent. Existing accepted admin bundles can choose the
+offered update; a retired financial GET cannot grant old member access.
 
 ## Authority and financial scope
 
