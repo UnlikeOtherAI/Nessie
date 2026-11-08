@@ -116,7 +116,7 @@ test('canonical field errors identify every rejected line control without repair
   assert.deepEqual(draftFieldIssues(buffer), [])
   assert.equal(buildDraftContent(buffer)?.lines[0]?.unitPrice.value, '12.50')
 })
-test('canonical errors route dates, incomplete addresses, contacts and tax components to their actual controls', () => {
+test('canonical errors route dates, incomplete addresses and tax components to their actual controls', () => {
   const buffer = seed()
   buffer.edits = { issueDate: '2026-02-30', 'serviceLocation.address.locality': 'Praha' }
   assert.deepEqual(draftFieldIssues(buffer), [
@@ -132,4 +132,11 @@ test('canonical errors route dates, incomplete addresses, contacts and tax compo
   assert.equal(draftFieldTab('lines.0.mode'), 'lines')
   assert.equal(draftFieldTab('serviceLocation.address.countryCode'), 'parties')
   assert.equal(draftFieldTab('issueDate'), 'document')
+})
+
+test('a rejected second address line is associated with its actual input even when the first is empty', () => {
+  const buffer = seed()
+  buffer.edits = { 'serviceLocation.address.line1': '', 'serviceLocation.address.line2': 'x'.repeat(501),
+    'serviceLocation.address.countryCode': 'CZ' }
+  assert.deepEqual(draftFieldIssues(buffer), [{ path: 'serviceLocation.address.line2', kind: 'text' }])
 })

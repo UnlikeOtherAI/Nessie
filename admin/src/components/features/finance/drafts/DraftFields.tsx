@@ -4,11 +4,10 @@ import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
 import { addressFields, commercialFields, fieldText } from '../../../../facades/finance-drafts/model'
 import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
-import { draftFieldId } from '../../../../facades/finance-drafts/validation'
 import { Section } from '../../../shared/PageBody'
 export type DraftFieldProps = { buffer: DraftBuffer; disabled: boolean;
-  change: (path: string, value: string) => void; errors?: Record<string, string> }
-export const DraftTextField = ({ buffer, disabled, change, errors, path, label }: DraftFieldProps
+  change: (path: string, value: string) => void; errors?: Record<string, string>; fieldId?: (path: string) => string }
+export const DraftTextField = ({ buffer, disabled, change, errors, fieldId, path, label }: DraftFieldProps
   & { path: string; label: string }) => {
   const { t } = useTranslation('finance')
   const source = path.split('.').reduce<unknown>((value, key) => value && typeof value === 'object'
@@ -20,7 +19,7 @@ export const DraftTextField = ({ buffer, disabled, change, errors, path, label }
   const help = [path.endsWith('.countryCode') ? t('drafts.countryHint') : path.endsWith('.legalName')
     ? t('drafts.nameHint') : null, provenance === 'crm' ? t('drafts.provenance.crm')
       : provenance === 'file' ? t('drafts.provenance.file') : null].filter(Boolean).join(' ')
-  return <FormField label={label} id={errors ? draftFieldId(path) : undefined} error={errors?.[path]}
+  return <FormField label={label} id={fieldId?.(path)} error={errors?.[path]}
     help={help || undefined}>
     <Control disabled={disabled} value={fieldText(buffer, path)} onChange={event => change(path, event.target.value)} />
   </FormField>
@@ -36,7 +35,7 @@ export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
       const path = props.owner + '.address.' + key
       const line = key === 'line1' ? 0 : key === 'line2' ? 1 : null
       if (line !== null) return <FormField key={key} label={t(draftFieldLabels[key])}
-        id={props.errors ? draftFieldId(path) : undefined} error={props.errors?.[path]}>
+        id={props.fieldId?.(path)} error={props.errors?.[path]}>
         <Input disabled={props.disabled} value={props.buffer.edits[path] ?? address?.address?.lines?.[line]?.value ?? ''}
           onChange={event => props.change(path, event.target.value)} /></FormField>
       return <DraftTextField {...props} key={key} path={path} label={t(draftFieldLabels[key])} />

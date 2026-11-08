@@ -2,7 +2,6 @@ import { draftFieldLabels, draftTabLabels, draftAmountLabels } from './labels'
 import { DraftEvidence } from './DraftEvidence'
 import { DraftInitialParty } from './DraftInitialParty'
 import { useDraftValidation } from './useDraftValidation'
-import { draftFieldId } from '../../../../facades/finance-drafts/validation'
 import { DraftPreviousWords } from './DraftPreviousWords'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,7 +42,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
   const change = (path: string, value: string) => update(current => ({ ...current,
     edits: { ...current.edits, [path]: value } }))
   const validation = useDraftValidation(buffer, editor.active && !editor.recoveryOnly, setTab)
-  const fields = { buffer, disabled, change, errors: validation.errors }
+  const fields = { buffer, disabled, change, errors: validation.errors, fieldId: validation.fieldId }
   const cover = async () => { await draft.flush({ requireLocal: true }); setLocalError(false) }
   const choose = (slot: typeof picking) => {
     if (disabled) return
@@ -131,7 +130,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
               <DraftAddress {...fields} owner="serviceLocation" /></Section> : null}
           </div> : tab === 'document' && buffer.base ? <div className="grid gap-8">
             <Section title={t('drafts.document')}><div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              <FormField label={t('drafts.fields.currency')} id={draftFieldId('currency')} error={validation.errors.currency}><Select disabled={disabled}
+              <FormField label={t('drafts.fields.currency')} id={validation.fieldId('currency')} error={validation.errors.currency}><Select disabled={disabled}
                 value={fieldText(buffer, 'currency')} onChange={event => change('currency', event.target.value)}>
                 <option value="">{t('drafts.currencyMissing')}</option>
                 {['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD'].map(code => <option key={code} value={code}>{code}</option>)}
@@ -141,7 +140,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
             </div></Section>
             <DraftCommercial {...fields} owner="issuerIntent" title={t('drafts.issuer')} />
           </div> : tab === 'lines' && buffer.base ? <>
-            <DraftLines buffer={buffer} disabled={disabled} errors={validation.errors}
+            <DraftLines buffer={buffer} disabled={disabled} errors={validation.errors} fieldId={validation.fieldId}
               change={lines => update(current => ({ ...current, lines }))} />
             {accepted?.preview ? <Section title={t('drafts.acceptedPreview')} description={t('drafts.previewHint')}>
               <dl className="grid gap-2">{(['netAmount', 'taxAmount', 'grossAmount'] as const).map(key => <div key={key}
