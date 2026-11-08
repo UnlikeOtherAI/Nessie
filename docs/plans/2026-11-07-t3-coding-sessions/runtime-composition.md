@@ -1,5 +1,31 @@
 # Runtime composition handoff
 
+## Current finite secretRead relay checkpoint
+
+Public `349e0367980439339d04c4783837fc44405002c0` is pushed on
+`t3/session-runtime-composition` after approved public
+`05587843f958d929b5ca3fb5baa966e1fc9031e1` and private
+`c109a209172e518de46579d31e83d8034c2af17e` were merged. The indexed executor
+gitlink remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+`protected-native-relay.ts` explicitly dispatches `execution.secretRead` to
+the operation's captured transport, and the protected child port exposes the
+required `secretRead(input, signal)` method. Only the canonical preparation
+receipt input crosses this port. Operation/call correlation, exact signed payload
+strings, one-use calls and parent lifetime retain their existing semantics.
+Refusal retires the operation; close aborts and joins its original HTTP demand.
+No retry, renewed observation, value transport or positive native producer was
+added. Existing test doubles include the required method. Three added fixtures
+cover exact payload/port capture and raw-selector refusal, terminal refusal
+without retry, and cancellation with joined demand; they are authored UNRUN.
+
+Two non-evaluating Node syntax probes, line caps and diff checks passed. No
+compiler, suites or native jobs ran here. Root owns the reported drain-Promise
+compiler correction in provider-secret-plan.ts; this checkpoint does not touch
+that file or widen the configured library. Native observation remains unavailable.
+Original activation and the concrete host/lineage/Claude work described below
+remain unfinished; registering this finite method does not advertise readiness.
+
 ## Current private receiver checkpoint
 
 Public `322c7ba0ed378cd9cb5197c1ebff3d826799670b` (receiver
