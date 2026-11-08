@@ -38,42 +38,80 @@ unchanged and remains an ALL-session blocker pending authoritative classificatio
 or a justified safe representation. Physical/original-human producers, server
 gateway, native custody and real-machine parity remain unbound/unverified.
 
-## Execution status
+## Qualification result
 
-The registered source gate passed 11/11, zero skips, including pinned fingerprint
-stability and durable journal key/baseline checks. Scoped source/fixture ESLint
-passed. Both used the owned verified Node 22.23.1 and existing owned dependencies.
-The source gate ran through Turbo with a dedicated exported SQLite DATABASE_URL.
+The bounded Maxis window completed with ordinary executor build/typecheck and
+**27/27 registered real importer cases passing, zero skipped**. The three
+currentness wrappers actually ran their original engine queries and final-return
+arbitration. Fresh legacy-54 backdated/equal/appended histories retained exact
+original timestamps, message order and positions. V2 frozen-copy mutation and
+unchanged-sequence resume refusals passed. Existing complete catalog, privacy,
+cache, replay, export and interrupted-hydration cases also passed.
 
-Public source checkpoint: `71b374f2fcdc9a7849be69965ae988821c796b24`.
-The [input receipt](2026-11-08-t04-currentness-inputs.json) binds all 50 changed
-source/patch inputs with map SHA-256
-`c09a512e717a0aef0b3eb35764fe428d0d91c9997a35bd9088cb00add7bb4510`.
-An independent local hash pass verified 29 unchanged engine authored/type/producer
-inputs and all 396 existing generated engine files against the previous receipt.
-Those are unchanged dependency bytes, not evidence for the new importer runtime.
-No new engine export or original codec/Context identity change was needed.
+Public delivery: `de04a67455297b1a5ade8fbcd87422f622ff156a`.
+Runtime/test checkpoint: `2e1cf7e`; the final commit changes documentation only.
+Ordinary build/typecheck ran on `71b374f2fcdc9a7849be69965ae988821c796b24`:
+11 successful tasks, eight cached dependency prerequisites; executor build and
+typecheck executed. Git comparison confirms production/build inputs unchanged
+through final delivery. The registered importer also ran its normal build
+prerequisites on the final test checkpoint. No strictness, heap ceiling, target,
+codecs, Context identities or normal build routes were changed.
 
-Ordinary build/types and the 27-case registered real importer/page gate (12
-existing scenarios plus 15 new currentness/refresh scenarios) are pending.
-Four guarded build attempts were refused before launch at 8.54, 11.50, 11.40 and
-9.24 GiB free; the required threshold is 12 GiB. Source/tiny work continued.
-The coordinator confirmed host-wide pressure and is arranging a natural
-completion window. No process was cancelled, no threshold lowered, and no heavy
-work moved elsewhere. There is no polling for a window.
+All runtime gates used owned verified Node 22.23.1, pnpm 10.22.0, owned existing
+dependencies, serial Turbo concurrency one, exported dedicated SQLite
+DATABASE_URL and the retained compiler memory guard. Fresh launch guards were
+19.07, 19.62, 20.15 and 19.42 GiB free; compilers stayed at or below 5120 MiB.
+UOA PostgreSQL 55487 and HTTP 5199/5201, sibling services and personal data were
+untouched. No native/provider work ran.
 
-The exact next commands, after a relayed window and a fresh successful guard,
-are run from the private root with the owned Node 22/dependencies and exported
-dedicated DATABASE_URL configured by the retained runner:
+The first importer attempt was 21 passed/6 failed; the second was 24 passed/3
+failed. Those logs remain. Fixture comparisons initially treated original Effect
+DateTime values as ISO strings; they now use `DateTime.formatIso`. The page
+fixture also truncated its snapshot to five rows before the original cursor
+builder, producing no cursor. It now uses the engine's exported snapshot budget
+with 360 source messages. No timestamp, row, ordinal, runtime behavior or failure
+assertion was weakened to obtain the final 27/27 result.
+
+The registered source gate's 11/11, zero-skip result remains recorded from the
+source checkpoint. Final scoped ESLint and Markdown structure checks passed.
+The [input receipt](2026-11-08-t04-currentness-inputs.json) binds exact revisions,
+50 committed source/patch hashes, per-file executor outputs and log hashes:
+
+| Map | SHA-256 |
+| --- | --- |
+| Committed source/patch inputs | `46c735d37f6461e2965a2ad908b32f9acfeccf1a93583f2f7ba3af12009e15f3` |
+| 13 executor runtime/manifest files | `033fe7e4b8d8d6df6ada0ee7af2f65edb9428bb809bb8160e619f43b5fe0b50d` |
+| 12 executor declaration files | `89b2c6205bb96137518007205a3f018e3720761af2cf861e5e10c53cc3dca50c` |
+| All 25 executor outputs | `4fb8dcfaaaaafab2fc545865ab62b7d5062b5cc007fdd97f4a03cf39e5aa0154` |
+
+The engine package did not change: all 29 authored/type/producer records and 396
+existing generated files were rehashed against the earlier receipt. Engine entry
+`9bbd362cac09c4ef3738f8c6b529fddb55f429af61330a50da06329f58e6b51d`,
+declaration map `5404a594f8a8ef223d935a450442eced4626a8992ebc70937f3893aeb98f27f1`
+and provenance `e92026dde457c934a113eef00dac20fe821eb49f9329449cb3fbef473e1c6dd0`
+remain exact. Earlier packed/strict-consumer qualification applies only to those
+unchanged dependency bytes; it was not rerun or presented as new importer
+coverage. No regeneration or new packed engine was necessary for this change.
+
+Exact commands from the private root (the retained runner sets owned Node,
+DATABASE_URL, source references, heap guards and the public working directory):
 
 ```powershell
-./.artifacts/t04-qualification/run.ps1 currentness-build exec turbo run build typecheck --filter=// --root-turbo-json=scripts/turbo.public.json --concurrency=1
-./.artifacts/t04-qualification/run.ps1 currentness-importer exec turbo run test:t3-session-import --root-turbo-json=scripts/turbo.public.json --concurrency=1
+./.artifacts/t04-qualification/run.ps1 currentness-window-build exec turbo run build typecheck --filter=// --root-turbo-json=scripts/turbo.public.json --concurrency=1
+./.artifacts/t04-qualification/run.ps1 currentness-window-importer exec turbo run test:t3-session-import --root-turbo-json=scripts/turbo.public.json --concurrency=1
+./.artifacts/t04-qualification/run.ps1 currentness-window-importer-fixed exec turbo run test:t3-session-import --root-turbo-json=scripts/turbo.public.json --concurrency=1
+./.artifacts/t04-qualification/run.ps1 currentness-window-importer-final exec turbo run test:t3-session-import --root-turbo-json=scripts/turbo.public.json --concurrency=1
 ```
 
-Fix any actual failures before claiming qualification; retain each attempt's
-log, refresh this receipt with the new executor runtime/declaration hashes and
-run any newly affected normal package checks. No old engine or importer result
-qualifies these changed importer bytes. Logs and prior failures remain under
-`.artifacts/t04-qualification/`. PRIMARY priority remains reserved within this
-task pending the coordinator's window; no heavy process is running here.
+The first two importer commands failed as recorded; only the final command
+passed. The earlier four memory refusals also remain in `resources.log`.
+`currentness-evidence.mjs` and `currentness-final-evidence.mjs` under the owned
+artifact directory reproduce the source/dependency/output receipt without
+reading personal data. Preserve this worktree and all prior artifacts.
+
+PRIMARY and the coordinated heavy window were RELEASED immediately after final
+runtime completion, before hash/document closure. The parent was notified to
+release UOA's next heavy starts. The parent pin remains unchanged; coordinator
+acceptance is still required before integration. ALL-session classification,
+first-baseline frozen-copy provenance, physical/original-human admission,
+gateway and real-machine parity remain the explicit blockers above.
