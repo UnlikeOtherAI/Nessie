@@ -6,6 +6,10 @@ This checkpoint changes the existing native detail at
 `ExecutorSessionWatch`. Dev's list and the computer's Sessions tab remain its
 entry points. No separate catalog, authority service or tool registration is added.
 
+The original T3 detail now supplies its atomic host port to the existing finite
+page-tool adapter and registration hook; see [finite page reads](t3-finite-read-webmcp.md).
+Native Watch registration, reducers and history remain unchanged.
+
 ## Native detail behavior
 
 The composer uses the existing selected-person/team `useDraft` storage boundary,
@@ -50,6 +54,22 @@ React adapter owns cancellation, admission deadline and display only. Host
 retirement clears the rendered state when `closed` resolves, before asynchronous
 cleanup finishes. Cleanup failure remains owned and retried by the host; no
 callback asserts that cleanup succeeded. Fresh Retry resolves and connects anew.
+
+The hook returns `{port, failed, historyFailed, unavailable}` or no current
+read. The `port` pairs exact checked public identity/scope and the actual host
+signal with its corresponding original state. It contains no bootstrap envelope
+or readiness flag. Each opening has its own binding and scope key, including a
+retry of the same route. Resolution retry/client replacement and host replacement
+are fenced in render, before effect resets; layout cleanup retires handlers and
+page registrations. `assertCurrent()` reads the latest same-host original state.
+History and item calls reject stale identity before dispatch and after completion.
+The history component remounts on the host scope key so local expanded rows and
+lazy bodies cannot survive into a new capture or source.
+
+Finite page capabilities require original live state with data and no error.
+The retained finite runtime has no subscriptions and cannot provide that state;
+its bootstrap/cache/finite snapshot does not enable tools. T3 execution remains
+unavailable under the existing read-only connection.
 
 `T3SessionHistory` renders the original projection without native DTO conversion.
 It preserves original visible-row order and inherited source identities. Earlier
@@ -106,6 +126,11 @@ or artifacts. No native app changed and no native build is required.
   no database. It covers exact key separation, multilingual retry payloads,
   interrupt/draft separation, rejected persisted answers/malformed operations,
   original connection decoding, identity/scope checks and in-flight retirement.
+  `session-detail-thread-port.test.ts` adds six render-free fixtures for atomic
+  opening selection, same-route host replacement, expiry/account retirement,
+  stale in-flight handlers, inherited-item refusal and original-state gating.
+  They use production port functions and controlled original-codec data/host IO;
+  they do not qualify the React lifecycle or real original host transport.
 - Run the scoped admin typecheck, `pnpm lint:translations`, and focused ESLint
   after this worktree's dependencies and schema declarations exist.
 - On an allocated unused admin port, run
@@ -159,3 +184,22 @@ mounted descriptor/OAuth/HTTP/WS synchronization, reconnect/replay and history;
 native same-ID send recovery; browser WebMCP plus internal/external MCP through
 the dedicated tool workers. Keep source ownership/physical custody unqualified
 until those producers and actual journeys are accepted.
+
+The atomic-port checkpoint adds a pending race journey at both 1280 and 390 px:
+while history/item/page reads are pending, replace the source capture, navigate
+to an equal-ID thread on another computer, retry the same route, switch account
+and team, and expire/close the host. The prior title/body and tool registration
+must disappear before a replacement state renders; late results must be refused.
+On a real subscription-capable source, verify ordinary state updates retain the
+same host lifetime and reconnect uses original state transitions. On the finite
+retained runtime, verify tools remain unavailable without inventing live state.
+These browser cases are specified, not executed in the source-only lane.
+
+Atomic-port source verification: Node 24.19.0 with a 384 MiB heap syntax-parsed
+`thread-port.ts`, `use-thread.ts`, `use-detail.ts`, `use-page-tools.ts` and
+`session-detail-thread-port.test.ts`; the package manifest JSON parsed and
+`git diff --check` passed. No functional fixture, compiler, JSX parser, browser,
+server, install or native job ran. No strings changed; seven existing translations
+are reused. The only task registration hunk adds the new render-free fixture to
+the existing admin `test:session-detail` command. Root owns integration and any
+shared manifest conflicts; the private executor pin is unchanged.

@@ -15,9 +15,14 @@ Session page-tool coverage and outstanding qualification follow [session WebMCP]
 
 Finite T3 page-tool contracts, original-host registration prerequisites and
 source-only checks follow [finite-read WebMCP](../../testing/t3-finite-read-webmcp.md).
-The canonical finite UI route is integrated in source. Page registration still
-requires an atomic original-host identity, scope, state and cancellation port;
-an older projection alongside a new route resolution is not readiness.
+The canonical finite UI route and atomic original-host page port are integrated
+in source. Registration uses the host's matching identity, scope, original
+state and cancellation lifetime, with current-state checks after successful
+and failed HTTP reads. A new route synchronously rejects the prior projection.
+Only original live state with data and no error enables page tools. The finite
+retained graph has no subscriptions and cannot satisfy that gate. Browser race
+and live-source qualification remain unrun; see
+[finite page reads](../../testing/t3-finite-read-webmcp.md).
 
 Issuer/import page-tool checks and human-only exclusions follow
 [retained import WebMCP](../../testing/retained-import-webmcp.md).

@@ -73,6 +73,14 @@ mount, credential scope and admission deadline. It contains no credential. Feed 
 into the existing scope-retirement/connection machinery when that machinery is
 integrated. Do not introduce another session registry, reducer or reconnect loop.
 On scope retirement, detach original streams and erase ephemeral bootstrap material.
+
+The browser detail exposes `T3ThreadPort` only with a corresponding original
+state and host handle. It copies public checked identity/scope/mount/deadline,
+adds a unique opening suffix to `t3DetailScopeKey`, and exposes that host's actual
+signal. No connection envelope or credential enters this port. Exact binding
+identity fences render selection; its handlers and `assertCurrent()` reject
+retired lifetimes. The page-tool adapter uses this same scope key and signal
+through the existing registry; canonical server admission remains mandatory.
 Do not persist connection results in TanStack caches, drafts, localStorage, logs,
 catalog rows or tool results. Losing a connection does not prove provider stop.
 
