@@ -124,6 +124,15 @@ or reachable broker/tool/UI composition is supplied by this tranche. See the
 [evidence and required contract](../../plans/2026-11-07-t3-coding-sessions/retained-owner-admission.md).
 
 ## Existing capture and contract gates
+Original control adapters: [T12 source boundary and unrun acceptance](../../plans/2026-11-07-t3-coding-sessions/session-control.md).
+The public root `test:t3-session-control-source` gate requires
+`T3_SESSION_CONTROL_REFERENCE`, no build and a 256 MiB heap. The
+`test:t3-session-control` gate depends on the normal public root build, runs at
+512 MiB and covers original intake adapters, exact IDs, internal-command refusal,
+actual original SQLite receipts/reopen and required schedule binding. Run both
+through `scripts/turbo.public.json`, concurrency one, after an explicit serial
+resource grant. No PostgreSQL, native build, provider or browser is involved.
+These gates are authored and unrun; source registration is not qualification.
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
