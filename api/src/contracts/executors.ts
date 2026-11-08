@@ -3,6 +3,7 @@ import {
   ExecutorSsoVerificationSchema,
   ExecutorAccessChangeResponseSchema,
   ExecutorCreateResponseSchema,
+  ExecutorDaemonAudienceRequestSchema,
   ExecutorDaemonChallengeResponseSchema,
   ExecutorDaemonClaimRequestSchema,
   ExecutorDaemonCommandAttachmentRequestSchema,
@@ -105,6 +106,9 @@ export const ExecutorDaemonChallengeBodySchema = z.object({
   executorId: z.string().uuid(),
 }).strict()
 export type ExecutorDaemonChallengeBody = z.infer<typeof ExecutorDaemonChallengeBodySchema>
+
+export const ExecutorDaemonAudienceBodySchema = ExecutorDaemonAudienceRequestSchema
+export type ExecutorDaemonAudienceBody = z.infer<typeof ExecutorDaemonAudienceBodySchema>
 
 export const ExecutorDaemonClaimBodySchema = ExecutorDaemonClaimRequestSchema
 export type ExecutorDaemonClaimBody = z.infer<typeof ExecutorDaemonClaimBodySchema>

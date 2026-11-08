@@ -14,6 +14,7 @@ import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import {
+  ExecutorDaemonAudienceBodySchema,
   ExecutorDaemonChallengeBodySchema,
   ExecutorDaemonChallengeSchema,
   ExecutorDaemonClaimBodySchema,
@@ -31,6 +32,8 @@ import {
   SubmitExecutorEnrollmentBodySchema,
 } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { sendPersonDisplayError } from '../lib/person-display-errors.js'
+import { answerExecutorAudience } from '../services/executor-audience.js'
 import { issueExecutorDaemonChallenge, verifyExecutorDaemonChallenge } from '../services/executor-daemon-auth.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
@@ -51,8 +54,9 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
     { config: { public: true } },
     async (request, reply) => {
       // Rate limiting is the global hook's: `/api/executor-daemon/challenge`
-      // is paired with `executorDaemonIp` in `POST_ROUTE_BUCKETS`, like the
-      // other six daemon routes, so all seven pair in one table.
+      // is paired with `executorDaemonIp` in `POST_ROUTE_BUCKETS`, and the
+      // signed routes after it with `executorDaemonSessionIp`, so every daemon
+      // route pairs in one table.
       const body = parseInput(ExecutorDaemonChallengeBodySchema, request.body, reply)
       if (!body) return reply
       const challenge = issueExecutorDaemonChallenge(body.executorId, deps.authSecret)
@@ -99,6 +103,22 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
         return createApiResponse(ExecutorDaemonHeartbeatSchema.parse(heartbeat))
       } catch (error) {
         if (sendExecutorError(reply, error)) return reply
+        throw error
+      }
+    },
+  )
+
+  // "Who can send work here" for the computer's own app: a signed read, nothing stored.
+  app.post(
+    '/api/executor-daemon/audience',
+    { config: { public: true } },
+    async (request, reply) => {
+      const body = parseInput(ExecutorDaemonAudienceBodySchema, request.body, reply)
+      if (!body) return reply
+      try {
+        return createApiResponse(await answerExecutorAudience(deps, body))
+      } catch (error) {
+        if (sendExecutorError(reply, error) || sendPersonDisplayError(reply, error)) return reply
         throw error
       }
     },

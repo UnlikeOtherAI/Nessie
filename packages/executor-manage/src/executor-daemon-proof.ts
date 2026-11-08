@@ -34,6 +34,8 @@ const machineKey = (encoded: string) => {
  * (`attachment`) is not a receipt, and a receipt is not a poll.
  */
 export type ExecutorDaemonControlType =
+  /** "Who can send work here" (`POST /api/executor-daemon/audience`), a read only. */
+  | 'audience'
   | 'session_view'
   | 'attachment'
   | 'browser_cookie_import.poll'
