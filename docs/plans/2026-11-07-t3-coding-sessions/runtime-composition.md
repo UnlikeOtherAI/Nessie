@@ -1,5 +1,38 @@
 # Runtime composition handoff
 
+## Current secret slot lifetime checkpoint
+
+Public `3183b121766b83b35f95bf1d214a5de577df46a0` is pushed on
+`t3/session-runtime-composition`, after approved public
+`bff19521dba7153c06acf561eef14ed04a2ec160` and private
+`82fbbb1aaeb24ac550e65609f332d17c1cd625e4` were merged. The indexed executor
+gitlink remains `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+The recognized original provider plan now emits the integrated native candidate
+schema exactly. Empty plans need no secret read. Nonempty plans retain full
+environment-array indices, including literal gaps and duplicate reference slots.
+`beginSessionProviderSecretRead` rechecks that plan and exact selected target
+before claiming an index. Each accepted graph lease owns a terminal attempted
+set across plan/open lifetimes; ACK replay cannot replace it. Concurrent claims,
+escaped callbacks, expiry and cancellation refuse. This local state only rejects
+replays: it is not a native read permit, value sink or preparation authority.
+
+Pinned original audit found repeated reads in startup prefetch, reconcile
+prefetch and `readInstanceSecrets`, all relying on the global resolver cache.
+`reloadSecrets` explicitly invalidates and repeats. None requires a separately
+admitted repeat for initial selected-instance hydration. The finite path must
+bypass these flows and consume each original index once. Native/backend must
+enforce the same terminal key independently. Five-second TOTAL begins at native
+preparation observation; graph resource retention cannot renew that deadline.
+
+Five modules passed non-evaluating Node syntax and line-cap checks; diff checks
+passed. Four regression fixtures are authored and UNRUN. No compiler, suites,
+native/read execution, installation or user-facing qualification ran here.
+Native receiver checkpoint `a68a8dbc31a89f0bf26f2eadd19e8389ef407e68` is reported
+but not yet parent-integrated in this checkout. Its dedicated authenticated
+receiver, actual service output producer and private original-slot installation
+remain necessary; ordinary `SecretResolver` and production `open` stay disabled.
+
 ## Current serialization and native transport checkpoint
 
 Public `6d23342af942255f6222d218b690522cdfd8f7b3` is pushed on
