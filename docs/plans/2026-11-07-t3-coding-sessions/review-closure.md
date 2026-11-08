@@ -247,8 +247,23 @@ remains unintegrated and functionally unverified. Independent review found its
 roster loader imported from a module that does not export it. Isolated correction
 `04f312a180e83165bdb579e990bdd25a7db3b745` imports the real paginated loader;
 syntax parsing and diff checks passed, but module linking/typechecks remain
-unrun. Review also tracks the owner's unconfirmed UUID-only bridge-ownership
-hypothesis separately from the assignment fix and its invalidation tests.
+unrun. Review has since supported the UUID-only bridge/session-ownership concern
+with source-path evidence: after a subject replacement on the former owner UUID,
+an independently valid computer share or explicit administrator regrant can
+reach predicates that treat that UUID as the owner of the original private
+sessions. The reviewed paths do not compare the original pairing subject.
+No PostgreSQL/provider execution is claimed; the personal ChatGPT challenge's
+separate original-principal check is not reported bypassed.
+
+This blocks cutover integration. Computer administration/use and fresh team
+membership do not confer original private-session ownership. A separate
+original-pairing UUID/subject/org/team/custody predicate must gate session
+read/view/input and bridge dispatch/delivery. Regranting or restoring references
+cannot renew custody implicitly. Review must also cover explicit re-pairing:
+retained sessions cannot follow a mutable pairing identity to another person.
+Current-custody backfill, rewritten owner keys or merged histories are not a
+substitute for continuity evidence. The final review and one coherent repair's
+real migrated verification remain required before this source is admitted.
 
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs
