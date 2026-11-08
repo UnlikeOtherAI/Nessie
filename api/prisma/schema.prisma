@@ -16762,7 +16762,7 @@ model FinanceNativeDocument {
   seriesId String @map("series_id") @db.Uuid
   seriesNumber BigInt @default(0) @map("series_number")
   number String @default("")
-  sourceDraftId String? @map("source_draft_id") @db.Uuid
+  sourceDraftId String? @unique(map: "finance_native_documents_source_draft_id_key") @map("source_draft_id") @db.Uuid
   sourceDraftRevision Int? @map("source_draft_revision")
   originalInvoiceId String? @map("original_invoice_id") @db.Uuid
   reason String?
@@ -16792,7 +16792,6 @@ model FinanceNativeDocument {
   receivedAllocations FinanceNativeAllocation[] @relation("FinanceNativeInvoiceDestination")
   refunds FinanceNativeRefund[]
   @@unique([ledgerId, id])
-  @@unique([sourceDraftId, sourceDraftRevision])
   @@unique([seriesId, seriesNumber])
   @@unique([ledgerId, issuerId, number])
   @@index([ledgerId, kind, id])
