@@ -5,6 +5,13 @@ benchmark comparisons and twenty page-layout reviews. All twenty assigned layout
 reports are integrated; their assignment inventory covers 495 financial pages
 and excludes 52 review-index pages. There are 179 reported findings below.
 
+The completed post-fix benchmark/Czech/UK code reviews and their deduplicated
+repair owners are tracked in [post-fix delivery](post-fix/delivery.md). Their
+new residuals and jurisdiction additions are not a blanket reopening or closure
+of the historical items below. Sixteen page-family implementation tranches and
+four new financial-integrity tranches are active; final integrated acceptance
+and the single final PR remain open.
+
 The user requested the reviews again, with the rerun focused on functional CODE
 comparison against Receipts in Order and ezBookkeeping. The next reviewers must
 trace handlers, local state, projections, validation and navigation readback;

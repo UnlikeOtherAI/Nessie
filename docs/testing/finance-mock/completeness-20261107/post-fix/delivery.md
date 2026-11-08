@@ -1,0 +1,67 @@
+# Post-fix Finance delivery
+
+Status: implementation and rendered acceptance in progress. No final PR or
+statutory-readiness approval exists. The four post-fix reviews inspected
+`9d63a5afad76c23fcf645a61e331caa6f3c193d0`; their reports/probes are integrated.
+A passing characterization probe reproduces its observations, including defects;
+it is not a product acceptance pass.
+
+This table groups overlaps by the financial contract that needs repair. It does
+not add every country/report label as an independent bug. Historical C/L IDs in
+the [original ledger](../delivery.md) retain their own evidence and limits.
+
+| Contract | Review IDs | Owner and current disposition |
+| --- | --- | --- |
+| Distinct receipt rows/search by record identity | PF01-001 | Root shared collection repair queued with EmptyState work. Two same-supplier records must remain independently reachable, including exact-reference search. |
+| Exact fractional receipt line arithmetic | PF01-002 | Receipt-integrity implementation tranche from `dd698b89b2`; exact decimal rounding and Ready/readback regression required. |
+| Retained alternate originals and truthful duplicate comparison | PF01-004 | Receipt-integrity tranche; one source-byte store, explicit source identity and ordinary view/download doorway. |
+| Paired transfer mutation integrity through every doorway | PF02-01 | Ledger-integrity tranche; enforce at the canonical writer, with paired/locked recovery. |
+| Anchored statement continuity and older unmatched entries | PF02-02, CZ-PF-01, UK-07 | Ledger-integrity tranche; count once. Preserve prior close/snapshots and require explicit reopen/bridge for late changes. |
+| Fresh retained invoices after issuing earlier invoices | PF02-03 | Invoice-identity tranche; multiple independent drafts/issued documents and stable route IDs. |
+| Unique issued document references | UK-01 subset | Invoice-identity tranche; reject a clash recoverably without overwriting another invoice. |
+| Partial credit doorway after payment | PF02-04 | Invoice-identity tranche retains the working amount/reason flow. Independent corrective-document records follow separately. |
+| Configured income categories reach ordinary forms and validation | PF02-05 | Configuration-integrity tranche; use the canonical active category authority. |
+| Account renames preserve schedule ownership | PF02-06 | Configuration-integrity tranche; stable account references, not display-name identity. |
+| Dated rate entry can repair supported report-currency pairs | CZ-PF-06 | Configuration-integrity tranche; explicit pair/date/value and exact conversion, without nearest/inverse assumptions. |
+| Financial-year metadata supports an explicit start day | UK-06 | Configuration-integrity tranche; preserve manual From/To and current defaults. No universal UK company tax-year assumption. |
+| Document parties, supply/tax dates, rates and reviewed domestic-currency tax evidence | UK-01 remainder, UK-03, CZ-PF-02/03 | Dependent tax-document work remains pending the identity/receipt/settings contracts. Applicability comes from the official sources in the country reports; currency alone must not choose tax policy. |
+| Inspectable numbered corrective-document records | UK-02, CZ-PF-04 | Dependent credit-document work remains pending invoice identity. Preserve original document facts; a credit is not a cash refund. |
+| Joined accountant handoff and credit-note export meaning | PF01-003, PF02-07, UK-04, CZ-PF-05 | One dependent export repair remains pending those record contracts. Current CSV/JSON bytes work; missing relationships/content must be repaired without a second financial dataset. |
+| Correction interpretation in cash reports | UK-05 | The correction commits separately and leaves the purchase immutable. Cash-basis income/spending deliberately excludes adjustments while balance/activity includes them. Keep that boundary visible in existing Help/readback and preserve the correction relationship in the joined handoff; no accrual/tax-report claim. |
+
+The receipt-integrity tranche also verifies Group 05's source observation about
+explicit Cancel on `upload_invalid` clearing the wrong file-draft owner. It must
+be reproduced before closure; Choose files again/Escape remain nondiscarding
+Back. The separately reported duplicate upload-summary suspicion was withdrawn
+after current base screenshots showed coherent picker/per-file readback. No
+shared MockFields upload-summary change is authorized by that observation.
+
+## Shared presentation work
+
+Root owns shared EmptyState rendering and no-match recovery, stable receipt list
+identity and the card-payment review/result readback. The latter currently
+combines a three-column authored table with two-key projected rows and retains
+fixed payment prose. It must read the existing reviewed/committed transfer
+identity and match its table/fact structure; no new balance store is needed.
+Matching before captures are queued through the shared verification mutex.
+
+Sixteen isolated page-family tranches cover all 495 financial pages. They own
+remaining family composition and current rendered evidence, not a replacement
+financial authority or another report-only audit. Findings shared across those
+families stay with the shared/domain owner above. Final integrated flow checks,
+actual-base/final changed-state pairs and the single green PR remain root-owned.
+
+## Verification boundaries
+
+The root focused gate passed 254 unit cases, with no database coverage. Earlier
+integrated receipts include home/Retail 82, cash 30 flows/60 captures, filters 82,
+reports 52, chrome 102, supplier 50 and agents/exports 84 with ten byte-verified
+downloads at the revisions in their integration checkpoints. These are scoped
+receipts, not a pass for later changes. Fixture cancellation/settling changes
+still need their current combined replay. Pending worker checks are unclaimed.
+
+No financial API/backend/provider, OCR, live inference, durable accounting store,
+live SSO or native acceptance was added. Broader accrual/general-ledger reports,
+filing services and statutory accounts are not silently inferred from benchmark
+menus. New frontend document decisions and handoff fields must be explicit,
+reviewable and translated as Nessie controls in all seven languages.
