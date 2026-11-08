@@ -19,11 +19,12 @@ identity and rejects malformed values. Changed-source ESLint, seven-locale
 translations, navigation checks and all 547 desktop/547 phone source parity
 checks pass.
 
-Integrated UI acceptance remains pending. The coordinator attempted to acquire
-the shared verification mutex for the combined strict UI type graph, compact
-browser journey and report replay. Another worker retained the slot through the
-bounded wait; no compiler or browser started. This is not a failed UI assertion,
-nor a claimed pass. Retry these checks at the next integration checkpoint.
+The later shared-control integration completed the previously queued strict UI
+type graph and passed 40 combined compact browser receipts plus 52 report
+receipts at 1280/390. See [combined acceptance](integration-shared-controls.md)
+for revisions, the corrected confirmation journey, artifacts and remaining
+scope. The earlier occupied verification slot did not start a compiler/browser
+and remains unclaimed; it is superseded by those actual runs.
 
 The worker's isolated 118 browser receipts and 54 Before/After screenshot pairs
 are recorded in [compact tasks](compact-tasks.md). They establish that branch's
