@@ -123,10 +123,15 @@ no unrelated dependency build is needed.
   team retirement/object-URL cleanup, manual Save-and-leave attachment, new/existing
   transaction evidence, rule validation/save/reopen/cancel, denied clipboard,
   accepted/rejected intake activity and read-only missing-page recovery.
-- Exploratory runs passed both widths with zero runtime errors, Finance API
-  requests or document overflow. Final clean-revision execution is recorded in
-  the evidence manifest and the final handoff; exploratory failure files are
-  not final acceptance receipts.
+- The clean pushed product revision `f654bb6a71b92209746db023328e6a46beee52c2`
+  passed **62 captures and 12 byte-verified disk downloads** at both widths,
+  with `dirty: false`, zero runtime errors, Finance API requests or document
+  overflow. The expanded journey also covers the credit-note source and cold
+  missing-original bookmark, including the distinct original-purchase return.
+  Its final clean revision and capture count are recorded in the evidence
+  manifest and final handoff. Exploratory failure files are not final acceptance
+  receipts; a stale harness expectation was corrected to the purchase's actual
+  Needs review status rather than forcing it Ready.
 
 Evidence root, outside Git:
 `D:\BuildArtifacts\nessie\finance-completeness-20261107\implementation\intake-files`.
