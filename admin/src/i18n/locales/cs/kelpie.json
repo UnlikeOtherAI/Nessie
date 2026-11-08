@@ -67,5 +67,6 @@
   "allowNamed": "Povolit připojení {{name}}",
   "openBrowser": "Otevřít prohlížeč",
   "openingBrowser": "Otevírání prohlížeče…",
-  "openFailed": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu."
+  "openFailed": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu.",
+  "nativeEmpty": "Otevřete si prohlížeč tady. Nessie vás přihlásí automaticky."
 }

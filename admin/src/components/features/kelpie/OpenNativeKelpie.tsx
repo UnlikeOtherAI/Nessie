@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNativeShellInfo } from '../../../navigation/mobile-shell'
-import { nativeKelpieNonce, requestOpenNativeKelpie } from '../../../lib/native-kelpie'
+import { requestOpenNativeKelpie } from '../../../lib/native-kelpie'
 import { FormError } from '../../shared/FormActions'
+import { useNativeKelpieAvailable } from './useNativeKelpieAvailable'
 
 /** One doorway reused by the account home and conversation browser picker. */
 export const OpenNativeKelpie = () => {
   const { t } = useTranslation('kelpie')
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
-  useNativeShellInfo()
-  if (!nativeKelpieNonce()) return null
+  const available = useNativeKelpieAvailable()
+  if (!available) return null
   const open = async (): Promise<void> => {
     setPending(true)
     setFailed(false)

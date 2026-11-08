@@ -67,5 +67,6 @@
   "allowNamed": "Verbindung für {{name}} erlauben",
   "openBrowser": "Browser öffnen",
   "openingBrowser": "Browser wird geöffnet…",
-  "openFailed": "Der Browser konnte nicht geöffnet werden. Versuche es erneut."
+  "openFailed": "Der Browser konnte nicht geöffnet werden. Versuche es erneut.",
+  "nativeEmpty": "Öffne deinen Browser hier. Nessie meldet dich automatisch an."
 }
