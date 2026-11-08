@@ -1,3 +1,4 @@
+import { financeMovement } from './ledger-model'
 import { appendFinanceContent, financeButton, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
   type FinanceSession } from './finance-records'
 import { invoiceTotals, invoiceStatus, lineTotals, movementAllocationBalance, settlements, selectInvoice,
@@ -62,13 +63,13 @@ const invoiceTable = (record: Invoice): MockNode => table('business-invoice-line
 }), ['Line', 'Net', 'VAT', 'Total'])
 const allocationRows = (session: FinanceSession, recordId: InvoiceId | 'sp224'): MockNode[] =>
   settlements(session, recordId).allocations.map(item => {
-    const movement = session.records.movements[item.movementId]
+    const movement = financeMovement(session, item.movementId)
     return financeRecordRow(`business-allocation-${item.id}`, movement?.reference ?? item.movementId,
       `${movement?.date ?? ''} · ${movement?.account ?? ''} · ${item.linked ? 'Allocated' : 'Unallocated'} · ${item.kind}`,
       money(item.amount, movement?.currency), recordId === 'sp224' ? 'supplier_payment' : 'invoice_payment')
   })
 const candidateRows = (session: FinanceSession, movementId: string, id: string, route: string): MockNode[] => {
-  const movement = session.records.movements[movementId]
+  const movement = financeMovement(session, movementId)
   if (!movement) return []
   const available = movementAllocationBalance(session, movementId).unallocated
   if (id.startsWith('business-reviewed-')) return [financeParagraph(id,
@@ -165,7 +166,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
     `Credit ${money(b.creditDraft.amount, record.currency)} · ${b.creditDraft.reason}`))
   if (id === 'invoice_payment') {
     const allocation = b.allocations[b.selectedAllocation ?? 'inv014-original']
-    const movement = allocation && session.records.movements[allocation.movementId]
+    const movement = allocation && financeMovement(session, allocation.movementId)
     rows.splice(0, rows.length, ...allocation && movement ? [financeParagraph('business-payment-readback',
       `${movement.reference} · ${money(allocation.amount, movement.currency)} · ${movement.date} · ${movement.account}`
       + ` · ${allocation.linked ? 'Allocated' : 'Unallocated'} · ${allocation.movementId}`),
@@ -269,7 +270,7 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
     if (id === 'supplier_pay_confirm') rows.push(...candidateRows(session, 'power-sp224b', 'business-reviewed-sp224b', id))
     if (id === 'supplier_payment' || id === 'power_payment') {
       const item = b.allocations[b.selectedAllocation ?? 'sp224-original']
-      const movement = item && session.records.movements[item.movementId]
+      const movement = item && financeMovement(session, item.movementId)
       if (item && movement) rows.push(financeParagraph('business-supplier-payment-readback',
         `${item.linked ? 'Allocated' : 'Unallocated'} · ${movement.reference} · ${movement.date} · ${money(item.amount)} · ${item.movementId}`))
     }

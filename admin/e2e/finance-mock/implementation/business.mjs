@@ -204,7 +204,7 @@ try {
     await page.getByRole('dialog').getByRole('button', { name: 'Remove payment allocation', exact: true }).click()
     saved = await data()
     assert.equal(saved.business.allocations['sp224-original'].linked, false)
-    assert.equal(saved.movements['power-sp224a'].amount, '-100.00')
+    assert.equal(saved.movements['power-original'].amount, '-100.00')
     await capture('supplier-unlinked-cash-retained')
     await button('Link payment to invoice').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Link payment to invoice', exact: true }).click()

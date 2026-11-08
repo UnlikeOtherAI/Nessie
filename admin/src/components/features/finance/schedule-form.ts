@@ -125,7 +125,7 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
     if (movement?.note !== undefined) result = mapFinanceScreen(result, node => node.id !== 'table_604' ? node : {
       ...node, props: { ...node.props, rows: [...node.props?.rows as Record<string, string>[],
         { c0: 'Type', c1: movement.kind ?? '' }, { c0: 'Note', c1: movement.note ?? '' },
-        { c0: 'Tags', c1: movement.tags?.join(', ') ?? '' }] },
+        { c0: 'Tags', c1: movement.tags ?? '' }] },
     })
   }
   return result
