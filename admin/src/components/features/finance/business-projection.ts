@@ -26,9 +26,10 @@ const controls = (screen: MockScreen, session: FinanceSession): MockNode[] =>
   && !node.interaction?.some(action => action.stateKey === 'finance_task')
   && node.props?.variant !== 'link')
 const money = (minor: number, currency = 'GBP') => financeMoney(minor / 100, currency)
-const table = (id: string, rows: Record<string, string>[], columns = ['Field', 'Value']): MockNode => ({
-  id, component: 'table', props: { columns: columns.map((label, index) => ({ key: `c${index}`, label })), rows,
-    ...columns.length === 2 ? { presentation: 'facts' } : {} },
+const table = (id: string, rows: Record<string, string>[],
+  columns = ['Field', 'Value'], presentation: MockNode['presentation'] = { kind: 'facts', label: 'c0', value: 'c1' }): MockNode => ({
+  id, component: 'table', presentation,
+  props: { columns: columns.map((label, index) => ({ key: `c${index}`, label })), rows },
 })
 const summary = (session: FinanceSession, record: Invoice): string => {
   if (record.status === 'draft') return `Draft · ${money(invoiceTotals(record).total, record.currency)}`
@@ -60,7 +61,7 @@ const invoiceTable = (record: Invoice): MockNode => table('business-invoice-line
   const totals = lineTotals(item)
   return { c0: `${item.quantity} × ${item.description}`, c1: money(totals.net, record.currency),
     c2: money(totals.tax, record.currency), c3: money(totals.total, record.currency) }
-}), ['Line', 'Net', 'VAT', 'Total'])
+}), ['Line', 'Net', 'VAT', 'Total'], { kind: 'table', numericColumns: ['c1', 'c2', 'c3'], stack: true })
 const allocationRows = (session: FinanceSession, recordId: InvoiceId | 'sp224'): MockNode[] =>
   settlements(session, recordId).allocations.map(item => {
     const movement = financeMovement(session, item.movementId)
@@ -116,7 +117,8 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
       ...balance.credit ? [{ c0: 'Credit', c1: money(balance.credit, record.currency) }] : [],
       ...balance.refunded ? [{ c0: 'Refunded', c1: money(balance.refunded, record.currency) }] : [],
       ...balance.refundable ? [{ c0: 'Refundable', c1: money(balance.refundable, record.currency) }] : [],
-    ]), ...record.notes ? [financeParagraph('business-invoice-notes', record.notes)] : [],
+    ], undefined, { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0, 1, 2, 3, 4, 5, 6, 7] }),
+    ...record.notes ? [financeParagraph('business-invoice-notes', record.notes)] : [],
     ...record.creditReason ? [financeParagraph('business-credit-reason', record.creditReason)] : [],
     ...record.cancellationReason ? [financeParagraph('business-cancellation-reason', record.cancellationReason)] : []]
   let actions = controls(screen, session)
@@ -177,8 +179,10 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   }
   const delivery = b.deliveries[`${recordId}-${recordId === 'inv013' ? 'reminder' : 'send'}`]
   if (!delivery && ['agent_send', 'invoice_design_send', 'invoice_remainder_send'].includes(id)) {
-    rows.push(financeParagraph('business-delivery-review', `To accounts@oak.example · Invoice ${record.reference}`
-      + ` · ${record.reference}.pdf · ${money(totals.total, record.currency)}`))
+    rows.push(table('business-delivery-review', [
+      { c0: 'To', c1: 'accounts@oak.example' }, { c0: 'Subject', c1: `Invoice ${record.reference}` },
+      { c0: 'Attachment', c1: `${record.reference}.pdf · ${money(totals.total, record.currency)}` },
+    ]))
   }
   if (delivery && ['agent_send', 'agent_sent', 'agent_reminder', 'reminder_sent', 'invoice_design_sent',
     'invoice_remainder_sent', 'invoice_delivery_uncertain', 'reminder_uncertain'].includes(id)) {
@@ -262,7 +266,8 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
     const balance = settlements(session, 'sp224')
     const rows = [financeParagraph('business-supplier-bill', `SP-224 · Studio Power · ${balance.due ? 'Unpaid' : 'Paid'}`),
       table('business-bill-totals', [{ c0: 'Invoice total', c1: money(balance.total) },
-        { c0: 'Paid', c1: money(balance.paid) }, { c0: 'Still due', c1: money(balance.due) }]),
+        { c0: 'Paid', c1: money(balance.paid) }, { c0: 'Still due', c1: money(balance.due) }], undefined,
+      { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0, 1, 2] }),
       ...allocationRows(session, 'sp224')]
     if (b.settlement && id === 'supplier_pay_new_confirm') rows.push(financeParagraph('business-supplier-payment-review',
       `${b.settlement.amount} ${b.settlement.currency} · ${b.settlement.date} · ${b.settlement.account}`))

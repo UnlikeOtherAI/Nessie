@@ -50,7 +50,8 @@
     "credit": "Inserisci un accredito positivo entro il totale della fattura e un motivo.",
     "cancelPaid": "Una fattura con pagamenti assegnati non può essere annullata. Verifica i pagamenti o prepara una nota di credito.",
     "delivery": "Inserisci un oggetto e un messaggio.",
-    "analysisInvalid": "Inserisci un nome, date valide in ordine e opzioni di analisi supportate."
+    "analysisInvalid": "Inserisci un nome, date valide in ordine e opzioni di analisi supportate.",
+    "scheduleWeekdays": "Scegli almeno un giorno della settimana."
   },
   "list": {
     "records": "Record",

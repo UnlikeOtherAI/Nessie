@@ -50,7 +50,8 @@
     "credit": "Introduzca un abono positivo que no supere el total de la factura y un motivo.",
     "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
     "delivery": "Introduzca un asunto y un mensaje.",
-    "analysisInvalid": "Introduce un nombre, fechas válidas en orden y opciones de análisis admitidas."
+    "analysisInvalid": "Introduce un nombre, fechas válidas en orden y opciones de análisis admitidas.",
+    "scheduleWeekdays": "Elija al menos un día de la semana."
   },
   "list": {
     "records": "Registros",

@@ -50,7 +50,8 @@
     "credit": "Enter a positive credit within the invoice total and a reason.",
     "cancelPaid": "An invoice with allocated payments cannot be canceled. Review its payments or prepare a credit.",
     "delivery": "Enter a subject and a message.",
-    "analysisInvalid": "Enter a name, valid dates in order and supported analysis choices."
+    "analysisInvalid": "Enter a name, valid dates in order and supported analysis choices.",
+    "scheduleWeekdays": "Choose at least one weekday."
   },
   "list": {
     "records": "Records",

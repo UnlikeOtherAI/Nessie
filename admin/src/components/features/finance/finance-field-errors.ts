@@ -1,0 +1,34 @@
+import type { FinanceSession } from './finance-records'
+import { scheduleEditor, scheduleFields, scheduleFromEditor, scheduleValidation } from './schedule-model'
+import { settingsError } from './settings-runtime'
+import type { FinanceFieldIssue } from './mock-types'
+
+/** Project existing rejected-submit results onto their controls; validation stays with each record domain. */
+export const sharedFinanceFieldErrors = (screen: string,
+  session: FinanceSession): Record<string, string | FinanceFieldIssue> => {
+  const errors: Record<string, string | FinanceFieldIssue> = {}
+  const settings = settingsError(session, screen)
+  if (settings && scheduleFields[screen]) {
+    const editor = scheduleEditor(session, screen)
+    const issue = scheduleValidation(scheduleFromEditor(editor, session.records.settings.schedules[editor.recordId]))
+    let firstWeekday = true
+    for (const [id, key] of Object.entries(scheduleFields[screen]!)) {
+      if (issue?.fields.includes(key as keyof ReturnType<typeof scheduleFromEditor>)) errors[id] = `validation.${issue.key}`
+      if (issue?.fields.includes('weekdays') && ['monday', 'wednesday'].includes(key)) {
+        errors[id] = { key: 'validation.scheduleWeekdays', group: 'finance-schedule-weekdays', render: firstWeekday }
+        firstWeekday = false
+      }
+    }
+  }
+  const ledger = session.records.ledger.error
+  if (ledger?.screen !== screen) return errors
+  const fields: Record<string, Partial<Record<typeof ledger.key, string[]>>> = {
+    transaction_new: { required: ['input_618'], amount: ['input_621'], date: ['input_622'], account: ['select_619'] },
+    transaction_edit: { amount: ['input_638'], date: ['input_639'], account: ['select_642'] },
+    transfer_new: { date: ['input_684'], account: ['select_677', 'select_678'] },
+    card_payment: { amount: ['input_2913'], date: ['input_2914'] },
+    office_split: { split: ['input_654', 'input_657'] }, transaction_split: { split: ['input_654', 'input_657'] },
+  }
+  for (const id of fields[screen]?.[ledger.key] ?? []) errors[id] = `ledgerValidation.${ledger.key}`
+  return errors
+}

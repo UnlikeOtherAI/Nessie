@@ -50,7 +50,8 @@
     "credit": "Saisissez un avoir positif ne dépassant pas le total de la facture et un motif.",
     "cancelPaid": "Une facture avec des paiements affectés ne peut pas être annulée. Vérifiez ses paiements ou préparez un avoir.",
     "delivery": "Saisissez un objet et un message.",
-    "analysisInvalid": "Saisissez un nom, des dates valides dans l’ordre et des options d’analyse prises en charge."
+    "analysisInvalid": "Saisissez un nom, des dates valides dans l’ordre et des options d’analyse prises en charge.",
+    "scheduleWeekdays": "Choisissez au moins un jour de la semaine."
   },
   "list": {
     "records": "Enregistrements",
