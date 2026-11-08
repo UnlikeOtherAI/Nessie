@@ -238,8 +238,8 @@
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",
       "doorways": {
-        "billingTitle": "Fakturace a provoz",
-        "billingDescription": "Vyberte osobní využití, organizační kredity a fakturaci nebo provozní využití.",
+        "billingTitle": "Fakturace a využití",
+        "billingDescription": "Spravujte fakturaci organizace nebo nastavte limity využití.",
         "connectionsTitle": "Aplikace a připojení",
         "connectionsDescription": "Spravujte dostupné aplikace, osobní účty a firemní připojení.",
         "preferencesTitle": "Profil a komunikace",

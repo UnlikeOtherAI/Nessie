@@ -71,7 +71,8 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
           writes.push({ path, body: route.request().postDataJSON() })
           if (!rejected) {
             rejected = true
-            return route.fulfill({ status: 409, json: { error: { code: 'BILLING_CONTEXT_STALE' } } })
+            return route.fulfill({ status: 409, json: { error: { code: 'BILLING_CONTEXT_STALE',
+              message: 'Refresh billing details before trying this action again.' } } })
           }
           return json({ redirect_url: 'https://checkout.stripe.com/c/pay/refreshed' })
         }
