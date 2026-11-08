@@ -1,3 +1,4 @@
+import { authorizeNativeFinanceSource } from './finance-native-source.js'
 import { authorizeMemorySource } from './memory-source-authority.js'
 import { authorizeEmailSourceReceipt } from './email-source-receipt.js'
 import { hashJsonValue } from '@deep/agent'
@@ -76,6 +77,10 @@ export const authorizeContextSources = async (
       throw new Error('A retained context source was revoked or cannot be traced')
     }
     for (const source of receipt.versions ?? []) {
+      if (source.kind === 'finance_native') {
+        await authorizeNativeFinanceSource(deps, payload, context, source)
+        continue
+      }
       if (source.kind === 'thought' || source.kind === 'remember_revision') {
         await authorizeMemorySource(deps, payload, context, source)
         continue
