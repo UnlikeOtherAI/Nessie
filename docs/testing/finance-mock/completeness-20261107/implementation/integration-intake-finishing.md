@@ -17,5 +17,14 @@ The child's base captures and prior gates remain in its page-family report;
 final child rendered approval was interrupted by the provider limit and is not
 claimed. The recovered runner now checks the complete root immutable-loader
 scope instead of assuming only the child's three product modules changed.
-Root combined unit/type/rendered results are pending. No duplicate upload-summary
+At clean `67772c5b665012b4b8bccaf75e636a52518dc046` on Maxis, the combined
+gate passed 259 unit cases and strict Finance UI types. Headless Chromium passed
+the full intake replay at 1280/390: copy denial/recovery, rule validation and
+save/reopen/Cancel, empty/one/mixed selection, retained valid subset, pause/resume,
+and picked-original processing. The final runner also captured matching
+immutable-base/final short-dialog and validation Cancel/reopen states. Both final
+manifests report no runtime errors or API requests; no database coverage is
+claimed. Evidence is outside Git under
+`D:/BuildArtifacts/nessie/finance-completeness-20261107/page-finishing/05-intake-upload`.
+Later domain integration requires its own replay. No duplicate upload-summary
 repair, backend, provider, native or database work was added.

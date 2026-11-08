@@ -97,14 +97,22 @@ export const reduceReceiptFiles = (command: FinanceCommand, transition: FinanceT
     session = updateIntake(session, { sourceView: { receiptId: receipt.id, sourceId: sourceId!, returnRoute: screen } })
     destination = 'receipt_source'
   } else if (['receipt-original-next', 'receipt-original-previous'].includes(nodeId)) {
-    session = updateReceiptDomain(session, { selectedId: receiptForScreen(screen, session).id })
+    const receipt = receiptForScreen(screen, session), view = session.records.receipts.intake.sourceView
+    const sourceId = view?.receiptId === receipt.id ? view.sourceId : receipt.sourceId ?? ''
+    const source = receipt.sources.find(item => item.id === sourceId)
+    const page = view?.receiptId === receipt.id ? view.page ?? (screen.endsWith('_2') ? 1 : 0) : screen.endsWith('_2') ? 1 : 0
+    session = updateReceiptDomain(session, { selectedId: receipt.id })
+    session = updateIntake(session, { sourceView: { ...view, receiptId: receipt.id, sourceId,
+      returnRoute: view?.receiptId === receipt.id ? view.returnRoute : 'receipt_review',
+      page: Math.max(0, Math.min((source?.pages.length ?? 1) - 1, page + (nodeId.endsWith('next') ? 1 : -1))) } })
   } else if (destination && ['receipt_source', 'linked_receipt_source'].includes(destination) && !screen.includes('source')) {
     session = updateIntake(session, { sourceView: undefined })
   }
   if (nodeId === 'receipt-original-attach' || nodeId === 'receipt-original-replace') {
     const receipt = receiptForScreen(screen, session)
     session = updateReceiptDomain(session, { sourceTask: { receiptId: receipt.id,
-      mode: nodeId.endsWith('replace') ? 'replace' : 'attach', returnRoute: screen } })
+      mode: nodeId.endsWith('replace') ? 'replace' : 'attach', returnRoute: screen,
+      sourceView: session.records.receipts.intake.sourceView } })
     if (!session.records.receipts.pendingLeave) destination = 'upload'
   }
   const isCommit = ['button_2863', 'button_2999', 'button_3003', 'button_3404', 'receipt-files-save'].includes(nodeId)
@@ -134,7 +142,7 @@ export const reduceReceiptFiles = (command: FinanceCommand, transition: FinanceT
         receiptId: movementTask?.receiptId ?? receipt.id,
         mode: 'create', returnRoute: movementTask?.returnRoute ?? 'transaction_new', evidenceReceiptId: receipt.id } })
     }
-    session = updateIntake(session, { sourceView: undefined })
+    session = updateIntake(session, { sourceView: task.mode === 'attach' ? task.sourceView : undefined })
     session = updateReceiptDomain(session, { selectedId: receipt.id, sourceTask: undefined })
     destination = task.mode === 'replace' ? 'receipt_processing' : task.returnRoute
   }

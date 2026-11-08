@@ -2,7 +2,7 @@ import { appendFinanceContent, financeParagraph, financeRecordRow, mapFinanceScr
   type FinanceSession } from './finance-records'
 import { receiptForScreen } from './receipt-editor'
 import { receiptHome } from './receipt-record'
-import { receiptMoney, receiptSourceAvailable, type ReceiptSource } from './receipt-model'
+import { getReceipt, receiptMoney, receiptSourceAvailable, type ReceiptSource } from './receipt-model'
 import { financeSourceBlob, financeSourceImage } from './finance-source-assets'
 import type { MockNode, MockScreen } from './mock-types'
 
@@ -26,17 +26,22 @@ export const currentReceiptSource = (session: FinanceSession, screen: string): R
   if (screen.startsWith('credit_note')) return undefined
   const receipt = receiptForScreen(screen, session)
   const view = session.records.receipts.intake.sourceView
-  const sourceId = view?.receiptId === receipt.id && screen.startsWith('receipt_source')
+  const sourceId = view?.receiptId === receipt.id && (screen.startsWith('receipt_source')
+    || screen.startsWith('linked_receipt_source') || screen.startsWith('evidence_view'))
     ? view.sourceId : receipt.sourceId
   return receiptSourceAvailable(session, receipt.id, sourceId)
     ? receipt.sources.find(source => source.id === sourceId) : undefined
 }
-/** Only explicit authored image bytes can stand in for an example original. Never for a picked file. */
-export const receiptOriginal = (session: FinanceSession, screen: string, screens: Record<string, MockScreen>): {
+export type ReceiptOriginalAddress = { receiptId: string; sourceId: string; page?: number }
+/** Select exact retained bytes, independently of the primary original and ambient receipt selection. */
+export const selectReceiptOriginal = (session: FinanceSession, address: ReceiptOriginalAddress,
+  screens: Record<string, MockScreen>): {
   filename: string; blob?: Blob; image?: string; source?: ReceiptSource; page: number; count: number
 } => {
-  const receipt = receiptForScreen(screen, session), source = currentReceiptSource(session, screen)
-  const page = screen.replace(/_download$/, '').endsWith('_2') ? 1 : 0, count = source?.pages.length ?? 1
+  const receipt = getReceipt(session, address.receiptId)
+  const source = receiptSourceAvailable(session, address.receiptId, address.sourceId)
+    ? receipt?.sources.find(item => item.id === address.sourceId) : undefined
+  const page = address.page ?? 0, count = source?.pages.length ?? 1
   if (source?.origin === 'picked') return { filename: source.filename, source, page, count,
     blob: page === 0 ? source.blob : undefined }
   const pageId = source?.pages[page], fixtures: Record<string, [string, string]> = {
@@ -44,21 +49,55 @@ export const receiptOriginal = (session: FinanceSession, screen: string, screens
     'office-email:front': ['office_email_source', 'image_4309'],
     'harbour:front': ['harbour_source', 'image_1983'],
   }
-  const fixture = source && fixtures[`${receipt.id}:${pageId}`]
+  const fixture = source && pageId && fixtures[`${address.receiptId}:${pageId}`]
   const raw = fixture && images((screens[fixture[0]] ?? screens[`m_${fixture[0]}`])?.content ?? [])
     .find(node => node.id === fixture[1])?.props?.src
   const image = typeof raw === 'string' ? financeSourceImage(raw) : undefined
-  return { filename: image ? `${receipt.id}-${pageId}.svg` : source?.filename ?? '', source, page, count,
+  return { filename: image ? `${address.receiptId}-${pageId}.svg` : source?.filename ?? '', source, page, count,
     image, blob: image ? financeSourceBlob(image) : undefined }
+}
+/** Screen adapter over the one explicit source selector; missing identities never fall back to the primary file. */
+export const receiptOriginal = (session: FinanceSession, screen: string, screens: Record<string, MockScreen>) => {
+  const receipt = receiptForScreen(screen, session), view = session.records.receipts.intake.sourceView
+  const source = currentReceiptSource(session, screen)
+  return selectReceiptOriginal(session, { receiptId: receipt.id, sourceId: source?.id ?? '',
+    page: view?.receiptId === receipt.id && view.sourceId === source?.id && view.page !== undefined ? view.page
+      : screen.replace(/_download$/, '').endsWith('_2') ? 1 : 0 }, screens)
+}
+const sourceDoorway = (receiptId: string, source: ReceiptSource): MockNode => ({
+  ...intakeButton(`receipt-original-open:${receiptId}:${source.id}`, 'viewOriginal', 'receipt_source'),
+  props: { label: source.filename, variant: 'secondary' },
+})
+/** Each side is a committed document and its own active source, never fixed comparison artwork. */
+const comparisonSource = (session: FinanceSession, receiptId: string,
+  screens: Record<string, MockScreen>): MockNode[] => {
+  const receipt = getReceipt(session, receiptId)
+  if (!receipt || receipt.status === 'Deleted') return [intakeText(`compare-missing-${receiptId}`, 'originalMissing')]
+  const source = receipt.sources.find(item => item.id === receipt.sourceId)
+  const original = selectReceiptOriginal(session, { receiptId, sourceId: source?.id ?? '' }, screens)
+  return [financeParagraph(`compare-facts-${receiptId}`, `${receipt.values.supplier} · ${receipt.values.reference}`
+    + ` · ${receipt.values.date} · ${receiptMoney(receipt.values.total, receipt.values.currency)}`),
+  ...source ? [financeParagraph(`compare-file-${receiptId}`, source.filename)] : [],
+  ...original.image ? [{ id: `compare-image-${receiptId}`, component: 'image', props: {
+    src: original.image, alt: source?.filename, ratio: '6:7' } }] : [],
+  ...!original.blob ? [intakeText(`compare-unavailable-${receiptId}`, 'originalMissing')] : [],
+  ...source ? [intakeButton(`receipt-original-open:${receiptId}:${source.id}`, 'viewOriginal', 'receipt_source'),
+    ...original.blob ? [intakeButton(`receipt-original-download:${receiptId}:${source.id}`, 'downloadOriginal', 'receipt_source')] : []]
+    : [],
+  ...receipt.sources.filter(item => item.id !== source?.id).map(item => sourceDoorway(receiptId, item))]
 }
 const detailScreens = new Set(['receipt_review', 'receipt_edit_ready', 'linked_receipt_edit', 'receipt_saved',
   'receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_ready', 'receipt_fx', 'receipt_fx_ready',
   'receipt_jpy', 'receipt_jpy_ready', 'receipt_kwd', 'receipt_kwd_ready', 'internet_review', 'internet_ready',
   'damaged_manual', 'damaged_review', 'damaged_ready', 'locked_manual', 'locked_manual_review', 'locked_manual_ready',
-  'locked_review', 'locked_ready', 'office_email_review', 'office_email_ready', 'receipt_history'])
+  'locked_review', 'locked_ready', 'office_email_review', 'office_email_ready', 'receipt_history', 'receipt_duplicate'])
 export const projectReceiptSources = (source: MockScreen, screen: string, session: FinanceSession,
   screens: Record<string, MockScreen>): MockScreen => {
   const receipt = receiptForScreen(screen, session), intake = session.records.receipts.intake
+  if (screen === 'duplicate_compare') return mapFinanceScreen(source, node => {
+    const id = ({ section_471: 'office', section_475: 'office-email' } as Record<string, string>)[node.id]
+    return id ? { ...node, children: comparisonSource(session, id, screens) } : node
+  })
   if (screen === 'credit_note_source') return appendFinanceContent(mapFinanceScreen(source,
     node => node.id === 'button_2966' ? null : node), [intakeText('receipt-original-missing', 'originalMissing')])
   if (isReceiptSourceScreen(screen)) {
@@ -100,7 +139,7 @@ export const projectReceiptSources = (source: MockScreen, screen: string, sessio
   const owner = evidence ? receiptForScreen(screen.startsWith('new_') ? 'evidence_view_new' : 'evidence_view_edit', session) : receipt
   if (detailScreens.has(screen) || evidence) {
     if (owner.status === 'Deleted') return source
-    const originals = owner.sources.filter(item => item.available)
+    const originals = owner.sources
     const active = originals.find(item => item.id === owner.sourceId)
     source = mapFinanceScreen(source, node => {
       if (active?.origin === 'picked' && ['paragraph_3063', 'paragraph_2976'].includes(node.id)) return {
@@ -127,10 +166,7 @@ export const projectReceiptSources = (source: MockScreen, screen: string, sessio
     return appendFinanceContent(source, [
       ...originals.some(item => item.id === owner.sourceId && item.origin === 'picked')
         ? [intakeText('receipt-picked-review-help', 'manualReviewHelp')] : [],
-      ...originals.filter(item => !evidence || item.id !== owner.sourceId).map(item => ({
-        ...intakeButton(`receipt-original-open:${owner.id}:${item.id}`, 'openOriginal', 'receipt_source'),
-        props: { label: item.filename, variant: 'secondary' },
-      })),
+      ...originals.filter(item => !evidence || item.id !== owner.sourceId).map(item => sourceDoorway(owner.id, item)),
       ...!originals.length ? [intakeText('receipt-original-none', 'originalMissing')] : [],
       ...!evidence ? [intakeButton('receipt-original-attach', 'attachOriginal', 'upload')] : [],
     ])
