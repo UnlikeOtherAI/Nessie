@@ -54,6 +54,19 @@ final class NessieKelpieSession {
         pending.continuation.resume(returning: replacement)
     }
 
+    func updateFromHost(_ replacement: NessieKelpieGrant) throws {
+        guard !retired, replacement.issuer == grant.issuer, replacement.subject == grant.subject else {
+            throw KelpieUOASession.Failure(status: 401)
+        }
+        let changedProof = replacement.session != grant.session
+        grant = replacement
+        if changedProof {
+            epoch = UUID()
+            if let pending { reject(requestID: pending.id, status: 409) }
+            uoaSession.update(subject: replacement.subject)
+        }
+    }
+
     func reject(requestID: UUID, status: Int) {
         guard let pending, pending.id == requestID else { return }
         self.pending = nil
