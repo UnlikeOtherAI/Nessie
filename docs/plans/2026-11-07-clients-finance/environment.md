@@ -163,7 +163,7 @@ await mkdir(output)
 const { startFinanceMockServer } = await import('./admin/e2e/finance-mock/server.mjs')
 const { launchBrowser } = await import('./admin/e2e/navigation/lib/browser.mjs')
 const { ADMIN_URL } = await import('./admin/e2e/navigation/lib/config.mjs')
-const { createCrmFixture } = await import('./admin/e2e/crm-records/fixtures.mjs')
+const { createPersonFixture } = await import('./admin/e2e/crm-person/fixtures.mjs')
 const server = await startFinanceMockServer()
 let browser
 const captures = []
@@ -173,7 +173,7 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     for (const kind of ['finance', 'crm']) {
-      const fixture = kind === 'crm' ? createCrmFixture('deepcrm') : null
+      const fixture = kind === 'crm' ? createPersonFixture() : null
       const context = await browser.newContext({ viewport: { width, height: 900 },
         locale: 'en-GB', colorScheme: 'light', reducedMotion: 'reduce' })
       try {
@@ -244,7 +244,7 @@ try {
           await tab.or(menu).waitFor()
           if (await tab.isVisible()) await tab.click()
           else { await menu.click(); await page.getByRole('option', { name: 'Details', exact: true }).click() }
-          await page.getByLabel('Loyalty', { exact: true }).waitFor()
+          await page.getByLabel('Job title', { exact: true }).waitFor()
           await take('crm-person-details')
           assert.equal(fixture.calls.length, 0)
         }
@@ -317,3 +317,7 @@ No product capability, source standard, build pipeline or public interface chang
 - Passed: node scripts/lint-no-screenshots.mjs (80 existing product images in allowed folders).
 - Passed: node --input-type=module --check for the capture snippet through stdin; this checks syntax only.
 - Blocked: node scripts/lint-markdown-structure.mjs reports docs/testing/focused-gates.md at 1001 lines, limit 1000. Git show at the exact initial base confirms the same 1001 lines; this worker did not edit it. The coordinator must route/split that central guide in its owned integration work before a green root lint can be claimed. This report stays below the cap.
+
+## Coordinator capture composition correction
+
+The coordinator installed the frozen admin dependency subset and exercised the proposed capture composition on Maxis. The narrower record fixture did not cover watch and task reads made by the current person surface. The composition above now uses the existing complete person fixture and its nested task responses, with the established read-only watch/target responses. Failed attempts remain external and are not complete capture evidence. Record final manifest/revision in build-progress.md after a successful run.
