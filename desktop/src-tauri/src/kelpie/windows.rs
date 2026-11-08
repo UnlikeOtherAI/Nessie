@@ -67,6 +67,10 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 .helper
                 .lock()
                 .map_err(|_| "Native browser state unavailable")?;
+            // A queued Open from an older retirement must never stop a newer helper.
+            if state.generation.load(Ordering::SeqCst) != generation {
+                return Err("Native browser document changed".into());
+            }
             if current.as_ref().is_some_and(|helper| {
                 helper.is_stopped()
                     || helper.generation != generation
