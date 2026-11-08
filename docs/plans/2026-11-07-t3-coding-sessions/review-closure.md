@@ -217,13 +217,18 @@ accepted managed-start associations, separate computer grants, subject-pinned
 read shares and explicit continuity renewal. Inventory never adopts history.
 The [original custody standard](../../standards/executor-original-session-custody.md)
 records the exact unknown/native-history dependency. The additive correction SQL
-is deliberately still a draft until PRIMARY permits real PostgreSQL qualification;
-no committed migration was changed. Five registered PostgreSQL regressions are
-authored but unrun. Node parsing passed 25 changed TypeScript files, with no file
-over 500 lines; the 748 committed migration SQL files remain byte-identical.
-These are source checks, not module/type, migration or product acceptance. T02C
-still owns PRIMARY; T03C has run no dependency installation, compiler, database,
-server, provider or native workload. The corrected V03 gates remain unrun here.
+is deliberately still a draft until real PostgreSQL qualification; no committed
+migration was changed. T02C has released PRIMARY to T03C. The exact normal-package
+prerequisite `2d7cd89124cba4b5f89a07c81d362fb9861ffae2` was merged and pushed at
+`4a8163609c043548e5a8c21c797f0414e7de194b`; the owned executor checkout is clean
+at the requested `5688c25c2d9cfa90cc9cf0d84de0403e95cbf0ed`.
+Frozen script-disabled setup failed before fetching dependencies because that
+root lockfile has duplicate snapshot keys. A root-owned correction is pending.
+V01 created dedicated disposable API/worker targets; neither has been migrated.
+Source migration lint passed: 748 committed migrations intact, one new draft,
+40 drain entries and no warnings. Module/type, migration and functional gates,
+including corrected V03 regressions, remain unrun here. No provider, native or
+live-user session work was performed.
 
 Review of T03C checkpoint `04239cc22c3709536340d15408f2759d940a1d35` found that
 its proof-ID check also denied original human A's phone credential A1. The
@@ -235,7 +240,7 @@ support retains the actual accepted execution-custody carrier. Renewal still
 requires the original current credential or proven non-null exact family and
 connection continuity. No unrelated same-subject login renews custody.
 
-Thirteen new PostgreSQL cases are now authored across package, API and worker.
+Twenty new PostgreSQL cases are now authored across package, API and worker.
 Their fixtures exercise signed enrollment, connection, bindings, unique accepted
 start command/results, A0/A1 reads and the real realtime predicate, read-only
 recipient regrant, actual queued delivery/new B bindings, People and SSO
@@ -244,8 +249,10 @@ The HTTP fixture injects only the application-owned canonical UOA transport; its
 factor challenge binds signed subject and exact action digest. No owner port
 returns synthetic authorization success. All functional cases remain unrun.
 The current source-only parser pass covers 31 changed TypeScript files, with no
-failures or file over 500 lines; AGENTS remains at 949 lines. The new correction
-SQL/manifest are still an uncommitted draft pending PRIMARY and real PostgreSQL
+failures or file over 500 lines; AGENTS remains at 949 lines. Source checkpoints
+also cover signed start replay/conflict truth, renewed-carrier scope withdrawal
+and the existing email/share doorway without fabricated owner receipts. The new
+correction SQL/manifest are still an uncommitted draft pending real PostgreSQL
 qualification, preserving the one-new-migration and immutable-source constraints.
 
 V02 completed a frozen script-disabled dependency install, Prisma generation,
