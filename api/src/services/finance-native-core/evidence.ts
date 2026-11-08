@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { FINANCE_CURRENCY_PRECISION } from '@nessie/schemas'
 import { FinanceNativeDocumentEvidenceSchema, FinanceNativeIssuerCommercialProfileSchema,
+  FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema,
   type FinanceNativeDocumentEvidence } from '@nessie/schemas/finance-native-operations'
 import { FinanceNativeCorrectionRuleInputSchema, FinanceNativeIssueRuleInputSchema,
   type FinanceNativeCommercialFacts, type FinanceNativeCorrectionRuleInput,
@@ -41,6 +42,20 @@ export const verifyFinanceNativeDocumentEvidence = (raw: unknown): FinanceNative
 export const prepareFinanceNativeIssueEvidence = async (context: FinanceNativeTransaction,
   documentId: string, raw: unknown): Promise<FinanceNativeDocumentEvidence> => {
   const input = FinanceNativeIssueRuleInputSchema.parse(raw)
+  const command = FinanceNativeInvoiceCommitSchema.parse(context.command)
+  if (context.action !== 'invoice.issue' || command.ledgerId !== context.ledgerId
+    || !same(command.facts, input.facts) || !same(command.issuer, input.issuer.reference)
+    || command.seriesId !== input.numbering.seriesId || command.issuer.issuerId !== input.numbering.issuerId)
+    return refuse('evidence_mismatch')
+  const draft = await context.tx.financeDraft.findFirst({ where: { id: command.draftId,
+    organizationId: context.organizationId, teamId: context.teamId,
+      revision: command.expectedDraftRevision, deletedAt: null } })
+  const event = await context.tx.financeDraftEvent.findFirst({ where: { draftId: command.draftId,
+    organizationId: context.organizationId, teamId: context.teamId, revision: command.expectedDraftRevision,
+    contentHash: command.expectedDraftHash } })
+  if (!draft || !event) return refuse('stale_draft')
+  if (!same((event.content as { content: unknown }).content, input.draft)
+    || !same(draft.preview, input.calculation)) return refuse('evidence_mismatch')
   if (!same(input.context, financeNativeRuleContext(context))) return refuse('evidence_mismatch')
   const version = await requireFinanceNativeIssuerVersion(context, input.issuer.reference)
   if (!same(version.configuration, input.issuer)) return refuse('evidence_mismatch')
@@ -88,12 +103,27 @@ export const readFinanceNativeCorrectionState = async (context: FinanceNativeTra
 export const prepareFinanceNativeCorrectionEvidence = async (context: FinanceNativeTransaction,
   documentId: string, raw: unknown): Promise<FinanceNativeDocumentEvidence> => {
   const input = FinanceNativeCorrectionRuleInputSchema.parse(raw)
+  const command = FinanceNativeCreditCommitSchema.parse(context.command)
+  if (context.action !== 'credit.issue' || command.ledgerId !== context.ledgerId
+    || command.originalInvoiceId !== input.originalDocument.id || command.reason !== input.reason
+    || command.issueDate !== input.issueDate || !same(command.lines, input.lines)
+    || command.seriesId !== input.numbering.seriesId || command.issuer.issuerId !== input.numbering.issuerId
+    || (Object.keys(command.correction) as Array<keyof typeof command.correction>)
+      .some(key => !same(command.correction[key], input[key]))) return refuse('evidence_mismatch')
+  await requireFinanceNativeIssuerVersion(context, command.issuer)
+  const lastCorrection = await context.tx.financeNativeEvent.findFirst({
+    where: { ledgerId: context.ledgerId, kind: 'credit.issue',
+      operation: { document: { originalInvoiceId: command.originalInvoiceId } } }, orderBy: { sequence: 'desc' },
+    select: { sequence: true },
+  })
+  if ((lastCorrection?.sequence.toString() ?? '0') !== command.expectedCorrectionSequence) return refuse('stale_correction')
   if (!same(input.context, financeNativeRuleContext(context))) return refuse('evidence_mismatch')
   const original = await context.tx.financeNativeDocument.findFirst({
     where: { ledgerId: context.ledgerId, id: input.originalDocument.id, kind: 'invoice' },
     include: { legalEvidence: true },
   })
   if (!original?.legalEvidence) return refuse('scope_not_found')
+  if (original.issuerId !== command.issuer.issuerId) return refuse('issuer_mismatch')
   const retained = verifyFinanceNativeDocumentEvidence({ documentId: original.id, operationId: original.operationId,
     rules: original.legalEvidence.rules, evidenceHash: original.legalEvidence.evidenceHash,
     minimumRetainThrough: original.legalEvidence.minimumRetainThrough.toISOString().slice(0, 10),

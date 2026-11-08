@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { z } from 'zod'
 import { FinanceNativeReceiptSchema, type AuthorizedActionContext, type FinanceNativeAction,
   type FinanceNativeAttribution, type FinanceNativeMutationResult } from '@nessie/schemas'
+import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRequirement,
   type FinanceNativeRuntime } from '../finance-native-access.js'
 import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commitment.js'
@@ -16,6 +17,9 @@ export type FinanceNativeTransaction = {
   readonly ledgerId: string
   readonly operationId: string
   readonly actor: AuthorizedActionContext
+  readonly action: FinanceNativeAction
+  readonly inputHash: string
+  readonly command: unknown
 }
 /** Trusted service code, never a request payload or runtime-provided callback. Validate locks/source/rules here. */
 export type FinanceNativeWriter<C extends Command> = {
@@ -62,23 +66,27 @@ export const financeNativeReceipt = (row: Prisma.FinanceNativeOperationGetPayloa
 export const executeFinanceNativeMutation = async <C extends Command>(db: PrismaClient,
   source: AuthorizedActionContext, input: unknown, writer: FinanceNativeWriter<C>,
   runtime?: FinanceNativeRuntime): Promise<FinanceNativeMutationResult> => {
-  const command = freezeFinanceNativeIntent(writer.schema.parse(input))
-  const inputHash = financeNativeInputCommitment(writer.action, command)
-  const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(writer.action), runtime)
+  const action = writer.action
+  let command = writer.schema.parse(input)
+  if (action === 'invoice.issue') command = FinanceNativeInvoiceCommitSchema.parse(command) as C
+  if (action === 'credit.issue') command = FinanceNativeCreditCommitSchema.parse(command) as C
+  command = freezeFinanceNativeIntent(command)
+  const inputHash = financeNativeInputCommitment(action, command)
+  const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(action), runtime)
   // Refuse unsupported agent output before any work. No independent view grant is added to an effect.
   await access.recheckDelivery(db)
   let result: FinanceNativeMutationResult
   try {
     result = await db.$transaction(async tx => {
-      if (writer.action === 'invoice.issue') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+      if (action === 'invoice.issue') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
         ${'finance-drafts:' + access.organizationId + ':' + access.teamId}::text, 0))`
-      if (writer.action === 'issuer.configure') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+      if (action === 'issuer.configure') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
         ${'finance-native-scope:' + access.organizationId + ':' + access.teamId}::text, 0))`
       await lockFinanceNativeLedger(tx, command.ledgerId)
       const actor = await access.consume(tx)
       const scope = { id: command.ledgerId, organizationId: access.organizationId, teamId: access.teamId }
       let ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
-      if (!ledger && writer.action === 'issuer.configure') {
+      if (!ledger && action === 'issuer.configure') {
         await access.consume(tx)
         await tx.financeNativeLedger.createMany({ data: scope, skipDuplicates: true })
         ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
@@ -89,7 +97,7 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
       })
       const attribution = financeNativeAttribution(actor)
       if (original) {
-        if (original.action !== writer.action || original.contractVersion !== command.contractVersion
+        if (original.action !== action || original.contractVersion !== command.contractVersion
           || original.inputHash !== inputHash || original.humanSubject !== attribution.humanSubject
           || original.agentId !== attribution.agentId) return refuse('operation_collision')
         await access.consume(tx)
@@ -97,15 +105,16 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
       }
       const operationId = randomUUID()
       const context: FinanceNativeTransaction = { tx, organizationId: access.organizationId,
-        teamId: access.teamId, ledgerId: command.ledgerId, operationId, actor }
+        teamId: access.teamId, ledgerId: command.ledgerId, operationId, actor,
+        action, inputHash, command }
       const effect = await writer.prepare(context, command)
       await access.consume(tx)
       await tx.financeNativeOperation.create({ data: { id: operationId, ledgerId: command.ledgerId,
         key: command.key, contractVersion: 1, inputHash, ...attribution,
-        action: writer.action, resultId: effect.resultId } })
+        action, resultId: effect.resultId } })
       await effect.apply()
       await tx.financeNativeEvent.create({ data: { ledgerId: command.ledgerId, sequence: 0n,
-        operationId, kind: writer.action, entityId: effect.resultId, effectiveAt: new Date(0) } })
+        operationId, kind: action, entityId: effect.resultId, effectiveAt: new Date(0) } })
       const committed = await tx.financeNativeOperation.findFirstOrThrow({
         where: { ledgerId: command.ledgerId, id: operationId }, include: { event: true },
       })

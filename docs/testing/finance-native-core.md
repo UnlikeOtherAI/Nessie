@@ -15,7 +15,14 @@ Import services and types from
 Public command/read schemas are in
 [finance-native-operations.ts](../../packages/schemas/src/finance-native-operations.ts).
 The parent owns package exports, declaration aliases and focused-gate registration.
-Existing native-ledger command/receipt types are unchanged. The richer
+Existing native-ledger command/receipt types are unchanged. Actual invoice/credit
+writers must use FinanceNativeInvoiceCommitSchema and FinanceNativeCreditCommitSchema;
+the kernel independently requires those full contracts for their actions. Invoice
+intent adds the complete reviewed facts. Credit intent adds the reviewed
+correction-case/event/retention/recognition inputs and exact per-line quantities.
+Original document and cumulative credits are loaded under locks, never submitted
+as a writable snapshot. These compositions prevent country facts from living
+outside the operation commitment in an ambient callback closure. The richer
 FinanceNativeIssuerSetup command replaces the basic issuer.configure request at
 this service boundary and requires an explicit commercialProfile, including null
 when not yet supplied.
@@ -55,7 +62,8 @@ and after success/error delivery through the canonical native source boundary.
 Its current disclosure refusal stays in force; this tranche cannot enable it.
 
 FinanceNativeTransaction is the readonly selected organizationId, teamId,
-ledgerId, operationId, current canonical actor and Prisma.TransactionClient tx.
+ledgerId, operationId, current canonical actor, action, inputHash, frozen command and
+Prisma.TransactionClient tx.
 The actor is an attempt-local authority carrier, never persisted. operationId is
 an actual new native operation reference, not a fabricated human receipt UUID.
 Attribution keeps the original stable UOA subject (or unbound local subject) and
@@ -150,9 +158,11 @@ from every reviewed current CRM association.
 | financeNativeLegalRenderSource | (FinanceNativeDocument, FinanceNativeDocumentEvidence) -> FinanceNativeLegalRenderSource |
 
 Issue preparation verifies the actual operation context, current immutable issuer
-version/profile and recomputed country result. Correction preparation loads the
+version/profile, exact committed facts and current saved-draft revision/hash/preview,
+and recomputed country result. Correction preparation loads the
 original full evidence from the same ledger, verifies exact original ID/number/date
-and rule input, reads actual cumulative credited components and recomputes the
+and rule input, checks the current issuer/correction watermark and committed
+correction facts/quantities, reads actual cumulative credited components and recomputes the
 correction. The downstream writer still owns its current issuer, correction
 watermark, reachable correction-path admission and all source/capacity checks.
 Both helpers preserve issueReadiness: unavailable. Their result is prepared
@@ -235,7 +245,7 @@ Only bounded syntax, exact-config ESLint and isolated source/schema checking run
 on Minis using the existing read-only tooling installation. No package/Turbo,
 install/generate, database, server/browser/PDF, native or SSH workload runs here.
 Final bounded checks: TypeScript syntax transformation and exact repository ESLint
-passed on all 15 owned TypeScript files. The isolated eight-file operation-schema
+passed on all 15 owned TypeScript files. The isolated nine-file operation-schema
 typecheck passed with a read-only compiler overlay of the parent-owned country
 schema at e815fe7e53; it changed no worktree file. git diff --check passed. These
 checks do not execute tests or validate generated Prisma.

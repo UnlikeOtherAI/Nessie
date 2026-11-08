@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { FinanceNativeIssuerSetupSchema, FinanceNativeIssuerCommercialProfileSchema,
-  FinanceNativeRecoveryQuerySchema } from '../finance-native-operations.js'
+  FinanceNativeRecoveryQuerySchema, FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '../finance-native-operations.js'
 
 const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 const setup = () => ({ contractVersion: 1, ledgerId: id(1), key: id(2), expectedConfigurationVersion: 0,
@@ -33,4 +33,22 @@ test('recovery names a namespace/key/action, never a replacement payload or orig
   assert.deepEqual(FinanceNativeRecoveryQuerySchema.parse(query), query)
   for (const extra of [{ actor: id(3) }, { command: setup() }, { retry: true }])
     assert.equal(FinanceNativeRecoveryQuerySchema.safeParse({ ...query, ...extra }).success, false)
+})
+
+test('actual document commands require reviewed facts and exact correction quantities/period inputs', () => {
+  const base = { contractVersion: 1, ledgerId: id(1), key: id(2), issuer: setup().configuration.reference,
+    seriesId: id(6) }
+  assert.equal(FinanceNativeInvoiceCommitSchema.safeParse({ ...base, draftId: id(7), expectedDraftRevision: 1,
+    expectedDraftHash: 'a'.repeat(64) }).success, false, 'basic document IDs are not full reviewed issue intent')
+  const credit = { ...base, originalInvoiceId: id(8), expectedCorrectionSequence: '0', issueDate: '2026-11-08',
+    reason: 'Agreed reduction', lines: [{ lineId: 'line', netAmount: '10.00', quantity: '1' }],
+    correction: { correctionCase: 'agreed_price_reduction', eventDate: '2026-11-08', vatStatusUnchanged: true,
+      refundOrOffsetDate: null, accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null,
+      retentionExtensionThrough: null, legalHold: false } }
+  assert.deepEqual(FinanceNativeCreditCommitSchema.parse(credit), credit)
+  assert.equal(FinanceNativeCreditCommitSchema.safeParse({ ...credit, correction: {} }).success, false)
+  assert.equal(FinanceNativeCreditCommitSchema.safeParse({ ...credit,
+    lines: [{ lineId: 'line', netAmount: '10.00' }] }).success, false)
+  assert.equal(FinanceNativeCreditCommitSchema.safeParse({ ...credit,
+    lines: [{ lineId: 'line', netAmount: '0', quantity: '1' }] }).success, false)
 })
