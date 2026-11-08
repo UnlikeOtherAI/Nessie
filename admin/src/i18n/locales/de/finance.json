@@ -482,5 +482,25 @@
     "reviewAmount": "Korrigierten Betrag prüfen",
     "checkAmount": "Betrag prüfen",
     "savedAmount": "Gespeicherter Betrag: {{amount}}. Korrigieren Sie den eingegebenen Betrag; es wird nichts automatisch gerundet."
+  },
+  "scanRecovery": {
+    "position": "Reihenfolge",
+    "page": "Seite",
+    "actions": "Aktionen",
+    "supplier": "Lieferant",
+    "reference": "Belegnummer",
+    "date": "Belegdatum",
+    "net": "Nettobetrag",
+    "tax": "Steuerbetrag",
+    "total": "Gesamtbetrag",
+    "category": "Kategorie",
+    "due": "Fälligkeitsdatum",
+    "source": "Aktuelles Original",
+    "transaction": "Transaktion",
+    "unlinked": "Keine Transaktion verknüpft",
+    "linked": "Transaktion verknüpft",
+    "paperReview": "Locked_invoice.pdf bleibt verschlüsselt; die Angaben wurden anhand des Papierbelegs geprüft.",
+    "currentSource": "Aktuelle Quelle: {{filename}}. Damaged_scan.pdf bleibt als ursprüngliche Quelle dieses Belegs im Verlauf erhalten; erneute Versuche verwenden denselben Beleg und behalten eingegebene Werte bei.",
+    "replacementSource": "Aktuelle Quelle: {{filename}}. {{original}} bleibt im Quellenverlauf dieses Belegs erhalten. Prüfen Sie die Angaben manuell anhand des Originals."
   }
 }
