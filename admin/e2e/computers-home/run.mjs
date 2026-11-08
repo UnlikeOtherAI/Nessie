@@ -103,6 +103,8 @@ try {
     // A row opens its computer from the keyboard, and the flow moves itself on.
     await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=some&help=0`, { timeout: 90_000 })
     const showHelp = page.getByRole('button', { name: 'Show help' })
+    // Counted once the page has drawn, not the moment navigation returns.
+    await showHelp.first().waitFor({ timeout: 60_000 })
     assert.equal(await showHelp.count(), 1, 'closed help has one reopening button')
     await showHelp.click()
     assert.equal(await page.getByRole('button', { name: 'Hide help' }).count(), 1, 'the shared rail opens')
