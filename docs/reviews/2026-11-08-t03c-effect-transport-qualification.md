@@ -16,7 +16,7 @@ acquire protected host custody. Do not advance the integration executor pin.
 - Exclusive checkout: `C:/Users/ondre/.t3/worktrees/Nessie/t3-8c00bf26` on Maxis.
 - Both branches: `t3/t03c-session-custody`.
 - Public source: `244ebb46dee2c4ea441173c2fb9a0eae25570d11`.
-- Private source: `88e83ab51c0f048cf30f9323e123153dda7069d3`.
+- Private source: `d8967174b7ac2f8608790728331f7fb54bd35157`.
 - Node `v24.19.0`, pnpm `10.22.0`; own frozen dependencies and Cargo cache.
 - Own locked release helper SHA-256:
   `38a00d6ce0f199ee86e13f46275952625a18e4631a0745e121a6b6ff6541d981`.
@@ -32,12 +32,27 @@ acquire protected host custody. Do not advance the integration executor pin.
 | Command | Actual outcome | Evidence |
 | --- | --- | --- |
 | `cargo build --locked --release --jobs 1 --manifest-path executor/native/Cargo.toml` | Passed at final public source | `transport-cargo-release-244ebb4.log` |
-| `cargo test --locked --release --jobs 1 --manifest-path executor/native/Cargo.toml session_effect::tests -- --test-threads=1` | 4 passed at intermediate public c37dbac | `transport-native-tests-2.log` |
+| `cargo test --locked --release --jobs 1 --manifest-path executor/native/Cargo.toml session_effect::tests -- --test-threads=1` | 4 passed at final public source | `transport-native-tests-final.log` |
 | Same Cargo command with `--test job_run` instead of the unit filter | 0 passed, 5 failed before launch: `EXECUTOR_PERSONAL_STATE_RELEASE_REJECTED` | `transport-native-containment.log` |
-| `pnpm exec turbo run test:executor-session-effects --filter=@nessie/api --concurrency=1` | 18 passed, 4 failed, zero skipped; private fb6e04e/public 244ebb4, intermediate c37dbac helper | `transport-effects-2.log` |
-| `pnpm exec turbo run test:executor-private-assignments --filter=@nessie/executor --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1` | Public 7/7, private 35/35; API initially 7/8 | `transport-custody-1.log` |
-| Same Turbo task with only `--filter=@nessie/api` and fresh upgrade target | 8/8, zero skipped at final private source; includes both old-schema regressions | `transport-api-upgrade-final.log` |
+| `pnpm exec turbo run test:executor-session-effects --filter=@nessie/api --concurrency=1` | Intermediate run: 18 passed, 4 failed, zero skipped; private fb6e04e/public 244ebb4, intermediate c37dbac helper | `transport-effects-2.log` |
+| Final combined command below | Public 7/7, private 35/35, API 8/8, worker 4/4; effects 18 passed and 4 failed; zero skipped everywhere, overall exit 1 | `transport-final-gates.log` |
+| Same Turbo task with only `--filter=@nessie/api` and fresh upgrade target | 8/8, zero skipped at intermediate private 88e83ab; includes both old-schema regressions | `transport-api-upgrade-final.log` |
 | `pnpm exec turbo run typecheck lint --filter=@nessie/executor --concurrency=1` | Passed at final public source | `transport-executor-types-lint-4.log` |
+| `pnpm exec turbo run typecheck lint --filter=@nessie/api --concurrency=1` | 126 tasks passed at final private source, including private custody and worker lint/types/build prerequisites | `transport-api-types-lint-opaque.log` |
+
+Final combined command, run with the final source tuple and helper hash above
+against `t03c_effects_transport_v1`:
+
+```text
+pnpm exec turbo run test:executor-private-assignments test:executor-session-effects --filter=@nessie/executor --filter=@nessie/executor-manage --filter=@nessie/api --filter=@nessie/worker --continue=always --concurrency=1
+```
+
+The four remaining failures are native launch before/after outcome, revoked
+native input, and provider-active deferred Codex delivery. They fail establishing
+the transport; they do not prove those effects occurred or were correctly
+blocked at the receiver. The separate native containment run identifies the
+release-custody prerequisite before CreateProcessW. Positive guard/ConPTY and
+installed managed-launch journeys remain unverified.
 
 The corrected replay fixture uses a valid quota of one with an occupied session,
 not an invalid zero limit. All eight before/after/conflicting/empty-outcome cases
@@ -45,6 +60,12 @@ passed against full quota and removed roots. These are explicit crash-record
 fixtures, not proof of an installed successful launch. The API regression keeps
 the pairing-owner administration floor: demotion returns 403, while direct and
 prepared B Admin grants commit without adopting A's original session history.
+
+Private lint cleanup changes line wrapping and removes unused bindings. The
+roster producer now explicitly returns the existing opaque receipt type, so
+generated package declarations retain its private identity rather than expanding
+it into an incompatible structural type. Runtime admission and `instanceof`
+checks remain unchanged.
 
 ## Remaining execution prerequisite
 
@@ -75,3 +96,7 @@ The preserved incompatible-migration manifest retains SHA-256
 `5d596c5563cf7b8fff8e711b0d42cc6e153eb7c02eebe6db2d4073431a848894`.
 The private committed executor pin remains historical baseline
 `5688c25c2d9cfa90cc9cf0d84de0403e95cbf0ed`. No PR, main merge or pin update occurred.
+
+PRIMARY is released at handoff. No heavy job remains running. Disposable
+databases, own helper/dependency outputs and all evidence are retained. Subsequent
+documentation-only commits do not change the exercised source tuple above.
