@@ -55,12 +55,16 @@ export const projectCashHandoff = (source: MockScreen, id: string, session: Fina
       ...controls(screen).filter(node => evidence || node.id !== 'button_3393'),
     ])
   }
-  if (id === 'new_transaction_evidence_pick' || id === 'transaction_evidence_pick') screen = replaceFinanceBody(screen, [
+  if (id === 'new_transaction_evidence_pick' || id === 'transaction_evidence_pick') {
+    screen = mapFinanceScreen(screen, node => node.component === 'heading' && node.props?.level === 1
+      ? { ...node, props: { ...node.props, textKey: 'intakeFiles.receiptEvidence' } } : node)
+    screen = replaceFinanceBody(screen, [
     ...Object.values(session.records.receipts.byId).filter(item => !['Deleted', 'Duplicate'].includes(item.status))
       .map(item => evidenceRow(item, `${id.startsWith('new_') ? 'cash-evidence-pick:' : 'cash-existing-evidence-pick:'}${item.id}`,
         id.startsWith('new_') ? 'new_transaction_evidence' : 'transaction_evidence')),
     ...controls(screen),
-  ])
+    ])
+  }
   if (id === 'receipt_match') {
     const rows = financeMovements(session).filter(item => receiptCashCandidate(session,
     task?.receiptId ?? receipt.id, item.id))
