@@ -438,5 +438,18 @@
     "newSupplier": "Nuevo proveedor",
     "newTemplate": "Nueva plantilla",
     "newTransaction": "Nueva transacción"
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Cuenta",
+      "type": "Tipo",
+      "category": "Categoría",
+      "tags": "Etiquetas",
+      "from": "Desde",
+      "to": "Hasta",
+      "minimum": "Importe absoluto mínimo",
+      "maximum": "Importe absoluto máximo",
+      "currency": "Moneda original"
+    }
   }
 }
