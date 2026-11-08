@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Načítání týmu…",
   "tenantPortal": {
-    "noTeams": "Jste přihlášeni, ale nejste členem žádného týmu v organizaci {{name}}. Požádejte někoho z organizace o pozvání.",
+    "noTeams": "V organizaci {{name}} nemáte k dispozici žádné týmy. Pokud ji spravujete, vytvořte tým a pokračujte.",
     "openingTeam": "Otevírání vašeho týmu…",
     "addressUnavailable": "Tuto adresu nelze otevřít s vaším současným přihlášením.",
     "openNessie": "Otevřít Nessie",
     "tryAgain": "Zkusit znovu",
     "signIn": "Přihlásit se",
     "signInToOpen": "Přihlaste se a otevřete tento tým v Nessie.",
-    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu."
+    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu.",
+    "chooseOrCreateTeam": "Vybrat nebo vytvořit tým"
   },
   "navigation": {
     "comms": "Klienti",

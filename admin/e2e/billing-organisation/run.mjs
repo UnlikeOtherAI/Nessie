@@ -10,6 +10,7 @@ import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
 import { organisationOverview, organisationAddons, disableAutomaticTopUpFixture } from './fixtures.mjs'
 import { verifyPaymentRecovery } from './payment-recovery.mjs'
 import { verifyAuthorityRecovery } from './authority-recovery.mjs'
+import { verifyEmptyTeamRecovery } from './empty-team-recovery.mjs'
 
 const output = process.env.BILLING_ORGANISATION_PROOF_DIR
 assert.ok(output, 'Set BILLING_ORGANISATION_PROOF_DIR outside the checkout')
@@ -224,6 +225,7 @@ try {
     }
     report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyAuthorityRecovery({ browser, device, width, output, credits, statement, subject }))
+    report.push(...await verifyEmptyTeamRecovery({ browser, device, width, output }))
   }
   await writeFile(resolve(output, 'evaluation.json'), JSON.stringify(report, null, 2))
   console.log(`Organisation billing passed ${report.length} desktop/phone cases: ${output}`)

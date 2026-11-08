@@ -12,7 +12,8 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
   const results = []
   const actions = JSON.parse(await readFile(new URL(
     '../../../packages/billing-statement-protocol/fixtures/billing-consumer-actions-v1.example.json', import.meta.url)))
-  for (const scenario of ['stale-buy', 'stale-automatic', 'automatic-update', 'automatic-denied', 'portal', 'cancellation-refused']) {
+  for (const scenario of ['stale-buy', 'stale-automatic', 'automatic-update', 'automatic-denied',
+    'automatic-no-offers', 'portal', 'cancellation-refused']) {
     const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
       hasTouch: width < 500, locale: 'en-GB' })
     try {
@@ -28,6 +29,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
       const freshToken = 'refreshed-visible-token'
       let token = oldToken
       let rejected = false
+      let disabled = false
       const writes = []
       const errors = []
       await context.route('https://billing.stripe.com/**', (route) => route.fulfill({
@@ -46,6 +48,15 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
           const overview = organisationOverview({ credits, statement, subject, billingContext: token })
           if (scenario === 'stale-automatic') disableAutomaticTopUpFixture(overview.sections.funding.data.automatic_top_up)
           if (scenario === 'automatic-denied') overview.sections.funding.data.capabilities.can_manage_automatic_top_up = false
+          if (scenario === 'automatic-no-offers') {
+            const funding = overview.sections.funding.data
+            if (disabled) disableAutomaticTopUpFixture(funding.automatic_top_up)
+            funding.collection.stripe_collection_enabled = false
+            funding.capabilities = { can_top_up: false, can_manage_automatic_top_up: !disabled }
+            funding.funding_policy.offers = []
+            funding.automatic_top_up.options = []
+            funding.automatic_top_up.description = 'New payment options are unavailable. You can still turn off automatic top-up.'
+          }
           for (const action of overview.sections.subscription.data.actions) {
             Object.assign(action, { enabled: true, disabled_reason: null })
           }
@@ -55,6 +66,11 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
           suggested_region: null, suggested_currency: null, suggested_from: null })
         if (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/select')) {
           writes.push({ path, body: route.request().postDataJSON() })
+          return route.fulfill({ status: 204, body: '' })
+        }
+        if (path === '/api/billing/credits/auto-top-up/disable') {
+          writes.push({ path, body: route.request().postDataJSON() })
+          disabled = true
           return route.fulfill({ status: 204, body: '' })
         }
         if (path === '/api/billing/actions/portal') {
@@ -122,6 +138,18 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
       } else if (scenario === 'automatic-denied') {
         assert.equal(await page.getByRole('button', { name: 'Automatic top-up', exact: true }).isDisabled(), true)
         assert.deepEqual(writes, [])
+      } else if (scenario === 'automatic-no-offers') {
+        assert.equal(await page.getByRole('button', { name: 'Buy credits', exact: true }).isDisabled(), true)
+        await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()
+        const dialog = page.getByRole('dialog')
+        await dialog.getByText('New payment options are unavailable. You can still turn off automatic top-up.', { exact: true }).waitFor()
+        assert.equal(await dialog.getByRole('radio').count(), 0)
+        await page.screenshot({ path: resolve(output, `${device}-${scenario}.png`), fullPage: true, animations: 'disabled' })
+        await dialog.getByRole('button', { name: 'Turn off automatic top-up', exact: true }).click()
+        await dialog.waitFor({ state: 'hidden' })
+        await page.getByText('Automatic top-up is off', { exact: false }).waitFor()
+        assert.deepEqual(writes, [{ path: '/api/billing/credits/auto-top-up/disable', body: { billing_context: oldToken } }])
+        assert.equal(new URL(page.url()).pathname, '/admin/billing', 'disable uses no hosted payment or quote')
       } else if (scenario === 'automatic-update') {
         await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()
         await page.getByRole('dialog').getByRole('button', { name: 'Use this automatic top-up option', exact: true }).click()

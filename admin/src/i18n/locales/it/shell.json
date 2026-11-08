@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Caricamento del team…",
   "tenantPortal": {
-    "noTeams": "Hai effettuato l’accesso, ma non fai parte di alcun team in {{name}}. Chiedi a qualcuno dell’organizzazione di invitarti.",
+    "noTeams": "Non hai team disponibili in {{name}}. Se gestisci questa organizzazione, crea un team per continuare.",
     "openingTeam": "Apertura del tuo team…",
     "addressUnavailable": "Non è possibile aprire questo indirizzo con la sessione corrente.",
     "openNessie": "Apri Nessie",
     "tryAgain": "Riprova",
     "signIn": "Accedi",
     "signInToOpen": "Accedi per aprire questo team in Nessie.",
-    "openFailed": "Non è stato possibile aprire questo team. Riprova tra poco."
+    "openFailed": "Non è stato possibile aprire questo team. Riprova tra poco.",
+    "chooseOrCreateTeam": "Scegli o crea un team"
   },
   "navigation": {
     "comms": "Clienti",
