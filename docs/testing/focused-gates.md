@@ -5,6 +5,8 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
+Finance intake/upload finishing uses the same `test:finance-session` unit gate and the local mutex-protected
+`admin/e2e/finance-mock/page-finishing/05-intake-upload/verify.ps1`; see [page dispositions and evidence](finance-mock/completeness-20261107/page-finishing/05-intake-upload.md).
 Finance shared rendering/control geometry: [local mutex-protected shared-pattern journey](finance-mock/completeness-20261107/implementation/shared-controls.md#verification-and-evidence).
 Finance local agent requests and generated file bytes: the same `test:finance-session`
 Turbo unit gate plus local-only `node admin/e2e/finance-mock/implementation/agent-exports.mjs`;

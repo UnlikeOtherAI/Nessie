@@ -145,7 +145,7 @@ export const reduceReceiptFiles = (command: FinanceCommand, transition: FinanceT
   if (nodeId === 'receipt-files-cancel' || fileScreens.has(screen) && destination && destination !== screen
     && !isCommit && !['upload_invalid', 'upload_valid_subset'].includes(destination)) {
     const task = session.records.receipts.sourceTask
-    session = clearFileSelection(session, screen)
+    session = clearFileSelection(session, screen === 'upload_invalid' ? 'upload' : screen)
     session = updateReceiptDomain(session, { sourceTask: undefined })
     if (nodeId === 'receipt-files-cancel') destination = task?.returnRoute ?? 'receipts'
   }

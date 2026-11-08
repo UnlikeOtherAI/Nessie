@@ -30,6 +30,21 @@ const choose = async (session: FinanceSession, screen: string, files: File[]): P
     inspectReceiptFile(file, `file-${first + index}`))), first)
 }
 
+test('validation Back retains the upload selection while explicit Cancel clears its owning File draft', async () => {
+  const file = pdf()
+  let session = await choose(initial(), 'upload', [file, new File(['MZ'], 'bad.exe')])
+  session.fields['transaction_new:input_618'] = 'Unrelated draft'
+  session = run(session, 'upload', 'receipt-files-save').session
+  const back = run(session, 'upload_invalid', 'receipt-files-correct')
+  assert.equal(back.destination, 'upload')
+  assert.equal(Object.values(back.session.records.receipts.intake.fileDrafts)[0]!.choices[0]!.source.blob, file)
+  const canceled = run(session, 'upload_invalid', 'receipt-files-cancel')
+  assert.equal(canceled.destination, 'receipts')
+  assert.deepEqual(canceled.session.records.receipts.intake.fileDrafts, {})
+  assert.equal(canceled.session.records.receipts.intake.batches.length, 0)
+  assert.equal(canceled.session.fields['transaction_new:input_618'], 'Unrelated draft')
+})
+
 test('C05-003: selected files own retained bytes, metadata and result; repeated Save cannot duplicate the batch', async () => {
   const file = pdf()
   let session = await choose(initial(), 'upload', [file])

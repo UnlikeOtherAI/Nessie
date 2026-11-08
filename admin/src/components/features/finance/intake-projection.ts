@@ -31,10 +31,13 @@ export const projectReceiptIntake = (source: MockScreen, screen: string, session
   const error = intake.fileErrors[screen]
   const errors: MockNode[] = error ? [{ id: 'receipt-file-error', component: 'alert',
     props: { variant: 'error', textKey: `intakeFiles.${error}` } }] : []
-  const choiceNodes = draft?.choices.flatMap(({ source: file, error: invalid }) => [
-    financeParagraph(`selected-${file.id}`, `${file.filename} · ${file.size} B · ${file.mime}`),
-    ...invalid ? [intakeText(`invalid-${file.id}`, invalid)] : [],
-  ]) ?? []
+  const choiceNodes: MockNode[] = draft?.choices.map(({ source: file, error: invalid }) => ({
+    id: `selected-${file.id}`, component: 'section', children: [
+      financeParagraph(`selected-${file.id}-metadata`, `${file.filename}\n${file.size} B · ${file.mime}`),
+      ...invalid ? [{ id: `invalid-${file.id}`, component: 'alert',
+        props: { variant: 'error', textKey: `intakeFiles.${invalid}` } }] : [],
+    ],
+  })) ?? []
   const batches = intake.batches.map(item => financeRecordRow(`receipt-batch-open:${item.id}`,
     item.receiptIds.map(id => session.records.receipts.byId[id]?.values.reference).filter(Boolean).join(', '),
     String(item.receiptIds.length), '', item.status === 'paused' ? 'upload_interrupted' : 'upload_progress'))
@@ -60,10 +63,10 @@ export const projectReceiptIntake = (source: MockScreen, screen: string, session
       id: 'receipt-files-cancel', interaction: [{ type: 'navigation', targetRoute: task?.returnRoute ?? 'receipts' }] } : node), body)
   }
   if (screen === 'upload_invalid') return replaceFinanceBody(source, [
-    ...choiceNodes, intakeText('receipt-files-validation-help', 'subsetHelp'),
+    ...choiceNodes, intakeText('receipt-files-validation-help', draft?.choices.length ? 'subsetHelp' : 'chooseFile'),
     ...draft?.choices.some(choice => !choice.error)
       ? [intakeButton('receipt-files-keep-subset', 'keepAccepted', 'upload_progress', 'primary')] : [],
-    intakeButton('receipt-files-correct', 'chooseAgain', 'upload'),
+    { ...intakeButton('receipt-files-correct', 'chooseAgain', 'upload'), taskDismiss: true },
     intakeButton('receipt-files-cancel', 'cancel', 'receipts'),
   ])
   if (['upload_progress', 'upload_partial', 'upload_interrupted', 'upload_valid_subset'].includes(screen)) {
@@ -74,12 +77,16 @@ export const projectReceiptIntake = (source: MockScreen, screen: string, session
         return receipt?.status !== 'Deleted' && receipt ? [financeRecordRow(`receipt-open:${id}`,
           receipt.values.reference, receipt.status, '', receiptHome(id, session))] : []
       }), ...batch.rejected.flatMap((item, index) => [financeParagraph(`batch-rejected-${index}`, item.filename),
-        intakeText(`batch-rejection-${index}`, item.error)]),
-      intakeButton(batch.status === 'paused' ? 'receipt-batch-resume' : 'receipt-batch-pause',
-        batch.status === 'paused' ? 'resumeBatch' : 'continueLater', batch.status === 'paused' ? 'upload_partial' : 'upload_interrupted')]
+        intakeText(`batch-rejection-${index}`, item.error)])]
       : [intakeText('receipt-batch-missing', 'noBatch')],
-    intakeButton('receipt-batch-files', 'chooseAgain', 'upload'),
-    intakeButton('receipt-batch-return', 'backToReceipts', 'receipts'),
+    { id: 'receipt-batch-actions', component: 'row', children: [
+      intakeButton('receipt-batch-return', 'backToReceipts', 'receipts'),
+      intakeButton('receipt-batch-files', 'chooseAgain', 'upload'),
+      ...batch ? [intakeButton(batch.status === 'paused' ? 'receipt-batch-resume' : 'receipt-batch-pause',
+        batch.status === 'paused' ? 'resumeBatch' : 'continueLater',
+        batch.status === 'paused' ? 'upload_partial' : 'upload_interrupted',
+        batch.status === 'paused' ? 'primary' : 'secondary')] : [],
+    ] },
     ])
   }
   const receipt = receiptForScreen(screen, session)
@@ -88,20 +95,24 @@ export const projectReceiptIntake = (source: MockScreen, screen: string, session
     return replaceFinanceBody(source, [financeParagraph('receipt-processing-filename', original?.filename ?? ''),
       intakeText('receipt-processing-message', original?.origin === 'picked' ? 'manualReviewHelp' : 'processingHelp'),
       intakeButton('receipt-original-open:' + receipt.id + ':' + original?.id, 'viewOriginal', 'receipt_source'),
-      intakeButton('receipt-processing-check', 'checkOutcome', 'receipt_review'),
-      intakeButton('receipt-processing-status', 'checkLater', 'processing_delayed'),
-      intakeButton('receipt-processing-return', 'backToReceipts', 'receipts'),
+      { id: 'receipt-processing-actions', component: 'row', children: [
+        intakeButton('receipt-processing-return', 'backToReceipts', 'receipts'),
+        intakeButton('receipt-processing-status', 'checkLater', 'processing_delayed'),
+        intakeButton('receipt-processing-check', 'checkOutcome', 'receipt_review', 'primary'),
+      ] },
     ])
   }
   if (screen === 'intake_accepted') return replaceFinanceBody(source, [
     financeParagraph('intake-accepted-file', session.records.receipts.byId.office!.sources[0]!.filename),
     intakeText('intake-accepted-description', 'acceptedHelp'),
-    { ...intakeButton('receipt-open:office', 'openReceipt', 'receipt_review') }, intakeButton('intake-return', 'backToIntake', 'intake'),
+    intakeButton('receipt-open:office', 'openReceipt', 'receipt_review', 'primary'),
+    { ...intakeButton('intake-return', 'backToIntake', 'intake'), taskDismiss: true },
   ])
   if (screen === 'intake_rejected') return replaceFinanceBody(source, [
     financeParagraph('intake-rejected-file', 'Locked_invoice.pdf'), intakeText('intake-rejected-description', 'rejectedHelp'),
-    intakeButton('intake-rejected-replace', 'replaceOriginal', 'locked_replace'),
-    intakeButton('intake-rejected-manual', 'enterManually', 'locked_manual'), intakeButton('intake-return', 'backToIntake', 'intake'),
+    intakeButton('intake-rejected-replace', 'replaceOriginal', 'locked_replace', 'primary'),
+    intakeButton('intake-rejected-manual', 'enterManually', 'locked_manual'),
+    { ...intakeButton('intake-return', 'backToIntake', 'intake'), taskDismiss: true },
   ])
   return source
 }
