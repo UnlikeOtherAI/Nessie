@@ -27,6 +27,7 @@ export type SettlementDraft = {
 export type Delivery = {
   id: string; invoiceId: InvoiceId; subject: string; message: string; recipient: string
   reference: string; currency: string; amount: number; outcome: 'sent'
+  localOnly?: true; actor?: 'CFO' | 'Personal assistant'; invoice?: Invoice
 }
 export type BusinessRecords = {
   invoices: Record<InvoiceId, Invoice>; invoiceDraft: Invoice; removedLines: InvoiceLine[]

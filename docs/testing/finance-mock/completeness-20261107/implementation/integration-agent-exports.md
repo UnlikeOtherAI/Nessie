@@ -1,0 +1,38 @@
+# Reviewed agent actions and file integration checkpoint
+
+The full `t3/finance-completeness-agent-exports` branch through
+`d5ac1b3ccfee8a201a39b656ae26116d80ab72ce` is integrated with canonical
+cash/evidence, home/Retail, filters, reports and compact tasks.
+
+Integration preserves every record domain and seven-language namespace. Agent
+field dispatch joins collection/settings dispatch; projections follow the
+domain projections. Agent category approvals run before the final report
+refresh. The source-record doorway clears the typed transaction query, and
+selected receipts come from the canonical collection selection rather than
+retired checkbox fields. The integrated tests use those current controls.
+
+Human bulk category commits and reviewed agent approvals share the canonical
+receipt-category writer. Human bulk snapshot/lock/allocation guards are retained;
+the shared writer also refuses stale, retired and drafted receipts. No legacy
+bulk/filter reducer or second receipt store was restored.
+
+Agent facts/tables use the existing typed FinanceTable renderer, with translated
+labels and preserved message whitespace. Wrapped actions reuse FormActions;
+disabled/read-only fields and shared danger-action placement are preserved.
+Export callbacks retain receipt/report/Retail route identity. Their navigation
+lifetime also expires when a retained task background becomes inactive.
+
+The combined Turbo Finance gate passes 236 unit cases with zero failures/skips
+and no database coverage. Focused Finance/test/page/FormActions ESLint passes.
+Strict UI types and combined browser/file-download acceptance remain pending.
+The isolated worker's evidence is indexed in [agent exports](agent-exports.md),
+including its exact exercised revision and supported CSV/JSON byte profiles.
+
+The integrated replay uses foreground screen locators, real dialog dismissal
+before menu navigation and the current selected-receipts action. No force-click
+or state reset replaces those user actions.
+
+C20/04-001 integrated rendered closure, supplier/chrome integration, page-family
+finishing and post-fix benchmark/Czech/UK accountant review remain open. No
+financial API/backend/provider, live inference, live SSO or native verification
+is claimed. Unsupported file formats keep an explicit recovery path.
