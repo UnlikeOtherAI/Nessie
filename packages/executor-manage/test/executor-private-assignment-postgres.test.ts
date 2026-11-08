@@ -156,7 +156,11 @@ test('a prepared unassigned target stays rejected after subject change and resto
       userId: f.memberId } }), 0)
     const original = f.subjects.get(f.memberId)!
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: `changed/${f.memberId}` } })
+    assert.equal((await f.raw.executorContinuation.findUniqueOrThrow({ where: { id: prepared.accessChangeId } }))
+      .status, 'rejected', 'reference mutation itself retires the proposal before any confirmation')
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: original } })
+    await assert.rejects(f.raw.executorContinuation.update({ where: { id: prepared.accessChangeId },
+      data: { status: 'pending' } }), /terminal/u)
     await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared,
       freshVerificationSatisfied: true },
       undefined, await f.people(f.owner)))
