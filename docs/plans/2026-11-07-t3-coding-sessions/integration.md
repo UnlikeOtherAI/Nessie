@@ -20,6 +20,15 @@ by the lint rule. The rule now follows locale plural categories; all 22 tooling
 regressions and the seven-language translation lint pass. These checks do not
 establish a working session or production deployment.
 
+The combined engine/browser package now passes its strict build over 1,149
+source files, with library checking enabled. Focused Turbo gates passed all
+20 client and 11 engine tests, including original SQLite history/replay/reopen
+and strict consumer checks. Public `e6f0353dc435036879f9d58e471e1fc0287b4e26`
+records that checkpoint. Packaged Node 22 and real browser/native flows remain
+unqualified. The isolated PostgreSQL fixture is outside the worktree; Prisma
+generation now passes after correcting two split relation declarations without
+changing their fields, relations or migrations.
+
 T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](../../../docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types, integrated focused gates and frozen producer preparation follow [the public package contract](../../../executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](../../../executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow [environment admission](../../../docs/plans/2026-11-07-t3-coding-sessions/environment-admission.md). Session MCP schemas, retained management tools, conditional receipts and explicit read/execute consent follow [coding-session tools](../../../docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md). T3 runtime composition, scoped broker slots, required native/provider bindings and combined qualification follow [the runtime handoff](../../../docs/plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
 
 Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](../../../docs/plans/2026-11-07-t3-coding-sessions/gateway.md). Signed resource admission and file byte routes follow [session files](../../../docs/plans/2026-11-07-t3-coding-sessions/files.md). T3 signed receipt intake, source-unavailable reports and pending catalog publication contracts follow [broker intake](../../../docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md). Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](../../../docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
@@ -80,6 +89,11 @@ under the canonical policy lock before executor/source locks. The unlocked
 status predicate is a liveness snapshot, never authority. See
 [coding-session tools](mcp-tools.md) for the transaction contract and unrun
 policy, registry and PostgreSQL revocation fixtures.
+The external `/mcp` endpoint and ordinary worker run setup now construct the
+canonical finite gateway and mount its five supported read operations. Team
+context is selected per call, and worker dispatch rereads persisted grants.
+The actual endpoint and run-registration fixtures are authored; the combined
+build, worker rebuild and execution checks remain pending.
 
 Protected provider byte transport is integrated as source. Generic SDK stdin
 still refuses, and the execution-purpose signer, prospective launch reservation

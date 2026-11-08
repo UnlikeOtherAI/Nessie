@@ -100,13 +100,23 @@ test('multiple actor thread targets remain separate exact scopes and never imply
 
 test('finite actor policy support excludes streams, unresolved resource targets and native execution', () => {
   for (const method of ['orchestration.getArchivedShellSnapshot', 'orchestration.getThreadFamily',
-    'orchestration.getThreadTitles', 'orchestration.getThreadProjection', 'orchestration.searchThread']) {
+    'orchestration.getThreadTitles', 'orchestration.getThreadProjection', 'orchestration.searchThread',
+    'orchestration.shellSnapshot', 'orchestration.getOlderSettledThreads']) {
     assert.equal(supportsT3ActorFiniteOperation(method), true)
   }
   for (const method of ['orchestration.subscribeThread', 'orchestration.getTurnItem',
     'orchestration.launchThread', 'orchestration.getWorktreeThreadIds', 'orchestration.dispatchCommand']) {
     assert.equal(supportsT3ActorFiniteOperation(method), false)
   }
+})
+
+test('a family catalog read requires whole-source authority while retaining its exact target', () => {
+  const input = { executorId: randomUUID(), environmentId: 'exact/environment',
+    targets: [{ kind: 'thread' as const, id: 'original/root', scope: 'existing' as const }] }
+  assert.deepEqual(t3ActorTargetScopes({ ...input, operation: { method: 'orchestration.getThreadFamily' } }),
+    [{ kind: 'environment' }])
+  assert.deepEqual(t3ActorTargetScopes({ ...input, operation: { method: 'orchestration.getThreadProjection' } }),
+    [{ kind: 'thread', threadId: 'original/root' }])
 })
 
 test('caller-supplied provenance cannot establish trusted initiation', () => {

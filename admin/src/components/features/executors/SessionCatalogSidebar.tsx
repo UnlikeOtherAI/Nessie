@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { nativeSessionCatalogKey, type ExecutorSessionCatalog } from '@nessie/schemas'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
@@ -9,11 +10,12 @@ import { SidebarMenu, type SidebarMenuExpansionController, type SidebarMenuModel
 export type SessionCatalogSidebarHost = { model: SidebarMenuModel; expansion: SidebarMenuExpansionController }
 
 /** The shared catalog's sidebar presentation keeps the menu's single scroller. */
-export const SessionCatalogSidebar = ({ host, sections, query, more }: {
+export const SessionCatalogSidebar = ({ host, sections, query, more, renderT3 }: {
   host: SessionCatalogSidebarHost
   sections: ExecutorSessionCatalog['sections']
   query: { isPending: boolean; isError: boolean; refetch: () => unknown }
   more?: { busy: boolean; onPress: () => void }
+  renderT3: (section: Extract<ExecutorSessionCatalog['sections'][number], { availability: 'directory' }>) => ReactNode
 }) => {
   const { t } = useTranslation('executors')
   const { t: dev } = useTranslation('dev')
@@ -24,6 +26,7 @@ export const SessionCatalogSidebar = ({ host, sections, query, more }: {
     id: `session-source-${section.source}`, header: { label: t(`catalog.sources.${section.source}`), collapsible: false },
     items: { status: 'ready', items: section.availability === 'unavailable'
       ? [{ id: 't3-unavailable', kind: 'note', text: t('catalog.t3Unavailable'), tone: 'quiet' }]
+      : section.availability === 'directory' ? [{ id: 't3-directory', kind: 'field', render: () => renderT3(section) }]
       : section.rows.length ? section.rows.map(row => ({
         id: nativeSessionCatalogKey(row), kind: 'row', label: row.title,
         testId: `dev-task-${row.source}-${row.executorId}-${row.sessionId}`,

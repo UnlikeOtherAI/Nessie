@@ -11,6 +11,7 @@ export const T3FiniteReadMethodSchema = z.enum([
   'orchestration.getThreadTitles',
   'orchestration.getThreadProjection',
   'orchestration.searchThread',
+  'orchestration.getOlderSettledThreads',
 ])
 export type T3FiniteReadMethod = z.infer<typeof T3FiniteReadMethodSchema>
 

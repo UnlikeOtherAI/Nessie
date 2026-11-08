@@ -36,6 +36,7 @@ const machineKey = (encoded: string) => {
 export type ExecutorDaemonControlType =
   | 't3_operations'
   | 't3_effect_authority'
+  | 't3_native_execution'
   | 't3_receipt'
   | 't3_catalog'
   | 'session_view'

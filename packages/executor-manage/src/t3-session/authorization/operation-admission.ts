@@ -57,7 +57,10 @@ const snapshotRequest = (request: T3OperationRequest) => request.kind === 'reque
 const targetsOf = (request: T3OperationRequest): readonly ExecutorT3Target[] => request.kind === 'request'
   ? requestTargets(request) : 'params' in request ? [{ kind: 'thread', id: request.params.threadId, scope: 'existing' }] : []
 const actorOperation = (request: T3OperationRequest): T3ActorToolOperation => {
-  if (request.kind !== 'request') throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+  if (request.kind === 'http-request') {
+    if (request.endpoint === 'shellSnapshot') return { method: 'orchestration.shellSnapshot' }
+    throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+  }
   return { method: request.method, ...(request.method === 'orchestration.dispatchCommand'
     ? { command: request.input.type } : {}) }
 }
@@ -173,7 +176,7 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
   }
   const targets = targetsOf(request)
   const expectedScopes = t3ActorTargetScopes({ executorId: request.executorId,
-    environmentId: request.environmentId, targets, purpose })
+    environmentId: request.environmentId, targets, purpose, operation })
   if (expectedScopes.length !== reference.target.sources.length
     || expectedScopes.some((scope, index) => !matchesT3SourceScope(scope, reference.target.sources[index]!.scope))) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')

@@ -1015,9 +1015,9 @@ custody service. Retain launch failures when that prerequisite is absent.
 
 Source-only contract and adapter fixtures are described in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
-The parent must register `test:coding-session-mcp` in the shared Turbo graph
-with `dependsOn: ["^build"]`, `cache: false` and `env: ["DATABASE_URL"]` before
-running the four owning-package scripts. No dependency build may be skipped.
+The shared `test:coding-session-mcp` Turbo task declares `dependsOn: ["^build"]`,
+`cache: false` and `env: ["DATABASE_URL", "TZ"]` for the four owning-package
+scripts. No dependency build may be skipped.
 
 With an allocated serial Maxis lane and `DATABASE_URL` exported, run
 `pnpm exec turbo run test:coding-session-mcp --filter=@nessie/executor-manage
@@ -1027,6 +1027,18 @@ admin runner's child process. Build/typecheck prerequisites use
 at most 5120 MiB. The public schema fixture joins the existing
 `test:t3-session-contracts --filter=@nessie/executor-protocol --concurrency=1`
 gate; its build consumes the original source package.
+
+The API focused task includes `test/mcp-endpoint-team-admission.test.ts`, using
+the actual `/mcp` registration and gateway with selected-team and scope
+withdrawal. The worker task includes `src/run/execute/run-t3-tools.test.ts`,
+using actual run composition, catalog and executor dispatch with persisted
+named-operation/scope policy withdrawal and registry disablement. Neither
+substitutes a successful human/source/runtime authority producer. These new
+fixtures are authored and unrun. Root's serial lane must also rebuild the worker
+(`pnpm --filter @nessie/worker build`) before checking the embedded runtime.
+Live acceptance requires the five offered finite reads through external MCP and
+an ordinary internal agent run, then grant withdrawal and same-input recovery;
+record exact environment/source revisions and actual outputs.
 
 The in-memory MCP SDK wire fixture proves registered adapter behavior against
 a synthetic gateway. It does not qualify live UOA authority, native custody,
@@ -1099,6 +1111,16 @@ composition prerequisites and controlled-versus-live evidence boundaries follow
 unrun; they do not perform UOA approval or a native source-owner ceremony.
 ### Retained T3 import operation leases
 
+The shared source catalog uses `test:session-catalog` through Turbo for schemas,
+executor-manage and admin, with the isolated `DATABASE_URL` exported. Its original
+codec/page fixtures include >5000 identities, equal-time rows, family membership,
+missing Watch mappings and mixed capture/publication/runtime fences. Run
+`test:t3-environment-authority` for HTTP shell/older-settled admission and the
+family whole-source requirement. The real local-only
+`test:e2e:session-catalog` journey and production limits are documented in
+[session source catalog](session-source-catalog.md). Source-only authoring does
+not qualify the UOA/native/source read or these unrun checks.
+
 `pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage`
 covers historical-owner refusal, enrolled native proof consumption, operation
 binding negatives and PostgreSQL immutable/revocation fences. Export the isolated
@@ -1108,3 +1130,24 @@ original-request and keyed-spool correlation fixtures. Source-only authoring doe
 not satisfy either gate. The parent-integrated manual journey must exercise the
 existing Computer Sessions review, UOA step-up, protected native consent, capture,
 publication and per-caller catalog read, including cancellation and expiry.
+## T3 native execution enrollment
+
+The existing `test:t3-environment-authority` Turbo task on
+`@nessie/executor-manage` includes exact Ed25519 domain/byte/key fixtures and
+Postgres immutability, phase-order and revocation fixtures. Export an isolated
+migrated `DATABASE_URL`; migration `20261108010000_t3_execution_authority` and
+Prisma generation are prerequisites. Source-only worker checkpoints do not run
+this gate. The coordinator qualifies the integrated graph and the protected
+owner-dialog/UOA enrollment journey described in
+[native execution authority](../plans/2026-11-07-t3-coding-sessions/native-execution-authority.md).
+
+### T3 native execution intake
+
+`pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`
+includes the opaque phase signer, strict machine envelope, actual PostgreSQL
+daemon-key/purpose/epoch rejection and human enrollment HTTP boundaries. Export
+the isolated migrated `DATABASE_URL`; database skips are not coverage. The new
+fixtures are authored and unrun under SOURCE/TINY. Canonical native authority
+producers/migration10000 and protected execution schemas must be integrated first.
+The [broker contract](../plans/2026-11-07-t3-coding-sessions/broker-intake.md#native-execution-phase-intake)
+records remaining original-graph composition and installed manual qualification.

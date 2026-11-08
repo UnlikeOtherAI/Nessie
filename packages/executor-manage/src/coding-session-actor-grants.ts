@@ -6,12 +6,27 @@ import { executorT3ToolOperations, type ExecutorT3Method,
 
 export type CodingSessionActorGrantInput = {
   scope: 'coding_sessions_read' | 'coding_sessions_execute'
-  method: ExecutorT3Method
+  method: ExecutorT3Method | 'orchestration.shellSnapshot'
   command?: ExecutorT3ToolOperation['command']
 }
 
 const denied = () => Object.assign(new Error('Coding session tool permission is unavailable.'),
   { code: 'CODING_SESSION_ACTOR_GRANT_REQUIRED' })
+
+/** One operation-to-registry mapping for admission and ordered broker locks. */
+export const codingSessionActorGrantKeys = (input: CodingSessionActorGrantInput): string[] | null => {
+  if (input.method === 'orchestration.shellSnapshot') {
+    if (input.scope !== 'coding_sessions_read' || input.command !== undefined) return null
+    return [input.scope, 't3_session_http_orchestration_shellSnapshot']
+  }
+  const operation = executorT3ToolOperations().find(candidate => candidate.kind === 'finite'
+    && candidate.method === input.method && candidate.command === input.command)
+  if (!operation) return null
+  const expected = operation.receipt === 'none' ? 'coding_sessions_read' : 'coding_sessions_execute'
+  if (input.scope !== 'coding_sessions_read' && input.scope !== 'coding_sessions_execute'
+    || operation.receipt !== 'conditional-refresh' && input.scope !== expected) return null
+  return [input.scope, operation.name]
+}
 
 /** Full actor/source admission is separate. This boundary never derives a human or external credential. */
 const grantTarget = (actor: AuthorizedActionContext, input: CodingSessionActorGrantInput) => {
@@ -20,13 +35,8 @@ const grantTarget = (actor: AuthorizedActionContext, input: CodingSessionActorGr
   if (!agentId || actor.actionContext.agentId && actor.actionContext.agentId !== agentId) return null
   if (actor.actor.actorType === 'user' && actor.actionContext.effectiveUserId
     && actor.actionContext.effectiveUserId !== actor.actor.actorId) return null
-  const operation = executorT3ToolOperations().find(candidate => candidate.kind === 'finite'
-    && candidate.method === input.method && candidate.command === input.command)
-  if (!operation) return null
-  const expected = operation.receipt === 'none' ? 'coding_sessions_read' : 'coding_sessions_execute'
-  if (input.scope !== 'coding_sessions_read' && input.scope !== 'coding_sessions_execute'
-    || operation.receipt !== 'conditional-refresh' && input.scope !== expected) return null
-  return { agentId, keys: [input.scope, operation.name] }
+  const keys = codingSessionActorGrantKeys(input)
+  return keys ? { agentId, keys } : null
 }
 
 const readPredicate = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,

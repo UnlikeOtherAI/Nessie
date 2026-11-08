@@ -196,7 +196,26 @@
     "more": "Carica altre sessioni",
     "actions": "Azioni",
     "computerView": "Vista del computer",
-    "monitor": "Monitoraggio"
+    "monitor": "Monitoraggio",
+    "t3": {
+      "noSources": "Nessuna fonte T3 è ancora autorizzata. Richiedi l’accesso con Importa cronologia.",
+      "sourceDetails": "Dettagli della fonte",
+      "views": "Vista cronologia",
+      "active": "Attivi",
+      "archive": "Archiviati",
+      "back": "Torna all’elenco",
+      "retry": "Riprova",
+      "unavailable": "La cronologia non è disponibile. Ricollega questo computer e riprova.",
+      "denied": "L’accesso a questa fonte è stato negato o revocato.",
+      "offline": "Questo computer è offline. Collegalo e riprova.",
+      "stale": "Questa fonte è cambiata. Ricarica l’elenco prima di continuare.",
+      "family": "Thread correlati",
+      "working": "In corso",
+      "snoozed": "Rimandati",
+      "settled": "Conclusi",
+      "empty": "Nessun thread in questa vista.",
+      "older": "Carica i thread conclusi meno recenti"
+    }
   },
   "retainedImport": {
     "review": {

@@ -7611,6 +7611,8 @@ model Executor {
   retainedImportGrants   ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
   retainedIssuerOffers ExecutorT3IssuerOffer[]
+  executionIssuerOffers ExecutorT3ExecutionIssuerOffer[]
+  executionIssuers ExecutorT3ExecutionIssuer[]
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
@@ -8051,8 +8053,7 @@ model ExecutorT3ImportGrant {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey],
-    references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
+  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
   leases ExecutorT3ImportReadLease[]
   verifications ExecutorT3ImportVerification[]
   importedSessions ExecutorHostSession[]
@@ -8128,8 +8129,7 @@ model ExecutorT3ImportIssuer {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey],
-    references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
+  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
   @@unique([executorId, userId, teamId, requestId], map: "executor_t3_import_issuers_request_key")
   @@index([organizationId, teamId, subject], map: "executor_t3_import_issuers_recipient_idx")
   @@map("executor_t3_import_issuers")
@@ -8148,6 +8148,120 @@ model ExecutorT3ImportVerification {
   grant ExecutorT3ImportGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
   @@index([grantId, expiresAt], map: "executor_t3_import_verifications_grant_idx")
   @@map("executor_t3_import_verifications")
+}
+
+/// Candidate metadata is never an execution grant. Key activation needs both independent approvals.
+model ExecutorT3ExecutionIssuerOffer {
+  id String @id @db.Char(64)
+  executorId String @map("executor_id") @db.Uuid
+  keyId String @map("key_id") @db.Char(64)
+  descriptor Json
+  connectionEpoch BigInt @map("connection_epoch")
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  @@index([executorId, expiresAt])
+  @@map("executor_t3_execution_issuer_offers")
+}
+
+/// Product execution delegation; stable UOA references only, no identity/profile authority.
+model ExecutorT3ExecutionIssuer {
+  id String @id @db.Char(64)
+  executorId String @map("executor_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  humanAuthority Json @map("human_authority")
+  requestId String @map("request_id") @db.Uuid
+  keyId String @map("key_id") @db.Char(64)
+  publicKey String @map("public_key")
+  descriptor Json
+  challenge Json
+  challengeDigest String @map("challenge_digest") @db.Char(71)
+  executorRevision Int @map("executor_revision")
+  connectionEpoch BigInt @map("connection_epoch")
+  localProof Json? @map("local_proof")
+  localProofDigest String? @map("local_proof_digest") @db.Char(71)
+  approvedAt DateTime? @map("approved_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  graphs ExecutorT3ExecutionGraph[]
+  inspections ExecutorT3ExecutionInspection[]
+  @@unique([executorId, teamId, userId, requestId], map: "t3_execution_issuer_request_key")
+  @@index([executorId, keyId, expiresAt])
+  @@map("executor_t3_execution_issuers")
+}
+
+/// Non-executing preflight. Original bytes use the existing encrypted command codec.
+model ExecutorT3ExecutionInspection {
+  id String @id @db.Char(64)
+  issuerId String @map("issuer_id") @db.Char(64)
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  correlationId String @map("correlation_id")
+  requestSha256 String @map("request_sha256") @db.Char(71)
+  relayHmac String @map("relay_hmac") @db.Char(76)
+  fingerprintKeyVersion String @map("fingerprint_key_version")
+  requestCiphertext String @map("request_ciphertext")
+  authorityReference Json @map("authority_reference")
+  challenge Json
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  issuer ExecutorT3ExecutionIssuer @relation(fields: [issuerId], references: [id], onDelete: Cascade)
+  graph ExecutorT3ExecutionGraph?
+  @@unique([executorId, environmentId, correlationId], map: "t3_execution_inspection_operation_key")
+  @@index([executorId, expiresAt])
+  @@map("executor_t3_execution_inspections")
+}
+
+/// Immutable enrolled-service source observation, never a caller-supplied graph grant.
+model ExecutorT3ExecutionGraph {
+  id String @id @db.Char(64)
+  issuerId String @map("issuer_id") @db.Char(64)
+  inspectionId String @unique @map("inspection_id") @db.Char(64)
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  correlationId String @map("correlation_id")
+  requestSha256 String @map("request_sha256") @db.Char(71)
+  sourceRootKey String @map("source_root_key")
+  sourceGeneration String @map("source_generation")
+  receipt Json
+  payload Json
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  issuer ExecutorT3ExecutionIssuer @relation(fields: [issuerId], references: [id], onDelete: Cascade)
+  inspection ExecutorT3ExecutionInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  reservations ExecutorT3ExecutionReservation[]
+  @@index([executorId, environmentId, correlationId], map: "t3_execution_graph_operation_idx")
+  @@map("executor_t3_execution_graphs")
+}
+
+/// Finite phases and independent native evidence. No provider credential bytes or copied transcript.
+model ExecutorT3ExecutionReservation {
+  id String @id @db.Char(64)
+  graphId String @map("graph_id") @db.Char(64)
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  correlationId String @map("correlation_id")
+  binding Json
+  reservePayload String @map("reserve_payload")
+  reservationReceipt Json? @map("reservation_receipt")
+  preparationReceipt Json? @map("preparation_receipt")
+  launchPayload String? @map("launch_payload")
+  associatePayload String? @map("associate_payload")
+  associationReceipt Json? @map("association_receipt")
+  providerSessionId String? @map("provider_session_id")
+  nativeId String? @map("native_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+  @@unique([executorId, environmentId, correlationId], map: "t3_execution_reservation_operation_key")
+  @@map("executor_t3_execution_reservations")
 }
 
 model ExecutorT3NativeAlias {

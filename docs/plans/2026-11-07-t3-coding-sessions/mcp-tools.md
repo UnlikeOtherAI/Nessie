@@ -1,9 +1,10 @@
 # Coding session MCP adapters
 
-Status: authored, unqualified source on the 8 November MCP worker branch.
-No session-operation production gateway is connected. Retained issuer/import
-management is registered against the admitted canonical services; it does not
-enable a T3, native Codex or native Claude session operation.
+Status: production registration authored on the 8 November MCP worker branch;
+runtime qualification remains pending. External `/mcp` and ordinary worker runs
+compose the real T3 finite-read gateway. Retained issuer/import management keeps
+its eight canonical registrations. Neither registration establishes live source,
+human or native runtime authority.
 
 ## Shared operation inventory
 
@@ -30,10 +31,10 @@ HTTP dispatch is still a gateway-owner dependency.
 
 `@nessie/executor-manage/coding-session-tools` exports `CodingSessionToolGateway`,
 `boundCodingSessionTools` and `callCodingSessionTool`. The interface is an
-integration contract, not an authority issuer. There is no implementation of
-that gateway in this checkpoint. Its eventual implementation must be the same
-canonical service used by the session routes and WebMCP, with fresh selected-team,
-source, ownership, sharing, custody, target and revocation admission on each call.
+integration contract, not an authority issuer. The root export
+`createT3CodingSessionToolGateway` implements the supported finite reads through
+the canonical broker, with fresh selected-team, source, ownership, sharing,
+custody, all-target and revocation admission on each call.
 Neither a bound-tool name nor an injected test callback establishes that proof.
 
 External registration is `codingSessionTools(gateway)` inside the existing
@@ -43,6 +44,23 @@ session tools. With a bound finite operation, it registers a distinct
 outer `arguments` record is checked by the original Effect codec; the schema
 lookup returns that codec's full JSON schema, including definitions. This
 avoids maintaining a second Zod transcription of original payloads.
+
+`api/src/routes/mcp-endpoint.ts` constructs that real gateway from the existing
+Prisma client, human authority, encryption ring and configured public origin.
+It passes the implementation inventory to `buildNessieMcpServer` and the gateway
+to each `contextFor(teamActor)`. Existing `admitAgentTeam` still resolves the
+actual selected-team actor for every call. The constructor captures no actor.
+External tool listing describes implementations, not entitlement or readiness;
+schema lookup and invocation require the current credential scope.
+
+The implemented intersection currently contains only
+`orchestration.getArchivedShellSnapshot`, `orchestration.getThreadFamily`,
+`orchestration.getThreadTitles`, `orchestration.getThreadProjection` and
+`orchestration.searchThread`. Each has its original named tool and input codec,
+requires read permission, has no mutation receipt, and may be read again.
+Calls are bounded to 30 seconds and 128 KiB of projected finite output. No
+conditional VCS method, mutation, stream or native operation is added by this
+composition; these require their own actual handler and authority producers.
 
 External calls require `coding_sessions_read` for receipt-free operations and
 `coding_sessions_execute` for mutating or conditionally mutating operations.
@@ -66,12 +84,25 @@ and explanations in all seven locales. Approval still intersects the original
 request with the person's choices; refresh cannot widen that grant.
 This source is authored, not migrated or exercised against a running service.
 
-Internal discovery joins `runCatalogMembers` through its optional
-`codingSessions` input. The groups are `t3-read`, `t3-execute` and conditional `t3-workspace` under
-`coding-sessions`. `executeCodingSessionCatalogTool` requires the exact current
-tool grant again. Production run composition and dispatch still need the actual
-gateway and canonical per-call grant reader; this checkpoint does not wire a
-model-supplied allowlist or give the PA implicit session access.
+Internal discovery joins `runCatalogMembers` through its `codingSessions` input.
+The groups are `t3-read`, `t3-execute` and conditional `t3-workspace` under
+`coding-sessions`; only implemented, granted operations appear.
+`prepareRunExecutorToolset` calls `attachRunT3Tools` with the existing production
+dependencies and actual run actor. This run-owned composition reads the persisted
+grant predicate for the real implementation inventory before offering names.
+The main loop and inline-worker catalog consume it; normal authorization,
+confinement and selected-operation filtering remain in their existing paths.
+Standing ticket work keeps its existing exact allowlist.
+
+Main and nested calls use `createExecutorToolExecution` with the current
+authorized tool actor. Dispatch re-reads the persisted scope and named grant,
+checks the run's agent and selected team, then invokes
+`executeCodingSessionCatalogTool`. The broker independently consumes the locked
+canonical predicate and all source/runtime authority. Setup snapshots never
+authorize execution; direct toolset dispatch without the actual actor refuses.
+Successful reads stamp the run's requesting-human disclosure scope. Missing
+production dependencies or grants add no T3 tools. The PA receives no implicit
+coding-session grant.
 
 ### Transaction-scoped internal grants
 
@@ -87,6 +118,8 @@ true is only a liveness snapshot, never admission, a receipt or a cached grant.
 The two scope keys and every canonical finite named operation are registered
 as grant-only `SYSTEM_TOOL_DEFINITIONS` entries. Existing organisation builtin
 registration and the protected Access controls issue them in `Agent.toolPolicy`.
+Worker registry seeding includes `CODING_SESSION_GRANT_DEFINITIONS` without
+offering those grant entries as callable builtins or enabling disabled rows.
 They are absent from `BUILTIN_TOOL_DEFINITIONS`, so registration neither offers
 a blanket function nor claims handler readiness. Generic agent policy edits
 cannot manufacture these grants. Both scope and exact operation key must be
@@ -116,7 +149,8 @@ projector availability and every execute admits the current actor, targets and
 signed runtime. The constructor is not actor readiness. Per-call factory
 admission is not required merely to assemble this implementation inventory;
 discovery must still filter it through actual current actor grants. Parent
-integration of the T07/auth/source producers precedes positive dispatch.
+integration supplies the T07/auth/source producers; live qualification must
+still establish positive dispatch against actual authority and signed runtime.
 
 The common adapter preserves the gateway's error bit, makes no automatic retry,
 and reports a thrown post-dispatch failure as unknown with the original command
@@ -183,14 +217,14 @@ a new ID. No tool starts verification or submits approval/local confirmation.
 
 | Capability | Source contract in this checkpoint | Required production binding |
 | --- | --- | --- |
-| T3 retained/archived/nested catalog, search and family | Original finite RPC inventory; five HTTP history descriptors | Admitted source/catalog publication and gateway, preserving groups/order/full paging |
+| T3 retained/archived/nested catalog, search and family | Five actual finite-read registrations through the canonical gateway; separate HTTP history inventory | Qualify live source/catalog publication and all-target projection, preserving groups/order/full paging |
 | All/T3/native Codex/native Claude source filter | Agreed canonical `listExecutorSessionCatalog(prisma, actor, {executorId?, source, cursor?, limit?})`, route `/api/executor-sessions/catalog` | Parent-integrated catalog and home identity admission; provider never substitutes for source |
 | Native Codex and native Claude reads/control | Existing native bridge remains unchanged | Native owners' admitted operations with exact source IDs and supported receipt semantics |
 | T3 create/send/queue/steer/stop/lifecycle | Per-command and per-method original input codecs | Canonical broker, lifecycle handlers and custody; no generic command tool |
 | Questions, plans and saved-secret delivery | Sealed answer operation excluded from ordinary tool catalog | T13 canonical save/use/reference broker and original request binding; no plaintext fields |
 | Files/workspace/review/lineage | Original supported RPC inventory and schemas | Respective resource owners and original encoded result projection |
 | Interactive apps and terminals | Finite inventory; streaming operations withheld | Producing-item/destination admission, secure form boundary and bounded resource service |
-| Read and execute grants | Additive enum, explicit OAuth/device consent, seven locales, distinct external checks and internal exact-name grant adapter | Apply/qualify migration and consent; parent-integrated live worker grant composition |
+| Read and execute grants | Additive enum, explicit OAuth/device consent, seven locales, external scope checks and live worker named-operation grant composition | Apply/qualify migration and consent; exercise withdrawal against real runtime |
 | Retained issuer/import review requests, status and revoke | Eight actual internal/external registrations, canonical service dispatch, fresh admission, exact protected internal grants, safe shared projection | Qualify real UOA/daemon authority, positive enrollment/import/revoke and same-ID recovery; human approval remains outside tools |
 | WebMCP | Shared public operation/schema exports available | Browser owner registers its controls through the same canonical gateway |
 
@@ -242,12 +276,16 @@ unrun product-policy checks, not proof of human/source admission. The existing
 runtime summary invariant also led to shortening retained tool summaries while
 keeping their full descriptions.
 
-The next composition requires parent-integrated T09 ingress and T07 dispatch
-producers. `CodingSessionToolGateway.execute(actor, operation, request, {signal?})`
-must delegate to those admitted canonical operations, with `boundTools` derived
-from real bindings. The live worker grant reader must resolve current exact tool
-grants through the existing worker authority on discovery and dispatch. A static
-set, test callback, legacy-history grant or tool binding cannot substitute for it.
+The production HTTP fixture `mcp-endpoint-team-admission.test.ts` now exercises
+the real endpoint/server/gateway registration and per-team context. The worker
+`run-t3-tools.test.ts` exercises actual composition, catalog and canonical
+executor dispatch. They check exact supported registration, separate scope and
+named grants, withdrawal after discovery, registry disablement, selected-team
+substitution and refusal without real source/runtime authority. They use product
+database/transport fixtures, never a callback asserting successful gateway
+admission. These additions are authored and unrun. The parent owns their combined
+qualification and the required worker rebuild; a refused real gateway is not
+evidence of a working positive read.
 
 After integration, exercise both real tool surfaces against all three sources:
 full source-filtered paging/history; a permitted create/send/queue/steer/stop;

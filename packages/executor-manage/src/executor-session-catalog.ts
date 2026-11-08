@@ -8,6 +8,7 @@ import {
 import { listExecutorHostSessions } from './executor-session-shares.js'
 import { sessionAccessWhere } from './executor-session-access.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { listT3Environments } from './t3-session/environments/directory.js'
 
 const cursorScope = (actor: AuthorizedActionContext, query: ExecutorSessionCatalogQuery, source: NativeSessionSource) =>
   [1, actor.actor.actorId, actor.tenant.organizationId, actor.tenant.teamId ?? null, query.executorId ?? null, source]
@@ -37,14 +38,17 @@ const readCursor = (
  * Retrying a page has no mutation receipt and rechecks authority.
  */
 export const listExecutorSessionCatalog = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, input: ExecutorSessionCatalogQuery,
+  prisma: PrismaClient, actor: AuthorizedActionContext, input: ExecutorSessionCatalogQuery, publicOrigin: string,
 ): Promise<ExecutorSessionCatalog> => {
   const query = ExecutorSessionCatalogQuerySchema.parse(input)
-  // Even an unavailable-only read follows the canonical human admission path.
+  // Source discovery follows the same selected-team human admission as native lists.
   await sessionAccessWhere(prisma, actor)
   const sections: ExecutorSessionCatalog['sections'] = []
   if (!query.pageSource && (query.source === 'all' || query.source === 't3')) {
-    sections.push({ source: 't3', availability: 'unavailable', reason: 'required_retained_read_producers' })
+    const directory = await listT3Environments(prisma, actor, publicOrigin)
+    sections.push({ source: 't3', availability: 'directory', environments: directory.environments
+      .filter(row => !query.executorId || row.executorId === query.executorId)
+      .map(({ executorId, environmentId, label, availability }) => ({ executorId, environmentId, label, availability })) })
   }
   const sources: NativeSessionSource[] = query.pageSource ? [query.pageSource]
     : query.source === 'all' ? ['codex', 'claude', 'terminal'] : query.source === 't3' ? [] : [query.source]

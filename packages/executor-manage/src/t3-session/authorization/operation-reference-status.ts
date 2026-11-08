@@ -6,6 +6,9 @@ import type { T3CredentialDb } from './credential-store.js'
 import { readT3ActorToolGrantStatus } from './actor-tool-grant.js'
 
 const operation = z.object({ method: z.string(), command: z.string().optional() }).strict().transform((input, ctx) => {
+  if (input.method === 'orchestration.shellSnapshot' && input.command === undefined) {
+    return { method: 'orchestration.shellSnapshot' as const }
+  }
   const original = executorT3ToolOperations().find(item => item.kind === 'finite'
     && item.method === input.method && item.command === input.command)
   if (!original) {
