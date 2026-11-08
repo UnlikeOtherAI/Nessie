@@ -94,6 +94,24 @@ mutation must reconcile through the broker with the same command identity.
 Client operation-ID persistence for non-command mutations remains a composition
 dependency, not an implicit modification to the original client.
 
+Command initiation now has a committed authority producer at T08 checkpoint
+`878e49fbb01ee028f2b54e74b0db695f8e5a445d`, read through Git but not yet
+parent-integrated here. `createT3GatewayInitiation(actualPrincipal)` accepts an
+issued user credential and derives original web/user provenance. The gateway
+must never accept initiation from original payloads, metadata headers or tool
+arguments. Commands require initiation; reads may omit it. The original request
+digest remains request-only. The admission fingerprint binds initiation,
+provenance, credential reference and digest; the broker must include captured
+initiation in the first-command HMAC and authenticate offer provenance alongside
+the original request.
+
+The admitted `createT3GatewayBinding(deps, lease, signal)` already obtains the
+actual principal internally, but currently has no initiation handoff. T07 owns
+that gateway-specific factory and has been asked to construct initiation there
+or expose its exact typed handoff. No ignored extra argument or unused authority
+factory is installed at the API boundary. Final command composition awaits that
+parent-integrated consumer; the authority producer alone does not enable it.
+
 `vcs.listRefs` has an input-dependent exception to its generic ledger entry:
 decoded `refresh === true` requires mutation admission and a
 `durable-command-or-delivery` receipt. Omitted/false `refresh` remains a read;
@@ -156,7 +174,8 @@ rejection before upgrade, missing-grant failures and finite-via-stream rejection
 Production-ingress fixtures call the real constructors and registration, refusing
 absent/malformed credentials and a missing configured origin before any service
 access. They create no successful synthetic principal or authority. There are
-21 authored wire fixtures; none has run at this source checkpoint.
+22 authored wire fixtures, including forged top-level/payload initiation rejection;
+none has run at this source checkpoint.
 
 Only Node 24.19.0 builtin syntax checks (384 MiB maximum) and `git diff --check`
 have run. No dependency install, compiler, test suite, database, server/browser,
