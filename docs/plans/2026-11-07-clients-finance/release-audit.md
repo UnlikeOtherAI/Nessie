@@ -1,6 +1,6 @@
 # Clients–Finance release acceptance audit
 
-Source under review: e459e0a625cdea1008bd92b4430253e1a37d1ee0, 8 November 2026. This is an evidence-gap audit of the integrated first tranche, not completion of the full discovery contract. Every one of the 117 IDs in [the acceptance register](evaluations.md) appears below exactly once. Its original expected result remains authoritative; no checkbox is closed by a partial result or a disabled capability.
+Current product source: b76869a170a4bd889bddd041073eb12a8a5322b4, 8 November 2026. This is an evidence-gap audit of the integrated first tranche, not completion of the full discovery contract. Every one of the 117 IDs in [the acceptance register](evaluations.md) appears below exactly once. Its original expected result remains authoritative; no checkbox is closed by a partial result or a disabled capability.
 
 ## Current release boundary
 
@@ -8,27 +8,27 @@ Finance owns retained invoice drafts and their evidence; Clients owns current co
 
 Authoritative financial reads, issue/send, settlement, import/extraction, live schedules and learned outputs remain unavailable. Exact-money/schedule/admission functions are machine-only groundwork; their supported calculation tests do not establish a ledger or model. UK/Czech legal research supplies prerequisites, not an enabled issuer. Owner country is an optional editable suggestion only after an authoritative upstream field exists; manual issuer choice can proceed without copying a UOA profile.
 
-The generic draft implementation moved byte-for-byte to hooks/useDraft.ts. Finance admission now composes current viewer, selected-team generation, rollout and covering-layer observation in providers/useFinancePageAdmission.ts. Existing facade exports, request-start leases, persisted attempt keys and business behavior remain. At e459e0a625, root source/layer/translation/migration gates passed; package lint then found a single 121-character picker line. The line-wrap repair is behavior-preserving. Full follow-up verification remains required; no new visible state is intended.
+The generic draft implementation moved byte-for-byte to hooks/useDraft.ts. Finance admission now composes current viewer, selected-team generation, rollout and covering-layer observation in providers/useFinancePageAdmission.ts. Existing facade exports, request-start leases, persisted attempt keys and business behavior remain. The repaired source passed final local verification. Full root/scoped lint and the API build are recorded at d5133d3a33; later b76869a170 fences unchanged API/other Finance inputs and passes current admin lint/types, five 15/15 draft component runs, focused units, admin build/budget and the 60-entry draft journey. The final picker correction removes a nonexistent second page. The 147 implementation and 10 base images are indexed under b76869a170/final-check-17 outside Git.
 
 ## Evidence available
 
 All exact hosts, revisions, commands and external paths are in [the evidence record](../../testing/clients-finance-evidence.md) and [build progress](build-progress.md). In particular:
 
-- Clients: c881331cf37 client API 67/67 and schemas 6/6; live-client browser 71 entries at 48341491e3.
-- Drafts/evidence: c881331cf37 API 34/34, schemas 6/6 and input 10/10; 20b593abb5 local components 15/15; browser 60 entries at 579a305837.
-- Books: 20b593abb5 API/PostgreSQL 55/55, schema 2/2, Xero identity 1/1 and local components 11/11; browser 34 entries at a6d1cff424.
+- Clients: c881331cf37 client API 67/67 and schemas 6/6; live-client browser 71 entries at d5133d3a33.
+- Drafts/evidence: c881331cf37 API 34/34, schemas 6/6 and input 10/10; 20b593abb5 local components 15/15; browser 60 entries at b76869a170.
+- Books: 20b593abb5 API/PostgreSQL 55/55, schema 2/2, Xero identity 1/1 and local components 11/11; browser 34 entries at d5133d3a33.
 - Shared current-client components: 13/13 at 20b593abb5; shared picker 9/9 at 087161e775. Shared Help unit 102/102, semantic graph 16/16 and modal keyboard/ownership browser 9 entries at 579a305837.
 - Foundations: money schema 6/API 19; at edf6af8213, calendar probes 7, schedule API 26, cash-assessment API 25 and schemas 4 passed. These are calculation/contract results.
 - Fresh installation: all 750 migrations applied with zero unfinished at 608640bd52. The approved unapplied delimiter correction is already integrated; committed migrations are not edited again.
 - Visual evidence: 147 implementation images and 10 actual-base images indexed outside Git. Base Books/Access-rule captures use unchanged 802a91497c components with matching viewports, theme and roles. Two Opus review attempts failed immediately on Claude API rate limits; neither supplied findings, image inspection or acceptance.
 
-These fixtures use fictional customers/providers. They do not prove deployed authentication, provider effects, real money, legal issuance, statistical admission or physical native behavior. Native builds are outside the changed-input scope. Root lint at 4173d51702 failed on three facade-to-navigation imports before any production build; the repaired revision must pass the complete gate.
+These fixtures use fictional customers/providers. They do not prove deployed authentication, provider effects, real money, legal issuance, statistical admission or physical native behavior. Native builds are outside the changed-input scope. Earlier root-layer, line-length and teardown failures are retained. Their repairs now have passing scoped evidence; release-16’s failed initial trace remains explicitly failed despite independent later passes. Required visual review and live authenticated CRM evidence remain open.
 
-## Remaining release checks
+## Release checks
 
-- [ ] Complete root source/navigation/translation/migration checks and scoped lint at the repaired revision, retaining command, host, exit and logs.
-- [ ] Complete semantic, generic-draft and Finance component gates, then affected headless Finance journeys; validate exact-revision completed manifests, no failures and expected desktop/phone states.
-- [ ] Complete lint-gated admin/API production builds and the actual admin bundle budget; do not build unchanged native apps.
+- [x] Complete root source/navigation/translation/migration checks and scoped lint; d5133d3a33 root/scoped 45 tasks and b76869a170 changed-admin checks passed on Maxis, with logs retained.
+- [x] Complete semantic/component gates and affected headless journeys: corrected draft 15/15 five times; generic document drafts 10, clients 13 and books 11; draft 60/client 71/books 34 completed entries with exact manifests and expected widths.
+- [x] Complete lint-gated admin/API production builds and the actual admin bundle budget; API/admin 44 tasks passed at d5133d3a33 and corrected admin build/budget passed at b76869a170. Native inputs were unchanged.
 - [ ] Establish the deployed native CRM admission endpoint through the original human and perform canonical create-return/recovery with independent draft receipt readback; never infer this from merged source or synthetic policy.
 - [ ] Obtain the required Opus first-time/returning-user inspection of every indexed image; adopt concrete findings or record justified exclusions, then verify changed behavior and pixels.
 - [ ] Reconcile each current-tranche case against every clause of its expected result. Keep cases needing later effects, absent interfaces or missing live evidence unchecked.
