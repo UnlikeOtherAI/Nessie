@@ -122,9 +122,12 @@ that loader’s Finance TS/TSX and seven finance-locale coverage. Unchanged data
 shared primitives and fixture inputs remain the same checkout bytes. This
 establishes actual-base rendering, not copy-only captures from an older report.
 
-Final revision, checks and rendered evidence results are recorded after the
-clean final replay. No database coverage, live provider, API, native or real
-financial posting verification is claimed.
+Root completed the recovered combined replay: 54 route inspections, 31 captures
+and 12 ordinary flow receipts at 1280/390. The exact revision, visual inspection,
+base-capture status and limits are in the
+[integration checkpoint](../implementation/integration-page-finishing-01-08.md).
+No database coverage, live provider, API, native or real financial posting
+verification is claimed.
 
 ## Shared hunks and integration
 
