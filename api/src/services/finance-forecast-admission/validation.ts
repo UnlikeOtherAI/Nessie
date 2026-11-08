@@ -50,7 +50,8 @@ export function validateForecastCell(protocol: FinanceForecastProtocol, artifact
   requireForecast(labelHash === cell.labelHash, 'manifest_mismatch')
   const keys = population.exposure.map(forecastRowKey)
   uniqueForecast(keys)
-  sameForecastSet([...new Set(population.exposure.map(x => x.origin))], frozen.origins)
+  // An absent row is a zero only on the frozen grid with complete source/origin coverage below.
+  requireForecast(population.exposure.every(x => frozen.origins.includes(x.origin)), 'manifest_mismatch')
   sameForecastSet(cell.labels.map(forecastRowKey), keys)
   sameForecastSet(cell.forecasts.map(x => x.kind), ['candidate', 'contractual', 'historical'])
   const predictions = cell.forecasts.map(({ kind, artifactHash, rows }) => ({ kind, artifactHash, rows }))
