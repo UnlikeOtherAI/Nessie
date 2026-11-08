@@ -40,7 +40,7 @@ export const FinanceTaskPresentation = ({ address, render }: {
     const state = financeTaskRouteState(destination, origin)
     const exit = Boolean(task && !state && dismiss)
     void navigate(exit ? originPath(origin) : path, {
-      ...options, replace: task || options?.replace,
+      ...options, replace: Boolean(task) || options?.replace,
       state: state ?? (task ? { financeTaskFocus: origin } : options?.state),
     })
   }
