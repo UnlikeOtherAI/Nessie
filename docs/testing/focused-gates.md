@@ -1079,3 +1079,14 @@ operations through the shared catalog and hosted/native dispatcher. Exact source
 composition prerequisites and controlled-versus-live evidence boundaries follow
 [retained import WebMCP](retained-import-webmcp.md). These checks are authored,
 unrun; they do not perform UOA approval or a native source-owner ceremony.
+### Retained T3 import operation leases
+
+`pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage`
+covers historical-owner refusal, enrolled native proof consumption, operation
+binding negatives and PostgreSQL immutable/revocation fences. Export the isolated
+`DATABASE_URL`; absent it, database tests skip and do not qualify the fences.
+`pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor` includes
+original-request and keyed-spool correlation fixtures. Source-only authoring does
+not satisfy either gate. The parent-integrated manual journey must exercise the
+existing Computer Sessions review, UOA step-up, protected native consent, capture,
+publication and per-caller catalog read, including cancellation and expiry.

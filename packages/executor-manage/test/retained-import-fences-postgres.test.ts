@@ -38,10 +38,23 @@ dbTest('issuer key replacement and subject change/restore cannot revive a produc
       createdAt: now, expiresAt: new Date(now.getTime() + 30_000), challengeExpiresAt: new Date(now.getTime() + 30_000),
     } })
     const rootKey = { executorId_physicalRootKey: { executorId: world.executorId, physicalRootKey: root } }
+    const operationBinding = { requestDigest: 'a'.repeat(64), relayRequestDigest: `hmac-sha256:${'b'.repeat(64)}`,
+      correlationId: 'fixture:read', scope: { kind: 'thread', threadId: 'fixture:thread' } }
+    const lease = await db.executorT3ImportReadLease.create({ data: { id: randomUUID(), grantId: grant.id,
+      tokenDigest: randomUUID(), purpose: 'catalog', threadIds: ['fixture:thread'], projectIds: [],
+      humanAuthority: {}, connectionEpoch: 1n, expiresAt: grant.expiresAt, operationBinding } })
+    await assert.rejects(db.executorT3ImportReadLease.update({ where: { id: lease.id },
+      data: { operationBinding: { ...operationBinding, correlationId: 'fixture:other' } } }), /retained import lease immutable/)
+    await assert.rejects(db.executorT3ImportReadLease.update({ where: { id: lease.id },
+      data: { expiresAt: new Date(grant.expiresAt.getTime() + 60_000) } }), /retained import lease immutable/)
     await db.executorT3SourceRoot.update({ where: rootKey, data: { captureGeneration: 'fixture:replacement' } })
     await db.executorT3SourceRoot.update({ where: rootKey, data: { captureGeneration: 'fixture:first' } })
     assert.ok((await db.executorT3ImportGrant.findUniqueOrThrow({ where: { id: grant.id } })).revokedAt,
       'even a pending grant cannot revive after generation change-and-restore')
+    assert.ok((await db.executorT3ImportReadLease.findUniqueOrThrow({ where: { id: lease.id } })).revokedAt)
+    await assert.rejects(db.executorT3ImportReadLease.update({ where: { id: lease.id },
+      data: { localCheckedAt: new Date() } }), /retained import lease immutable/,
+    'a native reply arriving after source revocation cannot revive the lease')
     await assert.rejects(db.executorT3ImportGrant.update({ where: { id: grant.id }, data: { revokedAt: null } }),
       /retained import grant immutable/)
     await db.user.update({ where: { id: world.holderId }, data: { uoaSub: 'fixture-replaced-' + randomUUID() } })
