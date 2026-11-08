@@ -130,7 +130,7 @@ The coordinator consolidated the overview to use the central checklist rather th
 
 ## Round 5 experience disposition
 
-[Experience review](reviews/round-5-experience.md), original 767141cb3a68e34ec7028e0e26c8583bed431ad4, substantiated no new defect. It confirmed that W13's pipeline cases are independent of P1–P5 and that current case ownership does not claim downstream execution. Runtime verification remains unexecuted; the other four perspectives are pending.
+[Experience review](reviews/round-5-experience.md), original 767141cb3a68e34ec7028e0e26c8583bed431ad4, substantiated no new defect. It confirmed that W13's pipeline cases are independent of P1–P5 and that current case ownership does not claim downstream execution. Runtime verification remains unexecuted; the other four perspectives are integrated below.
 
 ## Round 5 authority, accounting and forecasting dispositions
 
@@ -141,4 +141,10 @@ The coordinator consolidated the overview to use the central checklist rather th
 | R5-FORECASTING-01 | Accepted: unsupported-pipeline refusal belongs to W11 alongside the first live answer interface, not deferred W13; positive conversion remains W13 | Reassigned/refined FORECAST-007 |
 | R5-FORECASTING-02 | Accepted: initial P5 admits horizon cash amount only; no learned dates/risk without separately frozen output-specific protocol | Refined FORECAST-012/013 contract |
 
-The security perspective remains pending. These refinements preserve all 116 existing case IDs and their unchecked status. W13 still does not block P1–P5, but missing pipeline semantics are tested immediately where live forecast answers are exposed.
+The security perspective is integrated below. These refinements preserve all 116 existing case IDs and their unchecked status. W13 still does not block P1–P5, but missing pipeline semantics are tested immediately where live forecast answers are exposed.
+
+## Round 5 security disposition
+
+R5-SECURITY-01 is accepted: W05/W11 must register native Finance source authority in the existing disclosure sink, including summaries, delegated return, streaming and checkpoints. Added SEC-017 for unequal room audiences, unattended sponsor limits and legitimate live requested sharing. Reading the governing disclosure standard also clarified SEC-016: its stale-context rule applies to protected unreleased material, while a legitimate requested share becomes the room's own content and follows room-history rights. No extra sharing approval or separate Finance approval inbox is introduced.
+
+Round 5 is complete: five reports integrated, four findings resolved. There are now 117 uniquely identified, owned and unchecked evaluations. The existing review process closes design decisions only. Round 6 will independently test these final allocation, prediction-output and audience changes before implementation begins.
