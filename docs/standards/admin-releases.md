@@ -49,7 +49,11 @@ private ledger; deleting it loses release-number history as well as repair bytes
 The shared native update dialog shows Current version and New version. A release
 installed before numbering is labelled Earlier version; no numeric history is
 invented. Discovery and metadata lookup never block first paint. Update and
-Cancel retain the existing download, verification and selection rules.
+Not now retain the existing download, verification and selection rules.
+Show release notes opens the English entries added since the accepted release
+inside the same centred, scrollable dialog, capped at 80% of the viewport.
+All controls are translated. Every PR supplies a note; storage, required CI
+enforcement and future grouped releases follow [release notes](release-notes.md).
 
 When a query fails after its normal retries with an invalid API response,
 network/JSON failure, missing endpoint, upgrade-required response or server

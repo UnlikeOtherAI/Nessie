@@ -147,7 +147,7 @@ before changing a port, a resolver or a dev script.
 
 ## Build (production / CI)
 
-- Admin releases use [SemVer](docs/standards/admin-releases.md): deployments from `main` automatically bump PATCH only for changed admin bundles; set `admin/release-version.json` to the next `MAJOR.MINOR.0` for features or `MAJOR.0.0` for breaking changes.
+- Admin releases use [SemVer](docs/standards/admin-releases.md); every PR adds an immutable English entry under the [release notes standard](docs/standards/release-notes.md), which covers the required CI gate, archive and future grouped releases.
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
@@ -242,7 +242,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 ## Verification
 
 The per-feature focused Turbo gates and headless journeys are catalogued in
-[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
+[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.
 

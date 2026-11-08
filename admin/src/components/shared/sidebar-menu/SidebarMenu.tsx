@@ -169,29 +169,33 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                 const expanded = !collapsible
                   || expansion.isExpanded(expansionId, group.header?.startsCollapsed !== true)
                 return (
-                  <section
-                    className="sidebar-menu-group"
-                    data-headed={group.header ? 'true' : undefined}
-                    data-separated={group.separated ? 'true' : undefined}
+                  <SidebarMenuContext.Provider
                     key={group.id}
+                    value={{ ...context, starActionsInMenu: group.starActions === 'menu' }}
                   >
-                    <Header
-                      expanded={expanded}
-                      group={group}
-                      listId={listId}
-                      onToggle={() => expansion.toggle(expansionId, expanded)}
-                    />
-                    <SidebarMenuCollapse open={expanded}>
-                      {expanded ? (
-                        <SidebarMenuChildrenView
-                          id={listId}
-                          level={0}
-                          sectioned={Boolean(group.header)}
-                          state={group.items}
-                        />
-                      ) : null}
-                    </SidebarMenuCollapse>
-                  </section>
+                    <section
+                      className="sidebar-menu-group"
+                      data-headed={group.header ? 'true' : undefined}
+                      data-separated={group.separated ? 'true' : undefined}
+                    >
+                      <Header
+                        expanded={expanded}
+                        group={group}
+                        listId={listId}
+                        onToggle={() => expansion.toggle(expansionId, expanded)}
+                      />
+                      <SidebarMenuCollapse open={expanded}>
+                        {expanded ? (
+                          <SidebarMenuChildrenView
+                            id={listId}
+                            level={0}
+                            sectioned={Boolean(group.header)}
+                            state={group.items}
+                          />
+                        ) : null}
+                      </SidebarMenuCollapse>
+                    </section>
+                  </SidebarMenuContext.Provider>
                 )
               })}
             </nav>

@@ -5,7 +5,7 @@ set -eu
 # content addressed; manifests are published only after their objects exist.
 seed="${NESSIE_ADMIN_ARCHIVE_SEED:-/opt/nessie-admin-release}"
 archive="${NESSIE_ADMIN_ARCHIVE_PATH:-/usr/share/nginx/html/.nessie-native-admin}"
-mkdir -p "$archive/objects" "$archive/manifests"
+mkdir -p "$archive/objects" "$archive/manifests" "$archive/notes"
 temporary=''
 trap '[ -z "$temporary" ] || rm -f "$temporary"' EXIT
 trap 'exit 1' HUP INT TERM
@@ -42,4 +42,9 @@ done
 for source in "$seed"/manifests/*.json; do
   [ -f "$source" ] || continue
   publish_file "$source" "$archive/manifests/$(basename "$source")"
+done
+
+for source in "$seed"/notes/*.json; do
+  [ -f "$source" ] || continue
+  publish_file "$source" "$archive/notes/$(basename "$source")"
 done
