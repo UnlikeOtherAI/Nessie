@@ -39,12 +39,6 @@ try {
     const click = async (label, id) => { await button(label).click(); if (id) await ready(id) }
     const field = label => (['Records', 'File format', 'Columns'].includes(label)
       ? screen('agent_export') : page).getByLabel(label, { exact: true })
-    const records = () => page.evaluate(async () => {
-      let value
-      const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
-      updateFinanceMock(current => { value = structuredClone(current.records); return current })
-      return value
-    })
     const capture = async name => {
       await settled(); await page.mouse.move(0, 0)
       const scroll = page.locator('.admin-page-body:visible, [role="dialog"] .overflow-y-auto:visible')
@@ -76,7 +70,8 @@ try {
       const retained = await page.evaluate(async () => {
         let text
         const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
-        updateFinanceMock(current => { text = current.records.agents.exports[current.records.agents.selectedExportId].blob.text(); return current })
+        updateFinanceMock(current => { text = current.records.agents.exports[current.records.agents
+          .selectedExportId].blob.text(); return current })
         return text
       })
       assert.equal(text, retained.replace(/^\uFEFF/, ''))
@@ -149,7 +144,8 @@ try {
     await click('Preview file', 'agent_file')
     const csv = await download('handoff-csv')
     assert.match(csv, /recordType/)
-    if (!base) { assert.match(csv, /HANDOFF-PURCHASE-CREDIT/); assert.match(csv, /credit-inv014-1/); assert.match(csv, /statement-october/) }
+    if (!base) { assert.match(csv, /HANDOFF-PURCHASE-CREDIT/); assert.match(csv, /credit-inv014-1/); assert.match(
+      csv, /statement-october/) }
     await capture('handoff-csv-downloaded')
     assert.deepEqual(errors, []); assert.deepEqual(requests, [])
     results.flows.push({ width, result: base ? 'report export only; no joined handoff choice'

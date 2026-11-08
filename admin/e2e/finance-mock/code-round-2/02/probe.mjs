@@ -122,7 +122,8 @@ session = edit(session, 'bulk_category', { select_551: 'Travel' })
 result = act(session, 'bulk_category', 'button_552')
 check('empty-bulk-selection', 'No selected receipt means no mutation or two-updated success',
   { destination: result.destination, category: result.session.records.office.category,
-    officeCategorySaved: result.session.state.office_category_saved, harbourCategory: result.session.state.harbour_category },
+    officeCategorySaved: result.session.state.office_category_saved, harbourCategory: result.session.state
+      .harbour_category },
   result.destination !== 'bulk_result' && !result.session.state.office_category_saved)
 session = edit(fresh(), 'bulk_category', { select_551: 'Travel' })
 result = act(session, 'bulk_category', 'button_552')

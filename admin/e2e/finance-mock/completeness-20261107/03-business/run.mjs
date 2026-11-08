@@ -286,5 +286,6 @@ try {
     adminUrl: ADMIN_URL, health: 'HTTP 200 with @vite/client', results, runtime }, null, 2))
 }
 console.log(JSON.stringify({ revision, observations: results.length,
-  failed: results.filter(result => !result.passed).map(result => ({ id: result.id, width: result.width, blocked: result.blocked })) }, null, 2))
+  failed: results.filter(result => !result.passed).map(result => ({ id: result.id, width: result.width,
+    blocked: result.blocked })) }, null, 2))
 process.exitCode = results.some(result => !result.passed) ? 1 : 0

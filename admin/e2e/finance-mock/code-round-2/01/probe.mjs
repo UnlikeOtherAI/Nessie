@@ -57,7 +57,7 @@ const { financePresentation } = await extra(`${prefix}mock-presentation.ts`)
 const { receiptSourceImage } = await extra(`${prefix}receipt-record.ts`)
 const { initialFinanceRecords } = await extra(`${prefix}finance-records.ts`)
 const { setFinanceSearch } = await extra(`${prefix}finance-search.ts`)
-const { visibleNode, boundProps } = await extra(`${prefix}mock-types.ts`)
+const { visibleNode } = await extra(`${prefix}mock-types.ts`)
 const desktop = JSON.parse(read(`${prefix}data/desktop.json`))
 const mobile = JSON.parse(read(`${prefix}data/mobile.json`))
 const navigation = JSON.parse(read(`${prefix}data/navigation.json`))
@@ -220,7 +220,8 @@ support('retail-ready-is-not-posting', 'Ready reveals the receipt and creates no
   session.state.retail_receipt_created === true && Object.keys(session.records.movements).length === 0)
 const fieldKinds = ['checkbox', 'input', 'select', 'textarea', 'upload']
 const lostPhoneFields = pages.flatMap(id => {
-  const desktopFields = new Set(flatten(desktop[id].content).filter(n => fieldKinds.includes(n.component)).map(n => n.id))
+  const desktopFields = new Set(flatten(desktop[id].content).filter(n => fieldKinds.includes(n.component)).map(n =>
+    n.id))
   return flatten(mobile[`m_${id}`].content).filter(n => fieldKinds.includes(n.component) && !desktopFields.has(n.id))
     .map(n => `${id}:${n.id}`)
 })

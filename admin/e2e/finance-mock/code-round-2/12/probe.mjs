@@ -64,7 +64,8 @@ for (const [screen, dateId, amountId, button, review, readback] of [
   session = field(field(initial(), screen, dateId, ''), screen, amountId, 'not-a-number')
   const invalid = command(session, screen, button)
   record(`${screen}-invalid-setup`, 'Remain at setup with field error',
-    { destination: invalid.destination, review: value(review, readback, invalid.session) }, invalid.destination === screen)
+    { destination: invalid.destination, review: value(review, readback, invalid.session) }, invalid
+      .destination === screen)
 }
 
 let session = field(initial(), 'reconcile_match', 'checkbox_2646', 'false')
@@ -190,4 +191,5 @@ const report = { revision, repository, environment: { platform: process.platform
   kind: 'Pinned pure reducer/projection execution; no browser, API, provider or package suite', results }
 writeFileSync(path.join(output, 'results.json'), JSON.stringify(report, null, 2) + '\n')
 for (const result of results) console.log(`${result.meetsExpectation ? 'SUPPORTED' : 'GAP'} ${result.name}: ${JSON.stringify(result.observed)}`)
-console.log(JSON.stringify({ revision, observations: results.length, output, supported: results.filter(r => r.meetsExpectation).length }))
+console.log(JSON.stringify({ revision, observations: results.length, output, supported: results.filter(r => r
+  .meetsExpectation).length }))

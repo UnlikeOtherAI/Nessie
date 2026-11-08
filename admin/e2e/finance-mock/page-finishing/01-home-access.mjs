@@ -79,7 +79,8 @@ try {
       const foreground = await page.getByRole('dialog').count() ? page.getByRole('dialog').last() : screen(id)
       const scroller = foreground.locator('.admin-page-body').first()
       const scroll = await scroller.count() ? scroller : foreground.locator('[class*="overflow-y-auto"]').first()
-      const dimensions = await scroll.count() ? await scroll.evaluate(node => ({ height: node.clientHeight, total: node.scrollHeight }))
+      const dimensions = await scroll.count() ? await scroll.evaluate(node => ({ height: node.clientHeight,
+        total: node.scrollHeight }))
         : { height: 900, total: 900 }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)
       assert.equal(overflow, false, name)

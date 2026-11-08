@@ -73,7 +73,8 @@ if (mode === 'probe') {
     const walk = ns => { for (const n of ns ?? []) {
       if (!types.namespace.visibleNode(n, session.state)) continue
       const props = types.namespace.boundProps(n, session.state)
-      if (props.text || props.value || props.rows) flat.push({ id: n.id, text: props.text, value: props.value, rows: props.rows })
+      if (props.text || props.value || props.rows) flat.push({ id: n.id, text: props.text, value: props.value,
+        rows: props.rows })
       walk(n.children)
     } }
     walk(project(session, id).content)

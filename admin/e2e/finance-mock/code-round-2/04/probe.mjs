@@ -19,7 +19,8 @@ const read = file => {
 }
 const modules = new Map()
 const makeModule = file => {
-  if (!modules.has(file)) modules.set(file, new SourceTextModule(stripTypeScriptTypes(read(file)), { identifier: file }))
+  if (!modules.has(file)) modules.set(file, new SourceTextModule(stripTypeScriptTypes(read(file)), {
+    identifier: file }))
   return modules.get(file)
 }
 const load = async name => {

@@ -198,7 +198,8 @@ const inventory = assigned.map(id => ({ id,
     .map(node => ({ id: node.id, kind: node.component, label: node.props?.label })),
   actions: presented(initial(), id).filter(node => node.interaction?.length).map(node =>
     ({ id: node.id, label: node.props?.label, actions: node.interaction })),
-  phoneUsesSameFinancialBody: JSON.stringify(presented(initial(), id)) === JSON.stringify(presented(initial(), id, true)),
+  phoneUsesSameFinancialBody: JSON.stringify(presented(initial(), id)) === JSON.stringify(presented(initial(), id,
+    true)),
 }))
 writeFileSync(join(evidence, 'results.json'), JSON.stringify({ revision, sourceRepo: repo,
   node: process.version, method: 'immutable source + Node built-in TS stripping, no browser', results, inventory }, null, 2))

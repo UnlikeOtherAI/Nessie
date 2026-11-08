@@ -35,10 +35,12 @@ const { financeRecordNodes, financeNodeText } = await load('finance-collections'
 const { boundProps, visibleNode } = await load('mock-types')
 const screens = JSON.parse(read(root + 'data/desktop.json'))
 const defaults = JSON.parse(read(root + 'data/manifest.json')).defaults
-const initial = () => ({ state: { ...defaults }, records: initialFinanceRecords(), fields: {}, savedFields: {}, epoch: 0,
+const initial = () => ({ state: { ...defaults }, records: initialFinanceRecords(), fields: {}, savedFields: {},
+  epoch: 0,
   menuScreen: 'overview' })
 const nodes = items => items.flatMap(node => [node, ...nodes(node.children ?? [])])
-const find = (screen, id) => nodes([...screens[screen].context, ...screens[screen].content]).find(node => node.id === id)
+const find = (screen, id) => nodes([...screens[screen].context, ...screens[screen].content]).find(node => node
+  .id === id)
 const execute = (session, screen, id) => {
   const node = find(screen, id)
   if (!node) throw new Error(`Unknown ${screen}/${id}`)
@@ -193,7 +195,8 @@ session = execute(session, 'invoice_lines', 'button_2091').session
 const invoiceRow = financeRecordNodes(list('invoices', session).screen, session.state).find(node =>
   financeNodeText(node, session.state).includes('INV-015'))
 record('save-after-issue', 'Save two-line draft and its list doorway agree on Draft status', {
-  view: session.state.invoice_015_view, status: session.state.invoice_015_status, summary: session.state.invoice_015_summary,
+  view: session.state.invoice_015_view, status: session.state.invoice_015_status, summary: session.state
+    .invoice_015_summary,
   clickedDestination: applyFinanceCommand(session, { screen: 'invoices', nodeId: invoiceRow.id,
     actions: invoiceRow.interaction }).destination,
 }, session.state.invoice_015_status === 'draft')

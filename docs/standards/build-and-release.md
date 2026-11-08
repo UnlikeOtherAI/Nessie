@@ -183,9 +183,9 @@ A missing secret stops the install before any fetch: the action reports
 variable. A frozen install resolves every pinned Git entry in the lockfile, so
 every image needs both tokens even when its filter skips the packages.
 
-The admin and web builder stages also install Python 3, make and g++ because
-preparing the pinned Remember package installs its native SQLite dependency.
-Those tools stay in the builder stage; neither nginx runtime image includes them.
+The backend image and admin/web builder stages install Python 3, make and g++
+because preparing the pinned Remember package installs its native SQLite
+dependency. Neither nginx runtime image includes those build tools.
 
 ## Lint gates and generation ordering
 

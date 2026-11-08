@@ -58,13 +58,15 @@ for (const id of ids) {
     const input = entry.files[0]
     const meta = await sharp(input).metadata()
     const left = entry.width === 1280 ? 240 : 0
-    const image = await sharp(input).extract({ left, top: 0, width: meta.width - left, height: meta.height }).png().toBuffer()
+    const image = await sharp(input).extract({ left, top: 0, width: meta.width - left, height: meta.height }).png()
+      .toBuffer()
     return { ...entry, image, w: meta.width - left, h: meta.height }
   }))
   const sheetWidth = cols[0].w + cols[1].w + 12
   const label = `<svg width="${sheetWidth}" height="40"><rect width="100%" height="100%" fill="#e7edf4"/><text x="10" y="26" font-size="18" fill="#111">${id} | desktop1280 (${cols[0].kind}) + phone390 (${cols[1].kind}) | segment 0</text></svg>`
   await sharp({ create: { width: sheetWidth, height: Math.max(...cols.map(col => col.h)) + 40, channels: 3, background: '#c8d0dc' } })
-    .composite([{ input: Buffer.from(label), top: 0, left: 0 }, { input: cols[0].image, top: 40, left: 0 }, { input: cols[1].image, top: 40, left: cols[0].w + 12 }])
+    .composite([{ input: Buffer.from(label), top: 0, left: 0 }, { input: cols[0].image, top: 40, left: 0 }, {
+      input: cols[1].image, top: 40, left: cols[0].w + 12 }])
     .png().toFile(path.join(output, `${id}-pair.png`))
 }
 fs.writeFileSync(path.join(output, 'evidence-selection.json'), JSON.stringify({ revision, evidence }, null, 2))

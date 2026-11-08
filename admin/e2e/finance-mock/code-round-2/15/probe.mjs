@@ -13,7 +13,8 @@ for (const [name, source] of Object.entries(bundle.modules)) {
 }
 const cache = new Map()
 function moduleFor(name) {
-  if (!cache.has(name)) cache.set(name, new SourceTextModule(stripTypeScriptTypes(bundle.modules[name]), { identifier: name }))
+  if (!cache.has(name)) cache.set(name, new SourceTextModule(stripTypeScriptTypes(bundle.modules[name]), {
+    identifier: name }))
   return cache.get(name)
 }
 const entry = new SourceTextModule(`
@@ -33,7 +34,8 @@ function* visible(nodes, session) {
     yield* visible(node.children ?? [], session)
   }
 }
-const project = (id, session) => api.financePresentation(api.projectFinanceRecords(bundle.desktop[id], id, session)).content
+const project = (id, session) => api.financePresentation(api.projectFinanceRecords(bundle.desktop[id], id, session))
+  .content
 const nodes = (id, session) => [...visible(project(id, session), session)]
 const get = (id, session, nodeId) => nodes(id, session).find(node => node.id === nodeId)
 const text = (id, session, nodeId) => get(id, session, nodeId)?.props?.text

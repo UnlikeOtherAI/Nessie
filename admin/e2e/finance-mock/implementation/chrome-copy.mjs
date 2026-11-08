@@ -32,7 +32,9 @@ const scan = (value, path) => {
       asset.paths.push(path)
       assets.set(hash, asset)
       text.forEach((line, index) => scan(line, `${path}/svg/text-${index}`))
-    } else if (/\b(mock|prototype|wireframe|sample|fictional|test|review-only)\b|recovery example|production shared/i.test(value)) {
+    } else if (
+      /\b(mock|prototype|wireframe|sample|fictional|test|review-only)\b|recovery example|production shared/i.test(value)
+    ) {
       findings.push({ path, value })
     } else if (/proposal/i.test(value)) preservedBusinessProposals.push({ path, value })
   } else if (Array.isArray(value)) value.forEach((item, i) => scan(item, `${path}/${i}`))

@@ -144,7 +144,8 @@ try {
     await click('Copy address'); await ready('intake_copied'); await capture('copy-fallback', 'intake_copied')
     const address = screen('intake_copied').getByLabel('Receipt address', { exact: true })
     assert.equal(await address.getAttribute('readonly'), '')
-    assert.equal(await address.evaluate(input => input.selectionEnd - input.selectionStart), (await address.inputValue()).length)
+    assert.equal(await address.evaluate(input => input.selectionEnd - input.selectionStart), (await address
+      .inputValue()).length)
     await click('Back to intake'); await ready('intake')
     await click('Add forwarding rule'); await ready('intake_rule')
     if (!base) {
