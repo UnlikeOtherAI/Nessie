@@ -1,5 +1,51 @@
 # Runtime composition handoff
 
+## Current private receiver checkpoint
+
+Public `322c7ba0ed378cd9cb5197c1ebff3d826799670b` (receiver
+`0f6082e89c5afda63d4cc12f24a38a597e5839c9` plus lifetime follow-up) is pushed on
+`t3/session-runtime-composition`, descending from approved public
+`bb529f3e8006b35dd555eacc624419d11a2ee44f`. Approved private
+`af54c52b7e14fe022b2ff4101a27e34408279047` is merged. Indexed executor remains
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+`beginSessionProviderSecretRead(plan, target, attempts, index, delivery)` now
+captures the original offered graph/nonce/payload digest in an opaque read slot.
+Its only getter returns a cloned nonsecret native candidate.
+`receiveSessionProviderSecretRead(read, preparationReceipt, exactSignedAdmission,
+valueInput, ackOutput, parentSignal)` consumes separate one-way channels; it does
+not start a process or return a value. It compares the complete observation and
+original binding, enforces the unchanged five-second total deadline, buffers only
+bounded raw bytes and requires framing EOF before authenticating with a68a.
+Authentication, shared original environment conversion and exact private slot
+installation are synchronous. Buffers are wiped before token ACK. Error, abort,
+late or unknown outcomes clear installed references and remain terminal. Owner
+scope aborts and joins active receivers. No raw getter or installer registration
+exists. JavaScript strings cannot be physically zeroed; raw buffers are wiped.
+The operation/source abort listeners remain live after ACK, so installed values
+are revoked even after the receiver finishes. One additional non-evaluating
+source parse and line-cap check passed for that follow-up; no tests ran.
+
+The original registry and sink share the same extracted environment-variable
+conversion. Literal fields need no read; nonempty secret values preserve
+whitespace, and whitespace-only/absent values refuse without ambient fallback.
+This changes extraction to 218 operations. Committed-family source replay and
+five non-evaluating parses passed; final three source parses, line caps and diff
+checks passed. Two additional fixtures are authored UNRUN. No compiler, tests,
+native execution or installed qualification ran in this worker.
+
+Native16's actual output-channel creator and reviewed op noninteractive behavior
+remain absent. T07 secretRead route/client `0679901` is reported but not yet
+parent-integrated here; runtime owns its finite relay registration after that
+merge. The private resolved environment is not yet consumed by an activated
+driver. Empty plans do not require a receiver, but activation still needs the
+concrete original host services listed in executor/docs/session-runtime.md under
+Remaining original activation bindings: selected registry/driver construction,
+ProviderTurnStart and MCP session owners, actual command-edge capture and
+admission-bound recovery. These remain runtime-owned implementation, not external
+ownerless prerequisites. Claude serialization/history composition is unfinished;
+reuseExistingThread grants no fork authority. Production open still refuses.
+
 ## Current secret slot lifetime checkpoint
 
 Public `3183b121766b83b35f95bf1d214a5de577df46a0` is pushed on
