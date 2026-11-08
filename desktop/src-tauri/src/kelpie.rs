@@ -266,7 +266,7 @@ fn advertise(window: &WebviewWindow, nonce: &str) {
         return;
     }
     let script = format!(
-        "(() => {{ if (window.top !== window || location.origin !== {}) return; window.__nessieNativeKelpie = {{protocolVersion:1,nonce:{}}}; window.dispatchEvent(new Event('nessie:native-shell-info')); }})()",
+        "(() => {{ if (window.top !== window || location.origin !== {}) return; window.__nessieNativeKelpie = {{protocolVersion:1,nonce:{}}}; window.__nessieNativeKelpieLocalBrowser = {{...window.__nessieNativeKelpie}}; window.dispatchEvent(new Event('nessie:native-shell-info')); }})()",
         serde_json::to_string(&state.origin).unwrap_or_default(), serde_json::to_string(nonce).unwrap_or_default(),
     );
     let _ = window.eval(script);

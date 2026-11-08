@@ -288,21 +288,20 @@ URL compiled into its bundle. The verified rebuild used an explicit Xcode
 `EXPO_PUBLIC_ADMIN_URL` setting and task-specific Metro temporary directory, and
 the emitted configuration was checked before installation.
 
-The additive native `localBrowser` capability now has a separate `openLocal`
+The additive native local-browser descriptor now has a separate `openLocal`
 profile reference, `authorize` grant and `deauthorize` command. The web doorway
 can acknowledge local presentation before requesting a grant, preserving local
 use if the grant service is unavailable. The Apple controller implements that
-separation and keeps the same runtime after remote authority is cleared. The
-capability is not yet advertised by production adapters: local boundary and
-rendered tests, Android/Windows support and installed acceptance remain pending.
+separation and keeps the same runtime after remote authority is cleared. The adapters publish this capability after implementing the separate actions.
+Local boundary and rendered tests have passed; installed acceptance remains
+pending.
 A team change clears remote authority while retaining the person's local tabs.
 
 The Android provider now also separates local profile selection from its nullable
 remote grant, and revocation clears authority without destroying tabs. SDK
 1a17ca3e adds a separate Android `profileSubject` constructor argument so a
 signed-out provider need not assert a remote identity merely to open local files.
-Apple already supports that separation through profile activation. Production
-capability publication remains pending native compilation and acceptance.
+Apple already supports that separation through profile activation. Native compilation has passed; installed acceptance remains pending.
 
 The Windows native host and private-pipe adapter now implement the local profile
 protocol. A failed authority update retains the local helper, and its local
@@ -310,8 +309,8 @@ session fence survives grant renewal. Windows Close hides the same window; SDK
 4a354ae3 supplies a separate foreground signal that cancels current agent work
 and rejects hidden commands while preserving the person's saved Pause choice.
 The SDK connection regression and native local-session test are added to the
-focused CMake gate. Native Windows compilation and installed acceptance remain
-pending, and no production adapter advertises `localBrowser` yet.
+focused CMake gate. The Windows host and Rust document-boundary checks compile and pass; the
+new native contract tests and installed acceptance remain pending.
 
 At c89269ded5 Maxis passed the expanded 1280/390 doorway journey, including
 local presentation during a delayed grant, continued local use after grant
@@ -323,3 +322,9 @@ retained runtime, plus the existing owner/document fences. At 004105b9d6 Maxis
 passed Android host Kotlin compilation and lint with SDK 1a17ca3e (161 Gradle
 tasks), and dictator built the full iOS simulator candidate. Those candidates
 have not established installed local-profile or authenticated browser acceptance.
+
+Local capability publication uses a separate nonce-matched
+`__nessieNativeKelpieLocalBrowser` descriptor. The original protocol-v1
+`__nessieNativeKelpie` object keeps its exact two-field shape so older accepted
+admin clients with a strict capability schema retain their existing doorway.
+The module-internal `localBrowser` flag never adds a field to that older object.

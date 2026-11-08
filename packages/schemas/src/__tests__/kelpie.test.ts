@@ -87,5 +87,5 @@ test('local profile references and verified grants remain separate native messag
   assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, action: 'authorize' }).success, false)
   assert.equal(NativeKelpieMessageSchema.safeParse({ ...base, action: 'deauthorize' }).success, true)
   assert.equal(NativeKelpieCapabilitySchema.safeParse({ protocolVersion: 1, nonce: base.nonce }).success, true)
-  assert.equal(NativeKelpieCapabilitySchema.safeParse({ protocolVersion: 1, nonce: base.nonce, localBrowser: true }).success, true)
+  assert.equal(NativeKelpieCapabilitySchema.safeParse({ protocolVersion: 1, nonce: base.nonce, localBrowser: true }).success, false)
 })

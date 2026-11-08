@@ -4,7 +4,8 @@ import { isDesktopApp } from './desktop'
 import { isReactNativeWebView } from './native-shell'
 
 type KelpieWindow = Window & {
-  __nessieNativeKelpie?: { protocolVersion?: unknown; nonce?: unknown; localBrowser?: unknown }
+  __nessieNativeKelpie?: { protocolVersion?: unknown; nonce?: unknown }
+  __nessieNativeKelpieLocalBrowser?: unknown
   ReactNativeWebView?: { postMessage: (data: string) => void }
 }
 export const NATIVE_KELPIE_OPEN_EVENT = 'nessie:kelpie-open'
@@ -18,8 +19,10 @@ export const nativeKelpieNonce = (): string | null => {
 }
 
 export const nativeKelpieSupportsLocalBrowser = (): boolean => {
-  if (!nativeKelpieNonce()) return false
-  return NativeKelpieCapabilitySchema.parse((window as KelpieWindow).__nessieNativeKelpie).localBrowser === true
+  const nonce = nativeKelpieNonce()
+  if (!nonce) return false
+  const local = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpieLocalBrowser)
+  return local.success && local.data.nonce === nonce
 }
 
 /** Acknowledgement means the native controller/window was actually presented. */
