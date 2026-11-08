@@ -401,3 +401,10 @@ hoisted esbuild copy. The relative rename paths match pnpm 10’s patch/cwd race
 Dependency builds now serialize patching and post-build copies through the
 supported `childConcurrency: 1` workspace setting. The dependency versions and
 application behavior are unchanged.
+
+At a251a0f992, a fresh Maxis worktree passed the frozen install, frozen reinstall
+and an actual mobile esbuild TypeScript transform with pnpm 10.22.0 and dependency
+concurrency 1. The remaining runtime suite failure came from its source guard
+matching the Browser credential-issuing POST subroute as a directory GET. The
+guard now requires the exact endpoint and covers child-route exclusion without
+adding an authority exception or changing grant issuance.
