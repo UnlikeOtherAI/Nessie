@@ -12,6 +12,9 @@ export const sharedFinanceFieldErrors = (screen: string,
   session: FinanceSession): Record<string, string | FinanceFieldIssue> => {
   const errors: Record<string, string | FinanceFieldIssue> = {}
   const settings = settingsError(session, screen)
+  if (screen === 'reporting_preferences' && settings === 'settingsYearStart') {
+    errors['finance-year-start-day'] = 'validation.settingsYearStart'
+  }
   if (settings && scheduleFields[screen]) {
     const editor = scheduleEditor(session, screen)
     const record = scheduleFromEditor(editor, session.records.settings.schedules[editor.recordId])

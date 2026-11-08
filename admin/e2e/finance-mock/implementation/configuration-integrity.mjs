@@ -175,7 +175,9 @@ try {
     await field('Financial year begins').selectOption('April'); await capture('financial-year-form')
     if (!base) {
       await webFill('Financial year start day', '31'); await click('Save preferences'); await ready('reporting_preferences')
-      await page.getByRole('alert').waitFor(); await capture('financial-year-invalid')
+      await page.getByRole('alert').waitFor()
+      assert.equal(await field('Financial year start day').getAttribute('aria-invalid'), 'true')
+      await capture('financial-year-invalid')
       await field('Financial year start day').fill('6')
     }
     await click('Save preferences'); await ready('preferences')

@@ -10,6 +10,7 @@ import { selectFinanceReportSnapshot } from '../src/components/features/finance/
 import { selectFinanceReportScope } from '../src/components/features/finance/settings-model'
 import { settingsFieldValues } from '../src/components/features/finance/settings-runtime'
 import { convertReportMinor } from '../src/components/features/finance/reporting-configuration'
+import { sharedFinanceFieldErrors } from '../src/components/features/finance/finance-field-errors'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
@@ -174,6 +175,10 @@ test('explicit year-start day is saved and snapshotted without changing manual d
   session = act(edit(session, 'reporting_preferences', { 'finance-year-start-day': '31' }),
     'reporting_preferences', 'button_1445').session
   assert.equal(session.records.settings.preferenceEditor!.error, 'settingsYearStart')
+  assert.deepEqual(sharedFinanceFieldErrors('reporting_preferences', session), {
+    'finance-year-start-day': 'validation.settingsYearStart',
+  })
   session = act(session, 'reporting_preferences', 'button_7830', 'preferences').session
   assert.equal(session.records.settings.preferences.yearStartDay, 6)
+  assert.deepEqual(sharedFinanceFieldErrors('reporting_preferences', session), {})
 })
