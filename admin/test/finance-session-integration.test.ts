@@ -8,6 +8,8 @@ import { commitSettlement } from '../src/components/features/finance/business-se
 import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 import { financeInventory } from '../src/components/features/finance/finance-inventory'
+import { applyFinanceCommand } from '../src/components/features/finance/finance-transition'
+import { selectFinanceReportSnapshot } from '../src/components/features/finance/report-model'
 
 const initial = (): FinanceSession => ({ state: {}, fields: {}, savedFields: {}, records: initialFinanceRecords(),
   epoch: 0, menuScreen: 'overview' })
@@ -67,4 +69,28 @@ test('ledger and schedule projections present one committed note and tag value a
     assert.deepEqual(rows.filter(row => row.c0 === 'Note'), [{ c0: 'Note', c1: 'Reviewed conversion' }], variant)
     assert.deepEqual(rows.filter(row => row.c0 === 'Tags'), [{ c0: 'Tags', c1: 'November' }], variant)
   }
+})
+
+test('dated expense corrections retain the purchase and reach cash-report balances and activity once', () => {
+  let session = initial()
+  const query = { from: '2026-11-01', to: '2026-11-09', currency: 'GBP', timezone: 'Europe/London', yearStart: 'January' }
+  const before = selectFinanceReportSnapshot(session, query), original = financeMovement(session, 'office')!
+  session = applyFinanceCommand(session, { screen: 'transaction', actions: [
+    { type: 'navigation', targetRoute: 'expense_correction' }], nodeId: 'open-correction' }).session
+  session = { ...session, fields: { ...session.fields, 'expense_correction:input_3227': '2026-11-09',
+    'expense_correction:input_3228': '110.00', 'expense_correction:input_3229': 'Reviewed expense total' } }
+  session = applyFinanceCommand(session, { screen: 'expense_correction', nodeId: 'button_3231', actions: [] }).session
+  const confirm = { screen: 'expense_correction_review', nodeId: 'button_3234', actions: [] }
+  session = applyFinanceCommand(session, confirm).session
+  session = applyFinanceCommand(session, confirm).session
+  const correction = Object.values(session.records.ledger.corrections)[0]!
+  const after = selectFinanceReportSnapshot(session, query)
+  assert.deepEqual(financeMovement(session, 'office'), original)
+  assert.equal(financeMovements(session).filter(row => row.correctionOf === 'office').length, 1)
+  assert.equal(after.balances.find(row => row.accountId === 'main')!.minor
+    - before.balances.find(row => row.accountId === 'main')!.minor, 1000)
+  assert.ok(after.activity.find(row => row.date === '2026-11-09')!.movementIds.includes(correction.movementId))
+  // A non-cash correction is explicit in source exclusions, not another payment or provider refund.
+  assert.equal(after.sources.find(row => row.movementId === correction.movementId)!.exclusion, 'adjustment')
+  assert.equal(after.totals.spendingMinor, before.totals.spendingMinor)
 })
