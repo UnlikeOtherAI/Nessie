@@ -523,5 +523,11 @@
       "maximum": "Montant absolu maximum",
       "currency": "Devise d’origine"
     }
+  },
+  "statementPresentation": {
+    "entry": "Écriture",
+    "date": "Date",
+    "sourceRow": "Ligne source exclue",
+    "reason": "Motif"
   }
 }

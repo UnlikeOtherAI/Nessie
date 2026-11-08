@@ -523,5 +523,11 @@
       "maximum": "Maximum absolute amount",
       "currency": "Original currency"
     }
+  },
+  "statementPresentation": {
+    "entry": "Entry",
+    "date": "Date",
+    "sourceRow": "Excluded source row",
+    "reason": "Reason"
   }
 }

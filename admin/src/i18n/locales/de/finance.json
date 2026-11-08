@@ -523,5 +523,11 @@
       "maximum": "Maximaler absoluter Betrag",
       "currency": "Ursprüngliche Währung"
     }
+  },
+  "statementPresentation": {
+    "entry": "Buchung",
+    "date": "Datum",
+    "sourceRow": "Ausgeschlossene Quellzeile",
+    "reason": "Grund"
   }
 }

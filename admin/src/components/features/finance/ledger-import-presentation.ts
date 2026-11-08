@@ -1,10 +1,11 @@
-import { appendFinanceContent, financeField, financeMoney, financeParagraph, financeRecordRow, mapFinanceScreen,
+import { appendFinanceContent, financeField, financeMoney, financeRecordRow, mapFinanceScreen,
   type FinanceSession } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
 import { financeAccount, financeAccounts, financeMovement } from './ledger-model'
 import { selectedLedgerImport, reviewedLedgerImport, ledgerImportDate, canUndoLedgerImportMovement } from './ledger-imports'
 import { ledgerAccountOption } from './ledger-transactions'
 import type { MockScreen } from './mock-types'
+import { statementMovementTable } from './ledger-statement-presentation'
 
 export const projectLedgerImports = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
   if (!id.startsWith('import')) return source
@@ -41,7 +42,8 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
       props: { ...node.props, label: `Import ${review.rows.length} transactions` } }
     if (['button_1248', 'button_3243', 'button_3481'].includes(node.id)) return { ...node,
       props: { ...node.props, label: `Review ${review.rows.length} ready rows` } }
-    if (node.id === 'section_2833' && !review.rows.length) return null
+    // The ready-row doorway belongs to its one table row, rather than a duplicate cleaner record.
+    if (['section_2833', 'table_3242', 'table_3246', 'table_3252'].includes(node.id)) return null
     if (id === 'import_result' && node.id === heading && batch) return { ...node, props: { ...node.props,
       text: `${batch.movementIds.length} transactions imported` } }
     if (node.id === 'button_1278' && batch?.status !== 'review') return null
@@ -49,16 +51,13 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
       c1: '-120.00', c2: ledgerImportDate(session, '2026-11-02') || 'Date does not match the selected format' }] } }
     if (node.id === 'input_1253') return { ...node, props: { ...node.props, readOnly: true } }
     if (['table_3238', 'table_3239', 'table_3241', 'table_3245', 'table_3251', 'table_3480', 'table_3483'].includes(node.id)) {
-      return { ...node, props: { ...node.props,
-        columns: [{ key: 'c0', label: 'Entry' }, { key: 'c1', label: 'Date' }, { key: 'c2', label: `${account.name} · ${account.currency}` }],
-        rows: review.rows.filter(item => !item.id.endsWith('-unknown') && !item.id.endsWith('-office-separate')).map(item => ({
-          c0: item.payee, c1: item.date, c2: financeMoney(item.amount, item.currency),
-        })) } }
+      const table = statementMovementTable(node.id, review.rows, account)
+      const ready = review.rows.find(item => item.reference === 'NOV-cleaners')
+      if (node.id === 'table_3238' && ready && table.presentation?.kind === 'table') table.presentation.rowActions = {
+        [ready.id]: { id: 'section_2833', actions: [{ type: 'navigation', targetRoute: 'import_confirm' }] },
+      }
+      return table
     }
-    if (['table_3242', 'table_3246', 'table_3252'].includes(node.id)) return { ...node, props: { ...node.props,
-      rows: review.rows.filter(item => item.id.endsWith('-unknown') || item.id.endsWith('-office-separate')).map(item => ({
-        c0: `${item.payee} · ${item.reference}`, c1: item.date, c2: financeMoney(item.amount, item.currency),
-      })) } }
     if (node.id === 'paragraph_3240') return { ...node, props: { ...node.props,
       text: `${summary} · corrected date: ${review.rows.find(item => item.id.endsWith('-unknown'))?.date ?? ''}` } }
     if (node.id === 'alert_1276') return { ...node, props: { ...node.props,
@@ -68,7 +67,8 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
       props: { ...node.props, text: `${summary} · ${retained.length} recorded entries retained` } }
     if (node.id === 'alert_1287') return { ...node, props: { ...node.props,
       text: `${removable.length} unchanged entries can be removed. ${retained.length - removable.length} protected or changed entries remain.` } }
-    if (node.id === 'button_1294') return { ...node, props: { ...node.props, label: `Remove ${removable.length} unchanged entries` } }
+    if (node.id === 'button_1294') return { ...node, props: { ...node.props,
+      variant: 'danger', label: `Remove ${removable.length} unchanged entries` } }
     if (id === 'import_undo_result' && node.id === heading) return { ...node,
       props: { ...node.props, text: retained.length ? 'Import partly undone' : 'Import undone' } }
     if (node.id === 'paragraph_1297') return { ...node, props: { ...node.props,
@@ -87,10 +87,15 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
     return node
   })
   if (batch && ['import_result', 'import_result_corrected', 'import_duplicate_done', 'import_excluded_done', 'import_eur_done'].includes(id)) {
-    screen = appendFinanceContent(screen, batch.rows.map(item => financeParagraph(`ledger-import-row-${item.id}`,
-      `${item.payee} · ${item.reference} · ${item.date} · ${financeMoney(item.amount, item.currency)}`)))
-    screen = appendFinanceContent(screen, batch.exclusions.map((entry, index) => financeParagraph(
-      `ledger-import-exclusion-${index}`, `${entry.row} · ${entry.reason}`)))
+    screen = appendFinanceContent(screen, [statementMovementTable('ledger-import-entries', batch.rows, account),
+      ...batch.exclusions.length ? [{ id: 'ledger-import-exclusions', component: 'table',
+        presentation: { kind: 'table' as const, stack: true, rowKey: 'id' }, props: {
+          columns: [{ key: 'c0', labelKey: 'statementPresentation.sourceRow' }, { key: 'c1', labelKey: 'statementPresentation.reason' }],
+          rows: batch.exclusions.map((entry, index) => ({ id: `${batch.id}-excluded-${index}`, c0: entry.row, c1: entry.reason })),
+        } }] : []])
+    screen = mapFinanceScreen(screen, node => node.id === 'stack_7569' ? { ...node,
+      children: [...node.children?.filter(child => child.id !== 'row_1280') ?? [],
+        ...node.children?.filter(child => child.id === 'row_1280') ?? []] } : node)
   }
   return screen
 }
