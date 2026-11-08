@@ -992,7 +992,8 @@ Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](pr
 
 The original-proof grant adapter and strict native/embedded gateway validation use
 DATABASE_URL=… pnpm exec turbo run test:kelpie --filter=@nessie/api --concurrency=1.
-The API gate includes kelpie-host-session.test.ts and kelpie-ticket.test.ts; native
+The API gate includes kelpie-host-session.test.ts, kelpie-ticket.test.ts and the
+UOA directory projection check for local browser profile references; native
 and rendered acceptance remain scoped to the adapters actually changed, as tracked
 in [the integration plan](../plans/2026-11-08-embedded-kelpie.md).
 
