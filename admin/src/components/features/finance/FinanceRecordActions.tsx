@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import type { FinanceSession } from './finance-records'
 import { invoiceFieldErrors } from './invoice-editor'
 import { paymentAllocationId } from './cash-allocation-policy'
+import { paymentTaskFieldErrors } from './payment-task-presentation'
 
 export const FinanceRecordActions = ({ screenId, session, field, command }: {
   screenId: string; session: FinanceSession
@@ -29,6 +30,7 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
   return <>
     {session.records.business.error && !(screenId === 'supplier_new' && session.records.business.error === 'supplier')
       && !Object.keys(invoiceFieldErrors(screenId, session)).length
+      && !Object.keys(paymentTaskFieldErrors(screenId, session)).length
       ? <p role="alert">{t(`validation.${session.records.business.error}`)}</p> : null}
     {screenId === 'invoices' ? Object.values(session.records.business.invoices)
       .filter(record => record.deleted && record.status === 'draft').map(record => <button key={record.id}
