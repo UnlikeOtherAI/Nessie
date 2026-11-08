@@ -99,6 +99,8 @@ export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   await take('new-draft-before-client', page.getByText('No client selected.', { exact: true }).first())
   await page.getByRole('button', { name: 'Choose client', exact: true }).first().click()
   await take('bill-to-picker', page.getByRole('button').filter({ hasText: 'one@example.invalid' }))
+  assert.equal(await page.getByRole('dialog').getByRole('button', { name: 'Next page', exact: true }).count(), 0,
+    'A complete one-page client source must not offer or announce a second page')
   await page.getByRole('button').filter({ hasText: 'one@example.invalid' }).click()
   await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   const created = new URL(page.url()).pathname.split('/').at(-1)

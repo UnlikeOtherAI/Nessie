@@ -207,3 +207,5 @@ The headless draft journey also exercises the actual header Delete draft → Can
 Field hints call out copied Clients values and transcribed file values. Ordinary entered fields, including empty fields, do not repeat an Entered document content label. Their stored provenance remains unchanged.
 
 The generic draft buffer is owned by admin/src/hooks/useDraft.ts; all composers and editors use that one unchanged implementation. Finance page admission is owned by providers/useFinancePageAdmission.ts, which combines the current viewer, selected-team generation, rollout and covering-layer observation. The public finance-page-read facade retains its exports and request-start lease fences; facades do not import the navigation framework.
+
+The party picker derives its page count from the actual next cursor. A complete one-page result uses the shared footer’s ordinary hidden state, rather than displaying Page 1 of 2 beside disabled controls. The existing new-intent browser journey verifies that state before selecting the exact client.
