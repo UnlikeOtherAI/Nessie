@@ -62,13 +62,9 @@ Whole-file preparation, research, source access, indexing recovery and bulk docu
 journey locally for desktop and phone viewer states; see
 [document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md).
 
-The per-feature Turbo gates and local headless journeys that used to sit in
-`AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what
-every session needs. Each entry names what it covers, the gate to run and the
-document that owns the contract. Find every component your diff touches here
-before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
-suites never in CI, Playwright headless) are in
-[the testing standard](../standards/testing.md) and `AGENTS.md`.
+Find each changed component's gate here before verifying. Follow
+[the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
+and run UI suites locally with headless Playwright, never in CI.
 
 ## Worker receipts
 
@@ -985,6 +981,11 @@ Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+## Organisation billing usability
+
+See [organisation billing verification](organisation-billing.md) for Turbo gates,
+headless journeys, team-reader admission and recovery, and integration boundaries.
 
 ## Executor AI connections and owner confirmation
 

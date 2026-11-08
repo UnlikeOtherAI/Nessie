@@ -23,3 +23,11 @@ test('older page replaces a same-month revision without duplicating the row', ()
   const result = mergeBillingCyclePage([oldTeam, june], [revised], false)
   assert.deepEqual(result.map((cycle) => cycle.cycle_id), ['old-team', 'new-june'])
 })
+
+test('two products in one organisation month retain separate cycle rows', () => {
+  const otherProduct = { ...oldTeam, cycle_id: 'other-product', product: {
+    ...oldTeam.product, id: 'another-product', identifier: 'deepwater',
+  } }
+  assert.deepEqual(mergeBillingCyclePage([oldTeam], [otherProduct], false).map((cycle) => cycle.cycle_id),
+    ['old-team', 'other-product'])
+})

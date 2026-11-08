@@ -3,31 +3,32 @@ import type {
   AuthorizedActionContext,
   UoaBillingCapability,
 } from '@nessie/schemas'
-import type { BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCapabilitiesV2 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
-  getUoaBillingCredits,
-} from './uoa-billing-funding.js'
+  getUoaBillingAuthority,
+} from './uoa-billing-authority.js'
 import type { UoaBillingClientDeps } from './uoa-billing-client.js'
 
 type BillingCapabilityPrisma = Pick<
   PrismaClient,
-  'user' | 'team'
+  'user' | 'team' | 'organization'
 >
 
-export const capabilityFromUoaCredits = (
-  credits: BillingCreditsV1,
+export const capabilityFromUoaOrganisation = (
+  projection: BillingCapabilitiesV2,
   tokenVersion: number,
 ): UoaBillingCapability => {
-  const canManageBilling = credits.viewer.role === 'billing_manager'
+  const canManageBilling = projection.access === 'organisation_manager'
   return {
     canManageBilling,
     canReadStatement: canManageBilling,
+    canReadTeamUsage: projection.access === 'team_reader',
     scope: {
-      organisationId: credits.subject.organisation_id,
-      teamId: credits.subject.team_id,
+      organisationId: projection.subject.organisation_id,
+      teamId: projection.subject.team_id,
       tokenVersion,
-      userId: credits.subject.user_id,
+      userId: projection.subject.user_id,
     },
   }
 }
@@ -41,14 +42,14 @@ export const getUoaBillingCapability = async (
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
 ): Promise<UoaBillingCapability> => {
-  const credits = await getUoaBillingCredits(
+  const projection = await getUoaBillingAuthority(
     prisma,
     actorContext,
     deps,
   )
   const tokenVersion = actorContext.actionContext.uoaIdentity?.tokenVersion
   if (tokenVersion === null || tokenVersion === undefined) {
-    throw new Error('Billing credits resolved without a UOA credential epoch')
+    throw new Error('Billing capability resolved without a UOA credential epoch')
   }
-  return capabilityFromUoaCredits(credits, tokenVersion)
+  return capabilityFromUoaOrganisation(projection, tokenVersion)
 }

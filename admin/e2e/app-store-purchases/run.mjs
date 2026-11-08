@@ -21,7 +21,7 @@ const purchases = [
   'Priority research',
   'Manage credits',
 ]
-const kept = ['View statement', 'Private research', 'Cancel private research', 'Cancel subscription']
+const kept = ['View billing cycles', 'Private research', 'Cancel private research', 'Cancel subscription']
 const desktop = { height: 900, width: 1280 }
 const phone = { height: 844, width: 390 }
 const cases = [

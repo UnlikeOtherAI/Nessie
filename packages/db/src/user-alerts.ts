@@ -3,6 +3,7 @@ import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInpu
 import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 import { userAlertTeamWhere } from './user-alert-team.js'
+import { billingAlertVisibility } from './user-alert-billing.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
@@ -484,17 +485,6 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
         alertAdministratorWhere(input),
       ],
     },
-    {
-      // Customer billing is a UOA authority. These rows remain visible only
-      // to their recipient in the exact team currently selected.
-      kind: { in: ['billing_attention', 'billing_funding_request'] },
-      billingTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
-      billingTeam: {
-        is: {
-          ...(input.currentAuthority ? { id: input.teamId } : { members: { some: { userId: input.userId } } }),
-          project: { is: { organizationId: input.organizationId } },
-        },
-      },
-    },
+    ...billingAlertVisibility(input),
   ],
 })

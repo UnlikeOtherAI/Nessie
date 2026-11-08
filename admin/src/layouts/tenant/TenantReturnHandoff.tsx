@@ -19,6 +19,7 @@ import {
   rememberTenantReturn,
   TENANT_RETURN_PARAM,
   TEAM_REAUTHORIZATION_INTENT,
+  TEAM_CHOOSER_INTENT,
 } from '../../lib/tenant-return'
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
@@ -69,6 +70,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const [failed, setFailed] = useState(false)
   const { t } = useTranslation('shell')
   const parameters = new URLSearchParams(location.search)
+  const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT
   const candidate = parameters.get('intent') === 'add-account' ? null
     : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
   const checkingReturn = Boolean(candidate && checkedReturn !== candidate)
@@ -117,6 +119,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     if (sessionState !== 'authenticated') return
     if (checkingReturn) return
     if (new URLSearchParams(location.search).get('intent') === 'add-account') return
+    if (choosingTeam) return
     if (hasWebExternalAuthCallback(location.search)) return
     if (leaving.current === navigationKey) return
     const stored = readTenantReturn()
@@ -207,7 +210,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       })
   }, [location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken,
     sessionState, signInTheme, switchUoaTeam, validatedReturn,
-    checkingReturn, navigationKey, arrivingWithSession, candidate])
+    checkingReturn, navigationKey, arrivingWithSession, candidate, choosingTeam])
 
   // A signed-out visitor keeps the form: nothing has to leave yet, and a
   // launch re-resolves the return itself.
@@ -230,7 +233,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const holdsEntry = sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession)
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
     && !hasWebExternalAuthCallback(location.search) && holdsEntry
-  if ((checkingReturn && holdsEntry) || returning) return <TeamOpeningCard name={openingTeam?.name}
+  if (!choosingTeam && ((checkingReturn && holdsEntry) || returning)) return <TeamOpeningCard name={openingTeam?.name}
     imageUrl={openingTeam?.imageUrl} message={t('tenantPortal.openingTeam')} />
   return <>{children}</>
 }

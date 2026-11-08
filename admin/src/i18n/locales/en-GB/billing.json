@@ -1,6 +1,6 @@
 {
   "title": "Credits & billing",
-  "signInRequired": "Sign in to view team credits",
+  "signInRequired": "Sign in to view organisation billing",
   "checkout": {
     "title": "Payment",
     "cancelled": "You’re back from checkout. We’re checking its status.",
@@ -66,18 +66,19 @@
     "yourUsageTeamTotals": "Your usage and team totals",
     "summary": "{{added}} added · {{used}} used · {{pending}} pending",
     "attention": {
-      "low_credits": "Team credits are running low.",
-      "credits_exhausted": "Team credits are exhausted.",
-      "payment_action_required": "The team payment needs to be checked.",
-      "card_expired": "The team payment card has expired.",
+      "low_credits": "Organisation credits are running low.",
+      "credits_exhausted": "Organisation credits have run out.",
+      "payment_action_required": "A payment needs your attention.",
+      "card_expired": "The organisation’s payment card has expired.",
       "auto_top_up_paused": "Automatic top-up has stopped."
     },
     "fundingRequestSending": "Sending…",
     "fundingRequestDelivered": "Your billing manager has been told.",
-    "fundingRequestNotDelivered": "The notice could not be delivered. Contact your team administrator.",
+    "fundingRequestNotDelivered": "We couldn’t reach your billing admins. Try again, or tell an admin directly.",
     "fundingRequestFailed": "Could not send the request. Try again.",
     "about": "about {{credits}} credits",
-    "askForCredits": "Ask for credits"
+    "askForCredits": "Ask for credits",
+    "reviewUpdatedOptions": "Review updated options"
   },
   "buy": {
     "redirecting": "Redirecting…",
@@ -135,7 +136,8 @@
     "keep": "Keep add-on",
     "confirming": "Confirming…",
     "confirmCancellation": "Confirm cancellation",
-    "capabilityUnavailable": "The billing service could not be reached, so credits, plans and add-ons cannot be shown."
+    "capabilityUnavailable": "The billing service could not be reached, so credits, plans and add-ons cannot be shown.",
+    "forTeam": "Add-ons for {{name}}"
   },
   "details": {
     "thisApp": "This app",
@@ -263,7 +265,7 @@
   "cycles": {
     "view": "View billing cycles",
     "title": "Billing cycles",
-    "intro": "Monthly charges and documents for the selected team.",
+    "intro": "Monthly charges and documents for all teams in this organisation.",
     "managerOnly": "Only billing managers can view billing cycles.",
     "loading": "Loading billing cycles…",
     "allCycles": "All cycles",
@@ -271,7 +273,7 @@
     "retry": "Try again",
     "empty": "No billing cycles are available yet.",
     "organisation": "Organisation subscription",
-    "team": "Selected team",
+    "team": "Historical team billing",
     "openPreview": "Open preview",
     "pendingReconciliation": "Reconciling usage",
     "finalized": "Finalized",
@@ -311,9 +313,11 @@
     "customerCreditDue": "Customer credit owed {{amount}}"
   },
   "invoices": {
+    "pendingReconciliation": "Invoice history is being reconciled. The complete list is not available yet.",
+    "refreshHistory": "Refresh history",
     "view": "Invoices and payments",
     "title": "Invoices and payments",
-    "intro": "Actual charges and legal invoices for the selected team. Usage and credit balances are in billing cycles.",
+    "intro": "Charges and legal invoices for all teams in this organisation. Usage and credit balances are in billing cycles.",
     "managerOnly": "Only billing managers can view invoices.",
     "month": "Charge month",
     "all": "All invoices",
@@ -369,7 +373,7 @@
     "unavailable": "We can’t check billing access right now.",
     "retry": "Try again",
     "back": "Back to your work",
-    "smsCreditsNotSent": "Message not sent: your team didn’t have enough credits.",
+    "smsCreditsNotSent": "Message not sent: your organisation didn’t have enough credits.",
     "smsBillingNotSent": "Message not sent: billing could not be confirmed. Try again or contact support.",
     "smsManagerNext": "Add credits, then send your message again.",
     "smsMemberNext": "Ask your billing manager to add credits, then send your message again.",
@@ -406,5 +410,26 @@
     "BILLING_CONTEXT_REQUIRED": "These billing options are no longer valid. Review the updated options and try again.",
     "BILLING_CONTEXT_STALE": "These billing options are no longer valid. Review the updated options and try again.",
     "BILLING_CONTEXT_INVALID": "These billing options are no longer valid. Review the updated options and try again."
+  },
+  "overview": {
+    "billToday": "Bill so far",
+    "organisation": "All teams in this organisation",
+    "live": "Live billing",
+    "sandbox": "Sandbox · test payments",
+    "asOf": "As of {{time}}",
+    "reserved": "{{amount}} reserved for pending work",
+    "managerOnly": "Only organisation owners and admins can view organisation billing.",
+    "unavailable": "Organisation billing could not be loaded. Try again.",
+    "attentionUnavailable": "Billing notifications could not be checked. Open billing to review the current balance and payment options.",
+    "history": "Billing history"
+  },
+  "teamUsage": {
+    "unavailable": "Team usage could not be loaded. Try again.",
+    "title": "Team usage",
+    "activity": "Recorded activity",
+    "recorded": "Recorded credit usage",
+    "waived": "Waived usage",
+    "retained": "Retained team credit history",
+    "empty": "No records for this period."
   }
 }

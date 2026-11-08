@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Team wird geladen…",
   "tenantPortal": {
-    "noTeams": "Du bist angemeldet, gehörst aber keinem Team in {{name}} an. Bitte jemanden aus der Organisation um eine Einladung.",
+    "noTeams": "In {{name}} stehen Ihnen keine Teams zur Verfügung. Wenn Sie diese Organisation verwalten, erstellen Sie ein Team, um fortzufahren.",
     "openingTeam": "Dein Team wird geöffnet…",
     "addressUnavailable": "Diese Adresse kann mit deiner aktuellen Sitzung nicht geöffnet werden.",
     "openNessie": "Nessie öffnen",
     "tryAgain": "Erneut versuchen",
     "signIn": "Anmelden",
     "signInToOpen": "Melden Sie sich an, um dieses Team in Nessie zu öffnen.",
-    "openFailed": "Dieses Team konnte nicht geöffnet werden. Versuche es in einem Moment erneut."
+    "openFailed": "Dieses Team konnte nicht geöffnet werden. Versuche es in einem Moment erneut.",
+    "chooseOrCreateTeam": "Team auswählen oder erstellen"
   },
   "navigation": {
     "comms": "Klienten",
@@ -240,8 +241,8 @@
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",
       "doorways": {
-        "billingTitle": "Abrechnung und Betrieb",
-        "billingDescription": "Wählen Sie persönliche Nutzung, Organisationsguthaben und Abrechnung oder Betriebsnutzung.",
+        "billingTitle": "Abrechnung und Nutzung",
+        "billingDescription": "Verwalten Sie die Abrechnung der Organisation oder legen Sie Nutzungslimits fest.",
         "connectionsTitle": "Apps und Verbindungen",
         "connectionsDescription": "Verwalten Sie verfügbare Apps, persönliche Konten und Unternehmensverbindungen.",
         "preferencesTitle": "Profil und Kommunikation",

@@ -231,9 +231,8 @@ export const getAlertLink = (
     return { to: '/admin/usage' }
   }
   if (alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request') {
-    // Customer billing is UOA-owned and the same shared screen selects the
-    // manager or member projection for this recipient.
-    return { to: '/settings/usage' }
+    // Financial reads recheck current UOA manager authority at the organisation home.
+    return { to: '/admin/billing' }
   }
   if (alert.kind === 'workflow_run_failed' && alert.workflowRunId) {
     return { to: `/admin/automations?tab=workflows&failedRuns=1&run=${alert.workflowRunId}` }

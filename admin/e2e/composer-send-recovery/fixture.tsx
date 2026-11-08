@@ -122,7 +122,7 @@ const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
     if (path === '/api/billing/capability') return {
-      canManageBilling: true, canReadStatement: true,
+      canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
       scope: { userId: currentUser.id, organisationId: channel.organizationId,
         teamId: channel.teamId, tokenVersion: 7 },
     }
