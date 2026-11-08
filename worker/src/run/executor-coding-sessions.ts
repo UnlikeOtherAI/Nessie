@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { executorCodingSessionsAllowed } from '@nessie/executor-manage'
+import { executorCodingSessionsAllowed, prepareExecutorPrivateSessionOwner,
+  consumeExecutorPrivateSessionOwner } from '@nessie/executor-manage'
+import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { ExecutorCodingSessionsFactsSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
@@ -58,6 +60,8 @@ export type ExecutorCodingSessions = {
 }
 
 type OfferBinding = {
+  executorId?: string
+  originalOwnerGeneration?: string | null
   candidateHandleDigest?: string | null
   capabilityRevision?: { descriptor: unknown } | null
   executor?: { pairingOwnerUserId: string; scopeKind: 'private' | 'project' | 'organization' } | null
@@ -73,9 +77,10 @@ type OfferBinding = {
  * whatever the worker offers; this only decides what the model is told.
  */
 export const codingSessionsOffer = async (
-  prisma: Pick<PrismaClient, 'executorAvailabilityCandidate'>,
+  prisma: PrismaClient,
   bindings: readonly OfferBinding[],
   mcpCallGranted: boolean,
+  actorContext?: import('@nessie/schemas').AuthorizedActionContext,
 ): Promise<{ bindingId: string; facts: ExecutorCodingSessionsFacts } | null> => {
   const binding = bindings.find((entry) => entry.operationKey === 'mcp.call')
   if (!binding || !mcpCallGranted || !binding.executor || !binding.candidateHandleDigest) return null
@@ -87,7 +92,17 @@ export const codingSessionsOffer = async (
     where: { handleDigest: binding.candidateHandleDigest },
     select: { actorUserId: true },
   })
-  if (!candidate || !executorCodingSessionsAllowed(binding.executor, candidate.actorUserId)) return null
+  if (!candidate || !actorContext || !binding.executorId) return null
+  if (actorContext.actionContext.uoaIdentity) {
+    const current = await prepareSavedActorHumanAuthority(actorContext, actorContext, { fresh: true })
+    if (!current.actorContext) return null
+    actorContext = current.actorContext
+  }
+  const receipt = await prepareExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId)
+  const original = await consumeExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId, receipt)
+  if (!original || original.generationId !== binding.originalOwnerGeneration
+    || !executorCodingSessionsAllowed(binding.executor, candidate.actorUserId,
+      { actor: actorContext, receipt, executorId: binding.executorId })) return null
   return { bindingId: binding.id, facts: facts.data }
 }
 
