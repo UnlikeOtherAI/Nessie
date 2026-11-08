@@ -25,7 +25,7 @@ export const NativeKelpieBridge = () => {
   const reportSignOutFailure = () => notifyMutationError(t('signOutFailed'))
   const current = useRef({ api, auth, navigate, openRoute, reportSignOutFailure, person, scope })
   current.current = { api, auth, navigate, openRoute, reportSignOutFailure, person, scope }
-  const opened = useRef<KelpieHostSession | null>(null)
+  const opened = useRef<{ grant: KelpieHostSession; scope: string } | null>(null)
 
   useEffect(() => {
     opened.current = null
@@ -41,10 +41,18 @@ export const NativeKelpieBridge = () => {
       if (captured !== current.current.scope) throw new Error('Nessie session changed')
       return value
     }
-    const publish = async (action: 'open' | 'session', value: KelpieHostSession, requestId?: string): Promise<void> => {
-      opened.current = value
+    const retireScope = (captured: string): void => {
+      if (opened.current?.scope !== captured) return
+      opened.current = null
+      retireNativeKelpie()
+    }
+    const publish = async (action: 'open' | 'session', value: KelpieHostSession, captured: string,
+      requestId?: string): Promise<void> => {
+      if (captured !== current.current.scope) throw new Error('Nessie session changed')
+      const presentation = { grant: value, scope: captured }
+      opened.current = presentation
       try { await publishNativeKelpieGrant(action, value, requestId) } catch (error) {
-        if (opened.current === value) { opened.current = null; retireNativeKelpie() }
+        if (opened.current === presentation) { opened.current = null; retireNativeKelpie() }
         throw error
       }
     }
@@ -55,15 +63,16 @@ export const NativeKelpieBridge = () => {
       const captured = current.current.scope
       void (async () => {
         const value = await grant()
-        await publish('open', value)
-        if (captured !== current.current.scope) { retireNativeKelpie(); throw new Error('Nessie session changed') }
+        await publish('open', value, captured)
+        if (captured !== current.current.scope) { retireScope(captured); throw new Error('Nessie session changed') }
       })().then(() => complete(), complete)
     }
     const request = (event: Event): void => {
       const parsed = NativeKelpieHostRequestSchema.safeParse((event as CustomEvent).detail)
       if (!parsed.success || parsed.data.nonce !== nativeKelpieNonce()
-        || parsed.data.session !== opened.current?.session) return
+        || parsed.data.session !== opened.current?.grant.session) return
       const message = parsed.data
+      const requested = opened.current
       if (message.action === 'signIn') {
         current.current.navigate()
         return
@@ -84,9 +93,10 @@ export const NativeKelpieBridge = () => {
       void (async () => {
         try {
           const value = await grant()
-          await publish('session', value, message.requestId)
-          if (captured !== current.current.scope) { retireNativeKelpie(); return }
+          await publish('session', value, captured, message.requestId)
+          if (captured !== current.current.scope) { retireScope(captured); return }
         } catch (error) {
+          if (captured !== current.current.scope || opened.current !== requested) return
           const nonce = nativeKelpieNonce()
           if (nonce) await sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action: 'reject',
             nonce, requestId: message.requestId, status: error instanceof ApiClientError ? error.status : 503 })

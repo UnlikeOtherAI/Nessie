@@ -23,6 +23,11 @@ try {
           nonce: message.nonce, requestId: message.requestId, ok,
         } }))
         if (message.action === 'open') {
+          if (new URLSearchParams(location.search).has('hold-first-open')
+            && window.__kelpieMessages.filter(value => value.action === 'open').length === 1) {
+            window.__heldKelpieOpenAck = ack
+            return
+          }
           if (new URLSearchParams(location.search).has('native-error')) { ack(false); return }
           // A real provider may need renewal before native presentation acknowledges Open.
           window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', { detail: {
@@ -118,6 +123,18 @@ try {
     await accountAction('signOut')
     await page.waitForURL('**/login')
     await page.waitForFunction(() => document.querySelector('[data-testid=fixture-person]')?.textContent === '')
+    await load('?hold-first-open=1')
+    await open.click()
+    await page.waitForFunction(() => window.__kelpieFixture.grants === 1)
+    await page.evaluate(() => window.__kelpieFixture.person('replacement-person'))
+    await page.waitForFunction(() => document.querySelector('[data-testid=fixture-person]')?.textContent === 'replacement-person')
+    await page.getByTestId('fixture-picker').click()
+    await picker.getByRole('button', { name: 'Open browser', exact: true }).click()
+    await page.waitForFunction(() => window.__kelpieFixture.grants === 3)
+    const beforeStaleAck = await actions()
+    await page.evaluate(() => window.__heldKelpieOpenAck(true))
+    await page.getByText('Could not open the browser. Try again.', { exact: true }).waitFor()
+    assert.deepEqual(await actions(), beforeStaleAck)
     await load('?state=grant-delayed')
     await open.click()
     await page.waitForFunction(() => window.__kelpieFixture.grants === 1)
