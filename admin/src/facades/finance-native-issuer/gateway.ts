@@ -3,6 +3,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { FinanceNativeMutationResultSchema, FinanceNativeSeriesSchema, type FinanceNativeSeries } from '@nessie/schemas'
 import { FinanceNativeIssuerStateSchema, FinanceNativeRecoveredOperationSchema,
   type FinanceNativeIssuerState } from '@nessie/schemas/finance-native-operations'
+import { FinanceNativeSetupReconciliationSchema, type FinanceNativeSetupReconciliation } from '@nessie/schemas/finance-native-setup'
 import { FinanceNativeTransportContextSchema } from '@nessie/schemas/finance-native-transport'
 import { z } from 'zod'
 import type { IssuerAttempt } from './attempts'
@@ -18,6 +19,7 @@ export type FinanceNativeIssuerGateway = {
   series(ledgerId: string): Promise<FinanceNativeSeries[]>
   execute(attempt: IssuerAttempt): Promise<unknown>
   recover(attempt: IssuerAttempt): Promise<unknown>
+  reconcileSetup?(attempt: Extract<IssuerAttempt, { action: 'issuer.configure' }>): Promise<FinanceNativeSetupReconciliation>
 }
 /** Parse owner 14's exact discovery; policy observations never establish legal effect readiness. */
 export const issuerContextFromTransport = (input: unknown): FinanceNativeIssuerContext => {
@@ -30,6 +32,8 @@ export const issuerContextFromTransport = (input: unknown): FinanceNativeIssuerC
 /** Parent supplies a bounded canonical series inventory; absence never becomes an empty list. */
 export const createFinanceNativeIssuerGateway = (api: ApiClient,
   inventory: FinanceNativeIssuerGateway['series']): FinanceNativeIssuerGateway => ({
+  reconcileSetup: async attempt => FinanceNativeSetupReconciliationSchema.parse(
+    await api.post('/api/finance/native/issuer/reconcile', attempt.command)),
   context: async () => issuerContextFromTransport(await api.get('/api/finance/native/context')),
   series: inventory,
   issuer: async ledgerId => {
@@ -52,7 +56,8 @@ export type IssuerFailure = 'unavailable' | 'denied' | 'conflict' | 'collision' 
 export const issuerFailure = (error: unknown): IssuerFailure => {
   if (!(error instanceof ApiClientError)) return 'unavailable'
   if (error.status === 401 || error.status === 403) return 'denied'
-  if (error.code === 'FINANCE_NATIVE_STALE_ISSUER' || error.code === 'FINANCE_NATIVE_SERIES_CONFLICT') return 'conflict'
+  if (error.code === 'FINANCE_NATIVE_STALE_ISSUER' || error.code === 'FINANCE_NATIVE_SERIES_CONFLICT'
+    || error.code === 'FINANCE_NATIVE_SETUP_NAMESPACE_CONFLICT' || error.code === 'FINANCE_NATIVE_ISSUER_MISMATCH') return 'conflict'
   if (error.code === 'FINANCE_NATIVE_OPERATION_COLLISION') return 'collision'
   return error.status === 400 || error.status === 422 ? 'invalid' : 'unavailable'
 }

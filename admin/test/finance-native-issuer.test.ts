@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { issuerForm, issuerSetup, rebaseIssuerForm } from '../src/facades/finance-native-issuer/model'
 import { createSeriesAttempt, issuerAttemptHash, validateIssuerReceipt } from '../src/facades/finance-native-issuer/attempts'
 import { emptyIssuerBuffer, reviveIssuerBuffer } from '../src/facades/finance-native-issuer/buffer'
+import { validateIssuerSetupRejection } from '../src/facades/finance-native-issuer/reconciliation'
 import { issuerContextFromTransport } from '../src/facades/finance-native-issuer/gateway'
 import { fixtureIssuerState, issuerIds } from '../e2e/finance-native-issuer/data'
 
@@ -125,4 +126,31 @@ test('actual owner-14 discovery keeps read/admin independent and never treats un
     admittedActions: [{ resourceType: 'finance_issuer', action: 'view' }] }).actions,
   { view: true, configure: false, createSeries: false })
   assert.throws(() => issuerContextFromTransport({ ...input, effects: 'available' }))
+})
+
+test('setup rebase requires an exact authoritative rejection and retains the original namespace in history', async () => {
+  const command = issuerSetup(issuerIds, null, issuerForm(null), key)
+  const attempt = { action: 'issuer.configure' as const, command }
+  const canonical = { ...issuerIds, ledgerId: randomUUID(), issuerId: randomUUID() }
+  const state = fixtureIssuerState()
+  state.configuration.reference.issuerId = canonical.issuerId
+  const proof = { status: 'namespace_rejected' as const,
+    original: { ledgerId: command.ledgerId, key, inputHash: await issuerAttemptHash(attempt) },
+    canonical: { ledgerId: canonical.ledgerId, issuerId: canonical.issuerId,
+      configurationVersion: state.configuration.reference.configurationVersion } }
+  const checked = await validateIssuerSetupRejection(attempt, proof, canonical.ledgerId, state)
+  const pending = { ...emptyIssuerBuffer(issuerIds), initialized: true, attempt }
+  assert.ok(reviveIssuerBuffer(pending, issuerIds, canonical.ledgerId), 'pending attempt survives new context namespace')
+  const rebased = { ...pending, scope: canonical, base: state, attempt: null,
+    history: [{ attempt, receipt: null, rejection: checked }] }
+  assert.ok(reviveIssuerBuffer(rebased, issuerIds, canonical.ledgerId))
+  assert.equal(rebased.history[0]!.attempt.command.key, key)
+  assert.equal(rebased.history[0]!.attempt.command.ledgerId, issuerIds.ledgerId)
+  assert.equal(reviveIssuerBuffer({ ...rebased, history: [{ attempt, receipt: null }] },
+    issuerIds, canonical.ledgerId), null)
+  await assert.rejects(validateIssuerSetupRejection(attempt,
+    { status: 'unresolved', original: proof.original }, canonical.ledgerId, state))
+  for (const patch of [{ key: randomUUID() }, { ledgerId: randomUUID() }, { inputHash: 'a'.repeat(64) }])
+    await assert.rejects(validateIssuerSetupRejection(attempt, { ...proof, original: { ...proof.original, ...patch } },
+      canonical.ledgerId, state))
 })

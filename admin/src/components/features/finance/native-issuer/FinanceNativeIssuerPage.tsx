@@ -57,6 +57,10 @@ const IssuerEditorPage = ({ gateway }: { gateway: FinanceNativeIssuerGateway }) 
               </div> : null}
               {status === 'storage' ? <button type="button" className={secondary} disabled={editor.busy}
                 onClick={() => { void editor.retryStorage() }}>{t('retryStorage')}</button> : null}
+              {editor.canRebaseSetup ? <Section title={t('changedTitle')} description={t('changedHint')}>
+                <button type="button" className={secondary} disabled={editor.busy}
+                  onClick={() => { void editor.continueCurrent() }}>{t('reviewLatest')}</button>
+              </Section> : null}
               {showCurrent ? <>
                 {!editor.canConfigure ? <p>{t('viewOnly')}</p> : null}
                 <TabBar ariaLabel={t('title')} touchTarget value={tab} onChange={setTab}

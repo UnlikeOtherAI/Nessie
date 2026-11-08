@@ -166,3 +166,19 @@ dbTest('a currently admitted sibling-team administrator cannot read/write anothe
   assert.equal(await f.prisma.financeNativeLedger.count({ where: { organizationId: f.org.id,
     teamId: f.sibling.id } }), 0)
 })
+
+// UUID spellings preserve distinct exact intent hashes while sharing the database ledger lock.
+dbTest('case-variant UUID intents are actual waiters on the same lock and cannot bypass exact-key collision',
+  { timeout: 20000 }, async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.configure()
+  const blocker = await hold(f.prisma, f.ledgerId)
+  const lower = createFinanceNativeSeries(f.prisma, f.actor, f.series)
+  const upper = createFinanceNativeSeries(f.prisma, f.actor, { ...f.series, ledgerId: f.ledgerId.toUpperCase() })
+  const results = Promise.allSettled([lower, upper])
+  try { await waitForBlockers(f.prisma, blocker.pid, 2) } finally { await blocker.release() }
+  const settled = await results
+  assert.equal(settled.filter(value => value.status === 'fulfilled').length, 1)
+  const rejected = settled.find(value => value.status === 'rejected')
+  assert.equal(rejected?.reason.reason, 'operation_collision')
+  assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId, key: f.series.key } }), 1)
+})

@@ -51,7 +51,13 @@ export const financeNativeAttribution = (actor: AuthorizedActionContext): Financ
     ?? (actor.actor.actorType === 'agent' ? actor.actor.actorId : null) }
 }
 export const lockFinanceNativeLedger = async (tx: Prisma.TransactionClient, ledgerId: string): Promise<void> => {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-native:' + ledgerId}::text, 0))`
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(
+    hashtextextended('finance-native:' || ${ledgerId}::uuid::text, 0))`
+}
+export const lockFinanceNativeTeamSetup = async (tx: Prisma.TransactionClient,
+  organizationId: string, teamId: string): Promise<void> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+    'finance-native-scope:' || ${organizationId}::uuid::text || ':' || ${teamId}::uuid::text, 0))`
 }
 export const financeNativeReceipt = (row: Prisma.FinanceNativeOperationGetPayload<{ include: { event: true } }>) => {
   if (!row.event) return refuse('transaction_failed')
@@ -80,14 +86,16 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
     result = await db.$transaction(async tx => {
       if (action === 'invoice.issue') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
         ${'finance-drafts:' + access.organizationId + ':' + access.teamId}::text, 0))`
-      if (action === 'issuer.configure') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
-        ${'finance-native-scope:' + access.organizationId + ':' + access.teamId}::text, 0))`
+      if (action === 'issuer.configure') await lockFinanceNativeTeamSetup(tx, access.organizationId, access.teamId)
       await lockFinanceNativeLedger(tx, command.ledgerId)
       await access.lockForCommit(tx)
       const actor = await access.consume(tx)
       const scope = { id: command.ledgerId, organizationId: access.organizationId, teamId: access.teamId }
       let ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
       if (!ledger && action === 'issuer.configure') {
+        const existing = await tx.financeNativeLedger.findFirst({ where: { organizationId: access.organizationId,
+          teamId: access.teamId }, select: { id: true } })
+        if (existing) return refuse('setup_namespace_conflict')
         await access.consume(tx)
         await tx.financeNativeLedger.createMany({ data: scope, skipDuplicates: true })
         ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })

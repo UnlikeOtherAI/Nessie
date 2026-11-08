@@ -1,6 +1,7 @@
 export { configureFinanceNativeIssuer, createFinanceNativeSeries, readFinanceNativeIssuer,
   readFinanceNativeSeries, requireFinanceNativeIssuerVersion } from './issuer.js'
 export { recoverFinanceNativeOperation } from './recovery.js'
+export { reconcileFinanceNativeSetup } from './setup.js'
 export { executeFinanceNativeMutation } from './transaction.js'
 export type { FinanceNativeTransaction, FinanceNativeWriter } from './transaction.js'
 export { prepareFinanceNativeIssueEvidence, prepareFinanceNativeCorrectionEvidence,

@@ -58,3 +58,26 @@ Security review traced selected-team context, strict wire parsing, independent p
 Only bounded syntax, exact assigned-config ESLint and isolated source/catalog QA are authorized on Minis. No install, build, Turbo, Prisma generation, database, server, browser, native or remote heavy job ran. Package, database and UI suites above remain UNEXECUTED pending parent Maxis verification and the missing central wiring. The immutable-attempt storage is client-side recovery data, not an extra durable server store. There are no screenshots or generated binaries in this change.
 
 Bounded worker result: 17 TypeScript/TSX files parsed with zero syntax diagnostics; the MJS runner passed node --check. Exact assigned-worktree ESLint rules passed across all 18 authored source/evaluation files with zero warnings/errors, resolving plugins from existing read-only installed tooling without installing or changing dependencies. Isolated catalog QA passed 7 locales × 129 nonempty matching leaf keys and interpolation variables; relative-import source QA found no missing local path. The longest authored code file is below 500 lines. These checks do not establish type correctness, package-test success, browser rendering or transport/database acceptance. Full pnpm lint:translations remains parent-owned because shared namespace registration is intentionally absent here.
+
+## Concurrent first setup and canonical UUID locks
+
+The integration service adds POST /api/finance/native/issuer/reconcile, accepting the full original
+strict setup command. Current selected-team finance_issuer/admin authority and the original
+commit fences are required. The service takes the same team-setup lock as configure and locks
+ledger identities using PostgreSQL uuid::text. Command commitments preserve exact original text.
+
+A different immutable team ledger or issuer proves namespace_rejected. Its response binds the
+original key, ledger and complete command hash to canonical ledger/issuer/version metadata.
+No commercial profile is returned. Without that immutable conflict the result is unresolved;
+an absent receipt alone never authorizes abandoning an attempt.
+
+The page retains losing attempts across a changed context ledger. Review latest explicitly
+reconciles and validates the proof against the exact saved attempt and current issuer. It
+archives the original and proof before resolving that local attempt, then preserves edited
+fields on the canonical issuer. A later Save creates a new key; reconciliation submits no
+replacement command. Same-ledger competing first issuer IDs use this path too.
+
+Authored regressions cover two first-setup clients, unresolved versus rejected observations,
+admin withdrawal, foreign scope, proof/hash substitution, retained cross-namespace history and
+actual case-variant UUID lock waiters. Package/DB/mounted-browser execution remains pending
+Maxis integration; bounded source syntax and exact-config lint do not establish race acceptance.

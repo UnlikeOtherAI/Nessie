@@ -1,6 +1,6 @@
 export type FinanceNativeCoreReason = 'scope_not_found' | 'operation_collision' | 'stale_issuer'
   | 'stale_draft' | 'stale_correction' | 'issuer_mismatch' | 'series_conflict' | 'unsupported_numbering' | 'incomplete_issuer_profile' | 'rules_refused'
-  | 'evidence_mismatch' | 'transaction_failed'
+  | 'evidence_mismatch' | 'setup_namespace_conflict' | 'transaction_failed'
 
 /** Structural errors do not expose SQL, hidden records, amounts or source particulars. */
 export class FinanceNativeCoreError extends Error {
