@@ -13,11 +13,13 @@ The native contract was inspected with Git at DeepCRM commit
 f5302f153f97a95b4fcb165ee1b60d8a63793a1e, in
 packages/schemas/src/record-create-admission.ts,
 api/src/services/record-create-admission.ts and api/src/mcp/tools/records.ts.
-That branch is not merged or deployed at implementation time. Nessie does not
-import those unlanded modules. Creation entry must remain unavailable until the
-configured native destination actually serves the supported tool for the current
-human and selected team. A successful mock or source probe does not establish
-that deployment.
+The native source is now merged in DeepCRM at
+e908f7265cb03ce05df2c6e418cd293d2c886f17. Nessie consumes the published tool
+contract rather than importing its source modules. Deployed availability and the
+authenticated create-and-return journey remain unverified. Creation entry stays
+unavailable unless the configured native destination serves the supported tool
+for the current human and selected team; a successful mock or source probe does
+not establish that deployment.
 
 The native tool takes only { object_type: <slug> } and returns a strict
 { object_type_id: UUID, schema_version: nonnegative integer,

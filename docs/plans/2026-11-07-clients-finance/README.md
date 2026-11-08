@@ -1,6 +1,6 @@
 # Connecting Clients and Finance
 
-Status: six adversarial rounds complete; implementation authorised and starting. This is a proposed implementation contract, not a claim that Finance is live.
+Status: six adversarial rounds complete; live-client, retained-draft/evidence and books-ownership source is integrated. Focused fixture checks are recorded in [build progress](build-progress.md); live-provider verification, the final acceptance audit and release gates remain open. Financial reads, issuance, settlement and forecasts remain unavailable.
 
 ## Decision
 
@@ -18,7 +18,7 @@ A customer is an external commercial person or business in DeepCRM. A signed-in 
 
 A legal invoice recipient, contact person, service location, parent business and person paying are separate roles. An invoice may be billed to a business and sent to an authorised billing contact, concern a location, and be paid by another party. A CRM affiliation alone does not grant invoice access or permission to send.
 
-This work plans the connection. It does not implement a finance backend, enable real payments, change production access, or send customer communications.
+The discovery defines the full connection; the authorised build implements the staged capabilities tracked in [implementation](implementation.md). The current tranche supplies live CRM references, retained invoice drafts/evidence and explicit books ownership. It does not enable real payments, change production access or send customer communications.
 
 ## Evidence at the discovery base
 
