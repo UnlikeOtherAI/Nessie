@@ -202,6 +202,7 @@ export const guardMcpSecretWrite = async (
 const AGENT_WRITE_METHODS = new Set(['DELETE', 'PATCH', 'POST', 'PUT'])
 
 const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
+  '/api/executor-daemon/audience',
   '/api/executor-daemon/claim',
   '/api/executor-daemon/heartbeat',
   '/api/executor-daemon/descriptor',
