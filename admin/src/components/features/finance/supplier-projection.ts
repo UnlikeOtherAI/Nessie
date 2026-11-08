@@ -37,9 +37,10 @@ const documentRows = (session: FinanceSession, owner: string): MockNode[] => {
     `${receiptMoney(receipt.values.type === 'Credit note' && receipt.values.total.trim()
       ? `-${receipt.values.total}` : receipt.values.total, receipt.values.currency)} ${currencyCode(receipt.values.currency)}`,
     receiptHome(receipt.id, session)))
-  if (selectSupplier(session, owner)?.id === selectSupplier(session, 'office')?.id) rows.push(financeRecordRow(
-    'business-office-credit', 'OfficeLab · CN-1082', 'Credit note',
-    financeMoney(-settlements(session, 'cn1082').total / 100), 'credit_note'))
+  for (const doc of Object.values(session.records.business.supplierObligations).filter(item => item.kind === 'credit'
+    && selectSupplier(session, item.supplierId)?.id === selectSupplier(session, owner)?.id)) rows.push(financeRecordRow(
+    'business-office-credit', `${selectSupplier(session, doc.supplierId)?.name} · ${doc.reference}`, 'Credit note',
+    financeMoney(doc.totalMinor / 100, doc.currency), 'credit_note'))
   return rows
 }
 
@@ -86,8 +87,10 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
       { c0: 'Suggested tax treatment', c1: record.tax },
       ...total ? [{ c0: 'Document total', c1: total }] : [],
     ]), ...documentRows(session, owner)]
-    if (owner === 'power') rows.push(financeRecordRow('business-power-bill', 'SP-224', 'Studio Power',
-      `${financeMoney(settlements(session, 'sp224').due / 100)} due`, 'supplier_bill'))
+    for (const doc of Object.values(b.supplierObligations).filter(item => item.kind === 'bill'
+      && selectSupplier(session, item.supplierId)?.id === record.id)) rows.push(financeRecordRow(
+      'business-power-bill', doc.reference, record.name,
+      `${financeMoney(settlements(session, doc.id).due / 100, doc.currency)} due`, 'supplier_bill'))
     const actions = controls(source, session).filter(node => node.id !== 'button_1104'
       || ['office', 'office-duplicate'].includes(owner) && !b.suppliers.office?.mergedInto
         && !b.suppliers['office-duplicate']?.mergedInto)

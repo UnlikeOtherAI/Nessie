@@ -492,7 +492,8 @@
     "noRequest": "No request has been recorded in this conversation.",
     "accountantHandoff": "Accountant handoff for this period",
     "handoffHelp": "Includes saved documents, cash, credits, allocations and statements for the selected period, plus linked records outside it. CSV details and JSON preserve the relationships. Original file bytes are downloaded separately from each receipt.",
-    "recordType": "Record type"
+    "recordType": "Record type",
+    "documentSign": "Document sign"
   },
   "supplierLayout": {
     "documentTotals": "Document totals use original currencies; they do not show how much has been paid.",
@@ -686,7 +687,8 @@
       "October": "October",
       "November": "November",
       "December": "December"
-    }
+    },
+    "rateDirection": "Rate: 1 {{from}} in {{to}}"
   },
   "ledgerIntegrity": {
     "removeTransfer": "Remove linked transfer",

@@ -56,10 +56,12 @@ export const projectAgentExport = (source: MockScreen, screen: string,
       financeParagraph('agent-file-selection', snapshot.receiptIds.join(', ')),
       ...snapshot.exclusions.map(row => financeParagraph(`agent-file-exclusion-${row.id}`, `${row.id} · ${row.reason}`)))
     if (screen === 'agent_file') body.push(agentTable('table_2399', file.columns === 'Reference only'
-      ? ['source', 'reference'] : ['supplier', 'date', 'reference', 'net', 'tax', 'total', 'currency'], snapshot.rows.map(row =>
+      ? ['source', 'reference'] : ['supplier', 'date', 'reference', 'recordType', 'documentSign', 'net', 'tax', 'total', 'currency'], snapshot.rows.map(row =>
       file.columns === 'Reference only' ? [row.id, row.values.reference]
-        : [row.values.supplier, row.values.date, row.values.reference, row.values.net || '—', row.values.tax || '—',
-          row.values.total || '—', row.values.currency.slice(0, 3)]), ['net', 'tax', 'total']),
+        : [row.values.supplier, row.values.date, row.values.reference, row.values.type, String(row.documentSign),
+          ...[row.values.net, row.values.tax, row.values.total].map(value => value
+            ? `${row.documentSign === -1 && Number(value) !== 0 ? '−' : ''}${value}` : '—'),
+          row.values.currency.slice(0, 3)]), ['net', 'tax', 'total']),
       ...snapshot.rows.map(row => financeParagraph(`agent-file-row-${row.id}`,
         `${row.id} · ${row.values.reference} · ${receiptMoney(row.values.total, row.values.currency)} · revision ${row.revision}`)))
   }

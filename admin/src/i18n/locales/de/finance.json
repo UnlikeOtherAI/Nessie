@@ -492,7 +492,8 @@
     "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten.",
     "accountantHandoff": "Unterlagen für die Buchhaltung für diesen Zeitraum",
     "handoffHelp": "Enthält gespeicherte Belege, Geldbewegungen, Gutschriften, Zuordnungen und Kontoauszüge für den gewählten Zeitraum sowie verknüpfte Datensätze außerhalb davon. CSV-Details und JSON erhalten die Verknüpfungen. Originaldateien werden separat vom jeweiligen Beleg heruntergeladen.",
-    "recordType": "Datensatztyp"
+    "recordType": "Datensatztyp",
+    "documentSign": "Belegvorzeichen"
   },
   "supplierLayout": {
     "documentTotals": "Belegsummen werden in den ursprünglichen Währungen angezeigt; sie zeigen nicht, wie viel bereits bezahlt wurde.",
@@ -686,7 +687,8 @@
       "October": "Oktober",
       "November": "November",
       "December": "Dezember"
-    }
+    },
+    "rateDirection": "Kurs: 1 {{from}} in {{to}}"
   },
   "ledgerIntegrity": {
     "removeTransfer": "Verknüpfte Umbuchung entfernen",

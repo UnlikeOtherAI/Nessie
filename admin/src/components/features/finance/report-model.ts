@@ -4,6 +4,7 @@ import type { FinanceMovement, FinanceRate, FinanceSession } from './finance-rec
 import { accountBalanceMinor, currencyPrecision, financeAccounts, financeMovements, ledgerDate,
   ledgerMinor } from './ledger-model'
 import { selectFinanceReportScope, type ReportScope } from './settings-model'
+import { receiptsForMovement } from './receipt-model'
 
 export type ReportQuery = ReportScope & {
   accountIds?: string[]; categories?: string[]; tags?: string[]; currencies?: string[]
@@ -58,9 +59,7 @@ const source = (session: FinanceSession, row: FinanceMovement, query: ReportQuer
     originalAmount: row.amount, originalMinor, kind: row.kind!, ...row.categoryId ? { categoryId: row.categoryId } : {},
     reference: row.reference, ...row.correctionOf ? { correctionOf: row.correctionOf } : {},
     ...row.transferId ? { transferId: row.transferId } : {},
-    receiptIds: [...new Set([...(row.evidenceId ? [row.evidenceId] : []),
-      ...Object.values(session.records.receipts.byId).filter(receipt => receipt.movementId === row.id)
-        .map(receipt => receipt.id)])],
+    receiptIds: receiptsForMovement(session, row.id).map(receipt => receipt.id),
     allocationIds: Object.values(session.records.business.allocations).filter(item => item.movementId === row.id)
       .map(item => item.id), tags: reportTags(row.tags), allocations: [] }
   if (!ledgerDate(row.date)) return { ...result, exclusion: 'invalid-date' }

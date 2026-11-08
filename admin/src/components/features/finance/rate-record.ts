@@ -63,7 +63,8 @@ export const projectRateRecord = (screen: MockScreen, id: string, session: Finan
       const editor = rateEditor(session)
       return { ...node, props: { ...node.props, value: editor.values[fields[node.id]!],
         ...['select_1464', 'select_1465'].includes(node.id) ? { options: [...financeReportCurrencies] } : {},
-        ...node.id === 'input_1468' ? { helpKey: 'configuration.rateHelp', label: `Rate: 1 ${editor.values.from} in ${editor.values.to}` } : {} } }
+        ...node.id === 'input_1468' ? { helpKey: 'configuration.rateHelp', labelKey: 'configuration.rateDirection',
+          labelValues: { from: editor.values.from, to: editor.values.to } } : {} } }
     }
     if (id === 'exchange_rates' && node.id === 'table_1459') {
       const baseline = [{ from: 'EUR', to: 'GBP', date: '2026-11-02', rate: 'Unavailable', source: 'No rate yet' },

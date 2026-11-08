@@ -492,7 +492,8 @@
     "noRequest": "Nessuna richiesta è stata registrata in questa conversazione.",
     "accountantHandoff": "Consegna al commercialista per questo periodo",
     "handoffHelp": "Include documenti salvati, movimenti, note di credito, assegnazioni ed estratti del periodo selezionato, oltre ai record collegati di altri periodi. I dettagli CSV e JSON conservano i collegamenti. I file originali si scaricano separatamente da ciascuna ricevuta.",
-    "recordType": "Tipo di record"
+    "recordType": "Tipo di record",
+    "documentSign": "Segno del documento"
   },
   "supplierLayout": {
     "documentTotals": "I totali dei documenti usano le valute originali e non indicano quanto è già stato pagato.",
@@ -686,7 +687,8 @@
       "October": "ottobre",
       "November": "novembre",
       "December": "dicembre"
-    }
+    },
+    "rateDirection": "Tasso: 1 {{from}} in {{to}}"
   },
   "ledgerIntegrity": {
     "removeTransfer": "Rimuovi trasferimento collegato",

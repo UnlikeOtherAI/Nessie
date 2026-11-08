@@ -75,7 +75,7 @@ test('export previews align only actual monetary columns, keeping captured rows 
       assert.equal(table.presentation?.kind, 'table')
       if (table.presentation?.kind === 'table') {
         assert.deepEqual(table.presentation.numericColumns, columns === 'Reference only' ? []
-          : scope === 'Current report' ? ['c2', 'c3'] : ['c3', 'c4', 'c5'])
+          : scope === 'Current report' ? ['c2', 'c3'] : ['c5', 'c6', 'c7'])
         assert.equal(table.presentation.stack, true)
       }
       const expectedRows = snapshot.kind === 'receipts' ? snapshot.rows.length : snapshot.report.sources.length

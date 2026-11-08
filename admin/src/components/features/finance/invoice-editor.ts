@@ -5,6 +5,7 @@ import { invoiceTotals, lineTotals, minorUnits, updateBusiness, validDate, valid
   type Invoice, type InvoiceLine, type InvoiceId } from './business-model'
 import type { FinanceSession, FinanceCommand, FinanceTransition } from './finance-records'
 import { invoiceDeliveryFieldErrors } from './invoice-delivery-presentation'
+import { documentReferenceClash } from './document-reference'
 
 type LineField = keyof Pick<InvoiceLine, 'description' | 'quantity' | 'price' | 'tax' | 'taxAmount'>
 const headerFields: Record<string, keyof Pick<Invoice, 'reference' | 'issued' | 'due' | 'currency' | 'notes'>> = {
@@ -111,8 +112,7 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
       if (!Number.isSafeInteger(number) || number < 1) return {
         session: updateBusiness(session, { error: 'invoiceHeader' }), destination: screen }
       reference = b.settings.input_2478 + String(number++).padStart(b.settings.input_2479!.length, '0')
-    } while (Object.values(b.invoices)
-      .some(record => record.reference.trim().toUpperCase() === reference.toUpperCase()))
+    } while (documentReferenceClash(session, reference))
     const draft: Invoice = { id, customerId: 'oak', reference, issued: '2026-11-04', due: '2026-11-18',
       currency: 'GBP', issuer: { ...b.settings }, status: 'draft', deleted: false,
       cancellationReason: '', notes: '', history: [],

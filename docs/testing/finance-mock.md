@@ -128,6 +128,21 @@ an explanation for a reviewed amount override. Preview, Save/Discard and
 readback share the same per-document state; these fields do not establish
 statutory validity, a VAT claim or a filing service.
 Transfers use an atomic paired writer, including fees and scheduled occurrences.
+Account choices carry stable IDs, with distinct labels for same-name accounts.
+Transfer templates retain the destination through both new-transaction and
+missed-occurrence editors. Archiving an account validates its replacement and
+moves future schedule ownership atomically, retaining cash and occurrence history.
+Report export captures the selected period after refreshing the report; existing
+files keep their frozen scope. Sales invoices and credits share reference admission
+and candidate-number checks. The dated-rate direction label uses all seven locales.
+The receipt-file preview shows document type, sign and signed monetary values.
+Joined handoffs include the retained SP-224 supplier bill and CN-1082 credit,
+their supplier IDs and the credit's original OL-1082 receipt relation. The authored
+credit has no document date; handoff explicitly includes it as undated rather
+than inventing one. Balance accounts and all movements used in their calculation
+are included, even before the selected period. Current receipt/cash joins derive
+from receipt ownership; raw historic movement evidence pointers cannot restore
+an unlinked association. Missing linked records have explicit exclusions.
 Completed statements protect their account period from late writes; explicit
 reopening preserves completion history and reopens later statements in that
 account. Matching uses the preceding retained close and carries older unmatched

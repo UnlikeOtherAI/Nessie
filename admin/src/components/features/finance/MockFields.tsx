@@ -9,7 +9,8 @@ export const MockFields = ({ node, props, runtime }: {
   node: MockNode; props: Record<string, unknown>; runtime: MockRuntime
 }) => {
   const { t } = useTranslation('finance')
-  const label = (props.labelKey ? t(mockText(props.labelKey)) : mockText(props.label)) + mockText(props.labelSuffix)
+  const label = (props.labelKey ? t(mockText(props.labelKey), props.labelValues as Record<string, string> ?? {})
+    : mockText(props.label)) + mockText(props.labelSuffix)
   const id = `finance-${runtime.fieldIdPrefix ?? ''}${node.id}`
   const value = props.readOnly && props.value !== undefined ? mockText(props.value)
     : runtime.fields[node.id] ?? mockText(node.component === 'textarea' ? props.value : props.value ?? props.placeholder)

@@ -1,7 +1,14 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { financeAccount, financeAccounts, financeMovement, accountBalanceMinor, ledgerAmount, ledgerDate, ledgerMinor,
+import { financeAccount, financeMovement, accountBalanceMinor, ledgerAmount, ledgerDate, ledgerMinor,
   ledgerDraftId, finishLedgerDraft, ledgerFailure, updateLedger, commitLedgerMovement, clearLedgerFields,
   type LedgerAccount } from './ledger-model'
+import { settingsAccountId } from './configuration-references'
+import { withFinanceSettings } from './settings-model'
+
+export const accountScheduleUses = (session: FinanceSession, accountId: string) =>
+  Object.values(session.records.settings.schedules).filter(row => row.accountId === accountId)
+export const archiveReplacement = (session: FinanceSession) => financeAccount(session, settingsAccountId(session,
+  financeField(session, 'account_archive_replace', 'select_2306', 'reserve')))
 
 export const selectedLedgerAccount = (session: FinanceSession) =>
   financeAccount(session, session.records.ledger.selectedAccountId) ?? financeAccount(session, 'main')!
@@ -76,10 +83,16 @@ export const reduceLedgerAccounts = (command: FinanceCommand, result: FinanceTra
   }
   if (nodeId === 'button_2310' && screen === 'account_archive_confirm') {
     const account = selectedLedgerAccount(session)
-    const replacement = financeAccounts(session).find(item => item.id === 'reserve' && !item.archived)
-    if (account.id === 'main' && !replacement) return ledgerFailure(session, screen, 'account')
+    const schedules = accountScheduleUses(session, account.id), replacement = archiveReplacement(session)
+    if (schedules.length && (!replacement || replacement.archived || replacement.id === account.id
+      || replacement.currency !== account.currency)) {
+      return ledgerFailure(session, screen, 'account')
+    }
+    if (schedules.length) session = withFinanceSettings(session, {
+      schedules: { ...session.records.settings.schedules, ...Object.fromEntries(schedules.map(row => [row.id,
+        { ...row, accountId: replacement!.id }])) },
+    })
     saveAccount({ ...account, archived: true })
-    if (account.id === 'main') session = { ...session, state: { ...session.state, rent_replaced: true } }
   }
   if (['button_819', 'button_4053'].includes(nodeId ?? '') || screen === 'main_account_restore'
     && command.actions.some(action => action.stateKey === 'main_archived' && action.value === false)) {
