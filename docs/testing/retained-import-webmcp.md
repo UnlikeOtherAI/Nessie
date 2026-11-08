@@ -98,8 +98,10 @@ an explicit canonical choice; it is never inferred from a large selection.
 T05 actions are not original T3 RPC methods. The shared
 `executorT3RpcInputPolicy` remains the sole input-dependent RPC policy, including
 `vcs.listRefs`. No browser copy of that condition is added here. The admitted
-`CodingSessionToolGateway` is still an interface without a production binding;
-this change advertises none of its unbound methods or resource streams.
+`CodingSessionToolGateway` in this admitted checkout is still an interface;
+the subsequently pushed production constructor and its integration prerequisites
+are recorded in [session WebMCP](session-webmcp.md). This change advertises none
+of its unbound page methods or resource streams.
 
 ## Qualification still pending
 
