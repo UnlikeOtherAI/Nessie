@@ -8,6 +8,7 @@ import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
 import { createClientsFinanceFixture } from './fixtures.mjs'
 import { mainJourney, failureJourney, freshnessJourney } from './journeys.mjs'
+import { inspectFinancePrivacy } from './privacy.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 process.env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE = '1'
@@ -33,6 +34,13 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
         width + ' ' + name + ': horizontal overflow')
       await page.screenshot({ path: resolve(shots, width + '-' + name + '.png'), fullPage: true })
+      if (['live-client-context', 'business-finance-section', 'person-finance-section'].includes(name)) {
+        const privacy = await inspectFinancePrivacy(page, '/@fs/' + repo.replaceAll('\\', '/')
+          + '/packages/site-agent-browser/src/index.ts')
+        await writeFile(resolve(shots, width + '-assistant-' + name + '.jpg'),
+          Buffer.from(privacy.screenshot.dataUrl.split(',')[1], 'base64'))
+        evidence.push({ width, name: 'assistant-privacy-' + name, controls: privacy.controls, url: page.url() })
+      }
       evidence.push({ width, name, url: page.url() })
     }
     try {
