@@ -25,7 +25,12 @@ required. No T3 runtime, UOA identity or native owner is invented.
 Two public root registration hunks accompany this source: package script
 `test:t3-native-codex`, and public Turbo task `//#test:t3-native-codex` with
 the normal `//#build` prerequisite. The coordinator owns integration of these
-shared registries and the private executor pin. No pin advancement is included.
+shared registries and the private executor pin. The focused-gates guide links
+that public task without registering an unbound private runtime. No pin
+advancement is included.
+
+The public source head is `d5a3b0c0606da3a0c469d2f179d07b2af8f37a72` on
+`t3/codex-history-source-adapter`. Its twelve authored cases are unrun.
 
 Qualification requested: frozen script-disabled public setup, normal scoped
 build/typecheck, focused lint and the public Turbo gate, serially with the

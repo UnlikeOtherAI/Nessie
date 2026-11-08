@@ -1,5 +1,11 @@
 # T3 session verification gates
 
+Native Codex retained readers have a public `//#test:t3-native-codex` Turbo
+gate with the normal executor build prerequisite. It covers native index and
+history paging, exact home identities, aliases, completeness and privacy using
+synthetic sources; canonical native admission remains unbound. Follow the
+[commands and qualification limits](../../../executor/docs/native-codex-retained-source.md#verification).
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor
