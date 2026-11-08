@@ -9,6 +9,7 @@ import { Notice, type NoticeTone } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { FormActions } from '../../shared/FormActions'
+import { ListToolbar } from '../../shared/ListToolbar'
 import { FinanceRecordRows } from './FinanceRecordRows'
 import { financeNodeText, isFinanceRecord, isFinanceRecordGroup } from './finance-collections'
 import { MockFields } from './MockFields'
@@ -107,6 +108,15 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     }
     case 'row': {
       const items = node.children ?? []
+      if (node.presentation?.kind === 'toolbar') {
+        const search = items.find(item => item.component === 'input')!
+        const searchProps = boundProps(search, runtime.state)
+        return <ListToolbar className="finance-field" search={{ label: mockText(searchProps.label),
+          placeholder: mockText(searchProps.help ?? searchProps.label),
+          value: runtime.fields[search.id] ?? mockText(searchProps.value),
+          onChange: value => runtime.field(search.id, value) }}>
+          <MockNodes nodes={items.filter(item => item !== search)} runtime={runtime} /></ListToolbar>
+      }
       if (items.length && items.every(item => item.component === 'stat')) return <div className="finance-metrics">{children}</div>
       if (items.length && items.every(item => item.component === 'button')
         && items.some(item => ['primary', 'danger'].includes(financeActionTone(item)))) {
