@@ -158,15 +158,25 @@ Private gateway checkpoint `c614d8e63550767f57baba7d96990ac4b9e7e7bc` exports `t
 | Omitted or `false` | Read | None |
 | Exactly `true` | Mutation | `durable-command-or-delivery`, with retained `commandId` |
 
-The protocol owner is extracting the same policy into
-`executorT3RpcOperationPolicy(method)` and
-`executorT3RpcInputPolicy(decodedRequest)`. The latter takes correlated
+Public checkpoint `c060412acb6673d3009e7ecfde3db6b68be5278b` now exports
+`executorT3RpcOperationPolicy(method: ExecutorT3Method)` and
+`executorT3RpcInputPolicy(decodedRequest)` through
+`@nessie/executor-protocol/t3-session`. The latter takes correlated
 `{method, input}` and does not require caller-supplied transport fences. The
-named tool JSON schema will carry the conditional `commandId` requirement, and
-the common adapter will enforce scope after original-codec decoding. Consume
-those shared exports after the public SHA and parent-integrated base arrive;
-do not duplicate the boolean rule in the browser or derive actual authority
-from the combined descriptor hint. A `commandId` alone grants no authority.
+operation descriptor returns `authority`, `receipt`, `inputPolicies` and
+`annotations`; the resolved input policy also returns `admission` and preserves
+the owner requirement. The named tool JSON schema carries the conditional
+`commandId` requirement, and `decodeExecutorT3ToolInput` rejects a missing
+required receipt ID after original-codec decoding. The common gateway remains
+responsible for actual scope admission.
+
+These Git objects were read without changing the submodule pin or binding them
+into this branch. Consume the shared exports after parent integration; do not
+duplicate the boolean rule in the browser or derive actual authority from the
+combined descriptor hint. A `commandId` alone grants no authority. The existing
+page capability validator uses `@cfworker/json-schema` and retains complete
+schemas, including the conditional `allOf`/`if`/`then`; no simplified browser
+schema is needed. Policy-specific runtime validation here remains unrun.
 
 The current legacy view exposes a provider (`session.agent`), not an application
 source. Inspection therefore returns `source: null, sourceState: 'not_reported'`.
