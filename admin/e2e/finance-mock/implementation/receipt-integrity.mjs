@@ -58,7 +58,7 @@ try {
       await settled()
     }
     const menu = async name => {
-      if (width === 390) await click('Finance menu')
+      if (width === 390) { await click('Finance menu'); await settled() }
       await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link', { name, exact: true }).click()
       await wait(name.toLowerCase())
     }
@@ -131,7 +131,10 @@ try {
     } else await wait('receipt_ready_linked')
     await capture('rounded-document-outcome')
     if (!base) {
-      await click('Edit receipt'); await tab('Line items')
+      await click('Edit receipt'); await wait('linked_receipt_edit')
+      await field('Reference').fill('OL-1082 reviewed')
+      await click('Save for review'); await wait('receipt_saved')
+      await click('Continue reviewing'); await wait('receipt_review'); await tab('Line items')
       await page.getByRole('button', { name: /Fractional paper/ }).click(); await wait('receipt_line_new')
       await field('Quantity').fill('0.155'); await click('Cancel')
       assert.equal((await data()).records.receipts.byId.office.lines[1].quantity, '0.145')
