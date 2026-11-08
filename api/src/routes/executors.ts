@@ -2,7 +2,7 @@ import { registerExecutorMonitorRoute } from './executor-monitor.js'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { registerExecutorOwnerConfirmationRoute } from './executor-owner-confirmation.js'
-import { executorOwnerConfirmationNeeded } from '../services/executor-owner-confirmation.js'
+import { executorOwnerConfirmationNeededForViewer } from '../services/executor-owner-confirmation.js'
 import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
@@ -306,11 +306,7 @@ export const registerExecutorRoutes = (
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor not found')
       return reply
     }
-    // Only the pairing owner can restore a missing owner proof, so only they are told.
-    const proofRow = found.executor.pairedByViewer
-      ? await prisma.executor.findUnique({ where: { id: executorId },
-        select: { organizationId: true, pairingUoaIdentity: true } }) : null
-    const ownerConfirmationNeeded = proofRow ? await executorOwnerConfirmationNeeded(prisma, proofRow) : false
+    const ownerConfirmationNeeded = await executorOwnerConfirmationNeededForViewer(prisma, actorContext, executorId)
     return createApiResponse(ExecutorRecordSchema.parse({
       ...found.executor, ...(ownerConfirmationNeeded ? { ownerConfirmationNeeded } : {}),
     }))
@@ -436,6 +432,7 @@ export const registerExecutorRoutes = (
     let freshVerificationSatisfied = false
     if (accessChange.requiresFreshVerification) {
       freshVerificationSatisfied = await requireFreshExecutorVerification({
+        transport: deps.executorAuthorityTransport,
         assuranceResolver: deps.uoaAssuranceResolver,
         actorContext,
         currentPassword: body.currentPassword,

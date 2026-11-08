@@ -6,6 +6,7 @@ import { lockExecutorAssignmentAuthority } from './executor-private-assignment-a
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 type Client = PrismaClient | Prisma.TransactionClient
+export type ExecutorPrivateOwnerPurpose = 'read' | 'control'
 const humanId = (actor: AuthorizedActionContext) => actor.actor.actorType === 'user'
   ? actor.actor.actorId : actor.actionContext.effectiveUserId
 const actorKey = (actor: AuthorizedActionContext) => JSON.stringify(captureHumanAuthorityReference(actor))
@@ -15,6 +16,7 @@ export type ExecutorPrivateOwnerScope = {
   executorId: string; userId: string; organizationId: string; teamId: string
   generationId: string | null; subject: string | null
   authorizationRevision: number; connectionEpoch: string
+  purpose: ExecutorPrivateOwnerPurpose
 }
 
 class OriginalOwnerReceipt {
@@ -27,8 +29,10 @@ class OriginalOwnerReceipt {
     this.#source = source
     this.#scope = Object.freeze({ ...scope })
   }
-  read(actor: AuthorizedActionContext, executorId: string, source?: string): ExecutorPrivateOwnerScope | null {
+  read(actor: AuthorizedActionContext, executorId: string, purpose: ExecutorPrivateOwnerPurpose,
+    source?: string): ExecutorPrivateOwnerScope | null {
     return this.#expiresAt > Date.now() && this.#actor === actorKey(actor)
+      && purpose === this.#scope.purpose
       && executorId === this.#scope.executorId && (source === undefined || source === this.#source)
       ? this.#scope : null
   }
@@ -53,7 +57,8 @@ export const originalExecutorOwnerEvidence = async (
     && proof.teamId === owner.externalTeamId && executorOriginalCustodyDigest(proof) === owner.originalCustodyDigest)
 }
 
-const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, executorId: string) => {
+const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, executorId: string,
+  purpose: ExecutorPrivateOwnerPurpose) => {
   const userId = humanId(actor), teamId = actor.tenant.teamId
   if (!userId || !teamId) return null
   const executor = await db.executor.findFirst({ where: { id: executorId, organizationId: actor.tenant.organizationId,
@@ -71,7 +76,7 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
   if (!principal || !team) return null
   const scope: ExecutorPrivateOwnerScope = { executorId, userId, organizationId: executor.organizationId,
     teamId, generationId: null, subject: null, authorizationRevision: executor.authorizationRevision,
-    connectionEpoch: String(executor.activeConnectionEpoch) }
+    connectionEpoch: String(executor.activeConnectionEpoch), purpose }
   if (executor.organization.externalOrgId === null) {
     if (actor.actionContext.uoaIdentity || principal.uoaSub !== null || team.externalOrgId !== null
       || team.externalTeamId !== null || executor.privateSessionOwner) return null
@@ -81,25 +86,28 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
       (_key, value: unknown) => typeof value === 'bigint' ? String(value) : value) } : null
   }
   const owner = executor.privateSessionOwner, identity = actor.actionContext.uoaIdentity
-  const current = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
   if (!owner || owner.invalidatedAt || !exact(executor.organization.externalOrgId)
     || owner.organizationId !== executor.organizationId || owner.externalOrgId !== executor.organization.externalOrgId
     || owner.ownerUserId !== userId || owner.ownerUoaSubject !== principal.uoaSub
     || owner.teamId !== teamId || owner.externalOrgId !== team.externalOrgId || owner.externalTeamId !== team.externalTeamId
     || (executor.pairingTeamId !== owner.teamId && executor.pairingTeamId !== owner.externalTeamId)
     || identity?.subject !== owner.ownerUoaSubject || identity.organizationId !== owner.externalOrgId
-    || identity.teamId !== owner.externalTeamId || !current.success || !current.data.assuranceCredentialId
-    || identity.assuranceCredentialId !== current.data.assuranceCredentialId
-    || current.data.subject !== owner.ownerUoaSubject || current.data.organizationId !== owner.externalOrgId
-    || current.data.teamId !== owner.externalTeamId || !await originalExecutorOwnerEvidence(db, owner)) return null
-  const custody = await db.uoaAssuranceCredential.findUnique({ where: { id: current.data.assuranceCredentialId },
-    select: { subject: true, organizationId: true, teamId: true, tokenVersion: true, expiresAt: true, revokedAt: true } })
-  if (!custody || custody.revokedAt || custody.expiresAt.getTime() <= Date.now()
-    || custody.subject !== owner.ownerUoaSubject || custody.organizationId !== owner.externalOrgId
-    || custody.teamId !== owner.externalTeamId || custody.tokenVersion !== current.data.tokenVersion) return null
+    || identity.teamId !== owner.externalTeamId) return null
   const decision = await consumeActorHumanAuthority(db, actor)
   if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
     || !decision.entitlements.teamIds.includes(teamId)) return null
+  if (purpose === 'control') {
+    const current = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
+    if (!current.success || !current.data.assuranceCredentialId
+      || identity.assuranceCredentialId !== current.data.assuranceCredentialId
+      || current.data.subject !== owner.ownerUoaSubject || current.data.organizationId !== owner.externalOrgId
+      || current.data.teamId !== owner.externalTeamId || !await originalExecutorOwnerEvidence(db, owner)) return null
+    const custody = await db.uoaAssuranceCredential.findUnique({ where: { id: current.data.assuranceCredentialId },
+      select: { subject: true, organizationId: true, teamId: true, tokenVersion: true, expiresAt: true, revokedAt: true } })
+    if (!custody || custody.revokedAt || custody.expiresAt.getTime() <= Date.now()
+      || custody.subject !== owner.ownerUoaSubject || custody.organizationId !== owner.externalOrgId
+      || custody.teamId !== owner.externalTeamId || custody.tokenVersion !== current.data.tokenVersion) return null
+  }
   return { scope: { ...scope, generationId: owner.generationId, subject: owner.ownerUoaSubject },
     source: JSON.stringify([executor, team, principal], (_key, value: unknown) => typeof value === 'bigint' ? String(value) : value) }
 }
@@ -107,8 +115,9 @@ const loadOriginalOwner = async (db: Client, actor: AuthorizedActionContext, exe
 /** Fresh general admission is necessary but cannot mint an original-owner receipt. */
 export const prepareExecutorPrivateSessionOwner = async (
   db: Client, actor: AuthorizedActionContext, executorId: string,
+  purpose: ExecutorPrivateOwnerPurpose = 'control',
 ): Promise<PreparedExecutorPrivateSessionOwner | null> => {
-  const original = await loadOriginalOwner(db, actor, executorId)
+  const original = await loadOriginalOwner(db, actor, executorId, purpose)
   return original ? new OriginalOwnerReceipt(actor, original.source, original.scope) : null
 }
 
@@ -116,8 +125,9 @@ export const prepareExecutorPrivateSessionOwner = async (
 export const consumeExecutorPrivateSessionOwner = async (
   db: Client, actor: AuthorizedActionContext, executorId: string,
   prepared: PreparedExecutorPrivateSessionOwner | null | undefined,
+  purpose: ExecutorPrivateOwnerPurpose = 'control',
 ): Promise<ExecutorPrivateOwnerScope | null> => {
-  if (!(prepared instanceof OriginalOwnerReceipt) || !prepared.read(actor, executorId)) return null
+  if (!(prepared instanceof OriginalOwnerReceipt) || !prepared.read(actor, executorId, purpose)) return null
   if (!('$transaction' in db)) {
     await db.$queryRaw(Prisma.sql`SELECT e.id FROM executors e
       JOIN organizations o ON o.id = e.organization_id JOIN users u ON u.id = e.pairing_owner_user_id
@@ -127,18 +137,19 @@ export const consumeExecutorPrivateSessionOwner = async (
     if (identity?.assuranceCredentialId) await db.$queryRaw(Prisma.sql`SELECT id FROM uoa_assurance_credentials
       WHERE id = ${identity.assuranceCredentialId}::uuid FOR SHARE`)
   }
-  const original = await loadOriginalOwner(db, actor, executorId)
-  return original ? prepared.read(actor, executorId, original.source) : null
+  const original = await loadOriginalOwner(db, actor, executorId, purpose)
+  return original ? prepared.read(actor, executorId, purpose, original.source) : null
 }
 
 export const executorPrivateOwnerReceiptMatches = (
   prepared: PreparedExecutorPrivateSessionOwner | null | undefined, actor: AuthorizedActionContext | undefined,
   executorId: string, userId: string,
 ): boolean => prepared instanceof OriginalOwnerReceipt && Boolean(actor && humanId(actor) === userId
-  && prepared.read(actor, executorId))
+  && prepared.read(actor, executorId, 'control'))
 
-export const executorPrivateSessionOwnerScope = async (db: Client, actor: AuthorizedActionContext, executorId: string) =>
-  consumeExecutorPrivateSessionOwner(db, actor, executorId, await prepareExecutorPrivateSessionOwner(db, actor, executorId))
+export const executorPrivateSessionOwnerScope = async (db: Client, actor: AuthorizedActionContext, executorId: string,
+  purpose: ExecutorPrivateOwnerPurpose = 'control') => consumeExecutorPrivateSessionOwner(db, actor, executorId,
+  await prepareExecutorPrivateSessionOwner(db, actor, executorId, purpose), purpose)
 
 /** Only original pairing writers call this, before a new executor has any retained history. */
 export const establishExecutorPrivateSessionOwner = async (

@@ -1,7 +1,7 @@
-import { listExecutorSessionShares, prepareExecutorSharingPeople } from '@nessie/executor-manage'
+import { listExecutorSessionShares, readExecutorSharingPeople } from '@nessie/executor-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
-import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
 import type { RouteDeps } from './types.js'
 
 type Session = { executorId: string; sessionId: string }
@@ -14,16 +14,10 @@ export const prepareExecutorSessionRecipient = async (
   await listExecutorSessionShares(deps.prisma, actor, input)
   if (!actor.actionContext.uoaIdentity) return { change: { email }, prepared: undefined }
   if (!actor.tenant.teamId) throw new UoaRosterIdentityError('Choose a team to read its people.')
-  let userId = ''
-  const prepared = await prepareExecutorSharingPeople(actor, async () => {
-    const people = await listSelectedTeamPeople(deps.prisma, {
-      organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
-      identity: actor.actionContext.uoaIdentity,
-    }, deps.uoaIdentityDirectory)
-    const matches = people.filter(person => person.email?.trim().toLowerCase() === email.trim().toLowerCase())
-    userId = matches.length === 1 ? matches[0]!.id : ''
-    return people.map(person => ({ userId: person.id, name: person.displayName }))
-  })
+  const prepared = await prepareExecutorAssignmentPeople(deps, actor)
+  const people = readExecutorSharingPeople(prepared, actor)
+  const matches = people.filter(person => person.email?.trim().toLowerCase() === email.trim().toLowerCase())
+  const userId = matches.length === 1 ? matches[0]!.userId : ''
   // Ambiguous or missing addresses never choose another identity by a local mirror.
   return { change: { userId }, prepared }
 }
