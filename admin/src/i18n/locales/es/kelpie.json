@@ -65,9 +65,9 @@
   },
   "allow": "Permitir conexión",
   "allowNamed": "Permitir la conexión de {{name}}",
-  "openBrowser": "Abrir navegador",
+  "openBrowser": "Abrir navegador en este dispositivo",
   "openingBrowser": "Abriendo el navegador…",
   "openFailed": "No se pudo abrir el navegador. Inténtalo de nuevo.",
-  "nativeEmpty": "Abre tu navegador aquí. Nessie inicia sesión por ti automáticamente.",
-  "signOutFailed": "No se pudo confirmar el cierre de sesión. Vuelve a intentarlo."
+  "nativeEmpty": "Abre Kelpie dentro de Nessie en este dispositivo. Nessie inicia tu sesión automáticamente.",
+  "signOutFailed": "No se pudo confirmar el cierre de sesión. Se ha detenido el acceso al navegador. Abre el menú de tu cuenta e intenta cerrar sesión de nuevo."
 }

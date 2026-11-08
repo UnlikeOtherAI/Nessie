@@ -65,9 +65,9 @@
   },
   "allow": "Allow connection",
   "allowNamed": "Allow {{name}} to connect",
-  "openBrowser": "Open browser",
+  "openBrowser": "Open browser on this device",
   "openingBrowser": "Opening browser…",
   "openFailed": "Could not open the browser. Try again.",
-  "nativeEmpty": "Open your browser here. Nessie signs you in automatically.",
-  "signOutFailed": "Could not confirm sign-out. Try again."
+  "nativeEmpty": "Open Kelpie inside Nessie on this device. Nessie signs you in automatically.",
+  "signOutFailed": "Could not confirm sign-out. Browser access has stopped. Open your account menu and try signing out again."
 }

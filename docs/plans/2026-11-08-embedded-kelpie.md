@@ -129,7 +129,24 @@ handoff where hardware is available. Record exact revisions and concrete access,
 signing or hardware limits. A fixture, compile or process launch does not replace
 those flows. Installed native acceptance and screenshot review remain open. The Opus reviewer
 is unavailable until its weekly limit resets on 10 November at 03:00 London;
-the user approved a Codex screenshot reviewer on 8 November. Its report remains open.
+the user approved a Codex screenshot reviewer on 8 November. That review inspected
+23 desktop, phone and native SDK screenshots at f052f05532.
 Terminal’s pending screen/audio permission was approved through the macOS prompt
 on 8 November. A fresh capture attempt still returned “could not create image
 from display”, so current Mac menu screenshot evidence remains unverified.
+
+## Screenshot review follow-up
+
+The review found two wording problems. The shared opening action now names this
+device, and the empty state explains that Kelpie opens inside Nessie with the
+current sign-in. The sign-out failure explains that browser access has stopped
+and directs the person to retry from the account menu. All supported translations
+change together. The existing empty-state explanation is retained instead of
+adding repeated helper text beside every returning user’s device list; the action
+label itself identifies the destination in both doorways.
+
+The reviewed iPad moved-browser image clips the browser beyond the right edge
+and does not show its address bar. It is insufficient layout evidence; the
+consumer fixture and SDK bounds need a fresh check. The reviewed Mac Chromium
+image shows only one tab. Neither image establishes two-tab retention, installed
+Nessie authentication, an external display, or Store acceptance.

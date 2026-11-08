@@ -65,9 +65,9 @@
   },
   "allow": "Povolit připojení",
   "allowNamed": "Povolit připojení {{name}}",
-  "openBrowser": "Otevřít prohlížeč",
+  "openBrowser": "Otevřít prohlížeč na tomto zařízení",
   "openingBrowser": "Otevírání prohlížeče…",
   "openFailed": "Prohlížeč se nepodařilo otevřít. Zkuste to znovu.",
-  "nativeEmpty": "Otevřete si prohlížeč tady. Nessie vás přihlásí automaticky.",
-  "signOutFailed": "Odhlášení se nepodařilo potvrdit. Zkuste to znovu."
+  "nativeEmpty": "Otevřete Kelpie přímo v Nessie na tomto zařízení. Nessie vás přihlásí automaticky.",
+  "signOutFailed": "Odhlášení se nepodařilo potvrdit. Přístup k prohlížeči byl zastaven. Otevřete nabídku svého účtu a zkuste se znovu odhlásit."
 }

@@ -65,9 +65,9 @@
   },
   "allow": "Verbindung erlauben",
   "allowNamed": "Verbindung für {{name}} erlauben",
-  "openBrowser": "Browser öffnen",
+  "openBrowser": "Browser auf diesem Gerät öffnen",
   "openingBrowser": "Browser wird geöffnet…",
   "openFailed": "Der Browser konnte nicht geöffnet werden. Versuche es erneut.",
-  "nativeEmpty": "Öffne deinen Browser hier. Nessie meldet dich automatisch an.",
-  "signOutFailed": "Die Abmeldung konnte nicht bestätigt werden. Versuche es erneut."
+  "nativeEmpty": "Öffne Kelpie auf diesem Gerät direkt in Nessie. Nessie meldet dich automatisch an.",
+  "signOutFailed": "Die Abmeldung konnte nicht bestätigt werden. Der Browserzugriff wurde gestoppt. Öffne dein Kontomenü und versuche erneut, dich abzumelden."
 }
