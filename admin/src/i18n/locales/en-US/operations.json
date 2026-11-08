@@ -333,7 +333,12 @@
       "task": "Task",
       "admin": "Administration",
       "finance_draft": "Finance drafts",
-      "finance_books": "Finance books"
+      "finance_books": "Finance books",
+      "finance_issuer": "Finance issuers",
+      "finance_invoice": "Finance invoices",
+      "finance_credit": "Finance credit notes",
+      "finance_settlement": "Finance settlements",
+      "finance_forecast": "Finance forecasts"
     },
     "action": {
       "view": "View",
@@ -343,7 +348,9 @@
       "bind": "Bind",
       "admin": "Administer",
       "approve": "Approve",
-      "revoke": "Revoke"
+      "revoke": "Revoke",
+      "assign": "Assign",
+      "link": "Link"
     },
     "role": {
       "all": "Every role",
@@ -368,7 +375,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Applies to {{roles}} across {{scope}} · priority {{priority}}",
     "protectedDeleteBody": "Every organization keeps this rule, so it comes back with the next update.",
-    "ruleDeleteBody": "{{resource}}.{{action}} for {{roles}} will stop applying immediately."
+    "ruleDeleteBody": "{{resource}}.{{action}} for {{roles}} will stop applying immediately.",
+    "financeNativeScope": "Applies to the selected team. Each action is independent; View is not required for other actions. No permissions are granted by default."
   },
   "rootPages": {
     "advanced": "Advanced",

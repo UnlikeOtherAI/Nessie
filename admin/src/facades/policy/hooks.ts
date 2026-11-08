@@ -8,13 +8,12 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useIsOrganizationAdmin } from '../auth/hooks'
 import { usePagedList } from '../pagination/usePagedList'
 import { policyKeys } from './keys'
+import { policyRuleBody, type CreateRuleInput } from './form'
 
 export const PolicyDirectoryRuleSchema = PolicyRuleResponseSchema.extend({
   defaultRule: z.enum(['protected', 'restored']).nullable(),
 })
 export type PolicyRule = z.infer<typeof PolicyDirectoryRuleSchema>
-type CreateRuleInput = { resourceType: string; action: string; effect: string;
-  bindings: Array<{ actorType: string; actorId: string }> }
 
 export const usePolicyRules = () => usePagedList<PolicyRule>({
   preferenceKey: 'policy-rules', enabled: useIsOrganizationAdmin(),
@@ -27,13 +26,8 @@ export const useCreatePolicyRule = () => {
   const permitted = useIsOrganizationAdmin()
   return useMutation({
     mutationFn: (input: CreateRuleInput) => {
-      const teamFinanceRule = input.resourceType === 'finance_draft' || input.resourceType === 'finance_books'
-      if (!permitted || !me || (teamFinanceRule && !me.context.teamId))
-        throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-      return api.post('/api/policy/rules', {
-        scope: teamFinanceRule ? 'team' : 'organization',
-        scopeId: teamFinanceRule ? me.context.teamId : me.context.organizationId, ...input, priority: 100,
-      })
+      if (!permitted || !me) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
+      return api.post('/api/policy/rules', policyRuleBody(input, me.context))
     },
     onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },
   })

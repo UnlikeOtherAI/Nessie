@@ -333,7 +333,12 @@
       "task": "Aufgabe",
       "admin": "Administration",
       "finance_draft": "Finanzentwürfe",
-      "finance_books": "Finanzbuchhaltung"
+      "finance_books": "Finanzbuchhaltung",
+      "finance_issuer": "Finanzen: Rechnungsaussteller",
+      "finance_invoice": "Finanzen: Rechnungen",
+      "finance_credit": "Finanzen: Gutschriften",
+      "finance_settlement": "Finanzen: Ausgleichsbuchungen",
+      "finance_forecast": "Finanzen: Prognosen"
     },
     "action": {
       "view": "Ansehen",
@@ -343,7 +348,9 @@
       "bind": "Binden",
       "admin": "Verwalten",
       "approve": "Genehmigen",
-      "revoke": "Entziehen"
+      "revoke": "Entziehen",
+      "assign": "Zuweisen",
+      "link": "Verknüpfen"
     },
     "role": {
       "all": "Alle Rollen",
@@ -368,7 +375,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Gilt für {{roles}} in {{scope}} · Priorität {{priority}}",
     "protectedDeleteBody": "Diese Regel gilt in jeder Organisation und wird beim nächsten Update wiederhergestellt.",
-    "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet."
+    "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet.",
+    "financeNativeScope": "Gilt für das ausgewählte Team. Jede Aktion hat eine eigene Berechtigung; Anzeigen ist für andere Aktionen nicht erforderlich. Standardmäßig werden keine Berechtigungen erteilt."
   },
   "rootPages": {
     "advanced": "Erweitert",

@@ -333,7 +333,12 @@
       "task": "Tarea",
       "admin": "Administración",
       "finance_draft": "Borradores financieros",
-      "finance_books": "Contabilidad de Finanzas"
+      "finance_books": "Contabilidad de Finanzas",
+      "finance_issuer": "Finanzas: emisores",
+      "finance_invoice": "Finanzas: facturas",
+      "finance_credit": "Finanzas: notas de crédito",
+      "finance_settlement": "Finanzas: liquidaciones",
+      "finance_forecast": "Finanzas: previsiones"
     },
     "action": {
       "view": "Ver",
@@ -343,7 +348,9 @@
       "bind": "Vincular",
       "admin": "Administrar",
       "approve": "Aprobar",
-      "revoke": "Revocar"
+      "revoke": "Revocar",
+      "assign": "Asignar",
+      "link": "Vincular"
     },
     "role": {
       "all": "Todos los roles",
@@ -368,7 +375,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Se aplica a {{roles}} en {{scope}} · prioridad {{priority}}",
     "protectedDeleteBody": "Todas las organizaciones conservan esta regla y se restaurará con la próxima actualización.",
-    "ruleDeleteBody": "La regla {{resource}}.{{action}} para {{roles}} dejará de aplicarse de inmediato."
+    "ruleDeleteBody": "La regla {{resource}}.{{action}} para {{roles}} dejará de aplicarse de inmediato.",
+    "financeNativeScope": "Se aplica al equipo seleccionado. Cada acción tiene su propio permiso; el permiso Ver no es necesario para las demás acciones. No se conceden permisos de forma predeterminada."
   },
   "rootPages": {
     "advanced": "Avanzado",
