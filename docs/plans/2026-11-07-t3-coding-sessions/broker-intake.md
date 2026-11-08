@@ -52,6 +52,26 @@ not historical authorship or original-copy attestation. Read and publish are
 separate native-verified lease purposes. Existing native `sessionGrantWhere`
 excludes T3-mapped rows, closing pairing-owner and legacy native-share disclosure.
 
+A new whole-source capture enters through page zero/entry zero, or completion
+of an explicitly empty source. The authenticated daemon transaction holds the
+executor connection lock, then locks the grant for update and the environment
+and root. If the root generation differs, T05's concrete
+`consumeT3CatalogCaptureTransition` checks the active whole-source grant, current
+human/issuer and native-checked publish lease before `advanceT3Capture` compares
+and sets the locked previous generation. That transition clears completeness
+and hydration; migration09000 permanently revokes every mismatched pending or
+active grant and its leases. Strict `consumeT3CatalogPublication` follows the
+CAS before any mapping/page write and runs again before commit. A failed page
+rolls back the transition and revocations. Later pages and selection-only
+publications cannot advance a root. Replaying page zero in the current generation
+uses ordinary strict admission and the existing immutable page digest.
+
+This caller requires parent integration of T05 private
+`47400d721cad342f083c2f877f4f16975ab82524`, including its strict generation
+consumer and immutable revocation trigger. Thread-selection challenges bind the
+current generation; they do not allocate a new root capture. The storage rollback
+PG fixture is authored but unrun and does not substitute for real consent tests.
+
 Public `createT3CatalogPublicationTransport` implements signed page/completion
 transport. The retained owner must bind `T3CatalogPublicationPort` to an actual
 held original-order iterator. A local catalog reference is not server-readable
