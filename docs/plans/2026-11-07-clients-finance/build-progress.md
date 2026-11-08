@@ -42,3 +42,9 @@ Focused Turbo tasks now cover issuer/capability schemas, schema/API money calcul
 The client API foundation landed as a7841ecbbb after source review of the strict contract, canonical viewer reads, immutable binding lifecycle, cursor scope and operator CAS transition. Package/SQL tests and actual HTTP use remain unexecuted. The adapter correction and focused client gate are integrated prerequisites, not acceptance evidence.
 
 Maxis baseline preparation completed at 802a91497cda6111eaefcaee78974f288d3742fe: public executor pin initialized, filtered frozen admin dependency installation with scripts disabled passed under pnpm 10.22.0 (51.2 seconds, exit 0). Its installation reservation was released. A separate one-server/one-headless-browser baseline capture reservation is active on 56454/56455; capture success is not yet claimed. Test discovery passed again after client gate registration (3,397 files across 42 packages).
+
+## Second implementation wave
+
+The next dependent owners start from the integrated foundation: live Finance/Clients UI, durable draft backend, and a pure point-in-time schedule kernel. Two independent source reviewers challenge the implemented security boundary and PostgreSQL lifecycle/concurrency. Draft UI, authoritative financial readers, writers and learned admission follow their prerequisites; they are not started against unlanded interfaces. No central acceptance case is checked by starting this work.
+
+The first baseline attempt exposed an unhandled existing CRM watch read in the capture-only composition. It produced one Finance image and no complete manifest; that attempt is not verification. The capture composition now reuses the existing fixture watch/target response contract and retries into a new external directory, preserving the incomplete attempt.

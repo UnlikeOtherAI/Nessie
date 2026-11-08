@@ -195,6 +195,10 @@ try {
             mutations.push({ method: request.method(), path: url.pathname }); return route.abort()
           }
           apiReads.push(url.pathname)
+          if (fixture && (url.pathname.endsWith('/watch') || url.pathname.endsWith('/watch/targets'))) {
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data:
+              url.pathname.endsWith('/targets') ? { agentIds: [] } : { watch: null } }) })
+          }
           if (fixture) return fixture.respond(route, request)
           return route.abort()
         })
