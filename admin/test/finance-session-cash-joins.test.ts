@@ -372,3 +372,18 @@ test('GBP/EUR allocations use integer cash capacity for a 0.29 payment', () => {
     assert.deepEqual(session.records.movements, before)
   }
 })
+
+test('refund allocation recovery targets the credit note and never the ambient invoice payment', () => {
+  let session = act(initial(), 'refund', 'button_704').session
+  const cash = financeMovement(session, 'office-refund')!
+  session.records.business.selectedAllocation = 'inv014-original'
+  const blocked = selectLedgerMovement(session, cash.id)
+  assert.equal(act(blocked, 'transaction_delete', 'button_650').session.records.ledger.error?.key, 'allocations')
+  session = act(session, 'calendar_refund', 'finance-unlink-supplier-payment', 'calendar_refund').session
+  assert.equal(session.records.business.allocations['office-refund-link']?.linked, false)
+  assert.equal(session.records.business.allocations['inv014-original']?.linked, true)
+  assert.deepEqual(financeMovement(session, cash.id), cash)
+  session = act(session, 'refund', 'finance-relink-supplier-payment', 'refund').session
+  assert.equal(session.records.business.error, undefined)
+  assert.equal(session.records.business.allocations['office-refund-link']?.linked, true)
+})

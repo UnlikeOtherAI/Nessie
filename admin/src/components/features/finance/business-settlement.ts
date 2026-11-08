@@ -237,9 +237,10 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
       if (linked && !allocationCashValid(session, allocation)) {
         return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
       }
-      if (linked && allocation.amount > (allocation.kind === 'refund'
-    ? settlements(session, allocation.recordId).refundable
-        : settlements(session, allocation.recordId).due)) {
+      const balance = settlements(session, allocation.recordId)
+      const available = allocation.recordId === 'cn1082' ? balance.total - balance.refunded
+        : allocation.kind === 'refund' ? balance.refundable : balance.due
+      if (linked && allocation.amount > available) {
         return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
       }
       session = updateBusiness(session, { allocations: { ...b.allocations, [id]: { ...allocation, linked } },

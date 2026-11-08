@@ -188,6 +188,8 @@
     "refundType": "Vrácení výdaje",
     "correctionHelp": "Před zaznamenáním zkontrolujte rozdíl. Původní výdaj i dokončené odsouhlasení výpisu zůstanou beze změny.",
     "originalEntry": "Zobrazit původní peněžní pohyb",
-    "unlinkEvidence": "Odpojit doklad od {{name}}"
+    "unlinkEvidence": "Odpojit doklad od {{name}}",
+    "unlinkAllocation": "Odebrat přiřazení vrácené částky",
+    "relinkAllocation": "Obnovit přiřazení vrácené částky"
   }
 }

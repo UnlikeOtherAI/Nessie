@@ -188,6 +188,8 @@
     "refundType": "Rimborso di spesa",
     "correctionHelp": "Controlla la differenza prima di registrarla. La spesa originale e la riconciliazione completata rimangono invariate.",
     "originalEntry": "Visualizza il movimento originale",
-    "unlinkEvidence": "Scollega la ricevuta di {{name}}"
+    "unlinkEvidence": "Scollega la ricevuta di {{name}}",
+    "unlinkAllocation": "Rimuovi l’assegnazione del rimborso",
+    "relinkAllocation": "Ripristina l’assegnazione del rimborso"
   }
 }

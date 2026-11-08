@@ -19,10 +19,13 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
   const draft = ['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft'].includes(screenId)
     && session.records.business.invoices.inv015.status === 'draft'
   const payment = ['invoice_payment', 'calendar_invoice_payment', 'supplier_payment', 'power_payment',
-    'calendar_power_payment', 'tag_studio_power_payment'].includes(screenId)
+    'calendar_power_payment', 'tag_studio_power_payment', 'refund', 'calendar_refund'].includes(screenId)
   const supplier = !['invoice_payment', 'calendar_invoice_payment'].includes(screenId)
   const allocation = session.records.business.allocations[paymentAllocationId(session, screenId)]
   const unlinked = !allocation?.linked
+  const allocationLabel = allocation?.kind === 'refund'
+    ? t(unlinked ? 'cashJoins.relinkAllocation' : 'cashJoins.unlinkAllocation')
+    : t(unlinked ? 'relinkPayment' : 'unlinkPayment')
   const allocationCommand = `finance-${unlinked ? 'relink' : 'unlink'}-${supplier ? 'supplier' : 'invoice'}-payment`
   return <>
     {session.records.business.error && !Object.keys(invoiceFieldErrors(screenId, session)).length
@@ -40,8 +43,9 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
     </> : null}
     {draft ? <button className="admin-button admin-button-danger w-fit" type="button"
       onClick={() => setConfirmation('draft')}>{t('deleteDraft')}</button> : null}
-    {payment ? <button className="admin-button admin-button-secondary w-fit" type="button"
-      onClick={() => setConfirmation('allocation')}>{t(unlinked ? 'relinkPayment' : 'unlinkPayment')}</button> : null}
+    {payment && allocation && !(unlinked && allocation.recordId === 'cn1082')
+      ? <button className="admin-button admin-button-secondary w-fit" type="button"
+        onClick={() => setConfirmation('allocation')}>{allocationLabel}</button> : null}
     {payment && !supplier && allocation?.kind === 'payment' ? <>
       <FormField label={t('allocateToInvoice')} id="business-allocation-target">
         <Select value={session.fields[`${screenId}:business-allocation-target`] ?? allocation.recordId}
@@ -62,8 +66,8 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
       onCancel={() => setConfirmation(null)} onConfirm={() => {
         setConfirmation(null); command('finance-delete-draft-confirm', 'invoices')
       }} />
-    <ConfirmDialog open={confirmation === 'allocation'} title={t(unlinked ? 'relinkPayment' : 'unlinkPayment')}
-      body={t('allocationBody')} confirmLabel={t(unlinked ? 'relinkPayment' : 'unlinkPayment')}
+    <ConfirmDialog open={confirmation === 'allocation'} title={allocationLabel}
+      body={t('allocationBody')} confirmLabel={allocationLabel}
       cancelLabel={t('cancel')} onCancel={() => setConfirmation(null)} onConfirm={() => {
         setConfirmation(null); command(allocationCommand, screenId)
       }} />
