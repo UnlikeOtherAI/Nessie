@@ -4,6 +4,7 @@ import { accountCurrency, nextSettingsId, scheduleSeed, validFinanceAmount, vali
   withFinanceSettings, type ScheduleRecord, type SettingsEditor } from './settings-model'
 import { scheduleDetailRoute, scheduleEditor, scheduleEditorRoute, scheduleFields, scheduleFromEditor,
   scheduleRouteId, scheduleValues, validateSchedule } from './schedule-model'
+import { financeAccounts, financeMovement, selectLedgerMovement } from './ledger-model'
 
 const saves: Record<string, string[]> = { schedule_new: ['button_1172', 'button_4100'],
   software_schedule_edit: ['button_1172'], schedule_weekly: ['button_2152'],
@@ -59,6 +60,8 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
     ...session, state: { ...session.state, finance_search_schedules: '' },
   }
   if (destination === 'transactions' && !['button_1157', 'button_4068', 'finance-generated-entries'].includes(nodeId)
+    && !(session.records.ledger.taskOrigin?.kind === 'schedule'
+      && session.records.ledger.taskOrigin.returnRoute === 'transactions')
     || nodeId === 'finance-generated-close') session = withFinanceSettings(session, { generatedScheduleId: undefined })
   if (nodeId.startsWith('finance-schedule-open-')) {
     const id = nodeId.slice('finance-schedule-open-'.length)
@@ -92,7 +95,7 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
       destination = scheduleEditorRoute(record.kind, record.id)
     }
     if (['button_1157', 'button_4068', 'finance-generated-entries'].includes(nodeId)) {
-      session = withFinanceSettings(session, { generatedScheduleId: record.id })
+      session = withFinanceSettings(session, { selectedScheduleId: record.id, generatedScheduleId: record.id })
       destination = 'transactions'
     }
     if (screen === 'schedule_resume' && nodeId === 'button_1180') {
@@ -127,17 +130,19 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
       const targetAccount = field('select_678', 'Main account · GBP'), received = field('input_681', '')
       const postedDate = field('input_622', date), payee = field('input_618',
         record.id === 'rent' ? 'Studio rent' : 'Software supplier')
+      const from = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === account && !item.archived)
+      const to = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === targetAccount && !item.archived)
       if (!['Expense', 'Income', 'Transfer', 'Balance adjustment'].includes(kind)
         || !validFinanceAmount(kind === 'Balance adjustment' ? amount.replace(/^-/, '') : amount,
           accountCurrency(account))
         || kind === 'Transfer' && (account === targetAccount || !validFinanceAmount(received,
           accountCurrency(targetAccount)))
-        || !validFinanceDate(postedDate) || !payee.trim()) {
+        || !from || kind === 'Transfer' && !to || !validFinanceDate(postedDate) || !payee.trim()) {
         session = withFinanceSettings(session, { occurrenceEditor: { ...editor,
           error: 'settingsMovement' } }); destination = screen
       } else {
         const movementId = `schedule-${record.id}-${date}`
-        session = additionalLedgerMovement(session, { id: movementId, payee, account: account.split(' · ')[0]!,
+        session = additionalLedgerMovement(session, { id: movementId, payee, accountId: from!.id, account: from!.name,
           amount: `${['Expense', 'Transfer'].includes(kind) ? '-' : ''}${amount}`, date: postedDate,
           currency: accountCurrency(account), kind: kind === 'Transfer' ? 'transfer' : kind === 'Income' ? 'income'
             : kind === 'Balance adjustment' ? 'adjustment' : 'expense', note: field('input_626', ''),
@@ -148,7 +153,7 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
         if (kind === 'Transfer') {
           movementIds.push(`${movementId}-received`)
           session = additionalLedgerMovement(session, { ...session.records.movements[movementId]!,
-            id: `${movementId}-received`, account: targetAccount.split(' · ')[0]!, amount: received,
+            id: `${movementId}-received`, accountId: to!.id, account: to!.name, amount: received,
             currency: accountCurrency(targetAccount) })
         }
         session = setSchedule(session, { ...record, status: record.status === 'paused' ? 'active' : record.status,
@@ -156,6 +161,13 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
         session = withFinanceSettings(session, { occurrenceEditor: undefined }); destination = 'software_missed_saved'
       }
     } else destination = occurrence.disposition === 'recorded' ? 'software_missed_saved' : scheduleDetailRoute(record)
+  }
+  if (destination === 'transaction' && screen === 'software_missed_saved') {
+    const id = command.actions.find(action => action.stateKey === 'finance_movement')?.value
+      ?? record.occurrences['2026-11-01']?.movementId
+    if (typeof id === 'string' && financeMovement(session, id)) session = selectLedgerMovement(session, id,
+      { kind: 'schedule', id: record.id, returnRoute: 'software_missed_saved' })
+    else destination = 'transactions'
   }
   // Retire obsolete ledger-owned schedule flags: typed records are the sole schedule authority.
   if (screen === 'software_missed_entry' && destination === 'schedule_failed') {

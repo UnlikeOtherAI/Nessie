@@ -13,6 +13,7 @@ export type FinanceMovement = {
   amount: string; currency: string; category: string
   accountId?: string; kind?: 'expense' | 'income' | 'refund' | 'transfer' | 'fee' | 'adjustment'
   tags?: string; note?: string; location?: string; evidenceId?: string; transferId?: string; importId?: string
+  correctionOf?: string
   deleted?: boolean; revision?: number; locked?: boolean
   splits?: { amount: string; category: string }[]
   history?: string[]

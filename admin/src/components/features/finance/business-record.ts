@@ -7,6 +7,7 @@ import { invoiceForScreen } from './business-projection'
 import { reduceInvoiceLifecycle } from './invoice-lifecycle'
 import { reduceBusinessSettlement, settlementFieldValues } from './business-settlement'
 import { reduceSupplierRecord, setSupplierField, supplierFieldValues } from './supplier-record'
+import { selectLedgerMovement } from './ledger-model'
 
 export { selectInvoice, selectSupplier, settlements, invoiceTotals } from './business-model'
 export { projectBusinessScreen as projectBusinessRecord } from './business-projection'
@@ -63,9 +64,11 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
   let result = transition
   const { nodeId, screen } = command
   const selected = nodeId?.startsWith('business-allocation-') ? nodeId.slice('business-allocation-'.length)
-    : transition.destination === 'invoice_payment' && screen !== 'invoice_payment' ? 'inv014-original'
-      : ['supplier_payment', 'power_payment'].includes(transition.destination ?? '')
-        && !['supplier_payment', 'power_payment'].includes(screen) ? 'sp224-original' : undefined
+    : ['invoice_payment', 'calendar_invoice_payment'].includes(transition.destination ?? '')
+      && !['invoice_payment', 'calendar_invoice_payment'].includes(screen) ? 'inv014-original'
+      : ['supplier_payment', 'power_payment', 'calendar_power_payment', 'tag_studio_power_payment'].includes(transition.destination ?? '')
+        && !['supplier_payment', 'power_payment', 'calendar_power_payment', 'tag_studio_power_payment'].includes(screen)
+        ? 'sp224-original' : undefined
   if (selected) result.session = updateBusiness(result.session, { selectedAllocation: selected })
   if (nodeId?.startsWith('business-history-')) {
     const id = nodeId.slice('business-history-'.length)
@@ -76,8 +79,8 @@ export const reduceBusinessRecord = (command: FinanceCommand, transition: Financ
   if (nodeId === 'business-payment-cash') {
     const b = result.session.records.business
     const allocation = b.allocations[b.selectedAllocation ?? 'inv014-original']
-    if (allocation) result.session = { ...result.session,
-      state: { ...result.session.state, finance_movement: allocation.movementId } }
+    if (allocation) result.session = selectLedgerMovement(result.session, allocation.movementId,
+      { kind: 'allocation', id: allocation.id, returnRoute: screen })
   }
   for (const reduce of [reduceInvoiceEditor, reduceInvoiceLifecycle, reduceBusinessSettlement, reduceSupplierRecord]) {
     result = reduce(command, result)

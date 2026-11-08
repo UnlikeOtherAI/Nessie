@@ -11,6 +11,7 @@ import { reduceRateRecord } from './rate-record'
 import { reducePreferencesRecord } from './preferences-record'
 import { reduceReceiptFiles } from './receipt-files'
 import { reduceIntakeRule } from './intake-rules'
+import { reduceCashHandoff } from './cash-handoff'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -38,6 +39,7 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   result = reduceReportRecord(command, result)
   for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
     reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule]) result = reduce(command, result)
+  result = reduceCashHandoff(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
 }

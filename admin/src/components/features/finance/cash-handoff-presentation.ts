@@ -1,0 +1,102 @@
+import { appendFinanceContent, financeButton, financeMoney, financeRecordRow,
+  mapFinanceScreen, replaceFinanceBody, type FinanceSession } from './finance-records'
+import { financeMovement, financeMovements } from './ledger-model'
+import { financeRecordNodes, replaceFinanceRecords } from './finance-collections'
+import { getReceipt, receiptMoney, receiptsForMovement, type ReceiptRecord } from './receipt-model'
+import { receiptCashCandidate } from './cash-handoff'
+import { receiptForScreen } from './receipt-editor'
+import type { MockNode, MockScreen } from './mock-types'
+
+export const cashButton = (id: string, key: string, route: string): MockNode => ({
+  ...financeButton(id, key, route), props: { labelKey: `cashJoins.${key}`, variant: 'secondary' },
+})
+const evidenceRow = (receipt: ReceiptRecord, id: string, route: string): MockNode => financeRecordRow(id,
+  `${receipt.values.supplier} · ${receipt.values.reference
+    || receipt.sources.find(item => item.id === receipt.sourceId)?.filename || ''}`,
+  `${receipt.values.date} · ${receipt.status}`,
+  receiptMoney(receipt.values.total, receipt.values.currency), route)
+const controls = (screen: MockScreen): MockNode[] => {
+  const visit = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => node.pane
+    ? [] : [node, ...visit(node.children ?? [])])
+  return visit(screen.content.slice(2)).filter(node => node.component === 'button')
+}
+export const projectCashHandoff = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
+  let screen = source
+  const task = session.records.receipts.movementTask
+  const receipt = receiptForScreen(id, session)
+  const evidence = task?.evidenceReceiptId ? getReceipt(session, task.evidenceReceiptId) : undefined
+  if (['receipt_fx_ready', 'receipt_jpy_ready', 'receipt_kwd_ready', 'internet_ready', 'office_email_ready',
+    'damaged_ready', 'locked_ready', 'locked_manual_ready'].includes(id) && receipt.status === 'Ready'
+    && !receipt.movementId) {
+    screen = appendFinanceContent(screen, [cashButton('cash-receipt-create', 'createTransaction', 'transaction_new'),
+      cashButton('cash-receipt-choose', 'chooseTransaction', 'receipt_match')])
+  }
+  if (id === 'transaction_new') {
+    screen = mapFinanceScreen(screen, node => node.id === 'section_633' ? evidence && evidence.status !== 'Deleted'
+      ? evidenceRow(evidence, node.id, 'new_transaction_evidence') : null : node)
+    if (task?.mode === 'create') screen = appendFinanceContent(screen, [cashButton('cash-task-cancel',
+    'cancelTask', task.returnRoute)])
+  }
+  if (id === 'new_transaction_evidence' || id === 'new_transaction_evidence_unlinked') {
+    screen = replaceFinanceBody(screen, [
+      ...evidence && evidence.status !== 'Deleted'
+    ? [evidenceRow(evidence, 'cash-draft-evidence', 'evidence_view_new')] : [],
+      ...controls(screen).filter(node => evidence || node.id !== 'button_3393'),
+    ])
+  }
+  if (id === 'new_transaction_evidence_pick' || id === 'transaction_evidence_pick') screen = replaceFinanceBody(screen, [
+    ...Object.values(session.records.receipts.byId).filter(item => !['Deleted', 'Duplicate'].includes(item.status))
+      .map(item => evidenceRow(item, `${id.startsWith('new_') ? 'cash-evidence-pick:' : 'cash-existing-evidence-pick:'}${item.id}`,
+        id.startsWith('new_') ? 'new_transaction_evidence' : 'transaction_evidence')),
+    ...controls(screen),
+  ])
+  if (id === 'receipt_match') {
+    const rows = financeMovements(session).filter(item => receiptCashCandidate(session,
+    task?.receiptId ?? receipt.id, item.id))
+      .map(item => financeRecordRow(`movement-${item.id}`, `${item.payee} · ${item.reference}`,
+        `${item.date} · ${item.account}`, financeMoney(item.amount, item.currency), 'receipt_match_confirm', item.id))
+    screen = replaceFinanceRecords(screen, rows, true)
+  }
+  if (task?.mode === 'choose' && ['transactions', 'transactions_page_2', 'transactions_no_matches',
+    'transactions_filtered'].includes(id)) {
+    screen = replaceFinanceRecords(screen, financeRecordNodes(screen, session.state).filter(node => {
+      const movementId = node.interaction?.find(action => action.stateKey === 'finance_movement')?.value
+      return typeof movementId === 'string' && receiptCashCandidate(session, task.receiptId, movementId)
+    }).map(node => ({ ...node, interaction: node.interaction?.map(action => action.type === 'navigation'
+      ? { ...action, targetRoute: 'receipt_match_confirm' } : action) })), true)
+    screen = appendFinanceContent(screen, [cashButton('cash-task-cancel', 'cancelTask', task.returnRoute)])
+  }
+  if (id === 'receipt_match_confirm') {
+    const selected = task?.selectedMovementId && financeMovement(session, task.selectedMovementId)
+    screen = replaceFinanceBody(screen, [
+      evidenceRow(receipt, 'cash-confirm-receipt', task?.returnRoute ?? 'receipt_ready_unlinked'),
+      ...selected ? [financeRecordRow('cash-confirm-movement', `${selected.payee} · ${selected.reference}`,
+        `${selected.date} · ${selected.account}`, financeMoney(selected.amount, selected.currency),
+    'receipt_match_confirm', selected.id)] : [],
+      ...controls(screen).filter(node => selected || node.id !== 'button_539'),
+    ])
+  }
+  const selected = financeMovement(session, session.records.ledger.selectedMovementId)
+  const linked = selected && receiptsForMovement(session, selected.id)
+  if (id === 'transaction' && selected) {
+    screen = mapFinanceScreen(screen, node => ['section_610', 'section_3390'].includes(node.id) ? null : node)
+    screen = appendFinanceContent(screen, linked?.map(item => ({
+      ...evidenceRow(item, `receipt-target:${item.id}`, 'receipt_ready_linked'),
+    })) ?? [])
+    screen = appendFinanceContent(screen, [cashButton('cash-manage-evidence', 'manageEvidence', 'transaction_evidence')])
+  }
+  if (id === 'transaction_evidence') {
+    screen = replaceFinanceBody(screen, [
+      ...linked?.map(item => evidenceRow(item, `receipt-target:${item.id}`, 'evidence_view')) ?? [],
+      ...controls(screen).filter(node => linked?.length || node.id !== 'button_3393'),
+    ])
+  }
+  if (id === 'receipt_ready_linked') {
+    const cash = receipt.movementId && financeMovement(session, receipt.movementId)
+    screen = mapFinanceScreen(screen, node => node.id === 'paragraph_1795' ? { ...node, props: { ...node.props,
+      text: `${receiptMoney(receipt.values.total, receipt.values.currency)} · `
+        + (cash ? `${cash.payee} · ${financeMoney(cash.amount, cash.currency)} · ${cash.date}` : '—'),
+    } } : node)
+  }
+  return screen
+}

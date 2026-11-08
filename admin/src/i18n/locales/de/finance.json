@@ -101,7 +101,9 @@
     "split": "Die Kategoriebeträge müssen zusammen den Gesamtbetrag der Transaktion ergeben.",
     "difference": "Vor dem Abschluss müssen der Auszugssaldo und der abgeglichene Saldo übereinstimmen.",
     "review": "Prüfen Sie diesen Eintrag vor dem Buchen.",
-    "mapping": "Die gewählte Zuordnung passt nicht zu den verfügbaren Quellspalten."
+    "mapping": "Die gewählte Zuordnung passt nicht zu den verfügbaren Quellspalten.",
+    "allocations": "Lösen oder verringern Sie die Zuordnungen, bevor Sie diese Geldbewegung verringern oder löschen. Erfasste Korrekturen müssen durch eine neue datierte Korrektur geändert werden.",
+    "correction": "Geben Sie ein gültiges späteres Datum, einen anderen nicht negativen Gesamtbetrag und einen Grund ein. Die ursprüngliche Ausgabe muss weiterhin auf einem aktiven Konto bestehen."
   },
   "ledgerControls": {
     "reviewCardPayment": "Kreditkartenausgleich prüfen",
@@ -171,5 +173,17 @@
     "receiptEvidence": "Transaktionsbelege",
     "draftEvidenceHelp": "Diese Belege gehören zum Transaktionsentwurf. Speichern Sie die Transaktion, um die Zuordnung zu bestätigen.",
     "evidenceHelp": "Originaldateien dieses Belegs. Die Finanzwerte stehen in der Transaktion."
+  },
+  "cashJoins": {
+    "cancelTask": "Transaktionsaufgabe abbrechen",
+    "reviewAllocation": "Zuordnung zu {{record}} prüfen",
+    "editCash": "Geldbewegung bearbeiten",
+    "deleteCash": "Geldbewegung löschen",
+    "anotherCorrection": "Weitere Korrektur erfassen",
+    "reviewCorrection": "Korrektur der Geldbewegung prüfen",
+    "evidenceDifference": "Änderungen am Beleg ändern keine Geldbewegung. Prüfen Sie eine datierte Korrektur, wenn sich auch deren Betrag ändern muss.",
+    "createTransaction": "Transaktion erstellen",
+    "chooseTransaction": "Vorhandene Transaktion auswählen",
+    "manageEvidence": "Belege zur Geldbewegung verwalten"
   }
 }

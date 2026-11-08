@@ -48,8 +48,8 @@ const loadScreens = async (phone: boolean) => {
 }
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */
-export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
-  screenId: string; page?: number; pageSize?: number; receiptId?: string
+export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, movementId, scheduleId }: {
+  screenId: string; page?: number; pageSize?: number; receiptId?: string; movementId?: string; scheduleId?: string
 }) => {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
@@ -58,9 +58,9 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const scoped = withReceiptRoute(stored, receiptId)
+    const scoped = withReceiptRoute(stored, receiptId, movementId, scheduleId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId])
+  }, [stored, receiptId, movementId, scheduleId, screenId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
@@ -117,7 +117,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const result = applyFinanceCommand(withReceiptRoute(current, receiptId),
+      const result = applyFinanceCommand(withReceiptRoute(current, receiptId, movementId, scheduleId),
         { screen: screenId, nodeId, actions, businessListRoute })
       destination = result.destination
       nextSession = result.session
@@ -140,7 +140,8 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
         : screenId === 'transaction_new' && snapshot.fields['transaction_new:select_617'] === 'Balance adjustment'
           ? { button_634: t('ledgerControls.continueAdjustment') } : {},
       button_2652: t(`ledgerControls.${ledgerMatchingLabel(snapshot)}`),
-      button_3237: t('ledgerControls.reopenAndEdit', { name: ledgerMovementForScreen(snapshot, screenId)?.payee ?? '' }),
+      button_3237: t('ledgerControls.reopenAndEdit', { name: ledgerMovementForScreen(snapshot,
+    screenId)?.payee ?? '' }),
       button_3372: t('ledgerControls.recordPurchase'), button_3379: t('ledgerControls.recordPurchase'),
       ...Object.fromEntries((screen?.context ?? []).flatMap(node => {
       const key = (navigation.controls as Record<string, string>)[node.id]
@@ -157,27 +158,29 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       let sourceStart = 0
       updateFinanceMock(current => {
         sourceStart = current.records.receipts.intake.nextSource
-        return beginFileSelection(withReceiptRoute(current, receiptId), screenId, files.length)
+        return beginFileSelection(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, files.length)
       })
       void Promise.all(files.map((file, index) => inspectReceiptFile(file, `file-${sourceStart + index}`)))
         .then(choices => {
           if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
-            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, choices, sourceStart) : current)
+            ? finishFileSelection(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId,
+    choices, sourceStart) : current)
         }).catch(() => {
           if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
-            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, [], sourceStart) : current)
+            ? finishFileSelection(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, [],
+    sourceStart) : current)
         })
     } : undefined,
     field: (id, value) => {
       updateFinanceMock(current => editIntakeField(current, screenId, id, value)
-        ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
-        ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
+        ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, id, value)
+        ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value))
       const target = settingsFieldDestination(screenId, id, value)
       if (target) void open(receiptNavigationPath(target, snapshot))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {
-        void open(`/finance/${financeSearchFields[id]}`, { replace: true })
+        void open(receiptNavigationPath(financeSearchFields[id]!, snapshot), { replace: true })
       }
     },
   }
@@ -231,9 +234,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       label={t('list.range', { start: view.pagination.total ? view.pagination.page * view.pagination.pageSize + 1 : 0,
         end: Math.min((view.pagination.page + 1) * view.pagination.pageSize, view.pagination.total),
         total: view.pagination.total })}
-      onPageChange={next => { void open(`/finance/${view.pagination!.home}?page=${next + 1}`
-        + `&limit=${view.pagination!.pageSize}`, { replace: true }) }}
-      onPageSizeChange={next => { void open(`/finance/${view.pagination!.home}?page=1&limit=${next}`, { replace: true }) }}
+      onPageChange={next => { void open(receiptNavigationPath(`${view.pagination!.home}?page=${next + 1}`
+        + `&limit=${view.pagination!.pageSize}`, snapshot), { replace: true }) }}
+      onPageSizeChange={next => { void open(receiptNavigationPath(`${view.pagination!.home}?page=1&limit=${next}`, snapshot),
+        { replace: true }) }}
     /></PageFooter> : null}
     {attachmentViewer}
   </div>

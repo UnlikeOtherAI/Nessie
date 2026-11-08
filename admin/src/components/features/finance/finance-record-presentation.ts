@@ -10,6 +10,8 @@ import type { MockScreen } from './mock-types'
 import { projectReceiptIntake } from './intake-projection'
 import { projectReceiptSources } from './receipt-source'
 import { projectIntakeRule } from './intake-rules'
+import { projectCashHandoff } from './cash-handoff-presentation'
+import { projectCashIntegrity } from './cash-integrity-presentation'
 
 export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
   screens: Record<string, MockScreen> = {}): MockScreen => {
@@ -20,5 +22,6 @@ export const projectFinanceRecords = (source: MockScreen, id: string, session: F
   screen = projectTemplateFields(projectTemplateRecord(screen, id, session), id, session)
   screen = projectScheduleForm(projectPreferencesRecord(screen, id, session), id, session)
   screen = projectIntakeRule(screen, id, session)
-  return projectReceiptSources(projectReceiptIntake(screen, id, session), id, session, screens)
+  screen = projectReceiptSources(projectReceiptIntake(screen, id, session), id, session, screens)
+  return projectCashIntegrity(projectCashHandoff(screen, id, session), id, session)
 }
