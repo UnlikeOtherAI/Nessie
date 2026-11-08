@@ -456,6 +456,7 @@
     "unlinked": "Aucune transaction liée",
     "linked": "Transaction liée",
     "paperReview": "Locked_invoice.pdf reste chiffré ; les données ont été vérifiées sur le document papier.",
-    "currentSource": "Source actuelle : {{filename}}. Damaged_scan.pdf reste la source initiale de ce document dans l’historique ; les nouvelles tentatives réutilisent le même document et conservent les valeurs saisies."
+    "currentSource": "Source actuelle : {{filename}}. Damaged_scan.pdf reste la source initiale de ce document dans l’historique ; les nouvelles tentatives réutilisent le même document et conservent les valeurs saisies.",
+    "replacementSource": "Source actuelle : {{filename}}. {{original}} reste dans l’historique des sources de ce document. Vérifiez manuellement les données sur l’original."
   }
 }
