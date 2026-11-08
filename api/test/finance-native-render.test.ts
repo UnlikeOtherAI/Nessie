@@ -171,8 +171,10 @@ test('same immutable input produces identical bytes and hashes independently of 
   assert.notEqual(renderFinanceNativePrintable(input).inputHash, first.inputHash)
 })
 
-test('accepted large decimals are printed without floating-point conversion or recalculation', async () => {
+test('accepted large decimals are printed without floating-point conversion', async () => {
   const input = invoice()
+  input.content.lines[0]!.unitPrice = field('9007199254740993.01')
+  input.content.lines[0]!.tax = field({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '0' }] })
   input.accepted = { ...input.accepted, lines: [{ lineId: 'line-1', netAmount: '9007199254740993.01',
     taxComponents: [{ componentId: 'vat', amount: '0.00' }], grossAmount: '9007199254740993.01' }],
   netAmount: '9007199254740993.01', taxAmount: '0.00', grossAmount: '9007199254740993.01' }
@@ -354,4 +356,34 @@ test('canonically decomposed Czech text prints with its composed Unicode glyphs'
   const result = await renderFinanceNativeDocument(input)
   assert.ok((await inspectPdf(result.pdf.bytes)).text.includes('Říčany, žluťoučký kůň'))
   assert.ok(result.printable.bytes.toString().includes('Říčany, žluťoučký kůň'))
+})
+
+
+test('credit reductions keep their identity and never label original prices as reduction prices', async () => {
+  for (const locale of ['en-GB', 'cs-CZ'] as const) {
+    const input = credit(); input.locale = locale
+    input.acceptedText = { title: 'Accepted custom title', statements: [] }
+    const result = await renderFinanceNativeDocument(input)
+    const text = (await inspectPdf(result.pdf.bytes)).text
+    const html = result.printable.bytes.toString()
+    for (const expected of [locale === 'cs-CZ' ? 'Dobropis' : 'Credit note',
+      locale === 'cs-CZ' ? 'Původní množství' : 'Original quantity',
+      locale === 'cs-CZ' ? 'Celkové snížení' : 'Total reduction', '10.00 CZK', '2.10 CZK', '12.10 CZK']) {
+      assert.ok(text.includes(expected), expected); assert.ok(html.includes(expected), expected)
+    }
+    assert.equal(text.includes('Unit price'), false)
+    assert.equal(text.includes('Jednotková cena'), false)
+    assert.equal(html.includes('100 CZK'), false)
+  }
+})
+
+test('an invoice cannot join accepted totals to unrelated quantity, price, discount or tax inputs', async () => {
+  for (const fieldName of ['quantity', 'unitPrice', 'discountPercent'] as const) {
+    const input = invoice(); input.content.lines[0]![fieldName].value = '2'
+    await assert.rejects(renderFinanceNativeDocument(input), failure('inconsistent_snapshot'))
+  }
+  const input = invoice()
+  if (input.content.lines[0]!.tax.value.mode !== 'none')
+    input.content.lines[0]!.tax.value.components[0]!.ratePercent = '20'
+  await assert.rejects(renderFinanceNativeDocument(input), failure('inconsistent_snapshot'))
 })
