@@ -18,15 +18,17 @@ import { parseHashParam, useConsumedHashIntent, useConsumedIntents } from '../na
 import { usePrewarm } from '../navigation/prewarm'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
-// `?create=` (any audience; a project's doorway also names `scopeProjectId`)
-// and a Personal Assistant review link (`#confirmationToken=`) are one-shot
-// intents the registry declares for this route (docs/navigation/overview.md §8):
-// both are captured once and stripped, so the token never survives in history
-// or a shared address. A computer is always added as the reader's own, in the
+// `?create=` (any audience; a project's doorway also names `scopeProjectId`,
+// and Nessie Computer's "Open Nessie to finish" adds its pairing `code`) and a
+// Personal Assistant review link (`#confirmationToken=`) are one-shot intents
+// the registry declares for this route (docs/navigation/overview.md §8): each
+// is captured once and stripped, so neither a pairing code nor a token
+// survives in history or a shared address. A computer is always added as the reader's own, in the
 // current team, so the audience a link names opens the same dialog; sharing
 // with a project happens on the computer's page. A token this page mints
 // itself lives in state only.
-const CREATE_INTENTS = ['create', 'scopeProjectId'] as const
+const CREATE_INTENTS = ['create', 'scopeProjectId', 'code'] as const
+const PAIRING_CODE = /^\d{8}$/
 const parseConfirmationToken = parseHashParam('confirmationToken')
 
 /**
@@ -44,6 +46,8 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
   const [searchParams, setSearchParams] = useSearchParams()
   const createIntent = useConsumedIntents(CREATE_INTENTS)
   const [adding, setAdding] = useState(false)
+  // A code only in memory, for the one dialog it opened.
+  const [linkedCode, setLinkedCode] = useState<string | null>(null)
   const [showDrafts, setShowDrafts] = useState(false)
   const linkedToken = useConsumedHashIntent('confirmationToken', parseConfirmationToken)
   const [confirmationToken, setConfirmationToken] = useState<string | null>(null)
@@ -56,8 +60,11 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
   const teamName = activeTeam(me)?.label ?? t('team.yours')
 
   useEffect(() => {
-    if (createIntent.values.create) setAdding(true)
-  }, [createIntent.serial, createIntent.values.create])
+    if (!createIntent.values.create) return
+    const code = createIntent.values.code
+    setLinkedCode(code && PAIRING_CODE.test(code) ? code : null)
+    setAdding(true)
+  }, [createIntent.serial, createIntent.values.code, createIntent.values.create])
   useEffect(() => {
     if (linkedToken.value) setConfirmationToken(linkedToken.value)
   }, [linkedToken])
@@ -100,11 +107,13 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
       />
 
       <AddComputer
+        {...(linkedCode ? { initialCode: linkedCode } : {})}
         manifest={COMPUTER_DOWNLOADS}
         nessieAddress={nessieAddress}
-        onClose={() => setAdding(false)}
+        onClose={() => { setAdding(false); setLinkedCode(null) }}
         onFinished={(executorId, destination) => {
           setAdding(false)
+          setLinkedCode(null)
           void navigate(`${computerPath(executorId)}${destination === 'agents' ? '?tab=agents' : ''}`)
         }}
         open={adding}

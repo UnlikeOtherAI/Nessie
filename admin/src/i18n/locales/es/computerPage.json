@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Sin terminar",
-      "title": "La conexión no se terminó. Abre Nessie Computer en el ordenador para confirmarla o cancelarla."
+      "title": "Nessie Computer en ese ordenador no ha dado señales desde que se añadió. Deja la aplicación abierta allí; esta página se actualiza sola."
     }
   },
   "overview": {

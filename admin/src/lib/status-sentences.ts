@@ -231,7 +231,7 @@ const COMPUTER: Record<ExecutorStatus, StatusSentence> = {
   },
   pending_pairing: {
     label: 'Not finished',
-    sentence: 'Not finished: confirm the pairing on the computer.',
+    sentence: 'Not finished: keep Nessie Computer open on it until it connects.',
     tone: 'warning',
   },
   revoked: {

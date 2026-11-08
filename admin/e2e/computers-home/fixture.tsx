@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import {
-  ADD_STEPS, AddComputerDialog, type AddConnection,
+  ADD_STEPS, AddComputerDialog, type AddConnection, type FoundComputer,
 } from '../../src/components/features/executors/home/AddComputerDialog'
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
 import { ComputerOwnerConfirmation } from '../../src/components/features/executors/home/ComputerOwnerConfirmation'
@@ -198,6 +198,9 @@ const Fixture = () => {
   }
   const manifest = params.get('downloads') === 'live' ? COMPUTER_DOWNLOADS : published
   const [adding, setAdding] = useState(params.get('add') === '1')
+  // `found=1` opens on the computer a code named; `link=1` arrives with the code a computer's link carried.
+  const [found, setFound] = useState<FoundComputer | null>(params.get('found') === '1'
+    ? { machineName: shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac', os: 'macos' } : null)
   const step = ADD_STEPS.find((value) => value === params.get('step')) ?? 'installed'
   const machine = shell.kind === 'desktop' ? 'MINIS' : 'Studio Mac'
   const connection: AddConnection = {
@@ -244,16 +247,24 @@ const Fixture = () => {
         <AddComputerDialog
           connection={connection}
           {...(params.get('code') === 'bad' ? { initialCodeRefusal: 'invalid' as const } : {})}
+          found={found}
+          {...(params.get('link') === '1' ? { initialCode: '01234567' } : {})}
           initialShowInstall={params.get('how') === '1'}
           initialStep={step}
           manifest={manifest}
           nessieAddress="https://api.nessie.works"
           onClose={() => setAdding(false)}
+          onConnect={async () => ({ ok: true })}
           onConnectThisComputer={async () => ({ ok: true })}
           onFinished={() => setAdding(false)}
           onKeepWaiting={() => undefined}
+          onLookUpCode={async (code) => {
+            if (code !== '01234567') return { ok: false, refusal: 'invalid' }
+            setFound({ machineName: machine, os: shell.kind === 'desktop' ? 'windows' : 'macos' })
+            return { ok: true }
+          }}
+          onOtherCode={() => setFound(null)}
           onShare={async () => true}
-          onSubmitCode={async (code) => (code === '01234567' ? { ok: true } : { ok: false, refusal: 'invalid' })}
           open={adding}
           shell={shell}
           teamName={TEAM}

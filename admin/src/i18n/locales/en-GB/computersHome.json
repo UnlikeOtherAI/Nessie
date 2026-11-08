@@ -3,6 +3,7 @@
   "titlePersonal": "Your computers",
   "description": "Your own Macs, PCs and Linux machines that agents may work on, with Nessie Computer installed.",
   "appName": "Nessie Computer",
+  "openApp": "Open Nessie Computer",
   "addComputer": "Add a computer",
   "connectThisComputer": "Connect this computer",
   "sessions": "Sessions",
@@ -194,14 +195,14 @@
       "text": "On that computer, not here:",
       "steps": {
         "open": "Open <strong>Nessie Computer</strong> — the icon with the plus.",
-        "addTeam": "Choose <strong>Add team</strong> — that is how the app joins your Nessie team.",
-        "address": "When it asks for Nessie’s web address, enter <addr/>.",
-        "copy": "It shows an eight-digit code with a <strong>Copy</strong> button. Press it."
+        "addTeam": "Choose <strong>Connect a team</strong>. It shows an eight-digit code straight away.",
+        "address": "This Nessie runs on your organisation’s own server: choose <strong>Use your organisation’s own Nessie server</strong> and enter <addr/>.",
+        "copy": "Press <strong>Open Nessie to finish</strong> there, or press <strong>Copy</strong> and type the code here."
       },
       "exampleCaption": "Example of what Nessie Computer shows. Your code will be different.",
       "exampleLabel": "Your code",
       "exampleCopy": "Copy code",
-      "cli": "On the command line, <code>nessie-executor login</code> prints the same code.",
+      "cli": "On the command line, <code>nessie-computer connect</code> prints the same code.",
       "next": "I have the code"
     },
     "enter": {
@@ -209,10 +210,10 @@
       "text": "Paste the code you copied, or type its eight digits.",
       "label": "Eight-digit code from Nessie Computer",
       "checking": "Checking…",
-      "connect": "Connect"
+      "next": "Continue"
     },
     "refusal": {
-      "invalid": "That code did not work. Codes last ten minutes and work once: choose Add team again on the computer for a new one.",
+      "invalid": "That code did not work. Codes last ten minutes and work once: choose Get a new code on the computer.",
       "tooMany": "Too many tries in a row. Wait a minute, then try again.",
       "noTeam": "Choose a team in Nessie first, then add the computer to it.",
       "unavailable": "Nessie could not check the code just now. Try again."
@@ -255,6 +256,14 @@
       "onlyMe": "Only me for now",
       "save": "Save and choose agents",
       "saving": "Saving…"
+    },
+    "confirm": {
+      "title": "Is this your computer?",
+      "text": "The code belongs to the computer below. Connect adds it to {{team}} as yours.",
+      "notYours": "Not the computer you expected? Don’t connect it. Use another code instead.",
+      "otherCode": "Use another code",
+      "connect": "Connect",
+      "connecting": "Connecting…"
     }
   },
   "sharing": {

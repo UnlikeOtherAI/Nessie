@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Nicht abgeschlossen",
-      "title": "Die Verbindung wurde nicht abgeschlossen. Öffnen Sie Nessie Computer auf dem Computer, um sie zu bestätigen oder abzubrechen."
+      "title": "Nessie Computer darauf hat sich seit dem Hinzufügen nicht gemeldet. Lassen Sie die App dort geöffnet; diese Seite aktualisiert sich selbst."
     }
   },
   "overview": {
