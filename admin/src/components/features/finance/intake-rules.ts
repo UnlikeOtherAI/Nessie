@@ -80,7 +80,9 @@ export const projectIntakeRule = (source: MockScreen, screen: string, session: F
     translated('intake-activity-accepted', 'acceptedActivity', 'intake_accepted'),
     translated('intake-activity-rejected', 'rejectedActivity', 'intake_rejected'),
   ])
-  if (screen === 'intake_rule') result = appendFinanceContent(result, [translated('intake-rule-cancel', 'cancel', 'intake')])
+  if (screen === 'intake_rule') result = appendFinanceContent(result, [
+    { ...translated('intake-rule-cancel', 'cancel', 'intake'), taskDismiss: true },
+  ])
   if (screen === 'intake_rule_saved') {
     const rule = intake.rules.find(item => item.id === intake.selectedRuleId)
     if (rule) result = appendFinanceContent(result, [financeParagraph('intake-rule-readback',
