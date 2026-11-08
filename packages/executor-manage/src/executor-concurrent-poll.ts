@@ -41,6 +41,8 @@ export type ExecutorConcurrentPollInput = {
   waiting?: ExecutorCommandWait[]
 }
 
+type SessionId = ExecutorSessionClose['sessionId']
+
 /** How long after a close first goes out it is repeated, since a poll answer can be lost. */
 export const EXECUTOR_SESSION_CLOSE_REPEAT_MS = 2 * 60_000
 /** How many queued commands one poll considers before choosing by capacity and share. */
@@ -67,7 +69,9 @@ const readCandidates = async (
     }),
     held.length ? tx.executorCommand.findMany({
       where: { id: { in: [...held] }, binding: { executorId } },
-      select: { runSessionId: true, runSession: { select: { actorUserId: true } }, binding: { select: { runId: true } } },
+      select: {
+        runSessionId: true, runSession: { select: { actorUserId: true } }, binding: { select: { runId: true } },
+      },
     }) : Promise.resolve([]),
   ])
   const sessionOf = (row: { runSessionId: string | null; binding: { runId: string } }) =>
@@ -97,7 +101,8 @@ const recordWaiting = async (
     })
   }
   for (const kind of ['start', 'owner'] as const) {
-    const ids = waiting.filter((entry) => entry.for === kind && held.includes(entry.commandId)).map((entry) => entry.commandId)
+    const ids = waiting.filter((entry) => entry.for === kind && held.includes(entry.commandId))
+      .map((entry) => entry.commandId)
     if (ids.length) {
       await tx.executorCommand.updateMany({
         where: { ...scope, id: { in: ids }, NOT: { daemonWaitingFor: kind } }, data: { daemonWaitingFor: kind },
@@ -119,7 +124,7 @@ const sessionCloses = async (
     await closeExecutorRunSessions(tx, { executorId, ids: [...stopped] }, 'owner_stopped', now)
   }
   const closes = new Map<string, ExecutorSessionClose>(stopped.map((sessionId) => [
-    sessionId, { sessionId, reason: 'owner_stopped' },
+    sessionId, { sessionId: sessionId as SessionId, reason: 'owner_stopped' },
   ] as [string, ExecutorSessionClose]))
   const repeatSince = new Date(now.getTime() - EXECUTOR_SESSION_CLOSE_REPEAT_MS)
   const ended = await tx.executorRunSession.findMany({
@@ -137,7 +142,9 @@ const sessionCloses = async (
   })
   for (const session of ended) {
     if (closes.size >= EXECUTOR_SESSION_CLOSE_MAXIMUM) break
-    if (!closes.has(session.id)) closes.set(session.id, { sessionId: session.id, reason: session.closeReason ?? 'run_ended' })
+    if (!closes.has(session.id)) {
+      closes.set(session.id, { sessionId: session.id as SessionId, reason: session.closeReason ?? 'run_ended' })
+    }
   }
   const firstTime = ended.filter((session) => !session.closeDeliveredAt).map((session) => session.id)
   if (firstTime.length) {
@@ -157,7 +164,7 @@ const carry = async (
   const agentName = command?.binding.run.agent.name.trim().slice(0, EXECUTOR_AGENT_NAME_MAX_CHARS).trim()
   return {
     ...envelope,
-    ...(command?.runSessionId ? { sessionId: command.runSessionId as ExecutorCommandEnvelope['sessionId'] } : {}),
+    ...(command?.runSessionId ? { sessionId: command.runSessionId as SessionId } : {}),
     ...(agentName ? { agentName } : {}),
   }
 }
@@ -195,7 +202,8 @@ export const pollAuthorizedExecutorConcurrent = async (
     const commands: ExecutorCommandEnvelope[] = []
     for (const command of prepared) {
       if (!command) continue
-      const envelope = await pollExecutorCommandInTransaction(tx, encryptionSecret, input.executorId, preparedAt, command)
+      const envelope = await pollExecutorCommandInTransaction(
+        tx, encryptionSecret, input.executorId, preparedAt, command)
       if (envelope) commands.push(await carry(tx, envelope))
     }
     return { commands, cancellations, sessionClose }

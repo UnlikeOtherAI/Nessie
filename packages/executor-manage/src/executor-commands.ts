@@ -106,7 +106,8 @@ export const settleClosedSessionCommands = async (
     take: 256,
   })
   for (const command of stranded) {
-    await settleUndeliveredCommand(tx, encryptionSecret, command.id, closedSessionResult(command.runSession?.closeReason ?? null), now)
+    const result = closedSessionResult(command.runSession?.closeReason ?? null)
+    await settleUndeliveredCommand(tx, encryptionSecret, command.id, result, now)
   }
 }
 
@@ -146,7 +147,8 @@ export const pollExecutorCommandInTransaction = async (
       return null
     }
     if (command.runSession?.closedAt) {
-      await settleUndeliveredCommand(tx, encryptionSecret, command.id, closedSessionResult(command.runSession.closeReason), now)
+      const closed = closedSessionResult(command.runSession.closeReason)
+      await settleUndeliveredCommand(tx, encryptionSecret, command.id, closed, now)
       return null
     }
     try {
