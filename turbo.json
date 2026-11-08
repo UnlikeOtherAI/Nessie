@@ -9,6 +9,14 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
     "@nessie/admin#test:session-detail": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-environment-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/api#test:t3-environment-authority": {
+      "dependsOn": ["@nessie/executor-manage#build"], "cache": false, "env": ["DATABASE_URL", "TZ"],
+      "inputs": ["$TURBO_DEFAULT$", "../packages/executor-manage/test/t3-environment-fixture.ts",
+        "../packages/executor-manage/test/lease-fixture.ts"]
+    },
     "test:t3-session-source": { "dependsOn": [], "cache": false },
     "test:t3-session-import-source": { "dependsOn": [], "cache": false,
       "env": ["T3_SESSION_IMPORT_REFERENCE"] },
@@ -1037,6 +1045,9 @@
     },
     "test:computer-data": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
+    },
+    "test:session-catalog": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
     "test:terminal": {
       "dependsOn": ["^build"],

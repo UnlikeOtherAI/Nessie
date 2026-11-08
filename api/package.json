@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:t3-environment-authority": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-environment-routes.test.ts",
     "test:secret-vault-authority": "node --test --test-concurrency=1 --import tsx test/secret-vault-authority-postgres.test.ts test/secret-vault-authority-routes.test.ts test/infisical-vault.test.ts",
     "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-people.test.ts test/executor-session-realtime.test.ts",
     "test:site-agent-language": "node --test --import tsx test/site-agent-model-contract.test.ts",
@@ -182,6 +183,7 @@
     "test:computer-data": "node --test --import tsx test/executor-computer-data-routes.test.ts test/executor-daemon-socket.test.ts test/executor-daemon-socket-db.test.ts test/executor-session-realtime.test.ts",
     "test:appearance-navigation": "node --test --import tsx test/navigation-sections.test.ts test/preferences-merge.test.ts",
     "test:t3-session-foundation": "node --test --test-concurrency=1 --import tsx test/t3-session-foundation.test.ts",
+    "test:t3-session-wire": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-session-wire-*.test.ts",
     "test:t3-session-source-mapping": "node --test --test-concurrency=1 test/t3-session-source-mapping.test.ts",
     "test:secret-uoa-subject-authority": "node --test --test-concurrency=1 --import tsx test/secret-uoa-subject-migration.test.ts"
   },
@@ -205,6 +207,8 @@
     "@nessie/dashboard": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
+    "@nessie/executor-protocol": "workspace:*",
+    "@nessie/t3-session-source": "workspace:*",
     "@nessie/knowledge": "workspace:*",
     "@nessie/local-inference-host": "workspace:*",
     "@nessie/mcp-client": "workspace:*",
@@ -229,6 +233,7 @@
     "cron-parser": "^5.5.0",
     "disposable-email-domains-js": "^1.26.0",
     "fastify": "^5.8.4",
+    "effect": "4.1.2",
     "geoip-country": "5.0.202609300220",
     "jose": "6.2.3",
     "pg": "^8.16.3",

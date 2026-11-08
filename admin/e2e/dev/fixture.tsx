@@ -1,6 +1,6 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import {
-  summarizePendingRequests, type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
+  summarizePendingRequests, NativeSessionCatalogRowSchema, type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
 } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -235,6 +235,23 @@ const answer = (url: string, init?: RequestInit): unknown => {
     return { data: { id, state: delivery, code: delivery === 'failed' ? 'request_not_pending' : 'input_queued' } }
   }
   // `/api/executor-sessions` is not `/api/executors`: check the longer one first.
+  if (url.startsWith('/api/executor-sessions/catalog')) {
+    fixture.listReads += 1
+    const query = new URL(url, window.location.origin).searchParams
+    const source = query.get('source') ?? 'all'
+    const pageSource = query.get('pageSource')
+    const selected = pageSource ? [pageSource] : source === 'all' ? ['t3', 'codex', 'claude', 'terminal'] : [source]
+    return { data: { sections: selected.map(application => {
+      if (application === 't3') return { source: 't3', availability: 'unavailable', reason: 'required_retained_read_producers' }
+      const rows = tasks().filter(row => row.agent === application
+        && (!query.get('executorId') || row.executorId === query.get('executorId')))
+        .map(row => NativeSessionCatalogRowSchema.strip().parse({ ...row, source: application }))
+      const more = params.get('pages') === '2' && !query.has('cursor') && rows.length > 1
+      return { source: application, availability: 'reported',
+        rows: more ? rows.slice(0, 1) : query.has('cursor') ? rows.slice(1) : rows,
+        nextCursor: more ? `fixture-${application}` : null }
+    }) } }
+  }
   if (url.startsWith('/api/executor-sessions')) {
     fixture.listReads += 1
     const rows = tasks()

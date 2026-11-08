@@ -3,11 +3,13 @@ import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
   requestExecutorSessionAction, readExecutorSessionAction,
   changeExecutorSessionShare, publishExecutorSessionChanges,
+  listExecutorSessionCatalog,
 } from '@nessie/executor-manage'
 import {
   ExecutorSessionActionBodySchema, ExecutorSessionActionStatusSchema,
   ExecutorSessionViewExchangeSchema, ExecutorSessionViewOffersSchema, ExecutorSessionViewResponseSchema,
   ExecutorHostSessionListSchema, ExecutorSessionSharesSchema, PaginationParamsSchema,
+  ExecutorSessionCatalogQuerySchema, ExecutorSessionCatalogSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -19,6 +21,20 @@ import { prepareExecutorSessionRecipient, readExecutorSessionShares } from './ex
 const ParamsSchema = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 
 export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  app.get('/api/executor-sessions/catalog', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const query = parseInput(ExecutorSessionCatalogQuerySchema, request.query, reply)
+    if (!query) return reply
+    reply.header('Cache-Control', 'no-store')
+    try {
+      const catalog = await listExecutorSessionCatalog(deps.prisma, actor, query)
+      return createApiResponse(ExecutorSessionCatalogSchema.parse(catalog))
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
+  })
   app.get('/api/executor-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

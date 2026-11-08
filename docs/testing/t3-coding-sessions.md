@@ -7,15 +7,21 @@ redactions. A sample, equal counts, a fixture pass, or a restricted MCP catalog
 does not satisfy it. Missing original history is a failure of delivery, not an
 acceptable subset. Compare source and destination independently.
 
+The [executable acceptance harness](t3-session-acceptance-harness.md) adds original
+HTTP/RPC page adapters, independent native-source/All comparison, API/WebMCP/MCP
+read journeys, a DOM filter journey and the canonical capability coverage matrix.
+These do not supply the missing production bindings or establish live parity.
+
 ## Read-only gate
 
-Run on Maxis in the assigned worktree, in the SOURCE/TINY lane. No install,
-compiler, database, server, provider, native build or mutation is needed:
+Run on Maxis in the assigned worktree after the coordinator grants the bounded
+qualification window. No install, compiler, database, server, provider, native
+build or mutation is needed:
 
 ```powershell
-node --max-old-space-size=512 --test --test-concurrency=1 scripts/t3-session-acceptance/compare.test.mjs
-node --max-old-space-size=512 scripts/t3-session-acceptance/original-order.mjs C:\Users\ondre\Projects\t3code
-node --max-old-space-size=512 scripts/t3-session-acceptance/run.mjs
+node --max-old-space-size=384 --test --test-concurrency=1 scripts/t3-session-acceptance/compare.test.mjs
+node --max-old-space-size=384 scripts/t3-session-acceptance/original-order.mjs C:\Users\ondre\Projects\t3code
+node --max-old-space-size=384 scripts/t3-session-acceptance/run.mjs
 ```
 
 The last command deliberately exits 2 (`missing-producer`) until a qualified
@@ -167,21 +173,19 @@ unchanged pending coordinator acceptance. This closes the tested passive
 mask-projection defect, not the original-human/physical-source or gateway
 producer requirements below. No live machine comparison is established.
 
-T04 must provide admitted original-human/physical-source reads, complete retained
-and legacy hydration, exact provenance, safe privacy projection and capture
-generation/sequence. Its `e538dd9` mask-marker defect remains blocking; isolated
-`7567a431` does not qualify the importer. See the [source review](../reviews/2026-11-08-t04-retained-capture-source-review.md).
-
-The `t3/retained-session-privacy` source checkpoint classifies raw mask provenance
-before normalization and adds destination fixtures, but has not run its engine
-qualification. Capture's source descriptor carries `physicalRootKey`,
-`environmentId`, admitted root and layout/role; its watermark carries generation
+T04's historical mask-marker defect is superseded by the accepted public
+`7bfc7da24ecc5908004c367e6f21121ad3c83bd8` qualification: 11 build/type tasks,
+15 source cases and 32 original-engine importer cases passed. Physical-source,
+original-human and server publication bindings remain required. Capture's source
+descriptor carries `physicalRootKey`, `environmentId`, admitted root and layout/role;
+its watermark carries generation
 and captured source sequence. A future reviewed adapter maps the admitted
 physical root to `physicalSourceId` and retains that exact watermark on the target.
 Layout/version labels do not establish `upstreamRevision`; the physical-source
-producer must prove the actual revision independently. Unknown classification
-blocks the complete observation rather than dropping rows. No producer, gateway
-or parity comparator is implemented by this checkpoint.
+producer must prove the actual revision independently. Unknown historical values
+use the qualified explicit withholding projection while retaining permitted
+descriptors and exact IDs. Conflicting provenance still refuses capture. That
+qualification does not bind a live producer or gateway.
 
 T07–T09 must provide the actual selected-team admitted Nessie mount and existing
 authorized read transport for `GET /api/orchestration/shell`, original archived
@@ -200,8 +204,9 @@ P08–P09, P15–P17, P19, P22–P25, P28 and P36–P38 acceptance remains open.
 
 ## Three-source user-flow verification
 
-The existing comparator verifies T3 observations only. A passing result does
-not prove native Codex/Claude coverage or the combined view. Follow the
+The original comparator verifies T3 observations only. The additional
+`compareThreeSources` compares independent native inventories and All/filter
+observations; neither result proves live coverage without real producers. Follow the
 [three-source acceptance criteria](../plans/2026-11-07-t3-coding-sessions/parity.md#three-source-acceptance)
 from Dev and computer Sessions at desktop and phone sizes. Compare the T3 filter
 against the original mobile selection without adding native rows or sorting

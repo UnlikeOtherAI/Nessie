@@ -17,6 +17,8 @@ test('request diagnostics redact path capabilities and query tokens without chan
   }
   assert.equal(redactRequestLogUrl('/api/board-sources/webhooks/linear'), '/api/board-sources/webhooks/linear')
   assert.equal(redactRequestLogUrl('/api/health'), '/api/health')
+  assert.equal(redactRequestLogUrl('/t3/environments/exact/ws?wsTicket=private&dpop=signed&other=1'),
+    '/t3/environments/exact/ws?wsTicket=[REDACTED]&dpop=[REDACTED]&other=1')
   assert.equal(redactRequestLogUrl('/api/board-sources/callback?code=synthetic-code&state=synthetic-state&event=1'),
     '/api/board-sources/callback?code=[REDACTED]&state=[REDACTED]&event=1')
 })
