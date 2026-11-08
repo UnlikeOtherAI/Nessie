@@ -43,7 +43,8 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
   if (metrics.length) body.push({ id: 'home-decisions', component: 'grid', props: { columns: 2 }, children: metrics })
   const attention: MockNode[] = []
   if (choices.receipts) attention.push(...home.receipts.map(receipt => financeRecordRow(`receipt-open:${receipt.id}`,
-    receipt.values.supplier || receipt.values.reference, `${receipt.status} · ${receipt.values.reference}`,
+    receipt.values.supplier || receipt.values.reference, [receipt.status, receipt.values.reference,
+      receipt.sources.find(source => source.id === receipt.sourceId)?.filename].filter(Boolean).join(' · '),
     receipt.values.total ? financeMoney(receipt.values.total, receipt.values.currency.slice(0, 3)) : '—', receiptHome(receipt.id, session))))
   if (choices.reconciliation) attention.push(...home.statements.map(({ statement, candidates }) => financeRecordRow(
     `home-statement:${statement.id}`, session.records.ledger.accounts[statement.accountId]?.name ?? statement.accountId,
