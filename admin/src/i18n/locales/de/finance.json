@@ -11,7 +11,9 @@
     "suppliers": "Lieferanten",
     "schedules": "Geplante Buchungen",
     "reports": "Berichte",
-    "preferences": "Einstellungen"
+    "preferences": "Einstellungen",
+    "currentAccess": "Aktueller Zugriff",
+    "sharedReceipts": "Geteilte Belege"
   },
   "switchTeam": "Team wechseln",
   "financeMenu": "Finanzmenü",
@@ -423,5 +425,18 @@
     "supplierDefaults": "Lieferantenvorgaben",
     "aliases": "Auch bekannt als: {{names}}",
     "categorySuggestion": "Vorgeschlagene Kategorie: {{category}}. Bestätigen Sie sie und prüfen Sie dann die Beträge anhand des Originals."
+  },
+  "languageTitle": "Nessie-Sprache",
+  "languageHelp": "Wählen Sie die Sprache für die Navigation und Bedienelemente von Nessie. Importierte Finanztexte bleiben in ihrer ursprünglichen Sprache.",
+  "headerActions": {
+    "newAccount": "Neues Konto",
+    "newInvoice": "Neue Rechnung",
+    "addReceipt": "Beleg hinzufügen",
+    "addReceipts": "Belege hinzufügen",
+    "newSchedule": "Neuer Zeitplan",
+    "reconcile": "Kontoauszug abstimmen",
+    "newSupplier": "Neuer Lieferant",
+    "newTemplate": "Neue Vorlage",
+    "newTransaction": "Neue Transaktion"
   }
 }

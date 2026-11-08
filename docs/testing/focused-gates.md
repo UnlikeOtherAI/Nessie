@@ -17,6 +17,9 @@ Finance home/Retail consumer acceptance runs locally and headless with
 `node admin/e2e/finance-mock/implementation/home-retail.mjs`; its exact-base mode,
 shared verification mutex, ordinary shell flows and external evidence are
 documented in [the home/Retail handoff](finance-mock/completeness-20261107/implementation/home-retail.md).
+Finance menus/header/copy/language: the same gate includes `finance-session-chrome.test.ts`;
+local headless `node --import tsx admin/e2e/finance-mock/implementation/chrome.mjs` and
+`chrome-copy.mjs` follow the [chrome verification contract](finance-mock.md#local-verification).
 Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`

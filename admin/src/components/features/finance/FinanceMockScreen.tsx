@@ -1,5 +1,5 @@
 import { reportNavigationPath, withReportRoute } from './report-route'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../../hooks/useViewport'
 import { ScreenHeader } from '../../shared/ScreenHeader'
@@ -49,6 +49,10 @@ import { retailNavigationPath, withRetailRoute } from './retail-route'
 import { useCashTaskRetirement } from './useCashTaskRetirement'
 import { actorForScreen, agentFieldValues } from './agent-model'
 import { handleFinanceExportFile } from './agent-file-actions'
+import { FinanceMenu } from './FinanceMenu'
+import { financeAuthoredMenus } from './finance-menu'
+import { financeHeaderAction, financeHeaderAssistant } from './finance-header'
+import { FinanceLanguageSettings, type FinanceLanguageSettingsHandle } from './FinanceLanguageSettings'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -64,6 +68,7 @@ export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTask
 const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId,
   retailAccountId, retailReceiptId, movementId, scheduleId, active, task, open }: FinanceScreenPresentation) => {
   const { t } = useTranslation('finance')
+  const { t: common } = useTranslation('common')
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
   const stored = useFinanceMock()
@@ -77,6 +82,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   useCashTaskRetirement(screenId, snapshot, active)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
+  const languageEditor = useRef<FinanceLanguageSettingsHandle>(null)
   const exportSurface = useMemo(() => ({ screenId, active, epoch: snapshot.epoch, controller: new AbortController() }),
     [screenId, active, snapshot.epoch])
   useEffect(() => () => exportSurface.controller.abort(), [exportSurface])
@@ -228,17 +234,19 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   const heading = headingNode?.props?.text
   const headingKey = headingNode?.props?.textKey
   const title = typeof headingKey === 'string' ? t(headingKey, headingNode?.props?.textValues as Record<string, unknown> ?? {})
-    : typeof heading === 'string' ? financePresentationText(heading)
+    : typeof heading === 'string' ? heading
     : sourceTitle ? financePresentationText(sourceTitle) : undefined
   const hasHeader = content[0]?.component === 'row'
   const header = visibleHeaderControls(hasHeader ? content[0]!.children ?? [] : [], snapshot.state)
-    .filter(node => !presentation?.helpControlIds.has(node.id))
+    .filter(node => !presentation?.helpControlIds.has(node.id) && !financeHeaderAssistant(node))
   const back = header.find(node => node.props?.label === 'Back')
-  const actions = header.filter(node => node.component === 'button' && node !== back).map(node => ({
-    id: node.id, label: mockText(node.props?.label), priority: 1, primary: node.props?.variant === 'primary',
-    icon: 'plus' as const, compact: phone,
-    onSelect: () => act(node.interaction ?? [], node.id),
-  }))
+  const actions = header.filter(node => node.component === 'button' && node !== back).map(node => {
+    const action = financeHeaderAction(node)
+    const label = action.labelKey ? t(`headerActions.${action.labelKey}`) : runtime.labels?.[node.id]
+      ?? (node.props?.labelKey ? t(mockText(node.props.labelKey)) : mockText(node.props?.label))
+    return { id: node.id, label, title: label, priority: 1, primary: node.props?.variant === 'primary',
+      icon: action.icon, compact: phone, onSelect: () => act(node.interaction ?? [], node.id) }
+  })
   const actor = actorForScreen(snapshot, screenId)
   const fieldIssueKeys = Object.values(runtime.fieldErrors ?? {}).map(issue => typeof issue === 'string' ? issue : issue.key)
   const settingsNotice = settingsError(snapshot, screenId) && !fieldIssueKeys.some(key => key.startsWith('validation.'))
@@ -254,28 +262,45 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   if (task) {
     const dismiss = findFinanceTaskDismiss(content, snapshot.state)
       ?? findFinanceTaskControl(content, task.dismissId) ?? back
-    const close = () => act(dismiss?.interaction ?? [{ type: 'navigation', targetRoute: task.home }], dismiss?.id, true)
+    const close = () => {
+      if (screenId === 'account_locale') languageEditor.current?.discard()
+      act(dismiss?.interaction ?? [{ type: 'navigation', targetRoute: task.home }], dismiss?.id, true)
+    }
     const compact = financeTaskContent(body, snapshot.state, dismiss?.id)
     const dismissLabel = task.dismissId || dismiss?.taskDismiss ? runtime.labels?.[dismiss?.id ?? '']
       ?? (dismiss?.props?.labelKey ? t(mockText(dismiss.props.labelKey)) : mockText(dismiss?.props?.label)) : undefined
-    return <FinanceTaskDialog key={screenId} title={title ?? t('loading')} screenId={screenId} onClose={close}
+    const languageFormId = `finance-language-${snapshot.epoch}`
+    return <FinanceTaskDialog key={screenId} title={screenId === 'account_locale' ? t('languageTitle') : title ?? t('loading')}
+      screenId={screenId} onClose={close}
       dismissId={dismiss?.id} dismissLabel={dismissLabel || undefined}
-      footer={<MockNodes nodes={compact.actions} runtime={runtime} />}
+      footer={screenId === 'account_locale'
+        ? <button type="submit" form={languageFormId} className="admin-button admin-button-primary">{common('save')}</button>
+        : <MockNodes nodes={compact.actions} runtime={runtime} />}
       help={presentation?.help.length ? <MockNodes nodes={presentation.help} runtime={runtime} /> : undefined}>
       {settingsNotice ? <Notice tone="danger" role="alert">
         {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
       {ledgerNotice ? <Notice tone="danger" role="alert">
         {t(`ledgerValidation.${snapshot.records.ledger.error!.key}`)}</Notice> : null}
-      {screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <p role="status">{t('loading')}</p>}
+      {screenId === 'account_locale' ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
+        formId={languageFormId} hideActions onReturn={() => act([{ type: 'navigation', targetRoute: task.home }], undefined, true)} />
+        : screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <p role="status">{t('loading')}</p>}
       {recordActions}{attachmentViewer}
     </FinanceTaskDialog>
   }
   const pageView = <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-screen={screenId}>
-    <ScreenHeader active={active} role={active ? 'screen' : 'panel'} title={title ?? t('notFound')} wrapTitle flowOwnsBack={Boolean(back)}
-      onBack={back ? () => act(back.interaction ?? [], back.id) : undefined}
-      leading={screenId.startsWith('agent_') ? <IdentityTile size={24} imageUrl={null}
+    <ScreenHeader active={active} role={active ? 'screen' : 'panel'} title={financeAuthoredMenus.has(screenId) ? t('financeMenu')
+      : screenId === 'account_locale' ? t('languageTitle') : title ?? t('notFound')}
+      wrapTitle flowOwnsBack={Boolean(back)}
+      onBack={back ? () => {
+        if (screenId === 'account_locale') languageEditor.current?.discard()
+        act(back.interaction ?? [], back.id)
+      } : undefined}
+      leading={screenId === 'clients_customer' ? <IdentityTile size={24} imageUrl={null}
+        label="Oak & Co" fallback={{ kind: 'initials', text: 'OC' }} />
+        : screenId.startsWith('agent_') || screenId === 'readonly_agent' ? <IdentityTile size={24} imageUrl={null}
         label={actor} fallback={{ kind: 'initials', text: actor === 'Personal assistant' ? 'PA' : 'CFO' }} />
-        : <Icon name={financePageIcon(screenId)} size="lg" />}
+        : <Icon name={financePageIcon(screenId,
+          mockText(content[0]?.children?.find(node => node.component === 'icon')?.props?.name))} size="lg" />}
       actions={actions} />
     <PageBody>
       <div className="grid min-w-0 gap-3">
@@ -287,10 +312,14 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <MockNodes nodes={screen.context} runtime={{ ...runtime, compactControls: true }} /></div>
-          <MockNodes key={snapshot.epoch}
-          nodes={body}
-          runtime={runtime} /></div>}
+            <MockNodes nodes={screen.context.filter(node => !financeAuthoredMenus.has(screenId)
+              || (navigation.controls as Record<string, string>)[node.id] !== 'financeMenu')}
+              runtime={{ ...runtime, compactControls: true }} /></div>
+          {financeAuthoredMenus.has(screenId)
+            ? <FinanceMenu screen={screenId} menuScreen={snapshot.menuScreen} frame="pane" />
+            : screenId === 'account_locale' ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
+              onReturn={() => navigate('reporting_preferences')} />
+              : <MockNodes key={snapshot.epoch} nodes={body} runtime={runtime} />}</div>}
       {recordActions}
       </div>
     </PageBody>
