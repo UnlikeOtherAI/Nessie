@@ -28,7 +28,7 @@ export const useNativeKelpiePresentation = (threadId: string | undefined, client
       if (!current() || busy || document.visibilityState === 'hidden') return
       busy = true
       try {
-        const pending = await api.get('/api/kelpie/presentations?' + query, undefined, Pending)
+        const pending = await api.get('/api/kelpie/presentations?' + query, Pending)
         for (const request of pending.requests) {
           if (!current() || request.clientId !== clientId || request.threadId !== threadId
             || Date.parse(request.expiresAt) <= Date.now() || completed.has(request.id)) continue

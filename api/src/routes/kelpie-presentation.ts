@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { KelpieError, resolveKelpieOwner, pendingKelpiePresentations, completeKelpiePresentation } from '@nessie/runtime/kelpie'
 import { KelpiePresentationResultSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -9,7 +10,8 @@ import type { RouteDeps } from './types.js'
 
 const Query = z.object({ threadId: z.string().uuid(), clientId: z.string().uuid() }).strict()
 
-export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: RouteDeps,
+  accessDeps: ResolveLiveEntitlementsDeps = {}): void => {
   const scopeFor = async (request: Parameters<RouteDeps['requireActorContext']>[0],
     reply: Parameters<RouteDeps['requireActorContext']>[1]) => {
     const actor = deps.requireActorContext(request, reply)
@@ -23,7 +25,7 @@ export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: Rou
     const thread = await findThreadForUser(deps.prisma, query.threadId, actor.actor.actorId, actor.tenant.organizationId,
       teamId, actor.actionContext.uoaIdentity, actor.actionContext.uoaTeamRoles, actor)
     if (!thread || !teamId) { sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found'); return null }
-    const owner = await resolveKelpieOwner(deps.prisma, actor)
+    const owner = await resolveKelpieOwner(deps.prisma, actor, accessDeps)
     return { owner, requesterUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId, ...query }
   }
   const respond = async (reply: Parameters<RouteDeps['requireActorContext']>[1], action: () => Promise<unknown>) => {
