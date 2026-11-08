@@ -38,11 +38,14 @@ const oldIcon = runInNewContext(stripTypeScriptTypes(baseline).replace(/^import 
 const changedIcons = Object.entries(desktop).filter(([id, screen]) => !id.startsWith('review_')
   && oldIcon(id) !== financePageIcon(id, screen.content[0]?.children?.find(node => node.component === 'icon')?.props?.name))
   .map(([id]) => id)
+// The business foundation intentionally normalizes this legacy result address to its canonical bill.
+const normalizedAliases = { supplier_bill_paid: 'supplier_bill' }
 const captures = [...new Set([...changedIcons, 'finance_menu', 'retail_menu', 'readonly_menu', 'readonly_finance',
   'readonly_receipts', 'readonly_source', 'readonly_source_2', 'readonly_source_download', 'readonly_source_2_download',
   'readonly_agent', 'clients_customer', 'invoice_settings', 'invoice_preview', 'invoice_issued_preview',
   'retail_switch', 'rollout_review', 'account_locale', 'receipts', 'overview', 'statements',
   'receipt_source', 'evidence_view_edit', 'transaction_evidence', 'new_transaction_evidence'])]
+  .filter(id => !Object.hasOwn(normalizedAliases, id))
 const browser = await launchBrowser()
 const receipts = [], runtimeErrors = [], financialRequests = [], consoleErrors = []
 let currentPage
@@ -78,7 +81,7 @@ try {
     const start = async (id, extra = '') => {
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}${extra}`,
         { waitUntil: 'domcontentloaded', timeout: 180000 })
-      await wait(id)
+      await wait(normalizedAliases[id] ?? id)
     }
     const capture = async (id, name = id) => {
       await wait(id)
@@ -105,6 +108,9 @@ try {
         if (await image.count()) await image.screenshot({ path: resolve(output, `readonly-original-asset-${width}.png`) })
       }
     }
+    await start('supplier_bill_paid')
+    await wait('supplier_bill')
+    receipts.push({ width, flow: 'retained supplier_bill_paid address opens canonical supplier_bill' })
     if (base) { await context.close(); continue }
 
     // Ordinary shell entry, then every Studio destination through the shared menu.
@@ -256,7 +262,7 @@ try {
   tree: execFileSync('git', ['rev-parse', base ? `${CHROME_BASE}^{tree}` : 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
   workingTree: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), host: process.env.COMPUTERNAME,
   node: process.version, headless: true, browser: await browser.version(), viewportWidths: [1280, 390],
-  captures, changedIcons, runtimeErrors, financialRequests, consoleErrors, receipts }, null, 2))
+  captures, changedIcons, normalizedAliases, runtimeErrors, financialRequests, consoleErrors, receipts }, null, 2))
   console.log(`${base ? 'Actual base' : 'Final'} Finance chrome: ${receipts.length} receipts, zero runtime/Finance API errors`)
 } catch (error) {
   console.error('Finance chrome failure:', String(error), currentPage?.url())
