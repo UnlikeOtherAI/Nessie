@@ -1,3 +1,4 @@
+import { invoiceCreditReason } from './credit-documents'
 import { invoiceForScreen } from './invoice-identity'
 export { invoiceForScreen } from './invoice-identity'
 import { financeMovement } from './ledger-model'
@@ -113,7 +114,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
       ...balance.refundable ? [{ c0: 'Refundable', c1: money(balance.refundable, record.currency) }] : [],
     ], undefined, { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0, 1, 2, 3, 4, 5, 6, 7] }),
     ...record.notes ? [financeParagraph('business-invoice-notes', record.notes)] : [],
-    ...record.creditReason ? [financeParagraph('business-credit-reason', record.creditReason)] : [],
+    ...invoiceCreditReason(session, record.id) ? [financeParagraph('business-credit-reason', invoiceCreditReason(session, record.id))] : [],
     ...record.cancellationReason ? [financeParagraph('business-cancellation-reason', record.cancellationReason)] : []]
   let actions = controls(screen, session).map(node => node.id === 'button_3290' ? { ...node,
     interaction: [{ type: 'navigation' as const, targetRoute: 'invoice_credit' }] } : node)
@@ -159,7 +160,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   const existing: Record<string, string> = { payment_link_confirm: 'oak014-existing', payment_link_013: 'oak013-existing',
     customer_refund_existing: 'oak-refund450', paid_refund_link: 'oak-refund1200' }
   if (existing[id]) rows.push(...candidateRows(session, existing[id]!, `business-reviewed-${id}`, id))
-  if (record.status === 'issued' && invoiceTotals(record).total > record.credit
+  if (record.status === 'issued' && invoiceTotals(record).total > balance.credit
     && ['invoice_issued', 'invoice_015_paid', 'invoice_013_paid', 'invoice_012', 'invoice_overdue',
       'invoice_design_issued', 'invoice_design_paid', 'invoice_remainder_issued', 'invoice_remainder_paid'].includes(id)) {
     rows.push({ ...financeButton('business-credit-entry', 'Credit invoice', 'invoice_credit'),

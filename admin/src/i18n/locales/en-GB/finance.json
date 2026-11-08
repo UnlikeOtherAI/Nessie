@@ -109,7 +109,8 @@
     "transferAccounts": "Choose a destination account different from the source account.",
     "activeAccount": "Choose an active account.",
     "settingsYearStart": "Choose a valid annual start month and day. February 29 is not an annual start date.",
-    "invoiceReferenceClash": "This invoice reference is already used. Enter a different reference."
+    "invoiceReferenceClash": "This invoice reference is already used. Enter a different reference.",
+    "creditDocument": "Review the credit reference, date, tax breakdown and original invoice before confirming."
   },
   "list": {
     "records": "Records",
@@ -690,5 +691,26 @@
     "openingAnchor": "Opening anchor: {{amount}} {{currency}}. Earlier unmatched entries remain available for matching.",
     "chainReview": "An earlier statement needs reconciliation. Complete it first to confirm this opening balance."
   },
-  "creditInvoice": "Credit invoice"
+  "creditInvoice": "Credit invoice",
+  "creditDocuments": {
+    "reference": "Credit reference",
+    "date": "Correction date",
+    "reviewed": "Tax breakdown reviewed",
+    "netReduction": "Net reduction",
+    "taxReduction": "Tax reduction",
+    "source": "Supporting receipt (optional)",
+    "original": "Original invoice",
+    "originalDate": "Original issue date",
+    "originalTotal": "Original total",
+    "reason": "Reason",
+    "netDifference": "Net difference",
+    "taxDifference": "Tax difference",
+    "totalDifference": "Total difference",
+    "inspect": "View credit {{reference}}",
+    "pendingHelp": "The tax breakdown has not been reviewed. This credit records the agreed total; review its tax treatment before using it as a tax corrective document.",
+    "referenceError": "Enter a unique credit reference.",
+    "dateError": "Enter a valid correction date on or after the original issue date.",
+    "breakdownError": "Enter nonnegative net and tax reductions that add up to the credit amount.",
+    "sourceError": "Choose an available supporting receipt or leave it empty."
+  }
 }

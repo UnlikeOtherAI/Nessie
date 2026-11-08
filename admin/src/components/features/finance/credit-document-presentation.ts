@@ -1,0 +1,88 @@
+import { invoiceForScreen } from './invoice-identity'
+import { invoiceTotals, minorUnits } from './business-model'
+import { creditDocumentIssues, invoiceCredits, nextCreditReference, prepareCreditDocument } from './credit-documents'
+import { appendFinanceContent, financeField, financeMoney, type FinanceSession } from './finance-records'
+import type { MockNode, MockScreen } from './mock-types'
+
+const text = (id: string, key: string): MockNode => ({ id, component: 'paragraph',
+  props: { textKey: `creditDocuments.${key}` } })
+const facts = (id: string, rows: [string, string][]): MockNode => ({ id, component: 'table',
+  presentation: { kind: 'facts', label: 'label', value: 'value' }, props: {
+    columns: [{ key: 'label', label: '' }, { key: 'value', label: '' }],
+    rows: rows.map(([key, value]) => ({ labelKey: `creditDocuments.${key}`, value })),
+  } })
+
+export const creditDocumentFieldErrors = (session: FinanceSession): Record<string, string> => {
+  if (session.records.business.error !== 'creditDocument') return {}
+  const id = invoiceForScreen('invoice_credit', session)!, invoice = session.records.business.invoices[id]
+  if (!invoice) return {}
+  const amount = minorUnits(financeField(session, 'invoice_credit', 'input_1023', '0')) ?? 0
+  return creditDocumentIssues(session, prepareCreditDocument(session, invoice, amount,
+    financeField(session, 'invoice_credit', 'input_1024')))
+}
+
+/** Existing credit editor and invoice History own the review and immutable document readback. */
+export const projectCreditDocuments = (source: MockScreen, screen: string, session: FinanceSession): MockScreen => {
+  const id = invoiceForScreen(screen, session)
+  if (!id) return source
+  const invoice = session.records.business.invoices[id]
+  if (!invoice) return source
+  if (screen === 'invoice_credit') {
+    const field = (id: string, key: string, value: string, inputType?: string): MockNode => ({ id,
+      component: 'input', props: { labelKey: `creditDocuments.${key}`, value, inputType } })
+    const reviewed = financeField(session, screen, 'credit-tax-reviewed', 'false') === 'true'
+    return appendFinanceContent(source, [
+      { id: 'credit-document-fields', component: 'section', children: [
+        { id: 'credit-reference-date', component: 'row', children: [
+          field('credit-reference', 'reference', nextCreditReference(session)),
+          field('credit-date', 'date', '2026-11-07', 'date'),
+        ] },
+        { id: 'credit-tax-reviewed', component: 'checkbox', props: { labelKey: 'creditDocuments.reviewed', checked: false } },
+        ...reviewed ? [{ id: 'credit-tax-amounts', component: 'row', children: [
+          field('credit-net', 'netReduction', ''), field('credit-tax', 'taxReduction', ''),
+        ] }] : [text('credit-tax-pending', 'pendingHelp')],
+        { id: 'credit-source', component: 'select', props: { labelKey: 'creditDocuments.source',
+          value: '', options: [{ value: '', label: '' }, ...Object.values(session.records.receipts.byId)
+            .filter(item => !['Deleted', 'Duplicate'].includes(item.status))
+            .map(item => ({ value: item.id, label: `${item.values.reference || item.id} · ${item.values.supplier}` }))] } },
+      ] },
+    ])
+  }
+  if (screen === 'invoice_credit_review') {
+    const draft = session.records.business.creditDraft
+    if (!draft || draft.invoiceId !== id) return source
+    const doc = draft.document
+    return appendFinanceContent(source, [facts('credit-reviewed-document', [
+      ['reference', doc.reference], ['date', doc.date], ['original', invoice.reference],
+      ...doc.taxReview === 'reviewed' ? [
+        ['netDifference', financeMoney((doc.netMinor ?? 0) / 100, doc.currency)],
+        ['taxDifference', financeMoney((doc.taxMinor ?? 0) / 100, doc.currency)],
+      ] as [string, string][] : [],
+      ['totalDifference', financeMoney(doc.totalMinor / 100, doc.currency)],
+    ]), ...doc.taxReview === 'pending' ? [text('credit-review-pending', 'pendingHelp')] : []])
+  }
+  const docs = invoiceCredits(session, id)
+  if (screen === 'invoice_history') return appendFinanceContent(source, docs.map(doc => ({
+    id: `credit-document-${doc.id}`, component: 'section', children: [
+      { id: `${doc.id}-title`, component: 'heading', props: { level: 2, text: doc.reference } },
+      facts(`${doc.id}-facts`, [['date', doc.date], ['original', `${doc.original.reference} · ${doc.invoiceId}`],
+        ['originalDate', doc.original.issued],
+        ['originalTotal', financeMoney(invoiceTotals(doc.original).total / 100, doc.currency)], ['reason', doc.reason],
+        ...doc.taxReview === 'reviewed' ? [
+          ['netDifference', financeMoney((doc.netMinor ?? 0) / 100, doc.currency)],
+          ['taxDifference', financeMoney((doc.taxMinor ?? 0) / 100, doc.currency)],
+        ] as [string, string][] : [],
+        ['totalDifference', financeMoney(doc.totalMinor / 100, doc.currency)],
+        ...doc.source ? [['source', `${doc.source.receiptId} · ${doc.source.revision}`] as [string, string]] : [],
+      ]), ...doc.taxReview === 'pending' ? [text(`${doc.id}-pending`, 'pendingHelp')] : [],
+    ],
+  })))
+  if (['invoice', 'invoice_issued', 'invoice_015_paid', 'invoice_012', 'invoice_013_paid',
+    'invoice_overdue', 'invoice_design_issued', 'invoice_design_paid', 'invoice_remainder_issued',
+    'invoice_remainder_paid'].includes(screen)) return appendFinanceContent(source, docs.map(doc => ({
+    id: `credit-inspect-${doc.id}`, component: 'button', props: { labelKey: 'creditDocuments.inspect',
+      labelValues: { reference: doc.reference }, variant: 'secondary' },
+    interaction: [{ type: 'navigation', targetRoute: `invoice_history?invoice=${id}` }],
+  })))
+  return source
+}

@@ -1,3 +1,4 @@
+import { invoiceCreditReason } from './credit-documents'
 import { invoiceForScreen } from './invoice-identity'
 import { appendFinanceContent, financeMoney, mapFinanceScreen, type FinanceSession } from './finance-records'
 import { actorForScreen, agentComposer, agentConversation } from './agent-model'
@@ -77,7 +78,7 @@ export const projectAgentRecord = (source: MockScreen, screen: string, session: 
     const balance = settlements(session, invoice.id)
     const credit = session.records.business.creditDraft
     projected = mapFinanceScreen(source, node => node.id === 'paragraph_1902' ? { ...node,
-      props: { text: `${invoice.reference} · ${credit?.reason ?? invoice.creditReason}` } }
+      props: { text: `${invoice.reference} · ${credit?.reason ?? invoiceCreditReason(session, invoice.id)}` } }
       : node.id === 'paragraph_1903' ? { ...node, props: {
         text: `${financeMoney((credit?.amount ?? balance.total - balance.credit) / 100, invoice.currency)}`
           + ` · ${financeMoney(balance.paid / 100, invoice.currency)} paid`,

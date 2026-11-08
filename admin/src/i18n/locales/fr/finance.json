@@ -109,7 +109,8 @@
     "transferAccounts": "Choisissez un compte de destination différent du compte source.",
     "activeAccount": "Choisissez un compte actif.",
     "settingsYearStart": "Choisissez un mois et un jour valides pour le début annuel. Le 29 février ne peut pas être une date de début annuelle.",
-    "invoiceReferenceClash": "Cette référence de facture est déjà utilisée. Saisissez une autre référence."
+    "invoiceReferenceClash": "Cette référence de facture est déjà utilisée. Saisissez une autre référence.",
+    "creditDocument": "Vérifiez la référence de l’avoir, la date, la ventilation fiscale et la facture d’origine avant de confirmer."
   },
   "list": {
     "records": "Enregistrements",
@@ -690,5 +691,26 @@
     "openingAnchor": "Solde initial de référence : {{amount}} {{currency}}. Les écritures antérieures non rapprochées restent disponibles.",
     "chainReview": "Un relevé antérieur doit être rapproché. Terminez-le d’abord pour confirmer ce solde initial."
   },
-  "creditInvoice": "Créditer la facture"
+  "creditInvoice": "Créditer la facture",
+  "creditDocuments": {
+    "reference": "Référence de l’avoir",
+    "date": "Date de correction",
+    "reviewed": "Ventilation fiscale vérifiée",
+    "netReduction": "Réduction hors taxe",
+    "taxReduction": "Réduction de taxe",
+    "source": "Justificatif (facultatif)",
+    "original": "Facture d’origine",
+    "originalDate": "Date d’émission d’origine",
+    "originalTotal": "Total d’origine",
+    "reason": "Motif",
+    "netDifference": "Différence hors taxe",
+    "taxDifference": "Différence de taxe",
+    "totalDifference": "Différence totale",
+    "inspect": "Voir l’avoir {{reference}}",
+    "pendingHelp": "La ventilation fiscale n’a pas été vérifiée. Cet avoir enregistre le total convenu ; vérifiez son traitement fiscal avant de l’utiliser comme document de correction fiscale.",
+    "referenceError": "Saisissez une référence d’avoir unique.",
+    "dateError": "Saisissez une date de correction valide, égale ou postérieure à la date d’émission d’origine.",
+    "breakdownError": "Saisissez des réductions hors taxe et de taxe positives ou nulles dont la somme correspond au montant de l’avoir.",
+    "sourceError": "Choisissez un justificatif disponible ou laissez ce champ vide."
+  }
 }

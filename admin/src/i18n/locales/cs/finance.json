@@ -109,7 +109,8 @@
     "transferAccounts": "Vyberte cílový účet odlišný od zdrojového účtu.",
     "activeAccount": "Vyberte aktivní účet.",
     "settingsYearStart": "Zvolte platný měsíc a den každoročního začátku. Rok nemůže každoročně začínat 29. února.",
-    "invoiceReferenceClash": "Toto číslo faktury se již používá. Zadejte jiné číslo."
+    "invoiceReferenceClash": "Toto číslo faktury se již používá. Zadejte jiné číslo.",
+    "creditDocument": "Před potvrzením zkontrolujte číslo dobropisu, datum, daňový rozpis a původní fakturu."
   },
   "list": {
     "records": "Záznamy",
@@ -690,5 +691,26 @@
     "openingAnchor": "Počáteční zůstatek: {{amount}} {{currency}}. Dřívější nespárované pohyby zůstávají dostupné pro párování.",
     "chainReview": "Dřívější výpis je třeba odsouhlasit. Nejprve jej dokončete, aby byl potvrzen tento počáteční zůstatek."
   },
-  "creditInvoice": "Dobropis k faktuře"
+  "creditInvoice": "Dobropis k faktuře",
+  "creditDocuments": {
+    "reference": "Číslo dobropisu",
+    "date": "Datum opravy",
+    "reviewed": "Daňový rozpis zkontrolován",
+    "netReduction": "Snížení základu",
+    "taxReduction": "Snížení daně",
+    "source": "Podpůrný doklad (nepovinné)",
+    "original": "Původní faktura",
+    "originalDate": "Datum vystavení původní faktury",
+    "originalTotal": "Původní celková částka",
+    "reason": "Důvod",
+    "netDifference": "Rozdíl základu",
+    "taxDifference": "Rozdíl daně",
+    "totalDifference": "Celkový rozdíl",
+    "inspect": "Zobrazit dobropis {{reference}}",
+    "pendingHelp": "Daňový rozpis nebyl zkontrolován. Dobropis zaznamenává dohodnutou celkovou částku; před použitím jako opravného daňového dokladu zkontrolujte jeho daňové posouzení.",
+    "referenceError": "Zadejte jedinečné číslo dobropisu.",
+    "dateError": "Zadejte platné datum opravy, které není před datem vystavení původní faktury.",
+    "breakdownError": "Zadejte nezáporné snížení základu a daně, jejichž součet odpovídá částce dobropisu.",
+    "sourceError": "Vyberte dostupný podpůrný doklad nebo ponechte pole prázdné."
+  }
 }

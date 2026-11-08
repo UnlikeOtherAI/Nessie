@@ -1,3 +1,4 @@
+import { invoiceCreditMinor, type CreditDocument, type CreditDraft } from './credit-documents'
 import { financeMovement } from './ledger-model'
 import type { FinanceSession, FinanceMovement } from './finance-records'
 
@@ -8,8 +9,7 @@ export type InvoiceLine = {
 export type Invoice = {
   id: InvoiceId; customerId: 'oak'; reference: string; issued: string; due: string; currency: string
   lines: InvoiceLine[]; notes: string; status: 'draft' | 'issued' | 'cancelled'; deleted: boolean
-  credit: number; creditReason: string; cancellationReason: string; history: string[]
-  lastCreditId?: string
+  cancellationReason: string; history: string[]
   issuer: Record<string, string>
 }
 export type SupplierId = string
@@ -41,7 +41,7 @@ export type BusinessRecords = {
   recoveryOrigin?: string
   allocations: Record<string, Allocation>; selectedAllocation?: string
   deliveries: Record<string, Delivery>; error?: string
-  creditDraft?: { id: string; invoiceId: InvoiceId; amount: number; reason: string }
+  credits: Record<string, CreditDocument>; creditSequence: number; creditDraft?: CreditDraft
   historyInvoiceId?: InvoiceId
   settings: Record<string, string>; filter: { status: string; currency: string }; returnRoute?: string
 }
@@ -56,7 +56,7 @@ export const defaultInvoiceSettings = (): Record<string, string> => ({
 const invoice = (id: InvoiceId, reference: string, amount: string, tax = 'Zero rated'): Invoice => ({
   id, customerId: 'oak', reference, issued: '2026-11-04', due: '2026-11-18', currency: 'GBP',
   lines: [line('design', 'Design services', amount, tax)], notes: '', status: 'issued', deleted: false,
-  credit: 0, creditReason: '', cancellationReason: '', history: [],
+  cancellationReason: '', history: [],
   issuer: defaultInvoiceSettings(),
 })
 export const emptySupplier = (id = ''): Supplier => ({ id, name: '', taxNumber: '', email: '', address: '',
@@ -85,7 +85,7 @@ export const initialBusinessRecords = (): BusinessRecords => {
         amount: 45000, kind: 'payment', linked: true },
       'sp224-original': { id: 'sp224-original', recordId: 'sp224', movementId: 'power-original',
         amount: 10000, kind: 'payment', linked: true },
-    }, deliveries: {}, settings: defaultInvoiceSettings(),
+    }, credits: {}, creditSequence: 1, deliveries: {}, settings: defaultInvoiceSettings(),
     filter: { status: 'All', currency: 'All' },
   }
 }
@@ -158,7 +158,7 @@ export const settlements = (session: FinanceSession, recordId: Allocation['recor
   const refunded = allocations.filter(item => item.linked && item.kind === 'refund').reduce((sum, item) => sum + item.amount, 0)
   const record = recordId.startsWith('inv') ? selectInvoice(session, recordId as InvoiceId) : undefined
   const total = record ? invoiceTotals(record).total : recordId === 'sp224' ? 24000 : 1200
-  const credit = record?.credit ?? 0
+  const credit = record ? invoiceCreditMinor(session, record.id) : 0
   const due = record?.status === 'cancelled' ? 0 : Math.max(0, total - paid - credit)
   return { total, paid, refunded, credit, due, refundable: Math.max(0, paid + credit - total - refunded), allocations }
 }
@@ -166,7 +166,7 @@ export const invoiceStatus = (session: FinanceSession, record: Invoice): string 
   if (record.status === 'draft') return 'Draft'
   if (record.status === 'cancelled') return 'Cancelled'
   const balance = settlements(session, record.id)
-  if (record.credit) return balance.due ? 'Partially credited' : 'Credited'
+  if (balance.credit) return balance.due ? 'Partially credited' : 'Credited'
   return balance.due === 0 ? 'Paid' : balance.paid ? 'Partially paid' : record.due < '2026-11-07' ? 'Overdue' : 'Issued'
 }
 export const updateBusiness = (session: FinanceSession, change: Partial<BusinessRecords>): FinanceSession =>
