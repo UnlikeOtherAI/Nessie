@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open advanced settings in their own tab",
+  "changes": [
+    "Admin's Advanced page separates the tool registry and advanced settings links into two tabs. The selected tab survives a reload."
+  ]
+}
