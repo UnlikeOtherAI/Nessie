@@ -9,9 +9,12 @@ import { signT3NativeExecutionInspection } from '../src/t3-session/broker/inspec
 import type { T3NativeExecutionInspection } from '../src/t3-session/authorization/native-execution-inspection.js'
 import { parseT3LaneExchange } from '../src/t3-session/broker/lane-codec.js'
 import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN, T3_EXECUTION_SECRET_READ_PREPARATION_DOMAIN,
+  T3NativeExecutionSecretReadInputSchema,
   T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
 import { signT3NativeExecutionFrameAdmission } from '../src/t3-session/broker/native-frame-signing.js'
 import { signT3NativeExecutionSecretReadAdmission } from '../src/t3-session/broker/native-secret-read-signing.js'
+import { T3NativeExecutionSecretReadInputSchema as ConsumerSecretReadInputSchema }
+  from '../src/t3-session/authorization/native-execution-secret-reads.js'
 
 const envelope = { executorId: '11111111-1111-4111-8111-111111111111', connectionEpoch: '1',
   observedAt: '2026-11-08T10:00:00.000Z', signature: 'a'.repeat(86) }
@@ -25,6 +28,7 @@ const secretReadInput = { preparationReceipt: { domain: T3_EXECUTION_SECRET_READ
   payload: '{}', keyId: 'c'.repeat(64), signature: 'a'.repeat(86) } }
 
 test('secret read intake accepts only the preparation envelope, never a tool or recipient assertion', () => {
+  assert.equal(ConsumerSecretReadInputSchema, T3NativeExecutionSecretReadInputSchema)
   const input = { ...selection, operation: 'execution.secretRead', input: secretReadInput }
   // Wire parsing only. This empty unverified receipt cannot authorize a read.
   assert.equal(T3NativeExecutionIntakeSchema.safeParse(input).success, true)
