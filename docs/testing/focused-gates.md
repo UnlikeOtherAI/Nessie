@@ -1018,6 +1018,7 @@ NAV_E2E_API_PORT values and KELPIE_EVIDENCE_DIR outside the checkout. It mounts
 the real NativeKelpieBridge and reused Open browser action with a synthetic API
 and native message peer. It exercises home/picker opening, renewal before Open
 acknowledgement, capability publication after first paint, grant/native refusal,
-account replacement during a pending grant, and native sign-in/sign-out including
+account replacement during a pending grant or a late native acknowledgement, and
+native sign-in/sign-out including
 failed upstream confirmation and reopening with a fresh grant, at 1280/390. It never authorizes a production native provider and
 does not replace installed native verification. Keep this browser suite out of CI.
