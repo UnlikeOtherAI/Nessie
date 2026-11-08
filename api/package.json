@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/mcp-coding-session-tools.test.ts test/mcp-tool-scopes.test.ts",
+    "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/mcp-coding-session-tools.test.ts test/mcp-tool-scopes.test.ts test/mcp-oauth-rules.test.ts test/mcp-oauth-authorization-postgres.test.ts test/mcp-device-authorization.test.ts",
     "test:secret-vault-authority": "node --test --test-concurrency=1 --import tsx test/secret-vault-authority-postgres.test.ts test/secret-vault-authority-routes.test.ts test/infisical-vault.test.ts",
     "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-people.test.ts test/executor-session-realtime.test.ts",
     "test:site-agent-language": "node --test --import tsx test/site-agent-model-contract.test.ts",

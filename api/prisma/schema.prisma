@@ -12943,6 +12943,10 @@ enum AgentAccessScope {
   clients_send
   /// Drives registered site tools in an already-authorized hosted browser.
   website_tools
+  /// Read admitted coding conversations and resources; never grants execution.
+  coding_sessions_read
+  /// Direct admitted coding work; does not grant unrestricted history reads.
+  coding_sessions_execute
 }
 
 enum AgentAuthorizationStatus {

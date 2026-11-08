@@ -997,12 +997,13 @@ Source-only contract and adapter fixtures are described in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 The parent must register `test:coding-session-mcp` in the shared Turbo graph
 with `dependsOn: ["^build"]`, `cache: false` and `env: ["DATABASE_URL"]` before
-running the three new owning-package scripts. No dependency build may be skipped.
+running the four owning-package scripts. No dependency build may be skipped.
 
 With an allocated serial Maxis lane and `DATABASE_URL` exported, run
 `pnpm exec turbo run test:coding-session-mcp --filter=@nessie/executor-manage
---filter=@nessie/worker --filter=@nessie/api --concurrency=1`.
-Each script limits the test heap to 512 MiB. Build/typecheck prerequisites use
+--filter=@nessie/worker --filter=@nessie/api --filter=@nessie/admin --concurrency=1`.
+Use `NODE_OPTIONS=--max-old-space-size=512` for the test phase, including the
+admin runner's child process. Build/typecheck prerequisites use
 at most 5120 MiB. The public schema fixture joins the existing
 `test:t3-session-contracts --filter=@nessie/executor-protocol --concurrency=1`
 gate; its build consumes the original source package.
@@ -1010,5 +1011,21 @@ gate; its build consumes the original source package.
 The in-memory MCP SDK wire fixture proves registered adapter behavior against
 a synthetic gateway. It does not qualify live UOA authority, native custody,
 the broker's receipt transaction, retained source continuity or a real provider.
-All gates are authored and unrun in the MCP worker source checkpoint. Installed
-apps and browser UI are unchanged; they require no build for this tranche.
+The API task also covers OAuth scope parsing, each scope's real consent/token
+exchange/rotation/revoke, and device intersection without upgrading old requests.
+The admin task is render-free and checks all seven consent translations and
+independent read/execute summaries. Apply migration `20261108008000` and regenerate
+Prisma through the normal prerequisite graph before running the DB fixtures.
+
+The local-only `pnpm --filter @nessie/admin test:e2e:coding-session-consent`
+mounts the real existing decision panel and selection hook. Set
+`CODING_CONSENT_EVIDENCE_DIR` outside the checkout; it checks desktop/phone,
+both permissions initially off, independent selection, and an execute-only
+request without a read checkbox. It captures the two changed consent states.
+The fixture does not prove an authenticated OAuth/device journey; that manual
+flow and matching base/final screenshot evidence remain required. Run
+`pnpm lint:translations` in the combined qualification lane too.
+
+All gates and the browser journey are authored and unrun in the MCP worker source
+checkpoint. Installed apps are unchanged and require no native build. The new
+consent choices need browser verification before this tranche can be qualified.
