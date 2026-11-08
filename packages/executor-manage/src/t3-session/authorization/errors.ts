@@ -1,0 +1,16 @@
+export type T3EnvironmentErrorCode =
+  | 'T3_ENVIRONMENT_NOT_FOUND' | 'T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE'
+  | 'T3_ENVIRONMENT_SOURCE_MISMATCH' | 'T3_ENVIRONMENT_SOURCE_CONFLICT'
+  | 'T3_ENVIRONMENT_OFFLINE' | 'T3_ENVIRONMENT_SOURCE_UNAVAILABLE'
+  | 'T3_ENVIRONMENT_CAPTURE_INCOMPLETE' | 'T3_ENVIRONMENT_TRANSPORT_UNBOUND'
+  | 'T3_ENVIRONMENT_CREDENTIAL_STORE_UNBOUND' | 'T3_ENVIRONMENT_PUBLIC_URL_INVALID'
+  | 'T3_ENVIRONMENT_PROOF_MISMATCH' | 'T3_ENVIRONMENT_AUTHORITY_CHANGED'
+
+export class T3EnvironmentError extends Error {
+  constructor(readonly code: T3EnvironmentErrorCode) {
+    super(code)
+    this.name = 'T3EnvironmentError'
+  }
+}
+
+export const t3EnvironmentNotFound = (): never => { throw new T3EnvironmentError('T3_ENVIRONMENT_NOT_FOUND') }

@@ -55,6 +55,8 @@ import { requireFreshExecutorVerification } from './executor-fresh-verification.
 import { sendExecutorError } from './executor-route-errors.js'
 import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
 import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
+import { registerT3EnvironmentDirectoryRoutes } from './t3-environment-directory.js'
+import { registerT3EnvironmentAuthRoutes } from './t3-environment-auth.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
 import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
 import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './executor-leases.js'
@@ -90,6 +92,8 @@ export const registerExecutorRoutes = (
   registerExecutorLeaseRoutes(app, deps)
   registerExecutorCodingSessionRoutes(app, deps)
   registerExecutorSessionViewRoutes(app, deps)
+  registerT3EnvironmentDirectoryRoutes(app, deps)
+  registerT3EnvironmentAuthRoutes(app, deps)
   const {
     buildChannelRealtimeScopes,
     config,

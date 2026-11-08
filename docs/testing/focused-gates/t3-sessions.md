@@ -1,5 +1,15 @@
 # T3 session verification gates
 
+Environment directory/admission has the authored `test:t3-environment-authority`
+gate on `@nessie/executor-manage` and `@nessie/api`. Export an isolated migrated
+`DATABASE_URL`, `TZ=UTC`, `TURBO_CONCURRENCY=1`, then run `pnpm exec turbo run
+test:t3-environment-authority --filter=@nessie/executor-manage --filter=@nessie/api
+--concurrency=1`. Test processes cap their heap at 512 MiB; prerequisite builds
+remain declared and require the allocated serial resource window. This source
+tranche has not run the gate. See [environment admission](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md)
+for exact routes, fixtures, unavailable credential/broker prerequisites and the
+pending UI/WebMCP/internal/external MCP journey.
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor
