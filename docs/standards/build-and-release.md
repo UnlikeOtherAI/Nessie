@@ -150,7 +150,11 @@ Two packages install from pinned commits of private repositories: `@deep/agent`
 `@remember-ninja/learning` (`UnlikeOtherAI/remember.ninja`, in `@nessie/worker`
 and `@nessie/memory`). Both build their `dist` in their own `prepare` script
 during the install. Locally your own SSH access fetches them. CI and Docker
-fetch them over HTTPS with a separate credential for each repository:
+fetch them over HTTPS with the repository-specific credentials below.
+
+A lifecycle-disabled local install leaves those packages source-only. Use the
+[scoped pinned-source preparation](../testing/private-git-preparation.md) to
+produce their legitimate exports without enabling unrelated lifecycle hooks.
 
 | Repository secret | Recommended token | Install path |
 | --- | --- | --- |

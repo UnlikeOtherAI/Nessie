@@ -120,7 +120,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
 - **Private Git package access.** CI and Docker use `DEEP_AGENT_READ_TOKEN` and
   `REMEMBER_READ_TOKEN`, each a fine-grained Contents:Read token for its own repository,
-  never widened, committed or logged: [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies).
+  never widened, committed or logged: [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies). Lifecycle-disabled local installs use [scoped pinned-source preparation](docs/testing/private-git-preparation.md).
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 

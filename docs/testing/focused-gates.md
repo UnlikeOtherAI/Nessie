@@ -1,5 +1,9 @@
 # Focused verification gates
 
+Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
+The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
+it runs real compiler canaries without invoking package lifecycle hooks.
+
 Security secret subject references: [migration and authority boundary](security-secret-subjects.md).
 Run `test:secret-uoa-subject-authority --filter=@nessie/api --concurrency=1`
 through Turbo with an isolated migrated `DATABASE_URL`.
