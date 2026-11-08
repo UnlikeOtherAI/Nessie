@@ -466,5 +466,21 @@
     "childBalances": "Soldes des sous-comptes",
     "currency": "Devise",
     "parentBalances": "Compte parent · soldes par devise."
+  },
+  "receiptLines": {
+    "edit": "Modifier une ligne du reçu",
+    "add": "Ajouter une ligne au reçu",
+    "net": "Montant net des lignes",
+    "tax": "Taxe des lignes",
+    "total": "Total des lignes",
+    "documentTotal": "Total du document",
+    "returnToReceipt": "Retour au reçu"
+  },
+  "receiptPrecision": {
+    "yen": "Saisissez un montant entier en yens. Le JPY ne comporte pas de décimales.",
+    "dinar": "Saisissez au maximum trois décimales pour le KWD.",
+    "reviewAmount": "Vérifier le montant corrigé",
+    "checkAmount": "Vérifier le montant",
+    "savedAmount": "Montant enregistré : {{amount}}. Corrigez le montant saisi ; aucun arrondi automatique n’est appliqué."
   }
 }

@@ -466,5 +466,21 @@
     "childBalances": "Saldos de las subcuentas",
     "currency": "Moneda",
     "parentBalances": "Cuenta principal · saldos por moneda."
+  },
+  "receiptLines": {
+    "edit": "Editar línea del recibo",
+    "add": "Añadir línea al recibo",
+    "net": "Neto de las líneas",
+    "tax": "Impuesto de las líneas",
+    "total": "Total de las líneas",
+    "documentTotal": "Total del documento",
+    "returnToReceipt": "Volver al recibo"
+  },
+  "receiptPrecision": {
+    "yen": "Introduzca un importe entero en yenes. JPY no admite decimales.",
+    "dinar": "Introduzca como máximo tres decimales para KWD.",
+    "reviewAmount": "Revisar importe corregido",
+    "checkAmount": "Revisar importe",
+    "savedAmount": "Importe guardado: {{amount}}. Corrija el importe introducido; no se redondea nada automáticamente."
   }
 }
