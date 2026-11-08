@@ -163,3 +163,9 @@ try {
   await browser?.close()
   await server.close()
 }
+
+// Keep matching base/final captures in one bounded family reservation.
+if (base && passed) {
+  process.env.FINANCE_INVOICE_BASE = '0'
+  await import(`${import.meta.url}?paired-final=1`)
+}
