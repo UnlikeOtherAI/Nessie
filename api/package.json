@@ -192,7 +192,8 @@
     "test:finance-native-render": "node --test --test-concurrency=1 --import tsx \"test/finance-native-render*.test.ts\"",
     "test:finance-native-ledger": "node --test --test-concurrency=1 --import tsx test/finance-native-ledger-db.test.ts",
     "test:finance-native-rules": "node --test --test-concurrency=1 --import tsx test/finance-native-rules.test.ts",
-    "test:finance-native-access": "node --test --test-concurrency=1 --import tsx \"test/finance-native-access*.test.ts\""
+    "test:finance-native-access": "node --test --test-concurrency=1 --import tsx \"test/finance-native-access*.test.ts\"",
+    "test:finance-native-policy": "node --test --test-concurrency=1 --import tsx \"test/finance-native-policy*.test.ts\""
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

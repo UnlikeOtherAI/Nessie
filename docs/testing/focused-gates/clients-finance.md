@@ -14,6 +14,8 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:finance-money --filter=@nessie/schemas --filter=@nessie/api | Exact currency/line/correction/allocation calculations; no ledger/concurrency claim |
 | test:finance-books --filter=@nessie/schemas --filter=@nessie/xero-connect --filter=@nessie/api | Books declaration contracts, current Xero connection identity, policy/custody fences and PostgreSQL races |
 | test:ui:finance-books --filter=@nessie/admin | Local-only books declaration, private metadata, request-start expiry and retirement; never CI |
+| test:finance-native-policy --filter=@nessie/api --filter=@nessie/admin | Native valid-pair discovery, canonical selected-team policy, actual route/DB and render-free form cases |
+| test:ui:finance-native-policy --filter=@nessie/admin | Local-only Access rules native dialog, exact payload, reset/retry and team-retirement cases; never CI; see [native policies](../finance-native-policy.md) |
 | test:finance-native-access --filter=@nessie/api | Independent native resource actions, current human/delegated authority, policy/tool/run and success/error delivery fences; exclusive PostgreSQL required |
 | test:finance-native-rules --filter=@nessie/schemas --filter=@nessie/api | Versioned GB/CZ particulars, exact supported VAT/rounding and full/partial credit refusals; pure admission only |
 | test:finance-native-ledger --filter=@nessie/schemas --filter=@nessie/api | Strict native issuer/document/settlement contracts and isolated PostgreSQL storage invariants; candidate must be executed before canonical migration installation |
