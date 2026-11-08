@@ -56,5 +56,7 @@ const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Kelpie fixture root missing.')
 document.documentElement.dataset.theme = 'nessie'
 void initializeLocalization().then(() => createRoot(root).render(
-  <BrowserRouter><LocalBackProvider><KelpieNativeFixtureProvider><Fixture /></KelpieNativeFixtureProvider></LocalBackProvider></BrowserRouter>,
+  <BrowserRouter><LocalBackProvider>
+    <KelpieNativeFixtureProvider><Fixture /></KelpieNativeFixtureProvider>
+  </LocalBackProvider></BrowserRouter>,
 ))

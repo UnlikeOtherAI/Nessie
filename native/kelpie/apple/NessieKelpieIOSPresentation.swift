@@ -67,6 +67,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
         generation = UUID()
         if #available(iOS 27.0, *), let registration = accessory as? UISceneAccessoryRegistration {
             accessoryOwner?.unregisterSceneAccessory(registration)
+            externalScene = nil
         }
         accessory = nil
         accessoryOwner = nil
