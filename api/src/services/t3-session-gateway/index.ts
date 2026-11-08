@@ -4,6 +4,7 @@ import { registerT3EnvironmentRpc } from '../../routes/t3-environment-rpc.js'
 import type { T3GatewayIngress } from './contracts.js'
 
 export * from './contracts.js'
+export { createT3SessionGatewayIngress } from './ingress.js'
 export { dispatchT3Http, dispatchT3Finite, dispatchT3Stream, prepareT3RpcRequest,
   t3GatewayOperation, t3GatewayRequestPolicy, t3GatewayHttpOperation,
   isT3Method, isT3StreamRequest } from './dispatch.js'

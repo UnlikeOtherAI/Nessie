@@ -18,13 +18,15 @@ pending UI/WebMCP/internal/external MCP journey.
 
 `@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
 HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
-fixtures. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
+fixtures, plus real production-ingress rejection before service access. The application
+registration now mounts the actual credential/broker composition. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
 lists its production binding dependencies and unclaimed acceptance.
 The gate is authored but unrun under the source-only resource restriction.
 
 Parent integration must add `@nessie/api#test:t3-session-wire` to the root Turbo
 registry with `dependsOn: ["@nessie/executor-protocol#build",
-"@nessie/t3-session-source#build"]`, `env: ["DATABASE_URL"]` and `cache: false`.
+"@nessie/t3-session-source#build", "@nessie/executor-manage#build"]`,
+`env: ["DATABASE_URL"]` and `cache: false`.
 It must also reconcile the API lockfile importer for direct
 `@nessie/executor-protocol`, `@nessie/t3-session-source` and `effect@4.1.2`.
 No root lockfile or Turbo registry is edited by this worker.
