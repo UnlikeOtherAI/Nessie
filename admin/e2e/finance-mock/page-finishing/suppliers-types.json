@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@nessie/executor-protocol": ["../../../../executor/packages/protocol/src/index.ts"],
+      "@nessie/executor-protocol/*": ["../../../../executor/packages/protocol/src/*.ts"],
+      "@unlikeotherai/billing-statement-protocol": ["../../../../packages/billing-statement-protocol/src/index.ts"]
+    }
+  },
+  "include": ["../../../src/components/features/finance/FinanceMockScreen.tsx", "../../../test/finance-session-supplier-layout.test.ts"]
+}

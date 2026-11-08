@@ -9,6 +9,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
+import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { MONITORS } from './monitors'
 import { dashboardFixture } from './dashboard-fixture'
@@ -125,7 +126,7 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
   ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
     status: mode === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
-const entry = params.get('page') === 'dashboard' ? '/dev/dashboard' : params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
+const entry = params.get('page') === 'ci' ? '/dev/failing-ci' : params.get('page') === 'dashboard' ? '/dev/dashboard' : params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
   ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
@@ -287,6 +288,13 @@ const answer = (url: string, init?: RequestInit): unknown => {
       snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
       snapshot.os = 'windows'
     }
+    if (snapshot?.ci && params.get('ci') === 'clear') snapshot.ci.pullRequests = []
+    if (snapshot?.ci && params.get('ci') === 'truncated') snapshot.ci.truncated = true
+    if (snapshot?.ci && ['signed_out', 'unavailable'].includes(params.get('ci') ?? '') && id === STUDIO) {
+      snapshot.ci.status = params.get('ci') as 'signed_out' | 'unavailable'
+      snapshot.ci.pullRequests = []
+    }
+    if (snapshot?.ci && params.get('ci') === 'signed_out') snapshot.ci.pullRequests = []
     if (snapshot && params.get('accounts') === 'incomplete') snapshot.subscriptionsIncomplete = true
     if (snapshot && params.get('providerFailure')) snapshot.subscriptions = snapshot.subscriptions.map(subscription =>
       subscription.provider === params.get('providerFailure') ? { ...subscription, windows: [], status: 'signed_out' } : subscription)
@@ -366,6 +374,7 @@ const Fixture = () => {
       </div>
       <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevDashboardPage /></OverlayLayerProvider>}
             path="/dev/dashboard" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevComputerPage /></OverlayLayerProvider>}

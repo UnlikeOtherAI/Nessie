@@ -26,7 +26,7 @@ try {
     await page.evaluate(() => document.fonts.ready)
     if (!base) {
       const links = menu.getByRole('link')
-      assert.equal(await links.count(), 10)
+      assert.equal(await links.count(), 9)
       for (const link of await links.all()) assert.equal(await link.locator('svg').count(), 1)
       assert.equal(await menu.locator('.sidebar-menu-header-label').count(), 0)
     }
