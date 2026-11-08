@@ -135,7 +135,7 @@ signed-out/signed-in startup, two navigated tabs, agent connectivity, close with
 Nessie alive, account replacement, sign-out and recovery. Verify external-display
 handoff where hardware is available. Record exact revisions and concrete access,
 signing or hardware limits. A fixture, compile or process launch does not replace
-those flows. Installed native acceptance and screenshot review remain open. The Opus reviewer
+those flows. Installed native acceptance remains open. The Opus reviewer
 is unavailable until its weekly limit resets on 10 November at 03:00 London;
 the user approved a Codex screenshot reviewer on 8 November. That review inspected
 23 desktop, phone and native SDK screenshots at f052f05532.
@@ -364,3 +364,12 @@ agent session. Current installed, authenticated assistant → Browser → person
 review/submission → Back acceptance remains unclaimed, as do physical external
 displays and Store review. The already approved macOS screen/audio permission
 is not being requested again.
+
+At 2f55832b9d, Maxis passed the full affected API/worker/admin/mobile typecheck
+(86 Turbo tasks), the 43-task Kelpie gate (30 API, 18 runtime/database and five
+schema tests; no skips), and the worker build. The later 8e1fb05c change addresses
+only lint formatting, an equivalent local variable extraction and documentation;
+its focused lint reconciliation is recorded separately. The Codex screenshot
+review inspected all 12 after images at 2f55832b9d and six base images at
+932e783ced, with no remaining actionable copy or layout findings. That review
+does not establish installed native authentication or the handoff on a device.
