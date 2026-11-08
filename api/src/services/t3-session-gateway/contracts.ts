@@ -31,6 +31,9 @@ export interface T3GatewayBinding {
    * Input-aware admission is mandatory: vcs.listRefs with refresh === true needs
    * mutation admission and a durable-command-or-delivery receipt even though the
    * generic source ledger says none. A commandId supplies no authority by itself.
+   * Command initiation is protected broker context captured from the actual
+   * authenticated entrypoint. Never accept it from this original request, an
+   * operation-ID header or a tool argument; reads may omit initiation.
    */
   finite(request: T3FiniteRequest, signal: AbortSignal): Promise<T3FiniteReply>
   /** Pull-based bounded demand. return()/abort releases subscription and host credits. */
