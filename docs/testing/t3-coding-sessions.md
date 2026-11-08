@@ -153,6 +153,17 @@ and legacy hydration, exact provenance, safe privacy projection and capture
 generation/sequence. Its `e538dd9` mask-marker defect remains blocking; isolated
 `7567a431` does not qualify the importer. See the [source review](../reviews/2026-11-08-t04-retained-capture-source-review.md).
 
+The `t3/retained-session-privacy` source checkpoint classifies raw mask provenance
+before normalization and adds destination fixtures, but has not run its engine
+qualification. Capture's source descriptor carries `physicalRootKey`,
+`environmentId`, admitted root and layout/role; its watermark carries generation
+and captured source sequence. A future reviewed adapter maps the admitted
+physical root to `physicalSourceId` and retains that exact watermark on the target.
+Layout/version labels do not establish `upstreamRevision`; the physical-source
+producer must prove the actual revision independently. Unknown classification
+blocks the complete observation rather than dropping rows. No producer, gateway
+or parity comparator is implemented by this checkpoint.
+
 T07–T09 must provide the actual selected-team admitted Nessie mount and existing
 authorized read transport for `GET /api/orchestration/shell`, original archived
 and older-settled/family RPC reads, thread bounded/history/detail reads, turn-item

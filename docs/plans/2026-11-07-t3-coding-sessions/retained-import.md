@@ -1,6 +1,6 @@
 # T04 retained capture source checkpoint
 
-T04 is source implementation with a passing tiny synthetic gate, not an available
+T04 is an unqualified source implementation, not an available
 session runtime. It owns public `src/t3-session/{state,import,ownership}`, the
 focused `test/t3-session-import` fixtures, normal package privacy re-export and
 minimal dependency/gate registration. No private Prisma/schema, original-custody
@@ -26,14 +26,14 @@ read-only pending producer interfaces here; T04 neither integrates them nor adds
 a retained evidence kind. The private gitlink remains indexed at 5688c25.
 
 Capture uses supported readonly SQLite transactions, fixed original tables and
-codecs, the corrected registered structural privacy projector before secondary
+codecs, raw structural classification before normalization and privacy projection before secondary
 persistence, original state/read layers and actual legacy importer. New capture
 generations invalidate durable and process hydration caches. Local journal
 transactions retain conflicts, aliases and tombstones and fence stale completion.
 T07 must implement the same root/source serialization in the real PostgreSQL
 claim/publication boundary; local SQLite ordering is not that acceptance proof.
 
-On Maxis, Node 24.19.0, a single process capped at 512 MiB passed six source cases
+For the historical e538dd9 checkpoint on Maxis, Node 24.19.0, a single process capped at 512 MiB passed six source cases
 with zero skips: real supported readonly WAL snapshots and byte/schema retention,
 fixed-read exclusions, unsupported/half/unavailable/replaced source behavior,
 required callback admission/expiry/revocation/binding negatives, durable local
@@ -63,3 +63,51 @@ P03–P06 remain open overall. Run the authored original family/native-home fixt
 all integrated owner, gateway, provider and client bindings before claiming
 all-retained reachability or end-to-end completion. This tranche adds no UI;
 there are no changed rendered states or screenshots.
+
+## Privacy correction handoff
+
+The exclusive Maxis worktree is `C:\Users\ondre\.t3\worktrees\Nessie\t3-89dd6a07`,
+private/public branch `t3/retained-session-privacy`; the public checkout is its
+`executor` subdirectory. Base integration is `ec1201bc3413d1bfbb7929f432dbde343670cb1c`.
+The prior T04 worktree was not used for writes, dependencies or artifacts.
+ChatterBox tools were not exposed. No subagents were created.
+
+Recovery applies reviewed `7567a431` first, then T04 `e7f4e668` and `e538dd9` in
+the owned public branch. Private docs/gates recover `12ecdf3443` and `be3257337b`.
+The parent gitlink stays at `5688c25`; source checkpoints are not qualified pins.
+The correction is pushed as public `8c691c88fa713ea2e0eda162e36f4ff60ff416cd`;
+its recovered prerequisite commits are `bd1f9b9`, `39da8e6` and `1da5fab`.
+
+The correction classifies raw question masks with exact thread/request/question
+keys before original-codec normalization. It preserves public answer shapes and
+fails unknown/conflicting history explicitly. A complete projected validation
+pass precedes destination insertion; the original codecs, state/read services,
+legacy importer and event ordering remain in use. Runtime answers, defaults,
+option values/previews and embedded answers receive the same classification.
+The privacy manifest and normal-package composition expectation now include the
+reviewed initial-answer correction. Ordinary importer files stay outside the
+generated engine's authored-input registry; its registered entry owns the export.
+
+Added destination fixtures cover original capture, SQLite exports/main/WAL/journal,
+cache reads, replay and bounded exports, resume/refresh and explicit failure for
+unknown masks and bounded exhaustion. They are **unrun**. This checkout has no
+Turbo or installed dependencies, and the source-only lane forbids preparation.
+Only builtin syntax/type-erasure, manifest/commit/composition identity and
+whitespace checks ran. They do not establish that the privacy defect is fixed.
+
+Request PRIMARY qualification after T03C transfers the lane: prepare frozen
+dependencies in this worktree only, export the required `DATABASE_URL`, run the
+public `test:t3-session-import-source` gate, normal source/executor build and
+typecheck, `test:t3-session-engine`, then `test:t3-session-import`, sequentially.
+Use `--root-turbo-json=scripts/turbo.public.json --concurrency=1`; compilers retain
+the 5120 MiB ceiling and tests use 512 MiB. Repeat package/consumer/importer proof
+on the owned Node 22 interpreter and regenerate package provenance. No install,
+compiler, engine/DB gate, native/provider start or real personal history read ran.
+
+Capture returns admitted source metadata and `{ generation, sequence }`, where
+sequence is the source high-water before destination legacy hydration. The
+[parity producer contract](../../testing/t3-coding-sessions.md#independent-producer-contract)
+must bind physical root/environment to that watermark, the actual producer's
+qualified source revision, the privacy manifest and complete retained graph.
+Actual original-human/physical-source admission, installation coverage and the
+target gateway remain unbound; no current-login or inventory fallback is added.
