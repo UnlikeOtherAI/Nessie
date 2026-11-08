@@ -109,7 +109,7 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
       .some(record => record.reference.trim().toUpperCase() === reference.toUpperCase()))
     const draft: Invoice = { id, customerId: 'oak', reference, issued: '2026-11-04', due: '2026-11-18',
       currency: 'GBP', issuer: { ...b.settings }, status: 'draft', deleted: false,
-      credit: 0, creditReason: '', lastCreditId: undefined, cancellationReason: '', notes: '', history: [],
+      cancellationReason: '', notes: '', history: [],
       lines: [{ id: 'design', description: 'Design services', quantity: '1', price: '450.00', tax: '20% VAT' },
         { id: 'handbook', description: 'Printed handbook', quantity: '1', price: '60.00', tax: 'Zero rated' }] }
     session = updateBusiness(clearEditorFields(session), { selectedInvoiceId: id,

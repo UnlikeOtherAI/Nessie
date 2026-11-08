@@ -109,7 +109,8 @@
     "transferAccounts": "Elija una cuenta de destino distinta de la cuenta de origen.",
     "activeAccount": "Elija una cuenta activa.",
     "settingsYearStart": "Elija un mes y un día válidos para el inicio anual. El 29 de febrero no es una fecha de inicio anual válida.",
-    "invoiceReferenceClash": "Esta referencia de factura ya está en uso. Introduce otra referencia."
+    "invoiceReferenceClash": "Esta referencia de factura ya está en uso. Introduce otra referencia.",
+    "creditDocument": "Revisa la referencia de la nota de crédito, la fecha, el desglose fiscal y la factura original antes de confirmar."
   },
   "list": {
     "records": "Registros",
@@ -690,5 +691,26 @@
     "openingAnchor": "Saldo inicial de referencia: {{amount}} {{currency}}. Los movimientos anteriores sin conciliar siguen disponibles.",
     "chainReview": "Hay un extracto anterior pendiente de conciliación. Complételo primero para confirmar este saldo inicial."
   },
-  "creditInvoice": "Abonar factura"
+  "creditInvoice": "Abonar factura",
+  "creditDocuments": {
+    "reference": "Referencia de la nota de crédito",
+    "date": "Fecha de corrección",
+    "reviewed": "Desglose fiscal revisado",
+    "netReduction": "Reducción de la base imponible",
+    "taxReduction": "Reducción del impuesto",
+    "source": "Justificante (opcional)",
+    "original": "Factura original",
+    "originalDate": "Fecha de emisión original",
+    "originalTotal": "Total original",
+    "reason": "Motivo",
+    "netDifference": "Diferencia de la base imponible",
+    "taxDifference": "Diferencia del impuesto",
+    "totalDifference": "Diferencia total",
+    "inspect": "Ver nota de crédito {{reference}}",
+    "pendingHelp": "El desglose fiscal no se ha revisado. Esta nota de crédito registra el total acordado; revisa su tratamiento fiscal antes de usarla como documento de corrección fiscal.",
+    "referenceError": "Introduce una referencia única para la nota de crédito.",
+    "dateError": "Introduce una fecha de corrección válida, igual o posterior a la fecha de emisión original.",
+    "breakdownError": "Introduce reducciones no negativas de la base y del impuesto cuya suma coincida con el importe de la nota de crédito.",
+    "sourceError": "Elige un justificante disponible o deja el campo vacío."
+  }
 }

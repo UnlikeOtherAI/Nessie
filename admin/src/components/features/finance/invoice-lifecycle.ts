@@ -1,3 +1,4 @@
+import { commitCreditDocument, creditDocumentIssues, invoiceCreditMinor, prepareCreditDocument } from './credit-documents'
 import { invoiceForScreen } from './invoice-identity'
 import { financeField, type FinanceCommand, type FinanceTransition } from './finance-records'
 import { updateBusiness, minorUnits, invoiceTotals, settlements } from './business-model'
@@ -10,26 +11,23 @@ export const reduceInvoiceLifecycle = (command: FinanceCommand, transition: Fina
   const invoice = id ? b.invoices[id] : undefined
   if ((nodeId === 'button_1026' || nodeId === 'button_1027') && invoice) {
     const amount = minorUnits(financeField(session, screen, 'input_1023',
-      ((invoiceTotals(invoice).total - invoice.credit) / 100).toFixed(2)))
+      ((invoiceTotals(invoice).total - invoiceCreditMinor(session, invoice.id)) / 100).toFixed(2)))
     const reason = financeField(session, screen, 'input_1024', 'Project cancelled').trim()
-    if (!amount || amount > invoiceTotals(invoice).total - invoice.credit || !reason) {
+    if (!amount || amount > invoiceTotals(invoice).total - invoiceCreditMinor(session, invoice.id) || !reason) {
       return { session: updateBusiness(session, { error: 'credit' }), destination: screen }
     }
-    session = updateBusiness(session, { creditDraft: { id: `credit-${invoice.id}-${invoice.history.length}`, invoiceId: invoice.id, amount, reason },
-      error: undefined })
+    const draft = prepareCreditDocument(session, invoice, amount, reason)
+    const invalid = Object.keys(creditDocumentIssues(session, draft)).length > 0
+    session = updateBusiness(session, { creditDraft: draft, error: invalid ? 'creditDocument' : undefined })
+    if (invalid) destination = screen
   }
   if ((nodeId === 'button_1774' || nodeId === 'button_3292') && invoice) {
     const record = invoice
-    const credit = nodeId === 'button_3292' ? { id: 'full-credit-' + record.id, invoiceId: record.id,
-      amount: invoiceTotals(record).total - record.credit, reason: 'Full invoice credit' } : b.creditDraft
-    if (!credit || credit.invoiceId !== record.id || record.status !== 'issued' || record.lastCreditId === credit.id || credit.amount <= 0
-      || credit.amount > invoiceTotals(record).total - record.credit) {
-      return { session, destination: 'invoice' }
-    }
-    session = updateBusiness(session, { invoices: { ...b.invoices, [record.id]: { ...record,
-      credit: record.credit + credit.amount, creditReason: credit.reason, lastCreditId: credit.id,
-      history: [...record.history, `Credit · ${(credit.amount / 100).toFixed(2)} ${record.currency} · ${credit.reason}`] } },
-    error: undefined })
+    const credit = nodeId === 'button_3292' ? prepareCreditDocument(session, record,
+      invoiceTotals(record).total - invoiceCreditMinor(session, record.id), 'Full invoice credit') : b.creditDraft
+    if (!credit || credit.invoiceId !== record.id) return { session, destination: 'invoice' }
+    session = commitCreditDocument(session, credit)
+    if (session.records.business.error) destination = 'invoice_credit'
   }
   if (nodeId === 'button_1864' && invoice) {
     const record = invoice

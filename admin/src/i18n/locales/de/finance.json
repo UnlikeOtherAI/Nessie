@@ -109,7 +109,8 @@
     "transferAccounts": "Wählen Sie ein anderes Zielkonto als das Quellkonto.",
     "activeAccount": "Wählen Sie ein aktives Konto.",
     "settingsYearStart": "Wählen Sie einen gültigen Monat und Tag für den jährlichen Beginn. Der 29. Februar ist kein jährlich gültiges Startdatum.",
-    "invoiceReferenceClash": "Diese Rechnungsnummer wird bereits verwendet. Geben Sie eine andere Nummer ein."
+    "invoiceReferenceClash": "Diese Rechnungsnummer wird bereits verwendet. Geben Sie eine andere Nummer ein.",
+    "creditDocument": "Prüfen Sie vor der Bestätigung Gutschriftnummer, Datum, Steueraufteilung und ursprüngliche Rechnung."
   },
   "list": {
     "records": "Einträge",
@@ -690,5 +691,26 @@
     "openingAnchor": "Anfangssaldo: {{amount}} {{currency}}. Frühere nicht zugeordnete Buchungen stehen weiterhin zum Abgleich bereit.",
     "chainReview": "Ein früherer Kontoauszug muss abgeglichen werden. Schließen Sie ihn zuerst ab, um diesen Anfangssaldo zu bestätigen."
   },
-  "creditInvoice": "Rechnung gutschreiben"
+  "creditInvoice": "Rechnung gutschreiben",
+  "creditDocuments": {
+    "reference": "Gutschriftnummer",
+    "date": "Korrekturdatum",
+    "reviewed": "Steueraufteilung geprüft",
+    "netReduction": "Minderung des Nettobetrags",
+    "taxReduction": "Steuerminderung",
+    "source": "Beleg (optional)",
+    "original": "Ursprüngliche Rechnung",
+    "originalDate": "Ursprüngliches Rechnungsdatum",
+    "originalTotal": "Ursprünglicher Gesamtbetrag",
+    "reason": "Grund",
+    "netDifference": "Nettodifferenz",
+    "taxDifference": "Steuerdifferenz",
+    "totalDifference": "Gesamtdifferenz",
+    "inspect": "Gutschrift {{reference}} anzeigen",
+    "pendingHelp": "Die Steueraufteilung wurde nicht geprüft. Diese Gutschrift erfasst den vereinbarten Gesamtbetrag. Prüfen Sie die steuerliche Behandlung, bevor Sie sie als steuerlichen Korrekturbeleg verwenden.",
+    "referenceError": "Geben Sie eine eindeutige Gutschriftnummer ein.",
+    "dateError": "Geben Sie ein gültiges Korrekturdatum ein, das nicht vor dem ursprünglichen Rechnungsdatum liegt.",
+    "breakdownError": "Geben Sie nichtnegative Netto- und Steuerminderungen ein, deren Summe dem Gutschriftbetrag entspricht.",
+    "sourceError": "Wählen Sie einen verfügbaren Beleg oder lassen Sie das Feld leer."
+  }
 }

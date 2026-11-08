@@ -1,3 +1,4 @@
+import { invoiceCreditReason } from './credit-documents'
 import { invoiceForScreen } from './business-projection'
 import { invoiceStatus, invoiceTotals, minorUnits, movementAllocationBalance, settlements } from './business-model'
 import { financeButton, financeField, financeMoney, financeParagraph, mapFinanceScreen,
@@ -127,7 +128,7 @@ export const projectPaymentTask = (source: MockScreen, id: string, session: Fina
     rows.push(help('allocationHelp'))
   } else rows.push(help(refund ? review && id !== 'paid_refund_new' ? 'existingRefundHelp' : 'refundHelp'
     : review && movement ? 'existingPaymentHelp' : 'paymentHelp'))
-  for (const [key, value] of Object.entries({ notes: record.notes, reason: record.creditReason })) {
+  for (const [key, value] of Object.entries({ notes: record.notes, reason: invoiceCreditReason(session, record.id) })) {
     if (value) rows.push(financeParagraph(`payment-saved-${key}`, value))
   }
   let screen = replaceFinanceBody(source, [...rows, ...controls])

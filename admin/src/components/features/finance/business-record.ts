@@ -1,3 +1,4 @@
+import { invoiceCreditMinor } from './credit-documents'
 import { financeField, financeMoney, type FinanceCommand, type FinanceSession,
   type FinanceTransition } from './finance-records'
 import { invoiceStatus, invoiceTotals, settlements, updateBusiness, selectInvoice } from './business-model'
@@ -24,7 +25,7 @@ export const businessFieldValues = (screen: string, session: FinanceSession): Re
   ...screen === 'agent_send' ? { input_1715: `Please find invoice ${selectInvoice(session, invoiceEditorId(session)).reference}`
     + ` attached, due ${selectInvoice(session, invoiceEditorId(session)).due}.` } : {},
   ...screen === 'invoice_credit' ? { input_1023: ((invoiceTotals(selectInvoice(session, invoiceForScreen(screen, session)!)).total
-    - selectInvoice(session, invoiceForScreen(screen, session)!).credit) / 100).toFixed(2) } : {},
+    - invoiceCreditMinor(session, invoiceForScreen(screen, session)!)) / 100).toFixed(2) } : {},
 })
 export const setBusinessField = (session: FinanceSession, screen: string, id: string,
   value: string): FinanceSession | undefined =>

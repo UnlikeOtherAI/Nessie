@@ -1,3 +1,4 @@
+import { invoiceCreditReason } from './credit-documents'
 import { invoiceForScreen } from './invoice-identity'
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { agentCan, actorForScreen, agentComposer, agentConversation, defaultExportDraft, withAgent,
@@ -144,7 +145,8 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
     const draft = session.records.business.creditDraft
     session = setContext(session, { kind: 'credit', origin: 'agent_credit', invoice, label: invoice.reference,
       credit: { amount: draft?.amount ?? invoiceTotals(invoice).total - balance.credit,
-        paid: balance.paid, reason: draft?.reason ?? invoice.creditReason, currency: invoice.currency } })
+        paid: balance.paid, reason: draft?.reason ?? invoiceCreditReason(session, invoice.id),
+        currency: invoice.currency } })
   }
   if (destination === 'agent_review' && !['agent_result', 'agent_review'].includes(screen)
     || destination === 'agent_review_queue' && screen !== 'agent_review_queue') {

@@ -1,3 +1,5 @@
+import { creditDocumentFieldErrors } from './credit-document-presentation'
+import { invoiceCreditMinor } from './credit-documents'
 import { invoiceForScreen } from './invoice-identity'
 import { financeField, financeMoney, mapFinanceScreen, replaceFinanceBody, type FinanceSession } from './finance-records'
 import { invoiceTotals, minorUnits, selectInvoice, settlements } from './business-model'
@@ -39,6 +41,7 @@ export const invoiceDeliveryFieldErrors = (screen: string, session: FinanceSessi
   const b = session.records.business
   const value = (id: string, fallback = '') => financeField(session, screen, id, fallback)
   const errors: Record<string, string> = {}
+  if (screen === 'invoice_credit' && b.error === 'creditDocument') return creditDocumentFieldErrors(session)
   if (screen === 'invoice_settings' && b.error === 'invoiceHeader') {
     if (!value('input_2473', b.settings.input_2473).trim()) errors.input_2473 = 'businessNameRequired'
     if (!value('input_2478', b.settings.input_2478).trim()) errors.input_2478 = 'prefixRequired'
@@ -49,7 +52,7 @@ export const invoiceDeliveryFieldErrors = (screen: string, session: FinanceSessi
   }
   if (screen === 'invoice_credit' && b.error === 'credit') {
     const record = selectInvoice(session, invoiceForScreen(screen, session)!)
-    const remaining = invoiceTotals(record).total - record.credit
+    const remaining = invoiceTotals(record).total - invoiceCreditMinor(session, record.id)
     const amount = minorUnits(value('input_1023', (remaining / 100).toFixed(2)))
     if (!amount || amount > remaining) errors.input_1023 = 'creditAmountRequired'
     if (!value('input_1024', 'Project cancelled').trim()) errors.input_1024 = 'reasonRequired'
@@ -139,15 +142,21 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
     const record = selectInvoice(session, invoiceForScreen(id, session)!)
     const money = (amount: number) => financeMoney(amount / 100, record.currency)
     const balance = settlements(session, record.id)
+    const done = balance.credit >= balance.total
+    const creditControls = ['invoice_cancel', 'invoice_credit', 'invoice_credit_review'].includes(id)
+      ? flatten(body(authored), { ...session, state: { ...session.state, invoice_014_credited: done } }) : nodes
+    const creditActions = ['invoice_cancel', 'invoice_credit', 'invoice_credit_review'].includes(id)
+      ? creditControls.filter(node => node.component === 'button'
+        && ['button_1020', 'button_1021', 'button_1026', 'button_1027',
+          'button_1774', 'button_1775', 'button_4011', 'button_4007'].includes(node.id)) : actions
     const key = id === 'invoice_015_cancel' ? 'cancelTitle' : id === 'invoice_cancel' ? 'creditOrCancelTitle'
       : id === 'invoice_credit' ? 'creditTitle' : 'reviewCreditTitle'
     const explanation = id === 'invoice_015_cancel' ? text('paragraph_1862', 'cancelHelp', undefined, 'warning')
       : id === 'invoice_cancel' ? text('alert_2440', 'creditHelp', undefined, 'info')
         : text(id === 'invoice_credit' ? 'paragraph_1025' : 'paragraph_1773', 'creditHelp')
-    const fields = nodes.filter(node => ['input_1023', 'input_1024', 'input_1863'].includes(node.id)).map(node => ({
+    const fields = creditControls.filter(node => ['input_1023', 'input_1024', 'input_1863'].includes(node.id)).map(node => ({
       ...node, props: { ...node.props, ...errors[node.id] ? { errorKey: errors[node.id] } : {} },
     }))
-    const done = balance.credit > 0
     return replaceFinanceBody(title(projected, key, record.reference), [
       ...context, ...done ? [text('invoice-credit-recorded', 'creditRecorded')] : [explanation],
       ...id === 'invoice_cancel' ? [{ id: 'invoice-cancel-paid', component: 'table',
@@ -156,7 +165,7 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
           rows: [{ labelKey: 'agentTasks.paid', value: money(balance.paid) }] } }] : [],
       ...fields, ...id === 'invoice_credit_review' && b.creditDraft && !done
         ? [text('business-credit-review', 'creditReview', { amount: money(b.creditDraft.amount), reason: b.creditDraft.reason })] : [],
-      group('invoice-decision-actions', actions),
+      group('invoice-decision-actions', creditActions),
     ])
   }
   if (['invoice_pdf_request', 'invoice_issued_pdf_request', 'invoice_pdf_ready', 'invoice_issued_pdf_ready'].includes(id)) {

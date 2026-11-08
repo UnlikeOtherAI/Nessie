@@ -1,3 +1,4 @@
+import { creditedInvoiceFixture } from './support/finance-credit-fixture'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -265,8 +266,7 @@ test('reallocation frees only the reviewed amount and cannot detach cash support
   assert.equal(settlements(session, 'inv014').paid, 0)
   assert.equal(movementAllocationBalance(session, 'oak014').unallocated, 25000)
   assert.equal(financeMovement(session, 'oak014')?.amount, '450.00')
-  const refunded = initial()
-  refunded.records.business.invoices.inv014.credit = 120000
+  const refunded = creditedInvoiceFixture(initial(), 120000)
   refunded.records.business.allocations.refunded = { id: 'refunded', recordId: 'inv014', kind: 'refund',
     movementId: 'oak-refund450', amount: 45000, linked: true }
   const result = act(refunded, 'invoice_payment', 'finance-unlink-invoice-payment', 'invoice_payment').session

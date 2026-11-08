@@ -96,6 +96,11 @@ New invoices retain separate document IDs, editors and previews. Their addresses
 carry that identity through review, payment, credit and delivery; Save and Issue
 reject duplicate references. A paid invoice can open the amount/reason credit
 editor, and each deleted draft can be restored from the invoice list.
+Credits are separate numbered documents with retained original invoice facts,
+dates, reasons and signed differences; obligation balances derive from those
+documents. Reviewed net/tax reductions must add up to the credit total. An
+unreviewed tax breakdown remains explicit in review and History. A credit does
+not create a cash refund or establish statutory validity.
 Transfers use an atomic paired writer, including fees and scheduled occurrences.
 Completed statements protect their account period from late writes; explicit
 reopening preserves completion history and reopens later statements in that

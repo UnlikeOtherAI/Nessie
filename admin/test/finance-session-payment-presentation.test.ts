@@ -1,3 +1,4 @@
+import { creditedInvoiceFixture } from './support/finance-credit-fixture'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -46,7 +47,7 @@ test('payment review reads its immutable draft and ignores another task on the s
 
 test('refund result reads the committed allocation and original cash rather than an edited draft', () => {
   let session = initial()
-  session.records.business.invoices.inv014.credit = 120000
+  session = creditedInvoiceFixture(session, 120000)
   session = commitSettlement(session, { id: 'new-customer_refund-1', recordId: 'inv014', amount: '123.45',
     date: '2026-11-06', account: 'Reserve bank', accountId: 'reserve', currency: 'GBP', kind: 'refund' })
   session.records.business.settlement = { ...session.records.business.settlement!, amount: '999.99', account: 'Main account' }
@@ -101,7 +102,7 @@ test('fully paid credited invoices expose the authored refund choices without co
   assert.equal(view('customer_refund', session).some(node => node.id === 'payment-refund-options'), false)
   session = commitSettlement(session, { id: 'paid-remainder', recordId: 'inv014', amount: '750.00',
     date: '2026-11-04', account: 'Main account', accountId: 'main', currency: 'GBP', kind: 'payment' })
-  session.records.business.invoices.inv014.credit = 120000
+  session = creditedInvoiceFixture(session, 120000)
   const before = structuredClone(session)
   const entry = view('customer_refund', session).find(node => node.id === 'payment-refund-options')!
   assert.deepEqual(entry.interaction, [{ type: 'navigation', targetRoute: 'paid_refund_pick' }])

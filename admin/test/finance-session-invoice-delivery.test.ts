@@ -1,3 +1,4 @@
+import { invoiceCreditMinor } from '../src/components/features/finance/credit-documents'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -51,7 +52,7 @@ test('credit rejection is attached to the amount or reason without consuming the
     session.fields[`invoice_credit:${field}`] = value!
     const result = execute(session, 'invoice_credit', 'button_1026')
     assert.equal(result.destination, 'invoice_credit')
-    assert.equal(result.session.records.business.invoices.inv014.credit, 0)
+    assert.equal(invoiceCreditMinor(result.session, 'inv014'), 0)
     assert.equal(node(field!, project('invoice_credit', result.session)).props?.errorKey, `invoicePresentation.${key}`)
   }
 })
@@ -69,7 +70,7 @@ test('Edit credit remains a workflow action rather than the dialog dismissal', (
   assert.ok(compact.actions.some(node => node.id === 'button_1775'))
   const edit = execute(session, 'invoice_credit_review', 'button_1775')
   assert.equal(edit.destination, 'invoice_credit')
-  assert.equal(edit.session.records.business.invoices.inv014.credit, 0)
+  assert.equal(invoiceCreditMinor(edit.session, 'inv014'), 0)
   assert.equal(edit.session.records.business.creditDraft?.amount, 10000)
 })
 

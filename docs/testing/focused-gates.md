@@ -5,6 +5,8 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
+Finance numbered credit documents: the same `test:finance-session` Turbo gate and local mutex-protected
+`admin/e2e/finance-mock/post-fix/credit-documents.ps1`; see [contracts and evidence](finance-mock/completeness-20261107/post-fix/implementation/05-credit-documents.md).
 Finance invoice identity: the same `test:finance-session` Turbo gate and local mutex-protected
 `admin/e2e/finance-mock/post-fix/invoice-identity.ps1`; see [contracts and evidence](finance-mock/completeness-20261107/post-fix/implementation/01-invoice-identity-recovery.md).
 Finance ledger integrity: the same `test:finance-session` Turbo gate and local mutex-protected
