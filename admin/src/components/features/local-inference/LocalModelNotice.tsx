@@ -23,7 +23,7 @@ export const LocalModelNotice = ({ option, teamAgent = false }: LocalModelNotice
   const hosts = useLocalInferenceHosts()
   const personalPlan = option.source === 'personal_plan'
   const host = hosts.data?.hosts.find((candidate) => candidate.id === option.localInferenceHostId
-    && candidate.role === (personalPlan ? 'chatgpt' : 'local_weights'))
+    && candidate.role === (personalPlan ? 'chatgpt' : option.localCliEngine ? 'local_cli' : 'local_weights'))
   const disclosure = personalPlan
     ? <div className="grid gap-1.5">
       <Notice tone="neutral">{t('localInference.personalPlanDisclosure')}</Notice>

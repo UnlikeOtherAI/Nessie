@@ -23,6 +23,11 @@
   },
   "cost": "Kosten: {{level}} von 5",
   "runsOn": "Läuft mit {{model}} · {{provider}}",
+  "cliEngine": {
+    "onComputer": "{{engine}} auf {{computer}}",
+    "detail": "Nutzt die Anmeldung und das Abo auf diesem Computer. Anfragen gehen an {{company}}.",
+    "signedOut": "Abgemeldet. Starten Sie {{program}} auf diesem Computer, um sich anzumelden."
+  },
   "picker": {
     "currentModel": "Aktuelles Modell",
     "noneAvailable": "Keine der Modelloptionen Ihrer Organisation kann gerade verwendet werden. Wenden Sie sich an einen Administrator."

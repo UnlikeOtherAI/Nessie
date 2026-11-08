@@ -1,4 +1,6 @@
+import { LOCAL_CLI_ENGINES } from '@nessie/schemas'
 import type { AgentModelOption } from '../../../../lib/api-client'
+import type { Translate } from '../../model-tiers/tier-copy'
 
 export const modelOptionKey = (
   option: Pick<AgentModelOption, 'localInferenceHostId' | 'modelSubscriptionId' | 'model' | 'provider'>,
@@ -20,11 +22,16 @@ export const modelFundingLabel = (option: AgentModelOption): string =>
   option.fundingTeamName && option.fundingOwnerName
     ? `${option.fundingTeamName} (${option.fundingOwnerName})` : option.fundingOwnerName ?? ''
 
-export const modelOptionLabel = (option: AgentModelOption): string => {
-  const model = option.source === 'personal_plan' ? option.displayName
+/** Claude Code or Codex on one of the person's computers: "Claude Code on Mac mini". */
+export const cliEngineOptionTitle = (option: AgentModelOption, t: Translate): string | null =>
+  option.localCliEngine && option.localComputerLabel
+    ? t('cliEngine.onComputer', { engine: option.displayName, computer: option.localComputerLabel }) : null
+
+export const modelOptionLabel = (option: AgentModelOption, t: Translate): string => {
+  const model = cliEngineOptionTitle(option, t) ?? (option.source === 'personal_plan' ? option.displayName
     : option.source === 'subscription' && option.fundingOwnerName
     ? option.providerDisplayName
-    : option.displayName === option.model ? option.model : `${option.displayName} (${option.model})`
+    : option.displayName === option.model ? option.model : `${option.displayName} (${option.model})`)
   const funding = modelFundingLabel(option)
   return funding ? `${model} — ${funding}` : model
 }
@@ -32,8 +39,12 @@ export const modelOptionLabel = (option: AgentModelOption): string => {
 // The model id repeats under the display name because that is the string the
 // run actually sends to Ledger; the catalogue description follows it when the
 // provider ships one.
-export const modelOptionSubtitle = (option: AgentModelOption): string =>
-  option.source === 'personal_plan' ? option.providerDisplayName :
+export const modelOptionSubtitle = (option: AgentModelOption, t: Translate): string =>
+  option.source === 'personal_plan' ? option.providerDisplayName
+  // Its prompts leave the computer for the provider's cloud, under the owner's own plan.
+  : option.localCliEngine ? option.selectionDisabled
+    ? t('cliEngine.signedOut', { program: LOCAL_CLI_ENGINES[option.localCliEngine].program })
+    : t('cliEngine.detail', { company: LOCAL_CLI_ENGINES[option.localCliEngine].company }) :
   [
     option.source === 'subscription' || option.displayName !== option.model ? option.model : undefined,
     option.description,
@@ -87,6 +98,7 @@ export const modelOptionSearchText = (option: AgentModelOption): string =>
     option.providerDisplayName,
     option.description ?? '',
     option.accountLabel ?? '',
+    option.localComputerLabel ?? '',
     modelFundingLabel(option),
   ]
     .join(' ')

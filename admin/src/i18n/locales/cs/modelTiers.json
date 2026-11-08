@@ -23,6 +23,11 @@
   },
   "cost": "Cena: {{level}} z 5",
   "runsOn": "Běží na {{model}} · {{provider}}",
+  "cliEngine": {
+    "onComputer": "{{engine}} na počítači {{computer}}",
+    "detail": "Používá přihlášení a předplatné na tom počítači. Zadání odcházejí do {{company}}.",
+    "signedOut": "Odhlášeno. Přihlaste se na tom počítači spuštěním {{program}}."
+  },
   "picker": {
     "currentModel": "Aktuální model",
     "noneAvailable": "Žádnou z voleb modelu vaší organizace teď nelze použít. Obraťte se na správce."

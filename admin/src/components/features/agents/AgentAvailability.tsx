@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { LOCAL_CLI_ENGINES, localCliEngineOfModelName } from '@nessie/schemas'
 import { useAgentAvailability } from '../../../facades/agents/hooks'
 import { PresenceBadge } from '../../primitives/PresenceBadge'
 
@@ -55,12 +56,25 @@ export const AgentAvailability = ({
     : state === 'offline' && value?.reason === 'not_shared' ? 'notShared'
     : state === 'online' && value?.reason === 'busy' ? 'busy'
     : state === 'online' && value?.inference?.sharedWithTeam ? 'shared' : state
-  const label = t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
-    { computer: value?.inference?.computerLabel })
+  // Claude Code or Codex on a computer says which, and what stops it there.
+  const cliEngine = localCliEngineOfModelName(value?.inference?.modelName)
+  const cliShown = cliEngine && shown !== 'reselect' && shown !== 'notShared'
+    ? state === 'online' ? shown === 'busy' ? 'busy' : 'online'
+      : state === 'offline' && value?.reason && ['turned_off', 'signed_out', 'paused'].includes(value.reason)
+        ? value.reason : state
+    : null
+  const label = cliEngine && cliShown
+    ? t(`availability.cli.${cliShown}`, { computer: value?.inference?.computerLabel,
+      engine: LOCAL_CLI_ENGINES[cliEngine].label, program: LOCAL_CLI_ENGINES[cliEngine].program })
+    : t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
+      { computer: value?.inference?.computerLabel })
   // A built-in's local model is the reader's own private choice (the read is
   // scoped to them), so they repair it even though they cannot edit the agent.
-  // Sharing is the computer owner's switch, not something the agent's settings can repair.
-  const repair = (!compact || repairInCompact) && state !== 'online' && (canRepair || systemManaged) && shown !== 'notShared'
+  // Sharing is the computer owner's switch, not something the agent's settings can repair,
+  // and neither is a CLI that is paused, turned off or signed out on its computer.
+  const fixedOnComputer = cliShown === 'turned_off' || cliShown === 'signed_out' || cliShown === 'paused'
+  const repair = (!compact || repairInCompact) && state !== 'online' && (canRepair || systemManaged)
+    && shown !== 'notShared' && !fixedOnComputer
 
   return (
     <span className={[

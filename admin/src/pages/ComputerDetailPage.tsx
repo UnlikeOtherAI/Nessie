@@ -162,6 +162,8 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
 
       {panel === 'models' ? <Dialog onClose={() => setPanel(null)} open title={t('modelsDialog')}>
         <LocalInferenceHostStatus confirmInDialog empty={<p>{t('modelsNone')}</p>} executorId={executorId} />
+        {/* Claude Code and Codex its owner made available on the computer. */}
+        <LocalInferenceHostStatus confirmInDialog empty={null} executorId={executorId} role="local_cli" />
         <PersonalChatgptSection executorId={executorId} inDialog />
       </Dialog> : null}
       {panel === 'device' ? <Dialog onClose={() => setPanel(null)} open size="lg" title={t('deviceDialog')}>

@@ -11,6 +11,11 @@ import {
   orderModelOptionsForPicker,
   readTypedQuery,
 } from '../src/components/features/agents/designer/model-options.js'
+import { pickerRows } from '../src/components/features/agents/designer/model-picker-rows.js'
+
+/** Echoes the key and its values, so a test sees which words and names a label asked for. */
+const t = (key: string, values: Record<string, unknown> = {}): string =>
+  [key, ...Object.entries(values).map(([name, value]) => `${name}=${String(value)}`)].join(' ')
 
 const option = (
   overrides: Partial<Parameters<typeof modelOptionLabel>[0]>,
@@ -52,12 +57,12 @@ test('a blank query keeps the catalogue order untouched', () => {
 
 test('the subtitle carries the model id and description, falling back to the provider', () => {
   assert.equal(
-    modelOptionSubtitle(option({ description: 'Fast chat model.' })),
+    modelOptionSubtitle(option({ description: 'Fast chat model.' }), t),
     'gpt-5-mini — Fast chat model.',
   )
-  assert.equal(modelOptionSubtitle(option({})), 'gpt-5-mini')
+  assert.equal(modelOptionSubtitle(option({}), t), 'gpt-5-mini')
   assert.equal(
-    modelOptionSubtitle(option({ displayName: 'gpt-5-mini' })),
+    modelOptionSubtitle(option({ displayName: 'gpt-5-mini' }), t),
     'OpenAI',
   )
 })
@@ -151,8 +156,8 @@ test('a personal ChatGPT selection leads its own plans and saves only its exact 
       profileId: '22222222-2222-4222-8222-222222222222', accountGeneration: 1, consentRevision: 1 } })
   const ledger = option({})
   assert.deepEqual(orderModelOptionsForPicker([ledger, personal]), [personal, ledger])
-  assert.equal(modelOptionLabel(personal), 'GPT-6.1 Sol')
-  assert.equal(modelOptionSubtitle(personal), 'ChatGPT')
+  assert.equal(modelOptionLabel(personal, t), 'GPT-6.1 Sol')
+  assert.equal(modelOptionSubtitle(personal, t), 'ChatGPT')
   assert.deepEqual(modelSelectionUpdate(personal, 'new-personal-binding', 'old-binding'), {
     localInferenceBindingId: 'new-personal-binding',
   })
@@ -160,8 +165,8 @@ test('a personal ChatGPT selection leads its own plans and saves only its exact 
 })
 
 test('the field label repeats the model id only when it differs from the name', () => {
-  assert.equal(modelOptionLabel(option({})), 'GPT-5 mini (gpt-5-mini)')
-  assert.equal(modelOptionLabel(option({ displayName: 'gpt-5-mini' })), 'gpt-5-mini')
+  assert.equal(modelOptionLabel(option({}), t), 'GPT-5 mini (gpt-5-mini)')
+  assert.equal(modelOptionLabel(option({ displayName: 'gpt-5-mini' }), t), 'gpt-5-mini')
 })
 
 test('the picker leads with a person’s own subscriptions, order otherwise intact', () => {
@@ -233,4 +238,19 @@ test('switching away from local preserves the selected personal plan or explicit
   assert.deepEqual(modelSelectionUpdate(option({}), 'old-binding', 'old-binding'), {
     model: 'gpt-5-mini', provider: 'openai', modelSubscriptionId: null,
   })
+})
+
+test('Claude Code on a computer is named for the engine and the computer, and says where prompts go', () => {
+  const cli = option({ displayName: 'Claude Code', model: 'cli:claude-code', provider: 'local/ollama',
+    providerDisplayName: 'Claude Code', source: 'local', localCliEngine: 'claude-code', localComputerLabel: 'Mac mini',
+    localInferenceHostId: '00000000-0000-4000-8000-000000000001', localManifestDigest: 'a'.repeat(64) })
+  assert.equal(modelOptionLabel(cli, t), 'cliEngine.onComputer engine=Claude Code computer=Mac mini')
+  assert.equal(modelOptionSubtitle(cli, t), 'cliEngine.detail company=Anthropic')
+  // The raw model id never reaches the person.
+  assert.doesNotMatch(modelOptionLabel(cli, t), /cli:claude-code/)
+  const signedOut = { ...cli, selectionDisabled: true }
+  assert.equal(modelOptionSubtitle(signedOut, t), 'cliEngine.signedOut program=claude')
+  // A signed-out engine stays among the person's own computers, not under "Current model".
+  const rows = pickerRows([option({}), signedOut], null, null)
+  assert.deepEqual(rows.map((row) => [row.lane, row.option.model]), [['local', 'cli:claude-code'], ['ledger', 'gpt-5-mini']])
 })

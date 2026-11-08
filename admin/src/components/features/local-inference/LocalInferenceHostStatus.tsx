@@ -13,6 +13,7 @@ import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { QueryState } from '../../shared/QueryState'
+import { LOCAL_CLI_ENGINES, localCliEngineOfModelName } from '@nessie/schemas'
 import { PersonalPlanUsage } from './PersonalPlanUsage'
 
 type LocalInferenceHostStatusProps = {
@@ -44,7 +45,11 @@ export const LocalInferenceHostStatus = ({
   const capacity = useLocalInferenceCapacity()
   const [actionError, setActionError] = useState<string | null>(null)
   const [revokeTarget, setRevokeTarget] = useState<LocalInferenceHost | null>(null)
-  const sourceWords = role === 'chatgpt' ? 'localInference.chatgpt' : 'localInference.host'
+  const sourceWords = role === 'chatgpt' ? 'localInference.chatgpt'
+    : role === 'local_cli' ? 'localInference.cli' : 'localInference.host'
+  // Claude Code or Codex: the one model its host reports says which and whether it is signed in.
+  const cliModel = (host: LocalInferenceHost) => host.models[0]
+  const cliEngine = (host: LocalInferenceHost) => localCliEngineOfModelName(cliModel(host)?.name)
   const hostCopy = (host: LocalInferenceHost): string => {
     if (host.status === 'revoked') return t('localInference.host.revoked')
     if (host.status === 'needs_rebinding') return t('localInference.host.needsRebinding')
@@ -54,16 +59,30 @@ export const LocalInferenceHostStatus = ({
     if (host.availability === 'offline') return t('localInference.host.offline')
     if (role === 'chatgpt') return host.models.length === 0
       ? t('localInference.personalPlanUnavailable') : agentT('availability.chatgpt.online')
+    if (role === 'local_cli') {
+      const engine = cliEngine(host)
+      if (!engine) return t('localInference.cli.notInstalled')
+      return cliModel(host)?.cliEngineState === 'ready'
+        ? t('localInference.cli.ready', { company: LOCAL_CLI_ENGINES[engine].company })
+        : t('localInference.cli.signedOut', { program: LOCAL_CLI_ENGINES[engine].program })
+    }
     return host.models.length === 0
       ? t('localInference.host.onlineNoModels')
       : t('localInference.host.onlineReady')
   }
   // Until the computers list answers, the row names nothing rather than the
   // placeholder its host was enrolled with.
-  const hostName = (host: LocalInferenceHost): string | null => host.transport === 'desktop'
+  const computerName = (host: LocalInferenceHost): string | null => host.transport === 'desktop'
     ? t('localOllama.desktopLabel')
     : computers.isPending ? null
       : computers.data?.find((computer) => computer.id === host.executorId)?.label ?? host.displayLabel
+  const hostName = (host: LocalInferenceHost): string | null => {
+    const computer = computerName(host)
+    // "Claude Code on Mac mini", or with the account its owner named: "Claude Code · Work on Mac mini".
+    return role === 'local_cli' && computer !== null
+      ? t('localInference.cli.name', { engine: cliModel(host)?.displayName ?? host.displayLabel, computer })
+      : computer
+  }
   const availabilityLabel = (host: LocalInferenceHost): string => host.availability === 'online'
     ? t('localInference.host.onlineLabel')
     : host.availability === 'offline' ? t('localInference.host.offlineLabel') : t('localInference.host.unknownLabel')

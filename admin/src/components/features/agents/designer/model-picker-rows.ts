@@ -3,6 +3,7 @@ import type { ModelTier } from '../../../../facades/inference-models/model-tiers
 import type { OfferedModelProfile } from '../../../../facades/inference-profiles/hooks'
 import { findTier, tierName, type Translate } from '../../model-tiers/tier-copy'
 import {
+  cliEngineOptionTitle,
   modelOptionLabel,
   modelFundingLabel,
   modelOptionSearchText,
@@ -72,7 +73,11 @@ export const pickerRows = (
   profiles: readonly OfferedModelProfile[] | null = null,
 ): PickerRow[] => {
   const ordered = orderModelOptionsForPicker(options.filter((option) => !option.selectionDisabled))
-  const assigned = options.filter((option) => option.selectionDisabled)
+  // A signed-out Claude Code or Codex stays among the person's own computers,
+  // greyed, so they see why it cannot be chosen; any other disabled row is a current assignment.
+  const signedOut = options.filter((option) => option.selectionDisabled && option.localCliEngine)
+    .map((option): PickerRow => ({ lane: 'local', option, tier: null }))
+  const assigned = options.filter((option) => option.selectionDisabled && !option.localCliEngine)
     .map((option): PickerRow => ({ lane: 'current', option, tier: null }))
   const ledger = ordered.filter((option) => modelOptionSource(option) === 'ledger')
   const personal = ordered
@@ -81,6 +86,7 @@ export const pickerRows = (
       lane: option.source === 'local' ? 'local' : 'subscription',
       option, tier: null,
     }))
+    .concat(signedOut)
   // Purpose profiles follow a person's own models and lead the organisation's.
   const named = profileRows(ledger, profiles)
   if (!tiers) {
@@ -122,8 +128,8 @@ export const choosableModelOptions = (
 /** What the field shows for a row: a choice's or a profile's name, else the model's. */
 export const pickerRowTitle = (row: Pick<PickerRow, 'option' | 'profile' | 'tier'>, t: Translate): string =>
   row.tier ? tierName(row.tier, t) : row.profile ? row.profile.label : [
-    row.option.source === 'subscription' && row.option.fundingOwnerName
-      ? row.option.providerDisplayName : row.option.displayName,
+    cliEngineOptionTitle(row.option, t) ?? (row.option.source === 'subscription' && row.option.fundingOwnerName
+      ? row.option.providerDisplayName : row.option.displayName),
     modelFundingLabel(row.option),
   ].filter(Boolean).join(' — ')
 
@@ -140,7 +146,7 @@ export const pickerValueLabel = (
 ): string => {
   const tier = tiers ? findTier(tiers, value) : null
   if (tier) return tierName(tier, t)
-  return findProfile(profiles, value)?.label ?? modelOptionLabel(value)
+  return findProfile(profiles, value)?.label ?? modelOptionLabel(value, t)
 }
 
 /**
@@ -148,10 +154,10 @@ export const pickerValueLabel = (
  * anybody who wants to know can see it — the one thing simple mode must never
  * hide.
  */
-export const pickerRowDetail = (row: Pick<PickerRow, 'option' | 'profile' | 'tier'>): string =>
+export const pickerRowDetail = (row: Pick<PickerRow, 'option' | 'profile' | 'tier'>, t: Translate): string =>
   row.tier || row.profile
     ? [`${row.option.displayName} · ${row.option.providerDisplayName}`, row.profile?.guidance].filter(Boolean).join(' — ')
-    : modelOptionSubtitle(row.option)
+    : modelOptionSubtitle(row.option, t)
 
 /**
  * `filterModelOptions` over rows, where a choice also matches on its own

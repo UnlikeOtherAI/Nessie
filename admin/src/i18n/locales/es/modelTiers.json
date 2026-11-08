@@ -23,6 +23,11 @@
   },
   "cost": "Coste: {{level}} de 5",
   "runsOn": "Funciona con {{model}} · {{provider}}",
+  "cliEngine": {
+    "onComputer": "{{engine}} en {{computer}}",
+    "detail": "Usa la sesión y el plan de ese ordenador. Las solicitudes van a {{company}}.",
+    "signedOut": "Sesión cerrada. Ejecuta {{program}} en ese ordenador para iniciar sesión."
+  },
   "picker": {
     "currentModel": "Modelo actual",
     "noneAvailable": "Ahora mismo no se puede usar ninguna de las opciones de modelo de tu organización. Pide ayuda a un administrador."

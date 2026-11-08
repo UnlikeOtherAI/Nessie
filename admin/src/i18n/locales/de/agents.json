@@ -13,7 +13,16 @@
     "reselect": "Lokales Modell muss erneut ausgewählt werden",
     "busy": "Lokales Modell ausgelastet — neue Nachrichten warten, bis sie an der Reihe sind",
     "shared": "Läuft auf {{computer}}, mit deinem Team geteilt",
-    "notShared": "Lokales Modell nicht mit deinem Team geteilt"
+    "notShared": "Lokales Modell nicht mit deinem Team geteilt",
+    "cli": {
+      "online": "{{engine}} auf {{computer}} bereit",
+      "offline": "{{computer}} offline",
+      "unknown": "Verfügbarkeit von {{engine}} unbekannt",
+      "busy": "{{engine}} auf {{computer}} ausgelastet — neue Nachrichten warten, bis sie dran sind",
+      "paused": "Auf dem Computer pausiert",
+      "turned_off": "{{engine}} auf {{computer}} ausgeschaltet",
+      "signed_out": "{{engine}} auf {{computer}} ist abgemeldet. Starte dort {{program}}, um dich anzumelden."
+    }
   },
   "ownership": {
     "providedByNessie": "Von Nessie bereitgestellt",

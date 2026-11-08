@@ -493,6 +493,22 @@
       "title": "Plány ChatGPT"
     },
     "openComputer": "Otevřít počítač",
+    "cli": {
+      "name": "{{engine}} na počítači {{computer}}",
+      "ready": "Připraveno. Používá přihlášení a předplatné na tomto počítači; zadání odcházejí do {{company}}.",
+      "signedOut": "Odhlášeno. Přihlaste se na tomto počítači spuštěním {{program}}.",
+      "notInstalled": "Na tomto počítači už není nainstalovaný.",
+      "terminationUncertain": "Předchozí požadavek možná ještě běží. Než provoz obnovíte, zkontrolujte ho na tomto počítači.",
+      "actionFailed": "Připojení se nepodařilo změnit. Zkuste to znovu.",
+      "loadFailed": "Claude Code a Codex na vašich počítačích se nepodařilo načíst.",
+      "loading": "Načítání Claude Code a Codexu…",
+      "capacityFailed": "Počet souběžných požadavků se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit",
+      "pause": "Pozastavit",
+      "disconnect": "Odpojit od Nessie",
+      "disconnectTitle": "Odpojit od Nessie?",
+      "disconnectBody": "Agenti ho přestanou používat. Zůstane odpojený, i když zůstane zapnuté Zpřístupnit; vrátíte ho novým spárováním počítače."
+    },
     "advanced": "Pokročilé",
     "requestsAtOnce": "Požadavky najednou",
     "teamShare": {

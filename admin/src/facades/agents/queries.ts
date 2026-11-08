@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
-import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
+import { AgentAvailabilityViewSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
   keepPreviousData,
@@ -12,7 +12,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   AgentModelOption,
-  AgentAvailabilityProjection,
+  AgentAvailabilityView,
   AgentActivityResponse,
   AgentChild,
   AgentConversationRecord,
@@ -184,7 +184,7 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const content = useTeamContentContext()
   const scope = content.generation
 
-  const query = useQuery<AgentAvailabilityProjection>({
+  const query = useQuery<AgentAvailabilityView>({
     enabled: content.key !== null && Boolean(agentId) && enabled,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
@@ -195,7 +195,7 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
     queryKey: agentKeys.availability(agentId, scope),
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/agents/${agentId ?? ''}/availability`,
-      AgentAvailabilityProjectionSchema,
+      AgentAvailabilityViewSchema,
     )),
     refetchInterval: 30_000,
   })

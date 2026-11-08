@@ -493,6 +493,22 @@
       "title": "Piani ChatGPT"
     },
     "openComputer": "Apri computer",
+    "cli": {
+      "name": "{{engine}} su {{computer}}",
+      "ready": "Pronto. Usa l’accesso e il piano di questo computer; le richieste vanno a {{company}}.",
+      "signedOut": "Nessun accesso attivo. Avvia {{program}} su questo computer per accedere.",
+      "notInstalled": "Non è più installato su questo computer.",
+      "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso. Controllala su questo computer prima di riprendere.",
+      "actionFailed": "Impossibile aggiornare questa connessione. Riprova.",
+      "loadFailed": "Impossibile caricare Claude Code e Codex sui tuoi computer.",
+      "loading": "Caricamento di Claude Code e Codex…",
+      "capacityFailed": "Impossibile aggiornare le richieste simultanee. Riprova.",
+      "resume": "Riprendi",
+      "pause": "Sospendi",
+      "disconnect": "Disconnetti da Nessie",
+      "disconnectTitle": "Disconnettere da Nessie?",
+      "disconnectBody": "Gli agenti smetteranno di usarlo. Resta disconnesso anche se Rendi disponibile resta attivo; associa di nuovo il computer per recuperarlo."
+    },
     "advanced": "Avanzate",
     "requestsAtOnce": "Richieste alla volta",
     "teamShare": {

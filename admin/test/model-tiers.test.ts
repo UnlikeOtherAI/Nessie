@@ -86,8 +86,8 @@ test('a choice is named by the administrator, else by its level, and always says
   assert.equal(pickerValueLabel(opus, tiers, t), 'levels.5.name')
   assert.equal(pickerValueLabel(kimi, tiers, t), 'Kimi K2 (kimi-k2)')
   assert.ok(everyday && premium)
-  assert.equal(pickerRowDetail(everyday), 'GPT-5 mini · OpenAI')
-  assert.equal(pickerRowDetail(premium), 'Claude Opus 5 · Anthropic')
+  assert.equal(pickerRowDetail(everyday, t), 'GPT-5 mini · OpenAI')
+  assert.equal(pickerRowDetail(premium, t), 'Claude Opus 5 · Anthropic')
 })
 
 test('a search matches a choice by its own name as well as its model', () => {
@@ -187,7 +187,7 @@ test('purpose profiles get their own section after a person\'s own models, only 
 
 test('a profile row reads as its name, its model and its note, and is found by any of them', () => {
   const [row] = pickerRows([opus], null, null, [writing])
-  assert.equal(pickerRowDetail(row!), 'Claude Opus 5 · Anthropic — Write the finished piece.')
+  assert.equal(pickerRowDetail(row!, t), 'Claude Opus 5 · Anthropic — Write the finished piece.')
   assert.equal(filterPickerRows([row!], 'writing', t).length, 1)
   assert.equal(filterPickerRows([row!], 'finished', t).length, 1)
   // An agent stores its model: the one profile on it names the field, two sharing it do not.

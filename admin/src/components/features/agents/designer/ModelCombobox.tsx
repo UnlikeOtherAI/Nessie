@@ -335,7 +335,7 @@ export const ModelCombobox = ({
                     {row.tier ? <CostMeter level={row.tier.level} /> : null}
                   </div>
                   <div className="truncate text-[8px] leading-[12px] text-[color:var(--tx3)]">
-                    {pickerRowDetail(row)}
+                    {pickerRowDetail(row, tiersT)}
                     {option.modelAvailability === 'unverified' ? ` · ${connectionT('subscription.modelUnverified')}` : ''}
                   </div>
                 </div>

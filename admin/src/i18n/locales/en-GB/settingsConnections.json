@@ -493,6 +493,22 @@
       "title": "ChatGPT plans"
     },
     "openComputer": "Open computer",
+    "cli": {
+      "name": "{{engine}} on {{computer}}",
+      "ready": "Ready. Uses the sign-in and plan on this computer; prompts go to {{company}}.",
+      "signedOut": "Signed out. Run {{program}} on this computer to sign in.",
+      "notInstalled": "Not installed on this computer any more.",
+      "terminationUncertain": "The previous request may still be running. Check it on this computer before resuming.",
+      "actionFailed": "Could not update this connection. Try again.",
+      "loadFailed": "Could not load Claude Code and Codex on your computers.",
+      "loading": "Loading Claude Code and Codex…",
+      "capacityFailed": "Could not update concurrent requests. Try again.",
+      "resume": "Resume",
+      "pause": "Pause",
+      "disconnect": "Disconnect from Nessie",
+      "disconnectTitle": "Disconnect from Nessie?",
+      "disconnectBody": "Agents stop using it. It stays disconnected even if Make available stays on; pair the computer again to bring it back."
+    },
     "advanced": "Advanced",
     "requestsAtOnce": "Requests at once",
     "teamShare": {

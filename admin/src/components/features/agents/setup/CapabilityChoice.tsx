@@ -141,7 +141,7 @@ export const CapabilityChoice = ({
                 {t('capability.custom')}
               </span>
             </span>
-            <span className="break-words text-xs leading-5 text-[color:var(--tx2)]">{modelOptionLabel(selected)}</span>
+            <span className="break-words text-xs leading-5 text-[color:var(--tx2)]">{modelOptionLabel(selected, tiersT)}</span>
             <span className="text-xs leading-5 text-[color:var(--tx3)]">
               {t('capability.customHelp')}
               {onOpenAdvanced ? (

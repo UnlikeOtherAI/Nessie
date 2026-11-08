@@ -493,6 +493,22 @@
       "title": "Forfaits ChatGPT"
     },
     "openComputer": "Ouvrir l’ordinateur",
+    "cli": {
+      "name": "{{engine}} sur {{computer}}",
+      "ready": "Prêt. Utilise la connexion et l’abonnement de cet ordinateur ; les demandes partent chez {{company}}.",
+      "signedOut": "Déconnecté. Lancez {{program}} sur cet ordinateur pour vous connecter.",
+      "notInstalled": "N’est plus installé sur cet ordinateur.",
+      "terminationUncertain": "La demande précédente est peut-être encore en cours. Vérifiez-la sur cet ordinateur avant de reprendre.",
+      "actionFailed": "Impossible de modifier cette connexion. Réessayez.",
+      "loadFailed": "Impossible de charger Claude Code et Codex sur vos ordinateurs.",
+      "loading": "Chargement de Claude Code et Codex…",
+      "capacityFailed": "Impossible de modifier les requêtes simultanées. Réessayez.",
+      "resume": "Reprendre",
+      "pause": "Suspendre",
+      "disconnect": "Déconnecter de Nessie",
+      "disconnectTitle": "Déconnecter de Nessie ?",
+      "disconnectBody": "Les agents cesseront de l’utiliser. Il reste déconnecté même si Mettre à disposition reste activé ; associez à nouveau l’ordinateur pour le récupérer."
+    },
     "advanced": "Avancé",
     "requestsAtOnce": "Requêtes simultanées",
     "teamShare": {

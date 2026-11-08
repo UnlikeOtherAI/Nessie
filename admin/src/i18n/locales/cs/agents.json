@@ -13,7 +13,16 @@
     "reselect": "Místní model je potřeba vybrat znovu",
     "busy": "Lokální model je obsazený — nové zprávy počkají, až na ně přijde řada",
     "shared": "Běží na počítači {{computer}}, sdíleném s vaším týmem",
-    "notShared": "Lokální model není sdílený s vaším týmem"
+    "notShared": "Lokální model není sdílený s vaším týmem",
+    "cli": {
+      "online": "{{engine}} na počítači {{computer}} je připravený",
+      "offline": "Počítač {{computer}} je offline",
+      "unknown": "Dostupnost {{engine}} není známá",
+      "busy": "{{engine}} na počítači {{computer}} je obsazený — nové zprávy počkají, až na ně přijde řada",
+      "paused": "Pozastaveno na počítači",
+      "turned_off": "{{engine}} je na počítači {{computer}} vypnutý",
+      "signed_out": "{{engine}} na počítači {{computer}} je odhlášený. Přihlaste se tam spuštěním {{program}}."
+    }
   },
   "ownership": {
     "providedByNessie": "Poskytuje Nessie",

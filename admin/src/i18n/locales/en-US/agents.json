@@ -13,7 +13,16 @@
     "reselect": "Local model needs choosing again",
     "busy": "Local model busy — new messages wait their turn",
     "shared": "Runs on {{computer}}, shared with your team",
-    "notShared": "Local model not shared with your team"
+    "notShared": "Local model not shared with your team",
+    "cli": {
+      "online": "{{engine}} on {{computer}} ready",
+      "offline": "{{computer}} offline",
+      "unknown": "{{engine}} availability unknown",
+      "busy": "{{engine}} on {{computer}} busy — new messages wait their turn",
+      "paused": "Paused on the computer",
+      "turned_off": "{{engine}} turned off on {{computer}}",
+      "signed_out": "{{engine}} on {{computer}} is signed out. Run {{program}} there to sign in."
+    }
   },
   "ownership": {
     "providedByNessie": "Provided by Nessie",

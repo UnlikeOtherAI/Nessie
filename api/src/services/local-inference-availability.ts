@@ -4,26 +4,33 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission,
   resolveScopedSetting } from '@nessie/runtime'
 import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
   prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
-  personalInferenceAuthorityIsUnavailable, localInferenceTeamShareAllows } from '@nessie/team-admin'
+  personalInferenceAuthorityIsUnavailable, localInferenceTeamShareAllows,
+  localCliHostEngine, localCliHostRefusal, readLocalCliComputer, type LocalCliHostRefusal } from '@nessie/team-admin'
 import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin,
   isExecutorLocalWeightsSource, ObservedLocalModelSchema, sameExecutorInferenceSource,
-  samePersonalInferenceCustodian, type AgentAvailabilityProjection } from '@nessie/schemas'
+  samePersonalInferenceCustodian, type AgentAvailabilityView } from '@nessie/schemas'
 
-const projection = (availability: AgentAvailabilityProjection['availability'],
-  reason: AgentAvailabilityProjection['reason'], revision: number, now: Date,
-  inference?: AgentAvailabilityProjection['inference'],
-): AgentAvailabilityProjection => ({ availability, reason, revision, serverTime: now.toISOString(),
+/** Claude Code or Codex that cannot answer, as the availability reason that says why. */
+const CLI_REASONS: Readonly<Record<LocalCliHostRefusal, AgentAvailabilityView['reason']>> = {
+  offline: 'offline', paused: 'paused', turned_off: 'turned_off', not_installed: 'model_missing',
+  signed_out: 'signed_out',
+}
+
+const projection = (availability: AgentAvailabilityView['availability'],
+  reason: AgentAvailabilityView['reason'], revision: number, now: Date,
+  inference?: AgentAvailabilityView['inference'],
+): AgentAvailabilityView => ({ availability, reason, revision, serverTime: now.toISOString(),
   validUntil: new Date(now.getTime() + 60_000).toISOString(), ...(inference ? { inference } : {}) })
 
 /** Reader-first source availability; a global builtin is resolved only through this caller's selected-team overlay. */
 export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClient, input: {
   agentId: string; organizationId: string; callerUserId?: string | null
   selectedTeamId?: string | null; config?: NessieConfig; humanAuthority?: HumanAuthorityAdmission
-}): Promise<AgentAvailabilityProjection> => {
+}): Promise<AgentAvailabilityView> => {
   const now = new Date()
-  let inference: AgentAvailabilityProjection['inference']
-  const describe = (availability: AgentAvailabilityProjection['availability'],
-    reason: AgentAvailabilityProjection['reason'], revision = 0) =>
+  let inference: AgentAvailabilityView['inference']
+  const describe = (availability: AgentAvailabilityView['availability'],
+    reason: AgentAvailabilityView['reason'], revision = 0) =>
     projection(availability, reason, revision, now, inference)
   const agent = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null,
     OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
@@ -63,9 +70,10 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   }
   const host = await prisma.localInferenceHost.findFirst({ where: { id: binding.hostId,
     organizationId: input.organizationId, ...(personal ? { role: 'chatgpt', personalTeamId: input.selectedTeamId,
-      custodianUserId: ownerUserId! } : { role: 'local_weights' }) },
+      custodianUserId: ownerUserId! } : { role: { in: ['local_weights', 'local_cli'] } }) },
     select: { id: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
-      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true } })
+      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true,
+      role: true, cliEngine: true, organizationId: true, withdrawnAt: true } })
   if (!host) return describe('offline', 'needs_reauthorization', revision)
   const ownerViewing = input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId
   // A teammate sees where the model runs only while its owner shares that
@@ -89,6 +97,13 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
   if (binding.status === 'revoked' || host.revokedAt) return describe('offline', 'revoked', revision)
   if (binding.status !== 'active') return describe('offline', 'needs_reauthorization', revision)
   if (host.pausedAt) return describe('offline', 'paused', revision)
+  // Claude Code or Codex: paused or turned off on the computer, gone, or signed out.
+  const cliEngine = host.role === 'local_cli' ? localCliHostEngine(host) : null
+  if (host.role === 'local_cli') {
+    const refusal = cliEngine
+      ? localCliHostRefusal(host, await readLocalCliComputer(prisma, host), binding.modelName, now) : 'not_installed'
+    if (refusal) return describe('offline', CLI_REASONS[refusal], revision)
+  }
   if (!host.lastSeenAt || host.lastSeenAt.getTime() + 60_000 <= now.getTime()) {
     return describe('offline', 'offline', revision)
   }

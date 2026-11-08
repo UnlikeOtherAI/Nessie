@@ -7,7 +7,8 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
 export type LocalInferenceHost = {
-  role: 'local_weights' | 'chatgpt'
+  /** `local_cli`: Claude Code or Codex on that computer, answered under its own sign-in. */
+  role: 'local_weights' | 'chatgpt' | 'local_cli'
   displayLabel: string
   personalProfileId: string | null
   personalTeamId: string | null
@@ -15,9 +16,9 @@ export type LocalInferenceHost = {
   executorId: string | null
   id: string
   lastSeenAt: string | null
-  models: Array<{ manifestDigest: string; name: string }>
+  models: Array<{ manifestDigest: string; name: string; displayName?: string; cliEngineState?: 'ready' | 'signed_out' }>
   paused: boolean
-  /** A local-weights computer shared for use with everyone in the selected team. */
+  /** A local-weights or CLI host's computer shared for use with everyone in the selected team. */
   sharedWithTeam?: boolean
   status: 'needs_rebinding' | 'pending' | 'revoked' | 'active' | 'unconfigured'
   transport: 'desktop' | 'executor'

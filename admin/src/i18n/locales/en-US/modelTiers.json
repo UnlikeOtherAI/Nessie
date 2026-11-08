@@ -23,6 +23,11 @@
   },
   "cost": "Cost: {{level}} of 5",
   "runsOn": "Runs on {{model}} · {{provider}}",
+  "cliEngine": {
+    "onComputer": "{{engine}} on {{computer}}",
+    "detail": "Uses its sign-in and plan on that computer. Prompts go to {{company}}.",
+    "signedOut": "Signed out. Run {{program}} on that computer to sign in."
+  },
   "picker": {
     "currentModel": "Current model",
     "noneAvailable": "None of your organization's model choices can be used right now. Ask an administrator."

@@ -493,6 +493,22 @@
       "title": "ChatGPT-Tarife"
     },
     "openComputer": "Computer öffnen",
+    "cli": {
+      "name": "{{engine}} auf {{computer}}",
+      "ready": "Bereit. Nutzt die Anmeldung und das Abo auf diesem Computer; Anfragen gehen an {{company}}.",
+      "signedOut": "Abgemeldet. Starten Sie {{program}} auf diesem Computer, um sich anzumelden.",
+      "notInstalled": "Auf diesem Computer nicht mehr installiert.",
+      "terminationUncertain": "Die vorherige Anfrage läuft möglicherweise noch. Prüfen Sie sie auf diesem Computer, bevor Sie fortsetzen.",
+      "actionFailed": "Diese Verbindung konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "loadFailed": "Claude Code und Codex auf Ihren Computern konnten nicht geladen werden.",
+      "loading": "Claude Code und Codex werden geladen…",
+      "capacityFailed": "Gleichzeitige Anfragen konnten nicht geändert werden. Versuchen Sie es erneut.",
+      "resume": "Fortsetzen",
+      "pause": "Pausieren",
+      "disconnect": "Von Nessie trennen",
+      "disconnectTitle": "Von Nessie trennen?",
+      "disconnectBody": "Agenten verwenden es nicht mehr. Es bleibt getrennt, auch wenn Bereitstellen eingeschaltet bleibt; koppeln Sie den Computer erneut, um es zurückzuholen."
+    },
     "advanced": "Erweitert",
     "requestsAtOnce": "Anfragen gleichzeitig",
     "teamShare": {

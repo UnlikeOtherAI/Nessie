@@ -23,6 +23,11 @@
   },
   "cost": "Coût : {{level}} sur 5",
   "runsOn": "Fonctionne avec {{model}} · {{provider}}",
+  "cliEngine": {
+    "onComputer": "{{engine}} sur {{computer}}",
+    "detail": "Utilise la connexion et l’abonnement de cet ordinateur. Les demandes partent chez {{company}}.",
+    "signedOut": "Déconnecté. Lancez {{program}} sur cet ordinateur pour vous connecter."
+  },
   "picker": {
     "currentModel": "Modèle actuel",
     "noneAvailable": "Aucune des options de modèle de votre organisation n’est utilisable pour le moment. Contactez un administrateur."

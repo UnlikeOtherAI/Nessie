@@ -493,6 +493,22 @@
       "title": "Planes de ChatGPT"
     },
     "openComputer": "Abrir ordenador",
+    "cli": {
+      "name": "{{engine}} en {{computer}}",
+      "ready": "Listo. Usa la sesión y el plan de este ordenador; las solicitudes van a {{company}}.",
+      "signedOut": "Sesión cerrada. Ejecuta {{program}} en este ordenador para iniciar sesión.",
+      "notInstalled": "Ya no está instalado en este ordenador.",
+      "terminationUncertain": "Puede que la solicitud anterior siga en curso. Revísala en este ordenador antes de reanudar.",
+      "actionFailed": "No se pudo actualizar esta conexión. Inténtalo de nuevo.",
+      "loadFailed": "No se pudieron cargar Claude Code y Codex de tus ordenadores.",
+      "loading": "Cargando Claude Code y Codex…",
+      "capacityFailed": "No se pudieron actualizar las solicitudes simultáneas. Inténtalo de nuevo.",
+      "resume": "Reanudar",
+      "pause": "Pausar",
+      "disconnect": "Desconectar de Nessie",
+      "disconnectTitle": "¿Desconectar de Nessie?",
+      "disconnectBody": "Los agentes dejarán de usarlo. Seguirá desconectado aunque Poner a disposición siga activado; vuelve a emparejar el ordenador para recuperarlo."
+    },
     "advanced": "Avanzado",
     "requestsAtOnce": "Solicitudes a la vez",
     "teamShare": {

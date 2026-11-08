@@ -13,7 +13,16 @@
     "reselect": "Hay que volver a elegir el modelo local",
     "busy": "Modelo local ocupado: los mensajes nuevos esperan su turno",
     "shared": "Se ejecuta en {{computer}}, compartido con tu equipo",
-    "notShared": "Modelo local no compartido con tu equipo"
+    "notShared": "Modelo local no compartido con tu equipo",
+    "cli": {
+      "online": "{{engine}} en {{computer}} listo",
+      "offline": "{{computer}} sin conexión",
+      "unknown": "Disponibilidad de {{engine}} desconocida",
+      "busy": "{{engine}} en {{computer}} ocupado: los mensajes nuevos esperan su turno",
+      "paused": "En pausa en el ordenador",
+      "turned_off": "{{engine}} desactivado en {{computer}}",
+      "signed_out": "{{engine}} en {{computer}} tiene la sesión cerrada. Ejecuta {{program}} allí para iniciar sesión."
+    }
   },
   "ownership": {
     "providedByNessie": "Proporcionado por Nessie",
