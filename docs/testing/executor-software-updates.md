@@ -127,7 +127,11 @@ skip, 33 packaging tests plus one platform skip, Linux renders at 1280/640/390,
 lint/typecheck and the desktop/phone Computers update journey. Matching native
 Before screenshots read actual public base `434f80a`. Public source PR
 [#20](https://github.com/UnlikeOtherAI/nessie-executor/pull/20) embeds its 31 images;
-fresh installer and stable upgrade acceptance remain pending. No installed A-to-B journey has passed,
+fresh installer and stable upgrade acceptance remain pending. PR #20 merged at
+`e799a7aa3dc53d8430a925ba3027b2039adca7ae` after all four checks and a code
+review with no findings. Nessie now pins that revision. Version 1.0.12 and 1.0.13
+candidates are being built from it on Maxis, Dictator and FedoraMaxis; they are
+not published or accepted as installed upgrades. No installed A-to-B journey has passed,
 and the update system is not complete. Ubuntu umac is excluded at the user’s request.
 
 ## Displayed date verification

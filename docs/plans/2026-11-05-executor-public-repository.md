@@ -38,8 +38,8 @@ Prisma generation, a Nessie database or production credentials. Public executor
 wire contracts, the local-inference host and shared transport are owned there.
 The private schema and runtime packages consume those implementations.
 
-Nessie pins the executor source as a Git submodule, including its public
-workspace packages. Updating that pin is a reviewed product dependency change.
+Nessie pins public executor revision `e799a7aa3dc53d8430a925ba3027b2039adca7ae`,
+merged by public PR #20, as a Git submodule, including its public workspace packages. Updating that pin is a reviewed product dependency change.
 There is no independent editable executor implementation in the private tree.
 Public history begins with an audited source snapshot, retaining copyright and
 licence notices and recording the original source revision.
@@ -57,8 +57,9 @@ Stable releases update automatically by default. Check at startup, on network
 recovery and every six hours with jitter. The local installation owns its update
 preference; a remote team cannot change it. Disabling installation retains
 checks and shows a version-specific notification with Update now and Remind me
-tomorrow. Settings and the CLI expose the current version, pending version,
-last check and actionable errors. Settings is the home; the local app menu and
+in 24 hours. The reminder measures 24 elapsed hours across daylight-saving
+changes. Settings and the CLI expose the current version, pending version and
+actionable errors; the CLI status also reports the last check as UTC RFC3339. Settings is the home; the local app menu and
 Nessie's computer detail are its entry points. All new strings need all seven
 supported UI locales.
 
