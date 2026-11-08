@@ -30,6 +30,8 @@ import { spreadsheetTools } from './tools/spreadsheets.js'
 import { sitePageTools } from './tools/site-pages.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
 import { retainedImportTools } from './tools/retained-import.js'
+import { t3CatalogTools } from './tools/t3-catalog.js'
+import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
@@ -45,8 +47,10 @@ import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
  * run behind more than one replica without pinning a session to one of them.
  */
 
-export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway): McpToolDefinition[] => [
+export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
+  catalogServices?: T3CatalogToolServices): McpToolDefinition[] => [
   ...codingSessionTools(codingSessions),
+  ...t3CatalogTools(catalogServices),
   ...retainedImportTools(),
   ...projectTools(),
   ...boardTools(),
@@ -105,6 +109,7 @@ export const toolAnnotations = (effect: McpToolEffect) =>
 
 export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
+  catalogServices?: T3CatalogToolServices,
 ): McpServer => {
   const multiTeam = connection.teams.length > 1
   const server = new McpServer(
@@ -155,7 +160,7 @@ export const buildNessieMcpServer = (
     async () => toolResult(teamList.run()),
   )
 
-  for (const tool of nessieMcpTools(codingSessions)) {
+  for (const tool of nessieMcpTools(codingSessions, catalogServices)) {
     server.registerTool(
       tool.name,
       {

@@ -8,6 +8,7 @@ export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
 export * from './executor-session-catalog.js'
 export { readExecutorT3Catalog, readExecutorT3CatalogForTool } from './t3-session/catalog.js'
+export { callT3CatalogTool, type T3CatalogToolServices } from './t3-catalog-tools.js'
 export { canReadExecutorSession } from './executor-session-access.js'
 export { readExecutorSessionMetadata } from './executor-session-metadata.js'
 
