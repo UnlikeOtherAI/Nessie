@@ -63,7 +63,8 @@ function fixture() {
       ? `100644 blob ${objects[`${prefix}${name}`]}\t${name}\n`
       : `040000 tree ${tree(`${prefix}${name}/`)}\t${name}\n`).join(''))
   }
-  const commit = git(repository, ['commit-tree', tree(), '-m', 'Synthetic source only'])
+  const sourceTree = tree()
+  const commit = git(repository, ['commit-tree', sourceTree, '-m', 'Synthetic source only'])
   const recipe = { name: manifest.name, path: 'packages/target', repository: 'synthetic:no-fetch',
     cache: 'synthetic.git', commit, builder: 'scripts/build.mjs', builderBlob: objects['scripts/build.mjs'], configuration: {} }
   const installed = join(root, 'node_modules/@fixture/target')
@@ -82,7 +83,16 @@ function fixture() {
   writeFileSync(join(root, 'pnpm-lock.yaml'), yaml.stringify({ packages: {
     [`${manifest.name}@synthetic`]: { resolution: { commit, path: recipe.path, repo: recipe.repository, type: 'git' } },
   } }))
-  return { root, installed, recipe, cacheRoot, outputRoot: join(root, '.artifacts/output') }
+  const replaceSource = () => {
+    const path = 'packages/target/src/index.ts'
+    objects[path] = git(repository, ['hash-object', '-w', '--stdin'], 'export const result: number = 91\n')
+    const replacement = git(repository, ['commit-tree', tree(), '-m', 'Synthetic replacement'])
+    git(repository, ['replace', commit, replacement])
+    assert.match(git(repository, ['show', `${commit}:${path}`]), /91/,
+      'The adversarial fixture must actually change default Git reads')
+  }
+  return { root, installed, recipe, cacheRoot, outputRoot: join(root, '.artifacts/output'),
+    replaceSource, repository, sourceTree }
 }
 
 test('compiler-only preparation produces real declarations/runtime without running unrelated lifecycle hooks', async () => {
@@ -123,6 +133,35 @@ test('Windows checkout CRLF is recorded while the producer compiles original Git
   assert.notEqual(receipt.installedSourceHashes['packages/target/src/index.ts'],
     receipt.sourceHashes['packages/target/src/index.ts'])
   assert(!readFileSync(join(dirname(result.receipt), 'packages/target/src/index.ts'), 'utf8').includes('\r'))
+})
+
+test('a populated cache replacement cannot change compiled or attested original source', async () => {
+  const setup = fixture()
+  setup.replaceSource()
+  const result = preparePrivateGitPackage(setup)
+  const receipt = JSON.parse(readFileSync(result.receipt, 'utf8'))
+  const path = 'packages/target/src/index.ts'
+  const original = readFileSync(join(setup.installed, 'src/index.ts'))
+  assert.equal(receipt.commit, setup.recipe.commit)
+  assert.equal(receipt.tree, setup.sourceTree)
+  assert.equal(receipt.sourceHashes[path], createHash('sha256').update(original).digest('hex'))
+  assert.equal(readFileSync(join(dirname(result.receipt), path), 'utf8'), original.toString())
+  assert.equal((await import(pathToFileURL(join(setup.installed, 'dist/index.js')).href)).result, 17)
+})
+
+test('an empty owned cache fetches the exact committed source without a checkout', () => {
+  const setup = fixture()
+  setup.recipe.repository = setup.repository
+  setup.recipe.cache = 'fresh.git'
+  const lockPath = join(setup.root, 'pnpm-lock.yaml')
+  const lock = yaml.parse(readFileSync(lockPath, 'utf8'))
+  Object.values(lock.packages)[0].resolution.repo = setup.repository
+  writeFileSync(lockPath, yaml.stringify(lock))
+  const result = preparePrivateGitPackage(setup)
+  const receipt = JSON.parse(readFileSync(result.receipt, 'utf8'))
+  assert.equal(receipt.commit, setup.recipe.commit)
+  assert(!existsSync(join(setup.cacheRoot, 'fresh.git/packages')), 'No source checkout is created')
+  assert.match(readFileSync(join(setup.installed, 'dist/index.js'), 'utf8'), /17/)
 })
 
 test('changed or additional installed source is rejected before compilation', () => {

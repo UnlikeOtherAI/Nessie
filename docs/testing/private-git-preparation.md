@@ -29,6 +29,9 @@ that immutable source before compiling. Windows Git's exact LF-to-CRLF checkout
 conversion is allowed and recorded per file; compilation uses original Git
 bytes. Other source differences, links, changed manifests and unaudited wrappers
 fail before output is written.
+Every producer Git invocation disables replacement objects; a populated
+`refs/replace` cache cannot substitute source, compiler inputs or lock metadata
+while retaining the pinned commit's name. No global Git configuration changes.
 
 Bare Git objects and isolated producer directories stay under this worktree's
 ignored `.artifacts/private-package-preparation` and `.artifacts/private-git-builds`.
@@ -68,7 +71,13 @@ pnpm 10.22.0 and TypeScript 5.9.3 produced 16 identity, 16 memory, 180 agent
 and 30 learning output files. All four source pins are recorded in the recipes.
 The declaration-only archive SHA-256 is
 `9f55a0a7144ddcd3448dee1a8e15f7dd6fe26c00e78af8f65665f61d0f5e611f`.
-The tooling canaries passed six checks with zero skips; scoped ESLint and this
-guide's Markdown lint passed. Authority/database/API checks are separate from
-this preparation checkpoint. No provider, vault, browser, install or native
-build was exercised.
+The initial tooling canaries passed six checks with zero skips. Scoped ESLint
+and this guide's Markdown lint passed. Authority/database/API checks are
+separate from this preparation checkpoint. No provider, vault, browser,
+install or native build was exercised.
+
+The replacement-object correction passed eight tooling checks with zero skips.
+Its synthetic populated-cache fixture changes default Git reads to another
+commit's source, while preparation still compiles the pinned original, emits
+its runtime value and records the original tree/source hashes. A separate fresh
+bare-cache fixture verifies exact-object fetch without creating a checkout.

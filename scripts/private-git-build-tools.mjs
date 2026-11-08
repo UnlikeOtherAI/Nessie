@@ -20,11 +20,13 @@ function command(executable, args, trim = true) {
 export async function preparePrivateGitBuildTools(root) {
   const commit = 'f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2'
   const repository = join(root, '.artifacts/private-package-preparation/deep.git')
-  const git = (...args) => command('git', [`--git-dir=${repository}`, ...args])
-  const found = spawnSync('git', [`--git-dir=${repository}`, 'cat-file', '-e', `${commit}^{commit}`],
+  const git = (...args) => command('git', ['--no-replace-objects', `--git-dir=${repository}`, ...args])
+  const found = spawnSync('git', ['--no-replace-objects', `--git-dir=${repository}`,
+    'cat-file', '-e', `${commit}^{commit}`],
     { windowsHide: true, stdio: 'ignore' })
   if (found.status !== 0) git('fetch', '--no-tags', 'git@github.com:UnlikeOtherAI/deep.agent.git', commit)
-  const lockBytes = command('git', [`--git-dir=${repository}`, 'show', `${commit}:pnpm-lock.yaml`], false)
+  const lockBytes = command('git', ['--no-replace-objects', `--git-dir=${repository}`,
+    'show', `${commit}:pnpm-lock.yaml`], false)
   const lock = require('yaml').parse(lockBytes)
   const name = '@types/html-to-text'
   const version = '9.0.4'
