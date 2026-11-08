@@ -17085,6 +17085,7 @@ model FinanceNativeDocumentPreparation {
   document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_preparation_document_fk")
   operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_preparation_operation_fk")
   finalization FinanceNativeLegalFinalization?
+  @@unique([ledgerId, documentId], map: "native_preparation_document_key")
   @@unique([ledgerId, operationId], map: "native_preparation_operation_key")
   @@unique([ledgerId, documentId, operationId], map: "native_preparation_document_operation_key")
   @@map("finance_native_document_preparations")
@@ -17102,6 +17103,7 @@ model FinanceNativeLegalFinalization {
   document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_document_fk")
   preparation FinanceNativeDocumentPreparation @relation(fields: [ledgerId, documentId, preparationOperationId], references: [ledgerId, documentId, operationId], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_preparation_fk")
   operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_operation_fk")
+  @@unique([ledgerId, documentId], map: "native_finalization_document_key")
   @@unique([ledgerId, operationId], map: "native_finalization_operation_key")
   @@unique([ledgerId, documentId, preparationOperationId], map: "native_finalization_preparation_key")
   @@map("finance_native_legal_finalizations")

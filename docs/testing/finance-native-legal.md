@@ -371,3 +371,12 @@ No install, build, Turbo/package suite, generate, database, server, browser/PDF,
 native or SSH heavy job ran here. ChatterBox is unavailable; no board evidence
 is claimed. The worker does not create a PR, merge, modify central acceptance/
 release audit, edit another ownership area or clean up the prepared worktree.
+
+## Integrated Prisma relation admission
+
+The first actual Maxis Prisma validate at fc1cfaf55cba52e87bee0fac69e9a5480e5acd08
+refused the two scoped one-to-one document relations: Prisma requires explicit composite
+uniqueness on ledgerId/documentId even though documentId is independently a primary key.
+The parent adds named preparation/finalization composite unique keys in schema and the
+unapplied parent integration candidate. The original owner candidates remain unchanged.
+This is schema validation repair, not SQL execution, drift or lifecycle acceptance.
