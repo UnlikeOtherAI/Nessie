@@ -134,7 +134,8 @@ export const readFolderSyncStatus = async (
     executorId,
     status: managed.executor.scopeKind !== 'private' ? 'not_private' : sync ? sync.status as FolderSyncRecordStatus : 'not_requested',
     rootLabel: sync?.rootLabel ?? null,
-    includeSensitive: sync?.includeSensitive ?? null,
+    // The wire keeps the field; every document is mirrored now.
+    includeSensitive: sync ? true : null,
     confirmedAt: sync?.confirmedAt?.toISOString() ?? null,
     lastReportAt: sync?.lastReportAt?.toISOString() ?? null,
     report: report ? summary as FolderSyncStatusResponse['report'] : null,
@@ -179,12 +180,12 @@ const healthCleared = (sync: ExecutorFolderSync) => sync.healthReason === null ?
 
 /** `POST …/folder-sync/confirm`: the owner allows sync on this computer. */
 export const confirmFolderSync = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string, input: { includeSensitive: boolean },
+  prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string,
 ): Promise<FolderSyncStatusResponse> => {
   const sync = requireOwner(await loadManaged(prisma, actor, executorId))
   await transition(prisma, sync, ['requested'], {
     status: 'live', humanAuthority: captureAuthority(actor, sync), confirmedAt: new Date(),
-    confirmedByUserId: callerOf(actor), includeSensitive: input.includeSensitive, ...healthCleared(sync),
+    confirmedByUserId: callerOf(actor), ...healthCleared(sync),
   })
   return readFolderSyncStatus(prisma, actor, executorId)
 }

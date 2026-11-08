@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Checkbox } from '../../../primitives/Checkbox'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -26,8 +25,9 @@ const SECONDARY = 'admin-button admin-button-secondary'
 
 /**
  * Sync: whether this computer keeps a copy of the owner's documents in a
- * folder of its own, and what that copy is doing. The owner allows it (after
- * reading where the copies will live), pauses, resumes, turns it off, allows
+ * folder of its own, and what that copy is doing. The owner allows it with
+ * one press (after reading where the copies will live — every document they
+ * can read, sensitive and restricted ones included), pauses, resumes, turns it off, allows
  * it again when it stopped, and decides what sync could not decide alone. An
  * organisation administrator reads the state and may turn it off, and never
  * sees a file name.
@@ -35,7 +35,6 @@ const SECONDARY = 'admin-button admin-button-secondary'
 export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabProps) => {
   const { t } = useTranslation('computerPage')
   const words = useComputerWords()
-  const [includeSensitive, setIncludeSensitive] = useState(sync.includeSensitive ?? true)
   const [confirming, setConfirming] = useState<'disable' | 'deleteHeld' | null>(null)
   const state = computerSyncState(sync)
   const folder = sync.rootLabel ?? t('sync.folderUnknown')
@@ -46,15 +45,11 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
     : state !== 'syncing' ? t(`sync.state.${state}.line`, { folder, name })
     : pendingFiles > 0 ? t('sync.syncingLine', { count: pendingFiles }) : t('sync.checkingLine')
   const asking = state === 'requested' && owner
-  // Before it is allowed the folder is in the sentence and the choice is the checkbox; nothing else is known yet.
+  // Before it is allowed the folder is in the sentence; nothing else is known yet.
   const facts: KeyValueItem[] = state === 'not_requested' || state === 'requested' ? [] : [
     { label: t('sync.facts.folder'), mono: true, value: folder },
     ...(counts ? [{ label: t('sync.facts.files'), value: String(counts.entries) }] : []),
     { label: t('sync.facts.lastReport'), value: sync.lastReportAt ? words.ago(sync.lastReportAt, now) : t('sync.facts.never') },
-    ...(sync.includeSensitive === null ? [] : [{
-      label: t('sync.facts.sensitive'),
-      value: sync.includeSensitive ? t('sync.facts.sensitiveIncluded') : t('sync.facts.sensitiveExcluded'),
-    }]),
   ]
   const turnOff = sync.canDisable && !['disabled', 'not_requested'].includes(sync.status)
   const held = sync.heldDeletes
@@ -76,12 +71,6 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
         {asking ? (
           <div className="grid gap-3" data-folder-sync-allow>
             <Notice tone="warning">{t('sync.allow.disclosure', { folder, name })}</Notice>
-            <Checkbox
-              checked={includeSensitive}
-              description={t('sync.allow.sensitiveHint')}
-              label={t('sync.allow.sensitive')}
-              onChange={setIncludeSensitive}
-            />
           </div>
         ) : null}
         {facts.length ? <KeyValueList items={facts} /> : null}
@@ -91,7 +80,7 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
         {owner || turnOff ? (
           <div className="flex flex-wrap gap-2">
             {asking ? (
-              <button className={PRIMARY} disabled={actions.pending} onClick={() => actions.onAllow(includeSensitive)}
+              <button className={PRIMARY} disabled={actions.pending} onClick={actions.onAllow}
                 type="button">{t('sync.allow.button')}</button>
             ) : null}
             {owner && sync.status === 'needs_reauthorization' ? (

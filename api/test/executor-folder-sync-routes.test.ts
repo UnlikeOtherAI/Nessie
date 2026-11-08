@@ -96,12 +96,12 @@ dbTest('only the owner allows sync on their computer, as themselves, in its team
 
     // An organisation owner who is not the computer's owner may not allow it.
     as(world.colleague)
-    const byAdmin = await post(app, `${base}/confirm`, { includeSensitive: true })
+    const byAdmin = await post(app, `${base}/confirm`, {})
     assert.equal(byAdmin.statusCode, 403)
     assert.equal(byAdmin.json().error.code, 'EXECUTOR_FOLDER_SYNC_OWNER_ONLY')
     // A plain member of the team is told the computer does not exist.
     as(member)
-    const byMember = await post(app, `${base}/confirm`, { includeSensitive: true })
+    const byMember = await post(app, `${base}/confirm`, {})
     assert.equal(byMember.statusCode, 404)
     assert.equal((await app.inject({ method: 'GET', url: base })).statusCode, 404)
     // The owner standing in another team is told the same.
@@ -109,20 +109,22 @@ dbTest('only the owner allows sync on their computer, as themselves, in its team
       where: { project: { organizationId: world.organizationId }, NOT: { id: world.team.id } },
     })
     as(AuthorizedActionContextSchema.parse({ ...world.owner, tenant: { ...world.owner.tenant, teamId: elsewhere.id } }))
-    assert.equal((await post(app, `${base}/confirm`, { includeSensitive: true })).statusCode, 404)
+    assert.equal((await post(app, `${base}/confirm`, {})).statusCode, 404)
     assert.equal((await app.inject({ method: 'GET', url: base })).statusCode, 404)
     assert.equal(await auditCount(prisma, world, 'executor.folder_sync.confirmed'), 0)
 
     as(world.owner)
-    const allowed = await post(app, `${base}/confirm`, { includeSensitive: false })
+    // Nothing to choose: the body is empty, and a field it never had is refused.
+    assert.equal((await post(app, `${base}/confirm`, { choice: 'all' })).statusCode, 400)
+    const allowed = await post(app, `${base}/confirm`, {})
     assert.equal(allowed.statusCode, 200, allowed.body)
     assert.equal(allowed.json().data.status, 'live')
-    assert.equal(allowed.json().data.includeSensitive, false)
+    assert.equal(allowed.json().data.includeSensitive, true, 'every document is mirrored')
     const row = await prisma.executorFolderSync.findUniqueOrThrow({ where: { executorId: world.executorId } })
     assert.equal(AuthorizedActionContextSchema.parse(row.humanAuthority).actor.actorId, world.ownerId)
     assert.equal(await auditCount(prisma, world, 'executor.folder_sync.confirmed'), 1)
     // Allowing twice is a stale screen, not a second capture.
-    assert.equal((await post(app, `${base}/confirm`, { includeSensitive: true })).json().error.code,
+    assert.equal((await post(app, `${base}/confirm`, {})).json().error.code,
       'EXECUTOR_FOLDER_SYNC_STATE_INVALID')
 
     const frame = frames.at(-1)
@@ -138,7 +140,8 @@ dbTest('an organisation owner sees the status but never a file name, and may tur
   await withHarness(async ({ app, as, prisma, world }) => {
     const base = `/api/executors/${world.executorId}/folder-sync`
     await requestSync(prisma, world)
-    assert.equal((await post(app, `${base}/confirm`, { includeSensitive: true })).statusCode, 200)
+    // An admin release a native app still holds sends its retired choice; it is ignored.
+    assert.equal((await post(app, `${base}/confirm`, { includeSensitive: false })).statusCode, 200)
     const batchId = randomUUID()
     await prisma.executorFolderSync.update({ where: { executorId: world.executorId }, data: {
       lastReportAt: new Date(),
@@ -197,7 +200,7 @@ dbTest('the owner pauses, resumes, decides held deletes and resolves conflicts a
   await withHarness(async ({ app, prisma, world }) => {
     const base = `/api/executors/${world.executorId}/folder-sync`
     await requestSync(prisma, world)
-    await post(app, `${base}/confirm`, { includeSensitive: true })
+    await post(app, `${base}/confirm`, {})
 
     assert.equal((await post(app, `${base}/pause`)).json().data.status, 'paused')
     assert.equal((await post(app, `${base}/pause`)).json().error.code, 'EXECUTOR_FOLDER_SYNC_STATE_INVALID')

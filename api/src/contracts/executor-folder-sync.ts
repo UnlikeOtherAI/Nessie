@@ -1,6 +1,5 @@
 import {
   FolderSyncComputersResponseSchema,
-  FolderSyncConfirmRequestSchema,
   FolderSyncHeldDeletesDecisionRequestSchema,
   FolderSyncResolveConflictRequestSchema,
   FolderSyncResolveConflictResponseSchema,
@@ -16,7 +15,6 @@ import { z } from 'zod'
 // route and adds the path parameters.
 export {
   FolderSyncComputersResponseSchema,
-  FolderSyncConfirmRequestSchema,
   FolderSyncHeldDeletesDecisionRequestSchema,
   FolderSyncResolveConflictRequestSchema,
   FolderSyncResolveConflictResponseSchema,
@@ -24,6 +22,14 @@ export {
   FolderSyncStatusResponseSchema,
   FolderSyncTransitionRequestSchema,
 }
+
+/**
+ * `POST …/confirm`: the owner allows sync on this computer, and there is
+ * nothing to choose — every document they can read is mirrored. An admin
+ * release a native app still holds may send its retired `includeSensitive`;
+ * it is accepted and never read.
+ */
+export const FolderSyncConfirmBodySchema = z.object({ includeSensitive: z.boolean().optional() }).strict()
 
 export const FolderSyncExecutorParamsSchema = z.object({ executorId: z.string().uuid() })
 
