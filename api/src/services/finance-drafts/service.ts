@@ -1,0 +1,169 @@
+import { randomUUID } from 'node:crypto'
+import { Prisma, type PrismaClient, type FinanceDraft } from '@prisma/client'
+import { writeAuditEntryInTransaction } from '@nessie/db'
+import type { FileService } from '@nessie/runtime'
+import { FinanceDraftContentSchema, FinanceDraftWriteSchema, FinanceDraftDeleteSchema,
+  FinanceDraftInventoryQuerySchema, FinanceDraftInventorySchema, FinanceDraftRecordSchema,
+  type AuthorizedActionContext, type FinanceDraftWrite, type FinanceDraftDelete,
+  type FinanceDraftInventoryQuery, type FinanceClientResolution } from '@nessie/schemas'
+import type { createFinanceClientService } from '../finance-clients/service.js'
+import { canonicalFinanceCrmEndpoint } from '../finance-clients/namespace.js'
+import { requireFinanceDraftAccess } from './access.js'
+import { draftFailure } from './errors.js'
+import { financeDraftCalculation, financeDraftParties, financeDraftReferenceKey, acceptFinanceDraftSources } from './content.js'
+import { validateFinanceDraftFiles, openFinanceDraftFile } from './files.js'
+import { fenceFinanceDraftReferences } from './fence.js'
+import { financeDraftHash, lockFinanceDraftTeam, findFinanceDraftOperation, financeDraftReceipt,
+  readFinanceDraftOperation, replayFinanceDraftOperation, financeDraftOperationScope } from './receipts.js'
+
+export type FinanceDraftDeps = { prisma: PrismaClient; fileService: FileService; crmEndpoint: string
+  clients: Pick<ReturnType<typeof createFinanceClientService>, 'resolve'> }
+export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
+  const scopeFor = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
+    teamId: actor.tenant.teamId! })
+  const load = (db: Pick<PrismaClient, 'financeDraft'>, actor: AuthorizedActionContext, id: string) =>
+    db.financeDraft.findFirst({ where: { ...scopeFor(actor), id } })
+  const record = async (row: FinanceDraft) => {
+    const operation = await deps.prisma.financeDraftOperation.findUnique({ where: { id: row.lastReceiptId } })
+    if (!operation) draftFailure(409, 'FINANCE_DRAFT_OPERATION_UNRESOLVED')
+    return FinanceDraftRecordSchema.parse({ id: row.id, organizationId: row.organizationId, teamId: row.teamId,
+      revision: row.revision, content: row.content, preview: row.preview, validation: row.validation,
+      referenceObservations: row.referenceObservations,
+      createdAt: row.createdAt.toISOString(), savedAt: row.savedAt.toISOString(),
+      deletedAt: row.deletedAt?.toISOString() ?? null,
+      lastSavedReceipt: await financeDraftReceipt(deps.prisma, operation!) })
+  }
+  const current = async (actor: AuthorizedActionContext, id: string) => {
+    const row = await load(deps.prisma, actor, id)
+    if (!row) draftFailure(404, 'FINANCE_DRAFT_NOT_FOUND')
+    if (row!.deletedAt) draftFailure(410, 'FINANCE_DRAFT_GONE', { draftId: row!.id, revision: row!.revision,
+      deletedAt: row!.deletedAt.toISOString() })
+    return row!
+  }
+  const mutate = async (actor: AuthorizedActionContext, raw: FinanceDraftWrite | FinanceDraftDelete,
+    deleting: boolean) => {
+    const input = deleting ? FinanceDraftDeleteSchema.parse(raw) : FinanceDraftWriteSchema.parse(raw)
+    const action = deleting ? 'revoke' : input.expectedRevision === 0 ? 'create' : 'edit'
+    await requireFinanceDraftAccess(deps.prisma, actor, action)
+    const hash = financeDraftHash({ action: deleting ? 'delete' : 'write', body: input })
+    const priorOperation = await readFinanceDraftOperation(deps.prisma, actor, input.key)
+    if (priorOperation) return replayFinanceDraftOperation(deps.prisma, priorOperation, hash)
+    const previous = await load(deps.prisma, actor, input.draftId)
+    if (previous?.deletedAt) draftFailure(410, 'FINANCE_DRAFT_GONE', { revision: previous.revision })
+    if ((previous?.revision ?? 0) !== input.expectedRevision)
+      draftFailure(409, 'FINANCE_DRAFT_REVISION_CONFLICT', { revision: previous?.revision ?? null })
+    if (deleting && !previous) draftFailure(404, 'FINANCE_DRAFT_NOT_FOUND')
+    const content = 'content' in input ? structuredClone(input.content) : null
+    const resolutions = new Map<string, FinanceClientResolution>()
+    if (content) {
+      for (const party of financeDraftParties(content)) {
+        const key = financeDraftReferenceKey(party.reference)
+        const resolved = resolutions.get(key) ?? await deps.clients.resolve(actor, party.reference)
+        if (resolved.client.role !== party.role) draftFailure(400, 'FINANCE_DRAFT_PARTY_ROLE_MISMATCH')
+        resolutions.set(key, resolved)
+      }
+      acceptFinanceDraftSources(content,
+        previous ? FinanceDraftContentSchema.parse(previous.content) : null, resolutions)
+      await validateFinanceDraftFiles(deps.prisma, actor, content)
+    }
+    const calculated = content ? financeDraftCalculation(content) : null
+    const referenceObservations = Array.from(resolutions.values()).map(({ client, provenance }) => ({
+      reference: client.reference, role: client.role, authorityVersion: provenance.authorityVersion,
+      schemaVersion: client.schemaVersion, recordVersion: client.recordVersion, observedAt: provenance.observedAt,
+    }))
+    return deps.prisma.$transaction(async tx => {
+      if (content) await fenceFinanceDraftReferences(tx, canonicalFinanceCrmEndpoint(deps.crmEndpoint),
+        Array.from(resolutions.values()))
+      await lockFinanceDraftTeam(tx, actor.tenant.organizationId, actor.tenant.teamId!)
+      const existing = await findFinanceDraftOperation(tx, actor, input.key)
+      if (existing) return replayFinanceDraftOperation(tx, existing, hash)
+      const row = await load(tx, actor, input.draftId)
+      if (row?.deletedAt) draftFailure(410, 'FINANCE_DRAFT_GONE', { revision: row.revision })
+      if ((row?.revision ?? 0) !== input.expectedRevision)
+        draftFailure(409, 'FINANCE_DRAFT_REVISION_CONFLICT', { revision: row?.revision ?? null })
+      if (deleting && await tx.financeDraftOperation.count({ where: { draftId: input.draftId,
+        outcome: { notIn: ['committed', 'not_applied'] } } })) draftFailure(409, 'FINANCE_DRAFT_EFFECT_UNRESOLVED')
+      // Recheck actor/policy/file access immediately before the write, after source I/O and lock waits.
+      await requireFinanceDraftAccess(deps.prisma, actor, action)
+      if (content) await validateFinanceDraftFiles(deps.prisma, actor, content)
+      const revision = input.expectedRevision + 1
+      const operationId = randomUUID()
+      const [clock] = await tx.$queryRaw<Array<{ at: Date }>>(Prisma.sql`SELECT clock_timestamp()::timestamp(3) AS at`)
+      const at = clock!.at
+      const billTo = content?.billTo.reference
+      const data = { revision, savedAt: at, lastReceiptId: operationId,
+        ...(deleting ? { deletedAt: at } : { content: content as Prisma.InputJsonValue,
+          preview: calculated!.preview ? calculated!.preview as unknown as Prisma.InputJsonValue : Prisma.DbNull,
+          validation: calculated!.validation as Prisma.InputJsonValue,
+          referenceObservations,
+          authorityBindingId: billTo!.authorityBindingId, nativeObjectId: billTo!.nativeObjectId,
+          nativeRecordId: billTo!.nativeRecordId }) }
+      if (row) await tx.financeDraft.update({ where: { id: row.id }, data })
+      else await tx.financeDraft.create({ data: { id: input.draftId, ...scopeFor(actor), ...data,
+        createdAt: at, content: content as Prisma.InputJsonValue,
+        validation: calculated!.validation, referenceObservations,
+        authorityBindingId: billTo!.authorityBindingId, nativeObjectId: billTo!.nativeObjectId,
+        nativeRecordId: billTo!.nativeRecordId } })
+      const operation = await tx.financeDraftOperation.create({ data: { id: operationId,
+        ...financeDraftOperationScope(actor, input.key), actorSubject: actor.actionContext.uoaIdentity?.subject ?? null,
+        contractVersion: 1, inputHash: hash, draftId: input.draftId, revision,
+        action: deleting ? 'delete' : row ? 'save' : 'create', outcome: 'committed', committedAt: at } })
+      const eventContent = deleting ? { deleted: true } : { content, referenceObservations, ...calculated }
+      const event = await tx.financeDraftEvent.create({ data: { id: randomUUID(), ...scopeFor(actor),
+        draftId: input.draftId,
+        operationId, contractVersion: 1, kind: 'draft.' + operation.action, revision,
+        content: eventContent as Prisma.InputJsonValue, contentHash: financeDraftHash(eventContent),
+        effectiveAt: at, knownAt: at } })
+      await writeAuditEntryInTransaction(tx, { ...scopeFor(actor), actorType: 'user', actorId: actor.actor.actorId,
+        action: deleting ? 'finance.draft.deleted' : row ? 'finance.draft.saved' : 'finance.draft.created',
+        resourceType: 'finance_draft', resourceId: input.draftId, outcome: 'success',
+        requestId: actor.actionContext.requestId, metadata: { contractVersion: 1, operationId, revision,
+          eventSequence: event.sequence.toString(), inputHash: hash, contentHash: event.contentHash } })
+      return { receipt: await financeDraftReceipt(tx, operation), replayed: false }
+    })
+  }
+  return {
+    async list(actor: AuthorizedActionContext, raw: FinanceDraftInventoryQuery) {
+      const scope = await requireFinanceDraftAccess(deps.prisma, actor)
+      const query = FinanceDraftInventoryQuerySchema.parse(raw)
+      const rows = await deps.prisma.financeDraft.findMany({ where: { ...scope, deletedAt: null,
+        ...(query.afterId ? { id: { gt: query.afterId } } : {}),
+        ...(query.authorityBindingId ? { authorityBindingId: query.authorityBindingId,
+          nativeObjectId: query.nativeObjectId, nativeRecordId: query.nativeRecordId } : {}) },
+      orderBy: { id: 'asc' }, take: query.limit + 1 })
+      const page = rows.slice(0, query.limit)
+      const drafts = await Promise.all(page.map(async row => {
+        const { content, ...summary } = await record(row)
+        return { ...summary, billTo: content.billTo }
+      }))
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      return FinanceDraftInventorySchema.parse({ drafts,
+        nextAfterId: rows.length > query.limit ? page.at(-1)!.id : null,
+        coverage: rows.length > query.limit ? 'page' : 'exhausted', financialMeaning: 'draft_intent_only' })
+    },
+    async get(actor: AuthorizedActionContext, id: string) {
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      const result = await record(await current(actor, id))
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      return result
+    },
+    save: (actor: AuthorizedActionContext, input: FinanceDraftWrite) => mutate(actor, input, false),
+    delete: (actor: AuthorizedActionContext, input: FinanceDraftDelete) => mutate(actor, input, true),
+    async receipt(actor: AuthorizedActionContext, key: string) {
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      const operation = await readFinanceDraftOperation(deps.prisma, actor, key)
+      const result = operation ? await financeDraftReceipt(deps.prisma, operation) : null
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      return { receipt: result }
+    },
+    async file(actor: AuthorizedActionContext, id: string, attachmentId: string) {
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      const row = await current(actor, id)
+      const content = FinanceDraftContentSchema.parse(row.content)
+      if (!content.evidence.some(file => file.attachmentId === attachmentId)) draftFailure(404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
+      const result = await openFinanceDraftFile(deps.prisma, deps.fileService, actor, attachmentId)
+      await requireFinanceDraftAccess(deps.prisma, actor)
+      return result
+    },
+  }
+}

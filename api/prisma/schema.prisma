@@ -694,6 +694,7 @@ enum PolicyResourceType {
   secret
   knowledge_space
   knowledge_page
+  finance_draft
 }
 
 enum PolicyAction {
@@ -1687,6 +1688,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  financeDrafts FinanceDraft[]
   financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
@@ -2996,6 +2998,7 @@ model ProjectMember {
 }
 
 model Team {
+  financeDrafts FinanceDraft[]
   financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
@@ -16521,4 +16524,76 @@ model ExecutorSessionAction {
 
   @@index([executorId, state, expiresAt])
   @@map("executor_session_actions")
+}
+
+/// Retained commercial document intent. No CRM directory, UOA profile or issued effect.
+model FinanceDraft {
+  id String @id @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  authorityBindingId String @map("authority_binding_id") @db.Uuid
+  nativeObjectId String @map("native_object_id")
+  nativeRecordId String @map("native_record_id")
+  revision Int
+  content Json
+  preview Json?
+  validation Json
+  referenceObservations Json @map("reference_observations")
+  lastReceiptId String @unique @map("last_receipt_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  savedAt DateTime @default(now()) @map("saved_at")
+  deletedAt DateTime? @map("deleted_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  operations FinanceDraftOperation[] @relation("FinanceDraftOperations")
+  lastReceipt FinanceDraftOperation @relation("FinanceDraftLastReceipt", fields: [lastReceiptId], references: [id], onDelete: Restrict, map: "finance_draft_last_receipt_fk")
+  events FinanceDraftEvent[]
+  @@index([organizationId, teamId, id])
+  @@index([organizationId, teamId, authorityBindingId, nativeObjectId, nativeRecordId, id], map: "finance_draft_client_idx")
+  @@map("finance_drafts")
+}
+
+/// Exact-key barrier. Native writes and committed receipts share one database transaction.
+model FinanceDraftOperation {
+  id String @id @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  actorSubject String? @map("actor_subject")
+  key String @db.Uuid
+  contractVersion Int @map("contract_version")
+  inputHash String @map("input_hash")
+  draftId String @map("draft_id") @db.Uuid
+  action String
+  outcome String
+  revision Int
+  committedAt DateTime @default(now()) @map("committed_at")
+  draft FinanceDraft @relation("FinanceDraftOperations", fields: [draftId], references: [id], onDelete: Restrict)
+  lastSavedFor FinanceDraft? @relation("FinanceDraftLastReceipt")
+  event FinanceDraftEvent?
+  @@unique([organizationId, teamId, actorId, key], map: "finance_draft_operation_key")
+  @@index([draftId, outcome])
+  @@map("finance_draft_operations")
+}
+
+/// Versioned native draft event, never an invoice, receivable or cash event.
+model FinanceDraftEvent {
+  sequence BigInt @id @default(autoincrement())
+  id String @unique @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  draftId String @map("draft_id") @db.Uuid
+  operationId String @unique @map("operation_id") @db.Uuid
+  contractVersion Int @map("contract_version")
+  kind String
+  revision Int
+  content Json
+  contentHash String @map("content_hash")
+  effectiveAt DateTime @default(now()) @map("effective_at")
+  knownAt DateTime @default(now()) @map("known_at")
+  draft FinanceDraft @relation(fields: [draftId], references: [id], onDelete: Restrict)
+  operation FinanceDraftOperation @relation(fields: [operationId], references: [id], onDelete: Restrict)
+  @@unique([draftId, revision])
+  @@index([organizationId, teamId, sequence])
+  @@map("finance_draft_events")
 }
