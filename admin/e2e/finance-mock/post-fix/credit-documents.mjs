@@ -55,7 +55,8 @@ try {
       results.states.push({ name, width, path: await page.locator('main[data-pathname]').getAttribute('data-pathname') })
     }
     const openCredit = async () => {
-      await click('Credit or cancel', 'invoice_cancel'); await click('Prepare credit note', 'invoice_credit')
+      if (await button('Credit invoice').isVisible()) await click('Credit invoice', 'invoice_credit')
+      else { await click('Credit or cancel', 'invoice_cancel'); await click('Prepare credit note', 'invoice_credit') }
     }
     await page.goto(ADMIN_URL + '/e2e/finance-mock/index.html?entry=menu&assistant=1')
     await page.getByRole('navigation', { name: 'Finance', exact: true })
