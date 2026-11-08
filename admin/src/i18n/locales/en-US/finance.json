@@ -714,7 +714,9 @@
     "breakdownError": "Enter nonnegative net and tax reductions that add up to the credit amount.",
     "sourceError": "Choose an available supporting receipt or leave it empty.",
     "supportingEvidence": "Supporting receipt",
-    "openSource": "Open supporting receipt"
+    "openSource": "Open supporting receipt",
+    "lineAmountError": "Enter reductions within the original line amounts, allowing for earlier reviewed credits.",
+    "breakdownRequired": "Review the line tax breakdown before choosing a tax document format."
   },
   "taxTreatments": {
     "teamDefault": "Use team default",

@@ -714,7 +714,9 @@
     "breakdownError": "Geben Sie nichtnegative Netto- und Steuerminderungen ein, deren Summe dem Gutschriftbetrag entspricht.",
     "sourceError": "Wählen Sie einen verfügbaren Beleg oder lassen Sie das Feld leer.",
     "supportingEvidence": "Beleg",
-    "openSource": "Beleg öffnen"
+    "openSource": "Beleg öffnen",
+    "lineAmountError": "Geben Sie Minderungen innerhalb der ursprünglichen Zeilenbeträge unter Berücksichtigung früherer geprüfter Gutschriften ein.",
+    "breakdownRequired": "Prüfen Sie die Steueraufteilung je Position, bevor Sie ein Steuerbelegformat wählen."
   },
   "taxTreatments": {
     "teamDefault": "Teamstandard verwenden",

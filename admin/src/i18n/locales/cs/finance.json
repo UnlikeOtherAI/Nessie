@@ -714,7 +714,9 @@
     "breakdownError": "Zadejte nezáporné snížení základu a daně, jejichž součet odpovídá částce dobropisu.",
     "sourceError": "Vyberte dostupný podpůrný doklad nebo ponechte pole prázdné.",
     "supportingEvidence": "Podpůrný doklad",
-    "openSource": "Otevřít podpůrný doklad"
+    "openSource": "Otevřít podpůrný doklad",
+    "lineAmountError": "Zadejte snížení nejvýše do původních částek řádku po odečtení dříve zkontrolovaných dobropisů.",
+    "breakdownRequired": "Před výběrem formátu daňového dokladu zkontrolujte rozpis daně po řádcích."
   },
   "taxTreatments": {
     "teamDefault": "Použít výchozí nastavení týmu",

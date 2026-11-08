@@ -714,7 +714,9 @@
     "breakdownError": "Introduce reducciones no negativas de la base y del impuesto cuya suma coincida con el importe de la nota de crédito.",
     "sourceError": "Elige un justificante disponible o deja el campo vacío.",
     "supportingEvidence": "Justificante",
-    "openSource": "Abrir el justificante"
+    "openSource": "Abrir el justificante",
+    "lineAmountError": "Introduzca reducciones dentro de los importes originales de la línea, teniendo en cuenta los abonos revisados anteriores.",
+    "breakdownRequired": "Revise el desglose fiscal por línea antes de elegir un formato de documento fiscal."
   },
   "taxTreatments": {
     "teamDefault": "Usar el valor predeterminado del equipo",
