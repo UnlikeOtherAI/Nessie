@@ -13,6 +13,7 @@ import {
   type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
+import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
   action: 'executor.pairing.claimed' | 'executor.pairing.confirmed' | 'executor.pairing.rejected'
@@ -111,6 +112,8 @@ export const previewExecutorCodePairing = async (
 export type PairingClaimAuthority = {
   userId: string; options: ExecutorPairingOptions; projectIds: string[]
   uoaIdentity?: UoaSessionIdentity
+  actorContext?: import('@nessie/schemas').AuthorizedActionContext
+  preparedPeople?: import('./executor-sharing-people.js').PreparedExecutorSharingPeople
 }
 
 /**
@@ -141,6 +144,20 @@ export const claimExecutorCodePairing = async (
   })
   if (!reference) pairingUnavailable()
   return prisma.$transaction(async (tx) => {
+    const org = await tx.organization.findUnique({ where: { id: input.scope.organizationId },
+      select: { externalOrgId: true } })
+    if (!org || (org.externalOrgId !== null && !authority.actorContext)) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Current pairing authority is required.')
+    }
+    if (authority.actorContext) {
+      if (authority.actorContext.actor.actorId !== authority.userId
+        || authority.actorContext.tenant.organizationId !== input.scope.organizationId
+        || (input.teamId !== authority.actorContext.tenant.teamId
+          && input.teamId !== authority.actorContext.actionContext.uoaIdentity?.teamId)) {
+        throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Current pairing authority has changed.')
+      }
+      await lockExecutorAssignmentAuthority(tx, authority.actorContext, [authority.userId])
+    }
     await lockPairing(tx, reference.id)
     const pairing = await tx.executorPairingCode.findUnique({
       where: { id: reference.id }, include: { executor: true },
@@ -184,6 +201,8 @@ export const claimExecutorCodePairing = async (
     } })
     if (input.scope.kind === 'private') await tx.executorPrivateAssignment.create({ data: {
       executorId: executor.id, principalKind: 'user', userId: authority.userId, role: 'admin',
+      userUoaSubject: authority.actorContext ? await executorAssignmentTargetSubject(tx,
+        authority.actorContext, authority.userId, authority.preparedPeople) : null,
     } })
     await tx.executorCapabilityRevision.create({ data: {
       executorId: executor.id, revision: descriptor.descriptor.revision,

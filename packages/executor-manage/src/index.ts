@@ -158,6 +158,9 @@ export {
   type PrivateAssignmentMutation,
   type PrivateAssignmentRemoval,
 } from './executor-access-mutations.js'
+export { prepareExecutorAssignmentActor, executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
+export { executorHumanOrganizationRole } from './executor-human-authority.js'
+export { executorInSelectedTeamWhere } from './executor-team-scope.js'
 export {
   buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,

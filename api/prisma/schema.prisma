@@ -8027,6 +8027,8 @@ model ExecutorPrivateAssignment {
   executorId    String                                 @map("executor_id") @db.Uuid
   principalKind ExecutorPrivateAssignmentPrincipalKind @map("principal_kind")
   userId        String?                                @map("user_id") @db.Uuid
+  userUoaSubject String?                               @map("user_uoa_subject")
+  invalidatedAt DateTime?                              @map("invalidated_at")
   agentId       String?                                @map("agent_id") @db.Uuid
   role          ExecutorPrivateAssignmentRole
   createdAt     DateTime                               @default(now()) @map("created_at")
