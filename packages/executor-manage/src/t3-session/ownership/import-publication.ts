@@ -55,7 +55,7 @@ export async function consumeT3CatalogPublication(tx: Prisma.TransactionClient,
 export async function admitRetainedT3SessionMapping(tx: Prisma.TransactionClient,
   input: Omit<T3CatalogPublicationAdmission, 'threadIds'> & {
     threadId: string; title: string; sourceStorageKey: string; sourceSchemaVersion: number;
-    sourceMigrationRef: string; sourceState: 'active' | 'archived' | 'deleted'; projectRef: string | null;
+    sourceMigrationRef: string | null; sourceState: 'active' | 'archived' | 'deleted'; projectRef: string | null;
   }, actor: AuthorizedActionContext) {
   const admission = await consumeT3CatalogPublication(tx, { ...input, threadIds: [input.threadId] }, actor)
   const identity = { executorId: input.executorId, environmentId: input.environmentId, threadId: input.threadId }

@@ -56,7 +56,7 @@ export async function consumeRetainedImportLiveProof(tx: Prisma.TransactionClien
   const { nativeSignature, ...payload } = proof
   if (!row || row.grantId !== grant.id || row.operation !== operation || (row.leaseId ?? undefined) !== leaseId
     || proof.operation !== operation || importDigest(row.challenge) !== importDigest(proof.verification)
-    || row.expiresAt.getTime() <= now || proof.expiresAtMs > row.expiresAt.getTime() || proof.expiresAtMs <= now
+    || row.expiresAt.getTime() <= now || proof.expiresAtMs !== row.expiresAt.getTime() || proof.expiresAtMs <= now
     || proof.observedAtMs < proof.verification.issuedAtMs || proof.observedAtMs > now
     || proof.observedAtMs < now - 60_000 || proof.issuerKeyId !== issuer.keyId
     || proof.challengeDigest !== grant.challengeDigest

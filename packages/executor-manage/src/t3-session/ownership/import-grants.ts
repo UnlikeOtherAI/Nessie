@@ -88,7 +88,7 @@ export async function commitRetainedImportConsent(db: PrismaClient, admission: H
       || grant.expiresAt.getTime() <= now.getTime() || grant.challengeExpiresAt.getTime() <= now.getTime()
       || grant.challengeDigest !== importDigest(retainedImportChallengeDigestInput(input.challenge))
       || input.receipt.challengeId !== grant.id || input.receipt.challengeDigest !== grant.challengeDigest
-      || input.receipt.expiresAtMs > grant.challengeExpiresAt.getTime()
+      || input.receipt.expiresAtMs !== grant.challengeExpiresAt.getTime()
       || input.receipt.expiresAtMs <= now.getTime()) importRefused()
     await requireImportRoot(tx, grant)
     const { issuer } = await requireRetainedIssuer(tx, actor, grant.issuerEnrollmentId, true)
