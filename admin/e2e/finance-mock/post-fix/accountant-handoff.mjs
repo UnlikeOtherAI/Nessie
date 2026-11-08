@@ -37,7 +37,7 @@ try {
     const ready = async id => { await screen(id).waitFor(); await settled() }
     const button = label => page.getByRole('button', { name: label, exact: true })
     const click = async (label, id) => { await button(label).click(); if (id) await ready(id) }
-    const field = label => (['Records', 'Format', 'Columns'].includes(label)
+    const field = label => (['Records', 'File format', 'Columns'].includes(label)
       ? screen('agent_export') : page).getByLabel(label, { exact: true })
     const records = () => page.evaluate(async () => {
       let value
@@ -105,14 +105,14 @@ try {
       await field('Columns').selectOption('Reference only')
       await field('Records').selectOption('Accountant handoff')
       assert.equal(await field('Columns').count(), 0)
-      await field('Format').selectOption('XLSX'); await click('Create file', 'agent_export')
+      await field('File format').selectOption('XLSX'); await click('Create file', 'agent_export')
       await page.getByRole('alert').waitFor(); await capture('handoff-format-invalid')
     } else await field('Records').selectOption('Current report')
-    await field('Format').selectOption('JSON'); await capture('handoff-editor')
+    await field('File format').selectOption('JSON'); await capture('handoff-editor')
     await click('Cancel', 'reports')
     await click('Ask agent for a report or export', 'agent_export')
     await field('Records').selectOption(base ? 'Current report' : 'Accountant handoff')
-    await field('Format').selectOption('JSON'); await click('Create file', 'agent_export_done')
+    await field('File format').selectOption('JSON'); await click('Create file', 'agent_export_done')
     await capture('handoff-ready'); await click('Preview file', 'agent_file'); await capture('handoff-preview')
     if (!base) {
       await page.evaluate(() => {
@@ -144,7 +144,7 @@ try {
     } else assert.equal(json.kind, 'report')
     await click('Return to result', 'agent_export_done'); await click('Request another file', 'agent_export')
     await field('Records').selectOption(base ? 'Current report' : 'Accountant handoff')
-    await field('Format').selectOption('CSV'); await click('Create file', 'agent_export_done')
+    await field('File format').selectOption('CSV'); await click('Create file', 'agent_export_done')
     await click('Preview file', 'agent_file')
     const csv = await download('handoff-csv')
     assert.match(csv, /recordType/)
