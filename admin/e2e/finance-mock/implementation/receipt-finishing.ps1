@@ -10,10 +10,12 @@ try {
   }
   Get-CimInstance Win32_OperatingSystem | Select-Object FreePhysicalMemory
   Get-CimInstance Win32_Processor | Select-Object LoadPercentage
-  if ($Mode -eq 'type') {
+  if ($Mode -in @('type', 'after')) {
     pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler `
       --esModuleInterop --resolveJsonModule admin/test/finance-session-receipt-finishing.test.ts
-  } else {
+    if ($LASTEXITCODE -ne 0) { throw "Receipt finishing type check exited $LASTEXITCODE" }
+  }
+  if ($Mode -ne 'type') {
     if (Get-NetTCPConnection -LocalPort 6804,6805 -State Listen -ErrorAction SilentlyContinue) {
       throw 'An owned fixture port is already listening; no other process was stopped.'
     }
