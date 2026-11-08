@@ -1,5 +1,13 @@
 # Authoritative receivables read boundary
 
+Native Nessie Finance is the default product track. W07a must read native issued
+records and their components without a Xero connection or books declaration.
+That native ledger/reader is still unimplemented. The existing capability
+function reports this native gap independently of its optional Xero branch; no
+Xero configuration can supply native issued events. The Xero source inventory
+and provider prerequisites below belong to the separate optional W07c connector
+track for authorised agent-driven transfers or sync.
+
 A later configuration-only tranche implements retained Xero books ownership
 metadata and its Apps setup flow; see [books ownership](finance-books.md). Its
 database and rendered verification remain pending. It does not supply invoice-read
@@ -103,11 +111,13 @@ zero or complete dispute/settlement evidence.
 These documentation checks establish endpoint vocabulary only. No account,
 credential, provider scope, external organisation or live response was tested.
 
-## Concrete dependent tranche for root
+## Optional connector reader tranche — W07c
 
-Books ownership now has its own configuration service. A future reader must
-evaluate its current declaration as well as the four remaining read prerequisites
-before replacing the unavailable result. The original dependency plan is:
+Books ownership now has its own optional connector configuration service. An
+external Xero reader must evaluate its current declaration and the remaining
+external read prerequisites before replacing that branch’s unavailable result.
+These are not prerequisites for the native reader. The original external
+dependency plan is:
 
 1. **exclusive_team_books_binding_missing:** persist one immutable provider/books
    binding generation to the selected local organisation/team. Enforce unique

@@ -1,8 +1,12 @@
 # Connecting Clients and Finance
 
-Status: six adversarial rounds complete; live-client, retained-draft/evidence and books-ownership source is integrated. Focused fixture checks are recorded in [build progress](build-progress.md); live-provider verification, the final acceptance audit and release gates remain open. Financial reads, issuance, settlement and forecasts remain unavailable.
+Status: six adversarial rounds complete; live-client and native retained-draft/evidence source is integrated; optional Xero connector books-ownership configuration is also present. Focused fixture checks are recorded in [build progress](build-progress.md); live-provider verification, the final acceptance audit and release gates remain open. Financial reads, issuance, settlement and forecasts remain unavailable.
 
 ## Decision
+
+Build the basic finance functionality natively in Nessie. Xero is a reference for the functionality to reproduce, not the backend or a prerequisite for using Finance. Native documents, amounts, settlements and forecasts use Nessie-owned records and services. A team can use native Finance without a Xero account, connection, books declaration or connector permission.
+
+Xero connectors are a separate optional Apps capability for authorised agent-driven transfers, imports, exports or sync. Connecting or disconnecting one does not choose the native ledger, issuer or customer authority. Connector failure does not disable native Finance.
 
 Keep Clients as the home for customer relationships and Finance as the home for financial documents, obligations, money and forecasts. Connect them through stable, selected-team client references. Reuse the existing CRM record UI and the same Finance views parameterised by client. A person must be able to start an invoice from a client and open that client from the invoice without searching twice.
 
@@ -20,7 +24,7 @@ A customer is an external commercial person or business in DeepCRM. A signed-in 
 
 A legal invoice recipient, contact person, service location, parent business and person paying are separate roles. An invoice may be billed to a business and sent to an authorised billing contact, concern a location, and be paid by another party. A CRM affiliation alone does not grant invoice access or permission to send.
 
-The discovery defines the full connection; the authorised build implements the staged capabilities tracked in [implementation](implementation.md). The current tranche supplies live CRM references, retained invoice drafts/evidence and explicit books ownership. It does not enable real payments, change production access or send customer communications.
+The discovery defines the full connection; the authorised build implements the staged capabilities tracked in [implementation](implementation.md). The current native tranche supplies live CRM references and retained invoice drafts/evidence. The integrated Xero books declaration belongs to the optional connector track. It does not enable real payments, change production access or send customer communications.
 
 ## Evidence at the discovery base
 
@@ -33,7 +37,7 @@ Source revision: a18ffeb1d824366be32cdbd379e318d133e92863, inspected on 7 Novemb
 | CRM authority | [CRM records](../../standards/clients-crm-records.md), [DeepCRM](../../standards/deepcrm.md), [record facade](../../../admin/src/facades/comms-crm/records.ts) | Reuse live schema-aware, reader-authorised references rather than making a Finance customer table |
 | CRM home | Businesses, people, locations, affiliations and generic objects have canonical detail routes | Add Finance doorways to these owning surfaces only where the role is meaningful |
 | Navigation and rollout | [Navigation](../../navigation/overview.md), section-feature-flags.ts | Finance currently needs the platform superAdmin flag; organisation admin does not imply rollout access |
-| Xero | [Xero standard](../../standards/xero.md), packages/xero-connect | Existing connector tools centre on reading accounting settings and supplier bills, creating contacts and draft bills; a ready sales-invoice UI/backend cannot be inferred |
+| Xero | Functional reference; optional [connector](../../standards/xero.md), packages/xero-connect | Reproduce the required basics inside native Finance. Existing supplier/contact tools are separate Apps capabilities and do not supply the native ledger |
 | Identity and tenancy | [Team model](../../standards/team-model.md) | Selected team remains the boundary for reads, links, writes, caches, exports, jobs and model inputs |
 | Earlier Finance design | [Finance proposal](../2026-11-04-finance/README.md) | Preserve its evidence/payment separation and customer-ownership intent; some current-behaviour and rollout prose predates the mock implementation |
 
@@ -53,7 +57,7 @@ An issued financial document needs a historical commercial snapshot of the actua
 
 ### Financial records and provider authority
 
-Design one authoritative invoice lifecycle per document. A document is either native Finance-owned or externally owned with an immutable provider reference; never two independent editable masters. Provider connections remain in Apps. Map the external accounting organisation and ContactID explicitly to the selected team and CRM reference. Names, emails, tax numbers and AI similarity may propose matches but do not establish identity by themselves.
+Nessie-created invoices have one native Finance lifecycle and economic writer. A transferred copy in Xero does not become their master. Optional connector observations retain immutable provider references and versions until an authorised native import explicitly accepts their effects; never create two independent editable masters. Provider connections remain in Apps. Map the external accounting organisation and ContactID explicitly to the selected team and CRM reference. Names, emails, tax numbers and AI similarity may propose matches but do not establish identity by themselves.
 
 The proposed native model separates invoice draft, issued invoice, credit note, payment, payment allocation, bank transaction, evidence attachment, reconciliation and audit event. The initial implementation need not deliver every record type, but it must not collapse them into a single status or total that blocks later correctness.
 
@@ -124,9 +128,9 @@ Changing a scenario changes only a hypothetical projection. It never modifies th
 - [ ] W02 Define shared scoped client reference, current-viewer resolver, completeness/provenance responses and cross-system mapping constraints.
 - [ ] W03 Extract reusable client selection/navigation contract from existing CRM components before reusing it in Finance.
 - [ ] W04 Deliver P1 live CRM-only connection with separate demo boundaries, permissions and desktop/mobile doorways.
-- [ ] W05 Define native versus provider-owned document policy, issuer legal entity, financial permission matrix and issuance requirements.
+- [ ] W05 Define the native document policy, issuer legal entity, financial permission matrix and issuance requirements; keep optional connector ownership separate.
 - [ ] W06 Implement durable invoice drafts and file linking with exact retry receipts and independent CRM-create recovery.
-- [ ] W07 Implement authoritative invoices, corrections, settlement allocations and provider reconciliation with no double counting.
+- [ ] W07 Implement native authoritative invoices, corrections, settlement allocations and reconciliation with no double counting; W07c optional agent connectors are a separate track.
 - [ ] W08 Implement shared client Finance summary and action lists with completeness, dates, currencies and authorised drill-through.
 - [ ] W09 Implement reproducible deterministic cash schedule and scenario assumptions before statistical models.
 - [ ] W10 Collect versioned prediction inputs and evaluate learned forecasts against declared temporal baselines.
@@ -144,7 +148,7 @@ The checklist covers reference identity, permissions and redaction, reciprocal U
 
 ## External prerequisites and deliberate deferrals
 
-The design decisions are recorded in architecture.md and implementation.md. Before P1 cold links and durable associations, verify CRM reconnect and immutable namespace identity. Before native issuance, establish supported jurisdiction, tax, numbering, commercial evidence and retention rules. Before external writes, demonstrate exact sales capabilities, permissions and durable reconciliation against the enabled provider. Before learned forecasts, acquire permitted point-in-time history and pass the frozen evaluation protocol. These are gates for later implementation, not missing P1 behavior.
+The design decisions are recorded in architecture.md and implementation.md. Before P1 cold links and durable associations, verify CRM reconnect and immutable namespace identity. Before native issuance, establish supported jurisdiction, tax, numbering, commercial evidence and retention rules. For optional connector writes only, demonstrate exact external capabilities, permissions and durable reconciliation against the enabled provider; these do not gate native Finance. Before learned forecasts, acquire permitted point-in-time history and pass the frozen evaluation protocol. These are gates for later implementation, not missing P1 behavior.
 
 Pipeline/contracts, recognised-revenue accounting, profitability, cross-team model training, shared external books and actual payment execution are deferred until their distinct source/permission contracts exist. They must not be inferred from CRM custom fields or the Finance mock. DeepFinance is not a dependency; the separate repository's documented market-intelligence scope was inspected.
 

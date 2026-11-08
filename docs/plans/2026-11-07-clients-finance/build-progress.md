@@ -2,6 +2,12 @@
 
 The user authorised orchestration and implementation after the six-round discovery. The approved contract remains README.md and its linked annexes. This record tracks integrated source and verification, not design acceptance. One final integrated PR will be opened after delegated branches, required checks and rendered user flows are complete.
 
+## Native Finance direction — 8 November 2026
+
+The user clarified that Xero is a reference for the basic functionality Nessie must implement natively. Optional agent-driven transfer/sync connectors remain separate Apps capabilities. The current CRM/draft services have no Xero or finance-books dependency. Their existing verification is unchanged. The implemented Xero books configuration is optional connector work, not a native Finance prerequisite or a substitute for the missing native issued ledger.
+
+The implementation plan now separates W07a native reads from W07c optional connector operations and removes external-writer dependencies from native delivery and settlement. Five external-only evaluations move to W07c; all 117 case IDs and expected results are preserved. Exact native remapping and component completeness remain native-reader work. No runtime capability, migration or financial effect is enabled by this clarification.
+
 ## Current verification checkpoint
 
 At b76869a170a4bd889bddd041073eb12a8a5322b4 on Maxis, final-check-17 passed changed admin/harness lint and semantic gates, five consecutive 15/15 draft component runs with no after-test exception, focused Site Agent 102, client routes 19, draft inputs 10 and rollout 2 unit cases, the corrected admin production build/budget and the 60-entry draft browser journey. The picker now offers only pages the source can actually supply; root inspected its final desktop/phone images.
