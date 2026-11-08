@@ -32,11 +32,14 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
-    page = await context.newPage()
-    page.setDefaultTimeout(20000)
-    page.setDefaultNavigationTimeout(120000)
-    page.on('pageerror', error => errors.push(String(error)))
-    page.on('request', request => { if (/\/api\/|api\.nessie/.test(request.url())) requests.push(request.url()) })
+    const createCasePage = async () => {
+      if (page && !page.isClosed()) await page.close()
+      page = await context.newPage()
+      page.setDefaultTimeout(20000)
+      page.setDefaultNavigationTimeout(120000)
+      page.on('pageerror', error => errors.push(String(error)))
+      page.on('request', request => { if (/\/api\/|api\.nessie/.test(request.url())) requests.push(request.url()) })
+    }
     const screen = id => page.locator(`[data-finance-screen="${id}"]`).last()
     const foreground = () => page.getByRole('dialog').count().then(count => count ? page.getByRole('dialog')
       : page.locator('[data-finance-screen]').filter({ visible: true }).last())
@@ -51,7 +54,9 @@ try {
       })
     }
     const start = async id => {
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
+      await createCasePage()
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${id ? `screen=${id}` : 'entry=menu'}`, { waitUntil: 'domcontentloaded' })
+      if (!id) return
       await page.locator('[data-finance-screen]').first().waitFor()
       // Fixture setup uses the real reducer, without changing product routes or adding state selectors.
       await page.evaluate(async id => {
@@ -141,7 +146,8 @@ try {
     await wait('invoice_settings')
     await capture('invoice_settings-invalid')
     const { runInvoiceDeliveryFlows } = await import('./15-invoice-delivery-flows.mjs')
-    await runInvoiceDeliveryFlows({ page, width, start, wait, click, button, capture, receipts, base })
+    await runInvoiceDeliveryFlows({ get page() { return page }, width, start, wait,
+      click, button, capture, receipts, base })
     await context.close()
   }
   assert.deepEqual(errors, [])

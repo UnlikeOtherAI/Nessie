@@ -30,13 +30,16 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
-    page = await context.newPage()
-    page.on('dialog', dialog => { void (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()) })
-    page.setDefaultTimeout(20000)
-    page.setDefaultNavigationTimeout(180000)
-    page.on('pageerror', error => errors.push(String(error)))
-    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
-    page.on('request', request => { if (request.url().includes('/api/')) apiRequests.push(request.url()) })
+    const createCasePage = async () => {
+      if (page && !page.isClosed()) await page.close()
+      page = await context.newPage()
+      page.on('dialog', dialog => { void (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()) })
+      page.setDefaultTimeout(20000)
+      page.setDefaultNavigationTimeout(180000)
+      page.on('pageerror', error => errors.push(String(error)))
+      page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+      page.on('request', request => { if (request.url().includes('/api/')) apiRequests.push(request.url()) })
+    }
     const screen = id => page.locator(`[data-finance-screen="${id}"]:not([inert] *)`).filter({ visible: true }).last()
     const wait = async id => {
       await screen(id).waitFor()
@@ -47,8 +50,9 @@ try {
       await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
     }
     const start = async (id, expected = id) => {
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
-      await wait(expected)
+      await createCasePage()
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${id ? `screen=${id}` : 'entry=menu'}`, { waitUntil: 'domcontentloaded' })
+      if (expected) await wait(expected)
     }
     const capture = async name => {
       const active = page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true }).last()
@@ -104,7 +108,7 @@ try {
     }
     console.log(`Inspected all ${ids.length} assigned entry compositions at ${width}px`)
     const { transactionFinishingFlows } = await import('./09-10-transactions-flows.mjs')
-    await transactionFinishingFlows({ page, width, base, screen, wait, start, capture, flows })
+    await transactionFinishingFlows({ get page() { return page }, width, base, screen, wait, start, capture, flows })
     await context.close()
   }
   assert.deepEqual(errors, [])

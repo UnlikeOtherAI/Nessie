@@ -32,16 +32,23 @@ export const exerciseCompactScenarios = async ({ page, width, mode, wait, click,
   await menu('Invoices'); await wait('invoices')
   await page.getByLabel('Search invoices', { exact: true }).fill('INV-014'); await row('INV-014'); await wait('invoice')
   await openCredit(); await dialog('agent_credit'); await capture('credit-proposal', 'agent_credit')
-  if (mode === 'after') { await close(); await wait('invoice') }
+  const closeCredit = async () => {
+    await close(); await wait('invoice_credit')
+    await close(); await wait('invoice_cancel')
+    await close(); await wait('invoice')
+  }
+  if (mode === 'after') await closeCredit()
   else { await click('Change request'); await wait('agent_request') }
-  assert.equal((await snapshot()).records.business.invoices.inv014.credit, 0)
+  assert.equal(Object.keys((await snapshot()).records.business.credits).length, 0)
   await menu('Invoices'); await wait('invoices')
   await page.getByLabel('Search invoices', { exact: true }).fill('INV-014'); await row('INV-014'); await wait('invoice')
   await openCredit(); await click('Review credit note'); await wait('invoice_credit_review')
-  assert.equal((await snapshot()).records.business.invoices.inv014.credit, 0)
-  await page.getByRole('dialog').last().getByRole('button', { name: 'Close', exact: true }).click()
-  if (mode === 'after') await wait('invoice')
-  else { await wait('agent_credit'); await click('Change request'); await wait('agent_request') }
+  assert.equal(Object.keys((await snapshot()).records.business.credits).length, 0)
+  if (mode === 'after') await closeCredit()
+  else {
+    await page.getByRole('dialog').last().getByRole('button', { name: 'Close', exact: true }).click()
+    await wait('agent_credit'); await click('Change request'); await wait('agent_request')
+  }
   flows.push({ width, name: 'credit proposal Close/reopen/Review; dismissal and review never post a credit' })
 
   await menu('Preferences'); await wait('preferences'); await row('Categories and tags'); await wait('categories')

@@ -133,6 +133,8 @@ readback share the same per-document state; these fields do not establish
 statutory validity, a VAT claim or a filing service.
 Transfers use an atomic paired writer, including fees and scheduled occurrences.
 Account choices carry stable IDs, with distinct labels for same-name accounts.
+Payment and refund selectors use those same IDs and labels through review,
+cash posting and allocation readback; ambiguous legacy labels are rejected.
 Transfer templates retain the destination through both new-transaction and
 missed-occurrence editors. Archiving an account validates its replacement and
 moves future schedule ownership atomically, retaining cash and occurrence history.

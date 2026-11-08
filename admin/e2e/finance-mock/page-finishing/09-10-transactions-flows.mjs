@@ -1,47 +1,47 @@
 import assert from 'node:assert/strict'
-import { ADMIN_URL } from '../../navigation/lib/config.mjs'
 import { assertAdvertisedCoverage } from '../../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 
-export const transactionFinishingFlows = async ({ page, width, base, screen, wait, start, capture, flows }) => {
+export const transactionFinishingFlows = async ui => {
+  const { width, base, screen, wait, start, capture, flows } = ui
   const record = (name, extra = {}) => {
     flows.push({ width, name, ...extra })
     console.log(`${width}px: ${name}`)
   }
   const click = async name => {
-    let control = page.getByRole('button', { name, exact: true })
-    if (!await control.count() && await page.getByRole('button', { name: 'More', exact: true }).count()) {
-      await page.getByRole('button', { name: 'More', exact: true }).click()
-      control = page.getByRole('menuitem', { name, exact: true })
+    let control = ui.page.getByRole('button', { name, exact: true })
+    if (!await control.count() && await ui.page.getByRole('button', { name: 'More', exact: true }).count()) {
+      await ui.page.getByRole('button', { name: 'More', exact: true }).click()
+      control = ui.page.getByRole('menuitem', { name, exact: true })
     }
     await control.click()
   }
-  const node = async id => page.locator(`[data-finance-node="${id}"]:not([inert] *)`).filter({ visible: true }).click()
-  const field = label => page.getByLabel(label, { exact: true })
-  const read = () => page.evaluate(async () => {
+  const node = async id => ui.page.locator(`[data-finance-node="${id}"]:not([inert] *)`).filter({ visible: true }).click()
+  const field = label => ui.page.getByLabel(label, { exact: true })
+  const read = () => ui.page.evaluate(async () => {
     const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
     let result
     updateFinanceMock(current => { result = current; return current })
     return JSON.parse(JSON.stringify(result))
   })
   const menu = async name => {
-    if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) {
+    if (width === 390 && !await ui.page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) {
       await click('Finance menu')
     }
-    await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link', { name, exact: true }).click()
+    await ui.page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link', { name, exact: true }).click()
     await wait(name.toLowerCase())
   }
   const ordinary = async name => {
-    await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?entry=menu`, { waitUntil: 'domcontentloaded' })
+    await start()
     await menu(name)
   }
   const row = async text => {
-    const table = page.getByRole('row').filter({ hasText: text }).first()
+    const table = ui.page.getByRole('row').filter({ hasText: text }).first()
     if (await table.count()) await table.click()
-    else await page.locator('button[data-finance-node]').filter({ hasText: text }).first().click()
+    else await ui.page.locator('button[data-finance-node]').filter({ hasText: text }).first().click()
   }
-  const back = () => page.getByRole('button', { name: /^Back from / }).click()
+  const back = () => ui.page.getByRole('button', { name: /^Back from / }).click()
   const closeTask = async target => {
-    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+    await ui.page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
     await wait(target)
   }
 
@@ -68,7 +68,7 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
 
   await click('Add location'); await wait('transaction_location')
   await field('Place').fill('London office')
-  await page.keyboard.press('Escape'); await wait('transaction')
+  await ui.page.keyboard.press('Escape'); await wait('transaction')
   await click('Add location'); await wait('transaction_location')
   assert.notEqual(await field('Place').inputValue(), 'London office')
   await field('Place').fill('London office')
@@ -114,19 +114,19 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
   assert.equal(await field('Minimum amount').inputValue(), '120.00')
   await click('Clear filters'); await wait('transactions')
   await field('Search transactions').fill('no-such-purchase')
-  await page.getByText('No matching records.', { exact: true }).waitFor()
+  await ui.page.getByText('No matching records.', { exact: true }).waitFor()
   await click('Clear search'); await wait('transactions')
   record('applied labelled filters, invalid range, Back discards draft, clear/search recovery')
 
-  await page.getByRole('tab', { name: 'Calendar', exact: true }).click(); await wait('transaction_calendar')
+  await ui.page.getByRole('tab', { name: 'Calendar', exact: true }).click(); await wait('transaction_calendar')
   for (const day of ['1', '2', '3', '17']) {
-    await page.getByRole('button', { name: day, exact: true }).click(); await wait('transactions_calendar_day')
+    await ui.page.getByRole('button', { name: day, exact: true }).click(); await wait('transactions_calendar_day')
     record(`calendar-day-${day}`, { images: ['2', '17'].includes(day) ? await capture(`calendar-day-${day}`) : [] })
     if (day === '17') await screen('transactions_calendar_day').getByText('No Main-account transactions on this day.', { exact: true }).waitFor()
     if (day === '3') {
       await row(/OfficeLab refund/); await wait('refund')
       if (!base) {
-        await page.keyboard.press('Escape'); await wait('transactions_calendar_day')
+        await ui.page.keyboard.press('Escape'); await wait('transactions_calendar_day')
         assert.equal(Boolean((await read()).records.business.allocations['office-refund-link']?.linked), false)
       } else { await back(); await wait('credit_note'); await start('transactions_calendar_day') }
     }
@@ -146,9 +146,9 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
 
   await ordinary('Transactions')
   await field('Search transactions').fill('OL-1082')
-  await page.getByRole('checkbox').check()
+  await ui.page.getByRole('checkbox').check()
   await field('Search transactions').fill('SP224A')
-  await page.getByRole('checkbox').check()
+  await ui.page.getByRole('checkbox').check()
   await click('Select transactions'); await wait('transaction_bulk')
   await click('Review changes'); await wait('transaction_bulk_confirm')
   record('transaction_bulk_confirm', { images: await capture('bulk-confirm-selected') })
@@ -156,8 +156,8 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
   assert.equal((await read()).records.collections.selected.transactions.length, 0)
   if (!base) await back()
   await wait('transactions')
-  await field('Search transactions').fill('OL-1082'); await page.getByRole('checkbox').check()
-  await field('Search transactions').fill('SP224A'); await page.getByRole('checkbox').check()
+  await field('Search transactions').fill('OL-1082'); await ui.page.getByRole('checkbox').check()
+  await field('Search transactions').fill('SP224A'); await ui.page.getByRole('checkbox').check()
   await click('Select transactions'); await wait('transaction_bulk')
   await click('Review changes'); await wait('transaction_bulk_confirm')
   await click('Apply changes'); await wait('transaction_bulk_done')
@@ -211,16 +211,16 @@ export const transactionFinishingFlows = async ({ page, width, base, screen, wai
   record('transfer invalid, review Back and retained amounts')
 
   if (!base) {
-    await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=transactions&assistant=1`, { waitUntil: 'domcontentloaded' })
+    await ui.page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=transactions&assistant=1`, { waitUntil: 'domcontentloaded' })
     await wait('transactions')
-    await page.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
-    const inventory = await page.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
+    await ui.page.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
+    const inventory = await ui.page.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
       .execute({ limit: 100 }, { signal: new AbortController().signal }))
-    const census = await page.evaluate(() => window.__financeControlInventory())
+    const census = await ui.page.evaluate(() => window.__financeControlInventory())
     const coverage = await assertAdvertisedCoverage(page, inventory, `transaction toolbar ${width}`, census)
     const search = inventory.value.controls.find(control => control.name === 'Search transactions')
     assert.ok(search)
-    const filled = await page.evaluate(async ref => window.__financeNativeTools.get('nessie_site_agent.page_fill')
+    const filled = await ui.page.evaluate(async ref => window.__financeNativeTools.get('nessie_site_agent.page_fill')
       .execute({ fields: [{ ref, value: 'OL-1082' }] }, { signal: new AbortController().signal }), search.ref)
     assert.equal(filled.status, 'dispatched')
     assert.equal(await field('Search transactions').inputValue(), 'OL-1082')

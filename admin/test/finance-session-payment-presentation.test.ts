@@ -38,9 +38,9 @@ test('existing-payment review names original cash, capacity and exact reviewed a
 test('payment review reads its immutable draft and ignores another task on the same invoice', () => {
   const session = initial()
   session.records.business.settlement = { id: 'new-payment_new_013-1', recordId: 'inv013', amount: '123.45',
-    date: '2026-11-06', account: 'Reserve bank', currency: 'GBP', kind: 'payment' }
+    date: '2026-11-06', account: 'Reserve bank', accountId: 'reserve', currency: 'GBP', kind: 'payment' }
   const facts = rows(view('payment_review_013', session), 'payment-draft-facts')
-  assert.deepEqual(facts.map(row => row.c1), ['£123.45', '2026-11-06', 'Reserve bank'])
+  assert.deepEqual(facts.map(row => row.c1), ['£123.45', '2026-11-06', 'Reserve bank · GBP'])
   session.records.business.settlement.id = 'another-task'
   assert.equal(rows(view('payment_review_013', session), 'payment-draft-facts'), undefined)
 })
@@ -54,7 +54,7 @@ test('refund result reads the committed allocation and original cash rather than
   session.records.business.selectedAllocation = 'inv014-original'
   const facts = rows(view('customer_refund_done', session), 'payment-cash-facts')
   assert.ok(facts.some(row => row.labelKey === 'paymentTasks.cashAmount' && row.c1 === '-£123.45'))
-  assert.ok(facts.some(row => row.labelKey === 'paymentTasks.account' && row.c1 === 'Reserve bank'))
+  assert.ok(facts.some(row => row.labelKey === 'paymentTasks.account' && row.c1 === 'Reserve bank · GBP'))
   assert.ok(facts.some(row => row.labelKey === 'paymentTasks.allocated' && row.c1 === '£123.45'))
 })
 

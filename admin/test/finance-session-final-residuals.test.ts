@@ -38,6 +38,30 @@ const fill = (session: FinanceSession, screen: string, values: Record<string, st
   return session
 }
 
+test('payment review and posting retain a same-name account ID and reject ambiguous legacy labels', () => {
+  let s = initial()
+  s.records.ledger.accounts.second = { ...s.records.ledger.accounts.reserve!, id: 'second' }
+  const options = nodes(s, 'payment_new_013').find(row => row.id === 'select_2772')!.props!.options as
+    { value: string; label: string }[]
+  assert.equal(options.find(row => row.value === 'second')!.label, 'Reserve bank · GBP · #2')
+  s = { ...s, fields: { 'payment_new_013:select_2772': 'Reserve bank · GBP',
+    'payment_new_013:input_2770': '123.45', 'payment_new_013:input_2771': '2026-11-08' } }
+  assert.equal(click(s, 'payment_new_013', 'button_2774').session.records.business.error, 'account')
+  s = { ...s, fields: { ...s.fields, 'payment_new_013:select_2772': 'second' } }
+  s = click(s, 'payment_new_013', 'button_2774').session
+  assert.equal(s.records.business.settlement?.accountId, 'second')
+  assert.match(JSON.stringify(nodes(s, 'payment_review_013')), /Reserve bank · GBP · #2/)
+  s = click(s, 'payment_review_013', 'button_2929').session
+  assert.equal(financeMovement(s, 'new-payment_new_013-1')!.accountId, 'second')
+  assert.equal(accountBalanceMinor(s, 'second'), 12345)
+  assert.equal(accountBalanceMinor(s, 'reserve'), 0)
+  assert.match(JSON.stringify(nodes(s, 'invoice_013_paid')), /Reserve bank · GBP · #2/)
+  s.records.business.invoices.inv013.currency = 'EUR'
+  const euroOptions = nodes(s, 'payment_new_013').find(row => row.id === 'select_2772')!.props!.options as
+    { value: string; label: string }[]
+  assert.deepEqual(euroOptions.map(row => row.value), ['eur'])
+})
+
 test('duplicate account labels retain the chosen ID for new cash, edits and transfers', () => {
   let s = initial()
   s.records.ledger.accounts.second = { ...s.records.ledger.accounts.reserve!, id: 'second' }
