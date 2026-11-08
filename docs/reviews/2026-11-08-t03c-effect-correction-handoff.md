@@ -66,3 +66,15 @@ The incompatible-migration manifest and all recovery artifacts remain uncommitte
 and preserved. The parent gitlink remains the historical qualified
 `5688c25c2d9cfa90cc9cf0d84de0403e95cbf0ed`.
 Exact per-machine catalog parity remains independently owned and unresolved.
+
+## Transport implementation continuation
+
+The expanded assignment now implements the native and guard transport interfaces
+rather than leaving bound launches refused. The public contract documents the
+inherited channel, exact frame digest/nonce/sequence, actual signed host
+consumption, finite receiver permit, outcome acknowledgement and provider-channel
+separation. This supersedes the source blocker above, not its historical test
+claims. Additional private regressions exercise the real signed route, native
+before/after-launch crash records, revoked native input and an active Codex turn
+with an expired queued command. Source checkpoints precede qualification; only
+subsequent logged gates qualify their recorded exact revision and environment.
