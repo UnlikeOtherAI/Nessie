@@ -1,5 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { FinanceNativeSettlementRecordSchema } from '@nessie/schemas'
+import { FinanceNativeSettlementReviewSchema } from '@nessie/schemas/finance-native-settlement'
+import { createFinanceNativeReviewedServices } from './finance-native-composition.js'
 import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportContextSchema,
   FinanceNativeIssuerQuerySchema, FinanceNativeIssuerStateSchema, FinanceNativeSeriesQuerySchema,
   FinanceNativeSeriesSchema, FinanceNativeRecoveryQuerySchema,
@@ -31,6 +34,7 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
   options: FinanceNativeRouteOptions = {}) => {
   const services = options.services ?? createFinanceNativeTransportServices(deps.prisma)
   const boundary = createFinanceNativeRouteBoundary(deps)
+  const reviewed = createFinanceNativeReviewedServices(deps)
   app.get(Base + '/context', (request, reply) => boundary(request, reply, false, async actor => {
     if (!parse(Empty, request.query, reply)) return undefined
     return output(FinanceNativeTransportContextSchema, await services.readContext(actor))
@@ -71,6 +75,17 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
       return result
     })
   }))
-  registerFinanceNativeCommandRoutes(app, deps, services, options.commands)
-  registerFinanceNativeReadRoutes(app, deps, services.readers, options.settlements)
+  app.post(Base + '/settlements/review', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
+    if (!parse(Empty, request.query, reply)) return undefined
+    const command = parse(FinanceNativeSettlementRecordSchema, request.body, reply)
+    if (!command) return undefined
+    return protect([{ resourceType: 'finance_settlement', action: 'create' }], async () =>
+      output(FinanceNativeSettlementReviewSchema,
+        await reviewed.settlements.reviewFinanceNativeSettlement(actor, command)))
+  }))
+  registerFinanceNativeCommandRoutes(app, deps, services, options.commands ?? {
+    recordFinanceNativeSettlement: (_db, actor, input) =>
+      reviewed.settlements.recordFinanceNativeSettlement(actor, input),
+  })
+  registerFinanceNativeReadRoutes(app, deps, services.readers, options.settlements ?? services.settlements)
 }

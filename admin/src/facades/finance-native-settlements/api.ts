@@ -1,3 +1,5 @@
+import { FinanceNativeSettlementReviewSchema } from '@nessie/schemas/finance-native-settlement'
+import { FinanceNativeMutationResultSchema } from '@nessie/schemas'
 import type { ApiClient } from '@nessie/client-core'
 import { FinanceNativeTransportContextSchema, FinanceNativeTransportDocumentsSchema,
   FINANCE_NATIVE_API_BASE as Base } from '@nessie/schemas/finance-native-transport'
@@ -38,9 +40,11 @@ export const createFinanceNativeSettlementApiAdapter = (api: ApiClient,
   listDocuments: async ({ kind, ...query }) => FinanceNativeTransportDocumentsSchema.parse(
     await api.post(Base + (kind === 'invoice' ? '/invoices/query' : '/credits/query'), query)),
   reviewFinanceNativeSettlement: async input =>
-    reviewed ? reviewed.reviewFinanceNativeSettlement(input) : unavailable(),
+    reviewed ? reviewed.reviewFinanceNativeSettlement(input)
+      : FinanceNativeSettlementReviewSchema.parse(await api.post(Base + '/settlements/review', input)),
   recordFinanceNativeSettlement: async input =>
-    reviewed ? reviewed.recordFinanceNativeSettlement(input) : unavailable(),
+    reviewed ? reviewed.recordFinanceNativeSettlement(input)
+      : FinanceNativeMutationResultSchema.parse(await api.post(Base + '/settlements', input)),
   allocateFinanceNativeSource: input => api.post(Base + '/allocations', input),
   reverseFinanceNativeAllocation: input => api.post(Base + '/allocations/reverse', input),
   recordFinanceNativeRefund: input => api.post(Base + '/refunds', input),

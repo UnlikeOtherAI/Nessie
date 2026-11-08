@@ -15,6 +15,16 @@ export const financeNativeOperationRequirement = (action: z.infer<typeof Finance
     'allocation.reverse': { resourceType: 'finance_settlement', action: 'revoke' },
     'refund.record': { resourceType: 'finance_settlement', action: 'create' },
     'association.remap': { resourceType: 'finance_invoice', action: 'assign' },
+    'invoice.prepare': { resourceType: 'finance_invoice', action: 'create' },
+    'credit.prepare': { resourceType: 'finance_credit', action: 'create' },
+    'invoice.availability.record': { resourceType: 'finance_invoice', action: 'create' },
+    'credit.availability.record': { resourceType: 'finance_credit', action: 'create' },
+    'invoice.responsibility.record': { resourceType: 'finance_invoice', action: 'create' },
+    'credit.responsibility.record': { resourceType: 'finance_credit', action: 'create' },
+    'invoice.retention.extend': { resourceType: 'finance_invoice', action: 'create' },
+    'credit.retention.extend': { resourceType: 'finance_credit', action: 'create' },
+    'dispute.record': { resourceType: 'finance_invoice', action: 'edit' },
+    'dispute.resolve': { resourceType: 'finance_invoice', action: 'edit' },
   } as const
   return { ...requirements[action] }
 }
@@ -56,7 +66,7 @@ export const FinanceNativeSourceBindingSchema = z.object({
 export const FinanceNativeSourceSchema = z.object({ contractVersion: z.literal(1),
   admissionId: FinanceNativeIdSchema, binding: FinanceNativeSourceBindingSchema,
   requirement: z.object({ resourceType: z.enum(['finance_invoice', 'finance_credit', 'finance_issuer', 'finance_forecast', 'finance_settlement']),
-    action: z.enum(['view', 'admin', 'create', 'assign', 'link', 'revoke']) }).strict(), evidence: FinanceNativeSourceEvidenceSchema,
+    action: z.enum(['view', 'admin', 'create', 'assign', 'edit', 'link', 'revoke']) }).strict(), evidence: FinanceNativeSourceEvidenceSchema,
 }).strict().superRefine((value, ctx) => {
   if (value.evidence.kind !== 'operation_receipt') return
   const evidence = value.evidence, receipt = evidence.receipt

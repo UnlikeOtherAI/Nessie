@@ -10,7 +10,7 @@ const FINANCE_ACTIONS: Partial<Record<PolicyResourceType, readonly PolicyAction[
   finance_draft: ['view', 'create', 'edit', 'revoke', 'admin'],
   finance_books: ['view', 'admin'],
   finance_issuer: ['view', 'admin'],
-  finance_invoice: ['view', 'create', 'assign'],
+  finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'],
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],

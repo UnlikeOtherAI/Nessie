@@ -1,10 +1,11 @@
+import { financeNativeOperationRequirement } from '@nessie/schemas/finance-native-source'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { z } from 'zod'
 import { FinanceNativeReceiptSchema, type AuthorizedActionContext, type FinanceNativeAction,
   type FinanceNativeAttribution, type FinanceNativeMutationResult } from '@nessie/schemas'
 import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRequirement,
+import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   type FinanceNativeRuntime } from '../finance-native-access.js'
 import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commitment.js'
 import { FinanceNativeCoreError, refuseFinanceNativeCore as refuse } from './errors.js'
@@ -30,19 +31,7 @@ export type FinanceNativeWriter<C extends Command> = {
     apply(): Promise<void>
   }>
 }
-const requirements: Record<FinanceNativeAction, FinanceNativeRequirement> = {
-  'issuer.configure': { resourceType: 'finance_issuer', action: 'admin' },
-  'series.create': { resourceType: 'finance_issuer', action: 'admin' },
-  'invoice.issue': { resourceType: 'finance_invoice', action: 'create' },
-  'credit.issue': { resourceType: 'finance_credit', action: 'create' },
-  'settlement.record': { resourceType: 'finance_settlement', action: 'create' },
-  'allocation.create': { resourceType: 'finance_settlement', action: 'link' },
-  'allocation.reverse': { resourceType: 'finance_settlement', action: 'revoke' },
-  'refund.record': { resourceType: 'finance_settlement', action: 'create' },
-  'association.remap': { resourceType: 'finance_invoice', action: 'assign' },
-}
-export const financeNativeRequirement = (action: FinanceNativeAction): FinanceNativeRequirement =>
-  ({ ...requirements[action] })
+export const financeNativeRequirement = financeNativeOperationRequirement
 export const financeNativeAttribution = (actor: AuthorizedActionContext): FinanceNativeAttribution => {
   const humanSubject = actor.actionContext.uoaIdentity?.subject
     ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId)

@@ -13,13 +13,13 @@ import { financePolicyActor, requireFinanceHumanAccess, type FinanceAuthorityRej
 type Db = PrismaClient | Prisma.TransactionClient
 export type FinanceNativeRequirement =
   | { resourceType: 'finance_issuer'; action: 'view' | 'admin' }
-  | { resourceType: 'finance_invoice'; action: 'view' | 'create' | 'assign' }
+  | { resourceType: 'finance_invoice'; action: 'view' | 'create' | 'assign' | 'edit' }
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
   | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
   | { resourceType: 'finance_forecast'; action: 'view' | 'create' }
 
 const actions = {
-  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign'],
+  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
 } as const

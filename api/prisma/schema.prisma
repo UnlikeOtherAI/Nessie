@@ -9799,6 +9799,9 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  nativeLegalRecords FinanceNativeLegalRecord[]
+  financeNativeArtifactOutput FinanceNativeArtifactOutput?
+  financeNativeArtifactSourceFiles FinanceNativeArtifactSourceFile[]
   documentExtractions DocumentExtraction[]
   emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
@@ -16594,6 +16597,7 @@ model FinanceDraftOperation {
 
 /// Versioned native draft event, never an invoice, receivable or cash event.
 model FinanceDraftEvent {
+  legalRecords FinanceNativeLegalRecord[]
   nativeDocuments FinanceNativeDocument[]
   sequence BigInt @id @default(autoincrement())
   id String @unique @db.Uuid
@@ -16669,6 +16673,7 @@ model FinanceBooksPreparation {
 
 /// Selected-team native economic namespace. No provider credential or human profile ownership.
 model FinanceNativeLedger {
+  legalRecords FinanceNativeLegalRecord[]
   id String @id @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
@@ -16734,6 +16739,11 @@ model FinanceNativeSeries {
 
 /// Committed effects only. Native acceptance, receipt and event are one transaction.
 model FinanceNativeOperation {
+  dispute FinanceNativeDispute?
+  disputeResolution FinanceNativeDisputeResolution?
+  legalRecord FinanceNativeLegalRecord?
+  legalPreparation FinanceNativeDocumentPreparation?
+  legalFinalization FinanceNativeLegalFinalization?
   id String @id @db.Uuid
   ledgerId String @map("ledger_id") @db.Uuid
   key String @db.Uuid
@@ -16763,6 +16773,12 @@ model FinanceNativeOperation {
 
 /// Immutable invoice or credit evidence, never mutable settlement/lifecycle status.
 model FinanceNativeDocument {
+  disputes FinanceNativeDispute[]
+  legalRecords FinanceNativeLegalRecord[]
+  legalPreparation FinanceNativeDocumentPreparation?
+  legalFinalization FinanceNativeLegalFinalization?
+  artifacts FinanceNativeArtifact[]
+  artifactSourceFiles FinanceNativeArtifactSourceFile[]
   id String @id @db.Uuid
   ledgerId String @map("ledger_id") @db.Uuid
   issuerId String @map("issuer_id") @db.Uuid
@@ -16812,6 +16828,7 @@ model FinanceNativeDocument {
 
 /// Accepted post-discount net and individual tax components. Credit capacity remains cumulative.
 model FinanceNativeDocumentComponent {
+  disputes FinanceNativeDisputeComponent[]
   ledgerId String @map("ledger_id") @db.Uuid
   documentId String @map("document_id") @db.Uuid
   lineId String @map("line_id")

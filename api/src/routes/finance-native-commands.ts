@@ -2,9 +2,10 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeIssuerSetupSchema,
   FinanceNativeSeriesCreateSchema, FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema,
-  FinanceNativeSettlementRecordSchema, FinanceNativeAllocationCreateSchema, FinanceNativeAllocationReverseSchema,
+  FinanceNativeAllocationCreateSchema, FinanceNativeAllocationReverseSchema,
   FinanceNativeRefundRecordSchema, FinanceNativeAssociationRemapSchema,
   FinanceNativeMutationResultSchema } from '@nessie/schemas/finance-native-transport'
+import { FinanceNativeSettlementCommitSchema } from '@nessie/schemas/finance-native-settlement'
 import { financeNativeInputCommitment } from '../services/finance-native-core/index.js'
 import { financeNativeRequirement } from '../services/finance-native-core/transaction.js'
 import type { FinanceNativeAction, AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
@@ -47,7 +48,7 @@ export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: R
   register('/credits', 'POST', 'credit.issue', FinanceNativeCreditCommitSchema,
     commands.issueFinanceNativeCredit && ((actor, command) =>
       commands.issueFinanceNativeCredit!(deps.prisma, actor, command)))
-  register('/settlements', 'POST', 'settlement.record', FinanceNativeSettlementRecordSchema,
+  register('/settlements', 'POST', 'settlement.record', FinanceNativeSettlementCommitSchema,
     commands.recordFinanceNativeSettlement && ((actor, command) =>
       commands.recordFinanceNativeSettlement!(deps.prisma, actor, command)))
   register('/allocations', 'POST', 'allocation.create', FinanceNativeAllocationCreateSchema,

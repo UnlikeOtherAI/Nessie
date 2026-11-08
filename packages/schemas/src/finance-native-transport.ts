@@ -1,19 +1,21 @@
 import { z } from 'zod'
 import { FinanceClientRefSchema } from './finance-clients.js'
-import { FinanceNativeIdSchema, FinanceNativeSequenceSchema, FinanceNativeEventSchema,
+import { FinanceNativeIdSchema, FinanceNativeEventSchema,
   FinanceNativeEventPageSchema } from './finance-native-ledger.js'
 import { FinanceNativeDocumentSchema, FinanceNativeDocumentPageSchema, FinanceNativeInvoiceBalanceSchema } from './finance-native-ledger-documents.js'
 import { FinanceNativeAllocationSchema, FinanceNativeAllocationReversalSchema, FinanceNativeRefundSchema,
   FinanceNativeSettlementSchema, FinanceNativeSourceCapacitySchema,
   FinanceNativeAllocationSourceSchema } from './finance-native-ledger-settlements.js'
 import { FinanceNativeAuthoritySchema } from './finance-native-ledger.js'
-import { FinanceScheduleInstantSchema } from './finance-schedule.js'
+import { FinanceNativeReadSnapshotSchema, FinanceNativeReadPointSchema,
+  FinanceNativeReadFilterSchema } from './finance-native-read.js'
+import { FinanceNativeSettlementInventorySchema, FinanceNativeSettlementDetailSchema } from './finance-native-settlement.js'
 
 /** Browser/API-only DTOs. Policy observations never grant an effect or represent legal readiness. */
 export const FINANCE_NATIVE_API_BASE = '/api/finance/native' as const
 export const FinanceNativeTransportRequirementSchema = z.discriminatedUnion('resourceType', [
   z.object({ resourceType: z.literal('finance_issuer'), action: z.enum(['view', 'admin']) }).strict(),
-  z.object({ resourceType: z.literal('finance_invoice'), action: z.enum(['view', 'create', 'assign']) }).strict(),
+  z.object({ resourceType: z.literal('finance_invoice'), action: z.enum(['view', 'create', 'assign', 'edit']) }).strict(),
   z.object({ resourceType: z.literal('finance_credit'), action: z.enum(['view', 'create']) }).strict(),
   z.object({ resourceType: z.literal('finance_settlement'), action: z.enum(['view', 'create', 'link', 'revoke']) }).strict(),
   z.object({ resourceType: z.literal('finance_forecast'), action: z.enum(['view', 'create']) }).strict(),
@@ -21,20 +23,13 @@ export const FinanceNativeTransportRequirementSchema = z.discriminatedUnion('res
 export const FinanceNativeTransportContextSchema = z.object({ contractVersion: z.literal(1),
   organizationId: FinanceNativeIdSchema, teamId: FinanceNativeIdSchema,
   ledger: z.object({ id: FinanceNativeIdSchema }).strict().nullable(),
-  admittedActions: z.array(FinanceNativeTransportRequirementSchema).max(13),
+  admittedActions: z.array(FinanceNativeTransportRequirementSchema).max(14),
   // Deliberately independent of admittedActions and of installed source modules.
   effects: z.literal('unavailable'), customerAvailability: z.literal('not_asserted'),
 }).strict()
-const Sequence = z.union([z.literal('0'), FinanceNativeSequenceSchema])
-export const FinanceNativeTransportSnapshotSchema = z.object({ ledgerId: FinanceNativeIdSchema,
-  throughSequence: Sequence.optional(), knownThrough: FinanceScheduleInstantSchema.optional(),
-  effectiveThrough: FinanceScheduleInstantSchema.optional() }).strict()
-export const FinanceNativeTransportPointSchema = FinanceNativeTransportSnapshotSchema.required().extend({
-  organizationId: FinanceNativeIdSchema, teamId: FinanceNativeIdSchema,
-}).strict()
-export const FinanceNativeTransportFilterSchema = z.object({
-  basis: z.enum(['reviewed_association', 'economic_debtor']), client: FinanceClientRefSchema,
-}).strict()
+export const FinanceNativeTransportSnapshotSchema = FinanceNativeReadSnapshotSchema
+export const FinanceNativeTransportPointSchema = FinanceNativeReadPointSchema
+export const FinanceNativeTransportFilterSchema = FinanceNativeReadFilterSchema
 export const FinanceNativeTransportInventoryQuerySchema = z.object({
   snapshot: FinanceNativeTransportSnapshotSchema,
   filter: FinanceNativeTransportFilterSchema.nullable().default(null),
@@ -81,11 +76,8 @@ export const FinanceNativeTransportCapacitySchema = z.object({
   compatibility: z.object({ authority: FinanceNativeAuthoritySchema, economicDebtor: FinanceClientRefSchema,
     currency: z.string().length(3), basis: z.literal('immutable_economic_anchors') }).strict(),
 }).strict()
-export const FinanceNativeTransportSettlementsSchema = z.object({ settlements: z.array(RecordedSettlement).max(100),
-  snapshot: FinanceNativeTransportPointSchema, coverage: FinanceNativeTransportCoverageSchema,
-  nextCursor: Cursor }).strict()
-export const FinanceNativeTransportSettlementSchema = z.object({ settlement: RecordedSettlement,
-  coverage: FinanceNativeTransportCoverageSchema }).strict()
+export const FinanceNativeTransportSettlementsSchema = FinanceNativeSettlementInventorySchema
+export const FinanceNativeTransportSettlementSchema = FinanceNativeSettlementDetailSchema
 export type FinanceNativeTransportRequirement = z.infer<typeof FinanceNativeTransportRequirementSchema>
 export type FinanceNativeTransportContext = z.infer<typeof FinanceNativeTransportContextSchema>
 export type FinanceNativeTransportInventoryQuery = z.infer<typeof FinanceNativeTransportInventoryQuerySchema>
