@@ -1,5 +1,28 @@
 # T3 session verification gates
 
+## Retained original-owner boundary
+
+`pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage
+--concurrency=1` retains `^build` prerequisites and a 512 MiB test process.
+Export an isolated `DATABASE_URL` and `TZ=UTC`; the new fixtures simulate Prisma
+storage and UOA transport while consuming the actual canonical admission
+factory. They do not replace database concurrency or live UOA qualification.
+The public `test:t3-session-import-source` gate also runs
+`test/t3-session-import/original-owner.test.mjs` with its existing builtin
+type-erasure prerequisite. Run it through the public Turbo graph with
+`T3_SESSION_IMPORT_REFERENCE` set to the verified original source repository.
+Both updated gates are authored but unrun pending an explicit serial resource
+window. No dependency installation or compiler ran in the source lane.
+
+Manual acceptance remains blocked: an admitted person must open the same exact
+retained T3 thread through Dev/computer Sessions, WebMCP and internal/external
+MCP, observe the canonical prerequisite result, then exercise only a separately
+integrated legitimate positive admission. No positive original-human producer
+or reachable broker/tool/UI composition is supplied by this tranche. See the
+[evidence and required contract](../../plans/2026-11-07-t3-coding-sessions/retained-owner-admission.md).
+
+## Existing capture and contract gates
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor
