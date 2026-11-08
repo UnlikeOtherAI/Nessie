@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { act } from 'react'
 import { mountDraftEditor, key } from './finance-drafts-ui-fixture'
-import { buildDraftContent } from '../src/facades/finance-drafts/model'
+import { buildDraftContent, replaceParty } from '../src/facades/finance-drafts/model'
 import { retireTeamContent } from '../src/lib/team-content-context'
 const editTerms = async (ui: Awaited<ReturnType<typeof mountDraftEditor>>, words = 'moje slova, prosím') =>
   act(async () => ui.editor.draft.setDraft(current => ({ ...current, edits: { ...current.edits, terms: words } })))
@@ -133,5 +133,24 @@ test('pilot retirement fences an already admitted late success and preserves sco
     ui.release(); await ui.flush()
     assert.equal(ui.editor.active, false); assert.equal(ui.editor.record.data, undefined)
     assert.equal(ui.writes.length, 0)
+  } finally { await ui.close() }
+})
+
+test('a new party selection made during a pending attempt survives its old receipt', async () => {
+  const ui = await mountDraftEditor()
+  try {
+    ui.loseResponse(); await editTerms(ui, 'Original A attempt')
+    await act(async () => { await ui.editor.synchronize() })
+    const original = structuredClone(ui.editor.draft.draft.attempt)
+    await act(async () => ui.editor.draft.setDraft(current => replaceParty(current, 'billTo', {
+      role: 'person', reference: { ...current.base!.billTo.reference, nativeObjectId: 'person', nativeRecordId: 'B' },
+      commercial: {},
+    })))
+    assert.deepEqual(ui.editor.draft.draft.attempt, original)
+    await act(async () => { await ui.editor.check() })
+    assert.equal(ui.editor.draft.draft.attempt, null)
+    assert.equal(buildDraftContent(ui.editor.draft.draft)?.billTo.reference.nativeRecordId, 'B')
+    assert.deepEqual(buildDraftContent(ui.editor.draft.draft)?.billTo.commercial, {})
+    assert.equal(ui.row.content.billTo.reference.nativeRecordId, 'client-a')
   } finally { await ui.close() }
 })
