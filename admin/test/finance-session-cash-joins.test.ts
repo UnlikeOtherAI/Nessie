@@ -403,7 +403,7 @@ test('import Undo preserves cash linked through the canonical receipt associatio
   session = act(session, 'receipt_match_confirm', 'button_539').session
   assert.equal(getReceipt(session, 'office')?.movementId, row.id)
   const review = nodes(projected(session, 'import_undo').content)
-  assert.equal(review.find(node => node.id === 'button_1294')?.props.label, 'Remove 0 unchanged entries')
+  assert.equal(review.find(node => node.id === 'button_1294')?.props?.label, 'Remove 0 unchanged entries')
   assert.ok(review.some(node => node.id === 'ledger-retained-import'))
   session = act(session, 'import_undo', 'button_1294').session
   assert.deepEqual(financeMovement(session, row.id), row)
