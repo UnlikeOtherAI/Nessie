@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import { encodeExecutorT3LaneOperation, decodeExecutorT3LaneOperation, isExecutorT3Stream, isRetainedT3LaneOperation,
   T3_LANE_LIMITS, type ExecutorT3LaneOperation } from '@nessie/schemas/t3-session'
+import { isT3NativeLaunchOperation } from '@nessie/schemas/t3-session'
 import { fingerprintT3Command, requireSameT3Command } from '@nessie/schemas/t3-session/server'
 import { encryptExecutorCommandJson } from '../../executor-command-codec.js'
 import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-daemon-proof.js'
@@ -12,6 +13,7 @@ import { lockT3BrokerAuthorities, type T3BrokerCredential } from './authority.js
 import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { resolveT3BrokerRouting } from './routing.js'
 import { canonicalExecutorJson } from '../../executor-canonical-json.js'
+import { prepareT3BrokerExecution } from './inspection-create.js'
 
 function principal(actor: AuthorizedActionContext) {
   const identity = actor.actionContext.uoaIdentity
@@ -23,12 +25,17 @@ function principal(actor: AuthorizedActionContext) {
 
 /** Claim and offer preparation are one transaction; socket success is never an engine receipt. */
 export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3BrokerCredential,
-  readerId: string, operation: ExecutorT3LaneOperation, now = new Date(), initiation?: T3OperationInitiation) {
+  readerId: string, operation: ExecutorT3LaneOperation, now = new Date(), initiation?: T3OperationInitiation,
+  signal = AbortSignal.timeout(T3_LANE_LIMITS.leaseMs)) {
   const encoded = encodeExecutorT3LaneOperation(operation)
   const request = decodeExecutorT3LaneOperation(encoded)
-  requireT3(isRetainedT3LaneOperation(request), 'T3_OPERATION_UNBOUND')
+  const execution = isT3NativeLaunchOperation(request)
+  requireT3(isRetainedT3LaneOperation(request) || execution, 'T3_OPERATION_UNBOUND')
   requireT3(Buffer.byteLength(JSON.stringify(encoded)) <= T3_LANE_LIMITS.requestBytes, 'T3_LANE_CAPACITY')
-  const authority = await deps.authorization.prepare(request, credential, undefined, initiation)
+  const promoted = execution ? await prepareT3BrokerExecution(deps, credential, request, signal, initiation) : null
+  const authority = promoted?.authority ?? await deps.authorization.prepare(request, credential, signal, initiation)
+  signal.throwIfAborted()
+  if (promoted) now = new Date()
   const reference = captureActorAuthorityReference(authority.actor)
   return deps.prisma.$transaction(async tx => {
     await lockT3BrokerAuthorities(tx, [authority])
@@ -74,7 +81,8 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
         relayOrdinal: BigInt(request.relayOrdinal), createdAt: now, expiresAt,
         payloadCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, { request: encoded }) } })
     }
-    const digest = t3RelayDigest(deps.encryptionKeyRing, encoded)
+    const digest = promoted?.digest ?? t3RelayDigest(deps.encryptionKeyRing, encoded)
+    requireT3(digest.digest === t3RelayDigest(deps.encryptionKeyRing, encoded, digest.version).digest, 'T3_LANE_CORRELATION')
     return tx.executorT3Relay.create({ data: { executorId: request.executorId, environmentId: request.environmentId,
       correlationId: request.correlationId, readerId, connectionEpoch: BigInt(request.connectionEpoch),
       runtimeGeneration: request.runtimeGeneration,

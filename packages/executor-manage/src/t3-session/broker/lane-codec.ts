@@ -1,6 +1,7 @@
 import {
   decodeExecutorT3LaneReply, requireExecutorT3Correlation, requireExecutorT3HttpCorrelation,
   T3_SOURCE_COMMIT, type ExecutorT3LaneOperation, type ExecutorT3LaneReply, type T3LaneExchange,
+  T3ExecutionReceiptSchema, T3_EXECUTION_GRAPH_DOMAIN,
 } from '@nessie/schemas/t3-session'
 import { object, requireT3, signed, signedFields, text } from './validation.js'
 
@@ -22,7 +23,8 @@ export function requireT3LaneCorrelation(request: ExecutorT3LaneOperation, reply
 }
 
 export function parseT3LaneExchange(value: unknown): T3LaneExchange {
-  const row = object(value, [...signedFields, 'operation', 'frames', 'active', 'runtimes'])
+  const row = object(value, [...signedFields, 'operation', 'frames', 'active', 'runtimes',
+    'inspectionRuntimes', 'inspectionReceipts'])
   requireT3(row.operation === 't3.operations.exchange', 'T3_INVALID_OPERATION')
   requireT3(Array.isArray(row.frames) && row.frames.length <= 8 && Array.isArray(row.active)
     && row.active.length <= 64, 'T3_LANE_CAPACITY')
@@ -55,5 +57,29 @@ export function parseT3LaneExchange(value: unknown): T3LaneExchange {
       captureGeneration: text(runtime.captureGeneration), state: runtime.state }
   })
   requireT3(new Set(runtimes.map(runtime => runtime.environmentId)).size === runtimes.length, 'T3_DUPLICATE_RUNTIME')
-  return { ...signed(row), operation: 't3.operations.exchange', frames, active, runtimes }
+  const inspectionRuntimes = row.inspectionRuntimes === undefined ? undefined : (() => {
+    requireT3(Array.isArray(row.inspectionRuntimes) && row.inspectionRuntimes.length <= 64, 'T3_LANE_CAPACITY')
+    return row.inspectionRuntimes.map(value => {
+      const item = object(value, ['environmentId', 'runtimeGeneration'])
+      requireT3(runtimes.some(runtime => runtime.state === 'ready' && runtime.environmentId === item.environmentId
+        && runtime.runtimeGeneration === item.runtimeGeneration), 'T3_INVALID_RUNTIME')
+      return { environmentId: text(item.environmentId), runtimeGeneration: text(item.runtimeGeneration) }
+    })
+  })()
+  const inspectionReceipts = row.inspectionReceipts === undefined ? undefined : (() => {
+    requireT3(Array.isArray(row.inspectionReceipts) && row.inspectionReceipts.length <= 8, 'T3_LANE_CAPACITY')
+    const receipts = row.inspectionReceipts.map(value => {
+      const item = object(value, ['inspectionId', 'receipt'])
+      const inspectionId = text(item.inspectionId)
+      requireT3(/^[a-f0-9]{64}$/u.test(inspectionId), 'T3_INVALID_INSPECTION')
+      const receipt = T3ExecutionReceiptSchema.parse(item.receipt)
+      requireT3(receipt.domain === T3_EXECUTION_GRAPH_DOMAIN, 'T3_EXECUTION_GRAPH_REQUIRED')
+      return { inspectionId, receipt }
+    })
+    requireT3(new Set(receipts.map(item => item.inspectionId)).size === receipts.length, 'T3_DUPLICATE_INSPECTION')
+    return receipts
+  })()
+  return { ...signed(row), operation: 't3.operations.exchange', frames, active, runtimes,
+    ...(inspectionRuntimes === undefined ? {} : { inspectionRuntimes }),
+    ...(inspectionReceipts === undefined ? {} : { inspectionReceipts }) }
 }

@@ -17,6 +17,7 @@ import { registerT3ExecutionIssuerRoutes } from '../routes/executor-t3-execution
 export function registerT3SessionBrokerIntake(app: FastifyInstance, deps: RouteDeps): void {
   registerT3ExecutionIssuerRoutes(app, deps)
   const broker = (publicOrigin: string) => ({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+    executionSigner: loadUoaSettings(),
     authorization: createT3BrokerAuthorization({ prisma: deps.prisma, humanAuthority: deps.humanAuthority, publicOrigin }) })
   // Same daemon registrar and admission producer for browser/tool-driven work.
   const lane = [
