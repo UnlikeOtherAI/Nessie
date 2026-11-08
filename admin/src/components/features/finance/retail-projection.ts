@@ -88,7 +88,8 @@ export const projectRetailRecord = (source: MockScreen, id: string, session: Fin
     control('button_3633', 'home.addReceipt', 'retail_capture', true),
   ])
   if (['retail_receipt_review', 'retail_receipt_ready'].includes(id) && receipt) {
-    const draft = retail.receipts.drafts[receipt.id], values = draft?.values ?? receipt.values
+    const draft = retail.receipts.drafts[receipt.id]
+    const values = receipt.status === 'Ready' ? receipt.values : draft?.values ?? receipt.values
     const body: MockNode[] = [{ id: 'retail-receipt-status', component: 'badge', props: { text: receipt.status } },
       financeParagraph('retail-receipt-filename', receipt.sources.find(item => item.id === receipt.sourceId)?.filename ?? ''),
       control('retail-original-view', 'intakeFiles.viewOriginal', id),
