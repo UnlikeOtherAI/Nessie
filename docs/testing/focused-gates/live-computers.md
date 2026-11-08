@@ -2,6 +2,8 @@
 
 The three SysMon layouts, account pooling and fleet/individual browser journeys
 follow [the computer dashboard guide](../computer-dashboard.md).
+The separate Failing CI page uses local headless `test:e2e:failing-ci` for its
+menu doorway, report states, deduplication, access-denial recovery and evidence.
 
 On-demand statistics: `test:computer-data` and local `@nessie/admin test:e2e:monitor-demand`;
 [setup and assertions](../../executor-protocol/computer-monitoring.md).
