@@ -180,7 +180,11 @@ export const transactionFinishingFlows = async ui => {
   record('guarded latest-tag result reached through its existing decision')
 
   await start('templates')
-  await node('section_2223'); await wait('income_new')
+  if (base) { await node('section_2223'); await wait('income_new') }
+  else {
+    await row(/Consulting payment/); await wait('template_income')
+    await click('Use now'); await wait('income_new')
+  }
   await field('Amount · GBP').fill('0'); await click('Record income')
   if (!base) assert.equal(await field('Amount · GBP').getAttribute('aria-invalid'), 'true')
   record('income-invalid', { images: await capture('income-invalid') })
@@ -211,13 +215,12 @@ export const transactionFinishingFlows = async ui => {
   record('transfer invalid, review Back and retained amounts')
 
   if (!base) {
-    await ui.page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=transactions&assistant=1`, { waitUntil: 'domcontentloaded' })
-    await wait('transactions')
+    await start('transactions', 'transactions', true)
     await ui.page.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
     const inventory = await ui.page.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
       .execute({ limit: 100 }, { signal: new AbortController().signal }))
     const census = await ui.page.evaluate(() => window.__financeControlInventory())
-    const coverage = await assertAdvertisedCoverage(page, inventory, `transaction toolbar ${width}`, census)
+    const coverage = await assertAdvertisedCoverage(ui.page, inventory, `transaction toolbar ${width}`, census)
     const search = inventory.value.controls.find(control => control.name === 'Search transactions')
     assert.ok(search)
     const filled = await ui.page.evaluate(async ref => window.__financeNativeTools.get('nessie_site_agent.page_fill')
