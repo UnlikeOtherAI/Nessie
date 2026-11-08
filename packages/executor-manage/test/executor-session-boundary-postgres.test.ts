@@ -7,7 +7,7 @@ import { mintPrivateAssignmentProof } from './private-assignment-fixture.js'
 import { readExecutorSessionView } from '../src/executor-session-views.js'
 import { checkExecutorSessionAuthority } from '../src/executor-session-authority-check.js'
 import { executorCommandDigest } from '../src/executor-command-codec.js'
-import { readExecutorCommandResult } from '../src/executor-command-results.js'
+import { markExecutorCommandUnknownOutcome, readExecutorCommandResult } from '../src/executor-command-results.js'
 import { requestExecutorSessionAction } from '../src/executor-session-actions.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SESSION_BOUNDARY_REQUIRES_ISOLATED_DATABASE')
@@ -32,6 +32,17 @@ const check = (f: Awaited<ReturnType<typeof originalCodingFixture>>, scope: Exec
   return checkExecutorSessionAuthority(f.prisma, f.encryption, { ...payload,
     signature: f.signControl('session_authority', payload) }, f.admission)
 }
+
+test('a delivery timeout without an acceptance receipt never grants command execution', async () => {
+  const f = await originalCodingFixture()
+  try {
+    const binding = await f.bind(), id = await f.command(binding)
+    const envelope = await f.poll()
+    assert.equal(envelope?.commandId, id)
+    await markExecutorCommandUnknownOutcome(f.prisma, id)
+    await assert.rejects(check(f, envelope!.payload.codingSessionAuthority as ExecutorCodingSessionAuthority, 'command'))
+  } finally { await f.cleanup() }
+})
 
 test('action execute and publication consume the captured original control carrier', async () => {
   const f = await originalCodingFixture()
