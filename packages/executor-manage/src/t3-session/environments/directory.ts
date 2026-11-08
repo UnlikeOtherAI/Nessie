@@ -5,6 +5,7 @@ import { executorHeartbeatCutoff } from '../../executor-liveness.js'
 import { requireT3EnvironmentHuman, type T3EnvironmentDb } from '../authorization/human.js'
 import { t3EnvironmentNotFound } from '../authorization/errors.js'
 import { t3EnvironmentEndpoint } from './public-url.js'
+import { resolveRetainedT3ReadGrants } from '../ownership/import-resolution.js'
 
 export const t3EnvironmentSelect = {
   executorId: true, environmentId: true, routeKey: true, sourceConflict: true,
@@ -44,11 +45,11 @@ const environmentView = (row: T3EnvironmentRow, publicOrigin: string, now: Date)
   label: row.executor.label, endpoint: t3EnvironmentEndpoint(publicOrigin, row.routeKey),
   availability: t3EnvironmentAvailability(row, now),
   // These are admission/discovery facts; no executable capability is advertised.
-  connectable: false as const,
-  admission: 'source_grant_unbound' as const,
+  connectable: true as const,
+  admission: 'rechecked_on_connect' as const,
 })
 
-/** Full environments are owner-only. A shared session is discovered through the canonical session index. */
+/** Whole-source grants only. A shared session is discovered through the canonical session index. */
 export const listT3Environments = async (
   prisma: T3EnvironmentDb, actor: AuthorizedActionContext, publicOrigin: string, now = new Date(),
 ) => {
@@ -57,9 +58,16 @@ export const listT3Environments = async (
     where: { executor: await t3EnvironmentOwnerWhere(prisma, human) },
     select: t3EnvironmentSelect, orderBy: [{ createdAt: 'asc' }, { routeKey: 'asc' }],
   })
-  // Reconsume after the query; do not disclose an asynchronously loaded row after revocation.
+  const granted: T3EnvironmentRow[] = []
+  for (const row of rows) {
+    const grants = await resolveRetainedT3ReadGrants(prisma, human, {
+      executorId: row.executorId, environmentId: row.environmentId,
+    })
+    if (grants.some(grant => grant.selection.kind === 'whole_source')) granted.push(row)
+  }
+  // Discovery is not admission. Connect consumes the current grant under transaction locks.
   await requireT3EnvironmentHuman(prisma, human)
-  return { environments: rows.map(row => environmentView(row, publicOrigin, now)) }
+  return { environments: granted.map(row => environmentView(row, publicOrigin, now)) }
 }
 
 export const readT3Environment = async (
@@ -70,6 +78,10 @@ export const readT3Environment = async (
     where: { routeKey, executor: await t3EnvironmentOwnerWhere(prisma, human) }, select: t3EnvironmentSelect,
   })
   if (!row) return t3EnvironmentNotFound()
+  const grants = await resolveRetainedT3ReadGrants(prisma, human, {
+    executorId: row.executorId, environmentId: row.environmentId,
+  })
+  if (!grants.some(grant => grant.selection.kind === 'whole_source')) return t3EnvironmentNotFound()
   await requireT3EnvironmentHuman(prisma, human)
   return environmentView(row, publicOrigin, now)
 }

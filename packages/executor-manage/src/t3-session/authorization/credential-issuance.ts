@@ -12,7 +12,9 @@ import { verifyT3Dpop } from './proof.js'
 import { t3EnvironmentEndpoint } from '../environments/public-url.js'
 
 export type T3ConnectInput = { routeKey: string; expectedEnvironmentId: string;
-  scope?: T3EnvironmentScope; access?: 'read' | 'execute'; proof?: string }
+  scope?: T3EnvironmentScope; access?: 'read' | 'execute'; proof?: string
+  expectedDetail?: { sessionId: string; physicalRootKey: string; captureGeneration: string }
+}
 
 /** Issues connection authority only, including offline. No runtime/source/execute readiness assertion. */
 export const connectT3Environment = async (
@@ -29,6 +31,10 @@ export const connectT3Environment = async (
     const now = new Date()
     const admitted = await consumeT3EnvironmentScope(tx, human, publicOrigin, { ...input,
       scope, purpose: access === 'execute' ? 'command' : 'read' }, now)
+    if (input.expectedDetail && (scope.kind !== 'thread' || !await tx.executorT3SessionSource.findFirst({
+      where: { executorId: admitted.executorId, environmentId: admitted.environmentId,
+        threadId: scope.threadId, ...input.expectedDetail }, select: { threadId: true },
+    }))) throw new T3EnvironmentError('T3_ENVIRONMENT_AUTHORITY_CHANGED')
     const family = await tx.executorT3CredentialFamily.create({ data: {
       id: randomUUID(), executorId: admitted.executorId, environmentId: admitted.environmentId,
       organizationId: admitted.organizationId, teamId: admitted.teamId, userId: admitted.userId,
@@ -39,7 +45,7 @@ export const connectT3Environment = async (
       createdAt: now, expiresAt: new Date(now.getTime() + T3_FAMILY_TTL_MS),
     } })
     await recordT3Proof(tx, family.id, proof, now)
-    const issued = await insertT3Credential(tx, family, 'bootstrap', now)
+    const issued = await insertT3Credential(tx, family, 'bootstrap', now, null, null, new Date(admitted.expiresAt))
     return { environmentId: family.environmentId, endpoint, credential: issued.token,
       expiresAt: issued.credential.expiresAt.toISOString(), familyId: family.id }
   })
@@ -65,10 +71,12 @@ export const renewT3EnvironmentCredential = async (
   return prisma.$transaction(async tx => {
     const now = new Date()
     const family = await lockT3CredentialFamily(tx, snapshot.id, now)
-    await consumeT3CredentialAuthority(tx, human, family, target, family.access === 'execute' ? 'command' : 'read', now)
+    const admitted = await consumeT3CredentialAuthority(tx, human, family, target,
+      family.access === 'execute' ? 'command' : 'read', now)
     await recordT3Proof(tx, family.id, proof, now)
-    await tx.executorT3Credential.updateMany({ where: { familyId: family.id, revokedAt: null }, data: { revokedAt: now } })
-    const issued = await insertT3Credential(tx, family, 'bootstrap', now)
+    await tx.executorT3Credential.updateMany({ where: { familyId: family.id, revokedAt: null },
+      data: { revokedAt: now } })
+    const issued = await insertT3Credential(tx, family, 'bootstrap', now, null, null, new Date(admitted.expiresAt))
     return { environmentId: family.environmentId, endpoint: t3EnvironmentEndpoint(target.publicOrigin, target.routeKey),
       credential: issued.token, expiresAt: issued.credential.expiresAt.toISOString(), familyId: family.id }
   })
