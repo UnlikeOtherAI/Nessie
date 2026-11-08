@@ -3,6 +3,9 @@ import { channelInTeamWhere, agentWorkingInTeamWhere } from '@nessie/db'
 import { matchesActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, isExplicitToolGranted, prepareDerivedActorHumanAuthority,
   prepareSavedActorHumanAuthority } from '@nessie/runtime'
+import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsumedFinanceNativeSourceDelivery,
+  recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
+import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 import { checkPolicy } from './policy.js'
 import { financePolicyActor, requireFinanceHumanAccess, type FinanceAuthorityReject } from './finance-authority.js'
 
@@ -48,17 +51,16 @@ const scope = (actor: AuthorizedActionContext) => {
   return { organizationId: actor.tenant.organizationId, teamId, userId }
 }
 
-/** No agent/source grant can be represented by the current Finance disclosure contract.
- * Do not accept a caller's team stamp, empty sink, ready flag or fabricated requester.
- */
-export const requireFinanceNativeSourceDelivery = (actor: AuthorizedActionContext): void => {
+/** Structured output requires the supported canonical source receipt already consumed by the real sink. */
+export const requireFinanceNativeSourceDelivery = (actor: AuthorizedActionContext,
+  delivery?: FinanceNativeSourceDelivery): void => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentId || actor.actionContext.toolId
     || actor.actionContext.agentCredentialId)
-    fail('disclosure_unrepresentable')
+    if (!hasConsumedFinanceNativeSourceDelivery(delivery, actor)) fail('disclosure_unrepresentable')
 }
 
 /** Runtime IDs are comparisons against a live persisted run, never authorization by themselves. */
-export type FinanceNativeRuntime = { runId: string }
+export type FinanceNativeRuntime = { runId: string; sourceDelivery?: FinanceNativeSourceDelivery }
 export type PreparedFinanceNativeAccess = {
   readonly requirement: Readonly<FinanceNativeRequirement>
   readonly organizationId: string
@@ -66,8 +68,8 @@ export type PreparedFinanceNativeAccess = {
   readonly sponsorUserId: string
   /** Consume after owning locks and immediately before effects, then before commit. No network refresh. */
   consume(db: Db): Promise<AuthorizedActionContext>
-  /** Consume again before protected output or an error leaves the service. Agent sources stay unavailable. */
-  recheckDelivery(db: Db): Promise<void>
+  /** Recheck protected success/error delivery. Agent sources require an exact consumed original. */
+  recheckDelivery(db: Db, delivery?: FinanceNativeSourceDelivery): Promise<void>
 }
 
 /** Prepare the same original through its carried app factory before source I/O or transaction locks.
@@ -136,7 +138,21 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
   }
   await consume(db)
   return Object.freeze({ requirement, ...selected, sponsorUserId: selected.userId, consume,
-    recheckDelivery: async (client: Db) => { await consume(client); requireFinanceNativeSourceDelivery(original) } })
+    recheckDelivery: async (client: Db, delivery = runtime?.sourceDelivery) => {
+      try {
+        if (!delivery) {
+          await consume(client)
+          requireFinanceNativeSourceDelivery(original)
+          return
+        }
+        requireFinanceNativeSourceDelivery(original, delivery)
+        await recheckFinanceNativeSourceDelivery(client, delivery,
+          financeNativeSourceBinding(original, runId!), requirement)
+      } catch (error) {
+        if (delivery) retireFinanceNativeSourceDelivery(delivery)
+        throw error
+      }
+    } })
 }
 
 /** Human protected reads recheck success AND failure delivery; held receipts never renew themselves. */
@@ -150,4 +166,16 @@ export const withFinanceNativeRead = async <T>(db: PrismaClient, source: Authori
   catch (error) { await access.recheckDelivery(db); throw error }
   await access.recheckDelivery(db)
   return result
+}
+
+/** Machine-only source preparation. No tool/reader is enabled here. Consume delivery in the run sink before reading. */
+export const prepareFinanceNativeSourceRead = async (db: PrismaClient, actor: AuthorizedActionContext,
+  resourceType: 'finance_invoice' | 'finance_credit' | 'finance_issuer' | 'finance_forecast',
+  selection: FinanceNativeSourceSelection, runtime: FinanceNativeRuntime) => {
+  const requirement = { resourceType, action: 'view' as const }
+  const access = await prepareFinanceNativeAccess(db, actor, requirement, runtime)
+  const binding = financeNativeSourceBinding(actor, runtime.runId)
+  const delivery = await createFinanceNativeSourceDelivery(db, { binding, requirement, selection,
+    consumeAuthority: client => access.consume(client) })
+  return { access, delivery }
 }
