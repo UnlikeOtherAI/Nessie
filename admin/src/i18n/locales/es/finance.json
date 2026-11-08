@@ -188,6 +188,8 @@
     "refundType": "Reembolso de gasto",
     "correctionHelp": "Revise la diferencia antes de registrarla. El gasto original y su conciliación completada permanecen sin cambios.",
     "originalEntry": "Ver el movimiento original",
-    "unlinkEvidence": "Desvincular el recibo de {{name}}"
+    "unlinkEvidence": "Desvincular el recibo de {{name}}",
+    "unlinkAllocation": "Quitar la asignación del reembolso",
+    "relinkAllocation": "Restaurar la asignación del reembolso"
   }
 }

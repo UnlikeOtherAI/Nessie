@@ -186,7 +186,7 @@ try {
     if (!base) {
       assert.equal(await screen('transactions').getByText(/OfficeLab/).count(), 0)
       await row('Studio rent'); await wait('rent_transaction')
-      await screen('rent_transaction').getByText(/-£800\.00/).waitFor()
+      await screen('rent_transaction').getByText(/£800\.00 expense/).waitFor()
       flows.push({ width, name: 'historical schedule retains rent ID and excludes unrelated cash' })
     }
 
@@ -220,6 +220,24 @@ try {
       flows.push({ width, name: 'actual source attachment remains in an unsaved task; Cancel preserves original cash evidence' })
     }
 
+    await start('refund')
+    await click('Link refund'); await wait('credit_note')
+    await page.getByRole('button', { name: /View linked refund/ }).click(); await wait('refund')
+    await capture('credit-refund-allocation')
+    if (!base) {
+      await click('Delete cash entry'); await wait('transaction_delete')
+      await click('Remove transaction'); await wait('transaction_delete')
+      await page.getByRole('alert').filter({ hasText: 'allocations' }).waitFor()
+      await capture('allocated-refund-delete-blocked', true)
+      await click('Review allocation for CN-1082'); await wait('refund')
+      await click('Remove refund allocation')
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+      await click('Remove refund allocation')
+      await page.getByRole('dialog').getByRole('button', { name: 'Remove refund allocation', exact: true }).click()
+      await click('Link refund'); await wait('credit_note')
+      flows.push({ width, name: 'refund cash deletion guard, allocation review, Cancel, explicit unlink and relink' })
+    }
+
     await start('reconcile_match')
     await page.getByRole('button', { name: /Review matching|Match remaining refund/ }).click()
     await wait('reconcile_ready')
@@ -231,6 +249,17 @@ try {
     await page.getByLabel('Correction date', { exact: true }).fill('2026-11-09')
     await page.getByLabel(/Correct .*total/).fill('110.00')
     await page.getByLabel(/Reason/).fill('Correct by ten')
+    if (!base) {
+      await page.getByLabel('Correction date', { exact: true }).fill('2026-11-02')
+      await click('Review expense correction'); await wait('expense_correction')
+      await page.getByRole('alert').filter({ hasText: 'later date' }).waitFor()
+      await capture('later-correction-invalid', true)
+      await back(); await wait('locked_transaction')
+      await click('Record a later correction'); await wait('expense_correction')
+      await page.getByLabel('Correction date', { exact: true }).fill('2026-11-09')
+      await page.getByLabel(/Correct .*total/).fill('110.00')
+      await page.getByLabel(/Reason/).fill('Correct by ten')
+    }
     await capture('later-correction-form')
     await click('Review expense correction'); await wait('expense_correction_review')
     await capture('later-correction-review')

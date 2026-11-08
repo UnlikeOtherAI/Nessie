@@ -5,6 +5,7 @@ import type { Allocation, InvoiceId } from './business-model'
 export const cashAllocations = (session: FinanceSession, movementId: string): Allocation[] =>
   Object.values(session.records.business.allocations).filter(item => item.linked && item.movementId === movementId)
 export const paymentAllocationId = (session: FinanceSession, screen: string): string => {
+  if (['refund', 'calendar_refund'].includes(screen)) return 'office-refund-link'
   if (screen === 'calendar_invoice_payment') return 'inv014-original'
   if (['power_payment', 'calendar_power_payment', 'tag_studio_power_payment'].includes(screen)) return 'sp224-original'
   return session.records.business.selectedAllocation ?? (screen === 'supplier_payment' ? 'sp224-original' : 'inv014-original')
