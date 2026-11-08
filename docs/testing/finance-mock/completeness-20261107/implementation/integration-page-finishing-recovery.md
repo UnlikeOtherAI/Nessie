@@ -41,9 +41,15 @@ Earlier scoped receipts are in the [home/account checkpoint](integration-page-fi
 [intake recovery](integration-intake-finishing.md) and
 [receipt integrity](../post-fix/implementation/03-receipt-integrity.md).
 They do not approve later changes to the same flow. The account baseline
-recapture remains pending after the immutable-fixture watcher correction.
+recapture passed with the immutable-fixture watcher correction: 54 inspections,
+32 captures and eight flows at base `ff358d2662a1e8be94da4d62e81eef4cea519e35`,
+with no runtime errors, API calls or HMR events. The harness was `6a8a527ecb`;
+evidence is recorded in the external `integration-account-baseline-stable.log`.
 
-The preserved, uncommitted configuration, invoice-identity and ledger-integrity
-patches are still recovery inputs. Their implementation, dependent tax/credit
-documents, joined exports and the final integrated browser replay remain open.
+The preserved configuration, invoice-identity and ledger-integrity patches have
+now been recovered, with focused types/units and ordinary desktop/phone browser
+acceptance plus matching baseline evidence. Their scoped receipts are in the
+[post-fix ledger](../post-fix/delivery.md). The original worker worktrees remain
+untouched. Dependent tax/credit documents, joined exports and the final
+integrated browser replay remain open.
 No final PR, merge, backend, provider, native or statutory acceptance is claimed.
