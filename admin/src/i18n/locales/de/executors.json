@@ -293,5 +293,36 @@
     "originalThreads": "Ursprüngliche Gesprächs-IDs",
     "originalProjects": "Ursprüngliche Projekt-IDs",
     "invalidReview": "Dieser Link verweist auf mehrere Prüfungen. Öffnen Sie eine Berechtigung aus der Liste."
+  },
+  "executionIssuer": {
+    "doorway": "T3-Ausführungsberechtigung",
+    "title": "T3 auf diesem Computer erlauben",
+    "explanation": "Erteilen Sie dem geschützten Dienst dieses Computers für bis zu 24 Stunden die Berechtigung, T3-Aufgaben für Sie im ausgewählten Team auszuführen. Der Zugriff wird weiterhin für jede Aufgabe einzeln geprüft.",
+    "candidates": "Verfügbare Anfragen",
+    "candidate": "Geschützter Dienst wartet auf Ihre Prüfung",
+    "request": "Anfrage prüfen",
+    "empty": "Keine aktuelle Anfrage verfügbar. Öffnen Sie Nessie Computer auf diesem Computer und prüfen Sie, ob der geschützte Dienst verbunden ist.",
+    "permissions": "Ihre Berechtigungen",
+    "noPermissions": "Sie haben für diesen Computer noch keine Ausführungsberechtigung angefordert.",
+    "review": "Berechtigung prüfen",
+    "loading": "Ausführungsberechtigung dieses Computers wird geprüft…",
+    "unavailable": "Die aktuelle Berechtigung konnte nicht geprüft werden. Eine Genehmigung ist erst nach erfolgreicher Prüfung möglich.",
+    "invalidReview": "Dieser Link verweist nicht auf eine einzelne gültige Berechtigung. Schließen Sie ihn und öffnen Sie eine Berechtigung aus der Liste.",
+    "localStep": "Bestätigen Sie die Anfrage im geschützten Nessie-Computer-Dialog auf {{computer}} und aktualisieren Sie dann hier den Status. Diese Seite kann die Anfrage nicht für Sie bestätigen.",
+    "approve": "Für dieses Team genehmigen",
+    "revoke": "Berechtigung widerrufen",
+    "revokeTitle": "T3-Ausführungsberechtigung widerrufen",
+    "confirmRevoke": "Widerruf bestätigen",
+    "revokeExplanation": "Dieser Schlüssel wird bei neuen Ausführungsprüfungen nicht mehr akzeptiert. Der Widerruf macht bereits ausgeführte Arbeit nicht rückgängig.",
+    "origin": "Adresse des verbundenen Dienstes",
+    "release": "Referenz der installierten Version",
+    "service": "Referenz des geschützten Dienstes",
+    "status": {
+      "pending-local": "Warten auf Ihre Bestätigung am Computer.",
+      "pending-human": "Bestätigung vom Computer erhalten. Verifizieren Sie Ihr UnlikeOtherAI-Konto, um zu genehmigen.",
+      "active": "Berechtigung genehmigt. Das bedeutet nicht, dass eine Aufgabe oder Quelle zur Ausführung bereit ist.",
+      "expired": "Diese Anfrage oder Berechtigung ist abgelaufen. Stellen Sie eine neue Anfrage.",
+      "revoked": "Berechtigung widerrufen. Dieser Schlüssel kann keine neuen Ausführungsprüfungen mehr autorisieren."
+    }
   }
 }

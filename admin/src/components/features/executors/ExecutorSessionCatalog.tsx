@@ -12,6 +12,7 @@ import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
+import { ExecutionIssuerDoorway } from './ExecutionIssuerDoorway'
 import { useRetainedImportSiteAgent } from '../../../hooks/useRetainedImportSiteAgent'
 
 const SOURCES = ['all', 't3', 'codex', 'claude'] as const
@@ -47,6 +48,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   </div>
   return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
     {filter}
+    {executorId && (source === 'all' || source === 't3') ? <ExecutionIssuerDoorway executorId={executorId} /> : null}
     {source === 'all' || source === 't3'
       ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
     <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
