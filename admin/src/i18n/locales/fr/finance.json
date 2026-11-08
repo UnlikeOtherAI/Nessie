@@ -486,7 +486,10 @@
     "xeroReviewHelp": "Vérifiez le justificatif et la référence de connexion avant d’enregistrer cette demande locale.",
     "reportBasis": "Mouvements de trésorerie par date de transaction. Les devises d’origine et les conversions datées exactes sont conservées.",
     "requestRetained": "Votre demande exacte et son contexte vérifié sont conservés ici. Aucune réponse d’agent n’a été générée.",
-    "noRequest": "Aucune demande n’a été enregistrée dans cette conversation."
+    "noRequest": "Aucune demande n’a été enregistrée dans cette conversation.",
+    "accountantHandoff": "Dossier comptable pour cette période",
+    "handoffHelp": "Comprend les documents enregistrés, mouvements, avoirs, affectations et relevés de la période choisie, ainsi que les enregistrements liés hors période. Les détails CSV et JSON conservent les liens. Les fichiers originaux se téléchargent séparément depuis chaque reçu.",
+    "recordType": "Type d’enregistrement"
   },
   "supplierLayout": {
     "documentTotals": "Les totaux des documents utilisent les devises d’origine ; ils n’indiquent pas les montants déjà payés.",

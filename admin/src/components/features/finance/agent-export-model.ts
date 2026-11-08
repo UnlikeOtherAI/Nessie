@@ -3,15 +3,17 @@ import { financeField } from './finance-records'
 import type { FinanceActor } from './agent-model'
 import { agentConversation, defaultExportDraft, withAgent } from './agent-model'
 import { receiptMatchesFilter, selectedReceiptIds } from './receipt-collections'
-import { currencyCode, type ReceiptFields, type ReceiptStatus } from './receipt-model'
+import { currencyCode } from './receipt-model'
+import { exportReceipt, type ExportReceipt } from './receipt-export'
+import { accountantHandoffRows, captureAccountantHandoff, type AccountantHandoff } from './accountant-handoff'
 import { freezeReport, selectFinanceReportSnapshot, type FinanceReportSnapshot } from './report-model'
 import { selectFinanceReportScope } from './settings-model'
 
-export type ExportReceipt = { id: string; revision: number; status: ReceiptStatus; values: ReceiptFields
-  sourceId?: string; filename?: string }
+export type { ExportReceipt } from './receipt-export'
 export type ExportSnapshot = { kind: 'receipts'; scope: { from: string; to: string; filter: unknown }
   receiptIds: string[]; rows: ExportReceipt[]; exclusions: { id: string; reason: string }[] }
   | { kind: 'report'; report: FinanceReportSnapshot }
+  | AccountantHandoff
 export type FinanceExport = {
   id: string; actor: FinanceActor; epoch: number; message: string; origin: string
   format: 'CSV' | 'JSON'; columns: 'All columns' | 'Reference only'; requestedScope: string; snapshot: ExportSnapshot
@@ -40,6 +42,15 @@ const csv = (rows: unknown[][], numericColumns: number[] = []) => '\uFEFF' + row
   .join('\r\n') + '\r\n'
 export const financeExportText = (file: Pick<FinanceExport, 'format' | 'snapshot' | 'columns'>): string => {
   const snapshot = file.snapshot
+  if (snapshot.kind === 'accountant') {
+    const rows = accountantHandoffRows(snapshot)
+    if (file.format === 'JSON') return JSON.stringify(file.columns === 'Reference only'
+      ? rows.map(([kind, id, reference]) => ({ kind, id, reference })) : snapshot, null, 2) + '\n'
+    return file.columns === 'Reference only' ? csv([['recordType', 'id', 'reference'],
+      ...rows.map(([kind, id, reference]) => [kind, id, reference])])
+      : csv([['recordType', 'id', 'reference', 'details'],
+        ...rows.map(([kind, id, reference, details]) => [kind, id, reference, JSON.stringify(details)])])
+  }
   if (file.format === 'JSON') return JSON.stringify(file.columns === 'Reference only'
     ? snapshot.kind === 'receipts' ? snapshot.rows.map(row => ({ id: row.id, reference: row.values.reference }))
       : { scope: snapshot.report.scope, movementIds: snapshot.report.sourceMovementIds }
@@ -48,11 +59,16 @@ export const financeExportText = (file: Pick<FinanceExport, 'format' | 'snapshot
     ? csv([['id', 'reference'], ...snapshot.rows.map(row => [row.id, row.values.reference])])
     : csv([['sourceId'], ...snapshot.report.sourceMovementIds.map(id => [id])])
   if (snapshot.kind === 'receipts') return csv([
-    ['id', 'revision', 'supplier', 'date', 'reference', 'net', 'tax', 'total', 'currency', 'category', 'status', 'sourceId'],
+    ['id', 'revision', 'supplier', 'date', 'reference', 'net', 'tax', 'total', 'currency', 'category', 'status', 'sourceId',
+      'type', 'documentSign', 'due', 'tags', 'taxTreatment', 'supplierId', 'movementId', 'filename',
+      'lines', 'history', 'sources', 'taxDocument', 'details'],
     ...snapshot.rows.map(row => [row.id, row.revision, row.values.supplier, row.values.date, row.values.reference,
       row.values.net, row.values.tax, row.values.total, currencyCode(row.values.currency), row.values.category,
-      row.status, row.sourceId]),
-  ], [1, 5, 6, 7])
+      row.status, row.sourceId, row.values.type, row.documentSign,
+      row.values.due, row.values.tags, row.values.taxTreatment, row.values.supplierId, row.movementId, row.filename,
+      JSON.stringify(row.lines), JSON.stringify(row.history), JSON.stringify(row.sources),
+      JSON.stringify(row.document), JSON.stringify(row)]),
+  ], [1, 5, 6, 7, 13])
   const report = snapshot.report
   return csv([
     ['recordType', 'sourceId', 'revision', 'date', 'name', 'accountId', 'account', 'originalAmount', 'originalCurrency',
@@ -62,7 +78,9 @@ export const financeExportText = (file: Pick<FinanceExport, 'format' | 'snapshot
       categories: report.categories })],
     ...report.sources.map(row => ['movement', row.movementId, row.revision, row.date, row.payee, row.accountId, row.account,
       row.originalAmount, row.currency, row.originalMinor, report.scope.currency, row.convertedMinor, row.exclusion,
-      JSON.stringify({ allocations: row.allocations, conversion: row.conversion, tags: row.tags })]),
+      JSON.stringify({ kind: row.kind, reference: row.reference, correctionOf: row.correctionOf,
+        transferId: row.transferId, receiptIds: row.receiptIds, allocationIds: row.allocationIds,
+        allocations: row.allocations, conversion: row.conversion, tags: row.tags })]),
     ...report.balances.map(row => ['balance', row.accountId, '', report.scope.to, row.account, row.accountId, row.account,
       '', row.currency, row.minor, '', '', '', JSON.stringify(row)]),
     ...report.activity.map(row => ['activity', '', '', row.date, '', '', '', '', '', '', '', '', '', JSON.stringify(row)]),
@@ -78,7 +96,12 @@ export const captureFinanceExport = (session: FinanceSession): { session: Financ
   if (!['CSV', 'JSON'].includes(draft.format)) return fail('unsupportedFormat')
   if (!['All columns', 'Reference only'].includes(draft.columns)) return fail('exportChoice')
   let snapshot: ExportSnapshot
-  if (draft.scope === 'All matching transactions' || draft.scope === 'Current report') {
+  if (draft.scope === 'Accountant handoff') {
+    if (draft.columns !== 'All columns') return fail('exportChoice')
+    const current = draft.report?.scope ?? session.records.reports.current?.scope ?? selectFinanceReportScope(session)
+    const { from, to, currency, yearStart, yearStartDay, timezone } = current
+    snapshot = captureAccountantHandoff(session, { from, to, currency, yearStart, yearStartDay, timezone })
+  } else if (draft.scope === 'All matching transactions' || draft.scope === 'Current report') {
     // Both paths consume the report authority. The query is committed when the person opens this task.
     const report = draft.report ?? selectFinanceReportSnapshot(session, session.records.reports.current?.scope)
     snapshot = { kind: 'report', report }
@@ -96,9 +119,7 @@ export const captureFinanceExport = (session: FinanceSession): { session: Financ
     const rows = candidates.filter(row => selected ? ['Ready', 'Needs review'].includes(row.status) : row.status === 'Ready')
     if (!rows.length) return fail('emptySelection')
     snapshot = { kind: 'receipts', scope: { from: scope.from, to: scope.to, filter: session.records.receipts.filter ?? null },
-      receiptIds: rows.map(row => row.id), rows: rows.map(row => ({ id: row.id, revision: row.revision,
-        status: row.status, values: { ...row.values }, sourceId: row.sourceId,
-        filename: row.sources.find(source => source.id === row.sourceId)?.filename })),
+      receiptIds: rows.map(row => row.id), rows: rows.map(exportReceipt),
       exclusions: candidates.filter(row => !rows.includes(row)).map(row => ({ id: row.id, reason: row.status })) }
   } else return fail('exportChoice')
   const id = `finance-export-${session.epoch}-${agents.nextId}`, format = draft.format as FinanceExport['format']

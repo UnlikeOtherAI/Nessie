@@ -486,7 +486,10 @@
     "xeroReviewHelp": "Prüfen Sie Beleg und Verbindungsreferenz vor dem Festhalten dieser lokalen Anfrage.",
     "reportBasis": "Geldbewegungen nach Buchungsdatum. Originalwährungen und genaue datierte Umrechnungen bleiben erhalten.",
     "requestRetained": "Ihre genaue Anfrage und der geprüfte Kontext sind hier gespeichert. Es wurde keine Agentenantwort erzeugt.",
-    "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten."
+    "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten.",
+    "accountantHandoff": "Unterlagen für die Buchhaltung für diesen Zeitraum",
+    "handoffHelp": "Enthält gespeicherte Belege, Geldbewegungen, Gutschriften, Zuordnungen und Kontoauszüge für den gewählten Zeitraum sowie verknüpfte Datensätze außerhalb davon. CSV-Details und JSON erhalten die Verknüpfungen. Originaldateien werden separat vom jeweiligen Beleg heruntergeladen.",
+    "recordType": "Datensatztyp"
   },
   "supplierLayout": {
     "documentTotals": "Belegsummen werden in den ursprünglichen Währungen angezeigt; sie zeigen nicht, wie viel bereits bezahlt wurde.",

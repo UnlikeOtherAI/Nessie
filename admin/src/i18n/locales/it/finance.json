@@ -486,7 +486,10 @@
     "xeroReviewHelp": "Esamina ricevuta e riferimento connessione prima di registrare questa richiesta locale.",
     "reportBasis": "Movimenti per data della transazione. Valute originali e conversioni esatte datate sono conservate.",
     "requestRetained": "La richiesta esatta e il contesto verificato sono conservati qui. Nessuna risposta dell’agente è stata generata.",
-    "noRequest": "Nessuna richiesta è stata registrata in questa conversazione."
+    "noRequest": "Nessuna richiesta è stata registrata in questa conversazione.",
+    "accountantHandoff": "Consegna al commercialista per questo periodo",
+    "handoffHelp": "Include documenti salvati, movimenti, note di credito, assegnazioni ed estratti del periodo selezionato, oltre ai record collegati di altri periodi. I dettagli CSV e JSON conservano i collegamenti. I file originali si scaricano separatamente da ciascuna ricevuta.",
+    "recordType": "Tipo di record"
   },
   "supplierLayout": {
     "documentTotals": "I totali dei documenti usano le valute originali e non indicano quanto è già stato pagato.",

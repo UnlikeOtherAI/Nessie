@@ -68,7 +68,12 @@ test('overview reads committed receipt statuses, obligations and reconciliation 
   session = command(session, 'payment_link_013', 'button_3276', 'invoice_013_paid').session
   session = command(session, 'payment_link_confirm', 'button_1886', 'invoice_paid').session
   assert.equal(selectFinanceHome(session).due.GBP, undefined)
-  assert.deepEqual(selectFinanceHome(session).report, before.report)
+  const after = selectFinanceHome(session).report
+  const cashFacts = (report: typeof after) => ({ ...report,
+    sources: report.sources.map(({ allocationIds: _allocationIds, ...source }) => source) })
+  assert.deepEqual(cashFacts(after), cashFacts(before.report))
+  assert.ok(after.sources.find(row => row.movementId === 'oak013-existing')?.allocationIds
+    ?.includes('allocation-oak013-existing'))
   session = command(session, 'reconcile_match', 'button_2652', 'reconcile_ready').session
   session = command(session, 'reconcile_ready', 'button_869', 'statement').session
   assert.equal(selectFinanceHome(session).statements.length, 0)
