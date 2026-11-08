@@ -135,7 +135,8 @@ test('settlement input, balance, currency and archived-account guards refuse fal
   }
   const session = initial()
   session.records.ledger.accounts.main!.archived = true
-  assert.equal(execute(session, 'payment_create', 'button_1894').session.records.business.error, 'account')
+  const archived = field(session, 'payment_create', 'select_1892', 'Main account · GBP')
+  assert.equal(execute(archived, 'payment_create', 'button_1894').session.records.business.error, 'account')
 })
 
 test('existing allocations keep canonical cash, overage respects movement capacity and unlink is scoped', () => {

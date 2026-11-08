@@ -22,7 +22,7 @@ export type Allocation = {
 }
 export type SettlementDraft = {
   id: string; recordId: InvoiceId | 'sp224'; amount: string; date: string; account: string
-  currency: string; movementId?: string; allocation?: string; kind: 'payment' | 'refund'
+  currency: string; accountId?: string; movementId?: string; allocation?: string; kind: 'payment' | 'refund'
 }
 export type Delivery = {
   id: string; invoiceId: InvoiceId; subject: string; message: string; recipient: string

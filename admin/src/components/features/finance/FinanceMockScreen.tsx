@@ -46,6 +46,7 @@ import { sharedFinanceFieldErrors } from './finance-field-errors'
 import { collectionFieldValues } from './collection-presentation'
 import { retailReceiptSession, retainRetailReceipts } from './retail-record'
 import { retailNavigationPath, withRetailRoute } from './retail-route'
+import { useCashTaskRetirement } from './useCashTaskRetirement'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -59,17 +60,19 @@ export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTask
   render={props => <FinanceScreenContent {...props} />} />
 
 const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId,
-  retailAccountId, retailReceiptId, active, task, open }: FinanceScreenPresentation) => {
+  retailAccountId, retailReceiptId, movementId, scheduleId, active, task, open }: FinanceScreenPresentation) => {
   const { t } = useTranslation('finance')
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const scoped = withRetailRoute(withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId),
+    const receiptScope = withReceiptRoute(stored, receiptId, movementId, scheduleId)
+    const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
       retailAccountId, retailReceiptId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId])
+  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId, movementId, scheduleId])
+  useCashTaskRetirement(screenId, snapshot, active)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
@@ -128,7 +131,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const scoped = withRetailRoute(withReportRoute(withReceiptRoute(current, receiptId), reportSourceId),
+      const receiptScope = withReceiptRoute(current, receiptId, movementId, scheduleId)
+      const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
         retailAccountId, retailReceiptId)
       const result = applyFinanceCommand(scoped,
         { screen: screenId, nodeId, actions, businessListRoute })
@@ -155,7 +159,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
         : screenId === 'transaction_new' && snapshot.fields['transaction_new:select_617'] === 'Balance adjustment'
           ? { button_634: t('ledgerControls.continueAdjustment') } : {},
       button_2652: t(`ledgerControls.${ledgerMatchingLabel(snapshot)}`),
-      button_3237: t('ledgerControls.reopenAndEdit', { name: ledgerMovementForScreen(snapshot, screenId)?.payee ?? '' }),
+      button_3237: t('ledgerControls.reopenAndEdit', { name: ledgerMovementForScreen(snapshot,
+    screenId)?.payee ?? '' }),
       button_3372: t('ledgerControls.recordPurchase'), button_3379: t('ledgerControls.recordPurchase'),
       ...Object.fromEntries((screen?.context ?? []).flatMap(node => {
       const key = (navigation.controls as Record<string, string>)[node.id]
@@ -171,7 +176,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       const epoch = snapshot.epoch
       let sourceStart = 0
       const scoped = (current: typeof snapshot) => screenId === 'retail_capture'
-        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId)
+        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId, movementId, scheduleId)
       const retain = (current: typeof snapshot, next: typeof snapshot) => screenId === 'retail_capture'
         ? retainRetailReceipts(current, next) : next
       updateFinanceMock(current => {
@@ -192,15 +197,16 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       updateFinanceMock(stored => {
         const current = withRetailRoute(stored, retailAccountId, retailReceiptId)
         return editIntakeField(current, screenId, id, value)
-        ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
-        ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
+        ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, id, value)
+        ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value)
       })
       const target = settingsFieldDestination(screenId, id, value)
       if (target) void open(receiptNavigationPath(target, snapshot))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {
-        void open(reportNavigationPath(`/finance/${financeSearchFields[id]}`, snapshot), { replace: true })
+        void open(reportNavigationPath(receiptNavigationPath(financeSearchFields[id]!, snapshot), snapshot),
+          { replace: true })
       }
     },
   }
@@ -281,9 +287,9 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       label={t('list.range', { start: view.pagination.total ? view.pagination.page * view.pagination.pageSize + 1 : 0,
         end: Math.min((view.pagination.page + 1) * view.pagination.pageSize, view.pagination.total),
         total: view.pagination.total })}
-      onPageChange={next => { void open(reportNavigationPath(`/finance/${view.pagination!.home}?page=${next + 1}`
-        + `&limit=${view.pagination!.pageSize}`, snapshot), { replace: true }) }}
-      onPageSizeChange={next => { void open(reportNavigationPath(`/finance/${view.pagination!.home}?page=1&limit=${next}`, snapshot),
+      onPageChange={next => { void open(reportNavigationPath(receiptNavigationPath(`${view.pagination!.home}?page=${next + 1}`
+        + `&limit=${view.pagination!.pageSize}`, snapshot), snapshot), { replace: true }) }}
+      onPageSizeChange={next => { void open(reportNavigationPath(receiptNavigationPath(`${view.pagination!.home}?page=1&limit=${next}`, snapshot), snapshot),
         { replace: true }) }}
     /></PageFooter> : null}
     {attachmentViewer}

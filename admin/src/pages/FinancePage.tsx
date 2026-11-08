@@ -17,10 +17,12 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   const requestedSize = readNumber('limit')
   const stored = useFinanceMock()
   const receiptId = params.get('receipt') ?? undefined
+  const movementId = params.get('movement') ?? undefined, scheduleId = params.get('schedule') ?? undefined
   const reportSourceId = params.get('reportSource') ?? undefined
   const retailAccountId = params.get('retailAccount') ?? undefined
   const retailReceiptId = params.get('retailReceipt') ?? undefined
-  const snapshot = withRetailRoute(withReceiptRoute(stored, receiptId), retailAccountId, retailReceiptId)
+  const snapshot = withRetailRoute(withReceiptRoute(stored, receiptId, movementId, scheduleId),
+    retailAccountId, retailReceiptId)
   const { menuScreen } = snapshot
   const home = (navigation.destinations as Record<string, Record<string, string>>)[menuScreen]?.overview ?? 'overview'
   const target = screen ?? home
@@ -28,6 +30,7 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
   return <FinanceMockScreen screenId={screenId} receiptId={receiptId} reportSourceId={reportSourceId}
     retailAccountId={retailAccountId} retailReceiptId={retailReceiptId}
+    movementId={movementId} scheduleId={scheduleId}
     page={requestedPage ? requestedPage - 1 : undefined}
     pageSize={requestedSize ? Math.min(requestedSize, 100) : undefined} />
 }

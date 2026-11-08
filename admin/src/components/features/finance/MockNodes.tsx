@@ -67,7 +67,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
     case 'button': return <button type="button" data-finance-node={node.id} className={buttonClass} disabled={Boolean(props.disabled)}
       style={{ whiteSpace: 'normal' }}
       onClick={event => { event.stopPropagation(); press() }}>
-      {runtime.labels?.[node.id] ?? (props.labelKey ? t(mockText(props.labelKey)) : mockText(props.label))}</button>
+      {runtime.labels?.[node.id] ?? (props.labelKey ? t(mockText(props.labelKey),
+        props.labelValues as Record<string, unknown> ?? {}) : mockText(props.label))}</button>
     case 'heading': return Number(props.level) > 2 ? <h3 className="text-base font-semibold">{text}</h3>
       : <h2 className="text-lg font-semibold">{text}</h2>
     case 'paragraph': return <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-sm text-[color:var(--tx2)]">{text}</p>

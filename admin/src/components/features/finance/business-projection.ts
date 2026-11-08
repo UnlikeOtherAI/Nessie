@@ -8,6 +8,7 @@ import { invoiceEditorScreens, invoiceHome } from './invoice-editor'
 import { supplierRouteId } from './supplier-record'
 import { visibleNode, type MockNode, type MockScreen, type MockState } from './mock-types'
 import { currencyCode, getReceipt, receiptMinor, receiptMoney } from './receipt-model'
+import { paymentAllocationId } from './cash-allocation-policy'
 
 const allNodes = (nodes: MockNode[], state?: MockState): MockNode[] => nodes.flatMap(node => node.pane
   || state && !visibleNode(node, state) ? []
@@ -167,7 +168,7 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
   if (id === 'invoice_credit_review' && b.creditDraft) rows.push(financeParagraph('business-credit-review',
     `Credit ${money(b.creditDraft.amount, record.currency)} · ${b.creditDraft.reason}`))
   if (id === 'invoice_payment') {
-    const allocation = b.allocations[b.selectedAllocation ?? 'inv014-original']
+    const allocation = b.allocations[paymentAllocationId(session, screen.id.replace(/^m_/, ''))]
     const movement = allocation && financeMovement(session, allocation.movementId)
     rows.splice(0, rows.length, ...allocation && movement ? [financeParagraph('business-payment-readback',
       `${movement.reference} · ${money(allocation.amount, movement.currency)} · ${movement.date} · ${movement.account}`
@@ -274,7 +275,7 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
     if (id === 'supplier_pay') rows.push(...candidateRows(session, 'power-sp224b', 'section_2058', 'supplier_pay_confirm'))
     if (id === 'supplier_pay_confirm') rows.push(...candidateRows(session, 'power-sp224b', 'business-reviewed-sp224b', id))
     if (id === 'supplier_payment' || id === 'power_payment') {
-      const item = b.allocations[b.selectedAllocation ?? 'sp224-original']
+      const item = b.allocations[paymentAllocationId(session, screen.id.replace(/^m_/, ''))]
       const movement = item && financeMovement(session, item.movementId)
       if (item && movement) rows.push(financeParagraph('business-supplier-payment-readback',
         `${item.linked ? 'Allocated' : 'Unallocated'} · ${movement.reference} · ${movement.date} · ${money(item.amount)} · ${item.movementId}`))
@@ -293,6 +294,8 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
 }
 
 export const projectBusinessScreen = (screen: MockScreen, id: string, session: FinanceSession): MockScreen => {
+  id = ({ calendar_invoice_payment: 'invoice_payment', calendar_power_payment: 'power_payment',
+    tag_studio_power_payment: 'power_payment', calendar_refund: 'refund' } as Record<string, string>)[id] ?? id
   let result = projectSuppliers(screen, id, session) ?? projectInvoices(screen, id, session) ?? screen
   if (id === 'team_switch' && session.records.business.recoveryOrigin) {
     const b = session.records.business
@@ -330,7 +333,7 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
       'OfficeLab · CN-1082 · linked refund £12.00 · Main account · office-refund')])
   }
   if (id === 'transaction') {
-    const movementId = String(session.state.finance_movement ?? '')
+    const movementId = session.records.ledger.selectedMovementId
     const links = Object.values(session.records.business.allocations).filter(item => item.movementId === movementId)
     result = appendFinanceContent(result, links.map(item => financeRecordRow(`business-cash-invoice-${item.id}`,
       item.recordId === 'sp224' ? 'SP-224' : item.recordId === 'cn1082' ? 'CN-1082'

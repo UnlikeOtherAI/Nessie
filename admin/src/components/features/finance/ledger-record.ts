@@ -11,6 +11,7 @@ import { projectLedgerMovements } from './ledger-movement-presentation'
 import { projectLedgerAccounts } from './ledger-account-presentation'
 import { projectLedgerImports } from './ledger-import-presentation'
 import { projectLedgerReconciliation } from './ledger-reconciliation-presentation'
+import { correctionFields, reduceCashCorrection } from './cash-correction'
 
 export { financeAccounts, financeAccount, financeMovements, financeMovement, accountBalanceMinor } from './ledger-model'
 export { transitionLedgerIdentity } from './ledger-identity'
@@ -21,7 +22,7 @@ export const ledgerDerivedStateKeys = new Set(['main_archived', 'old_cash_restor
 export const reduceLedgerRecord = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let result = transition
   for (const reduce of [reduceLedgerTransactions, reduceLedgerAccounts, reduceLedgerTransfers,
-    reduceLedgerImports, reduceLedgerReconciliation]) result = reduce(command, result)
+    reduceLedgerImports, reduceLedgerReconciliation, reduceCashCorrection]) result = reduce(command, result)
   const { session } = result
   const scheduleFlags: Record<string, Record<string, boolean>> = { button_4067: { rent_paused: true },
     button_1180: { rent_paused: false }, button_1172: { software_fixed: true } }
@@ -36,6 +37,7 @@ export const ledgerFieldValues = (screen: string, session: FinanceSession): Reco
   ...ledgerTransactionFields(screen, session), ...ledgerAccountFields(screen, session),
   ...ledgerTransferFields(screen, session), ...ledgerReconciliationFields(screen, session),
   ...ledgerImportFields(screen, session),
+  ...screen === 'expense_correction' ? correctionFields(session) : {},
 })
 export const ledgerDestination = (route: string, session: FinanceSession): string => {
   if (route === 'schedule' && session.state.rent_paused) return 'schedule_paused'

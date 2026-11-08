@@ -8,6 +8,7 @@ import { editReceiptLineField } from '../src/components/features/finance/receipt
 import { setFinanceSearch } from '../src/components/features/finance/finance-search'
 import { getReceipt, receiptMinor, receiptMoney, receiptsForMovement } from '../src/components/features/finance/receipt-model'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+import { selectLedgerMovement } from '../src/components/features/finance/ledger-model'
 
 const screens = JSON.parse(readFileSync(new URL('../src/components/features/finance/data/desktop.json', import.meta.url),
   'utf8')) as Record<string, MockScreen>
@@ -344,8 +345,7 @@ test('manual attachment/replacement handoffs carry a stable receipt ID for the f
 })
 
 test('deleting OfficeLab never retires Harbour evidence through the generic movement viewer', () => {
-  const session = run(initial(), 'receipt_delete', 'button_393').session
-  session.state.finance_movement = 'harbour'
+  const session = selectLedgerMovement(run(initial(), 'receipt_delete', 'button_393').session, 'harbour')
   assert.equal(resolveFinanceDestination('evidence_view', session), 'evidence_view')
   assert.ok(!nodes(projectReceiptRecord(screens.transaction_evidence_pick!, 'transaction_evidence_pick', session).content)
     .some(node => node.id === 'section_3400'))

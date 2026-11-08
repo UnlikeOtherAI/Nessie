@@ -43,7 +43,7 @@ test('every financial route has exactly one explicit page/dialog disposition and
 
 test('task origins are presentation-only addresses and expire with their session/team', () => {
   const origin = { screenId: 'receipts', receiptId: 'harbour', reportSourceId: 'report-source-2', page: 1, pageSize: 3,
-    retailAccountId: 'retail-account-2', retailReceiptId: 'retail-receipt-3',
+    retailAccountId: 'retail-account-2', retailReceiptId: 'retail-receipt-3', movementId: 'harbour', scheduleId: 'rent',
     triggerId: 'button_62', epoch: 2, generation: 'team-one' }
   const state = financeTaskRouteState('receipt_filters?receipt=harbour', origin)
   assert.deepEqual(readFinanceTaskOrigin(state, 2, 'team-one'), origin)
@@ -54,6 +54,8 @@ test('task origins are presentation-only addresses and expire with their session
   assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, reportSourceId: 2 } }, 2, 'team-one'), undefined)
   assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, retailAccountId: 2 } }, 2, 'team-one'), undefined)
   assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, retailReceiptId: 2 } }, 2, 'team-one'), undefined)
+  assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, movementId: 2 } }, 2, 'team-one'), undefined)
+  assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, scheduleId: 2 } }, 2, 'team-one'), undefined)
   assert.equal(financeTaskRouteState('receipt_review', origin), undefined)
   assert.equal(financeTaskBackground('supplier_new', { state: {}, fields: {}, savedFields: {},
     records: initialFinanceRecords(), epoch: 2, menuScreen: 'overview' }, 'team-two', state).screenId, 'suppliers')

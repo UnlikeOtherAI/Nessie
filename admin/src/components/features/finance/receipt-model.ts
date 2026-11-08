@@ -1,5 +1,6 @@
 import type { FinanceSession } from './finance-records'
 import { initialReceiptIntake, type ReceiptIntake } from './intake-model'
+import { financeMovement } from './ledger-model'
 
 export type ReceiptFields = {
   type: string; supplier: string; reference: string; date: string; currency: string
@@ -31,7 +32,8 @@ export type ReceiptDomain = {
   filter?: { supplier: string; from: string; to: string; type: string
     source: string; currency: string; category: string }
   bulkResult?: { updated: string[]; unchanged: string[]; category: string }
-  movementTask?: { receiptId: string; mode: 'create' | 'choose'; returnRoute: string; evidenceReceiptId?: string }
+  movementTask?: { receiptId: string; mode: 'create' | 'choose'; returnRoute: string; evidenceReceiptId?: string
+    selectedMovementId?: string; draftId?: string }
   sourceTask?: { receiptId: string; mode: 'attach' | 'replace'; returnRoute: string }
 }
 const base: ReceiptFields = { type: 'Receipt', supplier: 'OfficeLab', reference: 'OL-1082', date: '2026-11-02',
@@ -90,8 +92,8 @@ export const setReceiptLineEditor = (session: FinanceSession, receiptId: string,
 export const associateReceiptMovement = (session: FinanceSession, receiptId: string,
   movementId: string | undefined): FinanceSession => {
   const receipt = getReceipt(session, receiptId)
-  if (!receipt || receipt.status === 'Deleted' || movementId && !['office', 'harbour'].includes(movementId)
-    && !session.records.movements[movementId]) return session
+  if (!receipt || ['Deleted', 'Duplicate'].includes(receipt.status) || movementId && !financeMovement(session, movementId)
+    || receipt.movementId === movementId) return session
   return putReceipt(session, { ...receipt, movementId })
 }
 export const receiptSourceAvailable = (session: FinanceSession, receiptId: string, sourceId?: string): boolean => {

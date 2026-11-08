@@ -130,7 +130,8 @@ export const reduceReceiptFiles = (command: FinanceCommand, transition: FinanceT
     session = clearFileSelection(session, screen)
     if (screen === 'new_transaction_evidence_attach') {
       const movementTask = session.records.receipts.movementTask
-      session = updateReceiptDomain(session, { movementTask: { receiptId: movementTask?.receiptId ?? receipt.id,
+      session = updateReceiptDomain(session, { movementTask: { ...movementTask,
+        receiptId: movementTask?.receiptId ?? receipt.id,
         mode: 'create', returnRoute: movementTask?.returnRoute ?? 'transaction_new', evidenceReceiptId: receipt.id } })
     }
     session = updateIntake(session, { sourceView: undefined })
