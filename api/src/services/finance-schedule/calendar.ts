@@ -13,11 +13,13 @@ export function createIntlFinanceScheduleCalendar(): FinanceScheduleCalendar {
   return Object.freeze({ tzdbVersion, businessDateAt(instant: string, timeZone: string) {
     try {
       const formatter = new Intl.DateTimeFormat('en-GB', {
-        timeZone, calendar: 'iso8601', numberingSystem: 'latn', year: 'numeric', month: '2-digit', day: '2-digit',
+        timeZone, calendar: 'iso8601', numberingSystem: 'latn', era: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
       })
       const parts = formatter.formatToParts(new Date(instant))
       const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value ?? ''
-      return part('year').padStart(4, '0') + '-' + part('month') + '-' + part('day')
+      const date = part('year').padStart(4, '0') + '-' + part('month') + '-' + part('day')
+      requireSchedule(part('era') === 'AD' && FinanceScheduleDateSchema.safeParse(date).success, 'calendar_unavailable')
+      return date
     } catch { throw new FinanceScheduleError('calendar_unavailable') }
   } })
 }

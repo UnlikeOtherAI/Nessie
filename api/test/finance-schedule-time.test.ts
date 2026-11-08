@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { type FinanceScheduleInput } from '@nessie/schemas/finance-schedule'
+import { FinanceScheduleOutputSchema, type FinanceScheduleInput } from '@nessie/schemas/finance-schedule'
 type FinanceClientRef = NonNullable<FinanceScheduleInput['population']['clientFilter']>
 import { calculateFinanceSchedule } from '../src/services/finance-schedule/index.js'
 import { calendar, failure, oneInvoice, oracle, payment, principal, refreshManifest } from './finance-schedule.fixture.js'
@@ -191,4 +191,20 @@ test('missing association state cannot place a team obligation in an exact clien
   assert.deepEqual(result.contributions, [])
   assert.deepEqual(result.reconciliation, { state: 'incomplete', currencies: null })
   assert.ok(result.exclusions.some(item => item.reason === 'association_unresolved'))
+  for (const state of ['complete', 'complete_zero'] as const) {
+    assert.equal(FinanceScheduleOutputSchema.safeParse({ ...result, state,
+      reconciliation: { state: 'exact', currencies: [] } }).success, false)
+  }
+})
+
+test('calendar refuses dates outside the supported CE range without losing the era', () => {
+  failure(() => calendar.businessDateAt('0001-01-01T00:00:00.000Z', 'America/New_York'), 'calendar_unavailable')
+  failure(() => calendar.businessDateAt('9999-12-31T23:59:59.999Z', 'Pacific/Kiritimati'), 'calendar_unavailable')
+  assert.equal(calendar.businessDateAt('0001-01-01T00:00:00.000Z', 'UTC'), '0001-01-01')
+  assert.equal(calendar.businessDateAt('9999-12-31T00:00:00.000Z', 'UTC'), '9999-12-31')
+  const input = oneInvoice()
+  input.scheduleAsOfInstant = '0001-01-01T00:00:00.000Z'
+  input.calendar.timeZone = 'America/New_York'
+  input.buckets = [{ id: 'day', start: '0001-12-31', end: '0002-01-01' }]
+  failure(() => calculate(input), 'calendar_unavailable')
 })

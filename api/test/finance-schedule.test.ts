@@ -148,3 +148,35 @@ test('output contract rejects false completeness and corrupted currency reconcil
   const incomplete = calculate(partial)
   assert.equal(FinanceScheduleOutputSchema.safeParse({ ...incomplete, state: 'complete' }).success, false)
 })
+
+const twoInvoices = () => {
+  const input = oneInvoice(), original = input.documents[0]
+  assert.ok(original)
+  input.documents.push({ ...original, documentId: 'second', canonicalDocumentId: 'second', sourceDocumentId: 'second' })
+  input.events.push(...input.events.map(event => ({ ...event, documentId: 'second', eventId: 'second-' + event.eventId })))
+  return refreshManifest(input)
+}
+test('an allocation identity has one immutable destination, while distinct allocations may share a receipt', () => {
+  for (const kind of ['payment', 'credit'] as const) {
+    const input = twoInvoices(), original = payment(input)
+    if (kind === 'credit') {
+      input.events = input.events.filter(event => event.eventId !== original.eventId)
+      input.events.push({ ...original, kind: 'credit' })
+    }
+    input.events.push({ ...original, kind, eventId: 'other-destination', documentId: 'second' })
+    refreshManifest(input)
+    failure(() => calculate(input), 'invalid_event_history')
+  }
+  const valid = twoInvoices()
+  payment(valid)
+  payment(valid, { eventId: 'second-payment', allocationId: 'second-allocation', documentId: 'second' })
+  const result = calculate(valid)
+  assert.equal(result.state, 'complete')
+  assert.equal(result.reconciliation.state === 'exact' && result.reconciliation.currencies[0]?.outstanding.amount, '200.00')
+})
+test('an allocation reversal cannot move its original destination to another document', () => {
+  const input = twoInvoices(), original = payment(input)
+  payment(input, { ...original, eventId: 'moved-reversal', documentId: 'second', version: 2,
+    action: 'reverse', reversesEventId: original.eventId, committedSequence: '11' })
+  failure(() => calculate(input), 'invalid_event_history')
+})

@@ -99,3 +99,7 @@ Unexecuted: committed package tests through Turbo, package builds/typechecks, SQ
 ## Integration refinements
 
 The schema subpath and test:finance-schedule Turbo task are now registered in the [focused catalog](focused-gates/clients-finance.md). The canonical-only client filter excludes a document whose association state is missing, records association_unresolved, and suppresses exact aggregate/zero claims. Such an unknown association cannot put an otherwise authorised team obligation into a client contribution list. Added focused coverage remains unexecuted until the coordinator run. The public root barrel retains every source export; native input exclusions are guarded by a scan of actual native consumers.
+
+## Integrated history and output safeguards
+
+Each source/kind/allocationId names one immutable destination throughout the supplied history, including reversals. Distinct allocations may share one receipt; provider-local IDs require an explicit compound identity in the normaliser. Contradictory ownership refuses invalid_event_history. Exact output reconciliation also refuses association_unresolved exclusions, so a missing client association cannot be recast as complete_zero. The Intl calendar checks the CE era and supported year range rather than discarding an unrepresentable local era. Regressions live in finance-schedule.test.ts and finance-schedule-time.test.ts; package execution is required before closure.
