@@ -69,6 +69,10 @@ export {
   reviewedCodingSessionsServer,
   type ExecutorCodingSessionOwner,
 } from './executor-coding-session-owner.js'
+export { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner,
+  executorPrivateSessionOwnerScope, originalExecutorOwnerEvidence,
+  type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
+export { assertExecutorOwnerRenewal, renewExecutorOwnerInTransaction } from './executor-owner-renewal.js'
 export {
   EXECUTOR_CODING_SESSION_CLOSE_TTL_MS,
   executorCodingSessionOwnerAgentIds,
@@ -159,6 +163,9 @@ export {
   type PrivateAssignmentMutation,
   type PrivateAssignmentRemoval,
 } from './executor-access-mutations.js'
+export { prepareExecutorAssignmentActor, executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
+export { executorHumanOrganizationRole } from './executor-human-authority.js'
+export { executorInSelectedTeamWhere } from './executor-team-scope.js'
 export {
   buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,
@@ -246,7 +253,8 @@ export { bindTicketExecutors } from './executor-ticket-binding.js'
 
 export { listExecutorIndex } from './executor-index.js'
 export * from './executor-command-cancellation.js'
-export { prepareExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
+export { prepareExecutorSharingPeople, readExecutorSharingPeople,
+  type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
 
 export * from './executor-binding-authority.js'
 
@@ -290,3 +298,4 @@ export * from './t3-session/environments/index.js'
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
 } from './executor-session-actions.js'
+export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'

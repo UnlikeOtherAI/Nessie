@@ -156,7 +156,8 @@ const planExecutorCommandAttachment = async (
   const command = await tx.executorCommand.findUnique({
     where: { id: attachment.commandId },
     select: {
-      binding: { select: { candidateHandleDigest: true, executorId: true, operationKey: true } },
+      binding: { select: { candidateHandleDigest: true, executorId: true, operationKey: true,
+        originalOwnerGeneration: true } },
       deliveryPayloadCiphertext: true,
       id: true,
       state: true,
@@ -177,6 +178,15 @@ const planExecutorCommandAttachment = async (
   // command's upload would be charged to the person and shown to nobody.
   if (command.binding.operationKey !== 'mcp.call') {
     throw refused('Only a local program\'s call returns images.')
+  }
+  // The finite original-session lane publishes one validated text document, never image sidecars.
+  if (!command.deliveryPayloadCiphertext && command.binding.originalOwnerGeneration) {
+    throw refused('Original-session command scope is unavailable.')
+  }
+  if (command.deliveryPayloadCiphertext
+    && decryptExecutorCommandJson(encryptionSecret,
+      command.deliveryPayloadCiphertext).codingSessionAuthority !== undefined) {
+    throw refused('Original-session commands do not publish image attachments.')
   }
   const kept = await keptImages(tx, command.id)
   if (kept.some((image) => image.contentDigest === attachment.digest)) return null

@@ -5,6 +5,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "paths": {
+      "@nessie/executor-manage/coding-session-tools": ["../packages/executor-manage/dist/coding-session-tool-adapter.d.ts"],
       "@nessie/executor-protocol": ["../executor/packages/protocol/dist/index.d.ts"],
       "@nessie/executor-protocol/t3-session": ["../executor/packages/protocol/dist/t3-session/index.d.ts"],
       "@nessie/executor-protocol/*": ["../executor/packages/protocol/dist/*.d.ts"],

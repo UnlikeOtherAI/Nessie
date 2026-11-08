@@ -36,6 +36,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/api#test:secret-session": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/api#test:secret-uoa-subject-authority": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:t3-session-contracts": { "dependsOn": ["build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:t3-session-client-connection": { "dependsOn": [], "cache": false,
@@ -50,12 +54,14 @@
     "@nessie/t3-session-source#build": {
       "dependsOn": ["^build", "prepare:engine"],
       "inputs": ["$TURBO_DEFAULT$", "../../LICENSE", "../../packaging/session-engine/**", "../../patches/t3-session/**",
+        "../../src/t3-session/requests/**",
         "!../../packaging/session-engine/node_modules/**", "!../../packaging/session-engine/.artifacts/**"],
       "outputs": ["dist/**"]
     },
     "prepare:engine": { "dependsOn": [], "cache": false },
     "@nessie/t3-session-source#typecheck": { "dependsOn": ["^build", "^typecheck", "prepare:engine"],
       "inputs": ["$TURBO_DEFAULT$", "../../packaging/session-engine/**", "../../patches/t3-session/**",
+        "../../src/t3-session/requests/**",
         "!../../packaging/session-engine/node_modules/**", "!../../packaging/session-engine/.artifacts/**"] },
     "test:t3-session-engine": { "dependsOn": ["build"], "cache": false },
     "test:t3-session-engine-browser": { "dependsOn": ["build"], "cache": false,
@@ -118,6 +124,18 @@
     "test:executor-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-session-authority": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/api#test:executor-session-effects": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:executor-private-assignments": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:executor-private-assignments": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "@nessie/api#test:executor-session-authority": {
       "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"],

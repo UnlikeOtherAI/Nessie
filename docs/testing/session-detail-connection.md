@@ -113,3 +113,11 @@ synthetic decoded values; they prove no source ownership or authority producer.
 The Turbo gate, typecheck, original-codec/browser import qualification and actual
 T08/WebMCP/MCP denied/revoked/reconnect journeys remain unrun under SOURCE/TINY.
 The bounded Node syntax checks and JSON parsing do not substitute for those gates.
+# Integrated HTTP response envelope
+
+The two Nessie detail routes return the standard `{ data: result }` response
+consumed by the existing admin `ApiClient`. Their structured errors retain the
+existing API error envelope and code. Original T3 auth and transport endpoints
+continue to return their original raw codecs. The route fixture checks the
+native detail envelope; the combined database/browser qualification remains pending.
+
