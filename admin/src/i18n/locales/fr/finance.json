@@ -108,7 +108,8 @@
     "amountInvalid": "Saisissez un montant positif avec le nombre de décimales autorisé pour cette devise.",
     "transferAccounts": "Choisissez un compte de destination différent du compte source.",
     "activeAccount": "Choisissez un compte actif.",
-    "settingsYearStart": "Choisissez un mois et un jour valides pour le début annuel. Le 29 février ne peut pas être une date de début annuelle."
+    "settingsYearStart": "Choisissez un mois et un jour valides pour le début annuel. Le 29 février ne peut pas être une date de début annuelle.",
+    "invoiceReferenceClash": "Cette référence de facture est déjà utilisée. Saisissez une autre référence."
   },
   "list": {
     "records": "Enregistrements",
@@ -688,5 +689,6 @@
     "reopenHelp": "La réouverture conserve l’instantané terminé et impose un nouveau rapprochement. Les relevés ultérieurs terminés de ce compte seront aussi rouverts ({{count}}). Rapprochez-les dans l’ordre des dates.",
     "openingAnchor": "Solde initial de référence : {{amount}} {{currency}}. Les écritures antérieures non rapprochées restent disponibles.",
     "chainReview": "Un relevé antérieur doit être rapproché. Terminez-le d’abord pour confirmer ce solde initial."
-  }
+  },
+  "creditInvoice": "Créditer la facture"
 }

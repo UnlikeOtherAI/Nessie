@@ -4,7 +4,7 @@ import { commitReceipt, discardReceiptDraft, editReceiptField, receiptDraftValue
   receiptIdForScreen } from './receipt-editor'
 import { getReceipt, updateReceiptDomain } from './receipt-model'
 import { invoiceEditorScreens, invoiceFieldValues, reduceInvoiceEditor, setInvoiceField } from './invoice-editor'
-import { updateBusiness } from './business-model'
+import { invoiceEditorId, selectInvoiceEditor, updateBusiness } from './business-model'
 import { publishBusinessState } from './business-record'
 import { mapFinanceScreen, replaceFinanceBody } from './finance-records'
 import type { MockNode, MockScreen } from './mock-types'
@@ -12,7 +12,7 @@ import type { MockNode, MockScreen } from './mock-types'
 const offlineFields: Record<string, string> = { input_2407: 'total', select_2408: 'category' }
 export const homeRecoveryEditor = (session: FinanceSession, screen: string): HomeEditor | undefined =>
   receiptFields[screen] ? { kind: 'receipt', id: receiptIdForScreen(screen, session), screen }
-    : invoiceEditorScreens.includes(screen) ? { kind: 'invoice', id: 'inv015', screen } : undefined
+    : invoiceEditorScreens.includes(screen) ? { kind: 'invoice', id: invoiceEditorId(session), screen } : undefined
 const receiptSession = (session: FinanceSession, editor: HomeEditor): FinanceSession =>
   updateReceiptDomain(session, { selectedId: editor.id })
 export const recoveryFieldChange = (session: FinanceSession, screen: string, id: string,
@@ -40,6 +40,7 @@ export const reduceHomeRecovery = (command: FinanceCommand, result: FinanceTrans
     session = updateHome(session, { recovery: homeRecoveryEditor(previous, screen) })
   }
   const target = session.records.home.recovery
+  if (target?.kind === 'invoice') session = updateBusiness(session, { selectedInvoiceId: target.id })
   if (!target || !['team_switch', 'offline'].includes(screen)) return { session, destination }
   const save = screen === 'team_switch' ? nodeId === 'button_2412' : nodeId === 'button_2409'
   const discard = screen === 'team_switch' && nodeId === 'button_1747'
@@ -83,7 +84,7 @@ export const projectHomeRecovery = (screen: MockScreen, id: string, session: Fin
   }
   const values = target.kind === 'receipt' ? receiptDraftValues(target.screen, receiptSession(session, target)) : undefined
   const reference = values ? `${values.supplier} · ${values.reference} · ${values.currency.slice(0, 3)}`
-    : session.records.business.invoiceDraft.reference
+    : selectInvoiceEditor(session).draft.reference
   screen = mapFinanceScreen(screen, node => node.component === 'heading' && node.props?.level === 1 ? {
     ...node, props: { ...node.props, text: reference },
   } : node.props?.label === 'Back' ? { ...node, interaction: [{ type: 'navigation', targetRoute: target.screen }] } : node)

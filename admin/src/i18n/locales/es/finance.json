@@ -108,7 +108,8 @@
     "amountInvalid": "Introduzca un importe positivo con los decimales admitidos por esta moneda.",
     "transferAccounts": "Elija una cuenta de destino distinta de la cuenta de origen.",
     "activeAccount": "Elija una cuenta activa.",
-    "settingsYearStart": "Elija un mes y un día válidos para el inicio anual. El 29 de febrero no es una fecha de inicio anual válida."
+    "settingsYearStart": "Elija un mes y un día válidos para el inicio anual. El 29 de febrero no es una fecha de inicio anual válida.",
+    "invoiceReferenceClash": "Esta referencia de factura ya está en uso. Introduce otra referencia."
   },
   "list": {
     "records": "Registros",
@@ -688,5 +689,6 @@
     "reopenHelp": "Al reabrir se conserva la instantánea completada y se requiere una nueva conciliación. También se reabrirán los extractos posteriores completados de esta cuenta ({{count}}). Concílielos por orden de fecha.",
     "openingAnchor": "Saldo inicial de referencia: {{amount}} {{currency}}. Los movimientos anteriores sin conciliar siguen disponibles.",
     "chainReview": "Hay un extracto anterior pendiente de conciliación. Complételo primero para confirmar este saldo inicial."
-  }
+  },
+  "creditInvoice": "Abonar factura"
 }

@@ -1,7 +1,7 @@
 import { financeMovement } from './ledger-model'
 import type { FinanceSession, FinanceMovement } from './finance-records'
 
-export type InvoiceId = 'inv012' | 'inv013' | 'inv014' | 'inv015'
+export type InvoiceId = `inv${string}`
 export type InvoiceLine = {
   id: string; description: string; quantity: string; price: string; tax: string; taxAmount?: string
 }
@@ -31,16 +31,17 @@ export type Delivery = {
   localOnly?: true; actor?: 'CFO' | 'Personal assistant'; invoice?: Invoice
 }
 export type BusinessRecords = {
-  invoices: Record<InvoiceId, Invoice>; invoiceDraft: Invoice; removedLines: InvoiceLine[]
+  invoices: Record<InvoiceId, Invoice> & Record<'inv012' | 'inv013' | 'inv014' | 'inv015', Invoice>; invoiceSequence: number; selectedInvoiceId?: string
+  invoiceEditors: Record<InvoiceId, { draft: Invoice; removedLines: InvoiceLine[]; preview?: Invoice }>
   suppliers: Record<string, Supplier>; supplierDraft: Supplier; supplierSequence: number
   supplierOrigin?: string; pickerOrigin?: string; settlement?: SettlementDraft
   selectedSupplierId?: string
   supplierPicker?: { receiptId: string; returnRoute: string }
   supplierMerge?: { sourceId: SupplierId; targetId: SupplierId }
-  preview?: Invoice
   recoveryOrigin?: string
   allocations: Record<string, Allocation>; selectedAllocation?: string
-  deliveries: Record<string, Delivery>; error?: string; creditDraft?: { id: string; amount: number; reason: string }
+  deliveries: Record<string, Delivery>; error?: string
+  creditDraft?: { id: string; invoiceId: InvoiceId; amount: number; reason: string }
   historyInvoiceId?: InvoiceId
   settings: Record<string, string>; filter: { status: string; currency: string }; returnRoute?: string
 }
@@ -70,7 +71,7 @@ export const initialBusinessRecords = (): BusinessRecords => {
       lines: [line('consulting', 'Consulting', '300.00')] },
     inv014: { ...invoice('inv014', 'INV-014', '1000.00', '20% VAT'),
       issued: '2026-11-01', due: '2026-11-15' }, inv015 },
-    invoiceDraft: structuredClone(inv015), removedLines: [],
+    invoiceEditors: { inv015: { draft: structuredClone(inv015), removedLines: [] } }, invoiceSequence: 1,
     suppliers: Object.fromEntries([['office', 'OfficeLab'], ['eurotrain', 'Eurotrain'],
       ['power', 'Studio Power'], ['cafe', 'Harbour Cafe'], ['office-duplicate', 'Office Lab Ltd.']].map(([id, name]) =>
       [id, { ...emptySupplier(id), name, email: id === 'office' ? 'billing@officelab.example' : '',
@@ -123,7 +124,24 @@ export const validateInvoice = (record: Invoice): string | undefined => {
     || !Number.isSafeInteger(lineTotals(item).total))) return 'invoiceLine'
   return invoiceTotals(record).total > 0 ? undefined : 'invoiceLine'
 }
-export const selectInvoice = (session: FinanceSession, id: InvoiceId): Invoice => session.records.business.invoices[id]
+export const findInvoice = (session: FinanceSession, id: string): Invoice | undefined =>
+  Object.hasOwn(session.records.business.invoices, id) ? session.records.business.invoices[id as InvoiceId] : undefined
+export const selectInvoice = (session: FinanceSession, id: InvoiceId): Invoice => session.records.business.invoices[id]!
+/** Editors belong to their invoice, separate from committed document snapshots. */
+export const invoiceEditorId = (session: FinanceSession): InvoiceId =>
+  (session.records.business.selectedInvoiceId ?? 'inv015') as InvoiceId
+export const selectInvoiceEditor = (session: FinanceSession, id = invoiceEditorId(session)) =>
+  session.records.business.invoiceEditors[id]
+    ?? { draft: session.records.business.invoices[id]!, removedLines: [] as InvoiceLine[],
+      preview: undefined as Invoice | undefined }
+export const updateInvoiceEditor = (session: FinanceSession,
+  change: Partial<ReturnType<typeof selectInvoiceEditor>>, id = invoiceEditorId(session)): FinanceSession =>
+  updateBusiness(session, { invoiceEditors: { ...session.records.business.invoiceEditors,
+    [id]: { ...selectInvoiceEditor(session, id), ...change } } })
+export const invoiceReferenceClash = (session: FinanceSession, record: Invoice): boolean =>
+  Object.values(session.records.business.invoices).some(other => other.id !== record.id
+    && !(other.deleted && other.status === 'draft')
+    && other.reference.trim().toUpperCase() === record.reference.trim().toUpperCase())
 /** Aliases retain their source profile; every ownership read resolves the retained ID. */
 export const selectSupplier = (session: FinanceSession, id: SupplierId): Supplier | undefined => {
   const seen = new Set<string>()

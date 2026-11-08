@@ -92,6 +92,15 @@ No new backend routes, migrations, storage, tools or financial authority exist.
 Record transitions share browser-local state across their list, detail and
 recovery surfaces. Local receipt corrections/lines, imported movements, invoice
 allocations/notes and categories/rates have explicit reducers and projections.
+New invoices retain separate document IDs, editors and previews. Their addresses
+carry that identity through review, payment, credit and delivery; Save and Issue
+reject duplicate references. A paid invoice can open the amount/reason credit
+editor, and each deleted draft can be restored from the invoice list.
+Transfers use an atomic paired writer, including fees and scheduled occurrences.
+Completed statements protect their account period from late writes; explicit
+reopening preserves completion history and reopens later statements in that
+account. Matching uses the preceding retained close and carries older unmatched
+entries rather than absorbing them into a recalculated opening.
 Cash forms use the canonical active category IDs. Schedules and templates retain
 account/category IDs, so account renames do not change their ownership; archived
 accounts require an explicit replacement choice. Historical cash labels remain

@@ -1,3 +1,4 @@
+import { invoiceForScreen } from './invoice-identity'
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { agentCan, actorForScreen, agentComposer, agentConversation, defaultExportDraft, withAgent,
   withConversation, type AgentContext, type AgentGrant, type FinanceActor } from './agent-model'
@@ -51,8 +52,8 @@ export const agentDestination = (route: string, session: FinanceSession): string
     ? 'agent_export_done' : 'agent_export_failed'
   if (route === 'agent_export_running' && file) return file.status === 'ready' ? 'agent_export_done' : 'agent_export_failed'
   if (route === 'agent_review' && session.records.agents.review?.completed) return 'agent_result'
-  if (route === 'agent_send' && session.records.business.deliveries['inv015-send']) return 'agent_sent'
-  if (route === 'agent_reminder' && session.records.business.deliveries['inv013-reminder']) return 'reminder_sent'
+  if (route === 'agent_send' && session.records.business.deliveries[(invoiceForScreen(route, session) ?? 'inv015') + '-send']) return 'agent_sent'
+  if (route === 'agent_reminder' && session.records.business.deliveries[(invoiceForScreen(route, session) ?? 'inv013') + '-reminder']) return 'reminder_sent'
   return route
 }
 export const currentAgentReport = (session: FinanceSession) => agentConversation(session, 'CFO').context.report
@@ -138,7 +139,8 @@ export const reduceAgentRecord = (command: FinanceCommand, transition: FinanceTr
   if (screen === 'agent_capabilities' && capabilityOrigins[nodeId]) session = setContext(session, {
     kind: 'page', origin: capabilityOrigins[nodeId]!, label: `Studio · ${capabilityOrigins[nodeId]}` })
   if (destination === 'agent_credit' || screen === 'agent_credit' && nodeId === 'button_1905') {
-    const invoice = selectInvoice(session, 'inv014'), balance = settlements(session, 'inv014')
+    const invoice = selectInvoice(session, invoiceForScreen(screen, session) ?? invoiceForScreen(destination ?? '', session)!),
+      balance = settlements(session, invoice.id)
     const draft = session.records.business.creditDraft
     session = setContext(session, { kind: 'credit', origin: 'agent_credit', invoice, label: invoice.reference,
       credit: { amount: draft?.amount ?? invoiceTotals(invoice).total - balance.credit,

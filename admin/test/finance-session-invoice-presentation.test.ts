@@ -1,3 +1,4 @@
+import { selectInvoiceEditor } from '../src/components/features/finance/business-model'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
@@ -47,14 +48,14 @@ test('inline removal, retained editing and restore preserve committed identity, 
   let result = command(session, 'invoice_lines', 'button_2081')
   assert.equal(result.destination, 'invoice_lines')
   session = result.session
-  assert.deepEqual(session.records.business.invoiceDraft.lines.map(line => line.id), ['handbook'])
+  assert.deepEqual(selectInvoiceEditor(session).draft.lines.map(line => line.id), ['handbook'])
   assert.deepEqual(session.records.business.invoices.inv015, saved)
   assert.deepEqual(session.records.movements, cash)
   assert.ok(flatten(view('invoice_lines', session).content).some(node => node.id === 'invoice-line-feedback'))
   result = command(session, 'invoice_lines', 'button_3422')
   session = result.session
-  assert.equal(session.records.business.invoiceDraft.lines.length, 2)
-  assert.equal(session.records.business.invoiceDraft.notes, 'Customer note: prototype is our product')
+  assert.equal(selectInvoiceEditor(session).draft.lines.length, 2)
+  assert.equal(selectInvoiceEditor(session).draft.notes, 'Customer note: prototype is our product')
   session = command(session, 'invoice_lines', 'button_2088').session
   result = command(session, 'invoice_lines', 'button_3472')
   assert.equal(result.destination, 'invoice_design_draft')

@@ -108,7 +108,8 @@
     "amountInvalid": "Inserisci un importo positivo con i decimali consentiti da questa valuta.",
     "transferAccounts": "Scegli un conto di destinazione diverso dal conto di origine.",
     "activeAccount": "Scegli un conto attivo.",
-    "settingsYearStart": "Scegli un mese e un giorno validi per l’inizio annuale. Il 29 febbraio non è una data di inizio valida ogni anno."
+    "settingsYearStart": "Scegli un mese e un giorno validi per l’inizio annuale. Il 29 febbraio non è una data di inizio valida ogni anno.",
+    "invoiceReferenceClash": "Questo riferimento della fattura è già in uso. Inserisci un riferimento diverso."
   },
   "list": {
     "records": "Record",
@@ -688,5 +689,6 @@
     "reopenHelp": "La riapertura conserva l’istantanea completata e richiede una nuova riconciliazione. Verranno riaperti anche gli estratti conto successivi completati di questo conto ({{count}}). Riconciliali in ordine di data.",
     "openingAnchor": "Saldo iniziale di riferimento: {{amount}} {{currency}}. I movimenti precedenti non riconciliati restano disponibili.",
     "chainReview": "Un estratto conto precedente richiede la riconciliazione. Completalo prima per confermare questo saldo iniziale."
-  }
+  },
+  "creditInvoice": "Accredita fattura"
 }

@@ -1,3 +1,4 @@
+import { selectInvoiceEditor } from '../src/components/features/finance/business-model'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -43,7 +44,7 @@ test('Clients retains canonical one-line draft variants, amounts, credits and ca
   session = setInvoiceField(session, 'invoice_design_edit', 'input_3462', '90.00')!
   session = command(session, 'invoice_design_edit', 'button_3464', 'invoice_design_draft').session
   const rows = projected(session, 'clients_customer'), row = rows.find(item => item.id === 'business-invoice-inv015')!
-  assert.equal(row.interaction?.at(-1)?.targetRoute, 'invoice_design_draft')
+  assert.equal(row.interaction?.at(-1)?.targetRoute, 'invoice_design_draft?invoice=inv015')
   assert.ok(JSON.stringify(row).includes('£540.00'))
   const before = financeMovements(session)
   session = command(fields(session, 'invoice_credit', { input_1023: '1200.00', input_1024: 'Cancelled project' }),
@@ -170,7 +171,7 @@ test('invoice recovery saves or discards its stable draft and preserves receipt 
   assert.equal(invoiceTotals(saved.session.records.business.invoices.inv015).total, 57000)
   assert.deepEqual(saved.session.records.receipts, before)
   const discarded = command(session, 'team_switch', 'button_1747', 'team_other')
-  assert.equal(invoiceTotals(discarded.session.records.business.invoiceDraft).total,
+  assert.equal(invoiceTotals(selectInvoiceEditor(discarded.session).draft).total,
     invoiceTotals(discarded.session.records.business.invoices.inv015).total)
   const offline = command(setInvoiceField(initial(), 'invoice_new', 'input_937', 'bad')!, 'invoice_new', 'offline', 'offline')
   assert.equal(command(offline.session, 'offline', 'button_2409', 'invoice_draft').destination, 'offline')

@@ -12,7 +12,7 @@ export type OverviewChoices = Record<OverviewOption, boolean>
 export const overviewDefaults = (): OverviewChoices => ({ receipts: true, reconciliation: true, invoices: true,
   income: true, categories: true, balances: false, difference: false, activity: false })
 export type HomeEditor = { kind: 'receipt'; id: string; screen: string }
-  | { kind: 'invoice'; id: 'inv015'; screen: string }
+  | { kind: 'invoice'; id: string; screen: string }
 export type HomeRecords = {
   overview: OverviewChoices; overviewDraft?: OverviewChoices
   recovery?: HomeEditor

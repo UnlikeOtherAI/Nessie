@@ -1,3 +1,4 @@
+import { withInvoiceRoute } from '../components/features/finance/invoice-identity'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { FinanceMockScreen } from '../components/features/finance/FinanceMockScreen'
 import { useFinanceMock } from '../components/features/finance/mock-store'
@@ -16,6 +17,7 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   const requestedPage = readNumber('page')
   const requestedSize = readNumber('limit')
   const stored = useFinanceMock()
+  const invoiceId = params.get('invoice') ?? undefined
   const receiptId = params.get('receipt') ?? undefined
   const sourceId = params.get('source') ?? undefined
   const sourcePage = readNumber('sourcePage')
@@ -23,16 +25,18 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   const reportSourceId = params.get('reportSource') ?? undefined
   const retailAccountId = params.get('retailAccount') ?? undefined
   const retailReceiptId = params.get('retailReceipt') ?? undefined
-  const snapshot = withRetailRoute(withReceiptRoute(stored, receiptId, movementId, scheduleId, sourceId,
+  const snapshot = withRetailRoute(withReceiptRoute(withInvoiceRoute(stored, invoiceId), receiptId, movementId, scheduleId, sourceId,
     sourcePage === undefined ? undefined : sourcePage - 1),
+
     retailAccountId, retailReceiptId)
   const { menuScreen } = snapshot
   const home = (navigation.destinations as Record<string, Record<string, string>>)[menuScreen]?.overview ?? 'overview'
   const target = screen ?? home
   const catalog = target.startsWith('review_') && target !== 'review_queue'
   const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
-  return <FinanceMockScreen screenId={screenId} receiptId={receiptId} reportSourceId={reportSourceId}
+  return <FinanceMockScreen screenId={screenId} invoiceId={invoiceId} receiptId={receiptId} reportSourceId={reportSourceId}
     sourceId={sourceId} sourcePage={sourcePage === undefined ? undefined : sourcePage - 1}
+
     retailAccountId={retailAccountId} retailReceiptId={retailReceiptId}
     movementId={movementId} scheduleId={scheduleId}
     page={requestedPage ? requestedPage - 1 : undefined}

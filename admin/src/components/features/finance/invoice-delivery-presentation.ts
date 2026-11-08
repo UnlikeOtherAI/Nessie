@@ -1,4 +1,5 @@
-import { financeMoney, mapFinanceScreen, replaceFinanceBody, type FinanceSession } from './finance-records'
+import { invoiceForScreen } from './invoice-identity'
+import { financeField, financeMoney, mapFinanceScreen, replaceFinanceBody, type FinanceSession } from './finance-records'
 import { invoiceTotals, minorUnits, selectInvoice, settlements } from './business-model'
 import { visibleNode, type MockNode, type MockScreen } from './mock-types'
 
@@ -36,7 +37,7 @@ const recovery = {
 /** Explain an existing rejected submission at its fields; the lifecycle/editor owns validation. */
 export const invoiceDeliveryFieldErrors = (screen: string, session: FinanceSession): Record<string, string> => {
   const b = session.records.business
-  const value = (id: string, fallback = '') => session.fields[`${screen}:${id}`] ?? fallback
+  const value = (id: string, fallback = '') => financeField(session, screen, id, fallback)
   const errors: Record<string, string> = {}
   if (screen === 'invoice_settings' && b.error === 'invoiceHeader') {
     if (!value('input_2473', b.settings.input_2473).trim()) errors.input_2473 = 'businessNameRequired'
@@ -47,7 +48,8 @@ export const invoiceDeliveryFieldErrors = (screen: string, session: FinanceSessi
     }
   }
   if (screen === 'invoice_credit' && b.error === 'credit') {
-    const remaining = invoiceTotals(b.invoices.inv014).total - b.invoices.inv014.credit
+    const record = selectInvoice(session, invoiceForScreen(screen, session)!)
+    const remaining = invoiceTotals(record).total - record.credit
     const amount = minorUnits(value('input_1023', (remaining / 100).toFixed(2)))
     if (!amount || amount > remaining) errors.input_1023 = 'creditAmountRequired'
     if (!value('input_1024', 'Project cancelled').trim()) errors.input_1024 = 'reasonRequired'
@@ -75,20 +77,21 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
     'business-invoice-notes', 'business-credit-reason', 'business-cancellation-reason'].includes(node.id))
   const route = recovery[id as keyof typeof recovery]
   if (route) {
-    const invoice = selectInvoice(session, route.invoice)
+    const invoiceId = invoiceForScreen(id, session)!
+    const invoice = selectInvoice(session, invoiceId)
     const kind = route.invoice === 'inv013' ? 'reminder' : 'send'
-    const delivery = b.deliveries[`${route.invoice}-${kind}`]
-    const review = session.records.agents.messageReviews[route.invoice]
+    const delivery = b.deliveries[`${invoiceId}-${kind}`]
+    const review = session.records.agents.messageReviews[invoiceId]
     const reminder = route.invoice === 'inv013'
-    const replacement = session.fields['agent_reminder:textarea_2939']
+    const replacement = financeField(session, 'agent_reminder', 'textarea_2939')
     const message = delivery?.message ?? (reminder ? replacement || review?.body
-      : session.fields['agent_send:input_1715'] ?? review?.body)
+      : financeField(session, 'agent_send', 'input_1715') ?? review?.body)
     const facts: MockNode[] = delivery || review ? [{ id: 'invoice-retained-request', component: 'table',
       presentation: { kind: 'facts', label: 'label', value: 'value' }, props: { preserveWhitespace: true,
         columns: [{ key: 'label', label: 'Field' }, { key: 'value', label: 'Value' }], rows: [
           { labelKey: 'agentTasks.recipient', value: delivery?.recipient ?? review?.recipient },
           { labelKey: 'agentTasks.subject', value: delivery?.subject
-            ?? (reminder ? session.fields['agent_reminder:input_2459'] : undefined) ?? review?.subject },
+            ?? (reminder ? financeField(session, 'agent_reminder', 'input_2459') : undefined) ?? review?.subject },
           { labelKey: 'agentTasks.message', value: message },
         ] } }] : []
     const primary = control(route.primary)
@@ -126,14 +129,14 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
     ])
   }
   if (id === 'invoice_issue') {
-    return replaceFinanceBody(title(projected, 'issueTitle', b.invoices.inv015.reference), [
+    return replaceFinanceBody(title(projected, 'issueTitle', selectInvoice(session, invoiceForScreen(id, session)!).reference), [
       ...nodes.filter(node => ['business-invoice-identity', 'business-invoice-header', 'business-invoice-lines',
         'business-invoice-totals', 'business-invoice-notes'].includes(node.id)),
       control('alert_968'), group('invoice-issue-actions', actions),
     ])
   }
   if (['invoice_cancel', 'invoice_015_cancel', 'invoice_credit', 'invoice_credit_review'].includes(id)) {
-    const record = selectInvoice(session, id === 'invoice_015_cancel' ? 'inv015' : 'inv014')
+    const record = selectInvoice(session, invoiceForScreen(id, session)!)
     const money = (amount: number) => financeMoney(amount / 100, record.currency)
     const balance = settlements(session, record.id)
     const key = id === 'invoice_015_cancel' ? 'cancelTitle' : id === 'invoice_cancel' ? 'creditOrCancelTitle'
@@ -158,7 +161,7 @@ export const projectInvoiceDelivery = (authored: MockScreen, projected: MockScre
   }
   if (['invoice_pdf_request', 'invoice_issued_pdf_request', 'invoice_pdf_ready', 'invoice_issued_pdf_ready'].includes(id)) {
     const request = id.endsWith('_request')
-    const record = selectInvoice(session, 'inv015')
+    const record = selectInvoice(session, invoiceForScreen(id, session)!)
     const key = request ? 'pdfRequestTitle' : 'pdfResultTitle'
     const issuer = record.status === 'draft' ? b.settings : record.issuer
     return replaceFinanceBody(title(projected, key, record.reference), [

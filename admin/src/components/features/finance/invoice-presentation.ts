@@ -1,4 +1,4 @@
-import type { Invoice } from './business-model'
+import { selectInvoiceEditor, type Invoice } from './business-model'
 import type { FinanceSession } from './finance-records'
 import { financeButton, financeParagraph } from './finance-records'
 import type { MockNode } from './mock-types'
@@ -22,7 +22,7 @@ export const invoiceEditorPresentation = (id: string, session: FinanceSession, r
   const identity = rows.find(node => node.id === 'business-invoice-identity')!
   const notes: MockNode = { id: 'finance-invoice-notes', component: 'textarea', props: { labelKey: 'notes', rows: 3 } }
   const discard = translatedAction('finance-discard-invoice', 'discardChanges', id)
-  const removal = session.records.business.removedLines
+  const removal = selectInvoiceEditor(session).removedLines
   const feedback: MockNode[] = removal.length ? [{ id: 'invoice-line-feedback', component: 'alert',
     props: { variant: 'success', textKey: 'invoicePresentation.removed',
       textValues: { name: removal.map(line => line.description).join(', ') } } },

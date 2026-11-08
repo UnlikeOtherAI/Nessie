@@ -50,6 +50,7 @@ export const projectPaymentTask = (source: MockScreen, id: string, session: Fina
   if (!family.has(id)) return source
   const recordId = invoiceForScreen(id, session)!
   const record = session.records.business.invoices[recordId]
+  if (!record || record.deleted) return source
   const balance = settlements(session, recordId)
   const refund = id.startsWith('customer_refund') || id.startsWith('paid_refund')
   const review = ['payment_link_confirm', 'payment_link_013', 'payment_review_013', 'payment_overage_review',
