@@ -11,9 +11,11 @@ import { createT3BrokerAuthorization, type T3BrokerAuthorityServices } from './a
 import { createT3RuntimeLease } from './runtime-lease.js'
 import { executeT3Operation, type T3BrokerContext, type T3FiniteRequest } from './operations.js'
 import { cancelT3Reader } from './reader.js'
-import { snapshotT3ToolInput, snapshotT3ToolRequest, t3CodingSessionToolResult } from './tool-codec.js'
+import { snapshotT3ToolInput, snapshotT3ToolRequest, t3CodingSessionToolResult,
+  t3LaunchReconciliationToolResult } from './tool-codec.js'
 import { requireT3 } from './validation.js'
 import { t3ToolLaunchIdentity } from './tool-launch-identity.js'
+import { reconcileT3LaunchToolOperation } from './launch-tool-reconciliation.js'
 
 export type T3CodingSessionToolGatewayServices = T3BrokerAuthorityServices & {
   encryptionKeyRing: EncryptionKeyRingInput;
@@ -68,7 +70,15 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
       const launch = input.method === 'orchestration.launchThread'
       requireT3(launch ? entrypoint === 'mcp' && policy.receipt === 'durable-command-or-delivery'
         : policy.receipt === 'none', 'T3_TOOL_OPERATION_UNBOUND')
-      if (launch) transport = t3ToolLaunchIdentity(input)
+      if (launch) {
+        transport = t3ToolLaunchIdentity(input)
+        const attempt = await reconcileT3LaunchToolOperation(deps, { actor, ...transport, request: input }, signal)
+        signal.throwIfAborted()
+        // Historical routing is private to reconciliation. Even erased or
+        // pending attempts return here, without a current runtime or enqueue.
+        if (attempt.disposition === 'recorded') return t3LaunchReconciliationToolResult(attempt.reconciliation)
+        requireT3(attempt.disposition === 'unrecorded', 'T3_LAUNCH_RECONCILIATION_REQUIRED')
+      }
       const targetInput = { executorId: input.executorId,
         environmentId: input.environmentId, targets: requestTargets(input), purpose: launch ? 'command' : 'read',
         operation: { method: input.method, ...(canonical.command ? { command: canonical.command } : {}) } } as const
@@ -86,8 +96,8 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
         requireT3(!isExecutorT3Stream(request), 'T3_TOOL_OPERATION_UNBOUND')
         const context: T3BrokerContext = { credential: { kind: entrypoint === 'gateway' ? 'ui' : 'actor', actor }, readerId,
           invalidated: runtime.invalidated, current: currentSignal => runtime.current(currentSignal) }
-        // Launch enqueue performs inspection -> signed graph -> saved authority
-        // promotion -> normal command admission. Routing alone never grants execution.
+        // Unrecorded is a snapshot only. The broker atomically fences existing
+        // attempts before inspection -> graph -> normal command admission.
         dispatched = true
         const reply = await executeT3Operation(broker, context, request as T3FiniteRequest, signal)
         signal.throwIfAborted()

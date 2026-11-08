@@ -1049,9 +1049,16 @@ same-command retry across distinct tool call IDs. All additions are authored
 and unrun. After integration, use the registered external tool and ordinary
 main/inline agent path to launch against an enrolled signed native runtime;
 inspect the original projected result, IDs and provenance. Exercise loss after
-dispatch and closed-reader refusal. Positive terminal reconciliation must wait
-for the canonical persisted relay/receipt producer; never reopen a cancelled
-reader or substitute a new command/correlation to pass the journey.
+dispatch and closed-reader refusal. The gateway now consumes the integrated
+persisted disposition/reconciliation producer before runtime selection; recorded
+attempts return without execution. Include the broker's `test:t3-session-broker`
+gate for erased-spool and concurrent first-dispatch fences. New serialization
+fixtures preserve original terminal errors, unknown observations, exact status
+reads and bounded refusal. Actual MCP/main/inline fixtures reject caller retry,
+disposition, reader and routing fields and deny attempt access before authority.
+These additions are unrun. Positive terminal reconciliation still needs the
+live journey; never reopen a cancelled reader or substitute a new command or
+correlation to pass it.
 
 Catalog additions in those production endpoint/worker fixtures cover the actual
 canonical catalog service, exact method grants, revocation and same-input retry.
