@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { initialFinanceRecords, type FinanceSession } from '../src/components/features/finance/finance-records'
 import { financeMovement, financeMovements, accountBalanceMinor } from '../src/components/features/finance/ledger-model'
 import { settlements } from '../src/components/features/finance/business-model'
 import { commitSettlement } from '../src/components/features/finance/business-settlement'
+import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
+import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 
 const initial = (): FinanceSession => ({ state: {}, fields: {}, savedFields: {}, records: initialFinanceRecords(),
   epoch: 0, menuScreen: 'overview' })
@@ -40,4 +43,24 @@ test('settlement commits use the active matching account and keep currencies sep
   const rejected = commitSettlement(session, { ...draft, id: 'archived-eur-payment' })
   assert.equal(rejected.records.business.error, 'account')
   assert.equal(financeMovement(rejected, 'archived-eur-payment'), undefined)
+})
+
+test('ledger and schedule projections present one committed note and tag value at both widths', () => {
+  const session = initial()
+  session.records.movements['schedule-software-2026-11-01'] = { id: 'schedule-software-2026-11-01',
+    payee: 'Software supplier', reference: '', date: '2026-11-01', account: 'Euro account', accountId: 'eur',
+    amount: '-29.00', currency: 'EUR', category: 'Software', kind: 'expense', note: 'Reviewed conversion', tags: 'November' }
+  session.records.ledger.selectedMovementId = 'schedule-software-2026-11-01'
+  session.state.finance_movement = 'schedule-software-2026-11-01'
+  const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
+  for (const variant of ['desktop', 'mobile']) {
+    const screens = JSON.parse(readFileSync(new URL(`../src/components/features/finance/data/${variant}.json`,
+      import.meta.url), 'utf8')) as Record<string, MockScreen>
+    const source = screens[variant === 'mobile' ? 'm_transaction' : 'transaction']!
+    const view = projectFinanceRecords(source, 'transaction', session, screens)
+    const rows = flatten(view.content).filter(node => node.component === 'table')
+      .flatMap(node => node.props?.rows as { c0: string; c1: string }[] ?? [])
+    assert.deepEqual(rows.filter(row => row.c0 === 'Note'), [{ c0: 'Note', c1: 'Reviewed conversion' }], variant)
+    assert.deepEqual(rows.filter(row => row.c0 === 'Tags'), [{ c0: 'Tags', c1: 'November' }], variant)
+  }
 })
