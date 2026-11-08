@@ -1,0 +1,97 @@
+import CoreFoundation
+import Foundation
+import KelpieBrowser
+
+/// A host owns the container; every control inside it belongs to Kelpie.
+@MainActor
+protocol NessieKelpiePresentation: AnyObject {
+    func show(_ browser: KelpieBrowserSession) async throws
+    func close()
+}
+
+@MainActor
+final class NessieKelpieController {
+    private let nonce: UUID
+    private let emit: ([String: Any]) -> Void
+    private let presentation: NessieKelpiePresentation
+    private var provider: NessieKelpieSession?
+    private var browser: KelpieBrowserSession?
+    private var generation = UUID()
+
+    init(nonce: UUID, presentation: NessieKelpiePresentation, emit: @escaping ([String: Any]) -> Void) {
+        self.nonce = nonce
+        self.presentation = presentation
+        self.emit = emit
+    }
+
+    func receive(_ data: Data) async throws {
+        guard data.count <= 24_576,
+              let message = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              message["type"] as? String == "nessie:kelpie",
+              let version = message["protocolVersion"] as? NSNumber,
+              CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue == 1,
+              (message["nonce"] as? String).flatMap(UUID.init(uuidString:)) == nonce,
+              let request = message["requestId"] as? String, let requestID = UUID(uuidString: request),
+              let action = message["action"] as? String else { throw KelpieUOASession.Failure(status: 400) }
+        let base: Set<String> = ["type", "protocolVersion", "nonce", "requestId", "action"]
+        switch action {
+        case "open", "session":
+            guard Set(message.keys) == base.union(["grant"]), let grant = message["grant"] as? [String: Any] else {
+                throw KelpieUOASession.Failure(status: 400)
+            }
+            let replacement = try NessieKelpieGrant.decode(JSONSerialization.data(withJSONObject: grant))
+            if action == "session" {
+                guard let provider else { throw KelpieUOASession.Failure(status: 401) }
+                try provider.accept(replacement, requestID: requestID)
+            } else {
+                try await open(replacement)
+            }
+        case "retire":
+            guard Set(message.keys) == base else { throw KelpieUOASession.Failure(status: 400) }
+            retire()
+        case "reject":
+            guard Set(message.keys) == base.union(["status"]), let status = message["status"] as? Int,
+                  (400...599).contains(status) else { throw KelpieUOASession.Failure(status: 400) }
+            provider?.reject(requestID: requestID, status: status)
+        default: throw KelpieUOASession.Failure(status: 400)
+        }
+    }
+
+    func retire() {
+        generation = UUID()
+        provider?.retire()
+        presentation.close()
+        browser?.close()
+        browser = nil
+        provider = nil
+    }
+
+    private func open(_ grant: NessieKelpieGrant) async throws {
+        if let provider, let browser, provider.grant.subject == grant.subject, provider.grant.issuer == grant.issuer {
+            try provider.updateFromHost(grant)
+            let attempt = generation
+            try await presentation.show(browser)
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+            return
+        }
+        retire()
+        let attempt = generation
+        try await KelpieBrowserProfile.activate(issuer: grant.issuer, subject: grant.subject)
+        guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+        let provider = NessieKelpieSession(grant: grant) { [weak self] action, requestID, session in
+            guard let self, self.generation == attempt else { return }
+            self.emit(["protocolVersion": 1, "nonce": self.nonce.uuidString.lowercased(),
+                       "requestId": requestID.uuidString.lowercased(), "session": session, "action": action.rawValue])
+        }
+        let browser = KelpieBrowserSession(uoaSession: provider.uoaSession, localControlEnabled: false)
+        self.provider = provider
+        self.browser = browser
+        do {
+            try await presentation.show(browser)
+            guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
+        } catch {
+            if generation == attempt { retire() }
+            throw error
+        }
+    }
+}

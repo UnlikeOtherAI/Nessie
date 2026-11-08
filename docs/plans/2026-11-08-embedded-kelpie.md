@@ -92,3 +92,9 @@ database, with no skips. Translation lint passed in all seven languages. On
 dictator, the Apple provider at a1d7a0fd typechecked against the independently
 importable public KelpieBrowser module at 219e7116. These checks do not establish
 production native window, sign-in or account-replacement behavior.
+
+The Apple controller now validates the versioned document nonce and message
+shape, selects the SDK-owned UOA browser profile, retires prior authority before
+account replacement, and delegates presentation to a containing-app adapter.
+The Mac presentation owns a normal native window containing the SDK's complete
+surface. Rust/Expo registration and packaged-app verification are still pending.
