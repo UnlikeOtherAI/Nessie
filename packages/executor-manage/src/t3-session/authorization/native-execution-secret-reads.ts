@@ -1,16 +1,14 @@
 import { randomBytes } from 'node:crypto'
-import { z } from 'zod'
-import { T3ExecutionReceiptSchema, T3ExecutionSecretReadAdmissionSchema } from '@nessie/schemas/t3-session'
+import { T3ExecutionSecretReadAdmissionSchema, T3NativeExecutionSecretReadInputSchema,
+  type T3NativeExecutionSecretReadInput } from '@nessie/schemas/t3-session'
 import type { T3CredentialDb } from './credential-store.js'
 import type { T3OperationAdmission } from './operation-admission.js'
 import { consumeT3NativeExecutionContext } from './native-execution-context.js'
 import { executionDigest, executionRefused } from './native-execution-crypto.js'
 import { matchesT3SecretReadEvidence, verifyT3SecretReadEvidence } from './native-secret-read-evidence.js'
 
-export const T3NativeExecutionSecretReadInputSchema = z.object({
-  preparationReceipt: T3ExecutionReceiptSchema,
-}).strict()
-export type T3NativeExecutionSecretReadInput = z.infer<typeof T3NativeExecutionSecretReadInputSchema>
+export { T3NativeExecutionSecretReadInputSchema, type T3NativeExecutionSecretReadInput }
+  from '@nessie/schemas/t3-session'
 const secretReadSeal = Symbol('nessie.t3.native-execution-secret-read')
 export type T3NativeExecutionSecretReadAdmission = Readonly<{
   readId: string; expiresAt: string; [secretReadSeal]: true
