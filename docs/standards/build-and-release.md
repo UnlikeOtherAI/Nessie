@@ -183,6 +183,12 @@ A missing secret stops the install before any fetch: the action reports
 variable. A frozen install resolves every pinned Git entry in the lockfile, so
 every image needs both tokens even when its filter skips the packages.
 
+Preparing the pinned Remember package can compile `better-sqlite3` when its
+prebuilt binary is unavailable. Image install stages provide Python 3, make and
+g++; the backend removes those temporary build tools in the same install layer,
+and the web/admin tools stay only in their builder stages. A prebuilt-download
+timeout must not turn into a missing-compiler failure.
+
 Frozen installs also read every registered `patchedDependencies` file before
 applying workspace filters. Keep both `packages/knowledge/patches/` and
 `mobile/patches/` in Docker contexts and copy them before `pnpm install`, including
