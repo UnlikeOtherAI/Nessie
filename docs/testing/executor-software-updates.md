@@ -65,9 +65,28 @@ also passed. Matching overview captures use the actual base `a18ffeb1d8`.
 
 Public local-entry focused gates passed 13 Turbo tasks on Maxis at `451544c`,
 and the Linux local-settings renderer passed at 1280, 640 and 390 px. Its two
-fixed-operation protocol tests passed on Fedora. Full Windows public verification
-currently fails MCP process-tree shutdown proof; investigation remains open.
-This blocks release acceptance. No installed A-to-B journey has passed, and the
+fixed-operation protocol tests passed on Fedora. The Windows source runner now separates native ACL transport from installed
+runtime admission; real source ConPTY and Job tests use the Debug helper. At
+`9b02390`, 14 focused Turbo tasks passed on Maxis, including 59 Windows cases
+with six explicit platform skips. This resolves the earlier MCP shutdown,
+secret-file ACL and terminal fixture failures. Full Windows verification with
+state-test coverage restored is still running at `b9838d6`.
+
+The signed a24bd9c 1.0.3 MSI failed real installation on Maxis in
+SecureUpdaterStateRoot (1722/1603). Its default major-upgrade schedule removed
+the old product before the failure. Reinstalling the existing signed published
+edge MSI recovered the service; Kelpie confirmed the same pairing, folder,
+provider and computer returned online. No state or journal was reset. This
+rejects that candidate as an A baseline. The isolated public installer recovery
+branch `2fcf592` adds READ_CONTROL for protected directory handles, evaluates
+only effective ACL entries, and places old-product removal inside the MSI
+transaction. Its corrected signed 1.0.4 candidate still needs installation.
+
+The signed catalog publisher also now has immutable-history and interrupted
+channel-upload recovery source tests. GitHub release immutability is enabled;
+no new immutable package release or catalog has been published. The required
+Opus screenshot review failed before reviewing images because of its weekly
+provider limit; the screenshot pairs remain available. No installed A-to-B journey has passed, and the
 update system is not complete. Ubuntu umac is excluded at the user’s request.
 
 ## Computer detail browser journey
