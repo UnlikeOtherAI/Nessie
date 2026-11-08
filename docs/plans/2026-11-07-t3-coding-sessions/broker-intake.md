@@ -52,6 +52,26 @@ not historical authorship or original-copy attestation. Read and publish are
 separate native-verified lease purposes. Existing native `sessionGrantWhere`
 excludes T3-mapped rows, closing pairing-owner and legacy native-share disclosure.
 
+A new whole-source capture enters through page zero/entry zero, or completion
+of an explicitly empty source. The authenticated daemon transaction holds the
+executor connection lock, then locks the grant for update and the environment
+and root. If the root generation differs, T05's concrete
+`consumeT3CatalogCaptureTransition` checks the active whole-source grant, current
+human/issuer and native-checked publish lease before `advanceT3Capture` compares
+and sets the locked previous generation. That transition clears completeness
+and hydration; migration09000 permanently revokes every mismatched pending or
+active grant and its leases. Strict `consumeT3CatalogPublication` follows the
+CAS before any mapping/page write and runs again before commit. A failed page
+rolls back the transition and revocations. Later pages and selection-only
+publications cannot advance a root. Replaying page zero in the current generation
+uses ordinary strict admission and the existing immutable page digest.
+
+This caller requires parent integration of T05 private
+`47400d721cad342f083c2f877f4f16975ab82524`, including its strict generation
+consumer and immutable revocation trigger. Thread-selection challenges bind the
+current generation; they do not allocate a new root capture. The storage rollback
+PG fixture is authored but unrun and does not substitute for real consent tests.
+
 Public `createT3CatalogPublicationTransport` implements signed page/completion
 transport. The retained owner must bind `T3CatalogPublicationPort` to an actual
 held original-order iterator. A local catalog reference is not server-readable
@@ -78,6 +98,14 @@ original envelope plus its opaque broker request HMAC. Source continuity and
 runtime incarnation are distinct. The runtime owner produces incarnation only
 after actual exclusive writer/database-file acquisition; a UUID in a request
 cannot assert readiness.
+
+Gateway binding opens a canonical runtime lease before returning. One serial
+registry check runs every five seconds, including while the public socket is
+idle. An expired/unavailable signed descriptor, replaced runtime incarnation,
+lost current source, or a check stalled for five seconds aborts the binding and
+closes its credential lease. Checks share one in-flight transaction; closing
+clears timers and does not renew the daemon observation. The PostgreSQL idle
+replacement/expired-readiness fixture is authored and unrun.
 
 The finite effect client verifies the response signature against the existing
 JWKS at the enrolled HTTPS origin, fresh nonce/proof digest, immutable selection
