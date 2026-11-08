@@ -52,9 +52,12 @@ API's existing dependency declaration map reduced this to 4,470 files and zero
 private implementations; the diagnostic compile used 4,214,406 KiB. It exposed
 78 original contract source modules beneath `t3-session-source/dist/source`,
 boundary violations in 77 modules, five TS7056 declaration-size errors
-and two nominal team-ID fixture errors. The fixtures now parse their team IDs;
-the portable contract declaration producer still needs repair. Worker rebuild,
-API compile and the new transitive declaration regression remain unqualified.
+and two nominal team-ID fixture errors. The fixtures now parse their team IDs.
+Public `3413933` integrates the portable declaration repair: all contract entries
+share emitted `.d.ts` files, with five exact original constructor types checked
+against original inference before annotation. Its independent child gate passed;
+the combined worker rebuild, API compile and transitive declaration regression
+remain unqualified until the root compiler run.
 
 Public `f075361` and private `d3beb92` integrate the later selected-provider
 tranche (`bb50ed0`). Root retained the original blocked-provider policy and
@@ -65,7 +68,9 @@ SHA-256 `9a5632d54a59e498bcaa0893f41cfe733adca57033d3d8e3d377524c053ba77f`.
 The Turbo gates passed 15 source-producer checks, 14 privacy checks and 34
 actual-source fixtures with zero skips. The fixture date uses the original
 `DateTime.Utc` value rather than an ISO string. Public frozen `remark-math`
-dependencies and portable declaration repair remain pending. Built-engine
+dependencies and the declaration repair are integrated; the private lock adds
+only the required math records and passes the frozen offline metadata check.
+Built-engine
 runtime policy fixtures, full compilation and installed journeys remain
 unqualified; production `open` and native secret reads stay unavailable.
 
