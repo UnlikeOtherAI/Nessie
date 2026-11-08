@@ -8,6 +8,13 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:finance-native-read": { "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "test:finance-native-disclosure": { "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "@nessie/api#test:finance-native-disclosure": {
+      "dependsOn": ["^build", "@nessie/worker#test:finance-native-disclosure"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:finance-native-policy": { "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:ui:finance-native-policy": { "dependsOn": ["^build"], "cache": false,

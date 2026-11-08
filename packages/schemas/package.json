@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./finance-native-source": {
+      "types": "./src/finance-native-source.ts",
+      "default": "./dist/finance-native-source.js"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
@@ -57,7 +61,8 @@
     "test:finance-forecast-admission": "node --test --import tsx src/__tests__/finance-forecast-admission.test.ts",
     "test:finance-books": "node --test --import tsx src/__tests__/finance-books.test.ts",
     "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts",
-    "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts"
+    "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts",
+    "test:finance-native-disclosure": "node --test --import tsx src/__tests__/finance-native-source.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/kelpie-shared": "0.1.7",
