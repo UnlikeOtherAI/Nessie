@@ -21,5 +21,7 @@ export const financeTaskContent = (nodes: MockNode[], state: MockState, dismissI
     }
     return [{ ...node, ...(node.children ? { children: visit(node.children) } : {}) }]
   })
-  return { nodes: visit(nodes), actions }
+  const body = visit(nodes)
+  return { nodes: body, actions: [...actions.filter(node => node.props?.variant !== 'primary'),
+    ...actions.filter(node => node.props?.variant === 'primary')] }
 }
