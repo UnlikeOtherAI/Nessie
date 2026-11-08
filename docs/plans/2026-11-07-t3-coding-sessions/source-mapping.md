@@ -69,6 +69,34 @@ previous capture evidence. Home, search, suggestion scanners and filtered pages
 cannot mark completion. Reconcile every admitted root before claiming a complete
 computer catalog.
 
+### Passive read admission ports
+
+T04's planned local adapters require two distinct producers. Both production
+bindings remain unavailable; these names define an owning seam, not a new
+transport or a completed import capability.
+
+`AdmittedT3SourcePort.withReadonlySource` holds a supported read-only SQLite
+handle together with the admitted physical root, database/WAL, alias,
+replacement and environment-identity lease. Recheck that lease during the
+transaction and before completion. The authoritative v2 or sole-legacy role
+must follow verified configured storage and schema evidence.
+
+`RetainedOriginalOwnerPort.admitOriginalRead` requires original human/session/
+source continuity and current same-person read admission. Its in-process lease
+binds the actor, executor, physical root, environment, original thread, capture
+generation, original ownership generation and `retained-history-read` purpose.
+An admission reference and expiry are metadata, not sufficient bearer authority.
+Recheck the lease at history/capture page boundaries and before publication,
+honoring the canonical bounded read freshness of at most 60 seconds and current
+revocation. Serialized references cannot reconstruct it. Read admission grants
+neither execution control nor custody renewal.
+
+Expiry, revocation, replacement or a generation mismatch leaves capture
+incomplete. Preserve the prior catalog while applying current access checks.
+The actual owner-specific retained-history producer and committed admission
+wire remain dependencies of T03C/T04/T05; a managed-start receipt cannot stand in
+for missing native continuity evidence.
+
 ## Native associations and original lifecycle
 
 The alias primary key is `(executorId, environmentId, threadId, driver, nativeId,

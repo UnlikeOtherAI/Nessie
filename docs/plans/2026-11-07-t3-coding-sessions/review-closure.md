@@ -367,6 +367,16 @@ have passed. The correction SQL remains uncommitted pending functional and
 upgrade validation. Registered functional checks have started; no result from
 that batch is claimed here, and the new bridge finding remains open.
 
+The first private-assignment package gate subsequently reported 23 of 29 cases
+passed, six failed and none skipped; 21 prerequisite tasks passed and the team
+gate was not reached. Five failures concern strict enrollment fixture inputs.
+The sixth exposed a prepared target continuation reviving after a subject
+replacement and restoration. T03C is correcting permanent invalidation and
+will validate the revised draft on fresh disposable targets, preserving the
+first run's evidence. Validation must include change-and-restore without an
+intervening consume attempt; recording rejection only after a denial is
+insufficient. These are owner-reported results, not a root rerun or a green gate.
+
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs
 the corrected foundation, canonical authorized idempotent save/use/delivery,
