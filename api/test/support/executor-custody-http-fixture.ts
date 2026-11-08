@@ -107,6 +107,6 @@ export const executorCustodyHttpFixture = async () => {
     }
     await f.cleanup()
   }
-  return { ...f, app, delivery, events, stepUpLink, preparedRegrant,
+  return { ...f, app, deps, delivery, events, stepUpLink, preparedRegrant,
     as: (person: AuthorizedActionContext) => { actor = person }, cleanup }
 }
