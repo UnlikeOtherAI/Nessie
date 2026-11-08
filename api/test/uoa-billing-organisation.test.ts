@@ -36,6 +36,18 @@ test('strict organisation funding retains source-authorized disable without quot
   assert.deepEqual(result.sections.funding, value.sections.funding)
 })
 
+test('disabled collection cannot expose funding or subscription controls from the opposite mode', async () => {
+  for (const name of ['funding', 'subscription'] as const) {
+    const value = organisationOverview()
+    const section = value.sections[name]
+    assert.equal(section.state, 'confirmed')
+    if (section.state !== 'confirmed') throw new Error('expected confirmed controls')
+    section.data.collection.stripe_collection_enabled = false
+    section.data.collection.stripe_mode = 'test'
+    await assert.rejects(read(value), { code: 'UOA_BILLING_RESPONSE_INVALID', statusCode: 502 })
+  }
+})
+
 test('the overview refuses financial scope, actor, history and held-total contamination', async () => {
   for (const alter of [
     (value: ReturnType<typeof organisationOverview>) => { value.financial_scope.organisation_id = 'another-org' },
