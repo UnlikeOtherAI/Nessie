@@ -180,6 +180,13 @@
     "basis": "Les montants utilisent les dates des transactions. Les écritures sans heure conservent leur jour dans le fuseau du rapport. Il ne s’agit ni du bénéfice comptable ni de l’impôt dû.",
     "returnReport": "Revenir au rapport",
     "transactions": "Consulter les transactions sources",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "missingRate": "{{name}} · {{amount}} · {{date}} : exclu ; aucun taux {{from}} → {{to}} pour cette date.",
+    "invalidAmount": "{{name}} · {{amount}} : exclu ; le montant est invalide.",
+    "invalidDate": "{{name}} · {{date}} : exclu ; la date est invalide.",
+    "invalidSplit": "{{name}} · {{amount}} : exclu ; la répartition par catégorie ne correspond pas à la transaction.",
+    "transfer": "{{name}} · {{amount}} : le principal du virement est exclu des recettes et dépenses.",
+    "adjustment": "{{name}} · {{amount}} : l’ajustement du solde est exclu des recettes et dépenses.",
+    "deletedSource": "{{name}} · {{amount}} · {{date}} : la source a été supprimée ; le résultat enregistré conserve le montant initial."
   }
 }

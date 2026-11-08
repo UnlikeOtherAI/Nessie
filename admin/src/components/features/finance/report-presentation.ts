@@ -10,6 +10,8 @@ import { replaceFinanceRecords } from './finance-collections'
 import type { MockNode, MockScreen } from './mock-types'
 
 const textKey = (id: string, key: string): MockNode => ({ id, component: 'paragraph', props: { textKey: key } })
+const exclusionKeys = { 'missing-rate': 'missingRate', 'invalid-amount': 'invalidAmount',
+  'invalid-date': 'invalidDate', 'invalid-split': 'invalidSplit', transfer: 'transfer', adjustment: 'adjustment' }
 const control = (id: string, key: string, route: string): MockNode => ({ ...financeButton(id, '', route),
   props: { labelKey: key } })
 const table = (id: string, labels: string[], rows: string[][]): MockNode => ({ id, component: 'table',
@@ -23,11 +25,11 @@ const summary = (snapshot: FinanceReportSnapshot): MockNode[] => [
   financeParagraph('report-scope', scopeText(snapshot)), textKey('report-basis', 'reports.basis'),
   ...snapshot.sourceMovementIds.length ? [] : [textKey('report-empty', 'reports.noData')],
 ]
-const exclusions = (snapshot: FinanceReportSnapshot): MockNode[] => snapshot.exclusions.length ? [
-  table('report-exclusions', ['Entry', 'Original amount', 'Date', 'Excluded from converted totals'],
-    snapshot.sources.filter(item => item.exclusion).map(item => [item.payee,
-      financeMoney(item.originalAmount, item.currency), item.date, item.exclusion!])),
-] : []
+const exclusions = (snapshot: FinanceReportSnapshot): MockNode[] => snapshot.sources.filter(item => item.exclusion)
+  .map(item => ({ ...textKey(`report-exclusion-${item.movementId}`, `reports.${exclusionKeys[item.exclusion!]}`),
+    props: { textKey: `reports.${exclusionKeys[item.exclusion!]}`, textValues: { name: item.payee,
+      amount: financeMoney(item.originalAmount, item.currency), date: item.date,
+      from: item.currency, to: snapshot.scope.currency } } }))
 const conversions = (snapshot: FinanceReportSnapshot): MockNode[] => snapshot.sources.filter(item => item.conversion)
   .map(item => financeParagraph(`report-rate-${item.movementId}`,
     `${item.payee} · ${financeMoney(item.originalAmount, item.currency)} · ${item.date}: `
@@ -43,9 +45,9 @@ const sourceRows = (session: FinanceSession, snapshot: FinanceReportSnapshot, ca
         value === undefined ? item.originalAmount : money(value, item.currency),
         ledgerDetailRoute(item.movementId), item.movementId)
       // The frozen source remains inspectable after deletion, but cannot reopen a retired live movement.
-      return financeMovement(session, item.movementId) ? row : financeParagraph(`retired-${item.movementId}`,
-        `${item.payee} · ${item.date} · ${financeMoney(item.originalAmount, item.currency)}
-        · source deleted`)
+      return financeMovement(session, item.movementId) ? row : { ...textKey(`retired-${item.movementId}`,
+        'reports.deletedSource'), props: { textKey: 'reports.deletedSource', textValues: {
+          name: item.payee, date: item.date, amount: financeMoney(item.originalAmount, item.currency) } } }
     })
 const sourceTable = (sources: ReportSource[], currency: string): MockNode => table('analysis-source-table',
   ['Date', 'Entry', 'Account', 'Original', 'Converted / exclusion'], sources.map(item => [item.date, item.payee,

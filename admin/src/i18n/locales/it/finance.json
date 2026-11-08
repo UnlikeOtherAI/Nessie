@@ -180,6 +180,13 @@
     "basis": "Gli importi usano le date delle transazioni. Le registrazioni senza orario mantengono il giorno nel fuso del rapporto. Non si tratta dell’utile civilistico né dell’imposta dovuta.",
     "returnReport": "Torna al rapporto",
     "transactions": "Esamina le transazioni di origine",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "missingRate": "{{name}} · {{amount}} · {{date}}: escluso; manca il tasso {{from}} → {{to}} per questa data.",
+    "invalidAmount": "{{name}} · {{amount}}: escluso; l’importo non è valido.",
+    "invalidDate": "{{name}} · {{date}}: escluso; la data non è valida.",
+    "invalidSplit": "{{name}} · {{amount}}: escluso; la ripartizione per categoria non corrisponde alla transazione.",
+    "transfer": "{{name}} · {{amount}}: il capitale trasferito è escluso da entrate e spese.",
+    "adjustment": "{{name}} · {{amount}}: la rettifica del saldo è esclusa da entrate e spese.",
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: la fonte è stata eliminata; il risultato salvato conserva l’importo originale."
   }
 }

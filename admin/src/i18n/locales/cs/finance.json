@@ -180,6 +180,13 @@
     "basis": "Peněžní částky používají data transakcí. Záznamy bez času si v časovém pásmu přehledu zachovávají svůj kalendářní den. Nejde o účetní zisk ani splatnou daň.",
     "returnReport": "Zpět na přehled",
     "transactions": "Zobrazit zdrojové transakce",
-    "cancel": "Zrušit"
+    "cancel": "Zrušit",
+    "missingRate": "{{name}} · {{amount}} · {{date}}: vynecháno; pro tento den chybí kurz {{from}} → {{to}}.",
+    "invalidAmount": "{{name}} · {{amount}}: vynecháno; částka je neplatná.",
+    "invalidDate": "{{name}} · {{date}}: vynecháno; datum je neplatné.",
+    "invalidSplit": "{{name}} · {{amount}}: vynecháno; rozdělení do kategorií neodpovídá transakci.",
+    "transfer": "{{name}} · {{amount}}: jistina převodu se nezahrnuje do příjmů a výdajů.",
+    "adjustment": "{{name}} · {{amount}}: úprava zůstatku se nezahrnuje do příjmů a výdajů.",
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: zdroj byl smazán; uložený výsledek zachovává původní částku."
   }
 }

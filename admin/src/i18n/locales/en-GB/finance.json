@@ -180,6 +180,13 @@
     "basis": "Cash amounts use transaction dates. Date-only entries keep their recorded calendar day in the reporting timezone. This is not statutory profit or tax due.",
     "returnReport": "Return to report",
     "transactions": "Inspect source transactions",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "missingRate": "{{name}} · {{amount}} · {{date}}: excluded; no {{from}} → {{to}} rate for this date.",
+    "invalidAmount": "{{name}} · {{amount}}: excluded; the amount is invalid.",
+    "invalidDate": "{{name}} · {{date}}: excluded; the date is invalid.",
+    "invalidSplit": "{{name}} · {{amount}}: excluded; category allocations do not match the transaction.",
+    "transfer": "{{name}} · {{amount}}: transfer principal is excluded from income and spending.",
+    "adjustment": "{{name}} · {{amount}}: balance adjustment is excluded from income and spending.",
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: the source was deleted; the saved result retains its original amount."
   }
 }

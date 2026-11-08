@@ -180,6 +180,13 @@
     "basis": "Geldbeträge verwenden das Transaktionsdatum. Einträge ohne Uhrzeit behalten ihren Kalendertag in der Berichtszeitzone. Dies ist weder der gesetzliche Gewinn noch die fällige Steuer.",
     "returnReport": "Zurück zum Bericht",
     "transactions": "Quelltransaktionen ansehen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "missingRate": "{{name}} · {{amount}} · {{date}}: ausgeschlossen; für dieses Datum fehlt der Kurs {{from}} → {{to}}.",
+    "invalidAmount": "{{name}} · {{amount}}: ausgeschlossen; der Betrag ist ungültig.",
+    "invalidDate": "{{name}} · {{date}}: ausgeschlossen; das Datum ist ungültig.",
+    "invalidSplit": "{{name}} · {{amount}}: ausgeschlossen; die Kategorieaufteilung stimmt nicht mit der Transaktion überein.",
+    "transfer": "{{name}} · {{amount}}: der Überweisungsbetrag ist von Einnahmen und Ausgaben ausgeschlossen.",
+    "adjustment": "{{name}} · {{amount}}: die Saldoanpassung ist von Einnahmen und Ausgaben ausgeschlossen.",
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: die Quelle wurde gelöscht; das gespeicherte Ergebnis behält den ursprünglichen Betrag."
   }
 }
