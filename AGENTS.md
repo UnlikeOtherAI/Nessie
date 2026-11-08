@@ -6,6 +6,8 @@ When designing or building UI in the admin or Nessie, consult [the UI design ski
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
+The authenticated finite UI/WebMCP read doorway and distinct MCP actor gateway share [canonical broker admission](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#authenticated-finite-read-doorway).
+
 
 ## Rule zero — a capability is not done until a person can reach it
 
