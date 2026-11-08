@@ -83,6 +83,7 @@ try {
       return text
     }
     await page.goto(ADMIN_URL + '/e2e/finance-mock/index.html?entry=menu&assistant=1')
+    await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
     await menu('Invoices'); await field('Search invoices').fill('INV-014')
     await page.getByRole('button', { name: /INV-014 · Oak & Co/ }).click(); await ready('invoice')
     await openCredit(); await field('Credit amount · GBP').fill('120.00'); await field('Reason').fill('Handoff credit')
