@@ -21,6 +21,8 @@ unavailable unless the configured native destination serves the supported tool
 for the current human and selected team; a successful mock or source probe does
 not establish that deployment.
 
+A signed-in Mac Kelpie production check on 8 November 2026 opened and cancelled the canonical Businesses create form. Production Finance still served the mock interface and the live-client route returned 404. This establishes the existing human CRM doorway, not deployment of this admission tool or Finance create-return/recovery. See the [authenticated boundary record](clients-finance-evidence.md#authenticated-mac-crm-boundary).
+
 The native tool takes only { object_type: <slug> } and returns a strict
 { object_type_id: UUID, schema_version: nonnegative integer,
 create: allowed | approval_required | denied, observed_at: ISO timestamp }.
