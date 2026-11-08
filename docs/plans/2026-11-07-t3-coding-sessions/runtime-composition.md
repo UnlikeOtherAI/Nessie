@@ -430,3 +430,33 @@ lifetime. This corrects the earlier checkpoint
 `a2f60adac138991d6494c5e2e002e772f5967747` without changing the daemon ABI.
 The Rust follow-up received line-count and whitespace checks only; compilation
 and its native journey remain unrun.
+
+## Executing source continuation, 8 November
+
+Public branch `t3/session-runtime-composition` now refactors the original
+`ThreadLaunchService.prepareTarget` and `SessionControl.prepareLaunchTarget`.
+The same original service holds selected IDs through inspection and actual
+launch; workspace allocation and original command acceptance remain later.
+The runtime's opaque target retains the original request, current writer and
+configured provider selection. Original Codex/Claude codecs run against held
+settings without constructing drivers or hydrating secrets. Retained graph
+readiness is not reused for execution.
+
+This is source implementation, not an executing runtime. The native16 inspection
+challenge/resource/signing producer and physical owner's protected settings
+resource are being coordinated. The fixed process entry, original live provider
+composition, operation-correlated SDK bytes and immutable history worker remain
+unbound. There is no fabricated native/home identity or positive authority
+callback. Reserve omits native/provider session IDs; launchDigest belongs only
+to the later service-signed actual process preparation receipt.
+
+Changed public source: extraction `prelaunch.mjs`, `provider-live.mjs`, generator
+and generated extraction manifest; session-control generator and manifest;
+runtime `configured-provider.ts`, `launch-target.ts` and index; one four-case
+runtime fixture and `docs/session-runtime.md`. The new provider live source
+modules are selected but not yet exported into the executing graph. Shared
+root/package manifests are untouched. Generated families composed successfully;
+thirteen TS/MJS modules passed builtin syntax parsing without linking/evaluation
+(maximum 256 MiB). Fixture execution, compiler, SQL, native/provider processes,
+browser, install and the real manual journey are UNRUN. Root retains the serial
+qualification lane. The private indexed executor pin stays `7bfc7da`.
