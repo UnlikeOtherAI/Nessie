@@ -7,7 +7,8 @@ import { prepareT3OperationAdmission, consumeT3OperationAdmission, projectT3Oper
   captureT3OperationReference, lockT3OperationAdmissions,
   prepareT3OperationInspection, prepareT3ActorOperationInspection, refreshT3OperationInspection,
   consumeT3OperationInspectionSource,
-  type T3OperationAdmission } from '../authorization/operation-admission.js'
+  type T3OperationAdmission, type T3OperationReference } from '../authorization/operation-admission.js'
+import type { T3OperationSourceAccess } from '../authorization/operation-source.js'
 import type { T3InitiationReference, T3OperationInitiation } from '../authorization/operation-initiation.js'
 import type { T3CredentialReference } from '../authorization/credential-access.js'
 import { object, requireT3 } from './validation.js'
@@ -16,12 +17,30 @@ export type T3BrokerCredential = Parameters<typeof prepareT3OperationAdmission>[
   | { readonly kind: 'actor'; readonly actor: AuthorizedActionContext }
   | { readonly kind: 'ui'; readonly actor: AuthorizedActionContext }
 export type T3BrokerAuthorityServices = Parameters<typeof prepareT3OperationAdmission>[0]
+export type T3BrokerAuthority = Pick<T3OperationAdmission,
+  'actor' | 'deadline' | 'purpose' | 'initiation' | 'provenance'> & {
+  admission: T3OperationAdmission;
+  reference: { version: 1; credential: T3OperationReference; initiation: T3OperationAdmission['initiation'] };
+  consume(tx: Prisma.TransactionClient): Promise<void>;
+  consumeInspection(tx: Prisma.TransactionClient): Promise<T3OperationSourceAccess>;
+  project(reply: ExecutorT3LaneReply, tx: Prisma.TransactionClient): Promise<ExecutorT3LaneReply>;
+  consumeEffect(tx: Prisma.TransactionClient, selection: T3EffectSelection): ReturnType<typeof consumeT3NativeEffectAdmission>;
+}
+export interface T3BrokerAuthorization {
+  prepare(request: ExecutorT3LaneOperation, credential: T3BrokerCredential,
+    signal?: AbortSignal, initiation?: T3OperationInitiation | T3InitiationReference): Promise<T3BrokerAuthority>;
+  inspect(request: ExecutorT3LaneOperation, credential: T3BrokerCredential,
+    signal: AbortSignal, initiation?: T3OperationInitiation): Promise<T3BrokerAuthority>;
+  restoreInspection(input: Parameters<typeof refreshT3OperationInspection>[1],
+    signal: AbortSignal): Promise<T3BrokerAuthority>;
+  restore(request: ExecutorT3LaneOperation, saved: Prisma.JsonValue, signal?: AbortSignal): Promise<T3BrokerAuthority>;
+}
 
 /** Concrete adapter to T08's live producer. Serialized references never restore
  * its opaque admission. Parent integrates this prerequisite before qualification.
  */
-export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices) {
-  const wrap = (admission: T3OperationAdmission) => {
+export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices): T3BrokerAuthorization {
+  const wrap = (admission: T3OperationAdmission): T3BrokerAuthority => {
     return {
       admission,
       actor: admission.actor, deadline: admission.deadline, purpose: admission.purpose,
@@ -78,7 +97,6 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
     },
   }
 }
-export type T3BrokerAuthorization = ReturnType<typeof createT3BrokerAuthorization>
 
 /** Sorted canonical policy/family locks, before any executor/source lock. The
  * underlying producer validates every opaque admission's process-local seal.

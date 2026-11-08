@@ -24,7 +24,7 @@ export async function exchangeT3NativeExecution(deps: T3NativeExecutionDeps,
   const control = { ...input, payload, signature, type: 't3_native_execution' as const }
   if (input.operation === 'execution.issuer.offer' || input.operation === 'execution.issuer.proof'
     || input.operation === 'execution.issuer.pending') {
-    return authorizeExecutorDaemonControlCall(deps.prisma, control, tx => {
+    return authorizeExecutorDaemonControlCall(deps.prisma, control, async tx => {
       if (input.operation === 'execution.issuer.pending') {
         return pendingT3ExecutionIssuerChallenges(tx, input.executorId)
       }

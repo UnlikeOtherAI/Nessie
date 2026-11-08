@@ -1,6 +1,7 @@
 import type { ExecutorT3Relay, Prisma } from '@prisma/client'
 import { T3ExecutionReceiptSchema, T3ExecutionGraphPayloadSchema, T3_EXECUTION_GRAPH_DOMAIN,
-  encodeExecutorT3LaneOperation, isT3NativeLaunchOperation } from '@nessie/schemas/t3-session'
+  encodeExecutorT3LaneOperation, isT3NativeLaunchOperation,
+  type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
 import type { T3OperationAdmission } from '../authorization/operation-admission.js'
 import { consumeT3OperationAdmission } from '../authorization/operation-admission.js'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from '../../executor-command-codec.js'
@@ -13,7 +14,8 @@ import { object, requireT3 } from './validation.js'
  * original admission reconsumes its issuer/source/target fences in this tx.
  */
 export async function prepareT3ExecutionOffer(tx: Prisma.TransactionClient,
-  deps: Pick<T3BrokerDeps, 'encryptionKeyRing'>, row: ExecutorT3Relay, admission: T3OperationAdmission) {
+  deps: Pick<T3BrokerDeps, 'encryptionKeyRing'>, row: ExecutorT3Relay, admission: T3OperationAdmission
+): Promise<T3LaneExchangeResult['offers'][number]> {
   const request = admission.request
   requireT3(isT3NativeLaunchOperation(request) && request.kind === 'request'
     && admission.purpose === 'command' && admission.provenance && row.requestCiphertext, 'T3_OPERATION_UNBOUND')

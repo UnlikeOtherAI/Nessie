@@ -9,10 +9,10 @@ import { resolveExecutorHumanAccess, canViewExecutor } from '../../executor-acce
 import { requireRetainedIssuer } from './import-issuer-authority.js'
 
 export type ImportClient = PrismaClient | Prisma.TransactionClient
-export const importRefused = (): never => {
+export function importRefused(): never {
   throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Retained import admission is unavailable.')
 }
-export const importUnavailable = (): never => {
+export function importUnavailable(): never {
   throw new ExecutorError(EXECUTOR_ERROR_CODES.RETAINED_IMPORT_UNAVAILABLE, 'Retained import is temporarily unavailable.')
 }
 export const importDigest = (value: unknown): string =>

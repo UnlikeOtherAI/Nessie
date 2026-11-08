@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
+import * as DateTime from 'effect/DateTime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { encodeExecutorT3LaneReply } from '@nessie/schemas/t3-session'
 import { T3CatalogQuerySchema, decodeT3CatalogReply, t3CatalogThreads, t3CatalogSequence,
@@ -126,12 +127,7 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         const last = reply.result.threads.at(-1)!
         requireT3(last.settledAt !== null, 'T3_CATALOG_INCOMPLETE')
         // The original payload uses an ISO cursor; the original shell retains DateTime.
-        const encoded = encodeExecutorT3LaneReply(reply)
-        requireT3(encoded.kind === 'result' && encoded.method === 'orchestration.getOlderSettledThreads',
-          'T3_CATALOG_INCOMPLETE')
-        const tail = encoded.result.threads.at(-1)!
-        requireT3(typeof tail.settledAt === 'string', 'T3_CATALOG_INCOMPLETE')
-        next = { settledAt: tail.settledAt, threadId: last.id }
+        next = { settledAt: DateTime.formatIso(last.settledAt), threadId: last.id }
       }
       signal.throwIfAborted()
       return { state: 'available', executorId: query.executorId, environmentId: query.environmentId,

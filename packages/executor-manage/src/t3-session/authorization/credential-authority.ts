@@ -1,7 +1,7 @@
 import type { ExecutorT3CredentialFamily, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { consumeT3EnvironmentScope } from './admission.js'
+import { consumeT3EnvironmentScope, type T3EnvironmentAdmission } from './admission.js'
 import type { T3EnvironmentDb } from './human.js'
 import { T3EnvironmentError } from './errors.js'
 import { t3EnvironmentEndpoint } from '../environments/public-url.js'
@@ -23,7 +23,7 @@ export const prepareT3CredentialHuman = async (
 export const consumeT3CredentialAuthority = async (
   prisma: T3EnvironmentDb, actor: AuthorizedActionContext, family: ExecutorT3CredentialFamily,
   target: T3CredentialTarget, purpose: 'read' | 'command', now: Date,
-) => {
+): Promise<T3EnvironmentAdmission> => {
   now = new Date(Math.max(now.getTime(), Date.now()))
   if (family.revokedAt || family.expiresAt <= now
     || (purpose === 'command' && family.access !== 'execute')

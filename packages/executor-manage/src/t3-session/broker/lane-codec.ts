@@ -47,7 +47,7 @@ export function parseT3LaneExchange(value: unknown): T3LaneExchange {
   requireT3(new Set(active.map(target => JSON.stringify([target.environmentId, target.correlationId]))).size === active.length,
     'T3_DUPLICATE_ACTIVE_ATTEMPT')
   requireT3(Array.isArray(row.runtimes) && row.runtimes.length <= 64, 'T3_LANE_CAPACITY')
-  const runtimes = row.runtimes.map(value => {
+  const runtimes: T3LaneExchange['runtimes'] = row.runtimes.map(value => {
     const runtime = object(value, ['environmentId', 'runtimeGeneration', 'sourceRevision',
       'physicalRootKey', 'captureGeneration', 'state'])
     requireT3(runtime.sourceRevision === T3_SOURCE_COMMIT
