@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import Foundation
 
 public final class NessieAdminCacheModule: Module {
     public func definition() -> ModuleDefinition {
