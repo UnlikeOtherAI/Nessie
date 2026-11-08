@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { T3ExecutionIssuerDescriptorSchema, T3ExecutionReceiptSchema } from '@nessie/schemas/t3-session'
 import { T3NativeExecutionPhaseInputSchema } from '../authorization/native-execution-admission.js'
+import { T3NativeExecutionFrameInputSchema } from '../authorization/native-execution-frames.js'
 
 const envelope = z.object({ executorId: z.string().uuid(),
   connectionEpoch: z.string().regex(/^[1-9][0-9]{0,18}$/u), observedAt: z.string().datetime(),
@@ -15,6 +16,7 @@ const originalOperation = envelope.extend({ environmentId: z.string().min(1).max
  */
 export const T3NativeExecutionIntakeSchema = z.discriminatedUnion('operation', [
   originalOperation.extend({ operation: z.literal('execution.phase'), input: T3NativeExecutionPhaseInputSchema }),
+  originalOperation.extend({ operation: z.literal('execution.frame'), input: T3NativeExecutionFrameInputSchema }),
   originalOperation.extend({ operation: z.literal('execution.receipt'), receipt: T3ExecutionReceiptSchema }),
   envelope.extend({ operation: z.literal('execution.issuer.offer'), descriptor: T3ExecutionIssuerDescriptorSchema }),
   envelope.extend({ operation: z.literal('execution.issuer.proof'), receipt: T3ExecutionReceiptSchema }),
