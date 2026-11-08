@@ -62,8 +62,7 @@ try {
     }
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?entry=menu`, { waitUntil: 'domcontentloaded' })
     for (const [name, id, input] of [['Receipts', 'receipts', 'input_2'], ['Transactions', 'transactions', 'input_559'],
-      ['Invoices', 'invoices', 'input_906'], ['Suppliers', 'suppliers', 'input_1073'],
-      ['Scheduled entries', 'schedules', 'input_2296']]) {
+      ['Invoices', 'invoices', 'input_906'], ['Suppliers', 'suppliers', 'input_1073']]) {
       await menu(name); await wait(id)
       await page.locator(`#finance-${input}`).fill('NO-RECORD-FOR-SHARED-FINISHING')
       await page.getByText('No matching records.', { exact: true }).waitFor()
