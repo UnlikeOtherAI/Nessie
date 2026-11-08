@@ -207,6 +207,30 @@ API-backed admission and an additive migration. A read-fixture correction does
 not close that write defect. Vault/API/declaration verdicts from the stopped run
 remain unclaimed; V03 continues their focused verification independently.
 
+V03's later accepted batch exercised private
+`d3e5f6fb84150ba1a0f1c20994dec10bd3de2025` and public
+`2bc2a8411c68908586c6df5d3352fb82506a6d60` with both targets at 747 migrations.
+Eighty-six of eighty-nine Turbo tasks passed without cache replay. API and
+package typecheck reached their tasks and passed; the subject migration,
+package authority and API authority gates passed one, twelve and seven cases
+respectively, without skips. The primary lane is released.
+
+Three failures remain concrete: the API session gate passed 119 of 120 cases,
+with one standing-policy fixture lacking a canonical session index; declaration
+checks passed 105 of 108, missing the three original-contract build mappings;
+and vault create/card routes reached the real metadata lock but Prisma could
+not deserialize the selected PostgreSQL advisory-lock void result. V03 owns
+the narrow SQL-result and fixture corrections. The package-registration owner
+will map contracts, settings and relay to the existing generated
+`dist/types/index.d.ts`, `settings.d.ts` and `relay.d.ts` files. These corrections
+and their rerun gates are not yet passes.
+
+The next coherent engine tranche first closes the held qualification gates in
+the released primary lane, then registers the normal generated runtime/type
+package and Turbo producer prerequisite. It retains the existing source/tag
+interfaces and single Effect graph. This joins qualification to the package T04
+actually needs, instead of starting another isolated proof-only tranche.
+
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs
 the corrected foundation, canonical authorized idempotent save/use/delivery,
