@@ -1,0 +1,45 @@
+# T3 session verification gates
+
+T3 session foundation: [original contracts, ledger and storage](../../plans/2026-11-07-t3-coding-sessions/foundation.md).
+Export an isolated migrated `DATABASE_URL`, `TZ=UTC`, `TURBO_FORCE=true` and
+`TURBO_CONCURRENCY=1`; run `pnpm exec turbo run test:t3-session-contracts
+--filter=@nessie/executor-protocol --concurrency=1`, then `pnpm exec turbo run
+test:t3-session-foundation --filter=@nessie/schemas --filter=@nessie/api --concurrency=1`.
+These machine-only gates exercise original codecs, source identity and PostgreSQL
+constraints. They register no UI surface or installed runtime capability.
+The source-only cache and resolver gate is `test:t3-session-source` on
+`@nessie/t3-session-source`; its network-free Git retry fixtures need no database
+or build. The public executor graph is `--root-turbo-json=scripts/turbo.public.json`.
+`test:t3-session-engine-plugins` on the public root accepts the verified capsule,
+full committed contract-helper revision and SHA-256 as task arguments; it runs
+both actual esbuild plugin orders. On Windows, invoke
+`executor/node_modules/.bin/turbo.cmd` directly when forwarding `--` task arguments.
+
+The additive source-root/native-association SQL gate is `test:t3-session-source-mapping`
+on `@nessie/api`, with no build prerequisite. First migrate both disposable API
+and worker targets from the current revision, export `DATABASE_URL`, `TZ=UTC`
+and `T3_SESSION_PSQL` when psql is outside PATH, then run through Turbo with
+`--filter=@nessie/api --concurrency=1`. It refuses an unmigrated target. See the
+[mapping invariants](../../plans/2026-11-07-t3-coding-sessions/source-mapping.md).
+The API's existing `test:build-declarations` gate retains its complete `^build`
+prerequisite; the new exact schema/protocol paths do not waive that boundary.
+
+Request privacy has three public executor root tasks: `test:t3-session-request-source`
+(combined-manifest verification and pure structural privacy checks),
+`test:t3-session-request-prepare` (the owner's pinned fixture preparation and
+frozen isolated Effect 4.1.2 install with scripts/workspace hooks disabled), and
+`test:t3-session-request-fixtures` (actual-source/codec fixtures, depending on
+preparation). `test:t3-session-requests` runs source and fixtures after the same
+declared preparation. Export `T3_REQUEST_PRIVACY_SOURCE_REPOSITORY` or a verified
+`T3_REQUEST_PRIVACY_SOURCE_ARCHIVE`. The corrected privacy source must include
+`verify-combined.mjs` and `structural-adversaries.test.mjs`; registration alone
+does not qualify that commit or canonical secret delivery. All are render-free.
+The separate committed client URL gate is `test:t3-session-client-connection`
+on `@nessie/executor`; export `T3_CLIENT_CONNECTION_SOURCE_REPOSITORY` pointing
+at a verified, owned pinned Git object store and `T3_CLIENT_CONNECTION_SOURCE_ARCHIVE`
+at its capsule. The separate `test:t3-session-client-http-auth` gate also requires
+`T3_CLIENT_CONNECTION_DEPENDENCY_DIRECTORY` pointing at the lifecycle-disabled,
+locked Effect 4.1.2 fixture. Its command enables `--experimental-vm-modules`.
+Both are machine-only gates with mandatory prerequisites and no silent skip;
+see the public [fixture instructions](../../../executor/docs/t3-session-client-connection.md).
+

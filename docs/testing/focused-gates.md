@@ -17,21 +17,7 @@ standard hosted encryption fixture inputs. Registration does not claim it passed
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 
-T3 session foundation: [original contracts, ledger and storage](../plans/2026-11-07-t3-coding-sessions/foundation.md).
-Export an isolated migrated `DATABASE_URL`, `TZ=UTC`, `TURBO_FORCE=true` and
-`TURBO_CONCURRENCY=1`; run `pnpm exec turbo run test:t3-session-contracts
---filter=@nessie/executor-protocol --concurrency=1`, then `pnpm exec turbo run
-test:t3-session-foundation --filter=@nessie/schemas --filter=@nessie/api --concurrency=1`.
-These machine-only gates exercise original codecs, source identity and PostgreSQL
-constraints. They register no UI surface or installed runtime capability.
-The separate committed client URL gate is `test:t3-session-client-connection`
-on `@nessie/executor`; export `T3_CLIENT_CONNECTION_SOURCE_REPOSITORY` pointing
-at a verified, owned pinned Git object store and `T3_CLIENT_CONNECTION_SOURCE_ARCHIVE`
-at its capsule. The separate `test:t3-session-client-http-auth` gate also requires
-`T3_CLIENT_CONNECTION_DEPENDENCY_DIRECTORY` pointing at the lifecycle-disabled,
-locked Effect 4.1.2 fixture. Its command enables `--experimental-vm-modules`.
-Both are machine-only gates with mandatory prerequisites and no silent skip;
-see the public [fixture instructions](../../executor/docs/t3-session-client-connection.md).
+T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
