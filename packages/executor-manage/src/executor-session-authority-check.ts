@@ -64,7 +64,8 @@ export const checkExecutorSessionAuthority = async (
   return authorizeExecutorDaemonControlCall(db, control, async tx => {
     const command = await tx.executorCommand.findFirst({ where: { id: input.commandId,
       binding: { executorId: input.executorId }, cancelRequestedAt: null,
-      payloadExpiresAt: { gt: new Date() }, state: { in: ['accepted', 'started', 'unknown_outcome', 'result_acknowledged'] } } })
+      payloadExpiresAt: { gt: new Date() }, acceptedAt: { not: null },
+      state: { in: ['accepted', 'started', 'unknown_outcome', 'result_acknowledged'] } } })
     if (!command?.deliveryPayloadCiphertext || !matchesActorAuthorityReference(command.humanAuthority, source.data)) throw denied()
     await assertExecutorCommandBindingCurrent(tx, command.bindingId, { actorContext: fresh.actorContext })
     const body = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
