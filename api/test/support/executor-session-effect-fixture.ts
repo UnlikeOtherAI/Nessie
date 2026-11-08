@@ -14,7 +14,7 @@ import { codingSessionPaths, ensurePrivateDir } from '../../../executor/src/codi
 import { acceptSessionPairingSource } from '../../../executor/src/coding-session/session-authority.js'
 
 /** Actual enrollment, signed command acceptance and loopback owning route. No authority-success port. */
-export const sessionEffectFixture = async () => {
+export const sessionEffectFixture = async (startArgs?: Record<string, unknown>) => {
   const f = await executorCustodyHttpFixture()
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../.artifacts/t03c/effect-fixtures', randomUUID())
   const savedHome = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE }
@@ -37,7 +37,7 @@ export const sessionEffectFixture = async () => {
   })
   await acceptSessionPairingSource(directory, f.acceptedSource())
   const binding = await f.bind()
-  const commandId = await f.command(binding)
+  const commandId = await f.command(binding, f.owner, 'session_start', startArgs)
   assert.equal((await f.poll())?.commandId, commandId)
   const receipt = { commandId, state: 'accepted' as const, occurredAt: new Date().toISOString() }
   const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), receipt }

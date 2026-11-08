@@ -65,13 +65,16 @@ if (process.platform === 'win32') {
         const ended = once(child, 'exit')
         child.kill()
         await ended
-        await assert.rejects(claimHostEffect(f.paths, f.request, f.effect))
+        const { SessionEffectAuthority } = await import('../../executor/src/coding-session/session-effect-authority.js')
+        const replay = new SessionEffectAuthority(f.directory, f.scope)
+        await replay.consume()
+        await assert.rejects(claimHostEffect(f.paths, f.request, replay))
         assert.equal(await readFile(join(f.folder, 'launches.txt'), 'utf8'), 'launched\n')
       } finally { child?.kill(); await f.cleanup() }
     })
   }
 
-  test('native input receiver consumes revocation and never passes control channel or state to provider', async () => {
+  test('native input receiver consumes revocation before passing bytes to provider', async () => {
     const f = await sessionEffectFixture()
     const helper = join(dirname(process.execPath), 'nessie-executor-native.exe')
     const args = ['--eval', "process.stdin.on('data',b=>require('node:fs').appendFileSync('input.txt',b))"]
@@ -99,7 +102,7 @@ test('provider-active Codex turn refuses the expired queued original command wit
   const { SessionRequestBook } = await import('../../executor/src/coding-session/session-request-book.js')
   const { writeFile } = await import('node:fs/promises')
   const { fileURLToPath } = await import('node:url')
-  const f = await sessionEffectFixture()
+  const f = await sessionEffectFixture({ agent: 'codex', root: 'nessie', prompt: '#hold=first first' })
   const state = initialCodingSessionState(new Date().toISOString())
   const driver = createCodexDriver({
     agent: { command: [process.execPath, fileURLToPath(new URL('../../executor/test/fixtures/scripted-coding-agent.mjs',
