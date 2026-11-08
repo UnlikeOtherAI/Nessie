@@ -8,8 +8,12 @@ import {
 
 import { at, money, calendar, fixture, refresh, assess, cell, resultCell, refusal } from './finance-forecast-admission.fixture.js'
 import { registerForecastStatisticsCases } from './finance-forecast-statistics.cases.js'
+import { registerForecastFeasibilityCases } from './finance-forecast-feasibility.cases.js'
+import { registerForecastPortfolioCases } from './finance-forecast-portfolio.cases.js'
 
 registerForecastStatisticsCases()
+registerForecastFeasibilityCases()
+registerForecastPortfolioCases()
 
 test('complete detached protocol is frozen before the supported final-artifact interface is called', () => {
   const f = fixture()

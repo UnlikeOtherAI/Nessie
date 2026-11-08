@@ -10,9 +10,9 @@ import { type ForecastActuals } from './validation.js'
 type CellAssessment = FinanceForecastAssessment['cells'][number]
 const abs = (value: bigint) => value < 0n ? -value : value
 const sum = (values: bigint[]) => values.reduce((a, b) => a + b, 0n)
-function aggregate(cell: FinanceForecastCellArtifact, actuals: ForecastActuals, memberKeys?: Set<string>) {
+function aggregate(cell: FinanceForecastCellArtifact, actuals: ForecastActuals, origins: string[],
+  memberKeys?: Set<string>) {
   const rows = cell.population.exposure.filter(x => !memberKeys || memberKeys.has(forecastRowKey(x)))
-  const origins = [...new Set(cell.population.exposure.map(x => x.origin))]
   const values = new Map(['candidate', 'contractual', 'historical'].map(kind => [kind,
     new Map(cell.forecasts.find(x => x.kind === kind)!.rows.map(x =>
       [forecastRowKey(x), financeMoneyToMinorUnits(x.point)]))]))
@@ -26,8 +26,7 @@ function aggregate(cell: FinanceForecastCellArtifact, actuals: ForecastActuals, 
     historical: error('historical') }, origins: origins.length }
 }
 function intervalMetrics(cell: FinanceForecastCellArtifact, actuals: ForecastActuals,
-  baseline: 'contractual' | 'historical'): CellAssessment['intervalMetrics'] {
-  const origins = [...new Set(cell.population.exposure.map(x => x.origin))]
+  baseline: 'contractual' | 'historical', origins: string[]): CellAssessment['intervalMetrics'] {
   const result: Record<string, { score: bigint; covered: number }> = {}
   for (const kind of ['candidate', baseline]) {
     const forecast = cell.forecasts.find(x => x.kind === kind)!
@@ -51,7 +50,9 @@ function intervalMetrics(cell: FinanceForecastCellArtifact, actuals: ForecastAct
 export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cell: FinanceForecastCellArtifact,
   actuals: ForecastActuals): CellAssessment {
   const rows = cell.population.exposure
-  const summary = aggregate(cell, actuals)
+  const origins = protocol.cells.find(x => x.currency === cell.population.currency
+    && x.horizon === cell.population.horizon)!.origins
+  const summary = aggregate(cell, actuals, origins)
   const invoiceCount = new Set(rows.map(x => x.invoiceId)).size
   const debtorCount = new Set(rows.map(x => x.debtorRef)).size
   const supportPassed = summary.origins >= 26 && invoiceCount >= 200 && debtorCount >= 30
@@ -70,7 +71,7 @@ export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cel
     const distinctInvoices = new Set(members.map(x => x.invoiceId)).size
     const exposure = sum(members.map(x => financeMoneyToMinorUnits(x.openingOutstanding)))
     const material = distinctInvoices >= 50 && 100n * exposure >= 10n * totalExposure
-    const metrics = aggregate(cell, actuals, new Set(members.map(forecastRowKey)))
+    const metrics = aggregate(cell, actuals, origins, new Set(members.map(forecastRowKey)))
     const passed = [metrics.error.contractual, metrics.error.historical].every(baseline =>
       100n * metrics.error.candidate <= 105n * baseline)
     return { id: cohort.id, material, invoiceCount: distinctInvoices, exposureMinor: exposure.toString(),
@@ -89,7 +90,7 @@ export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cel
     ...(zeroBaseline ? ['zero_baseline_usefulness_unavailable' as const] : []),
     ...confidenceReasons,
   ]
-  const intervals = intervalMetrics(cell, actuals, protocol.baselines.interval)
+  const intervals = intervalMetrics(cell, actuals, protocol.baselines.interval, origins)
   const pointGates = supportPassed && baselineImprovementPassed && biasPassed && cohortPassed && !zeroBaseline
   return { currency: cell.population.currency, horizon: cell.population.horizon,
     point: { status: supportPassed ? 'assessable' : 'withheld', reasons: [...new Set(pointReasons)],
@@ -97,6 +98,8 @@ export function assessForecastCellMetrics(protocol: FinanceForecastProtocol, cel
     interval80: { status: supportPassed && intervals !== null ? 'assessable' : 'withheld',
       reasons: [...pointReasons,
         ...(intervals === null ? ['interval_missing' as const] : !intervals.scorePassed ? ['interval_score_failed' as const] : []),
+        ...(statistics.coverageFeasibility?.currentOrigins === 'impossible'
+          ? ['interval_coverage_infeasible' as const] : []),
         ...(statistics.coverage !== null && !statistics.coverage.passed ? ['interval_coverage_failed' as const] : [])],
       deterministicGatesPassed: pointGates && intervals !== null && intervals.scorePassed,
       statisticalGatesPassed: statisticalPoint && statistics.coverage !== null && statistics.coverage.passed,

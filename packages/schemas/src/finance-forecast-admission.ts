@@ -4,6 +4,7 @@ import { FinanceCurrencySchema, FinanceMoneySchema } from './finance-money.js'
 import { FinanceScheduleInstantSchema, FinanceScheduleSequenceSchema } from './finance-schedule.js'
 
 export const FINANCE_FORECAST_ADMISSION_VERSION = 'cash-admission-v1' as const
+export const FINANCE_FORECAST_MAX_WEEKLY_ORIGINS = 520 as const
 /** Product thresholds, not estimates of statistical sufficiency. Integer expressions are executable below. */
 export const FINANCE_FORECAST_THRESHOLDS = Object.freeze({
   weeklyOrigins: 26, invoices: 200, debtors: 30, historyDays: 180, observationLagDays: 14,
@@ -83,7 +84,8 @@ export const FinanceForecastProtocolSchema = z.object({
   cohortAmountBasis: z.literal('sum_opening_exposure_over_origin_rows'),
   cohorts: z.array(z.object({ id: Id, definitionHash: Hash }).strict()).max(100),
   cells: z.array(z.object({ currency: FinanceCurrencySchema, horizon: FinanceCashAmountHorizonSchema,
-    origins: z.array(Instant).min(1).max(520), populationHash: Hash, predictionsHash: Hash, cohortMembershipHash: Hash,
+    origins: z.array(Instant).min(1).max(FINANCE_FORECAST_MAX_WEEKLY_ORIGINS),
+    populationHash: Hash, predictionsHash: Hash, cohortMembershipHash: Hash,
     currencyWeight: z.literal('equal_origins_no_fx'),
   }).strict()).min(1).max(18),
   dependence: z.object({ methodId: Id, methodHash: Hash, unit: z.literal('debtor_and_time_blocks'),
@@ -105,7 +107,8 @@ const Exposure = z.object({ origin: Instant, invoiceId: Id, debtorRef: Id, sourc
 }).strict()
 const Population = z.object({ scope: Scope, currency: FinanceCurrencySchema,
   horizon: FinanceCashAmountHorizonSchema, coverage: z.enum(['complete', 'partial', 'unavailable']),
-  exposure: z.array(Exposure).min(1).max(200000),
+  // Empty rows require complete coverage for every frozen source/origin in service validation.
+  exposure: z.array(Exposure).max(200000),
 }).strict()
 const Coverage = z.object({ origin: Instant, sourceId: Id, generation: Id,
   state: z.enum(['complete', 'partial', 'unavailable']), effectiveThrough: Instant, knownThrough: Instant,
@@ -126,7 +129,7 @@ const Prediction = z.object({ origin: Instant, invoiceId: Id, point: FinanceMone
 }).strict()
 const Forecast = z.object({ kind: z.enum(['candidate', 'contractual', 'historical']), artifactHash: Hash,
   populationHash: Hash, labelHash: Hash, featureHash: Hash, currency: FinanceCurrencySchema,
-  horizon: FinanceCashAmountHorizonSchema, rows: z.array(Prediction).min(1).max(200000),
+  horizon: FinanceCashAmountHorizonSchema, rows: z.array(Prediction).max(200000),
 }).strict()
 /** Legacy input annotations carry no computed evidence and never determine statistical support. */
 const Confidence = z.discriminatedUnion('status', [
@@ -142,7 +145,7 @@ export const FinanceForecastArtifactSchema = z.object({ schemaVersion: z.literal
   training: z.object({ manifestHash: Hash, useGenerationAtStart: Id, useGenerationAtCommit: Id,
     scopeHash: Hash, cutoff: Instant }).strict(),
   cells: z.array(z.object({ population: Population, labelHash: Hash,
-    labels: z.array(Label).min(1).max(200000), receipts: z.array(Receipt).max(200000),
+    labels: z.array(Label).max(200000), receipts: z.array(Receipt).max(200000),
     coverage: z.array(Coverage).min(1).max(52000),
     forecasts: z.array(Forecast).length(3), pointConfidence: Confidence, intervalConfidence: Confidence,
   }).strict()).min(1).max(18),
@@ -174,7 +177,7 @@ const Reason = z.enum(['invalid_protocol', 'invalid_boundary', 'scope_mismatch',
   'point_threshold_failed', 'cohort_threshold_failed', 'zero_baseline_usefulness_unavailable',
   'interval_missing', 'interval_score_failed', 'confidence_unavailable', 'confidence_method_unsupported',
   'calendar_unavailable', 'label_restatement_required', 'artifact_unavailable', 'confidence_threshold_failed',
-  'interval_coverage_failed', 'dependence_block_too_short', 'statistics_budget_exceeded'])
+  'interval_coverage_failed', 'interval_coverage_infeasible', 'dependence_block_too_short', 'statistics_budget_exceeded'])
 export type FinanceForecastWithholdReason = z.infer<typeof Reason>
 const Integer = z.string().max(100).regex(/^-?(0|[1-9][0-9]*)$(?![\s\S])/)
 const Metrics = z.object({ originCount: z.number().int().nonnegative(), invoiceCount: z.number().int().nonnegative(),
@@ -187,11 +190,19 @@ const Metrics = z.object({ originCount: z.number().int().nonnegative(), invoiceC
 const PairedBound = z.object({ lowerImprovementSumMinor: Integer, maeDenominator: z.number().int().positive(),
   passed: z.boolean() }).strict()
 const Probability = z.number().finite().min(0).max(1)
+const CoverageFeasibility = z.object({
+  currentOrigins: z.enum(['possible', 'impossible']), withinV1Limits: z.enum(['possible', 'impossible']),
+  maximumOrigins: z.literal(FINANCE_FORECAST_MAX_WEEKLY_ORIGINS),
+  maximumEffectiveTimeBlocks: z.number().int().nonnegative(),
+  maximumOriginsWithinBudget: z.number().int().nonnegative().max(FINANCE_FORECAST_MAX_WEEKLY_ORIGINS),
+  minimumFeasibleOrigins: z.number().int().positive().max(FINANCE_FORECAST_MAX_WEEKLY_ORIGINS).nullable(),
+}).strict()
 const Statistics = z.object({ status: z.enum(['computed', 'unavailable']), reasons: z.array(Reason),
   methodHash: Hash, protocolHash: Hash, populationHash: Hash, predictionsHash: Hash, labelHash: Hash,
   seed: z.number().int().nonnegative(), repetitions: z.number().int().nonnegative(),
   debtorCount: z.number().int().nonnegative(), blockOrigins: z.number().int().positive(),
   effectiveTimeBlocks: z.number().int().nonnegative(), resampleHash: Hash.nullable(), evidenceHash: Hash,
+  coverageFeasibility: CoverageFeasibility.nullable(),
   paired: z.object({ contractual: PairedBound, historical: PairedBound }).strict().nullable(),
   coverage: z.object({ lower: Probability, upper: Probability, bootstrapLower: Probability, bootstrapUpper: Probability,
     effectiveOrigins: z.number().int().positive(), passed: z.boolean() }).strict().nullable(),
