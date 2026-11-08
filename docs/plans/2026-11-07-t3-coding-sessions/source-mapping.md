@@ -76,6 +76,10 @@ computer catalog.
 
 ### Passive read admission ports
 
+The [original-owner preflight and evidence gap](retained-owner-admission.md)
+define the finite selected-team check and refusal boundary. Current entitlement
+never supplies original historical ownership; positive leases remain blocked.
+
 T04's planned local adapters require two distinct producers. Both production
 bindings remain unavailable; these names define an owning seam, not a new
 transport or a completed import capability.

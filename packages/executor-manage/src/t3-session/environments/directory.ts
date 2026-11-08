@@ -3,9 +3,9 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { executorInSelectedTeamWhere } from '../../executor-team-scope.js'
 import { executorHeartbeatCutoff } from '../../executor-liveness.js'
 import { requireT3EnvironmentHuman, type T3EnvironmentDb } from '../authorization/human.js'
-import { t3EnvironmentNotFound } from '../authorization/errors.js'
+import { T3EnvironmentError, t3EnvironmentNotFound } from '../authorization/errors.js'
 import { t3EnvironmentEndpoint } from './public-url.js'
-import { resolveRetainedT3ReadGrants } from '../ownership/import-resolution.js'
+import { resolveT3EnvironmentReadGrants } from '../authorization/source-grant.js'
 
 export const t3EnvironmentSelect = {
   executorId: true, environmentId: true, routeKey: true, sourceConflict: true,
@@ -40,6 +40,28 @@ export const t3EnvironmentOwnerWhere = async (
   privateAssignments: { some: { principalKind: 'user', userId: human.actor.actorId, role: 'admin' } },
 })
 
+/** Product grant candidates only; T05 subsequently consumes current UOA/computer/source authority. */
+const recipientWhere = async (
+  prisma: T3EnvironmentDb, human: AuthorizedActionContext, now: Date,
+): Promise<Prisma.ExecutorWhereInput> => ({
+  AND: [await executorInSelectedTeamWhere(prisma, human.tenant)],
+  organizationId: human.tenant.organizationId, removedAt: null, status: { not: 'revoked' },
+  retainedImportGrants: { some: { userId: human.actor.actorId, organizationId: human.tenant.organizationId,
+    teamId: human.tenant.teamId!, consumedAt: { not: null }, revokedAt: null, expiresAt: { gt: now } } },
+})
+
+const hasWholeSourceGrant = async (prisma: T3EnvironmentDb, human: AuthorizedActionContext, row: T3EnvironmentRow) => {
+  try {
+    const grants = await resolveT3EnvironmentReadGrants(prisma, human, {
+      executorId: row.executorId, environmentId: row.environmentId,
+    })
+    return grants.some(grant => grant.selection.kind === 'whole_source')
+  } catch (error) {
+    if (error instanceof T3EnvironmentError && error.code === 'T3_ENVIRONMENT_SCOPE_DENIED') return false
+    throw error
+  }
+}
+
 const environmentView = (row: T3EnvironmentRow, publicOrigin: string, now: Date) => ({
   executorId: row.executorId, environmentId: row.environmentId, routeKey: row.routeKey,
   label: row.executor.label, endpoint: t3EnvironmentEndpoint(publicOrigin, row.routeKey),
@@ -55,15 +77,12 @@ export const listT3Environments = async (
 ) => {
   const human = await requireT3EnvironmentHuman(prisma, actor)
   const rows = await prisma.executorT3Environment.findMany({
-    where: { executor: await t3EnvironmentOwnerWhere(prisma, human) },
+    where: { executor: await recipientWhere(prisma, human, now) },
     select: t3EnvironmentSelect, orderBy: [{ createdAt: 'asc' }, { routeKey: 'asc' }],
   })
   const granted: T3EnvironmentRow[] = []
   for (const row of rows) {
-    const grants = await resolveRetainedT3ReadGrants(prisma, human, {
-      executorId: row.executorId, environmentId: row.environmentId,
-    })
-    if (grants.some(grant => grant.selection.kind === 'whole_source')) granted.push(row)
+    if (await hasWholeSourceGrant(prisma, human, row)) granted.push(row)
   }
   // Discovery is not admission. Connect consumes the current grant under transaction locks.
   await requireT3EnvironmentHuman(prisma, human)
@@ -75,13 +94,10 @@ export const readT3Environment = async (
 ) => {
   const human = await requireT3EnvironmentHuman(prisma, actor)
   const row = await prisma.executorT3Environment.findFirst({
-    where: { routeKey, executor: await t3EnvironmentOwnerWhere(prisma, human) }, select: t3EnvironmentSelect,
+    where: { routeKey, executor: await recipientWhere(prisma, human, now) }, select: t3EnvironmentSelect,
   })
   if (!row) return t3EnvironmentNotFound()
-  const grants = await resolveRetainedT3ReadGrants(prisma, human, {
-    executorId: row.executorId, environmentId: row.environmentId,
-  })
-  if (!grants.some(grant => grant.selection.kind === 'whole_source')) return t3EnvironmentNotFound()
+  if (!await hasWholeSourceGrant(prisma, human, row)) return t3EnvironmentNotFound()
   await requireT3EnvironmentHuman(prisma, human)
   return environmentView(row, publicOrigin, now)
 }

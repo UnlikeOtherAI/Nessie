@@ -54,10 +54,7 @@ import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
-import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
-import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
-import { registerT3EnvironmentDirectoryRoutes } from './t3-environment-directory.js'
-import { registerT3EnvironmentAuthRoutes } from './t3-environment-auth.js'
+import { registerExecutorSessionRoutes } from './executor-session-routes.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
 import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
 import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './executor-leases.js'
@@ -91,10 +88,7 @@ export const registerExecutorRoutes = (
   registerExecutorManagementReadRoutes(app, deps)
   registerExecutorWorkspacePromotionRoutes(app, deps)
   registerExecutorLeaseRoutes(app, deps)
-  registerExecutorCodingSessionRoutes(app, deps)
-  registerExecutorSessionViewRoutes(app, deps)
-  registerT3EnvironmentDirectoryRoutes(app, deps)
-  registerT3EnvironmentAuthRoutes(app, deps)
+  registerExecutorSessionRoutes(app, deps)
   const {
     buildChannelRealtimeScopes,
     config,

@@ -189,7 +189,7 @@
       "terminal": "Terminale"
     },
     "source": "Origine delle sessioni",
-    "t3Unavailable": "La cronologia T3 non è disponibile. L’origine e il proprietario originali non sono ancora stati verificati.",
+    "t3Unavailable": "La cronologia T3 non è disponibile. Non è stato pubblicato un catalogo della fonte autorizzato.",
     "reported": "Sono mostrate solo le sessioni segnalate. Le conversazioni precedenti potrebbero non essere state ancora segnalate.",
     "emptyReported": "Non sono state segnalate sessioni per questa origine.",
     "list": "Sessioni {{source}}",
@@ -261,6 +261,19 @@
     "recipientSubject": "Riferimento destinatario",
     "teamId": "Riferimento team",
     "sourceRoot": "Riferimento radice della fonte",
-    "importUnavailable": "L’importazione non è disponibile finché non è possibile verificare l’autorizzazione attuale di questa fonte."
+    "importUnavailable": "L’importazione non è disponibile finché non è possibile verificare l’autorizzazione attuale di questa fonte.",
+    "noComputers": "Nessun computer disponibile in questo team.",
+    "chooseComputer": "Scegli {{computer}}",
+    "currentRecipient": "Tu, con accesso tramite UnlikeOtherAI",
+    "currentTeam": "Il team selezionato",
+    "noPermissions": "Non sono state richieste autorizzazioni per le fonti.",
+    "imports": "Autorizzazioni all’importazione",
+    "codeExpired": "Questo codice è scaduto. Richiedine uno nuovo.",
+    "admittedRoot": "Riferimento radice ammessa",
+    "databaseIdentity": "Identità del database",
+    "environmentIdentity": "Identità dell’ambiente",
+    "originalThreads": "ID delle conversazioni originali",
+    "originalProjects": "ID dei progetti originali",
+    "invalidReview": "Questo link indica più revisioni. Apri un’autorizzazione dall’elenco."
   }
 }
