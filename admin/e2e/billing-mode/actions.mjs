@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { fixtureContext } from '../billing-recovery/fixture.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
@@ -114,6 +114,13 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
           }
         }
         report.push({ device, case: name, status: before ? 'captured' : 'passed' })
+      } catch (error) {
+        await writeFile(resolve(output, `failure-${device}-${name}.txt`), JSON.stringify({
+          url: page.url(), body: await page.locator('body').innerText(), posts, errors,
+          billingRequests: state.billingRequests.map((url) => url.pathname),
+        }, null, 2))
+        await page.screenshot({ path: resolve(output, `failure-${device}-${name}.png`), fullPage: true })
+        throw error
       } finally { await context.close() }
     }
   }
