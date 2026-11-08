@@ -66,7 +66,8 @@ export const useDraftEditor = (id: string) => {
     if (JSON.stringify(buffer.attempt) !== JSON.stringify(attempt)) return
     const unchanged = attempt.method === 'put'
       && JSON.stringify(buildDraftContent(buffer)) === JSON.stringify(attempt.body.content)
-    const settled = { ...buffer, base: current.content, revision: current.revision, isNew: false,
+    const settled = { ...buffer, base: unchanged ? current.content : buffer.base,
+      revision: current.revision, isNew: false,
       edits: unchanged ? {} : buffer.edits, lines: unchanged ? null : buffer.lines, attempt: null }
     const storage = financeDraftStorageKey(id)
     if (!storage || !writeStored(storage, settled)) { setState('storage'); return }

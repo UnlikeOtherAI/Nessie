@@ -64,7 +64,7 @@ accepted line/component IDs and field/file/CRM provenance survive unchanged.
 
 useDraftEditor and financeDraftStorageKey reuse useDraft/draftKey and verified
 lib/draft-storage. The buffer is scoped by the existing principal/org/team/API
-content key. New words can change while an immutable attempt remains separate.
+content key. New words and party selections can change while an immutable attempt remains separate. Receipt reconciliation preserves those newer working fields and party references; it never restores the old attempted party over a later selection.
 A stable UUID key, draftId, expectedRevision, operation and exact parsed body are
 stored and read back before PUT/DELETE. Failed required local storage keeps the
 buffer and prevents the effect. An outcome check is read-only and remains usable
@@ -140,7 +140,7 @@ UNEXECUTED through their supported package/UI interfaces:
 - admin/test/finance-drafts.test.ts: ten pure input, provenance, independent-party,
   exact-body, restore-scope and path-injection evaluations. Proposed parent unit
   alias: node scripts/run-tests.mjs unit test/finance-drafts.test.ts.
-- admin/test/finance-drafts-ui.test.tsx with finance-drafts-ui-fixture.tsx: eleven
+- admin/test/finance-drafts-ui.test.tsx with finance-drafts-ui-fixture.tsx: twelve
   local-only component evaluations for verified persistence before dispatch,
   response loss, View-only recovery, immutable original bodies, old receipt vs
   current revision, CAS, deletion, key refusal and hidden/team/pilot retirement.
