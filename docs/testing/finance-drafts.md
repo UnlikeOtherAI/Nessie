@@ -227,7 +227,9 @@ outcome. Legal archival/hold and generated-document storage require later work.
 The only new migration is 20261108020000_finance_drafts, after the unchanged
 20261108010000_finance_client_binding migration. It adds the finance_draft policy
 enum plus FinanceDraft, FinanceDraftOperation and FinanceDraftEvent. Prisma
-relations match the deferred last-receipt foreign key needed for atomic creation.
+relations explicitly use SQL NoAction update behavior and match the deferred
+last-receipt foreign key needed for atomic creation. Stable IDs cannot cascade
+through retained draft history.
 
 The write sequence is:
 
