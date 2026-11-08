@@ -25,6 +25,12 @@ checks pass. Combined strict UI types pass at `9d63a5afad`. The supplier replay
 passed defaults, draft cancellation, manual supplier selection and saved defaults,
 then attempted menu navigation behind the retained receipt-saved dialog. Its menu
 helper now closes that real dialog before navigating, preserving saved records.
+The next replay reached picker search/empty recovery and supplier creation,
+then exposed nested Cancel returning to the receipt instead of its picker.
+The shared task owner now follows an authored parent-task destination while
+retaining the same page origin; closing a top-level task still restores its
+opener. Menu helpers close each real nested task before navigating. They do
+not click through the overlay or reload financial state.
 Full supplier browser acceptance is pending; isolated supplier
 evidence and per-ID limits remain indexed in [supplier joins](supplier-joins.md).
 No C17 rendered closure is inferred from the unit result.
