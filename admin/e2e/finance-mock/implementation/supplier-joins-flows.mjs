@@ -9,10 +9,11 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
       .getByRole('link', { name, exact: true }).click()
     await ready(name.toLowerCase())
   }
-  const supplier = async name => {
+  const supplier = async (name, destination = 'supplier') => {
     await menu('Suppliers')
     await page.getByLabel('Search suppliers', { exact: true }).fill(name)
     await page.getByRole('row').filter({ hasText: name }).click()
+    await ready(destination)
   }
   const receipt = async name => {
     await menu('Receipts')
@@ -220,10 +221,10 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   await supplier('OfficeLab')
   assert.match(await page.locator('[data-finance-screen="supplier"]').innerText(), /-£162.00/)
   await capture('supplier-credit-direction')
-  await supplier('Eurotrain')
+  await supplier('Eurotrain', 'supplier_eurotrain')
   await node('receipt-open:eurotrain').click()
   await node('button_1995').click()
-  await supplier('Eurotrain')
+  await supplier('Eurotrain', 'supplier_eurotrain')
   assert.match(await node('receipt-open:eurotrain').innerText(), /Ready/)
   await node('receipt-open:eurotrain').click()
   await ready('receipt_fx_ready')
@@ -255,7 +256,7 @@ export const supplierJoinFlows = async ({ page, button, ready, direct, start, da
   await button('Delete receipt').click()
   await node('button_393').click()
   assert.equal((await savedReceipt('office')).status, 'Deleted')
-  await supplier('Harbour Cafe')
+  await supplier('Harbour Cafe', 'supplier_cafe')
   await ready('supplier_cafe')
   await node('receipt-open:harbour').click()
   await ready('receipt_ready')

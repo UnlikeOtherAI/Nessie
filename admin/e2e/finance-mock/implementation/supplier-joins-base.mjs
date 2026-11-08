@@ -11,6 +11,7 @@ export const supplierJoinBase = async ({ page, button, ready, direct, start, cap
     await menu('Suppliers')
     await page.getByLabel('Search suppliers', { exact: true }).fill(name)
     await page.getByRole('row').filter({ hasText: name }).click()
+    await ready('supplier')
   }
   await start('Suppliers')
   await page.getByRole('row', { name: /OfficeLab/ }).click()
