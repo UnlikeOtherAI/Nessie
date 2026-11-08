@@ -48,7 +48,7 @@ export const financeTaskRoutes: Readonly<Record<string, FinanceTaskRoute>> = {
   invoice_line_removed: { kind: 'dialog', home: 'invoice_lines', review: 'L13' },
   invoice_015_cancel: { kind: 'dialog', home: 'invoice_issued', dismissId: 'button_1865', review: 'L15' },
   invoice_cancel: { kind: 'dialog', home: 'invoice', dismissId: 'button_1021', review: 'L15' },
-  invoice_credit: { kind: 'dialog', home: 'invoice_cancel', dismissId: 'button_1027', review: 'L15' },
+  invoice_credit: { kind: 'dialog', home: 'invoice_cancel', review: 'L15' },
   invoice_credit_review: { kind: 'dialog', home: 'invoice_credit', dismissId: 'button_1775', review: 'L15' },
   invoice_issue: { kind: 'dialog', home: 'invoice_draft', dismissId: 'button_970', review: 'L15' },
   invoice_pdf_request: { kind: 'dialog', home: 'invoice_preview', review: 'L15' },

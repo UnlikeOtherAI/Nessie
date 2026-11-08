@@ -8,11 +8,29 @@ import { initialFinanceRecords } from '../src/components/features/finance/financ
 import { financePresentation } from '../src/components/features/finance/mock-presentation'
 import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
 import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
+import { applyFinanceCommand } from '../src/components/features/finance/finance-transition'
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const assignments = read('../../docs/testing/finance-mock/completeness-20261107/layout/assignments.json')
 const desktop: Record<string, MockScreen> = read('../src/components/features/finance/data/desktop.json')
 const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
+
+test('the credit task keeps agent preparation as a workflow action and Back as dismissal', () => {
+  const state = read('../src/components/features/finance/data/manifest.json').defaults
+  const session = { state, fields: {}, savedFields: {}, records: initialFinanceRecords(), epoch: 0, menuScreen: 'overview' }
+  const task = financeTaskRoutes.invoice_credit!
+  const projected = projectFinanceRecords(desktop.invoice_credit!, 'invoice_credit', session, desktop)
+  const content = financePresentation(projected).content
+  const back = content[0]!.children!.find(node => node.id === 'button_7027')!
+  const dismiss = findFinanceTaskDismiss(content, session.state)
+    ?? findFinanceTaskControl(content, task.dismissId) ?? back
+  assert.equal(dismiss.id, 'button_7027')
+  const compact = financeTaskContent(content.slice(2), session.state, dismiss.id)
+  const prepare = compact.actions.find(node => node.id === 'button_1027')!
+  assert.ok(prepare)
+  assert.equal(applyFinanceCommand(session, { screen: 'invoice_credit', nodeId: prepare.id,
+    actions: prepare.interaction ?? [] }).destination, 'agent_credit')
+})
 
 test('projected home and Retail Cancel commands supply exactly the shared dismissal action', () => {
   const session = { state: {}, fields: {}, savedFields: {}, records: initialFinanceRecords(), epoch: 0, menuScreen: 'overview' }

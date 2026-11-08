@@ -30,7 +30,12 @@ verified the report request, source identity and actual CSV downloads, then
 found duplicate input IDs between retained background records and a selection
 dialog. Inactive backgrounds now namespace their input, label, help and error
 IDs; active field addresses remain stable. The replay asserts ID uniqueness
-and uses accessible checkbox labels. Full agent/download acceptance is pending.
+and uses accessible checkbox labels. At clean `9d63a5afad`, the normal accessible
+selection/category/cancel and receipt JSON/reference-CSV paths pass, confirming
+the field-ID repair. The longer journey then exposed an incorrect compact-task
+dismissal ID: Ask agent to prepare the credit had been registered as Cancel.
+That workflow action is retained in the footer; dismissal now uses authored
+Back. A focused regression covers both actions. Full agent acceptance is pending.
 The isolated worker's evidence is indexed in [agent exports](agent-exports.md),
 including its exact exercised revision and supported CSV/JSON byte profiles.
 
