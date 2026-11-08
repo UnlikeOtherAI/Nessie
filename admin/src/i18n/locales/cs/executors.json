@@ -197,7 +197,26 @@
     "more": "Načíst další konverzace",
     "actions": "Akce",
     "computerView": "Zobrazení počítače",
-    "monitor": "Sledování"
+    "monitor": "Sledování",
+    "t3": {
+      "noSources": "Zatím nemáte přístup k žádným zdrojům T3. Požádejte o něj pomocí Importovat historii.",
+      "sourceDetails": "Podrobnosti zdroje",
+      "views": "Zobrazení historie",
+      "active": "Aktivní",
+      "archive": "Archivované",
+      "back": "Zpět na seznam",
+      "retry": "Zkusit znovu",
+      "unavailable": "Historie není dostupná. Připojte tento počítač a zkuste to znovu.",
+      "denied": "Přístup k tomuto zdroji byl zamítnut nebo odvolán.",
+      "offline": "Tento počítač je offline. Připojte ho a zkuste to znovu.",
+      "stale": "Zdroj se změnil. Před pokračováním znovu načtěte seznam.",
+      "family": "Související vlákna",
+      "working": "Pracující",
+      "snoozed": "Odložené",
+      "settled": "Dokončené",
+      "empty": "V tomto zobrazení nejsou žádná vlákna.",
+      "older": "Načíst starší dokončená vlákna"
+    }
   },
   "retainedImport": {
     "review": {

@@ -196,7 +196,26 @@
     "more": "Charger d’autres sessions",
     "actions": "Actions",
     "computerView": "Vue de l’ordinateur",
-    "monitor": "Surveillance"
+    "monitor": "Surveillance",
+    "t3": {
+      "noSources": "Aucune source T3 n’est encore autorisée. Demandez l’accès avec Importer l’historique.",
+      "sourceDetails": "Détails de la source",
+      "views": "Vue de l’historique",
+      "active": "Actifs",
+      "archive": "Archivés",
+      "back": "Retour à la liste",
+      "retry": "Réessayer",
+      "unavailable": "L’historique est indisponible. Reconnectez cet ordinateur et réessayez.",
+      "denied": "L’accès à cette source a été refusé ou révoqué.",
+      "offline": "Cet ordinateur est hors ligne. Reconnectez-le et réessayez.",
+      "stale": "Cette source a changé. Rechargez la liste avant de continuer.",
+      "family": "Fils associés",
+      "working": "En cours",
+      "snoozed": "Reportés",
+      "settled": "Terminés",
+      "empty": "Aucun fil dans cette vue.",
+      "older": "Charger les anciens fils terminés"
+    }
   },
   "retainedImport": {
     "review": {

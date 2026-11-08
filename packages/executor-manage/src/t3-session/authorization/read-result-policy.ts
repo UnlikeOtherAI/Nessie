@@ -8,7 +8,8 @@ const refuse = (): never => { throw new T3EnvironmentError('T3_ENVIRONMENT_RESUL
  * This says nothing about runtime/lease readiness; the broker must bind those too.
  */
 const actorFiniteMethods = ['orchestration.getArchivedShellSnapshot', 'orchestration.getThreadFamily',
-  'orchestration.getThreadTitles', 'orchestration.getThreadProjection', 'orchestration.searchThread'] as const
+  'orchestration.getThreadTitles', 'orchestration.getThreadProjection', 'orchestration.searchThread',
+  'orchestration.getOlderSettledThreads', 'orchestration.shellSnapshot'] as const
 export const supportsT3ActorFiniteOperation = (method: string): method is typeof actorFiniteMethods[number] =>
   actorFiniteMethods.some(candidate => candidate === method)
 const requireThread = (request: T3OperationRequest, threadId: string): void => {
