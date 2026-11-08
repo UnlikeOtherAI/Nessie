@@ -193,6 +193,27 @@ try {
     await click('Choose existing receipt'); await wait('new_transaction_evidence_pick')
     await capture('new-evidence-picker')
 
+    await start('transaction_new')
+    await page.getByLabel('Payee or payer', { exact: true }).fill('Unsaved source cash')
+    await click('Manage receipt evidence'); await wait('new_transaction_evidence')
+    await click('Attach another original'); await wait('new_transaction_evidence_attach')
+    await page.locator('input[type=file]').setInputFiles({ name: 'Unsaved-evidence.png', mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', 'base64') })
+    await page.getByText(/^Unsaved-evidence\.png ·/).waitFor()
+    await page.getByText('Checking selected files…', { exact: true }).waitFor({ state: 'hidden' })
+    await click('Attach original'); await wait('new_transaction_evidence')
+    await capture('new-file-evidence-draft')
+    if (!base) {
+      await click('Return to transaction'); await wait('transaction_new')
+      assert.equal(await page.getByLabel('Payee or payer', { exact: true }).inputValue(), 'Unsaved source cash')
+      await click('Cancel transaction task'); await wait('transactions')
+      await page.getByLabel('Search transactions', { exact: true }).fill('OfficeLab')
+      await row('OfficeLab.*OL-1082'); await wait('transaction')
+      await screen('transaction').getByText('-£120.00', { exact: true }).waitFor()
+      assert.ok(!(await screen('transaction').innerText()).includes('Unsaved-evidence.png'))
+      flows.push({ width, name: 'actual source attachment remains in an unsaved task; Cancel preserves original cash evidence' })
+    }
+
     await start('reconcile_match')
     await page.getByRole('button', { name: /Review matching|Match remaining refund/ }).click()
     await wait('reconcile_ready')
@@ -212,9 +233,12 @@ try {
     if (!base) {
       await click('View original entry'); await wait('transaction')
       await screen('transaction').getByText('-£120.00', { exact: true }).waitFor()
+      await capture('original-later-correction', true)
       await row('Correct by ten'); await wait('transaction')
       await screen('transaction').getByText('£10.00', { exact: true }).waitFor()
       await capture('retained-correction-cash', true)
+      await click('View original cash entry'); await wait('transaction')
+      await screen('transaction').getByText('-£120.00', { exact: true }).waitFor()
       flows.push({ width, name: 'reconciled original preserved with separately inspectable £10 dated correction' })
     }
 
