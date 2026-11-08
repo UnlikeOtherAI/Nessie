@@ -1,7 +1,8 @@
 # Client profiles and native CRM schemas
 
-Clients → Businesses opens `/comms/businesses`. The directory reads every CRM
-team the person is entitled to see, with an explicit team filter for paging.
+Clients → Businesses opens `/comms/businesses`. The directory reads the selected team through its live membership and CRM
+permissions. An optional team filter must name that same selected team; it
+never widens the boundary to other memberships.
 Add business creates a record in the authenticated current team's DeepCRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
