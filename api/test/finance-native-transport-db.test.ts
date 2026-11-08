@@ -162,3 +162,24 @@ dbTest('canonical bounded series inventory uses current issuer view independentl
   assert.equal(read.json().data[0].id, f.series.seriesId)
   assert.equal(read.json().data[0].nextNumber, '1')
 })
+
+dbTest('UUID spelling cannot lose a committed response or change the original exact command hash', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  const app = appFor(f); t.after(() => app.close())
+  const command = { ...f.setup, ledgerId: f.setup.ledgerId.toUpperCase(), key: f.setup.key.toUpperCase() }
+  const response = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: command })
+  assert.equal(response.statusCode, 200)
+  const accepted = FinanceNativeMutationResultSchema.parse(response.json().data)
+  assert.equal(accepted.receipt.ledgerId, f.ledgerId)
+  assert.equal(accepted.receipt.key, f.setup.key)
+  assert.equal((await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: command }))
+    .json().data.replayed, true)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const recovered = await app.inject('/api/finance/native/operations/' + command.key
+    + '?ledgerId=' + command.ledgerId + '&action=issuer.configure')
+  assert.equal(recovered.statusCode, 200)
+  assert.deepEqual(recovered.json().data.receipt, accepted.receipt)
+  const changed = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  assert.equal(changed.statusCode, 409)
+  assert.equal(changed.json().error.code, 'FINANCE_NATIVE_OPERATION_COLLISION')
+})

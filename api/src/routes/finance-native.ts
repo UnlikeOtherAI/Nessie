@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { FinanceNativeSettlementRecordSchema } from '@nessie/schemas'
+import { FinanceNativeSettlementRecordSchema, sameFinanceNativeId } from '@nessie/schemas'
 import { FinanceNativeSettlementReviewSchema } from '@nessie/schemas/finance-native-settlement'
 import { createFinanceNativeReviewedServices } from './finance-native-composition.js'
 import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportContextSchema,
@@ -84,8 +84,9 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
     return protect([{ resourceType: requirement.resourceType, action: 'view' }], async () => {
       const result = output(FinanceNativeRecoveredOperationSchema,
         await services.recoverFinanceNativeOperation(deps.prisma, actor, { ...query, ...params }))
-      if (result.receipt && (result.receipt.key !== params.key || result.receipt.action !== query.action
-        || result.receipt.ledgerId !== query.ledgerId)) throw new FinanceNativeTransportUnavailable()
+      if (result.receipt && (!sameFinanceNativeId(result.receipt.key, params.key)
+        || result.receipt.action !== query.action
+        || !sameFinanceNativeId(result.receipt.ledgerId, query.ledgerId))) throw new FinanceNativeTransportUnavailable()
       return result
     })
   }))

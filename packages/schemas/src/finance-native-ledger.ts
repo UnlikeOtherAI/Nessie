@@ -8,6 +8,8 @@ const sequenceValue = (value: string): bigint => /^[1-9][0-9]{0,18}$(?![\s\S])/.
 
 export const FINANCE_NATIVE_LEDGER_CONTRACT_VERSION = 1 as const
 export const FinanceNativeIdSchema = z.string().uuid()
+/** PostgreSQL UUID identity is case-insensitive; command commitments still retain exact text. */
+export const sameFinanceNativeId = (left: string, right: string): boolean => left.toLowerCase() === right.toLowerCase()
 export const FinanceNativeHashSchema = z.string().regex(/^[a-f0-9]{64}$(?![\s\S])/)
 export const FinanceNativeSequenceSchema = z.string().regex(/^[1-9][0-9]{0,18}$(?![\s\S])/)
   .refine(value => sequenceValue(value) <= 9223372036854775807n, 'Sequence exceeds PostgreSQL bigint')
