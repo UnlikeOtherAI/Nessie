@@ -5,6 +5,7 @@ import { prepareActorHumanAuthority } from '@nessie/runtime'
 import { privateAssignmentFixture } from './private-assignment-fixture.js'
 import { setPrivateAssignment, removePrivateAssignment } from '../src/executor-private-assignments.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from '../src/executor-private-session-owner.js'
+import { prepareExecutorAccessChange } from '../src/executor-access-changes.js'
 
 if (!process.env.DATABASE_URL) throw new Error('PRIVATE_REFERENCE_REQUIRES_ISOLATED_DATABASE')
 
@@ -102,13 +103,20 @@ test('null-team placement executor_id moves invalidate the OLD computer and rest
     await f.raw.executorTeamAccess.create({ data: { executorId: first.id, teamId: f.teamId, everyone: false } })
     const grant = await f.raw.executorPrivateAssignment.create({ data: { executorId: first.id,
       principalKind: 'user', userId: f.ownerId, userUoaSubject: f.subjects.get(f.ownerId), role: 'admin' } })
+    const prepared = await prepareExecutorAccessChange(f.prisma, f.owner, { executorId: first.id,
+      change: { kind: 'private_assignment', action: 'set',
+        assignment: { principalKind: 'user', userId: f.memberId, role: 'use' } } }, await f.people(f.owner))
     await f.raw.executorTeamAccess.update({ where: { executorId: first.id }, data: { executorId: second.id } })
     assert.ok((await f.raw.executorPrivateAssignment.findUniqueOrThrow({ where: { id: grant.id } })).invalidatedAt)
+    assert.equal((await f.raw.executorContinuation.findUniqueOrThrow({ where: { id: prepared.accessChangeId } }))
+      .status, 'rejected', 'OLD placement loses its prepared authority along with the active grant')
     await f.raw.executorTeamAccess.update({ where: { executorId: second.id }, data: { executorId: first.id } })
     assert.ok((await f.raw.executorPrivateAssignment.findUniqueOrThrow({ where: { id: grant.id } })).invalidatedAt)
     await f.raw.executorTeamAccess.delete({ where: { executorId: first.id } })
     await f.raw.executorTeamAccess.create({ data: { executorId: first.id, teamId: f.teamId, everyone: false } })
     assert.ok((await f.raw.executorPrivateAssignment.findUniqueOrThrow({ where: { id: grant.id } })).invalidatedAt)
+    assert.equal((await f.raw.executorContinuation.findUniqueOrThrow({ where: { id: prepared.accessChangeId } }))
+      .status, 'rejected')
   } finally { await f.cleanup() }
 })
 
