@@ -35,9 +35,8 @@ export const projectReceiptLines = (source: MockScreen, id: string, session: Fin
     if (id === 'receipt_line_new') {
       if (node.component === 'heading' && node.props?.level === 1) return { ...node, props: { ...node.props,
         textKey: existing ? 'receiptLines.edit' : 'receiptLines.add' } }
-      if (node.id === 'grid_339' && existing) return { ...node, children: [...node.children ?? [],
-        field('input_327', 'Net amount')] }
-      if (node.id === 'select_340' && existing) return field('input_328', 'Tax rate')
+      if (node.id === 'select_340' && existing) return { id: 'receipt-line-tax-details', component: 'grid',
+        props: { columns: 2 }, children: [field('input_327', 'Net amount'), field('input_328', 'Tax rate')] }
       if (node.id === 'input_338') return { ...node, props: { ...node.props,
         labelSuffix: ` · ${currency.slice(0, 3)}` } }
       return node
