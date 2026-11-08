@@ -35,6 +35,10 @@ explicit entity metadata and the authored receipt marker. `financeHeaderAction`
 assigns typed action icons/translation keys by structural node identity. New
 actions use plus, intake uses upload, originals use eye/download and
 reconciliation uses checklist. Unknown navigation actions use arrow-right.
+An owning projection can supply the typed `MockNode.headerAction` metadata
+when it promotes an action into the shared header: create/upload/open/download,
+edit/save/archive/delete/retry. Structural translation keys also identify
+existing original-file controls. Neither behavior reads translated label text.
 Generic source-header Ask agent duplicates are omitted; financial workflow
 actions and the shared Help/global assistant remain owned by their existing
 components. Oak & Co uses the existing IdentityTile and its already-held name.
@@ -71,6 +75,7 @@ Shared integration hunks to preserve:
    an opt-in preference-refusal response in the ordinary entry fixture.
 7. Finance verification guide and focused-gates signposts. No root delivery
    ledger, historical audit probe or another worker's domain was rewritten.
+8. `mock-types.ts`: one optional typed `headerAction` field for owning projections.
 
 ## Findings and evidence
 
