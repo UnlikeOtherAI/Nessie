@@ -6,6 +6,8 @@ When designing or building UI in the admin or Nessie, consult [the UI design ski
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
+Original T3 detail host lifetime, finite page-tool registration and retained-source subscription limits follow [finite page reads](docs/testing/t3-finite-read-webmcp.md).
+
 
 ## Rule zero — a capability is not done until a person can reach it
 
