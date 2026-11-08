@@ -89,6 +89,7 @@ export const ExecutorConversation = ({
         onClick={() => setMessage(sentText)}>{t('chat.restore')}</button> : null}
     </>} />
     {canInteract && (sendKind || conversation.canInterrupt) ? <form className="grid gap-2"
+      data-session-composer="true" data-session-action-blocked={blocked ? 'true' : 'false'}
       onSubmit={(event) => {
       event.preventDefault()
       if (sendKind && message.trim() && !blocked) send(sendKind)
