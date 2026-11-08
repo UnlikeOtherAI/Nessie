@@ -42,6 +42,7 @@ const CrmRecordPickerBody = ({
   const source = catalog.data
   const matchesScope = source?.teamId === scope.teamId && source.provider === scope.provider
     && (!scope.authorityId || source.authorityId === scope.authorityId)
+    && (!scope.authorityVersion || source.authorityVersion === scope.authorityVersion)
   const options = matchesScope ? source.objects.filter((object) => targets.includes(object.id)) : []
   const [selectedObject, setObject] = useState('')
   const [search, setSearch] = useState('')
@@ -59,7 +60,13 @@ const CrmRecordPickerBody = ({
   // Directory reads are selected-team reads; never reinterpret a cached row under a new namespace.
   const records = list.items.filter((record) => record.teamId === scope.teamId
     && record.provider === scope.provider && record.objectId === objectId
-    && record.authorityId === source?.authorityId)
+    && record.authorityId === source?.authorityId && record.authorityVersion === source?.authorityVersion)
+    .map((record) => {
+      const object = options.find((candidate) => candidate.id === record.objectId)
+      return { ...record, values: Object.fromEntries(Object.entries(record.values)
+        .filter(([key]) => !record.redactedKeys.includes(key))),
+      displayName: object && record.redactedKeys.includes(object.nameField) ? record.id : record.displayName }
+    })
   return open ? (
     <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={catalog}>
       {() => (

@@ -252,3 +252,45 @@ test('a late old-team read cannot populate a new team picker', async () => {
     assert.equal(ui.buttons('New team client').length, 1)
   } finally { await ui.close() }
 })
+
+
+test('primary-redacted labels and values never reach the shared picker DOM or selection callback', async () => {
+  const ui = await mount(() => directory([record('permitted-native-id', company.id, {
+    displayName: 'Hidden primary name', values: { name: 'Hidden primary name' }, redactedKeys: ['name'],
+  })]))
+  const selected: CrmRecordSelection[] = []
+  try {
+    await ui.render(ui.picker(next => selected.push(next)))
+    await ui.waitFor(() => ui.buttons('permitted-native-id').length === 1)
+    assert.equal(ui.dom.window.document.body.textContent?.includes('Hidden primary name'), false)
+    await ui.click('permitted-native-id')
+    assert.equal(selected[0]?.record.displayName, 'permitted-native-id')
+    assert.deepEqual(selected[0]?.record.values, {})
+    assert.equal(JSON.stringify(selected).includes('Hidden primary name'), false)
+  } finally { await ui.close() }
+})
+
+test('same-authority revision changes cannot reuse or select cached directory rows', async () => {
+  let complete!: (page: Directory) => void
+  const next = new Promise<Directory>(resolve => { complete = resolve })
+  let reads = 0
+  const ui = await mount(() => ++reads === 1 ? directory() : next)
+  const selected: CrmRecordSelection[] = []
+  try {
+    await ui.render(ui.picker(value => selected.push(value)))
+    await ui.waitFor(() => ui.buttons('Harbour Studio').length === 2)
+    ui.setCatalog({ ...catalog, authorityVersion: '2', schemaVersion: 'schema-2' })
+    await act(async () => { await ui.client.invalidateQueries({ queryKey: ['comms-crm', 'catalog'] }) })
+    await ui.waitFor(() => ui.requests.length === 2)
+    assert.equal(ui.buttons('Harbour Studio').length, 0, 'old cache cannot paint under catalog revision two')
+    await act(async () => complete(directory([record('current', company.id,
+      { authorityVersion: '2', displayName: 'Current client' })])))
+    await ui.waitFor(() => ui.buttons('Current client').length === 1)
+    await ui.click('Current client')
+    assert.equal(selected[0]?.scope.authorityVersion, '2')
+    await ui.render(ui.picker(() => assert.fail('Stale explicit scope'),
+      { scope: { ...scope, authorityId: 'authority', authorityVersion: '1' } }))
+    await ui.flush()
+    assert.equal(ui.buttons('Current client').length, 0)
+  } finally { await ui.close() }
+})
