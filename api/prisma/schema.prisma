@@ -7675,6 +7675,8 @@ model ExecutorHostSession {
   /// Server observation time, used only to reject adoption of pre-existing unknown rows.
   firstObservedAt  DateTime? @map("first_observed_at")
   requestedUntil   DateTime @map("requested_until")
+  viewOrigin       Json?    @map("view_origin")
+  viewAuthority    Json?    @map("view_authority")
   capturedAt       DateTime? @map("captured_at")
   screenCiphertext String?  @map("screen_ciphertext")
   conversationCiphertext String? @map("conversation_ciphertext")
@@ -16685,6 +16687,7 @@ model ExecutorSessionAction {
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
   origin Json
+  sessionAuthority Json? @map("session_authority")
   kind String
   fingerprint String
   payloadCiphertext String? @map("payload_ciphertext")

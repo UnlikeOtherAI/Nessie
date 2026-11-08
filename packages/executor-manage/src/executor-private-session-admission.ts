@@ -5,6 +5,8 @@ import { decryptExecutorCommandJson, executorCommandDigest } from './executor-co
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner,
   type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import { executorCodingSessionOwnerKey, reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
+import { createHash } from 'node:crypto'
+import { ExecutorManagedSessionEvidenceSchema, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 
 type Prepared = { commandId: string; actor: AuthorizedActionContext; owner: PreparedExecutorPrivateSessionOwner }
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value)
@@ -50,12 +52,14 @@ export const admitExecutorSessionStart = async (
   try { body = JSON.parse(text) } catch { return }
   if (!record(body) || typeof body.sessionId !== 'string'
     || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(body.sessionId)) return
+  const proof = ExecutorManagedSessionEvidenceSchema.safeParse(body.startEvidence)
+  if (!proof.success || proof.data.sessionId !== body.sessionId || proof.data.executorId !== executorId
+    || proof.data.originalOwnerGeneration !== original.generationId || proof.data.ownerKey !== ownerKey
+    || proof.data.startCommandId !== commandId || body.startPhase !== 'request_and_host_created') return
+  const evidenceDigest = createHash('sha256').update(executorManagedSessionEvidenceInput(proof.data)).digest('hex')
+  if (proof.data.evidenceDigest !== evidenceDigest) return
   const accepted = { executorId, sessionId: body.sessionId, ownerKey, generationId: original.generationId,
-    commandId, evidenceDigest: executorCommandDigest({
-      commandId, bindingId: command.bindingId, operationKey: command.binding.operationKey,
-      createdAt: command.createdAt.toISOString(), acknowledgedAt: command.acknowledgedAt?.toISOString(),
-      generationId: original.generationId, sessionId: body.sessionId, ownerKey, tool: 'session_start',
-    }) }
+    commandId, evidenceDigest }
   const previous = await tx.executorPrivateSessionAdmission.findFirst({ where: { OR: [
     { commandId }, { executorId, sessionId: body.sessionId },
   ] } })

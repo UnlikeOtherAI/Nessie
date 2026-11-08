@@ -7,6 +7,25 @@ tools remain the owning surfaces and doorways; this change adds no UI.
 
 ## Bridge target correction in progress
 
+Recovery on Maxis uses the exclusive `t3-8c00bf26` checkout and private/public
+`t3/t03c-session-custody` branches. All 12 private and 15 public snapshot files
+matched the preserved manifest's byte counts and SHA-256 values before copying.
+The failed checkout and recovery snapshot remain untouched. Draft migration
+`04000` is still uncommitted pending qualification.
+
+The in-progress finite authority route now covers command execution/publication,
+captured viewer requester leases and actual action origins. Viewer requests
+record stable requester references, their deadline and original exact session
+selection; they do not store UOA profiles or grant control. Final frame intake
+reconsumes the same lease. Command results are checked before persistence and
+again before worker delivery; bound command image sidecars are refused.
+
+Nessie must expose exactly the same sessions in exactly the same ordering as
+T3 on each individual machine. The managed-only selection is not catalog parity.
+Legacy admission gaps remain unresolved work, never permission to claim a
+silently filtered catalog complete. Importer and parity harness work remain
+outside this custody implementation.
+
 The independent [T03C source review](../reviews/2026-11-08-t03c-original-custody-source-review.md)
 found that computer-generation checks still allowed the MCP bridge to read
 unknown external or same-key managed history. Raw results were persisted before
