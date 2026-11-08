@@ -137,7 +137,8 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
         ? ' items-start' : ''}` : 'grid min-w-0 gap-5'}
       style={Number(props.columns) > 2
         ? { gridTemplateColumns: `repeat(${Number(props.columns)}, minmax(0, 1fr))` } : undefined}>{children}</div>
-    case 'table': return <FinanceTable node={node} props={props} />
+    case 'table': return <FinanceTable node={node} props={props}
+      renderNodes={nodes => <MockNodes nodes={nodes} runtime={runtime} />} />
     case 'tab_bar': {
       const tabs = props.tabs as { label: string; route: string; active?: boolean }[]
       return <TabBar ariaLabel={tabs.map(tab => tab.label).join(' · ')}

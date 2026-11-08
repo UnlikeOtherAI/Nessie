@@ -482,5 +482,25 @@
     "reviewAmount": "Zkontrolovat opravenou částku",
     "checkAmount": "Zkontrolovat částku",
     "savedAmount": "Uložená částka: {{amount}}. Opravte zadanou částku; nic se automaticky nezaokrouhluje."
+  },
+  "scanRecovery": {
+    "position": "Pořadí",
+    "page": "Strana",
+    "actions": "Akce",
+    "supplier": "Dodavatel",
+    "reference": "Číslo dokladu",
+    "date": "Datum dokladu",
+    "net": "Základ daně",
+    "tax": "Daň",
+    "total": "Celkem",
+    "category": "Kategorie",
+    "due": "Datum splatnosti",
+    "source": "Aktuální originál",
+    "transaction": "Transakce",
+    "unlinked": "Žádná propojená transakce",
+    "linked": "Transakce je propojena",
+    "paperReview": "Soubor Locked_invoice.pdf zůstává zašifrovaný; údaje byly ověřeny podle papírového dokladu.",
+    "currentSource": "Aktuální zdroj: {{filename}}. Soubor Damaged_scan.pdf zůstává původním zdrojem tohoto dokladu v historii; opakované zpracování používá stejný doklad a zachovává zadané údaje.",
+    "replacementSource": "Aktuální zdroj: {{filename}}. Soubor {{original}} zůstává v historii zdrojů tohoto dokladu. Údaje zkontrolujte ručně podle originálu."
   }
 }

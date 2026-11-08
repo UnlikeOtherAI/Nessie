@@ -482,5 +482,25 @@
     "reviewAmount": "Revisar importe corregido",
     "checkAmount": "Revisar importe",
     "savedAmount": "Importe guardado: {{amount}}. Corrija el importe introducido; no se redondea nada automáticamente."
+  },
+  "scanRecovery": {
+    "position": "Orden",
+    "page": "Página",
+    "actions": "Acciones",
+    "supplier": "Proveedor",
+    "reference": "Referencia",
+    "date": "Fecha del documento",
+    "net": "Base imponible",
+    "tax": "Impuesto",
+    "total": "Total",
+    "category": "Categoría",
+    "due": "Fecha de vencimiento",
+    "source": "Original actual",
+    "transaction": "Transacción",
+    "unlinked": "Ninguna transacción vinculada",
+    "linked": "Transacción vinculada",
+    "paperReview": "Locked_invoice.pdf sigue cifrado; los datos se han comprobado con el documento en papel.",
+    "currentSource": "Fuente actual: {{filename}}. Damaged_scan.pdf se conserva como fuente inicial de este documento en el historial; los nuevos intentos reutilizan el mismo documento y mantienen los valores introducidos.",
+    "replacementSource": "Fuente actual: {{filename}}. {{original}} se conserva en el historial de fuentes de este documento. Comprueba manualmente los datos con el original."
   }
 }

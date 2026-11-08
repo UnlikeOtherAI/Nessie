@@ -482,5 +482,25 @@
     "reviewAmount": "Review corrected amount",
     "checkAmount": "Check amount",
     "savedAmount": "Saved amount: {{amount}}. Correct the entered amount; nothing is rounded automatically."
+  },
+  "scanRecovery": {
+    "position": "Position",
+    "page": "Page",
+    "actions": "Actions",
+    "supplier": "Supplier",
+    "reference": "Reference",
+    "date": "Document date",
+    "net": "Net amount",
+    "tax": "Tax amount",
+    "total": "Total",
+    "category": "Category",
+    "due": "Due date",
+    "source": "Current original",
+    "transaction": "Transaction",
+    "unlinked": "No transaction linked",
+    "linked": "Transaction linked",
+    "paperReview": "Locked_invoice.pdf remains encrypted; reviewed against paper.",
+    "currentSource": "Current source: {{filename}}. Damaged_scan.pdf remains this document’s historical original; retries reuse the same document and keep entered values.",
+    "replacementSource": "Current source: {{filename}}. {{original}} remains in this document’s source history. Review the details manually against the original."
   }
 }

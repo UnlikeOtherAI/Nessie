@@ -21,7 +21,8 @@ export const startBusinessServer = async ({ plugins = [], cacheName = 'business-
       replacement: resolve(REPO_ROOT, path) })), { find: /^@nessie\/executor-protocol\/(.+)$/,
       replacement: `${protocol}/$1.ts` }] },
     optimizeDeps: { entries: ['e2e/finance-mock/index.html'] },
-    plugins: [...plugins, ...immutableRevision ? [{ name: 'immutable-finance-base', enforce: 'pre', load(id) {
+    plugins: [...plugins, ...immutableRevision ? [{ name: 'immutable-finance-base', enforce: 'pre',
+      configResolved(config) { config.server.watch = null }, load(id) {
       const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
       if (path.startsWith('admin/src/components/features/finance/') && /\.(?:tsx?|json)$/.test(path)
         || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
@@ -31,7 +32,7 @@ export const startBusinessServer = async ({ plugins = [], cacheName = 'business-
         return pinned.get(path)
       }
     } }] : []],
-    server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1', ...immutableRevision ? { watch: null } : {} },
+    server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
   })
   await server.listen()
   return server

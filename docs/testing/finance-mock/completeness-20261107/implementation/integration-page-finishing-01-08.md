@@ -33,8 +33,12 @@ Both receipts record no runtime errors or API requests. Root inspected the saved
 Retail account/receipt facts on desktop and phone, USD editing and the short
 phone card-limit error. Evidence stays outside Git under
 `D:/BuildArtifacts/nessie/finance-completeness-20261107/page-finishing`, in
-`01-home-access` and `08-accounts`. The separate actual-base account replay is
-still running and is not yet claimed here.
+`01-home-access` and `08-accounts`. The separate actual-base account replay
+completed but received HMR events during later integration, so it is not
+accepted as matching screenshot evidence. The immutable fixture now disables
+watching in Vite's resolved configuration; passing `watch: null` through merged
+configuration had retained the ordinary polling watcher. A stable recapture is
+required. Ordinary development and final-source verification retain hot reload.
 
 Recovered test runners needed the real shared RowList button, explicit task
 dialog names alongside the page assistant, and the actual post-restore account
