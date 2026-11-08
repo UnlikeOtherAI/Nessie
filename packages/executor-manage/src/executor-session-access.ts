@@ -8,6 +8,7 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -46,7 +47,7 @@ export const sessionAccessWhere = async (
   if (!role || (actor.actionContext.uoaIdentity && !await executorHumanSharingScope(prisma, actor))) {
     return { sessionId: { in: [] } }
   }
-  return sessionGrantWhere(prisma, { ...actor.tenant, userId })
+  return sessionGrantWhere(prisma, { ...actor.tenant, userId }, actor)
 }
 
 /**
@@ -56,12 +57,24 @@ export const sessionAccessWhere = async (
  */
 export const sessionGrantWhere = async (
   prisma: Client, viewer: { userId: string; organizationId: string; teamId?: string | null },
+  actor?: AuthorizedActionContext,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   const userId = viewer.userId
   const team = await executorInSelectedTeamWhere(prisma, viewer)
   const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
     select: { externalOrgId: true } })
-  if (!organization) return { sessionId: { in: [] } }
+  if (!organization || (organization.externalOrgId !== null
+    && (!organization.externalOrgId || organization.externalOrgId !== organization.externalOrgId.trim()))) {
+    return { sessionId: { in: [] } }
+  }
+  // Internal recipients have no admission carrier. This stable reference lookup
+  // shapes their product grant only; final disclosure still needs the recipient's admission.
+  const reference = !actor && organization.externalOrgId !== null
+    ? await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } }) : null
+  const humanAssignment = actor ? executorHumanAssignmentWhere(userId, actor) : {
+    principalKind: 'user' as const, userId, invalidatedAt: null, userUoaSubject: reference?.uoaSub ?? null,
+    user: { uoaSub: reference?.uoaSub ?? null },
+  }
   // A bound grant cannot follow a computer into another owner's custody or team.
   // Legacy grants with no provenance require explicit renewal, never a backfill
   // from today's owner/team. Local-only installations keep their original grants.
@@ -88,7 +101,7 @@ export const sessionGrantWhere = async (
     },
     OR: [
       { executor: { pairingOwnerUserId: userId, privateAssignments: {
-        some: { principalKind: 'user', userId, role: 'admin' },
+        some: { ...humanAssignment, role: 'admin' },
       } } },
       { ownerKey: { not: EXISTING_CODING_SESSION_OWNER_KEY }, AND: [shared] },
     ],
@@ -114,4 +127,3 @@ export const requireHostSession = async (
   if (!row || (ownerOnly && !canShare)) throw sessionNotFound()
   return { row, canShare }
 }
-
