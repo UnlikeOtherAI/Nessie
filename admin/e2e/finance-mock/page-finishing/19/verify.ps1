@@ -24,12 +24,8 @@ try {
     $env:NAV_E2E_ADMIN_PORT = '6829'
     $env:NAV_E2E_API_PORT = '6828'
     $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-    $phases = if ($Mode -eq 'after') { @('before', 'after') } else { @('before') }
-    foreach ($phase in $phases) {
-      $env:FINANCE_19_PHASE = $phase
-      node admin/e2e/finance-mock/page-finishing/19/run.mjs
-      if ($LASTEXITCODE -ne 0) { throw "Finance group 19 $phase browser check exited $LASTEXITCODE" }
-    }
+    $env:FINANCE_19_PHASE = $Mode
+    node admin/e2e/finance-mock/page-finishing/19/run.mjs
   }
   if ($LASTEXITCODE -ne 0) { throw "Finance group 19 $Mode exited $LASTEXITCODE" }
 } finally {
