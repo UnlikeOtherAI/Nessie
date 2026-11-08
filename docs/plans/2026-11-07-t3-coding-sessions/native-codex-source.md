@@ -29,7 +29,7 @@ shared registries and the private executor pin. The focused-gates guide links
 that public task without registering an unbound private runtime. No pin
 advancement is included.
 
-The public source head is `d5a3b0c0606da3a0c469d2f179d07b2af8f37a72` on
+The public source head is `0b6d66bfc01140a1cc161e0ee98a8810646eff3d` on
 `t3/codex-history-source-adapter`. Its twelve authored cases are unrun.
 
 Qualification requested: frozen script-disabled public setup, normal scoped
