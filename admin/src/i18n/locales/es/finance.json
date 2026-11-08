@@ -171,5 +171,40 @@
     "receiptEvidence": "Justificantes de la transacción",
     "draftEvidenceHelp": "Estos justificantes pertenecen al borrador de la transacción. Guarda la transacción para confirmar la asociación.",
     "evidenceHelp": "Archivos originales de este justificante. Los importes se muestran en la transacción."
+  },
+  "collections": {
+    "transactions": "Transacciones",
+    "selectRecord": "Seleccionar",
+    "filterSummary": "Filtros: {{criteria}}",
+    "selected": "{{count}} seleccionados. Solo cambiarán los registros seleccionados.",
+    "review": "{{count}} seleccionados → {{category}}. Revise cada registro antes de aplicar.",
+    "apply": "Aplicar cambios",
+    "resultTitle": "Cambios de categoría",
+    "result": "{{updated}} actualizados; {{unchanged}} sin cambios.",
+    "askSelected": "Consultar sobre los recibos seleccionados",
+    "unreconciled": "Sin conciliar",
+    "missing": "Falta el recibo",
+    "selection": "Seleccione al menos un registro disponible.",
+    "category": "Elija una categoría de gastos activa.",
+    "date": "Introduzca una fecha válida.",
+    "range": "El inicio no puede ser posterior al final.",
+    "amount": "Introduzca un importe no negativo con la precisión decimal de la moneda.",
+    "option": "Elija una opción disponible.",
+    "tagsRetained": "{{reference}} · etiquetas conservadas: {{tags}}",
+    "tags": "Etiquetas: {{tags}}",
+    "target": {
+      "eligible": "{{name}}: listo para aplicar.",
+      "changed": "{{name}}: cambió desde la revisión; sin cambios.",
+      "deleted": "{{name}}: eliminado; sin cambios.",
+      "locked": "{{name}}: conciliado; vuelva a abrir el extracto antes de corregir.",
+      "allocated": "{{name}}: asignado; revise la asignación del pago antes de corregir.",
+      "archived": "{{name}}: cuenta archivada; sin cambios.",
+      "split": "{{name}}: categorías divididas; utilice su editor de distribución.",
+      "conflict": "{{name}}: resuelva primero el conflicto guardado.",
+      "updated": "{{name}}: categoría guardada.",
+      "kind": "{{name}}: utilice su editor para cambiar la categoría de esta transacción.",
+      "same": "{{name}}: la categoría ya coincide; sin cambios."
+    },
+    "editSelected": "Revisar registros seleccionados"
   }
 }

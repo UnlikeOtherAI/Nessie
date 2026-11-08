@@ -4,6 +4,7 @@ import { initialFinanceCategories, initialFinanceSettings, type FinanceSettings 
 import { initialReceiptDomain, type ReceiptDomain } from './receipt-model'
 import { initialBusinessRecords, businessSeedMovements, type BusinessRecords } from './business-model'
 import { initialLedgerRecords, seededFinanceMovements, type LedgerRecords } from './ledger-model'
+import { initialFinanceCollections, type FinanceCollections } from './collection-model'
 
 export type FinanceCategory = {
   id: string; name: string; kind: string; parent: string; archived: boolean; replacementId?: string
@@ -19,6 +20,7 @@ export type FinanceMovement = {
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
+  collections: FinanceCollections
   receipts: ReceiptDomain
   categories: FinanceCategory[]
   movements: Record<string, FinanceMovement>
@@ -34,6 +36,7 @@ export type FinanceTransition = { session: FinanceSession; destination?: string 
 export type FinanceCommand = { screen: string; nodeId?: string; actions: MockAction[]; businessListRoute?: string }
 
 export const initialFinanceRecords = (): FinanceRecords => ({
+  collections: initialFinanceCollections(),
   receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
   movements: Object.fromEntries(Object.entries(businessSeedMovements())
     .map(([id, row]) => [id, structuredClone(seededFinanceMovements.find(seed => seed.id === id) ?? row)])), rates: [],
