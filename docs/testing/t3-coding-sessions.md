@@ -194,3 +194,21 @@ supported read path with no delivery/visited side effects and qualified privacy
 before traversing all personal transcripts. No new pairing, secret access,
 provider start/stop, message send or local DB copy was attempted. Full P03–P05,
 P08–P09, P15–P17, P19, P22–P25, P28 and P36–P38 acceptance remains open.
+
+## Historical privacy comparison candidate
+
+The [historical-question correction](../../executor/docs/historical-question-privacy.md)
+is source-only until the registered original-engine gate passes. Compare exact
+session identities, catalog/item/question ordering and graph edges first. Allow
+only its enumerated field-level privacy differences, distinguishing explicit
+`[REDACTED]` from `[WITHHELD:UNKNOWN_QUESTION_PRIVACY]`. Neither marker authorizes
+skipping a session or declaring full-fidelity history. The typed known-public
+question/answer fields remain exact; mixed opaque tool/message copies have the
+documented aggregate redaction. Inert attachment IDs/types/sizes/order remain,
+with byte delivery still independently unbound.
+
+The registered public importer gate adds `historical-questions.test.mjs` to its
+existing actual-engine destination/replay/cache/export/refresh cases. Tiny
+parser checks and authored tests do not qualify this candidate. Currentness,
+source fingerprints, frozen-legacy behavior and original-human/physical-source
+admission requirements remain unchanged.
