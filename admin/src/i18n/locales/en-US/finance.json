@@ -212,7 +212,7 @@
   },
   "evidence": {
     "title": "Choose an existing file",
-    "explanation": "Choose a file from a source you can currently read. Adding a reference keeps its original access rules.",
+    "explanation": "Preview a file from a source you can currently read, then link the exact file. Its original access rules still apply.",
     "source": "Source",
     "chooseSource": "Choose a source",
     "search": "Search filenames",
@@ -226,13 +226,21 @@
     "resultCount_one": "{{count}} available file",
     "resultCount_other": "{{count}} available files",
     "checking": "Checking this file’s access…",
-    "selectionFailed": "This file is no longer available. Check the source and try again.",
+    "selectionFailed": "This file is no longer available to you. Open the source to check access, or choose another file.",
     "chooseFile": "Choose existing file",
     "chooseTicket": "Choose a ticket",
-    "ticketHint": "Choose a ticket you can read, then select one of its stored files.",
+    "ticketHint": "Choose a ticket you can read, then preview one of its stored files.",
     "noTickets": "No tickets found.",
     "noTicketFiles": "This ticket has no stored files you can link.",
     "ticketBatch": "{{title}} · files {{start}}–{{end}}",
-    "removeLink": "Remove link"
+    "removeLink": "Remove link",
+    "previewFile": "Preview file",
+    "previewNamed": "Preview file {{name}} ({{mime}}, {{bytes}} bytes)",
+    "linkFile": "Link this file",
+    "openSource": "Open source",
+    "sourceLabel": "Source: {{label}}",
+    "metadataDenied": "You don’t currently have access to this linked file. The link is kept on the draft.",
+    "downloadFailed": "The file could not be downloaded. Your draft and file link are unchanged.",
+    "previewRequired": "Preview this file before linking. If it cannot be previewed, open the source or choose another file."
   }
 }

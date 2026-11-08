@@ -1,4 +1,6 @@
-import { FinanceDraftEvidencePageSchema, type FinanceDraftEvidencePage,
+import { TaskDetailRecordSchema, TaskAttachmentListSchema, FinanceDraftEvidenceSourceSchema,
+  FinanceDraftFileMetadataSchema, type FinanceDraftEvidenceSource, FinanceDraftEvidencePageSchema,
+  type FinanceDraftEvidencePage,
   type FinanceDraftEvidenceQuery } from '@nessie/schemas'
 import type { ApiClient } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -22,4 +24,24 @@ export const useFinanceDraftEvidence = (request: FinanceDraftEvidenceQuery | nul
     if (!request) throw new Error('Finance evidence source missing')
     return readFinanceDraftEvidence(api, request, scope)
   }, Boolean(request))
+}
+
+/** Labels and ticket references come from the canonical human reader, never the attachment name. */
+export const readFinanceEvidenceTicket = async (api: ApiClient, ticketId: string, organizationId: string) => {
+  const task = TaskDetailRecordSchema.parse(await api.get('/api/tasks/' + ticketId))
+  const result = TaskAttachmentListSchema.parse(await api.get('/api/tasks/' + ticketId + '/attachments'))
+  if (task.id !== ticketId || task.organizationId !== organizationId
+    || result.attachments.some(file => file.taskId !== ticketId)) throw new Error('Evidence source changed')
+  return { task, ids: result.attachments.filter(file => !file.removed
+    && (!file.external || file.external.status === 'stored')).map(file => file.id) }
+}
+export const financeEvidencePreviewPath = (source: FinanceDraftEvidenceSource, attachmentId: string) =>
+  '/api/finance/drafts/evidence/' + source.kind + '/' + source.id + '/files/' + attachmentId
+
+export const readLinkedFinanceEvidence = async (api: ApiClient, draftId: string, attachmentId: string) => {
+  const base = '/api/finance/drafts/' + draftId + '/files/' + attachmentId
+  const file = FinanceDraftFileMetadataSchema.parse(await api.get(base + '/metadata'))
+  if (file.id !== attachmentId) throw new Error('Finance file identity mismatch')
+  const source = FinanceDraftEvidenceSourceSchema.parse(await api.get(base + '/source'))
+  return { file, source }
 }

@@ -34,7 +34,7 @@ const mount = async () => {
   const initial: FinanceDraftEvidencePickerProps = { open: true, active: true,
     sources: [{ key: 'chosen-message', label: 'Private project message', source }], sourceKey: 'chosen-message',
     request, scope, query: { data: page, isLoading: false, isError: false, refetch: () => { retried++ } },
-    onChoose: file => { chosen.push(file.id) }, onClose: () => { closed++ }, onSourceChange: () => undefined,
+    onPreview: file => { chosen.push(file.id) }, onClose: () => { closed++ }, onSourceChange: () => undefined,
     onSearchChange: () => undefined, onPageChange: n => { changedPages.push(n) }, onPageSizeChange: () => undefined }
   let props = initial
   const opener = dom.window.document.getElementById('opener')!; opener.focus()
@@ -84,6 +84,7 @@ test('request, source, actor, team, filter and page changes retire old metadata 
       { request: { ...request, pageSize: 25 as const } },
       { scope: { ...scope, actorId: id(10) } }, { scope: { ...scope, teamId: id(11) } },
       { sources: [{ key: 'chosen-message', label: 'Other source', source: { ...source, id: id(12) } }] },
+      { query: { ...ui.initial.query, data: { ...page, files: [{ ...page.files[0]!, id: id(99) }] } } },
       { query: { ...ui.initial.query, isLoading: true } },
       { query: { ...ui.initial.query, isError: true } },
       { active: false }, { open: false },
@@ -115,6 +116,6 @@ test('empty, unsupported-source, error retry, current paging and selection reche
     await act(async () => ui.dom.window.document.querySelector<HTMLButtonElement>('li button')!.click())
     assert.deepEqual(ui.chosen, [])
     assert.ok(ui.text().includes('Checking this file'))
-    assert.ok(ui.text().includes('This file is no longer available'))
+    assert.ok(ui.text().includes('This file is no longer available to you'))
   } finally { await ui.close() }
 })

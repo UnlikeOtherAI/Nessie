@@ -29,8 +29,9 @@ export type FinanceDraftEvidencePickerProps = {
   onSearchChange: (value: string) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
-  /** Host re-queries this exact attachment before accepting its reference. */
-  onChoose: (file: FinanceDraftFileMetadata) => void
+  onOpenSource?: () => void
+  /** Host re-queries this exact attachment before opening the private viewer. */
+  onPreview: (file: FinanceDraftFileMetadata) => void
   onClose: () => void
 }
 
@@ -46,6 +47,7 @@ export const FinanceDraftEvidencePicker = (props: FinanceDraftEvidencePickerProp
     && request.source.id === source.source.id && data.source.kind === request.source.kind
     && data.source.id === request.source.id && data.search === request.search
     && data.page === request.page && data.pageSize === request.pageSize
+    && data.files.every(file => request.attachmentIds.includes(file.id))
     && data.scope.organizationId === scope.organizationId && data.scope.teamId === scope.teamId
     && data.scope.actorId === scope.actorId ? data : undefined
   const pageCount = Math.max(1, Math.ceil((current?.total ?? 0) / (request?.pageSize ?? 25)))
@@ -82,11 +84,16 @@ export const FinanceDraftEvidencePicker = (props: FinanceDraftEvidencePickerProp
           {() => <RowList label={t('evidence.title')}>
             {current?.files.map(file => <Row key={file.id} title={file.filename} wrapTitle
               subtitle={t('evidence.fileDetails', { mime: file.mime, bytes: file.sizeBytes })}
-              disabled={props.choosing} onClick={() => { if (!props.choosing) props.onChoose(file) }}
-              ariaLabel={t('evidence.chooseNamed', { name: file.filename, mime: file.mime, bytes: file.sizeBytes })} />)}
+              disabled={props.choosing} onClick={() => { if (!props.choosing) props.onPreview(file) }}
+              ariaLabel={t('evidence.previewNamed', { name: file.filename, mime: file.mime, bytes: file.sizeBytes })}>
+              <span className="mt-1 block text-sm text-[color:var(--accent)]">{t('evidence.previewFile')}</span>
+            </Row>)}
           </RowList>}
         </QueryState> : <p className="text-sm text-[color:var(--tx2)]">{t('evidence.chooseSource')}</p>}
       </> : <p className="text-sm text-[color:var(--tx2)]">{t('evidence.noSource')}</p>}
+      {source && props.onOpenSource ? <button type="button" disabled={props.choosing}
+        className="admin-button admin-button-secondary min-h-11 justify-self-start" onClick={props.onOpenSource}>
+        {t('evidence.openSource')}</button> : null}
       {props.choosing ? <p role="status">{t('evidence.checking')}</p> : null}
       {props.selectionFailed ? <p role="alert">{t('evidence.selectionFailed')}</p> : null}
       <p className="text-xs text-[color:var(--tx3)]">{t('evidence.withheld')}</p>
