@@ -5,8 +5,8 @@ Filter drafts, applied queries, selected identities and reviewed bulk decisions
 have explicit browser-local state. This report concerns C10-001/002/003/006 and
 the C02-003/004 joins; it does not close another domain or the delivery ledger.
 
-The transfer account/currency correction is unit-verified; its clean 80-state
-browser replay is pending. The 76-state checkpoint below predates that correction.
+The transfer projection passed its clean 80-state replay. Canonical receipt
+Source provenance is unit-verified and awaits the clean 82-state replay.
 
 ## Source and ownership
 
@@ -16,14 +16,15 @@ browser replay is pending. The 76-state checkpoint below predates that correctio
 - Confirmed clean starting HEAD and coordinator base:
   `f1aaa86f7885b083d7985d2f318b73110f2dbf4f`.
 - Last complete browser-checkpoint revision:
-  `1b914a69e0269ee0d4a7ba347ed42badaaad4b89`.
-- Exact checkpoint product tree: `305d6c80466e885a7f0656565f822ee245557f12`.
-  `final/results.json` records empty working status/diff at this revision.
+  `6ef7b2d61b2b93fc71c6087409e288b20dc73328`.
+- Exact checkpoint product tree: `faeb80462b208d6129fbec973d81c0947747b429`.
+  `verified/results.json` records empty working status/diff at this revision.
 - Source commits, each pushed immediately:
   `aa8164c22c97eea31ef99237558363f926fb57d4`,
   `84bc07e7bdd73ef3d409cb2ab70584f913a90f2e`,
   `e700974f4f2a60bf915fc954bfe9115b8844e6e8`,
-  `1b914a69e0269ee0d4a7ba347ed42badaaad4b89`.
+  `1b914a69e0269ee0d4a7ba347ed42badaaad4b89`,
+  `6ef7b2d61b2b93fc71c6087409e288b20dc73328`.
   The later handoff commit changes this report only; its hash/tree are supplied
   in the final handback.
 - Maxis, Windows, Node 24.19.0, pnpm 10.22.0; own frozen dependency installation
@@ -107,7 +108,10 @@ Keep each domain's existing reducers, fields and ordering when integrating:
    canonical receipt predicates and selected-receipt selector. This removes the
    old hardcoded Eurotrain skip and default-checked positional selection.
 6. `receipt-model.ts`: retain every existing field; extend conflict field typing
-   and seed Eurotrain's actual latest tag revision.
+   and seed Eurotrain's actual latest tag revision. ReceiptSource origin adds upload/email
+   provenance beside the existing picked/capture values; receipt-capture.ts sets
+   capture origin when creating a scan. Source predicates read this metadata,
+   never record IDs or filename guesses.
 7. `finance-record-presentation.ts`: compose owned collection/tag projections.
 8. `FinanceMockScreen.tsx`: collection field values and retired-team field fence.
 9. `FinanceRecordRows.tsx`: render selection in the existing DataTable record
@@ -133,7 +137,7 @@ $env:DATABASE_URL='postgresql://unit:unit@127.0.0.1:1/finance_unit_only'
 pnpm exec turbo run test:finance-session --filter=@nessie/admin --only --concurrency=1
 ```
 
-Current scoped checks: **149 unit cases passed, zero failures/skips**, no database
+Current scoped checks: **150 unit cases passed, zero failures/skips**, no database
 coverage. Finance-source ESLint, all seven translation catalogs, navigation
 classification/tests and source parity (547 desktop/547 phone) pass. The strict
 pure transition/presentation/search TypeScript graph passed again after the final
@@ -150,7 +154,7 @@ Heavy compiler/browser jobs acquire `Local\NessieFinanceVerification` in
 45-second intervals and release it in `finally`. Initial Maxis load was 42%
 with about 13.8 GiB free RAM; later runs checked current load/headroom again.
 
-Final local acceptance passed **76 states/images**, 38 each at **1280×900** and
+Final local acceptance passed **80 states/images**, 40 each at **1280×900** and
 **390×900**, on Maxis with **headless Chrome 156.0.8078.80**, Node v24.19.0.
 It exercised the clean product revision/tree above, with **zero page exceptions,
 console errors, fetch/XHR requests and document overflow assertions**. The strict
