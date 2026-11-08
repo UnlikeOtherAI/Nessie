@@ -1,11 +1,11 @@
 import { financeParagraph, type FinanceSession } from './finance-records'
 import { agentComposer, defaultExportDraft } from './agent-model'
 import { selectedFinanceExport } from './agent-export-model'
-import { accountantHandoffRows } from './accountant-handoff'
+import { accountantFilePreview, receiptFilePreview } from './agent-export-preview'
 import { agentBack, agentBody, agentButton, agentFacts, agentTable, agentText } from './agent-presentation-nodes'
 import { agentReportSummary } from './agent-report-summary'
 import { ledgerAmount } from './ledger-model'
-import { receiptMoney } from './receipt-model'
+import { formatBytes } from '../../../lib/format-bytes'
 import type { MockNode, MockScreen } from './mock-types'
 
 const scopes = ['Ready receipts matching this filter', 'Only my selected receipts', 'All matching transactions',
@@ -34,13 +34,12 @@ export const projectAgentExport = (source: MockScreen, screen: string,
     agentButton('agent-file-new', 'requestFile', 'agent_export')])
   const snapshot = file.snapshot, body: MockNode[] = [agentFacts('agent-file-facts', [
     ['actor', file.actor], ['requestId', file.id], ['filename', file.filename], ['format', file.format],
-    ['bytes', String(file.blob?.size ?? 0)], ['requestedAction', file.message || '—'],
+    ['bytes', formatBytes(file.blob?.size ?? 0)], ['requestedAction', file.message || '—'],
   ])]
   if (snapshot.kind === 'accountant') {
     body.push(agentText('accountant-handoff-readback', 'handoffHelp'),
-      financeParagraph('accountant-handoff-period', `${snapshot.scope.from}–${snapshot.scope.to}`))
-    if (screen === 'agent_file') body.push(agentTable('table_2399', ['recordType', 'source', 'reference'],
-      accountantHandoffRows(snapshot).map(([kind, id, reference]) => [kind, id, reference])))
+      agentFacts('accountant-handoff-period', [['period', `${snapshot.scope.from}–${snapshot.scope.to}`]]))
+    if (screen === 'agent_file') body.push(...accountantFilePreview(snapshot))
   } else if (snapshot.kind === 'report') {
     const report = snapshot.report
     body.push(...agentReportSummary(report))
@@ -52,25 +51,17 @@ export const projectAgentExport = (source: MockScreen, screen: string,
           : `${ledgerAmount(row.convertedMinor, report.scope.currency)} ${report.scope.currency}`]),
       ['original', 'converted']))
   } else {
-    body.push(financeParagraph('agent-file-period', `${snapshot.scope.from}–${snapshot.scope.to}`),
-      financeParagraph('agent-file-selection', snapshot.receiptIds.join(', ')),
-      ...snapshot.exclusions.map(row => financeParagraph(`agent-file-exclusion-${row.id}`, `${row.id} · ${row.reason}`)))
-    if (screen === 'agent_file') body.push(agentTable('table_2399', file.columns === 'Reference only'
-      ? ['source', 'reference'] : ['supplier', 'date', 'reference', 'recordType', 'documentSign', 'net', 'tax', 'total', 'currency'], snapshot.rows.map(row =>
-      file.columns === 'Reference only' ? [row.id, row.values.reference]
-        : [row.values.supplier, row.values.date, row.values.reference, row.values.type, String(row.documentSign),
-          ...[row.values.net, row.values.tax, row.values.total].map(value => value
-            ? `${row.documentSign === -1 && Number(value) !== 0 ? '−' : ''}${value}` : '—'),
-          row.values.currency.slice(0, 3)]), ['net', 'tax', 'total']),
-      ...snapshot.rows.map(row => financeParagraph(`agent-file-row-${row.id}`,
-        `${row.id} · ${row.values.reference} · ${receiptMoney(row.documentSign === -1 && row.values.total
-          ? `-${row.values.total}` : row.values.total, row.values.currency)} · revision ${row.revision}`)))
+    body.push(agentFacts('agent-file-period', [['period', `${snapshot.scope.from}–${snapshot.scope.to}`]]),
+      ...snapshot.exclusions.length ? [agentText('agent-file-exclusion-heading', 'notIncluded')] : [],
+      ...snapshot.exclusions.map(row => financeParagraph(`agent-file-exclusion-${row.id}`,
+        `${row.label ?? row.id} · ${row.reason}`)))
+    if (screen === 'agent_file') body.push(receiptFilePreview(snapshot.rows, file.columns === 'Reference only'))
   }
   if (file.status === 'failed') body.push(agentText('agent-export-failed', 'fileFailed'),
     agentButton('button_1705', 'retryRequest', 'agent_export_running', true))
   else if (screen === 'agent_file' || screen === 'agent_file_downloaded') {
-    body.push(agentText('agent-download-status', file.download === 'failed' ? 'downloadFailed'
-      : file.download === 'requested' ? 'downloadRequested' : 'fileReady'),
+    body.push(...file.download === 'failed' || file.download === 'requested'
+      ? [agentText('agent-download-status', file.download === 'failed' ? 'downloadFailed' : 'downloadRequested')] : [],
     agentButton('agent-export-preview', 'previewBytes', screen),
     agentButton('button_1696', file.download === 'failed' ? 'retryDownload' : 'downloadFile', 'agent_file_downloaded', true),
     agentButton('button_1697', 'returnToResult', 'agent_export_done'))

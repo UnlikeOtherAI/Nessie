@@ -36,6 +36,8 @@ export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click,
     assert.equal(Object.keys((await records()).business.credits).length, 0)
     await click('Credit or cancel', 'invoice_cancel')
     await click('Prepare credit note', 'invoice_credit')
+    await dialog().getByLabel('Credit amount · GBP', { exact: true }).fill('100.00')
+    await dialog().getByLabel('Reason', { exact: true }).fill('Customer kept GB SAMPLE 001\nReduced project scope')
     await click('Ask agent to prepare the credit', 'agent_credit')
     assert.equal(Object.keys((await records()).business.credits).length, 0)
     assert.match(await page.locator('[data-finance-screen="agent_credit"]').innerText(), /Reduced project scope/)

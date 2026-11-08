@@ -35,6 +35,9 @@ export const ledgerDetailRoute = (id: string): string => ({ office: 'transaction
 }[id] ?? 'transaction')
 const newEditors = ['transaction_new', 'income_new', 'child_transaction_new', 'account_new', 'child_account_new',
   'balance_adjust', 'card_payment', 'import_upload']
+const transactionEditDetours = new Set(['transaction_evidence', 'transaction_evidence_pick',
+  'transaction_evidence_attach', 'transaction_evidence_unlinked', 'evidence_view', 'evidence_view_edit',
+  'evidence_view_edit_2'])
 const recordEditors = ['transaction_edit', 'transaction_location', 'office_split', 'transaction_split',
   'account_edit', 'account_card_edit']
 const movementFlow = ['transaction', 'transaction_edit', 'transaction_delete', 'transaction_deleted',
@@ -108,7 +111,10 @@ export const transitionLedgerIdentity = (command: FinanceCommand, result: Financ
   }
   if (recordEditors.includes(destination) && command.screen !== destination
     && !['transaction_delete', 'transaction_location', 'office_split', 'transaction_split', 'account_archive',
-      'balance_adjust', 'reconcile_reopen'].includes(command.screen)) session = clearLedgerFields(session, destination)
+      'balance_adjust', 'reconcile_reopen'].includes(command.screen)
+    && !(destination === 'transaction_edit' && transactionEditDetours.has(command.screen))) {
+    session = clearLedgerFields(session, destination)
+  }
   if (destination === 'transfer_new' && !['transfer_confirm', 'transfer_new'].includes(command.screen)) {
     session = clearLedgerFields(session, 'transfer_new')
     const editing = command.screen === 'transfer'

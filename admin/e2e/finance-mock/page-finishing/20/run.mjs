@@ -164,7 +164,7 @@ try {
     await page.getByLabel('From', { exact: true }).fill('2026-11-01')
     await page.getByLabel('To', { exact: true }).fill('2026-11-04')
     await click('Ask agent for a report or export'); await wait('agent_export')
-    await page.getByLabel('Records', { exact: true }).selectOption('Current report')
+    await page.getByRole('dialog').getByLabel('Records', { exact: true }).selectOption('Current report')
     await page.getByLabel('File format', { exact: true }).selectOption('JSON')
     await click('Create file'); await wait('agent_export_done'); await click('Preview file'); await wait('agent_file')
     await capture('report-preview', 'agent_file')

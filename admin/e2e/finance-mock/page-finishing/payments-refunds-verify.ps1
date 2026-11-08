@@ -37,6 +37,9 @@ try {
     $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
     $env:NAV_E2E_HEADED = '0'
     $env:FINANCE_PAYMENT_PHASE = $Mode
+    if (-not $env:FINANCE_EVIDENCE_DIR) {
+      $env:FINANCE_EVIDENCE_DIR = 'D:/BuildArtifacts/nessie/finance-completeness-20261107/page-finishing/payments-refunds'
+    }
     node admin/e2e/finance-mock/page-finishing/payments-refunds.mjs
   }
   if ($LASTEXITCODE -ne 0) { throw "Finance $Mode verification exited $LASTEXITCODE" }

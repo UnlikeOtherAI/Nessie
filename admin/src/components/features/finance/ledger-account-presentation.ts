@@ -3,7 +3,7 @@ import { financeMoney, financeRecordRow, mapFinanceScreen, appendFinanceContent,
 import { replaceFinanceRecords } from './finance-collections'
 import { financeAccount, financeAccounts, financeMovements, accountBalanceMinor, ledgerAmount } from './ledger-model'
 import { ledgerAccountRoute, selectedLedgerAccount, accountScheduleUses, archiveReplacement } from './ledger-accounts'
-import { settingsAccountOptions } from './configuration-references'
+import { settingsAccountOptions, settingsAccountLabel } from './configuration-references'
 import { selectedStatement, accountUnreconciledCount } from './ledger-reconciliation'
 import type { MockNode, MockScreen } from './mock-types'
 
@@ -35,10 +35,21 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
   const statement = selectedStatement(session, account.id)
   const unreconciled = accountUnreconciledCount(session, account.id)
   const headingId = screen.content[0]?.children?.find(node => node.component === 'heading')?.id
+  const archiveText = (id: string, key: string, textValues: Record<string, string>): MockNode => ({
+    id, component: 'paragraph', props: { textKey: `accountPresentation.${key}`, textValues },
+  })
+  const archiveReadback = (id: string): MockNode => ({ id, component: 'stack', props: { gap: 12 }, children: [
+    archiveText(`${id}-retained`, 'archiveRetained', { account: account.name, balance }),
+    ...(account.archiveScheduleIds ?? []).flatMap(key => {
+      const row = session.records.settings.schedules[key]
+      return row ? [archiveText(`${id}-${key}`, 'archiveScheduleCurrent', {
+        schedule: row.name, account: settingsAccountLabel(session, row.accountId) })] : []
+    }),
+  ] })
   screen = mapFinanceScreen(screen, node => {
-    const requiresReplacement = accountScheduleUses(session, account.id).length > 0
+    const schedules = accountScheduleUses(session, account.id)
+    const requiresReplacement = schedules.length > 0
     const replacement = archiveReplacement(session)
-    const rentAccount = financeAccount(session, session.records.settings.schedules.rent?.accountId ?? '')
     if (node.id === 'paragraph_2305') return { ...node, props: { ...node.props,
       textKey: 'accountPresentation.replacementHelp', textValues: {
         schedules: accountScheduleUses(session, account.id).map(row => row.name).join(', '),
@@ -52,16 +63,13 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
     if (id === 'account_archive' && !requiresReplacement && node.id === 'button_2304') return { ...node,
       props: { ...node.props, label: 'Review archive' },
       interaction: [{ type: 'navigation', targetRoute: 'account_archive_confirm' }] }
-    if (node.id === 'paragraph_2309') return { ...node, props: { ...node.props,
-      text: `${account.name} retains ${balance} and its history. It will no longer accept new entries.`
-        + (requiresReplacement ? ` Future schedule entries will use ${replacement?.name ?? '—'} · ${account.currency}.` : '') } }
-    if (node.id === 'paragraph_2314') return { ...node, props: { ...node.props,
-      text: `${balance} · history retained` + (account.id === 'main' ? ` · Studio rent uses ${rentAccount?.name ?? '—'}` : '') } }
-    if (node.id === 'paragraph_4049') return { ...node, props: { ...node.props,
-      text: `Allow new ${account.currency} entries again. Existing history is retained.`
-        + (account.id === 'main' ? ` Studio rent uses ${rentAccount?.name ?? '—'}.` : '') } }
-    if (node.id === 'paragraph_4058') return { ...node, props: { ...node.props,
-      text: `${account.name} · ${balance} · new entries disabled. Studio rent uses ${rentAccount?.name ?? '—'}.` } }
+    if (node.id === 'paragraph_2309') return { id: node.id, component: 'stack', props: { gap: 12 }, children: [
+      archiveText('archive-account-review', 'archiveReview', { account: account.name, balance }),
+      ...requiresReplacement ? [archiveText('archive-schedule-review', 'archiveScheduleReview', {
+        schedules: schedules.map(row => row.name).join(', '), replacement: settingsAccountLabel(session, replacement?.id ?? '') })] : [],
+    ] }
+    if (['paragraph_2314', 'paragraph_4058'].includes(node.id)) return archiveReadback(node.id)
+    if (node.id === 'paragraph_4049') return archiveText(node.id, 'restoreHelp', { currency: account.currency })
     if (['button_4048', 'button_4050'].includes(node.id)) return { ...node,
       props: { ...node.props, label: `Restore ${account.name}` } }
     if (id === 'business_accounts' && node.id === 'paragraph_3708') return null

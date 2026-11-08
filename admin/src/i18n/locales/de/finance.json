@@ -379,7 +379,7 @@
     "requestId": "Anfragereferenz",
     "filename": "Dateiname",
     "format": "Dateiformat",
-    "bytes": "Dateigröße in Bytes",
+    "bytes": "Dateigröße",
     "requestedAction": "Ihre Anfrage",
     "records": "Datensätze",
     "context": "Kontext",
@@ -491,9 +491,19 @@
     "requestRetained": "Ihre genaue Anfrage und der geprüfte Kontext sind hier gespeichert. Es wurde keine Agentenantwort erzeugt.",
     "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten.",
     "accountantHandoff": "Unterlagen für die Buchhaltung für diesen Zeitraum",
-    "handoffHelp": "Enthält gespeicherte Belege, Geldbewegungen, Gutschriften, Zuordnungen und Kontoauszüge für den gewählten Zeitraum sowie verknüpfte Datensätze außerhalb davon. CSV-Details und JSON erhalten die Verknüpfungen. Originaldateien werden separat vom jeweiligen Beleg heruntergeladen.",
+    "handoffHelp": "Enthält Belege, Zahlungen und Kontoauszüge für diesen Zeitraum sowie zugehörige Datensätze. Belegbilder laden Sie bei jedem Beleg separat herunter.",
     "recordType": "Datensatztyp",
-    "documentSign": "Belegvorzeichen"
+    "documentSign": "Belegvorzeichen",
+    "cashEntry": "Geldbuchung",
+    "creditNote": "Gutschrift",
+    "paymentLink": "Zahlungszuordnung",
+    "cashCorrection": "Buchungskorrektur",
+    "statement": "Kontoauszug",
+    "transfer": "Überweisung",
+    "supplierDocument": "Lieferantenbeleg",
+    "undatedIncluded": "Das Datum von {{reference}} ist nicht verfügbar. Der Beleg ist mit den zugehörigen Dokumenten enthalten.",
+    "recordNotIncluded": "Der referenzierte Datensatz {{reference}} ist nicht enthalten.",
+    "notIncluded": "Nicht enthalten"
   },
   "supplierLayout": {
     "documentTotals": "Belegsummen werden in den ursprünglichen Währungen angezeigt; sie zeigen nicht, wie viel bereits bezahlt wurde.",
@@ -584,7 +594,12 @@
     "currency": "Währung",
     "parentBalances": "Übergeordnetes Konto · Kontostände nach Währung.",
     "replacementHelp": "{{schedules}} verwenden {{account}}. Wählen Sie für künftige Buchungen ein aktives Konto in {{currency}}.",
-    "replacementHistory": "Nur künftige Buchungen ändern sich. Bestehende Transaktionen behalten ihr Konto."
+    "replacementHistory": "Nur künftige Buchungen ändern sich. Bestehende Transaktionen behalten ihr Konto.",
+    "archiveReview": "{{account}} behält den Saldo {{balance}} und den Verlauf und nimmt keine neuen Buchungen mehr an.",
+    "archiveScheduleReview": "Künftige Buchungen für {{schedules}} verwenden {{replacement}}.",
+    "archiveRetained": "{{account}} · {{balance}} · Verlauf erhalten. Neue Buchungen sind deaktiviert.",
+    "archiveScheduleCurrent": "{{schedule}} verwendet jetzt {{account}}.",
+    "restoreHelp": "Neue Buchungen in {{currency}} wieder zulassen. Geplante Buchungen behalten ihre aktuellen Konten."
   },
   "receiptLines": {
     "edit": "Belegposition bearbeiten",

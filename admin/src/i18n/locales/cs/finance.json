@@ -379,7 +379,7 @@
     "requestId": "Číslo požadavku",
     "filename": "Název souboru",
     "format": "Formát souboru",
-    "bytes": "Velikost v bajtech",
+    "bytes": "Velikost souboru",
     "requestedAction": "Váš požadavek",
     "records": "Záznamy",
     "context": "Kontext",
@@ -491,9 +491,19 @@
     "requestRetained": "Přesný požadavek a zkontrolovaný kontext jsou zde uchovány. Odpověď agenta nebyla vytvořena.",
     "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek.",
     "accountantHandoff": "Podklady pro účetní za toto období",
-    "handoffHelp": "Obsahuje uložené doklady, peněžní pohyby, dobropisy, přiřazení a výpisy za vybrané období i související záznamy mimo něj. Podrobnosti CSV a JSON zachovávají vazby. Původní soubory se stahují samostatně u jednotlivých dokladů.",
+    "handoffHelp": "Obsahuje doklady, platby a výpisy za toto období i související záznamy. Obrázky účtenek stáhněte samostatně u každé účtenky.",
     "recordType": "Typ záznamu",
-    "documentSign": "Znaménko dokladu"
+    "documentSign": "Znaménko dokladu",
+    "cashEntry": "Peněžní zápis",
+    "creditNote": "Dobropis",
+    "paymentLink": "Přiřazení platby",
+    "cashCorrection": "Oprava peněžního zápisu",
+    "statement": "Výpis",
+    "transfer": "Převod",
+    "supplierDocument": "Doklad dodavatele",
+    "undatedIncluded": "Datum dokladu {{reference}} není k dispozici. Doklad je zahrnut se souvisejícími dokumenty.",
+    "recordNotIncluded": "Odkazovaný záznam {{reference}} není zahrnut.",
+    "notIncluded": "Nezahrnuto"
   },
   "supplierLayout": {
     "documentTotals": "Součty dokladů jsou v původních měnách; neukazují, kolik bylo zaplaceno.",
@@ -584,7 +594,12 @@
     "currency": "Měna",
     "parentBalances": "Nadřazený účet · zůstatky podle měny.",
     "replacementHelp": "{{schedules}} používají účet {{account}}. Pro budoucí zápisy vyberte aktivní účet v měně {{currency}}.",
-    "replacementHistory": "Změní se pouze budoucí zápisy. Stávající transakce zůstanou na svém účtu."
+    "replacementHistory": "Změní se pouze budoucí zápisy. Stávající transakce zůstanou na svém účtu.",
+    "archiveReview": "Účet {{account}} si ponechá zůstatek {{balance}} i historii a přestane přijímat nové zápisy.",
+    "archiveScheduleReview": "Budoucí zápisy pro {{schedules}} budou používat {{replacement}}.",
+    "archiveRetained": "{{account}} · {{balance}} · historie zachována. Nové zápisy jsou zakázány.",
+    "archiveScheduleCurrent": "{{schedule}} nyní používá {{account}}.",
+    "restoreHelp": "Znovu povolit nové zápisy v měně {{currency}}. Plánované zápisy si ponechají své současné účty."
   },
   "receiptLines": {
     "edit": "Upravit položku dokladu",

@@ -32,7 +32,7 @@ test('card review and completion display the same retained amount and date', () 
   const result = nodes(projectLedgerRecord(screens.card_payment_recorded!, 'card_payment_recorded', session).content)
     .find(node => node.id === 'paragraph_2923')!
   assert.equal(result.props!.textKey, 'transferReview.recorded')
-  assert.deepEqual(result.props!.textValues, { date: '2026-11-09', from: 'Main account', to: 'Company card',
+  assert.deepEqual(result.props!.textValues, { date: '2026-11-09', from: 'Main account · GBP', to: 'Company card · GBP',
     sent: '£337.11', received: '£337.11' })
 })
 const initial = (): FinanceSession => ({ state: { ...defaults }, records: initialFinanceRecords(),

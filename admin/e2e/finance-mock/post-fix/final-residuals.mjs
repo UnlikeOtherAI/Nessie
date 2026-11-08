@@ -196,9 +196,17 @@ try {
     await click('Create file', 'agent_export_done'); await click('Preview file', 'agent_file')
     await capture('receipt-credit-preview')
     if (!base) {
-      await screen('agent_file').getByText('−12.00', { exact: true }).waitFor()
-      await screen('agent_file').getByText('Credit note', { exact: true }).waitFor()
-      await screen('agent_file').getByText(/^manual-1 · FINAL-CREDIT · -£12.00 · revision 2$/).waitFor()
+      await screen('agent_file').getByText('-12.00', { exact: true }).waitFor()
+      await screen('agent_file').getByText(/^Credit note ·/).waitFor()
+      assert.equal(await screen('agent_file').getByText(/manual-1|revision 2/).count(), 0)
+      const tableGeometry = await screen('agent_file').locator('table').last().evaluate(table => {
+        const viewport = table.closest('.admin-expandable-table__viewport') ?? table.parentElement
+        return { edge: table.querySelector('thead th:last-child').getBoundingClientRect().right,
+          viewport: viewport.getBoundingClientRect().right, scrollWidth: table.scrollWidth,
+          width: viewport.clientWidth }
+      })
+      assert.ok(tableGeometry.edge <= tableGeometry.viewport + 1, 'All desktop export columns fit')
+      assert.ok(tableGeometry.scrollWidth <= tableGeometry.width + 1, 'No clipped export values')
     }
     const receiptFile = JSON.parse(await download('receipt-credit'))
     assert.equal(receiptFile.rows.find(row => row.values.reference === 'FINAL-CREDIT').documentSign, -1)

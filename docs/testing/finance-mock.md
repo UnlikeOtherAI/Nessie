@@ -135,7 +135,16 @@ moves future schedule ownership atomically, retaining cash and occurrence histor
 Report export captures the selected period after refreshing the report; existing
 files keep their frozen scope. Sales invoices and credits share reference admission
 and candidate-number checks. The dated-rate direction label uses all seven locales.
-The receipt-file preview shows document type, sign and signed monetary values.
+The receipt-file preview shows document type and signed monetary values.
+Its wrapping receipt column keeps supplier, reference, type and date together;
+all monetary columns fit on desktop, with the same facts stacked on a phone.
+The sign remains in downloaded records; the preview expresses it through the
+amounts. Export readback uses document references and translated record kinds,
+labels its period and formats file sizes. Omission labels are captured with the
+export rather than read from later edits. Account labels remain disambiguated in
+cash and transfer readback. Evidence detours preserve the owning transaction
+edit draft until Save or Cancel. Archive receipts retain affected schedule IDs
+and read their current account ownership for the result.
 Joined handoffs include the retained SP-224 supplier bill and CN-1082 credit,
 their supplier IDs and the credit's original OL-1082 receipt relation. The authored
 credit has no document date; handoff explicitly includes it as undated rather

@@ -1,5 +1,9 @@
 # Final review contract repairs
 
+The automated focused passes below are historical. The screenshot review later
+rejected two rendered states; their repairs and final acceptance status are
+tracked in [final visual repairs](11-final-visual-repairs.md).
+
 The four final reviews are integrated. Their reports and pinned characterization
 probes remain historical evidence; a passing characterization is not acceptance.
 

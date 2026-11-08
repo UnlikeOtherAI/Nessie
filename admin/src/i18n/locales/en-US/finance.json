@@ -379,7 +379,7 @@
     "requestId": "Request reference",
     "filename": "File name",
     "format": "File format",
-    "bytes": "File size in bytes",
+    "bytes": "File size",
     "requestedAction": "Your request",
     "records": "Records",
     "context": "Context",
@@ -491,9 +491,19 @@
     "requestRetained": "Your exact request and reviewed context are retained here. No agent reply has been generated.",
     "noRequest": "No request has been recorded in this conversation.",
     "accountantHandoff": "Accountant handoff for this period",
-    "handoffHelp": "Includes saved documents, cash, credits, allocations and statements for the selected period, plus linked records outside it. CSV details and JSON preserve the relationships. Original file bytes are downloaded separately from each receipt.",
+    "handoffHelp": "Includes documents, payments and statements for this period, plus related records. Download receipt images separately from each receipt.",
     "recordType": "Record type",
-    "documentSign": "Document sign"
+    "documentSign": "Document sign",
+    "cashEntry": "Cash entry",
+    "creditNote": "Credit note",
+    "paymentLink": "Payment allocation",
+    "cashCorrection": "Cash correction",
+    "statement": "Statement",
+    "transfer": "Transfer",
+    "supplierDocument": "Supplier document",
+    "undatedIncluded": "The date of {{reference}} is unavailable. It is included with its related documents.",
+    "recordNotIncluded": "Referenced record {{reference}} is not included.",
+    "notIncluded": "Not included"
   },
   "supplierLayout": {
     "documentTotals": "Document totals use original currencies; they do not show how much has been paid.",
@@ -584,7 +594,12 @@
     "currency": "Currency",
     "parentBalances": "Parent account · balances by currency.",
     "replacementHelp": "{{schedules}} use {{account}}. Choose an active {{currency}} account for future entries.",
-    "replacementHistory": "Only future entries change. Existing transactions keep their account."
+    "replacementHistory": "Only future entries change. Existing transactions keep their account.",
+    "archiveReview": "{{account}} keeps its {{balance}} balance and history and stops accepting new entries.",
+    "archiveScheduleReview": "Future entries for {{schedules}} will use {{replacement}}.",
+    "archiveRetained": "{{account}} · {{balance}} · history retained. New entries are disabled.",
+    "archiveScheduleCurrent": "{{schedule}} now uses {{account}}.",
+    "restoreHelp": "Allow new {{currency}} entries again. Scheduled entries keep their current accounts."
   },
   "receiptLines": {
     "edit": "Edit receipt line",

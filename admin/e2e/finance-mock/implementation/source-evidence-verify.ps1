@@ -42,6 +42,9 @@ try {
     $env:NAV_E2E_API_PORT = '6810'
     $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
     $env:FINANCE_SOURCE_BASE = if ($Mode -eq 'before') { '1' } else { '0' }
+    if (-not $env:FINANCE_EVIDENCE_DIR) {
+      $env:FINANCE_EVIDENCE_DIR = "D:/BuildArtifacts/nessie/finance-completeness-20261107/implementation/source-evidence/$Mode"
+    }
     node admin/e2e/finance-mock/implementation/source-evidence.mjs
   }
   if ($LASTEXITCODE -ne 0) { throw "Finance $Mode verification exited $LASTEXITCODE" }

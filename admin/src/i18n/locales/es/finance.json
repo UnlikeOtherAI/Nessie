@@ -379,7 +379,7 @@
     "requestId": "Referencia de solicitud",
     "filename": "Nombre del archivo",
     "format": "Formato del archivo",
-    "bytes": "Tamaño en bytes",
+    "bytes": "Tamaño del archivo",
     "requestedAction": "Tu solicitud",
     "records": "Registros",
     "context": "Contexto",
@@ -491,9 +491,19 @@
     "requestRetained": "Tu solicitud exacta y el contexto revisado se conservan aquí. No se ha generado una respuesta del agente.",
     "noRequest": "No se ha registrado ninguna solicitud en esta conversación.",
     "accountantHandoff": "Entrega al contable para este período",
-    "handoffHelp": "Incluye documentos guardados, movimientos, abonos, asignaciones y extractos del período seleccionado y los registros vinculados de otros períodos. Los detalles CSV y JSON conservan las relaciones. Los archivos originales se descargan por separado desde cada recibo.",
+    "handoffHelp": "Incluye documentos, pagos y extractos de este período y registros relacionados. Descargue las imágenes de los recibos por separado desde cada recibo.",
     "recordType": "Tipo de registro",
-    "documentSign": "Signo del documento"
+    "documentSign": "Signo del documento",
+    "cashEntry": "Movimiento de efectivo",
+    "creditNote": "Nota de crédito",
+    "paymentLink": "Asignación de pago",
+    "cashCorrection": "Corrección de efectivo",
+    "statement": "Extracto",
+    "transfer": "Transferencia",
+    "supplierDocument": "Documento del proveedor",
+    "undatedIncluded": "La fecha de {{reference}} no está disponible. Se incluye con sus documentos relacionados.",
+    "recordNotIncluded": "No se incluye el registro referenciado {{reference}}.",
+    "notIncluded": "No incluido"
   },
   "supplierLayout": {
     "documentTotals": "Los totales de los documentos usan las monedas originales; no muestran cuánto se ha pagado.",
@@ -584,7 +594,12 @@
     "currency": "Moneda",
     "parentBalances": "Cuenta principal · saldos por moneda.",
     "replacementHelp": "{{schedules}} usan {{account}}. Elija una cuenta activa en {{currency}} para los futuros asientos.",
-    "replacementHistory": "Solo cambian los futuros asientos. Las transacciones existentes conservan su cuenta."
+    "replacementHistory": "Solo cambian los futuros asientos. Las transacciones existentes conservan su cuenta.",
+    "archiveReview": "{{account}} conserva su saldo de {{balance}} y su historial y deja de aceptar nuevos asientos.",
+    "archiveScheduleReview": "Los futuros asientos de {{schedules}} usarán {{replacement}}.",
+    "archiveRetained": "{{account}} · {{balance}} · historial conservado. Los nuevos asientos están desactivados.",
+    "archiveScheduleCurrent": "{{schedule}} ahora usa {{account}}.",
+    "restoreHelp": "Permitir nuevos asientos en {{currency}} de nuevo. Los asientos programados conservan sus cuentas actuales."
   },
   "receiptLines": {
     "edit": "Editar línea del recibo",
