@@ -93,6 +93,8 @@ Keep these changes when combining domain branches:
 | `ledger-movement-presentation.ts` | Mark movement detail tables as facts, including generated detail nodes. No ledger values or reducers change. |
 | `business-projection.ts` | Explicit fact/table metadata and numeric totals; invoice lines remain tables. The existing delivery review ID now renders its same To/Subject/Attachment values as named facts. |
 | `schedule-model.ts` | Expose typed validation field metadata through `scheduleValidation`; preserve `validateSchedule`'s result and rules. No recurrence, posting, record or reducer changes. |
+| `receipt-source.ts` | Optional primary/secondary presentation argument on `intakeButton`; existing callers keep their secondary default. |
+| `intake-projection.ts` | Declare file commit/subset actions primary; group Save/Cancel separately from intake alternatives. Preserve every existing command ID, callback and return route. |
 | Seven `finance.json` catalogs | Add only `validation.scheduleWeekdays`. |
 | `Checkbox.tsx` | Optional pinned ID and ARIA props; preserve generated IDs and existing default behavior. |
 | `implementation/business-server.mjs` | Optional plugins/cache-name arguments to the existing source-alias fixture server; existing business caller defaults stay the same. |
