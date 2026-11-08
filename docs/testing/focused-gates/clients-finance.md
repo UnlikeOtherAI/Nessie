@@ -10,6 +10,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:ui:clients-finance --filter=@nessie/admin | Local-only shared Finance context and mounted retirement component cases; never CI |
 | test:finance-contracts --filter=@nessie/schemas | Independent issuer/capability/disclosure contracts; no jurisdiction or model admission |
 | test:finance-money --filter=@nessie/schemas --filter=@nessie/api | Exact currency/line/correction/allocation calculations; no ledger/concurrency claim |
+| test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; all statistical admission and inference remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |
 | test:crm-profiles --filter=@nessie/api | Existing canonical CRM schema/record/provider regressions, including native policy-aware primary-name search |
 | test:ui:crm-reference-picker --filter=@nessie/admin | Local-only component selection/redaction/revision regressions; never CI |
