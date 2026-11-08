@@ -5,17 +5,24 @@
 The authored `test:t3-session-broker` gate covers paired-machine signatures,
 offered-attempt correlation, concurrent receipt retries, immutable evidence,
 vault-persistence gating, bounded expiry, retained tombstones and capture locks.
-Its API leg uses the production daemon registrar and real database rows.
+Its API leg uses the production daemon registrar and real database rows. The
+continuation adds ordered catalog replay/gaps/currentness and 5,101 identities,
+real relay credit/erasure constraints, native-list isolation, signed original
+lane retries and finite grant signature/forgery fixtures. All continuation cases
+are authored and unrun; T05/T08/runtime prerequisites need parent integration.
 It is not yet qualified; the [intake checkpoint and missing publication contracts](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md)
 record its limits.
 
-After the coordinator grants a serial heavy window, install/build this worktree's
-own dependencies and migrate its isolated target. Export `DATABASE_URL` and
+After parent integration and a serial heavy window, build the combined graph
+and migrate its isolated target; do not prepare separate worker installs. Export `DATABASE_URL` and
 `TZ=UTC`; run `pnpm exec turbo run test:t3-session-broker
 --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`.
 The test scripts cap Node at 512 MiB; compiler prerequisites retain the existing
 5 GiB ceiling. No browser, native, live-provider or source-import job belongs to
 this gate. No database means skipped cases, not passing database coverage.
+The public lane/signature leg uses the public root task of the same name with
+`--root-turbo-json=scripts/turbo.public.json --concurrency=1`; it depends on the
+normal public build and grants no native execution proof.
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
