@@ -24,9 +24,14 @@ skips, with no database coverage. Scoped Finance/page/test ESLint, all seven
 locales, navigation checks and their seven tests, and parity for 547 desktop
 plus 547 phone source screens pass.
 
-The coordinator's combined strict UI typecheck and home/Retail headless journey
-are queued behind the shared verification mutex. The latest observed output
-was a bounded wait; those checks are not yet claimed as passed. The incoming
+The first combined journey exposed duplicated Cancel controls, then an empty
+translated dismissal label on recovery. Both product defects were repaired:
+projected tasks mark their owning dismissal explicitly, and the shared dialog
+resolves its translated label before rendering that command exactly once.
+A regression exercises the actual projected home/Retail dismissal nodes.
+The combined suite now passes 214 unit cases after cash integration, with no
+database coverage. A new combined strict UI and rendered replay is pending;
+the two earlier failed journeys are not acceptance evidence. The incoming
 worker's isolated 82 final receipts and actual-base/final screenshot pairs
 remain indexed in [home/Retail](home-retail.md), with exact revisions and limits.
 

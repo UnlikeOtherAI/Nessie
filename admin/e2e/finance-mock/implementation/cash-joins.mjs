@@ -78,6 +78,10 @@ try {
         errors: [...errors], apiRequests: [...requests] })
     }
     const menu = async label => {
+      const dialog = page.getByRole('dialog')
+      if (await dialog.count()) {
+        await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+      }
       if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) {
         await page.getByRole('button', { name: 'Finance menu', exact: true }).click()
       }
