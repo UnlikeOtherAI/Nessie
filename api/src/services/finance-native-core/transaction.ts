@@ -83,6 +83,7 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
       if (action === 'issuer.configure') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
         ${'finance-native-scope:' + access.organizationId + ':' + access.teamId}::text, 0))`
       await lockFinanceNativeLedger(tx, command.ledgerId)
+      await access.lockForCommit(tx)
       const actor = await access.consume(tx)
       const scope = { id: command.ledgerId, organizationId: access.organizationId, teamId: access.teamId }
       let ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
