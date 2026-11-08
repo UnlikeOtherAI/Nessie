@@ -3,6 +3,9 @@
 Status: required work, 7 November 2026. G01–G03's independent whole-flow audits
 and G19's acceptance audit refine P15–P17/P36/P37; they do not establish delivery.
 Original T3 source is `25bf84ab07f53f141c20239c63e383823a9d5ea0`.
+The [T13 source checkpoint](session-answers.md) implements original-helper fixes
+and internal canonical save/reconciliation/use stages. Schema, admitted broker,
+one-use delivery, routes and qualification remain open; no ingress is enabled.
 Existing Nessie/executor observations were inspected at private `f1f98f2`
 and public `04c853a`. The later `aa778cee` HTTP/auth proof does not cover
 successful session synchronization.
