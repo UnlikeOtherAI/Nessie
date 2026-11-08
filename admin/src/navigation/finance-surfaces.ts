@@ -1,7 +1,7 @@
 import type { Surface } from './page-types'
 
 export const financeSurfaces: Surface[] = [
-  { contextualList: true, depth: 0, pattern: /^\/finance$/, root: '/finance', section: 'finance', type: 'root' },
+  { depth: 0, fillsViewport: true, pattern: /^\/finance(?:\/live)?$/, root: '/finance', section: 'finance', type: 'root' },
   { depth: 1, pattern: /^\/finance\/live\/clients$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 2, pattern: /^\/finance\/live\/clients\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
@@ -13,7 +13,16 @@ export const financeSurfaces: Surface[] = [
   { depth: 2, pattern: /^\/finance\/live\/drafts\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to drafts', pathname: '/finance/live/drafts' }),
     identityOf: match => 'finance-draft:' + match[1] },
-  { depth: 1, pattern: /^\/finance\/live(?:$|\/(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
+  { depth: 1, pattern: /^\/finance\/live\/issuer$/, root: '/finance', section: 'finance', type: 'detail',
+    parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
+  { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/(invoices|credits|settlements)$/,
+    root: '/finance', section: 'finance', type: 'detail', intent: { state: ['client', 'cursor', 'limit', 'page', 'trail', 'throughSequence', 'knownThrough', 'effectiveThrough'] },
+    parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
+  { depth: 2, pattern: /^\/finance\/live\/(invoices|credits|settlements)\/([^/]+)$/,
+    root: '/finance', section: 'finance', type: 'detail', intent: { state: ['client', 'throughSequence', 'knownThrough', 'effectiveThrough'] }, parent: 'origin',
+    parentOf: match => ({ label: 'Back', pathname: '/finance/live/' + match[1] }),
+    identityOf: match => 'finance-native:' + match[1] + ':' + match[2] },
+  { depth: 1, pattern: /^\/finance\/live(?:\/(?!issuer$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 1, pattern: /^\/finance\/(?!live$)([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }),
