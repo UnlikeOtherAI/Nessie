@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict'
+
+export const chooseSection = async (page, name) => {
+  const tab = page.getByRole('tab', { name, exact: true })
+  await tab.or(page.getByRole('button', { name: 'Record sections', exact: true })).waitFor()
+  if (await tab.isVisible()) return tab.click()
+  await page.getByRole('button', { name: 'Record sections', exact: true }).click()
+  await page.getByRole('option', { name, exact: true }).click()
+}
+const client = page => page.locator('[data-client-finance-context]:visible')
+const unavailable = page => page.getByText('Financial records are not available yet.', { exact: true })
+const clickDoorway = async page => {
+  const button = page.getByRole('button', { name: 'Choose a real client', exact: true })
+  if (await button.isVisible()) return button.click()
+  await page.getByRole('link', { name: 'Choose a real client', exact: true }).click()
+}
+
+export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
+  await page.goto(adminUrl + '/finance')
+  await take('finance-home-menu')
+  await clickDoorway(page)
+  const rows = page.getByRole('button').filter({ hasText: 'Live Harbour Studio' })
+  await rows.nth(1).waitFor()
+  const searched = page.waitForResponse(response => new URL(response.url()).searchParams.get('query') === 'Live Harbour')
+  await page.getByRole('searchbox').fill('Live Harbour')
+  await searched
+  assert.equal(await rows.count(), 2)
+  assert.ok((await rows.nth(1).innerText()).includes('two@example.invalid'))
+  await take('live-clients-homonyms')
+  await rows.nth(1).focus()
+  await page.keyboard.press('Enter')
+  await unavailable(page).waitFor()
+  assert.ok(page.url().endsWith('/obj-company/record-2'))
+  await take('live-client-context')
+  await client(page).getByRole('button', { name: 'Client Finance', exact: true }).click()
+  await page.waitForURL(url => url.pathname.startsWith('/comms/records/') && url.searchParams.get('section') === 'finance')
+  await unavailable(page).waitFor()
+  await take('business-finance-section')
+  await client(page).getByRole('button', { name: 'Open in Finance', exact: true }).click()
+  await unavailable(page).waitFor()
+  assert.ok(page.url().endsWith('/obj-company/record-2'))
+  // Real browser Back restores the origin's section rather than constructing a second ledger.
+  await page.goBack()
+  await page.waitForURL(url => url.searchParams.get('section') === 'finance')
+  await page.reload(); await unavailable(page).waitFor()
+  await client(page).getByRole('button', { name: 'Open client in Clients', exact: true }).click()
+  await page.waitForURL(url => !url.searchParams.has('section'))
+  await chooseSection(page, 'Finance'); await unavailable(page).waitFor()
+  for (const path of ['/comms/customers/deepcrm/' + fixture.binding.teamId + '/record-1',
+    '/comms/records/deepcrm/' + fixture.binding.teamId + '/obj-person/record-1']) {
+    await page.goto(adminUrl + path)
+    await chooseSection(page, 'Finance'); await unavailable(page).waitFor()
+    await take(path.includes('/records/') ? 'generic-person-finance-section' : 'person-finance-section')
+    assert.ok((await client(page).innerText()).includes('Casey Morgan'))
+    await page.reload(); await unavailable(page).waitFor()
+  }
+  const reads = fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length
+  await page.goto(adminUrl + '/finance/overview')
+  await page.locator('[data-finance-screen="overview"]').waitFor()
+  await page.getByRole('button', { name: 'Reset mock data', exact: true }).click()
+  assert.equal((await page.locator('body').innerText()).includes('Live Harbour Studio'), false)
+  const serialized = await page.evaluate(async () => {
+    const store = await import('/src/components/features/finance/mock-store.ts')
+    let value
+    store.updateFinanceMock(current => { value = JSON.stringify(current); return current })
+    return value
+  })
+  assert.equal(serialized.includes(fixture.binding.authorityBindingId), false)
+  assert.equal(serialized.includes('Live Harbour Studio'), false)
+  await page.goto(adminUrl + fixture.path())
+  await unavailable(page).waitFor()
+  assert.ok(fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length > reads)
+  assert.equal(fixture.calls.some(call => call.pathname.startsWith('/api/finance/') && call.method !== 'GET'), false)
+  assert.ok(fixture.calls.some(call => call.query.query === 'Live Harbour'))
+}
+
+export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
+  for (const state of ['unconfigured', 'unsupported', 'denied', 'unavailable', 'schema_mismatch', 'binding_changed']) {
+    fixture.setCapabilitiesState(state)
+    await page.goto(adminUrl + '/finance/live/clients')
+    await page.locator('[role="alert"]').filter({ hasText: /records|source/ }).first().waitFor()
+    assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
+    await take('capability-' + state)
+  }
+  fixture.setCapabilitiesState(null); fixture.setPaging(true)
+  await page.goto(adminUrl + '/finance/live/clients')
+  await page.getByRole('button', { name: 'Next page', exact: true }).click()
+  await page.getByText('two@example.invalid', { exact: false }).first().waitFor()
+  await page.getByRole('searchbox').fill('no permitted primary name')
+  await page.getByText('No records found.', { exact: true }).waitFor()
+  assert.equal(fixture.calls.filter(call => call.query.query === 'no permitted primary name').at(-1)?.query.cursor, undefined)
+  fixture.setPaging(false); fixture.setEmpty(true)
+  await page.goto(adminUrl + '/finance/live/clients')
+  await page.getByText('No records found.', { exact: true }).waitFor()
+  await take('live-clients-empty'); fixture.setEmpty(false)
+  for (const state of ['denied', 'unavailable', 'not_found', 'source_changed']) {
+    fixture.setFailure(state); await page.goto(adminUrl + fixture.path())
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    await page.locator('[role="alert"]').filter({ hasText: /records|client/ }).first().waitFor()
+    assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
+    await take('resolve-' + state)
+    fixture.setFailure(null)
+    if (await retry.isVisible()) { await retry.click(); await unavailable(page).waitFor() }
+  }
+  await page.goto(adminUrl + fixture.path('business', 'record-1', fixture.binding.namespaceId))
+  await page.getByText('This link belongs to a replaced customer record source. Choose the client again.', { exact: true }).waitFor()
+  await take('copied-binding-retired')
+  for (const path of ['/finance/live/unknown', '/finance/live/clients/bad',
+    fixture.path().replace(fixture.binding.teamId, fixture.ids.otherTeam)]) {
+    const before = fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length
+    await page.goto(adminUrl + path)
+    await page.getByText('This client link is invalid or belongs to another selected team.', { exact: true }).waitFor()
+    assert.equal(fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length, before)
+    assert.equal(await page.locator('[data-finance-screen]').count(), 0)
+  }
+}
+
+export const freshnessJourney = async ({ page, fixture, adminUrl, take }) => {
+  await page.goto(adminUrl + fixture.path()); await unavailable(page).waitFor()
+  fixture.setFailure('denied')
+  // Exercise the existing resume event while retaining the same principal/team/binding.
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await page.getByText('You do not have access to these customer records.', { exact: true }).waitFor()
+  assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
+  await take('same-team-revoked')
+  fixture.setFailure(null); await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await unavailable(page).waitFor()
+  fixture.hold()
+  await page.goto(adminUrl + fixture.path('business', 'record-2'))
+  await page.getByText('Checking access…', { exact: true }).waitFor()
+  await page.goto(adminUrl + '/finance/overview')
+  fixture.release()
+  await page.locator('[data-finance-screen="overview"]').waitFor()
+  assert.equal(await page.locator('[data-client-finance-context]:visible').count(), 0)
+  assert.equal((await page.locator('body').innerText()).includes('Live Harbour Studio'), false)
+}

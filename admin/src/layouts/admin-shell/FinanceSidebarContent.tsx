@@ -24,7 +24,14 @@ export const FinanceSidebarContent = () => {
     ?? (navigation.active as Record<string, string | null>)[screen]
   const restricted = navigation.restricted.includes(screen)
   return <SidebarMenu expansion={nothingFolds} model={{ frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance',
-    groups: [{ id: 'finance-menu', items: { status: 'ready',
+    groups: [{ id: 'live-finance', items: { status: 'ready', items: [
+      { id: 'finance-home', kind: 'row', label: t('title'), to: '/finance', leading: { icon: 'credits' },
+        selection: pathname === '/finance' ? 'current' : undefined },
+      { id: 'finance-live-clients', kind: 'row', label: t('live.chooseClient'), to: '/finance/live/clients',
+        leading: { icon: 'contacts' }, selection: pathname.startsWith('/finance/live/') ? 'current' : undefined },
+      { id: 'finance-demo', kind: 'row', label: t('live.viewDemo'), to: '/finance/overview',
+        leading: { icon: 'layers' } },
+    ] } }, { id: 'finance-menu', header: { label: t('live.demoLabel'), collapsible: false }, items: { status: 'ready',
       items: restricted ? [{ id: 'clients', kind: 'row', label: shell('navigation.comms'),
         leading: { icon: 'contacts' }, to: financeMockPath('clients_finance_off') }]
         : [...FINANCE_MENU, 'review_map' as const].map(id => ({ id, kind: 'row', label: t(`menu.${id}`),

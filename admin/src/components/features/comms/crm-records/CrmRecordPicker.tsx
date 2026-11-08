@@ -3,11 +3,9 @@ import { useTranslation } from 'react-i18next'
 import type { CrmCatalog, CrmObject, CrmRecord } from '@nessie/schemas'
 import { useCrmCatalog } from '../../../../facades/comms-crm/profiles'
 import { useCrmDirectory, useCrmIdentity, type CrmScope } from '../../../../facades/comms-crm/records'
-import { Input, Select } from '../../../shared/FormControls'
+import { CrmRecordPickerControl, type CrmRecordPickerControlProps } from './CrmRecordPickerControl'
 import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
-import { Row, RowList } from '../../../shared/RowList'
-import { EmptyState } from '../../../shared/EmptyState'
 
 export type CrmRecordSelection = {
   object: CrmCatalog['objects'][number]
@@ -25,7 +23,10 @@ export type CrmRecordPickerProps = {
 }
 
 /** Schema-aware selection only. The host owns its chosen value, disclosure and close behavior. */
-export const CrmRecordPicker = (props: CrmRecordPickerProps) => {
+export const CrmRecordPicker = (props: CrmRecordPickerProps | { control: CrmRecordPickerControlProps }) =>
+  'control' in props ? <CrmRecordPickerControl {...props.control} /> : <CrmRecordPickerSource {...props} />
+
+const CrmRecordPickerSource = (props: CrmRecordPickerProps) => {
   const identity = useCrmIdentity()
   const catalog = useCrmCatalog(props.scope)
   const { scope, pickerId, targets } = props
@@ -70,75 +71,22 @@ const CrmRecordPickerBody = ({
   return open ? (
     <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={catalog}>
       {() => (
-        <div className="grid gap-3">
-          {options.length > 1 ? (
-            <Select
-              aria-label={t('profiles.object')}
-              disabled={disabled}
-              onChange={(event) => setObject(event.target.value)}
-              value={objectId}
-            >
-              <option value="">{t('profiles.chooseObject')}</option>
-              {options.map((object) => (
-                <option key={object.id} value={object.id}>
-                  {object.label}
-                </option>
-              ))}
-            </Select>
-          ) : null}
-          {objectId ? (
-            <>
-              <Input
-                aria-label={t('profiles.searchRecords')}
-                disabled={disabled}
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t('profiles.searchRecords')}
-              />
-              <QueryState
-                errorLabel={t('fields.loadFailed')}
-                loadingLabel={t('loading')}
-                query={list.query}
-              >
-                {() =>
-                  records.length ? (
-                    <RowList label={t('profiles.chooseRecord')}>
-                      {records.map((record) => (
-                        <Row
-                          key={record.id}
-                          title={record.displayName}
-                          onClick={() => {
-                            if (disabled) return
-                            const object = options.find((option) => option.id === record.objectId)
-                            if (!object) return
-                            onSelect({ object, record, scope: {
-                              kind: 'objects', provider: record.provider, teamId: record.teamId,
-                              objectId: record.objectId, authorityId: record.authorityId,
-                              authorityVersion: record.authorityVersion,
-                            } })
-                          }}
-                        />
-                      ))}
-                    </RowList>
-                  ) : (
-                    <EmptyState>{t('profiles.noRecords')}</EmptyState>
-                  )
-                }
-              </QueryState>
-              {records.length === list.items.length ? <PaginationFooter
-                canNext={list.canNext}
-                canPrevious={list.canPrevious}
-                label={list.label}
-                page={list.page}
-                pageCount={list.pageCount}
-                pageSize={list.pageSize}
-                onPageChange={list.onPageChange}
-                onPageSizeChange={list.onPageSizeChange}
-              /> : null}
-            </>
-          ) : null}
-        </div>
+        <CrmRecordPickerControl disabled={disabled} objectId={objectId} objects={options}
+          onObjectChange={setObject} search={search} onSearchChange={setSearch}
+          status={list.query.isLoading || list.query.isError ? <QueryState
+            errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={list.query}>
+            {() => null}</QueryState> : undefined}
+          rows={records.map(record => ({ id: record.id, title: record.displayName, onSelect: () => {
+            const object = options.find(option => option.id === record.objectId)
+            if (disabled || !object) return
+            onSelect({ object, record, scope: { kind: 'objects', provider: record.provider,
+              teamId: record.teamId, objectId: record.objectId, authorityId: record.authorityId,
+              authorityVersion: record.authorityVersion } })
+          } }))}
+          pagination={records.length === list.items.length ? <PaginationFooter
+            canNext={list.canNext} canPrevious={list.canPrevious} label={list.label} page={list.page}
+            pageCount={list.pageCount} pageSize={list.pageSize} onPageChange={list.onPageChange}
+            onPageSizeChange={list.onPageSizeChange} /> : null} />
       )}
     </QueryState>
   ) : null

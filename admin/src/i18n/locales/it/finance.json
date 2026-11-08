@@ -19,5 +19,39 @@
   },
   "switchTeam": "Cambia team",
   "financeMenu": "Menu Finanze",
-  "uploadNotice": "I file restano su questo dispositivo. La demo prosegue con i file di esempio elencati sotto."
+  "uploadNotice": "I file restano su questo dispositivo. La demo prosegue con i file di esempio elencati sotto.",
+  "live": {
+    "chooseClient": "Scegli un cliente reale",
+    "viewDemo": "Visualizza la demo di Finanze",
+    "demoLabel": "Demo · dati fittizi",
+    "intro": "Scegli un cliente di questo team per aprire il suo contesto finanziario. La demo separata usa dati fittizi.",
+    "help": "Le informazioni attuali sui clienti sono gestite in Clienti tramite DeepCRM. Finanze usa il cliente esatto che scegli. I dati e le operazioni finanziarie non sono ancora disponibili qui. La demo separata contiene esempi fittizi.",
+    "recordsUnavailable": "I dati finanziari non sono ancora disponibili.",
+    "unnamedClient": "Nome non disponibile",
+    "nativeId": "ID del record CRM",
+    "openClient": "Apri in Clienti",
+    "openFinance": "Apri in Finanze",
+    "clientFinance": "Finanze del cliente",
+    "openSettings": "Apri le impostazioni dei record clienti",
+    "unavailable": "Finanze non è disponibile per questo account.",
+    "roles": {
+      "business": "Aziende",
+      "person": "Persone"
+    },
+    "states": {
+      "pending": "Verifica dell’accesso…",
+      "unconfigured": "I record clienti non sono configurati per questo team.",
+      "unsupported": "Questa origine dei record clienti non è supportata.",
+      "denied": "Non hai accesso a questi record clienti.",
+      "unavailable": "Impossibile caricare i record clienti. Riprova.",
+      "schema_mismatch": "La struttura dei record clienti non è compatibile. Controlla le impostazioni.",
+      "binding_changed": "Questo link appartiene a un’origine dei record clienti sostituita. Scegli di nuovo il cliente.",
+      "not_found": "Questo cliente non è disponibile oppure non hai accesso.",
+      "source_changed": "Le impostazioni dei record clienti sono cambiate. Verifica di nuovo l’accesso.",
+      "invalid_cursor": "Questa pagina è scaduta. Ricomincia a sfogliare.",
+      "invalid_route": "Questo link cliente non è valido o appartiene a un altro team selezionato."
+    },
+    "searchHint": "Cerca per nome del cliente, poi scegli il record esatto.",
+    "pageLabel": "Pagina {{page}}"
+  }
 }

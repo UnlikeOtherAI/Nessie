@@ -19,5 +19,39 @@
   },
   "switchTeam": "Switch team",
   "financeMenu": "Finance menu",
-  "uploadNotice": "Files stay on this device. This mock continues with the sample files listed below."
+  "uploadNotice": "Files stay on this device. This mock continues with the sample files listed below.",
+  "live": {
+    "chooseClient": "Choose a real client",
+    "viewDemo": "View Finance demo",
+    "demoLabel": "Demo · fictional data",
+    "intro": "Choose a client from this team to open their Finance context. The separate demo uses fictional data.",
+    "help": "Clients keeps your current customer information in DeepCRM. Finance uses the exact client you choose. Financial records and financial actions are not available here yet. The separate demo contains fictional examples.",
+    "recordsUnavailable": "Financial records are not available yet.",
+    "unnamedClient": "Name unavailable",
+    "nativeId": "CRM record ID",
+    "openClient": "Open client in Clients",
+    "openFinance": "Open in Finance",
+    "clientFinance": "Client Finance",
+    "openSettings": "Open Customer records settings",
+    "unavailable": "Finance is not available for this account.",
+    "roles": {
+      "business": "Businesses",
+      "person": "People"
+    },
+    "states": {
+      "pending": "Checking access…",
+      "unconfigured": "Customer records are not configured for this team.",
+      "unsupported": "This customer record source is not supported.",
+      "denied": "You do not have access to these customer records.",
+      "unavailable": "Customer records could not be loaded. Try again.",
+      "schema_mismatch": "The customer record structure is incompatible. Check Customer records settings.",
+      "binding_changed": "This link belongs to a replaced customer record source. Choose the client again.",
+      "not_found": "This client is unavailable or you do not have access.",
+      "source_changed": "Customer record settings changed. Check access again.",
+      "invalid_cursor": "This page has expired. Start browsing again.",
+      "invalid_route": "This client link is invalid or belongs to another selected team."
+    },
+    "searchHint": "Search by client name, then choose the exact record.",
+    "pageLabel": "Page {{page}}"
+  }
 }

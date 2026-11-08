@@ -19,5 +19,39 @@
   },
   "switchTeam": "Team wechseln",
   "financeMenu": "Finanzmenü",
-  "uploadNotice": "Die Dateien bleiben auf diesem Gerät. Diese Demo fährt mit den unten aufgeführten Beispieldateien fort."
+  "uploadNotice": "Die Dateien bleiben auf diesem Gerät. Diese Demo fährt mit den unten aufgeführten Beispieldateien fort.",
+  "live": {
+    "chooseClient": "Einen echten Kunden auswählen",
+    "viewDemo": "Finanzdemo ansehen",
+    "demoLabel": "Demo · fiktive Daten",
+    "intro": "Wählen Sie einen Kunden dieses Teams, um seinen Finanzkontext zu öffnen. Die separate Demo verwendet fiktive Daten.",
+    "help": "Aktuelle Kundendaten werden im Bereich Kunden über DeepCRM verwaltet. Finanzen verwendet genau den ausgewählten Kunden. Finanzdatensätze und Finanzaktionen sind hier noch nicht verfügbar. Die separate Demo enthält fiktive Beispiele.",
+    "recordsUnavailable": "Finanzdatensätze sind noch nicht verfügbar.",
+    "unnamedClient": "Name nicht verfügbar",
+    "nativeId": "CRM-Datensatz-ID",
+    "openClient": "Im Bereich Kunden öffnen",
+    "openFinance": "Im Bereich Finanzen öffnen",
+    "clientFinance": "Kundenfinanzen",
+    "openSettings": "Einstellungen für Kundendatensätze öffnen",
+    "unavailable": "Finanzen ist für dieses Konto nicht verfügbar.",
+    "roles": {
+      "business": "Unternehmen",
+      "person": "Personen"
+    },
+    "states": {
+      "pending": "Zugriff wird geprüft…",
+      "unconfigured": "Kundendatensätze sind für dieses Team nicht eingerichtet.",
+      "unsupported": "Diese Quelle für Kundendatensätze wird nicht unterstützt.",
+      "denied": "Sie haben keinen Zugriff auf diese Kundendatensätze.",
+      "unavailable": "Kundendatensätze konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "schema_mismatch": "Die Struktur der Kundendatensätze ist nicht kompatibel. Prüfen Sie die Einstellungen.",
+      "binding_changed": "Dieser Link gehört zu einer ersetzten Kundendatenquelle. Wählen Sie den Kunden erneut aus.",
+      "not_found": "Dieser Kunde ist nicht verfügbar oder Sie haben keinen Zugriff.",
+      "source_changed": "Die Einstellungen für Kundendatensätze wurden geändert. Prüfen Sie den Zugriff erneut.",
+      "invalid_cursor": "Diese Seite ist abgelaufen. Beginnen Sie erneut mit dem Durchsuchen.",
+      "invalid_route": "Dieser Kundenlink ist ungültig oder gehört zu einem anderen ausgewählten Team."
+    },
+    "searchHint": "Suchen Sie nach dem Kundennamen und wählen Sie den genauen Datensatz.",
+    "pageLabel": "Seite {{page}}"
+  }
 }

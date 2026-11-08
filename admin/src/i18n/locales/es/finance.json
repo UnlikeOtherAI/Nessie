@@ -19,5 +19,39 @@
   },
   "switchTeam": "Cambiar de equipo",
   "financeMenu": "Menú de Finanzas",
-  "uploadNotice": "Los archivos permanecen en este dispositivo. Esta demostración continúa con los archivos de ejemplo de abajo."
+  "uploadNotice": "Los archivos permanecen en este dispositivo. Esta demostración continúa con los archivos de ejemplo de abajo.",
+  "live": {
+    "chooseClient": "Elegir un cliente real",
+    "viewDemo": "Ver la demo de Finanzas",
+    "demoLabel": "Demo · datos ficticios",
+    "intro": "Elige un cliente de este equipo para abrir su contexto financiero. La demo independiente utiliza datos ficticios.",
+    "help": "La información actual de los clientes se gestiona en Clientes mediante DeepCRM. Finanzas utiliza el cliente exacto que elijas. Los datos y las operaciones financieras aún no están disponibles aquí. La demo independiente contiene ejemplos ficticios.",
+    "recordsUnavailable": "Los datos financieros aún no están disponibles.",
+    "unnamedClient": "Nombre no disponible",
+    "nativeId": "ID del registro CRM",
+    "openClient": "Abrir en Clientes",
+    "openFinance": "Abrir en Finanzas",
+    "clientFinance": "Finanzas del cliente",
+    "openSettings": "Abrir la configuración de registros de clientes",
+    "unavailable": "Finanzas no está disponible para esta cuenta.",
+    "roles": {
+      "business": "Empresas",
+      "person": "Personas"
+    },
+    "states": {
+      "pending": "Comprobando el acceso…",
+      "unconfigured": "Los registros de clientes no están configurados para este equipo.",
+      "unsupported": "Esta fuente de registros de clientes no es compatible.",
+      "denied": "No tienes acceso a estos registros de clientes.",
+      "unavailable": "No se pudieron cargar los registros de clientes. Inténtalo de nuevo.",
+      "schema_mismatch": "La estructura de los registros de clientes es incompatible. Comprueba la configuración.",
+      "binding_changed": "Este enlace pertenece a una fuente de registros de clientes sustituida. Vuelve a elegir al cliente.",
+      "not_found": "Este cliente no está disponible o no tienes acceso.",
+      "source_changed": "La configuración de los registros de clientes ha cambiado. Comprueba el acceso de nuevo.",
+      "invalid_cursor": "Esta página ha caducado. Empieza a explorar de nuevo.",
+      "invalid_route": "Este enlace de cliente no es válido o pertenece a otro equipo seleccionado."
+    },
+    "searchHint": "Busca por el nombre del cliente y elige el registro exacto.",
+    "pageLabel": "Página {{page}}"
+  }
 }
