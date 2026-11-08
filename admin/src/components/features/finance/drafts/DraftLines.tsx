@@ -1,3 +1,4 @@
+import { draftFieldLabels, draftTaxLabels } from './labels'
 import { useTranslation } from 'react-i18next'
 import type { DraftBuffer, DraftLineBuffer } from '../../../../facades/finance-drafts/model'
 import { lineBuffer, newLine } from '../../../../facades/finance-drafts/model'
@@ -16,7 +17,7 @@ export const DraftLines = ({ buffer, disabled, change }: {
       actions={!disabled ? <button className="admin-button admin-button-secondary min-h-11" type="button"
         onClick={() => change(lines.filter((_, i) => i !== index))}>{t('drafts.removeLine')}</button> : undefined}>
       <div className="grid gap-4 sm:grid-cols-2">{(['description', 'quantity', 'unitPrice', 'discountPercent'] as const)
-        .map(key => <FormField key={key} label={t('drafts.fields.' + key)}><Input disabled={disabled}
+        .map(key => <FormField key={key} label={t(draftFieldLabels[key])}><Input disabled={disabled}
           inputMode={key === 'description' ? 'text' : 'decimal'} value={line[key]}
           onChange={event => update(index, { [key]: event.target.value })} /></FormField>)}
         <FormField label={t('drafts.fields.tax')}><Select disabled={disabled} value={line.mode}
@@ -24,7 +25,7 @@ export const DraftLines = ({ buffer, disabled, change }: {
             components: mode === 'none' ? [] : line.components.length ? line.components
               : [{ id: crypto.randomUUID(), rate: '' }] }) }}>
           {(['', 'none', 'exclusive', 'inclusive'] as const).map(mode => <option key={mode} value={mode}>
-            {t('drafts.tax.' + (mode || 'choose'))}</option>)}
+            {t(draftTaxLabels[mode || 'choose'])}</option>)}
         </Select></FormField>
       </div>
       {line.mode === 'inclusive' || line.mode === 'exclusive' ? <div className="grid gap-3">

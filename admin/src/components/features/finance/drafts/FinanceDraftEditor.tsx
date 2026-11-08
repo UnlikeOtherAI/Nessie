@@ -1,3 +1,4 @@
+import { draftFieldLabels, draftTabLabels, draftAmountLabels } from './labels'
 import { DraftEvidence } from './DraftEvidence'
 import { DraftInitialParty } from './DraftInitialParty'
 import { DraftPreviousWords } from './DraftPreviousWords'
@@ -104,7 +105,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
             { role: client.role, reference: client.reference, commercial: {} }), clientIntent: null })
         }} /> : null}
         {!editor.recoveryOnly && editor.state !== 'gone' ? <>
-          <TabBar ariaLabel={t('drafts.editorTitle')} items={tabs.map(value => ({ value, label: t('drafts.' + value) }))}
+          <TabBar ariaLabel={t('drafts.editorTitle')} items={tabs.map(value => ({ value, label: t(draftTabLabels[value]) }))}
             value={tab} onChange={setTab} touchTarget />
           {tab === 'parties' ? <div className="grid gap-8">
             {(['billTo', 'payer', 'deliveryContact'] as const).map(slot => <DraftParty {...fields} key={slot} slot={slot}
@@ -119,8 +120,8 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
                 <option value="">{t('drafts.currencyMissing')}</option>
                 {['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD'].map(code => <option key={code} value={code}>{code}</option>)}
               </Select></FormField>
-              {['issueDate', 'dueDate', 'terms'].map(key => <DraftTextField {...fields} key={key} path={key}
-                label={t('drafts.fields.' + key)} />)}
+              {(['issueDate', 'dueDate', 'terms'] as const).map(key => <DraftTextField {...fields} key={key} path={key}
+                label={t(draftFieldLabels[key])} />)}
             </div></Section>
             <DraftCommercial {...fields} owner="issuerIntent" title={t('drafts.issuer')} />
           </div> : tab === 'lines' && buffer.base ? <>
@@ -128,7 +129,7 @@ export const FinanceDraftEditor = ({ id }: { id: string }) => {
               change={lines => update(current => ({ ...current, lines }))} />
             {accepted?.preview ? <Section title={t('drafts.acceptedPreview')} description={t('drafts.previewHint')}>
               <dl className="grid gap-2">{(['netAmount', 'taxAmount', 'grossAmount'] as const).map(key => <div key={key}
-                className="flex flex-wrap justify-between gap-3"><dt>{t('drafts.' + key)}</dt>
+                className="flex flex-wrap justify-between gap-3"><dt>{t(draftAmountLabels[key])}</dt>
                 <dd>{accepted.preview!.currency} {accepted.preview![key]}</dd></div>)}</dl>
             </Section> : null}
           </> : tab === 'files' ? <DraftEvidence draftId={id} files={buffer.base?.evidence ?? []} /> : <p>{t('drafts.chooseFirst')}</p>}

@@ -1,3 +1,4 @@
+import { draftFieldLabels, draftPartyLabels, draftPartyHintLabels } from './labels'
 import { useTranslation } from 'react-i18next'
 import type { FinanceDraftContent } from '@nessie/schemas'
 import { useFinanceClientResolution, financeFailureState } from '../../../../facades/finance-clients/hooks'
@@ -13,7 +14,7 @@ export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => 
   copy: (path: string, value: unknown) => void }) => {
   const { t } = useTranslation('finance')
   const party = props.buffer.base?.[props.slot]
-  return <Section title={t('drafts.' + props.slot)} description={t('drafts.partyHint.' + props.slot)}
+  return <Section title={t(draftPartyLabels[props.slot])} description={t(draftPartyHintLabels[props.slot])}
     actions={!props.disabled ? <div className="flex flex-wrap gap-2"><button type="button"
       className="admin-button admin-button-secondary min-h-11" onClick={props.choose}>{t('drafts.chooseParty')}</button>
       {party && props.remove ? <button type="button" className="admin-button admin-button-secondary min-h-11"
@@ -21,8 +22,8 @@ export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => 
     {party ? <>
       <CurrentParty party={party} slot={props.slot} disabled={props.disabled} copy={props.copy} />
       {props.slot === 'deliveryContact' ? <div className="grid gap-4 sm:grid-cols-2">
-        {['name', 'email', 'phone'].map(key => <DraftTextField {...props} key={key}
-          path={'deliveryContact.' + key} label={t('drafts.fields.' + key)} />)}
+        {(['name', 'email', 'phone'] as const).map(key => <DraftTextField {...props} key={key}
+          path={'deliveryContact.' + key} label={t(draftFieldLabels[key])} />)}
       </div> : <DraftCommercial {...props} owner={props.slot + '.commercial'} title={t('drafts.acceptedFields')} />}
     </> : <p>{t('drafts.noParty')}</p>}
   </Section>

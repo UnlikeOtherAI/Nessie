@@ -4,10 +4,12 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
-| test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current-viewer native adapters; immutable binding/namespace transitions and PostgreSQL races |
+| test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, receipts, CAS, tombstones and PostgreSQL races |
+| test:finance-drafts --filter=@nessie/admin | Render-free exact draft input, provenance, restore scope and immutable attempt cases |
+| test:ui:finance-drafts --filter=@nessie/admin | Local-only draft editor storage, receipt recovery, competing revision and retirement cases; never CI |
 | test:clients-finance-ui --filter=@nessie/admin | Render-free cold links, exact scope, source leases and structural Site Agent route totality |
-| test:ui:clients-finance --filter=@nessie/admin | Local-only shared Finance context and mounted retirement component cases; never CI |
+| test:ui:clients-finance --filter=@nessie/admin | Local-only shared Finance context, current native create-entry observation and mounted retirement cases; never CI |
 | test:finance-contracts --filter=@nessie/schemas | Independent issuer/capability/disclosure contracts; no jurisdiction or model admission |
 | test:finance-money --filter=@nessie/schemas --filter=@nessie/api | Exact currency/line/correction/allocation calculations; no ledger/concurrency claim |
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
@@ -20,4 +22,6 @@ Invoke pnpm exec turbo run followed by the task/filter row and --concurrency=1. 
 
 Use [client references](../clients-finance-reference.md), [capability contracts](../../standards/finance-capabilities.md), [exact money](../finance-money.md), [schedule](../finance-schedule.md) and [picker](../crm-reference-picker.md) for exact fixtures and limits. Relevant existing local headless suites are test:e2e:crm-records, test:e2e:crm-profiles, test:e2e:crm-person and test:e2e:finance-mock. UI suites never run in CI. The new local headless test:e2e:clients-finance command owns live Finance/Clients router journeys. Set CLIENTS_FINANCE_SHOTS_DIR to an absolute external directory; see [live context](../clients-finance-live.md).
 
-Authoritative financial readers, the dependent draft UI, supported issuance/provider operations and learned admission are separate gates. A pure calculation or available schema never enables those capabilities. The central [acceptance register](../../plans/2026-11-07-clients-finance/evaluations.md) records product evidence; source/static checks do not complete it.
+The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
+
+Authoritative financial readers, supported issuance/provider operations and learned admission are separate gates. A pure calculation or available schema never enables those capabilities. The central [acceptance register](../../plans/2026-11-07-clients-finance/evaluations.md) records product evidence; source/static checks do not complete it.
