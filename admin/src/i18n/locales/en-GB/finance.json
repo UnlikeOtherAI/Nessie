@@ -438,5 +438,18 @@
     "newSupplier": "New supplier",
     "newTemplate": "New template",
     "newTransaction": "New transaction"
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Account",
+      "type": "Type",
+      "category": "Category",
+      "tags": "Tags",
+      "from": "From",
+      "to": "To",
+      "minimum": "Minimum absolute amount",
+      "maximum": "Maximum absolute amount",
+      "currency": "Original currency"
+    }
   }
 }

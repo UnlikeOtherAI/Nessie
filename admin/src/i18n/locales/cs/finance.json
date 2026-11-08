@@ -438,5 +438,18 @@
     "newSupplier": "Nový dodavatel",
     "newTemplate": "Nová šablona",
     "newTransaction": "Nová transakce"
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Účet",
+      "type": "Typ",
+      "category": "Kategorie",
+      "tags": "Štítky",
+      "from": "Od",
+      "to": "Do",
+      "minimum": "Minimální absolutní částka",
+      "maximum": "Maximální absolutní částka",
+      "currency": "Původní měna"
+    }
   }
 }

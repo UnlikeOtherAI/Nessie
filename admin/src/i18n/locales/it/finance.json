@@ -438,5 +438,18 @@
     "newSupplier": "Nuovo fornitore",
     "newTemplate": "Nuovo modello",
     "newTransaction": "Nuova transazione"
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Conto",
+      "type": "Tipo",
+      "category": "Categoria",
+      "tags": "Etichette",
+      "from": "Da",
+      "to": "A",
+      "minimum": "Importo assoluto minimo",
+      "maximum": "Importo assoluto massimo",
+      "currency": "Valuta originale"
+    }
   }
 }

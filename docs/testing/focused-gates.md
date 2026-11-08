@@ -13,6 +13,7 @@ Finance browser-local record transitions: `DATABASE_URL=… pnpm exec turbo run 
 this unit-only gate makes no database or provider calls. See [the delivery ledger](finance-mock/completeness-20261107/delivery.md).
 Finance filters, selection, category bulk review and tag decisions use the same unit gate and the local-only
 [filters/bulk journey](finance-mock/completeness-20261107/implementation/filters-bulk.md#verification).
+Finance transaction-family finishing: [scoped types, unit gate and paired headless journey](finance-mock/completeness-20261107/page-finishing/09-10-transactions.md).
 Finance home/Retail consumer acceptance runs locally and headless with
 `node admin/e2e/finance-mock/implementation/home-retail.mjs`; its exact-base mode,
 shared verification mutex, ordinary shell flows and external evidence are

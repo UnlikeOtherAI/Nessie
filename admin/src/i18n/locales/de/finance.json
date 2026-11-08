@@ -438,5 +438,18 @@
     "newSupplier": "Neuer Lieferant",
     "newTemplate": "Neue Vorlage",
     "newTransaction": "Neue Transaktion"
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Konto",
+      "type": "Typ",
+      "category": "Kategorie",
+      "tags": "Tags",
+      "from": "Von",
+      "to": "Bis",
+      "minimum": "Minimaler absoluter Betrag",
+      "maximum": "Maximaler absoluter Betrag",
+      "currency": "Ursprüngliche Währung"
+    }
   }
 }

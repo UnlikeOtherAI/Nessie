@@ -438,5 +438,18 @@
     "newSupplier": "Nouveau fournisseur",
     "newTemplate": "Nouveau modèle",
     "newTransaction": "Nouvelle transaction"
+  },
+  "transactionPresentation": {
+    "filters": {
+      "account": "Compte",
+      "type": "Type",
+      "category": "Catégorie",
+      "tags": "Étiquettes",
+      "from": "Du",
+      "to": "Au",
+      "minimum": "Montant absolu minimum",
+      "maximum": "Montant absolu maximum",
+      "currency": "Devise d’origine"
+    }
   }
 }
