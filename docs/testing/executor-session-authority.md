@@ -56,6 +56,65 @@ qualification. Actual UOA/browser/native journeys remain unclaimed.
 
 ## Reproduced computer-grant write boundary
 
+The private-assignment trigger below was subsequently replaced by additive
+`20261108003000_executor_private_assignment_subject_authority`. After all 759
+migrations through `11001` applied, the coordinator's original-session test
+reached a second obsolete guard: the shared operation-grant trigger still
+required `organization_members` at the real whole-suite grant writer.
+
+`20261108011002_executor_operation_grant_subject_authority` replaces only that
+trigger function. Executor existence, same-organization agent and updater user
+references remain required. A bound organization requires an exact nonempty
+UOA organization reference and updater subject; it never reads local membership
+or roles. These are structural audit-reference checks, not permission from a
+subject. Fresh canonical UOA admission, selected-team scope and explicit private
+computer management remain mandatory in the service. An unbound installation
+requires an active local organization member whose user has no UOA subject.
+The migration creates no grants, backfills no rows and changes no identity store.
+
+The same trigger covers per-operation and whole-suite grants. Capability review
+uses `requireManagedExecutor`; whole-suite allow derives keys from the latest
+active reviewed descriptor, while revoke covers previously granted keys even
+after capability narrowing. No separate capability membership trigger exists.
+The separate lifecycle precheck's former membership dependency is corrected in
+the source change described below; it requires no SQL migration.
+
+The registered `executor-operation-grant-authority-postgres.test.ts` exercises
+the actual empty-mirror enrollment/whole-suite producer, per-operation updates,
+prepared confirmation and capability review. It rejects raw/serialized actors,
+wrong-team and withdrawn/revoked authority, org admins without a private grant,
+foreign agents and malformed audit references. It also checks local membership
+and bound/local mode separation. These additional PostgreSQL fixtures are
+authored but unrun in the worker; root owns migration, compiler and test runs.
+
+## Lifecycle authority
+
+`requireExecutorLifecycleAuthority` is shared by prepare, confirmation and the
+actual mutation. It permits current organization owners/admins to revoke or
+remove an executor only within their selected team. This does not confer private
+reads, assignments, pause, resume or drain. Actual private administrators retain
+their ordinary lifecycle control even with only a member organization role.
+The direct producer freshly prepares the original human before the transaction;
+consumption holds actor references and checks current custody. Prepared changes
+refresh again at confirmation. Unbound installs use active local authority, with
+bound/local mode mismatches refused. Existing epoch/session/lease/close fences
+and the confirmation requirement are unchanged; no extra factor is required to
+disconnect a machine.
+
+`executor-lifecycle-authority-postgres.test.ts` is registered in
+`test:executor-private-assignments`. Its actual canonical UOA fixture rejects
+every local membership read. It covers owner/admin revoke/remove through the
+prepare/confirm doorway without private read access, private-admin control,
+demotion/team withdrawal between prepare and confirm, revoked original custody,
+wrong team/org, raw/serialized actors and bound/local mode confusion. Local
+active membership remains supported. Run it alongside existing lifecycle
+lease/close tests when qualifying the package. These fixtures are source-authored;
+the worker has not run PostgreSQL, compilers or browser/native flows. The owning
+API doorway remains `POST /api/executor-access-changes` and its confirmation
+route; no second lifecycle endpoint or authority store is introduced.
+
+### Earlier V03 evidence
+
 The first V03 run on Maxis reached 11/12 package authority checks with zero
 skips. Its new private-assignment fixture insert failed with PostgreSQL P0001,
 `private executor user must belong to its organization`, after the fixture had

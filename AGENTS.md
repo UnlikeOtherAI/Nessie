@@ -158,7 +158,7 @@ before changing a port, a resolver or a dev script.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
 - macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
 - The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
-- Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
+- Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility. Executor build/test jobs use Node 24; staging probes actual SQLite authorization under [runtime requirements](executor/docs/automatic-updates.md#runtime-requirements).
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
   (`dist/`) with Brotli/gzip copies and fails over its entry-size budget
