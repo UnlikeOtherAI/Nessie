@@ -45,7 +45,8 @@ export function createT3CodingSessionToolGateway(deps: T3CodingSessionToolGatewa
     const input = snapshotT3ToolInput(canonical, raw)
     requireT3(executorT3RpcInputPolicy(input).receipt === 'none', 'T3_TOOL_OPERATION_UNBOUND')
     const target = await admitT3ActorOperationTarget(deps, actor, { executorId: input.executorId,
-      environmentId: input.environmentId, targets: requestTargets(input), purpose: 'read' }, signal)
+      environmentId: input.environmentId, targets: requestTargets(input), purpose: 'read',
+      operation: { method: input.method, ...(canonical.command ? { command: canonical.command } : {}) } }, signal)
     signal.throwIfAborted()
     const runtime = await createT3RuntimeLease(deps.prisma, target, signal)
     const readerId = randomUUID()

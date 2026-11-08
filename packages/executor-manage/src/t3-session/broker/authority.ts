@@ -3,7 +3,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ExecutorT3LaneOperation, ExecutorT3LaneReply, T3EffectSelection } from '@nessie/schemas/t3-session'
 import { prepareT3OperationAdmission, consumeT3OperationAdmission, projectT3OperationResult,
   consumeT3NativeEffectAdmission, prepareT3ActorOperationAdmission, refreshT3ActorOperationAdmission,
-  captureT3OperationReference, type T3OperationAdmission } from '../authorization/operation-admission.js'
+  captureT3OperationReference, lockT3OperationAdmissions,
+  type T3OperationAdmission } from '../authorization/operation-admission.js'
 import type { T3InitiationReference, T3OperationInitiation } from '../authorization/operation-initiation.js'
 import type { T3CredentialReference } from '../authorization/credential-access.js'
 import { object, requireT3 } from './validation.js'
@@ -18,6 +19,7 @@ export type T3BrokerAuthorityServices = Parameters<typeof prepareT3OperationAdmi
 export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices) {
   const wrap = (admission: T3OperationAdmission) => {
     return {
+      admission,
       actor: admission.actor, deadline: admission.deadline, purpose: admission.purpose,
       initiation: admission.initiation, provenance: admission.provenance,
       reference: { version: 1 as const, credential: captureT3OperationReference(admission), initiation: admission.initiation },
@@ -60,3 +62,10 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
   }
 }
 export type T3BrokerAuthorization = ReturnType<typeof createT3BrokerAuthorization>
+
+/** Sorted canonical policy/family locks, before any executor/source lock. The
+ * underlying producer validates every opaque admission's process-local seal.
+ */
+export const lockT3BrokerAuthorities = (tx: Prisma.TransactionClient,
+  authorities: readonly { admission: T3OperationAdmission }[]) =>
+  lockT3OperationAdmissions(tx, authorities.map(authority => authority.admission))
