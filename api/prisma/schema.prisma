@@ -17030,3 +17030,62 @@ model FinanceNativeDisputeResolution {
   @@unique([ledgerId, operationId])
   @@map("finance_native_dispute_resolutions")
 }
+
+/// Append-only authenticated legal observations. Backrelations are integrated by the parent.
+model FinanceNativeLegalRecord {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String? @map("document_id") @db.Uuid
+  draftId String? @map("draft_id") @db.Uuid
+  draftRevision Int? @map("draft_revision")
+  targetHash String @map("target_hash")
+  recordKind String @map("record_kind")
+  attemptId String? @map("attempt_id") @db.Uuid
+  attemptRevision Int @map("attempt_revision")
+  statement Json
+  source Json
+  sourceAttachmentId String @map("source_attachment_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  knownAt DateTime @default(now()) @map("known_at") @db.Timestamp(3)
+  ledger FinanceNativeLedger @relation(fields: [ledgerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_ledger_fk")
+  document FinanceNativeDocument? @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_document_fk")
+  draftEvent FinanceDraftEvent? @relation(fields: [draftId, draftRevision], references: [draftId, revision], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_draft_event_fk")
+  sourceAttachment Attachment @relation(fields: [sourceAttachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_source_fk")
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_operation_fk")
+  @@unique([ledgerId, operationId])
+  @@unique([ledgerId, attemptId, attemptRevision], map: "native_legal_attempt_revision_key")
+  @@index([ledgerId, targetHash, id])
+  @@map("finance_native_legal_records")
+}
+
+/// Durable full preparation intent, before any artifact or external-availability observation.
+model FinanceNativeDocumentPreparation {
+  documentId String @id @map("document_id") @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  command Json
+  inputHash String @map("input_hash")
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_preparation_document_fk")
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_preparation_operation_fk")
+  finalization FinanceNativeLegalFinalization?
+  @@unique([ledgerId, operationId], map: "native_preparation_operation_key")
+  @@unique([ledgerId, documentId, operationId], map: "native_preparation_document_operation_key")
+  @@map("finance_native_document_preparations")
+}
+
+/// Single append-only legal issue of an existing preparation; allocates no document or number.
+model FinanceNativeLegalFinalization {
+  documentId String @id @map("document_id") @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  preparationOperationId String @map("preparation_operation_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  artifact Json
+  selection Json
+  issueOccurredAt DateTime @map("issue_occurred_at") @db.Timestamp(3)
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_document_fk")
+  preparation FinanceNativeDocumentPreparation @relation(fields: [ledgerId, documentId, preparationOperationId], references: [ledgerId, documentId, operationId], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_preparation_fk")
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_operation_fk")
+  @@unique([ledgerId, operationId], map: "native_finalization_operation_key")
+  @@unique([ledgerId, documentId, preparationOperationId], map: "native_finalization_preparation_key")
+  @@map("finance_native_legal_finalizations")
+}
