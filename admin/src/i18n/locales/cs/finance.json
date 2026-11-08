@@ -184,6 +184,7 @@
     "evidenceDifference": "Změny dokladu nemění peněžní pohyb. Pokud je třeba změnit i jeho částku, zkontrolujte samostatnou opravu s datem.",
     "createTransaction": "Vytvořit transakci",
     "chooseTransaction": "Vybrat existující transakci",
-    "manageEvidence": "Spravovat doklady k pohybu"
+    "manageEvidence": "Spravovat doklady k pohybu",
+    "refundType": "Vrácení výdaje"
   }
 }

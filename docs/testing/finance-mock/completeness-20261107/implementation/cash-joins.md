@@ -39,6 +39,7 @@ this handoff scope.
   values and the active account in that currency. Choose retains a candidate
   until Link. Save consumes the task once; Cancel/Back discard its draft.
   The original-file callback/team fences and source authority remain intact.
+  Credit notes prefill a positive expense refund, with a translated type choice.
 - `cash-handoff.ts` runs after all domain reducers. It never reads the override
   map as a complete ledger. `cash-handoff-presentation.ts` reuses the existing
   lists, forms, rows and route inventory for evidence and candidate selection.
@@ -63,16 +64,16 @@ Shared integration patches are confined to the existing Finance composition:
 `finance-transition`, `finance-record-presentation`, `finance-records`, ledger
 model/identity/transactions/imports/facade, receipt model/editor/record/files/route,
 business model/record/projection/settlement, schedule record/form/settings seeds,
-`FinanceMockScreen`, `FinanceRecordActions`, `MockNodes`, `FinancePage`, the Finance
+`FinanceMockScreen`, `FinanceRecordActions`, `MockNodes`, `MockFields`, `FinancePage`, the Finance
 surface query declaration and seven Finance locale catalogs. These patches
-preserve all other domain fields/reducers. `MockNodes` accepts label interpolation
-through the existing translation path. Three foundation tests now use canonical
+preserve all other domain fields/reducers. The existing translation path accepts
+label interpolation and translated select options. Three foundation tests now use canonical
 selection, an explicitly archived choice and an explicitly missing occurrence;
 their original assertions remain covered.
 
 ## Verification checkpoint
 
-- Focused Turbo `test:finance-session`: **146 pass**, zero failures/skips, with
+- Focused Turbo `test:finance-session`: **148 pass**, zero failures/skips, with
   exported dummy `DATABASE_URL`. These are pure frontend tests, **no DB coverage**.
 - Translation lint: all seven locales. Navigation declaration/action gate: pass,
   including seven root regression tests. Source parity retains all 547 desktop

@@ -184,6 +184,7 @@
     "evidenceDifference": "Änderungen am Beleg ändern keine Geldbewegung. Prüfen Sie eine datierte Korrektur, wenn sich auch deren Betrag ändern muss.",
     "createTransaction": "Transaktion erstellen",
     "chooseTransaction": "Vorhandene Transaktion auswählen",
-    "manageEvidence": "Belege zur Geldbewegung verwalten"
+    "manageEvidence": "Belege zur Geldbewegung verwalten",
+    "refundType": "Ausgabenerstattung"
   }
 }

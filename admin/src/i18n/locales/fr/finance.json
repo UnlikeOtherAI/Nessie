@@ -184,6 +184,7 @@
     "evidenceDifference": "Les modifications du reçu ne modifient pas les fonds. Vérifiez une correction datée si le montant du mouvement doit aussi changer.",
     "createTransaction": "Créer une transaction",
     "chooseTransaction": "Choisir une transaction existante",
-    "manageEvidence": "Gérer les justificatifs du mouvement"
+    "manageEvidence": "Gérer les justificatifs du mouvement",
+    "refundType": "Remboursement de dépense"
   }
 }

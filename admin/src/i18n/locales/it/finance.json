@@ -184,6 +184,7 @@
     "evidenceDifference": "Le modifiche alla ricevuta non modificano il denaro. Controlla una correzione datata se deve cambiare anche l’importo del movimento.",
     "createTransaction": "Crea transazione",
     "chooseTransaction": "Scegli una transazione esistente",
-    "manageEvidence": "Gestisci i giustificativi del movimento"
+    "manageEvidence": "Gestisci i giustificativi del movimento",
+    "refundType": "Rimborso di spesa"
   }
 }

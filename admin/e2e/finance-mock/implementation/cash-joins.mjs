@@ -26,7 +26,8 @@ const server = await createServer({ root: ADMIN_ROOT, configFile: resolve(ADMIN_
       return execFileSync('git', ['show', `${baseRevision}:${path}`], { cwd: REPO_ROOT, encoding: 'utf8' })
     }
   } }] : [],
-  server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
+  server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1',
+    ...base ? { watch: { ignored: ['**/admin/src/**'] } } : {} },
 })
 let browser, currentPage
 try {
@@ -157,7 +158,9 @@ try {
     }
 
     await start('reconcile_match')
-    await page.getByRole('button', { name: /Finish reconciliation|Match remaining refund/ }).click()
+    await page.getByRole('button', { name: /Review matching|Match remaining refund/ }).click()
+    await wait('reconcile_ready')
+    await click('Finish reconciliation')
     await wait('statement')
     await row('OfficeLab.*OL-1082'); await wait('transaction')
     await click('Edit transaction'); await wait('locked_transaction')

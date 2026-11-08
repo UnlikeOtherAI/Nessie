@@ -21,7 +21,8 @@ const prefill = (session: FinanceSession, receiptId: string): FinanceSession => 
   const v = receipt.values, currency = currencyCode(v.currency)
   const account = financeAccounts(session).find(item => !item.archived && item.currency === currency)
   return { ...session, fields: { ...session.fields, ...Object.fromEntries(Object.entries({
-    select_617: 'Expense', input_618: v.supplier, input_621: v.total, input_622: v.date,
+    select_617: v.type === 'Credit note' ? 'Refund' : 'Expense',
+    input_618: v.supplier, input_621: v.total, input_622: v.date,
     select_619: account ? `${account.name} · ${account.currency}` : '', select_624: v.category,
     input_625: v.reference, input_626: '', input_627: v.tags,
   }).map(([key, value]) => [`transaction_new:${key}`, value])) } }
@@ -111,7 +112,8 @@ export const reduceCashHandoff = (command: FinanceCommand, result: FinanceTransi
     || session.records.receipts.selectedId })
     destination = task.returnRoute
   }
-  if (['receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_match_confirm'].includes(screen)
+  if ((['receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_match_confirm'].includes(screen)
+    || nodeId === 'cash-receipt-movement')
     && destination === 'transaction') {
     const receipt = receiptForScreen(screen, session), id = receipt.movementId
     if (!id || !financeMovement(session, id)) return { session, destination: 'receipt_match' }
