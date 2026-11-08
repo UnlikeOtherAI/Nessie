@@ -49,7 +49,8 @@
     "supplier": "Zadejte název dodavatele a platný fakturační e-mail, nebo e-mail ponechte prázdný.",
     "credit": "Zadejte kladnou částku dobropisu do výše faktury a důvod.",
     "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
-    "delivery": "Zadejte předmět a zprávu."
+    "delivery": "Zadejte předmět a zprávu.",
+    "analysisInvalid": "Zadejte název, platná data ve správném pořadí a podporované možnosti analýzy."
   },
   "list": {
     "records": "Záznamy",
@@ -171,5 +172,14 @@
     "receiptEvidence": "Přílohy k transakci",
     "draftEvidenceHelp": "Tyto přílohy patří k rozpracované transakci. Jejich přiřazení potvrdíte uložením transakce.",
     "evidenceHelp": "Originální soubory tohoto dokladu. Finanční údaje najdete v transakci."
+  },
+  "reports": {
+    "noData": "Tomuto výběru neodpovídají žádné transakce.",
+    "count": "Počet transakcí",
+    "pieExclusion": "Výsečové grafy zobrazují pouze kladné hodnoty. Nulové a záporné hodnoty zůstávají v tabulce.",
+    "basis": "Peněžní částky používají data transakcí. Záznamy bez času si v časovém pásmu přehledu zachovávají svůj kalendářní den. Nejde o účetní zisk ani splatnou daň.",
+    "returnReport": "Zpět na přehled",
+    "transactions": "Zobrazit zdrojové transakce",
+    "cancel": "Zrušit"
   }
 }

@@ -156,9 +156,9 @@ test('report requests have a send path and the default dated rate resolves its o
   assert.equal(sent.session.state.finance_task, 'Vysvětli rozdíl a připoj zdroje.')
   session = execute(session, 'exchange_rate_edit', 'button_1471').session
   const report = projectReportRecord(screens.report_income!, 'report_income', session)
-  assert.match(JSON.stringify(report), /1,033.23/)
+  assert.match(JSON.stringify(report), /1,173.23/)
   assert.match(JSON.stringify(report), /25.23/)
-  assert.equal(nodes(report.content).find(node => node.id === 'alert_1339')?.props?.variant, 'info')
+  assert.doesNotMatch(JSON.stringify(report), /missing-rate/)
 })
 
 test('new categories remain reachable without recategorising historical receipts', () => {

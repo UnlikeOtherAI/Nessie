@@ -1,3 +1,5 @@
+import { FinanceReportChart } from './FinanceReportChart'
+import type { ReportChartData } from './report-chart'
 import { DataTable } from '../../shared/DataTable'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Section } from '../../shared/PageBody'
@@ -141,7 +143,7 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       <h2 className="text-lg font-semibold">{mockText(props.title)}</h2><p>{text}</p>{children}</div>
     case 'skeleton': return <div aria-busy="true" className="grid gap-3">{Array.from({ length: Number(props.lines ?? 3) }, (_, index) =>
       <SkeletonBlock key={index} className="h-6" />)}</div>
-    case 'image': return typeof props.src === 'string' && props.src.startsWith('data:image/')
+    case 'image': return props.reportChart ? <FinanceReportChart chart={props.reportChart as ReportChartData} /> : typeof props.src === 'string' && props.src.startsWith('data:image/')
       ? <img src={props.src} alt={mockText(props.alt)} className="max-h-[600px] w-full object-contain" />
       : <figure className="grid min-h-40 place-content-center gap-2 rounded-lg border border-dashed border-[color:var(--line)] p-6">
         <figcaption className="text-center text-sm text-[color:var(--tx2)]">{mockText(props.alt)}</figcaption></figure>

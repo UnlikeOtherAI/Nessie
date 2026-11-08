@@ -49,7 +49,8 @@
     "supplier": "Enter a supplier name and a valid billing email, or leave the email empty.",
     "credit": "Enter a positive credit within the invoice total and a reason.",
     "cancelPaid": "An invoice with allocated payments cannot be cancelled. Review its payments or prepare a credit.",
-    "delivery": "Enter a subject and a message."
+    "delivery": "Enter a subject and a message.",
+    "analysisInvalid": "Enter a name, valid dates in order and supported analysis choices."
   },
   "list": {
     "records": "Records",
@@ -171,5 +172,14 @@
     "receiptEvidence": "Receipt evidence",
     "draftEvidenceHelp": "This evidence belongs to the transaction draft. Save the transaction to commit its association.",
     "evidenceHelp": "Original files for this receipt. Financial values are shown in the transaction."
+  },
+  "reports": {
+    "noData": "No transactions match this selection.",
+    "count": "Transaction count",
+    "pieExclusion": "Pie charts show positive values only. Zero and negative values remain in the table.",
+    "basis": "Cash amounts use transaction dates. Date-only entries keep their recorded calendar day in the reporting timezone. This is not statutory profit or tax due.",
+    "returnReport": "Return to report",
+    "transactions": "Inspect source transactions",
+    "cancel": "Cancel"
   }
 }

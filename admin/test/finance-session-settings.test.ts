@@ -172,8 +172,8 @@ test('dated rate rejects non-finite/invalid inputs, corrects one list row and ch
   const rateRows = flatten(projected(session, 'exchange_rates').content).find(node => node.id === 'table_1459')!
   const rows = rateRows.props!.rows as Record<string, string>[]
   assert.equal(rows.filter(item => item.c0 === 'EUR → GBP' && item.c1 === '2026-11-02').length, 1)
-  const chart = flatten(projected(session, 'report_income').content).find(node => node.id === 'chart_1337')!
-  assert.match(decodeURIComponent(String(chart.props!.src)), /1,033.23 total/)
+  const chart = flatten(projected(session, 'report_income').content).find(node => node.id === 'report-income-chart')!
+  assert.match(JSON.stringify(chart.props!.reportChart), /25.23|145.23/)
   session = edit(session, 'exchange_rate_edit', { input_1468: '0.90' })
   session = act(session, 'exchange_rate_edit', 'button_1472').session
   assert.equal(settingsFieldValues(session, 'exchange_rate_edit').input_1468, '0.87')

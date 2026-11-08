@@ -35,9 +35,9 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
     result = reduce(command, result)
   }
   result = reduceBusinessRecord(command, result, current)
-  result = reduceReportRecord(command, result)
   for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
     reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule]) result = reduce(command, result)
+  result = reduceReportRecord(command, result)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
 }

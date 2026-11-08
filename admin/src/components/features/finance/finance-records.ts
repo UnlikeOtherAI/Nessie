@@ -1,3 +1,4 @@
+import { initialReportRecords, type ReportRecords } from './analysis-model'
 import type { MockFormState } from './mock-form-state'
 import type { MockAction, MockNode, MockScreen, MockState } from './mock-types'
 import { initialFinanceCategories, initialFinanceSettings, type FinanceSettings } from './settings-model'
@@ -19,6 +20,7 @@ export type FinanceMovement = {
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
+  reports: ReportRecords
   receipts: ReceiptDomain
   categories: FinanceCategory[]
   movements: Record<string, FinanceMovement>
@@ -34,7 +36,7 @@ export type FinanceTransition = { session: FinanceSession; destination?: string 
 export type FinanceCommand = { screen: string; nodeId?: string; actions: MockAction[]; businessListRoute?: string }
 
 export const initialFinanceRecords = (): FinanceRecords => ({
-  receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
+  reports: initialReportRecords(), receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
   movements: Object.fromEntries(Object.entries(businessSeedMovements())
     .map(([id, row]) => [id, structuredClone(seededFinanceMovements.find(seed => seed.id === id) ?? row)])), rates: [],
   settings: initialFinanceSettings(),
