@@ -42,3 +42,18 @@ The same initial run passed the Security subject-migration gate 1/1, zero skips.
 Turbo stopped before the API vault/session gates, so those checks have no
 verdict from that run. Live UOA/vault/browser/provider and installed-native
 acceptance remain separate from these synthetic PostgreSQL checks.
+
+The integrated V03 targets were upgraded from private
+`d3e5f6fb84150ba1a0f1c20994dec10bd3de2025` with executor
+`2bc2a8411c68908586c6df5d3352fb82506a6d60`. Both isolated API/worker databases
+independently report PostgreSQL 16.15, pgvector 0.8.7, pgcrypto 1.3,
+pg_trgm 1.6 and all 747 migrations applied. No migration was edited or bypassed.
+
+On that exact pair, the package authority gate passed 12/12 and the API authority
+gate passed 7/7, both with zero skips. The broader API session gate passed
+119/120: the standing-policy fixture had no canonical session index row for its
+MCP summary. The correction first asserts unindexed denial and preserved MCP
+availability, then seeds the real index before checking ticket-work metadata.
+The corrected broader gate still awaits the coordinator's recheck. See the
+[full V03 result record](secret-vault-authority.md#v03-integrated-run), including
+the independent vault SQL and declaration-boundary failures.

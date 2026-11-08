@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
-  admitSecretCreation, canManageSecret, canManageSecretScope, findLockAboveScope, secretsVisibleToActor,
+  admitSecretCreation, canManageSecret, canManageSecretScope, findLockAboveScope,
+  lockSecretCreation, secretsVisibleToActor,
 } from '../src/services/secret-vault-write.js'
 import { prepareSecretVaultAuthority, readSecretVaultAuthority,
   SecretVaultAuthorityError } from '../src/services/secret-vault-authority/context.js'
@@ -99,6 +100,30 @@ dbTest('grant consumption holds the validated target anchor until its metadata t
     }), /lock timeout/)
   })
   assert.equal((await f.prisma.user.findUniqueOrThrow({ where: { id: f.recipient.id } })).uoaSub, f.recipient.uoaSub)
+})
+
+dbTest('secret-name admission locks use a driver-safe result and retain transaction serialization', async t => {
+  const f = await vaultAuthorityFixture(t)
+  const authority = await prepareSecretVaultAuthority(f.prisma, await f.actor(), { rosterDeps: f.transport })
+  const key = `nessie:secret-name:${f.organization.id}:SERIALIZED`
+  await f.prisma.$transaction(async tx => {
+    await lockSecretCreation(tx, authority, 'SERIALIZED')
+    const rows = await f.prisma.$queryRaw<Array<{ acquired: boolean }>>(Prisma.sql`
+      SELECT pg_try_advisory_xact_lock(hashtextextended(${key}, 0)) AS acquired
+    `)
+    assert.equal(rows[0]?.acquired, false, 'the original organization/name key is held by another connection')
+    await assert.rejects(f.prisma.$transaction(async competing => {
+      await competing.$executeRawUnsafe("SET LOCAL lock_timeout = '150ms'")
+      await lockSecretCreation(competing, authority, 'SERIALIZED')
+    }), /lock timeout/u)
+    await f.prisma.$transaction(other => lockSecretCreation(other, authority, 'INDEPENDENT'))
+  })
+  await f.prisma.$transaction(tx => lockSecretCreation(tx, authority, 'SERIALIZED'))
+  await assert.rejects(f.prisma.$transaction(async tx => {
+    await lockSecretCreation(tx, authority, 'SERIALIZED')
+    throw new Error('SYNTHETIC_LOCK_ROLLBACK')
+  }), /SYNTHETIC_LOCK_ROLLBACK/u)
+  await f.prisma.$transaction(tx => lockSecretCreation(tx, authority, 'SERIALIZED'))
 })
 
 dbTest('a product grant cannot mint team admission or broaden a shared permission', async t => {
