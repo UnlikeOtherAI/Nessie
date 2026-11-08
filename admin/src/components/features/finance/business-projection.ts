@@ -244,11 +244,13 @@ const projectSuppliers = (screen: MockScreen, id: string, session: FinanceSessio
   if (['supplier_bill', 'supplier_bill_paid', 'supplier_payment', 'power_payment', 'supplier_pay',
     'supplier_pay_confirm', 'supplier_pay_new', 'supplier_pay_new_confirm'].includes(id)) {
     const balance = settlements(session, 'sp224')
+    const obligation = b.supplierObligations.sp224
     const task = ['supplier_pay', 'supplier_pay_confirm', 'supplier_pay_new', 'supplier_pay_new_confirm'].includes(id)
     const context = ['supplier_bill', 'supplier_bill_paid'].includes(id) ? allNodes(originalBody(screen))
       .filter(node => ['badge_2027', 'badge_3928', 'paragraph_2029'].includes(node.id)) : []
     const rows = [...context,
-      financeParagraph('business-supplier-bill', `SP-224 · Studio Power · ${balance.due ? 'Unpaid' : 'Paid'}`),
+      financeParagraph('business-supplier-bill', `${obligation.reference} · ${b.suppliers[obligation.supplierId]?.name}`
+        + ` · ${balance.due ? 'Unpaid' : 'Paid'}`),
       table('business-bill-totals', [{ c0: 'Invoice total', c1: money(balance.total) },
         { c0: 'Paid', c1: money(balance.paid) }, { c0: 'Still due', c1: money(balance.due) }], undefined,
       { kind: 'facts', label: 'c0', value: 'c1', numericRows: [0, 1, 2] }),
@@ -302,6 +304,11 @@ export const projectBusinessScreen = (screen: MockScreen, id: string, session: F
   }
   const headerId = allNodes(screen.content[0]?.children ?? []).find(node => node.component === 'heading')?.id
   result = mapFinanceScreen(result, node => {
+    if (id === 'credit_note' && node.component === 'paragraph' && String(node.props?.text).includes('against receipt')) {
+      const doc = session.records.business.supplierObligations.cn1082
+      return { ...node, props: { ...node.props,
+        text: `${money(doc.totalMinor, doc.currency)} ${doc.currency} credit against receipt ${doc.originalReference}.` } }
+    }
     const linked = session.records.business.allocations['office-refund-link']?.linked
     if (linked && id === 'credit_note' && node.id === 'button_523') return { ...node,
       props: { ...node.props, label: 'View linked refund · £12.00' } }

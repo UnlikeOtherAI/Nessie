@@ -492,7 +492,8 @@
     "noRequest": "Aucune demande n’a été enregistrée dans cette conversation.",
     "accountantHandoff": "Dossier comptable pour cette période",
     "handoffHelp": "Comprend les documents enregistrés, mouvements, avoirs, affectations et relevés de la période choisie, ainsi que les enregistrements liés hors période. Les détails CSV et JSON conservent les liens. Les fichiers originaux se téléchargent séparément depuis chaque reçu.",
-    "recordType": "Type d’enregistrement"
+    "recordType": "Type d’enregistrement",
+    "documentSign": "Signe du document"
   },
   "supplierLayout": {
     "documentTotals": "Les totaux des documents utilisent les devises d’origine ; ils n’indiquent pas les montants déjà payés.",
@@ -686,7 +687,8 @@
       "October": "octobre",
       "November": "novembre",
       "December": "décembre"
-    }
+    },
+    "rateDirection": "Taux : 1 {{from}} en {{to}}"
   },
   "ledgerIntegrity": {
     "removeTransfer": "Supprimer le virement lié",

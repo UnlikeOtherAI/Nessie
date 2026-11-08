@@ -1,9 +1,9 @@
 import { appendFinanceContent, financeField, financeMoney, financeRecordRow, mapFinanceScreen,
   type FinanceSession } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
-import { financeAccount, financeAccounts, financeMovement } from './ledger-model'
+import { financeAccount, financeMovement } from './ledger-model'
 import { selectedLedgerImport, reviewedLedgerImport, ledgerImportDate, canUndoLedgerImportMovement } from './ledger-imports'
-import { ledgerAccountOption } from './ledger-transactions'
+import { settingsAccountOptions } from './configuration-references'
 import type { MockScreen } from './mock-types'
 import { statementMovementTable } from './ledger-statement-presentation'
 
@@ -27,8 +27,7 @@ export const projectLedgerImports = (source: MockScreen, id: string, session: Fi
   }
   screen = mapFinanceScreen(screen, node => {
     if (node.id === 'select_1204') return { ...node, props: { ...node.props,
-      options: financeAccounts(session).filter(item => ['main', 'eur'].includes(item.id) && !item.archived)
-        .map(item => ledgerAccountOption(session, item.id)) } }
+      options: settingsAccountOptions(session).filter(item => ['main', 'eur'].includes(item.value)) } }
     if (node.id === 'button_3258' && financeField(session, id, 'select_1266')
       === 'Treat as a separate transaction after review') return null
     if (node.id === 'button_1267' && financeField(session, id, 'select_1266')

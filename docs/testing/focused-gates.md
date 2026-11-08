@@ -7,6 +7,9 @@ Photo input, private-source recovery and read-only CRM hours follow [photo and C
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
 Finance joined accountant export: `test:finance-session` through Turbo and local-only
 `admin/e2e/finance-mock/post-fix/accountant-handoff.ps1 -Mode types|before|after`.
+Final Finance review residuals use the same Turbo gate and mutex-protected
+`admin/e2e/finance-mock/post-fix/final-residuals.ps1 -Mode before|after` on Maxis;
+see [repair dispositions](finance-mock/completeness-20261107/post-fix/implementation/10-final-review-contracts.md).
 Finance tax-document review: the same `test:finance-session` Turbo gate and local mutex-protected
 `admin/e2e/finance-mock/post-fix/tax-documents.ps1`; see [contracts and evidence](finance-mock/completeness-20261107/post-fix/implementation/06-tax-documents.md).
 Finance credit-line allocations and independent tax evidence: the same unit gate and local

@@ -492,7 +492,8 @@
     "noRequest": "No se ha registrado ninguna solicitud en esta conversación.",
     "accountantHandoff": "Entrega al contable para este período",
     "handoffHelp": "Incluye documentos guardados, movimientos, abonos, asignaciones y extractos del período seleccionado y los registros vinculados de otros períodos. Los detalles CSV y JSON conservan las relaciones. Los archivos originales se descargan por separado desde cada recibo.",
-    "recordType": "Tipo de registro"
+    "recordType": "Tipo de registro",
+    "documentSign": "Signo del documento"
   },
   "supplierLayout": {
     "documentTotals": "Los totales de los documentos usan las monedas originales; no muestran cuánto se ha pagado.",
@@ -686,7 +687,8 @@
       "October": "octubre",
       "November": "noviembre",
       "December": "diciembre"
-    }
+    },
+    "rateDirection": "Tipo de cambio: 1 {{from}} en {{to}}"
   },
   "ledgerIntegrity": {
     "removeTransfer": "Eliminar transferencia vinculada",

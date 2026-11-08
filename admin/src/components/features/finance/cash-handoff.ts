@@ -23,7 +23,7 @@ const prefill = (session: FinanceSession, receiptId: string): FinanceSession => 
   return { ...session, fields: { ...session.fields, ...Object.fromEntries(Object.entries({
     select_617: v.type === 'Credit note' ? 'Refund' : 'Expense',
     input_618: v.supplier, input_621: v.total, input_622: v.date,
-    select_619: account ? `${account.name} · ${account.currency}` : '', select_624: v.category,
+    select_619: account?.id ?? '', select_624: v.category,
     input_625: v.reference, input_626: '', input_627: v.tags,
   }).map(([key, value]) => [`transaction_new:${key}`, value])) } }
 }

@@ -75,13 +75,14 @@ export const applyFinanceTemplate = (session: FinanceSession, record: TemplateRe
     || record.kind !== 'Transfer' && !category) return { session: withFinanceSettings(session, {
       templateEditor: { ...templateEditor(session, templateRoute(record.kind)), error: 'settingsTemplate' } }),
     destination: templateRoute(record.kind) }
-  const accountValue = screen === 'software_missed_entry' ? account.id : settingsAccountLabel(session, account.id)
+  const accountValue = account.id
   const values = screen === 'transfer_new' ? { select_677: accountValue,
-    select_678: settingsAccountLabel(session, destination!.id) }
+    select_678: destination!.id }
     : screen === 'income_new' ? { input_2204: record.payee, input_2205: record.amount,
       [incomeCategoryField]: category!.id, 'finance-income-account': account.id }
       : { select_617: record.kind, input_618: record.payee, select_619: accountValue,
-        input_621: record.amount, select_624: category?.id ?? '', input_625: '', input_626: '', input_627: '' }
+        input_621: record.amount, select_624: category?.id ?? '', input_625: '', input_626: '', input_627: '',
+        select_678: destination?.id ?? '' }
   let next = { ...session, fields: { ...session.fields,
     ...Object.fromEntries(Object.entries(values).map(([id, value]) => [`${screen}:${id}`, value])) } }
   if (screen === 'software_missed_entry') {

@@ -3,6 +3,13 @@ import { invoiceTaxChoices, lineTaxMinor } from './tax-treatment'
 import { invoiceCreditMinor, type CreditDocument, type CreditDraft } from './credit-documents'
 import { financeMovement } from './ledger-model'
 import type { FinanceSession, FinanceMovement } from './finance-records'
+import { documentReferenceClash } from './document-reference'
+
+export type SupplierObligation = {
+  id: 'sp224' | 'cn1082'; supplierId: string; reference: string; kind: 'bill' | 'credit'
+  currency: string; totalMinor: number; issued?: string; due?: string
+  originalReceiptId?: string; originalReference?: string
+}
 
 export type InvoiceId = `inv${string}`
 export type InvoiceLine = {
@@ -36,6 +43,7 @@ export type BusinessRecords = {
   invoices: Record<InvoiceId, Invoice> & Record<'inv012' | 'inv013' | 'inv014' | 'inv015', Invoice>; invoiceSequence: number; selectedInvoiceId?: string
   invoiceEditors: Record<InvoiceId, { draft: Invoice; removedLines: InvoiceLine[]; preview?: Invoice }>
   suppliers: Record<string, Supplier>; supplierDraft: Supplier; supplierSequence: number
+  supplierObligations: Record<SupplierObligation['id'], SupplierObligation>
   supplierOrigin?: string; pickerOrigin?: string; settlement?: SettlementDraft
   selectedSupplierId?: string
   supplierPicker?: { receiptId: string; returnRoute: string }
@@ -80,7 +88,12 @@ export const initialBusinessRecords = (): BusinessRecords => {
         address: id === 'office' ? 'London' : '', currency: id === 'eurotrain' ? 'EUR' : 'GBP',
         category: id === 'eurotrain' ? 'Travel' : id === 'power' ? 'Utilities' : id === 'cafe' ? 'Meals' : 'Office supplies',
         categoryId: id === 'eurotrain' ? 'travel' : id === 'power' ? 'utilities' : id === 'cafe' ? 'meals' : 'office' }])),
-    supplierDraft: emptySupplier(), supplierSequence: 1, allocations: {
+    supplierObligations: {
+      sp224: { id: 'sp224', supplierId: 'power', reference: 'SP-224', kind: 'bill', currency: 'GBP',
+        totalMinor: 24000, issued: '2026-11-01', due: '2026-11-15' },
+      cn1082: { id: 'cn1082', supplierId: 'office', reference: 'CN-1082', kind: 'credit', currency: 'GBP',
+        totalMinor: -1200, originalReceiptId: 'office', originalReference: 'OL-1082' },
+    }, supplierDraft: emptySupplier(), supplierSequence: 1, allocations: {
       'inv012-original': { id: 'inv012-original', recordId: 'inv012', movementId: 'oak012',
         amount: 30000, kind: 'payment', linked: true },
       'inv014-original': { id: 'inv014-original', recordId: 'inv014', movementId: 'oak014',
@@ -144,9 +157,7 @@ export const updateInvoiceEditor = (session: FinanceSession,
   updateBusiness(session, { invoiceEditors: { ...session.records.business.invoiceEditors,
     [id]: { ...selectInvoiceEditor(session, id), ...change } } })
 export const invoiceReferenceClash = (session: FinanceSession, record: Invoice): boolean =>
-  Object.values(session.records.business.invoices).some(other => other.id !== record.id
-    && !(other.deleted && other.status === 'draft')
-    && other.reference.trim().toUpperCase() === record.reference.trim().toUpperCase())
+  documentReferenceClash(session, record.reference, record.id)
 /** Aliases retain their source profile; every ownership read resolves the retained ID. */
 export const selectSupplier = (session: FinanceSession, id: SupplierId): Supplier | undefined => {
   const seen = new Set<string>()
@@ -162,7 +173,8 @@ export const settlements = (session: FinanceSession, recordId: Allocation['recor
   const paid = allocations.filter(item => item.linked && item.kind === 'payment').reduce((sum, item) => sum + item.amount, 0)
   const refunded = allocations.filter(item => item.linked && item.kind === 'refund').reduce((sum, item) => sum + item.amount, 0)
   const record = recordId.startsWith('inv') ? selectInvoice(session, recordId as InvoiceId) : undefined
-  const total = record ? invoiceTotals(record).total : recordId === 'sp224' ? 24000 : 1200
+  const total = record ? invoiceTotals(record).total
+    : Math.abs(session.records.business.supplierObligations[recordId as SupplierObligation['id']].totalMinor)
   const credit = record ? invoiceCreditMinor(session, record.id) : 0
   const due = record?.status === 'cancelled' ? 0 : Math.max(0, total - paid - credit)
   return { total, paid, refunded, credit, due, refundable: Math.max(0, paid + credit - total - refunded), allocations }

@@ -1,4 +1,4 @@
-import { incomeCategoryField, newFinanceCategory } from './configuration-references'
+import { incomeCategoryField, newFinanceCategory, settingsAccountId } from './configuration-references'
 import { financeField, type FinanceCommand, type FinanceSession,
   type FinanceTransition } from './finance-records'
 import { financeAccount, financeAccounts, financeMovement, ledgerAmount, ledgerMinor, ledgerDate,
@@ -11,10 +11,10 @@ export { movementLocked } from './ledger-mutation'
 
 export const ledgerAccountOption = (session: FinanceSession, id: string): string => {
   const account = financeAccount(session, id)
-  return account ? `${account.name} · ${account.currency}` : ''
+  return account?.id ?? ''
 }
 export const ledgerAccountFromOption = (session: FinanceSession, value: string) =>
-  financeAccounts(session).find(item => `${item.name} · ${item.currency}` === value || item.name === value)
+  financeAccount(session, settingsAccountId(session, value))
 export const ledgerTransactionFields = (screen: string, session: FinanceSession): Record<string, string> => {
   if (screen === 'transaction_new') {
     const accounts = financeAccounts(session).filter(item => !item.archived)
@@ -93,8 +93,10 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
       session = updateLedger(clearLedgerFields(session, scope), { selectedAccountId: account.id,
         draftIds: { ...ledger.draftIds, [scope]: id }, submissions, error: undefined })
       if (type === 'Transfer') {
-        const to = financeAccounts(session).find(item => !item.archived && item.id !== account.id)
-        if (!to) return ledgerFailure(session, screen, 'account')
+        const target = field(session, screen, 'select_678')
+        const to = target ? activeAccount(session, target)
+          : financeAccounts(session).find(item => !item.archived && item.id !== account.id)
+        if (!to || to.id === account.id) return ledgerFailure(session, screen, 'account')
         session = updateLedger(session, { transferReview: { id, fromId: account.id, toId: to.id,
           sent: amount, received: to.currency === account.currency ? amount : '', fee: '0.00', date, movementIds: [] } })
       } else session = { ...session, fields: { ...session.fields, 'balance_adjust:input_823': amount,

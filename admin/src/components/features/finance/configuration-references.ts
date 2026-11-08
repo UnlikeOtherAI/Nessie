@@ -5,19 +5,25 @@ import { resolveFinanceCategoryForNewUse, selectFinanceCategories } from './sett
 /** Select values carry identity; labels are always projected from the canonical record. */
 export const settingsAccountOptions = (session: FinanceSession) => financeAccounts(session)
   .filter(account => !account.archived).map(account => ({ value: account.id,
-    label: `${account.name} · ${account.currency}` }))
+    label: settingsAccountLabel(session, account.id) }))
 export const settingsAccountLabel = (session: FinanceSession, id: string): string => {
   const account = financeAccount(session, id)
-  return account ? `${account.name} · ${account.currency}` : '—'
+  if (!account) return '—'
+  const duplicate = financeAccounts(session).some(other => other.id !== id
+    && other.name === account.name && other.currency === account.currency)
+  return `${account.name} · ${account.currency}${duplicate ? ` · ${account.id}` : ''}`
 }
 export const activeSettingsAccount = (session: FinanceSession, id: string) => {
   const account = financeAccount(session, id)
   return account && !account.archived ? account : undefined
 }
 /** Legacy authored field values are normalized only on input, never used as saved ownership. */
-export const settingsAccountId = (session: FinanceSession, value: string): string =>
-  financeAccount(session, value)?.id ?? financeAccounts(session)
-    .find(account => `${account.name} · ${account.currency}` === value)?.id ?? value
+export const settingsAccountId = (session: FinanceSession, value: string): string => {
+  if (financeAccount(session, value)) return value
+  const matches = financeAccounts(session).filter(account => settingsAccountLabel(session, account.id) === value
+    || `${account.name} · ${account.currency}` === value || account.name === value)
+  return matches.length === 1 ? matches[0]!.id : value
+}
 export const financeCategoryOptions = (session: FinanceSession, kind: string) =>
   selectFinanceCategories(session).filter(category => category.kind === kind)
     .map(category => ({ value: category.id, label: category.name }))

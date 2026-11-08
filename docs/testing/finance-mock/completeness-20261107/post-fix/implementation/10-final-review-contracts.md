@@ -1,0 +1,30 @@
+# Final review contract repairs
+
+The four final reviews are integrated. Their reports and pinned characterization
+probes remain historical evidence; a passing characterization is not acceptance.
+
+| Finding | Repair and focused regression |
+| --- | --- |
+| AW-01 | Account selects use IDs. Duplicate labels display their IDs; ambiguous authored labels are refused. Regression posts, edits and transfers between same-name accounts. |
+| AW-02 | Template application retains the explicit destination for new transactions and missed entries. The existing transfer owner reviews and commits the pair. |
+| AW-03 | Archive validates a same-currency active replacement, updates every affected future schedule and archives in one transition. Invalid replacement preserves schedules and cash. Readback derives from the canonical schedule. |
+| AW-04 | The report reducer refreshes the selected period before agent/export context capture. JSON/CSV regression checks a December handoff after a previously captured November report and frozen old files. |
+| AW-05 | Handoff builds its report once and includes every balance account and source movement in its relationship closure. |
+| FA01-001 / CZ-AF-01 | Existing supplier obligations have one retained representation used by totals, readback and handoff. SP-224 includes supplier Power, issue/due dates and amount; CN-1082 includes its negative amount and original OfficeLab receipt. Its absent authored date is explicitly disclosed. |
+| FA01-002 | Reports and handoff derive current joins through the existing receipt selector. Exported cash links cannot reintroduce the historic evidence pointer after unlink. Cash itself remains unchanged. |
+| FA01-003 | Receipt-file preview includes type, sign and signed amounts; downloaded bytes retain the original typed values and sign. |
+| CZ-AF-02 | Both invoice and credit writers and candidate numbering share symmetric reference admission. Rejected saves preserve the editable draft. |
+| CZ-AF-03 | The rate-direction label supports interpolation in all seven catalogs. |
+
+Maxis focused Turbo gate: 386 tests pass, zero failures or skips, with no database
+coverage claimed. Strict Finance source/test types, seven-language translations,
+navigation declarations and prototype-source parity pass. Scoped lint found one
+overlong test title, shortened before commit.
+
+Browser acceptance is pending. The local-only `final-residuals.ps1` journey uses
+the actual base `d0f090f852`, current source, headless Chrome and 1280/390 widths.
+Evidence is outside Git at
+`D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-final-residuals`.
+The broader family replay still has unresolved receipt, scan and statement
+checks, plus earlier unaccepted families. No combined acceptance or statutory
+readiness is claimed.

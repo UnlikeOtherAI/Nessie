@@ -51,7 +51,7 @@ test('C02-009: create uses the selected EUR receipt, active account, committed v
   session = act(session, 'receipt_fx_ready', 'cash-receipt-create').session
   assert.equal(session.fields['transaction_new:input_618'], 'Eurotrain')
   assert.equal(session.fields['transaction_new:input_621'], '49.00')
-  assert.equal(session.fields['transaction_new:select_619'], 'Euro account · EUR')
+  assert.equal(session.fields['transaction_new:select_619'], 'eur')
   session = act(session, 'transaction_new', 'button_634').session
   const cash = financeMovement(session, session.records.ledger.selectedMovementId)!
   assert.deepEqual([cash.payee, cash.amount, cash.currency, cash.reference], ['Eurotrain', '-49.00', 'EUR', 'ET-432'])

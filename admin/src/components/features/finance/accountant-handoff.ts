@@ -1,4 +1,4 @@
-import type { Allocation, Invoice, Supplier } from './business-model'
+import type { Allocation, Invoice, Supplier, SupplierObligation } from './business-model'
 import type { CreditDocument } from './credit-documents'
 import type { CashCorrection } from './cash-correction'
 import type { FinanceMovement, FinanceSession } from './finance-records'
@@ -6,12 +6,14 @@ import { financeMovements, type LedgerAccount, type LedgerStatement, type Ledger
 import { exportReceipt, type ExportReceipt } from './receipt-export'
 import { selectFinanceReportSnapshot, type FinanceReportSnapshot } from './report-model'
 import type { ReportScope } from './settings-model'
+import { receiptsForMovement } from './receipt-model'
 
 export type AccountantHandoff = {
   kind: 'accountant'; version: 1; scope: ReportScope; report: FinanceReportSnapshot
   receipts: ExportReceipt[]; movements: FinanceMovement[]; invoices: Invoice[]; credits: CreditDocument[]
   allocations: Allocation[]; corrections: CashCorrection[]; statements: LedgerStatement[]
   accounts: LedgerAccount[]; transfers: LedgerTransfer[]; suppliers: Supplier[]
+  supplierObligations: SupplierObligation[]
   exclusions: { kind: string; id: string; reason: string }[]
 }
 
@@ -20,7 +22,9 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
   const { business, ledger, receipts } = session.records
   const inPeriod = (date: string) => date >= scope.from && date <= scope.to
   const allMovements = financeMovements(session, true)
+  const report = selectFinanceReportSnapshot(session, scope)
   const movements = new Set(allMovements.filter(row => !row.deleted && inPeriod(row.date)).map(row => row.id))
+  report.balances.forEach(row => row.movements.forEach(item => movements.add(item.movementId)))
   const purchases = new Set(Object.values(receipts.byId).filter(row => !['Deleted', 'Duplicate'].includes(row.status)
     && inPeriod(row.values.date)).map(row => row.id))
   const invoices = new Set(Object.values(business.invoices).filter(row => !row.deleted && inPeriod(row.issued))
@@ -28,9 +32,11 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
   const credits = new Set(Object.values(business.credits).filter(row => inPeriod(row.date)).map(row => row.id))
   const allocations = new Set<string>(), corrections = new Set<string>(), statements = new Set<string>()
   const transfers = new Set<string>()
+  const obligations = new Set<string>(Object.values(business.supplierObligations)
+    .filter(row => !row.issued || inPeriod(row.issued)).map(row => row.id))
   let previous = -1
   const size = () => movements.size + purchases.size + invoices.size + credits.size + allocations.size
-    + corrections.size + statements.size + transfers.size
+    + corrections.size + statements.size + transfers.size + obligations.size
   while (previous !== size()) {
     previous = size()
     for (const row of Object.values(receipts.byId)) {
@@ -45,9 +51,10 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
       if (row.source) purchases.add(row.source.receiptId)
     }
     for (const row of Object.values(business.allocations)) if (movements.has(row.movementId)
-      || invoices.has(row.recordId)) {
+      || invoices.has(row.recordId) || obligations.has(row.recordId)) {
       allocations.add(row.id); movements.add(row.movementId)
       if (Object.hasOwn(business.invoices, row.recordId)) invoices.add(row.recordId)
+      if (Object.hasOwn(business.supplierObligations, row.recordId)) obligations.add(row.recordId)
     }
     for (const row of Object.values(ledger.corrections)) if (inPeriod(row.date)
       || movements.has(row.originalId) || movements.has(row.movementId)) {
@@ -56,7 +63,8 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
     for (const row of Object.values(ledger.transfers)) if (row.movementIds.some(id => movements.has(id))) {
       transfers.add(row.id); row.movementIds.forEach(id => movements.add(id))
     }
-    for (const row of allMovements) if (movements.has(row.id) && row.evidenceId) purchases.add(row.evidenceId)
+    for (const row of Object.values(business.supplierObligations)) if (obligations.has(row.id)
+      && row.originalReceiptId) purchases.add(row.originalReceiptId)
     for (const row of Object.values(ledger.statements)) if (inPeriod(row.date)
       || row.selected.some(id => movements.has(id))
       || Object.values(ledger.statements).some(later => statements.has(later.id)
@@ -66,12 +74,18 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
       row.selected.forEach(id => movements.add(id)); row.snapshot.forEach(item => movements.add(item.id))
     }
   }
-  const cash = allMovements.filter(row => movements.has(row.id))
+  const cash = allMovements.filter(row => movements.has(row.id)).map(row => {
+    const receiptIds = receiptsForMovement(session, row.id).map(receipt => receipt.id)
+    return { ...row, evidenceId: receiptIds[0], receiptIds }
+  })
   const docs = Object.values(receipts.byId).filter(row => purchases.has(row.id))
   const accountIds = new Set(cash.map(row => row.accountId))
+  report.balances.forEach(row => accountIds.add(row.accountId))
   const statementRows = Object.values(ledger.statements).filter(row => statements.has(row.id))
   statementRows.forEach(row => accountIds.add(row.accountId))
   const supplierIds = new Set(docs.map(row => row.values.supplierId))
+  const obligationRows = Object.values(business.supplierObligations).filter(row => obligations.has(row.id))
+  obligationRows.forEach(row => supplierIds.add(row.supplierId))
   const supplierRows: Supplier[] = []
   for (const id of supplierIds) {
     let row: Supplier | undefined = business.suppliers[id]
@@ -80,7 +94,7 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
     }
   }
   return structuredClone({ kind: 'accountant', version: 1, scope,
-    report: selectFinanceReportSnapshot(session, scope), receipts: docs.map(exportReceipt), movements: cash,
+    report, receipts: docs.map(exportReceipt), movements: cash, supplierObligations: obligationRows,
     invoices: Object.values(business.invoices).filter(row => invoices.has(row.id)),
     credits: Object.values(business.credits).filter(row => credits.has(row.id)),
     allocations: Object.values(business.allocations).filter(row => allocations.has(row.id)),
@@ -92,6 +106,12 @@ export const captureAccountantHandoff = (session: FinanceSession, scope: ReportS
         && ['Deleted', 'Duplicate'].includes(row.status)).map(row => ({ kind: 'receipt', id: row.id, reason: row.status })),
       ...[...movements].filter(id => !cash.some(row => row.id === id))
         .map(id => ({ kind: 'movement', id, reason: 'missing-linked-record' })),
+      ...[...accountIds].filter(id => id && !ledger.accounts[id])
+        .map(id => ({ kind: 'account', id: id!, reason: 'missing-linked-record' })),
+      ...[...purchases].filter(id => !receipts.byId[id])
+        .map(id => ({ kind: 'receipt', id, reason: 'missing-linked-record' })),
+      ...obligationRows.filter(row => !row.issued)
+        .map(row => ({ kind: 'supplier-obligation', id: row.id, reason: 'document-date-unavailable-included' })),
     ],
   })
 }
@@ -101,7 +121,7 @@ export const accountantHandoffRows = (snapshot: AccountantHandoff): [string, str
   ['scope', '', '', { version: snapshot.version, scope: snapshot.scope }], ['report', '', '', snapshot.report],
   ...snapshot.receipts.map(row => ['receipt', row.id, row.values.reference, row] as [string, string, string, unknown]),
   ...(['movements', 'invoices', 'credits', 'allocations', 'corrections', 'statements', 'accounts', 'transfers',
-    'suppliers'] as const).flatMap(kind => snapshot[kind].map(row => [kind, row.id,
+    'suppliers', 'supplierObligations'] as const).flatMap(kind => snapshot[kind].map(row => [kind, row.id,
     'reference' in row ? row.reference : '', row] as [string, string, string, unknown])),
   ...snapshot.exclusions.map(row => ['exclusion', row.id, '', row] as [string, string, string, unknown]),
 ]

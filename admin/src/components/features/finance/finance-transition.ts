@@ -52,9 +52,9 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
     reduceCollectionFilters, reduceCollectionBulk, reduceCollectionTags]) result = reduce(command, result)
   result = reduceHomeRecord(command, result, current)
   result = reduceCashHandoff(command, result, current)
-  result = reduceAgentRecord(command, result, current)
   result = finalizeLedgerMutation(current, result, command)
   result = reduceReportRecord(command, result, current)
+  result = reduceAgentRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
 }

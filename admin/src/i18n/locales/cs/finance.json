@@ -492,7 +492,8 @@
     "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek.",
     "accountantHandoff": "Podklady pro účetní za toto období",
     "handoffHelp": "Obsahuje uložené doklady, peněžní pohyby, dobropisy, přiřazení a výpisy za vybrané období i související záznamy mimo něj. Podrobnosti CSV a JSON zachovávají vazby. Původní soubory se stahují samostatně u jednotlivých dokladů.",
-    "recordType": "Typ záznamu"
+    "recordType": "Typ záznamu",
+    "documentSign": "Znaménko dokladu"
   },
   "supplierLayout": {
     "documentTotals": "Součty dokladů jsou v původních měnách; neukazují, kolik bylo zaplaceno.",
@@ -686,7 +687,8 @@
       "October": "říjen",
       "November": "listopad",
       "December": "prosinec"
-    }
+    },
+    "rateDirection": "Kurz: 1 {{from}} v {{to}}"
   },
   "ledgerIntegrity": {
     "removeTransfer": "Odstranit propojený převod",

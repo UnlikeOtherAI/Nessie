@@ -1,5 +1,5 @@
 import { invoiceTaxChoices } from './tax-treatment'
-import { selectSupplier, settlements, type Supplier, type SupplierId } from './business-model'
+import { selectSupplier, type Supplier, type SupplierId } from './business-model'
 import type { FinanceSession } from './finance-records'
 import { currencyCode, currencyPrecision, getReceipt, newManualReceipt, receiptMinor, updateReceiptDomain,
   type ReceiptRecord } from './receipt-model'
@@ -62,10 +62,10 @@ export const supplierDocumentTotals = (session: FinanceSession,
     totals[currency] = minor === undefined || Object.hasOwn(totals, currency) && totals[currency] === undefined
       || !Number.isSafeInteger(sum) ? undefined : sum
   }
-  // CN-1082 is the existing independent business credit, owned by OfficeLab even after purchase deletion.
-  if (selectSupplier(session, supplierId)?.id === selectSupplier(session, 'office')?.id) {
-    const total = (totals.GBP ?? 0) - settlements(session, 'cn1082').total
-    totals.GBP = Object.hasOwn(totals, 'GBP') && totals.GBP === undefined ? undefined
+  for (const row of Object.values(session.records.business.supplierObligations).filter(item =>
+    selectSupplier(session, item.supplierId)?.id === selectSupplier(session, supplierId)?.id)) {
+    const total = (totals[row.currency] ?? 0) + row.totalMinor
+    totals[row.currency] = Object.hasOwn(totals, row.currency) && totals[row.currency] === undefined ? undefined
       : Number.isSafeInteger(total) ? total : undefined
   }
   return totals

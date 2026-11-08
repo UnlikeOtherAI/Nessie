@@ -1,5 +1,5 @@
 import { financeCategoryOptions, incomeCategoryField, newFinanceCategory,
-  settingsAccountOptions } from './configuration-references'
+  settingsAccountOptions, settingsAccountLabel } from './configuration-references'
 import { appendFinanceContent, financeField, financeMoney, financeRecordRow, mapFinanceScreen,
   type FinanceMovement, type FinanceSession } from './finance-records'
 import { replaceFinanceRecords, isFinanceRecord } from './finance-collections'
@@ -149,7 +149,8 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
         || node.id === 'select_677' && item.id === transfer?.fromId
         || node.id === 'select_678' && item.id === transfer?.toId)
         && (!movementCurrency || movementCurrency === item.currency))
-      return { ...node, props: { ...node.props, options: accounts.map(item => ledgerAccountOption(session, item.id)),
+      return { ...node, props: { ...node.props, options: accounts.map(item => ({ value: item.id,
+        label: settingsAccountLabel(session, item.id) })),
         ...node.id === 'select_642' ? { value: ledgerTransactionFields(id, session).select_642 } : {} } }
     }
     if (['input_621', 'input_638'].includes(node.id)) {

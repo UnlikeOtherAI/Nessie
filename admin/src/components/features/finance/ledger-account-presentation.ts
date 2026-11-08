@@ -2,7 +2,8 @@ import { financeMoney, financeRecordRow, mapFinanceScreen, appendFinanceContent,
   type FinanceSession } from './finance-records'
 import { replaceFinanceRecords } from './finance-collections'
 import { financeAccount, financeAccounts, financeMovements, accountBalanceMinor, ledgerAmount } from './ledger-model'
-import { ledgerAccountRoute, selectedLedgerAccount } from './ledger-accounts'
+import { ledgerAccountRoute, selectedLedgerAccount, accountScheduleUses, archiveReplacement } from './ledger-accounts'
+import { settingsAccountOptions } from './configuration-references'
 import { selectedStatement, accountUnreconciledCount } from './ledger-reconciliation'
 import type { MockNode, MockScreen } from './mock-types'
 
@@ -35,20 +36,26 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
   const unreconciled = accountUnreconciledCount(session, account.id)
   const headingId = screen.content[0]?.children?.find(node => node.component === 'heading')?.id
   screen = mapFinanceScreen(screen, node => {
-    const replacesRent = account.id === 'main'
-    const requiresReplacement = replacesRent && !session.state.rent_replaced
+    const requiresReplacement = accountScheduleUses(session, account.id).length > 0
+    const replacement = archiveReplacement(session)
+    const rentAccount = financeAccount(session, session.records.settings.schedules.rent?.accountId ?? '')
+    if (node.id === 'select_2306') return { ...node, props: { ...node.props,
+      value: replacement?.id ?? '', options: settingsAccountOptions(session).filter(item =>
+        item.value !== account.id && financeAccount(session, item.value)?.currency === account.currency) } }
     if (id === 'account_archive' && !requiresReplacement && ['alert_808', 'button_809'].includes(node.id)) return null
     if (id === 'account_archive' && !requiresReplacement && node.id === 'button_2304') return { ...node,
       props: { ...node.props, label: 'Review archive' },
       interaction: [{ type: 'navigation', targetRoute: 'account_archive_confirm' }] }
     if (node.id === 'paragraph_2309') return { ...node, props: { ...node.props,
       text: `${account.name} retains ${balance} and its history. It will no longer accept new entries.`
-        + (replacesRent ? ' Future Studio rent entries will use Reserve bank · GBP.' : '') } }
+        + (requiresReplacement ? ` Future schedule entries will use ${replacement?.name ?? '—'} · ${account.currency}.` : '') } }
     if (node.id === 'paragraph_2314') return { ...node, props: { ...node.props,
-      text: `${balance} · history retained` + (replacesRent ? ' · Studio rent now uses Reserve bank' : '') } }
+      text: `${balance} · history retained` + (account.id === 'main' ? ` · Studio rent uses ${rentAccount?.name ?? '—'}` : '') } }
     if (node.id === 'paragraph_4049') return { ...node, props: { ...node.props,
       text: `Allow new ${account.currency} entries again. Existing history is retained.`
-        + (replacesRent ? ' The Reserve-bank rent schedule is retained.' : '') } }
+        + (account.id === 'main' ? ` Studio rent uses ${rentAccount?.name ?? '—'}.` : '') } }
+    if (node.id === 'paragraph_4058') return { ...node, props: { ...node.props,
+      text: `${account.name} · ${balance} · new entries disabled. Studio rent uses ${rentAccount?.name ?? '—'}.` } }
     if (['button_4048', 'button_4050'].includes(node.id)) return { ...node,
       props: { ...node.props, label: `Restore ${account.name}` } }
     if (id === 'business_accounts' && node.id === 'paragraph_3708') return null
