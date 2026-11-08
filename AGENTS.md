@@ -2,9 +2,11 @@
 
 T3 runtime composition, scoped broker slots, required native/provider bindings and combined qualification follow [the runtime handoff](docs/plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
 
-Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types and frozen producer preparation follow [the public package contract](executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](executor/docs/retained-t3-capture.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 source contracts, admitted root mapping and render-free source/request/upgrade gates follow [the session foundation](docs/plans/2026-11-07-t3-coding-sessions/foundation.md); generated engine exports, shared types and frozen producer preparation follow [the public package contract](executor/docs/session-engine-package.md). Retained passive capture and its required unbound producers follow [T04](executor/docs/retained-t3-capture.md). T3 directory, hashed credentials, DPoP and selected-team source-grant prerequisites follow [environment admission](docs/plans/2026-11-07-t3-coding-sessions/environment-admission.md).
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
+
+Raw T3 HTTP/RPC registration, required canonical ingress/broker bindings and source-only wire qualification follow [the gateway contract](docs/plans/2026-11-07-t3-coding-sessions/gateway.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
 for all copy and composition.

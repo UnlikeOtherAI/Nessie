@@ -7,6 +7,49 @@ real SQLite lock contention/process-loss/reopen fixtures and required-runtime
 port checks. These additions are authored, not yet run; positive native/provider
 startup and shutdown require their separately integrated production owners.
 
+Shared session detail: [native recovery checks, original presentation seams and unbound dependencies](../session-detail.md).
+Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding fixtures to the same gate.
+The focused `@nessie/admin#test:session-detail` gate uses Turbo dependency builds;
+the headless `@nessie/admin test:e2e:session-detail` journey is local-only. Both
+are authored but unrun in the detail worker's SOURCE/TINY checkpoint.
+Environment directory/admission has the authored `test:t3-environment-authority`
+gate on `@nessie/executor-manage` and `@nessie/api`. Export an isolated migrated
+`DATABASE_URL`, `TZ=UTC`, `TURBO_CONCURRENCY=1`, then run `pnpm exec turbo run
+test:t3-environment-authority --filter=@nessie/executor-manage --filter=@nessie/api
+--concurrency=1`. Test processes cap their heap at 512 MiB; prerequisite builds
+remain declared and require the allocated serial resource window. This source
+tranche has not run the gate. See [environment admission](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md)
+for exact routes, fixtures, credential crypto/storage fixtures, unbound source-grant/broker prerequisites and the
+pending UI/WebMCP/internal/external MCP journey.
+## Gateway wire
+
+`@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
+HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
+fixtures. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
+lists its production binding dependencies and unclaimed acceptance.
+The gate is authored but unrun under the source-only resource restriction.
+
+Parent integration must add `@nessie/api#test:t3-session-wire` to the root Turbo
+registry with `dependsOn: ["@nessie/executor-protocol#build",
+"@nessie/t3-session-source#build"]`, `env: ["DATABASE_URL"]` and `cache: false`.
+It must also reconcile the API lockfile importer for direct
+`@nessie/executor-protocol`, `@nessie/t3-session-source` and `effect@4.1.2`.
+No root lockfile or Turbo registry is edited by this worker.
+
+After the serial Maxis lane is granted and the owning prerequisites are built,
+export the allocated `DATABASE_URL` and run:
+
+```powershell
+$env:NODE_OPTIONS = '--max-old-space-size=512'
+pnpm exec turbo run test:t3-session-wire --filter=@nessie/api --concurrency=1
+```
+
+Use `--only` only after the exact prerequisite builds passed in the same owning
+checkout. Compilers retain their separate 5 GiB limit; do not inherit the test
+heap for compilation. This gate has no PostgreSQL queries or native builds.
+
+## Existing foundation gates
+
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
 and a 512 MiB process. `test:t3-session-import` depends on the actual executor

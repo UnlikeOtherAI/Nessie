@@ -269,6 +269,25 @@
     "earlier_one": "{{count}} earlier request",
     "earlier_other": "{{count}} earlier requests"
   },
+  "detail": {
+    "checkDelivery": "Check delivery",
+    "draftNotSaved": "The message was not sent because its recovery copy could not be saved. Allow site storage and keep secrets in their dedicated fields.",
+    "activity": "Activity",
+    "inherited": "From earlier work",
+    "loading": "Loading…",
+    "loadItem": "Load full item",
+    "earlier": "Load earlier activity",
+    "historyFailed": "This history could not be loaded. Try again.",
+    "historyUnavailable": "Earlier history is not available through this connection.",
+    "bodyUnavailable": "The full item is not available through this connection.",
+    "requestUnavailable": "Answering this T3 request is not connected yet.",
+    "viewerUnavailable": "This item needs a supported viewer.",
+    "step": {
+      "pending": "Pending",
+      "running": "In progress",
+      "completed": "Completed"
+    }
+  },
   "notice": {
     "approval": "{{program}} needs your approval",
     "question": "{{program}} has a question for you",

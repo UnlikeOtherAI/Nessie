@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit,
-  type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
+  type AuthorizedActionContext, type PaginationParams, type NativeSessionSource } from '@nessie/schemas'
 
 import { requireHostSession, sessionAccessWhere, sessionNotFound, sessionSummary, type HostSessionId } from './executor-session-access.js'
 import { lockExecutorMutation } from './executor-access-mutations.js'
@@ -9,6 +9,7 @@ import { readExecutorSharingPeople, type PreparedExecutorSharingPeople } from '.
 
 export const listExecutorHostSessions = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId?: string, query: PaginationParams = {},
+  nativeSource?: NativeSessionSource,
 ) => {
   const limit = resolvePageLimit(query.limit)
   const cursor = decodeKeysetCursor(query.cursor)
@@ -17,7 +18,9 @@ export const listExecutorHostSessions = async (
   const backward = query.direction === 'backward'
   const comparison = backward ? 'gt' : 'lt'
   const where: Prisma.ExecutorHostSessionWhereInput = {
-    AND: [await sessionAccessWhere(prisma, actor), ...(executorId ? [{ executorId }] : [])],
+    AND: [await sessionAccessWhere(prisma, actor), ...(executorId ? [{ executorId }] : []),
+      // An original T3 mapping always wins over the provider used by its turn.
+      ...(nativeSource ? [{ t3Source: { is: null }, agent: nativeSource }] : [])],
   }
   const boundary: Prisma.ExecutorHostSessionWhereInput = hasCursor && cursor ? { OR: [
     { reportedAt: { [comparison]: cursor.createdAt } },

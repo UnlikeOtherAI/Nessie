@@ -269,6 +269,25 @@
     "earlier_one": "{{count}} richiesta precedente",
     "earlier_other": "{{count}} richieste precedenti"
   },
+  "detail": {
+    "checkDelivery": "Verifica consegna",
+    "draftNotSaved": "Il messaggio non è stato inviato perché non è stato possibile salvarne la copia di recupero. Consenti l’archiviazione del sito e inserisci i segreti nei campi dedicati.",
+    "activity": "Attività",
+    "inherited": "Da lavoro precedente",
+    "loading": "Caricamento…",
+    "loadItem": "Carica elemento completo",
+    "earlier": "Carica attività precedente",
+    "historyFailed": "Impossibile caricare questa cronologia. Riprova.",
+    "historyUnavailable": "La cronologia precedente non è disponibile tramite questa connessione.",
+    "bodyUnavailable": "L’elemento completo non è disponibile tramite questa connessione.",
+    "requestUnavailable": "La risposta a questa richiesta T3 non è ancora collegata.",
+    "viewerUnavailable": "Questo elemento richiede un visualizzatore compatibile.",
+    "step": {
+      "pending": "In attesa",
+      "running": "In corso",
+      "completed": "Completato"
+    }
+  },
   "notice": {
     "approval": "{{program}} ha bisogno della tua approvazione",
     "question": "{{program}} ha una domanda per te",
