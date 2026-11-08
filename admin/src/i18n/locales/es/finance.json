@@ -51,7 +51,11 @@
     "cancelPaid": "No se puede cancelar una factura con pagos asignados. Revise sus pagos o prepare un abono.",
     "delivery": "Introduzca un asunto y un mensaje.",
     "analysisInvalid": "Introduce un nombre, fechas válidas en orden y opciones de análisis admitidas.",
-    "scheduleWeekdays": "Elija al menos un día de la semana."
+    "scheduleWeekdays": "Elija al menos un día de la semana.",
+    "retailCurrency": "Elige GBP, EUR o CZK.",
+    "retailAccount": "Introduce un nombre de cuenta, una moneda admitida y un saldo inicial válido.",
+    "retailFile": "Elige un archivo PDF, PNG o JPEG válido de hasta 25 MiB.",
+    "retailChecking": "Espera a que se compruebe el archivo seleccionado."
   },
   "list": {
     "records": "Registros",
@@ -226,5 +230,41 @@
       "same": "{{name}}: la categoría ya coincide; sin cambios."
     },
     "editSelected": "Revisar registros seleccionados"
+  },
+  "home": {
+    "attention": "Requiere atención",
+    "income": "Ingresos y gastos",
+    "categories": "Gastos por categoría",
+    "balances": "Saldos de cuentas",
+    "difference": "Diferencia",
+    "activity": "Calendario y actividad",
+    "openReport": "Abrir informe",
+    "reviewRates": "Revisar tipos de cambio pendientes",
+    "changeOverview": "Personalizar resumen",
+    "openRetail": "Continuar a Retail",
+    "switchEdits": "Guarda o descarta los cambios de {{name}} antes de continuar a Retail.",
+    "discardSwitch": "Descartar y continuar a Retail",
+    "saveSwitch": "Guardar y continuar a Retail",
+    "unsaved": "Los cambios de {{name}} no se han guardado. Revísalos y vuelve a intentarlo.",
+    "retrySave": "Reintentar guardar",
+    "noRecovery": "No hay ninguna edición pendiente que recuperar.",
+    "openReceipts": "Abrir recibos",
+    "openAccounts": "Abrir cuentas",
+    "addAccount": "Añadir cuenta",
+    "addReceipt": "Añadir recibo",
+    "editCurrency": "Cambiar moneda de informes",
+    "retailCurrency": "Moneda de informes de Retail: {{currency}}. Se conservan las monedas originales.",
+    "openingOnly": "Saldo inicial. No se ha añadido ninguna transacción de efectivo.",
+    "retailCaptureHelp": "Elige un original PDF, PNG o JPEG para Retail.",
+    "chooseOriginal": "Elegir original",
+    "reviewReceipt": "Revisar recibo",
+    "retailReviewHelp": "Revisa el original e introduce sus datos. No se ha extraído nada automáticamente.",
+    "markReady": "Marcar recibo como revisado",
+    "receiptNoCash": "Se conserva el original. Revisar un recibo no crea una transacción de efectivo.",
+    "supplier": "Proveedor",
+    "date": "Fecha",
+    "total": "Total en moneda original",
+    "currency": "Moneda original",
+    "category": "Categoría"
   }
 }

@@ -12,6 +12,7 @@ import { projectReceiptSources } from './receipt-source'
 import { projectIntakeRule } from './intake-rules'
 import { projectCollectionControls } from './collection-presentation'
 import { projectCollectionTags } from './collection-tags'
+import { projectHomeRecord } from './home-projection'
 
 export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
   screens: Record<string, MockScreen> = {}): MockScreen => {
@@ -23,5 +24,6 @@ export const projectFinanceRecords = (source: MockScreen, id: string, session: F
   screen = projectScheduleForm(projectPreferencesRecord(screen, id, session), id, session)
   screen = projectIntakeRule(screen, id, session)
   screen = projectReceiptSources(projectReceiptIntake(screen, id, session), id, session, screens)
-  return projectCollectionTags(projectCollectionControls(screen, id, session), id, session)
+  screen = projectCollectionTags(projectCollectionControls(screen, id, session), id, session)
+  return projectHomeRecord(screen, id, session, screens)
 }

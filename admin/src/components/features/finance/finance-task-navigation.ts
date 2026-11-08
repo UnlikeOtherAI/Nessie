@@ -4,6 +4,7 @@ import { financeRoutePresentations, financeTaskHome, financeTaskRoutes } from '.
 /** Presentation context only. Financial fields remain in their existing typed domain. */
 export type FinanceTaskOrigin = {
   screenId: string; receiptId?: string; reportSourceId?: string; page?: number; pageSize?: number
+  retailAccountId?: string; retailReceiptId?: string
   triggerId?: string; epoch: number; generation: string
 }
 
@@ -17,6 +18,8 @@ export const readFinanceTaskOrigin = (state: unknown, epoch: number,
     || financeRoutePresentations[origin.screenId]?.kind !== 'page') return undefined
   if (origin.receiptId !== undefined && typeof origin.receiptId !== 'string') return undefined
   if (origin.reportSourceId !== undefined && typeof origin.reportSourceId !== 'string') return undefined
+  if (origin.retailAccountId !== undefined && typeof origin.retailAccountId !== 'string') return undefined
+  if (origin.retailReceiptId !== undefined && typeof origin.retailReceiptId !== 'string') return undefined
   if (origin.triggerId !== undefined && typeof origin.triggerId !== 'string') return undefined
   if ([origin.page, origin.pageSize].some(n => n !== undefined && (!Number.isInteger(n) || n < 0 || n > 1000000))) {
     return undefined

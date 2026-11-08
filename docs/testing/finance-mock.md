@@ -81,9 +81,10 @@ fixture supplies a native WebMCP producer and stub sign-in; it does not prove a
 live host session, autonomous model execution or a financial backend.
 
 All records, organisations, teams, balances, agent replies and success/failure
-outcomes are fictional. Forms accept browser-local edits. Authored actions retain
-their prescribed sample outcomes; they do not calculate or store arbitrary
-financial records. File inputs retain filenames only. Sending, connecting,
+outcomes are fictional. Typed browser-local records retain validated fields
+separately from editor drafts across the supported authored financial flows.
+Picked originals retain their actual bytes and metadata for local viewing and
+download; no OCR, remote upload or durable financial storage is supplied. Sending, connecting,
 importing, paying, exporting and fictional CFO workflow requests never invoke a
 financial API or provider. The automatic page assistant remains the existing
 Nessie service, rather than another mock conversation embedded in these pages.
@@ -111,6 +112,14 @@ destination map, including when a phone returns to the section root. Header
 controls use the same visibility and binding rules as the page body. Explicit
 Save and Discard actions retain or restore the local form checkpoint; Clear
 filters resets that form's fields. These checkpoints remain in memory only.
+
+Overview consumes the shared immutable cash/report snapshot, canonical receipt
+statuses, invoice obligations and reconciliation records. Its eight choices
+have saved/draft Save, Cancel and Restore default behavior. The authored Retail
+scenario has isolated validated account/receipt records and a reporting preference;
+it does not create a UOA team or change membership. Switch and Offline recovery
+retain the originating typed editor, and Retail record IDs travel through the
+existing declared route state. See [home/Retail contracts and acceptance](finance-mock/completeness-20261107/implementation/home-retail.md).
 
 The user explicitly approved keeping imported wireframe copy in English for
 this mock. The Nessie navigation and loading/error messages are translated

@@ -44,6 +44,8 @@ import { FinanceTaskDialog } from './FinanceTaskDialog'
 import { financeTaskContent, findFinanceTaskControl } from './finance-task-content'
 import { sharedFinanceFieldErrors } from './finance-field-errors'
 import { collectionFieldValues } from './collection-presentation'
+import { retailReceiptSession, retainRetailReceipts } from './retail-record'
+import { retailNavigationPath, withRetailRoute } from './retail-route'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -56,17 +58,18 @@ const loadScreens = async (phone: boolean) => {
 export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTaskPresentation address={address}
   render={props => <FinanceScreenContent {...props} />} />
 
-const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId, active, task,
-  open }: FinanceScreenPresentation) => {
+const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId,
+  retailAccountId, retailReceiptId, active, task, open }: FinanceScreenPresentation) => {
   const { t } = useTranslation('finance')
   const phone = !useViewport().atLeast.md
   const [loaded, setLoaded] = useState<{ phone: boolean; screens: Record<string, MockScreen> } | null>(null)
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const scoped = withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId)
+    const scoped = withRetailRoute(withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId),
+      retailAccountId, retailReceiptId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId, reportSourceId])
+  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
@@ -98,13 +101,15 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       return
     }
     const target = actions.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
-    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? ''))
-      && isReceiptSourceScreen(screenId) && loaded) {
-      const original = receiptOriginal(snapshot, screenId, loaded.screens)
+    const retailOriginal = ['retail-original-view', 'retail-original-download'].includes(nodeId ?? '')
+    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? '') || retailOriginal)
+      && (isReceiptSourceScreen(screenId) || retailOriginal) && loaded) {
+      const original = receiptOriginal(retailOriginal ? retailReceiptSession(snapshot) : snapshot,
+        retailOriginal ? 'receipt_source' : screenId, loaded.screens)
       if (original.blob) {
         const { blob, filename } = original
         setDownloadFailed(false)
-        if (nodeId === 'receipt-original-view') {
+        if (nodeId === 'receipt-original-view' || nodeId === 'retail-original-view') {
           openAttachment({ id: `finance-${original.source?.id}-${original.page}`, filename,
             mime: original.source?.mime ?? blob.type, localBlob: blob })
         } else void saveDownloadBlob(blob, filename, teamContext).catch(() => {
@@ -123,13 +128,16 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const result = applyFinanceCommand(withReportRoute(withReceiptRoute(current, receiptId), reportSourceId),
+      const scoped = withRetailRoute(withReportRoute(withReceiptRoute(current, receiptId), reportSourceId),
+        retailAccountId, retailReceiptId)
+      const result = applyFinanceCommand(scoped,
         { screen: screenId, nodeId, actions, businessListRoute })
       destination = result.destination
       nextSession = result.session
       return result.session
     })
-    if (destination) open(reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession),
+    if (destination) open(retailNavigationPath(
+      reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession), nextSession),
       undefined, nodeId, dismiss || Boolean(task && nodeId === task.dismissId))
   }
   const runtime: MockRuntime = {
@@ -159,29 +167,36 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
       ...intakeFieldValues(snapshot, screenId), ...collectionFieldValues(snapshot, screenId) },
     act, navigate,
-    files: fileScreens.has(screenId) ? (_id, files) => {
+    files: fileScreens.has(screenId) || screenId === 'retail_capture' ? (_id, files) => {
       const epoch = snapshot.epoch
       let sourceStart = 0
+      const scoped = (current: typeof snapshot) => screenId === 'retail_capture'
+        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId)
+      const retain = (current: typeof snapshot, next: typeof snapshot) => screenId === 'retail_capture'
+        ? retainRetailReceipts(current, next) : next
       updateFinanceMock(current => {
-        sourceStart = current.records.receipts.intake.nextSource
-        return beginFileSelection(withReceiptRoute(current, receiptId), screenId, files.length)
+        sourceStart = scoped(current).records.receipts.intake.nextSource
+        return retain(current, beginFileSelection(scoped(current), screenId, files.length))
       })
       void Promise.all(files.map((file, index) => inspectReceiptFile(file, `file-${sourceStart + index}`)))
         .then(choices => {
           if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
-            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, choices, sourceStart) : current)
+            ? retain(current, finishFileSelection(scoped(current), screenId, choices, sourceStart)) : current)
         }).catch(() => {
           if (!teamContext.signal.aborted) updateFinanceMock(current => current.epoch === epoch
-            ? finishFileSelection(withReceiptRoute(current, receiptId), screenId, [], sourceStart) : current)
+            ? retain(current, finishFileSelection(scoped(current), screenId, [], sourceStart)) : current)
         })
     } : undefined,
     field: (id, value) => {
       if (teamContext.signal.aborted) return
-      updateFinanceMock(current => editIntakeField(current, screenId, id, value)
+      updateFinanceMock(stored => {
+        const current = withRetailRoute(stored, retailAccountId, retailReceiptId)
+        return editIntakeField(current, screenId, id, value)
         ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
-        ?? setFinanceSearch(current, screenId, id, value))
+        ?? setFinanceSearch(current, screenId, id, value)
+      })
       const target = settingsFieldDestination(screenId, id, value)
       if (target) void open(receiptNavigationPath(target, snapshot))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {

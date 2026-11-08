@@ -15,13 +15,16 @@ import { reduceCollectionFilters } from './collection-filters'
 import { reduceCollectionBulk } from './collection-bulk'
 import { reduceCollectionTags } from './collection-tags'
 import { updateCollections } from './collection-model'
+import { reduceHomeRecord } from './home-record'
+import { retailDerivedStateKeys, retailDestination } from './retail-record'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
   const state = { ...current.state }
   let destination: string | undefined
   for (const action of command.actions) {
-    if (action.type === 'set_state' && action.stateKey && !ledgerDerivedStateKeys.has(action.stateKey)) {
+    if (action.type === 'set_state' && action.stateKey && !ledgerDerivedStateKeys.has(action.stateKey)
+      && !retailDerivedStateKeys.has(action.stateKey)) {
       state[action.stateKey] = action.value ?? null
     }
     if (action.type === 'toggle' && action.stateKey) state[action.stateKey] = !state[action.stateKey]
@@ -47,6 +50,7 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
   for (const reduce of [reduceScheduleRecord, reduceTemplateRecord, reduceCategoryRecord,
     reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule,
     reduceCollectionFilters, reduceCollectionBulk, reduceCollectionTags]) result = reduce(command, result)
+  result = reduceHomeRecord(command, result, current)
   result = reduceReportRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
@@ -64,6 +68,6 @@ export const resolveFinanceDestination = (route: string, session: FinanceSession
     || session.records.collections.bulk.status !== 'applied')) return 'transaction_bulk'
   if (id === 'bulk_result' && (session.records.collections.bulk?.home !== 'receipts'
     || session.records.collections.bulk.status !== 'applied')) return 'receipt_bulk'
-  return scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
-    session), session), session)
+  return retailDestination(scheduleDestination(receiptDestination(ledgerDestination(businessDestination(id, session),
+    session), session), session), session)
 }
