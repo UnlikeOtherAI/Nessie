@@ -256,7 +256,9 @@ live in `executor/windows-common`; run its tests as well as each native host.
   These explicit entries precede the general workspace wildcard.
   Admin/web image contexts include the full frozen session producer, ordered T3
   patch families and executor licence because contracts and engine share one
-  generation. Producer and patch changes select the corresponding image checks.
+  generation. Producer, patch and executor licence changes select the
+  corresponding image checks; the licence also participates in the producer's
+  build cache inputs.
   The focused `test:build-declarations` Turbo gate builds prerequisites and runs
   this declaration-resolution check without connecting to Postgres. Keep
   the source-based package exports and the `^typecheck` chain: this boundary

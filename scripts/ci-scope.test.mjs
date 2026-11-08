@@ -195,7 +195,7 @@ test('component build inputs select their own image instead of every component',
 });
 
 test('pinned T3 contract producer inputs reach every dependent image', () => {
-  for (const file of ['executor/packages/t3-session-source/build.mjs',
+  for (const file of ['executor/LICENSE', 'executor/packages/t3-session-source/build.mjs',
     'executor/packaging/session-engine/source.mjs', 'executor/packaging/session-engine/source-lock.json',
     'executor/packaging/session-engine/snapshot.mjs', 'executor/packaging/session-engine/resolver.mjs',
     'executor/packaging/session-engine/library.mjs', 'executor/packaging/session-engine/library-inputs.json',
