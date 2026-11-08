@@ -216,6 +216,19 @@ export * from './hubspot-sync.js'
 
 export { buildNessieResourcePath } from './resource-links.js'
 export * from './comms-crm-records.js'
+export {
+  FinanceClientRoleSchema, FinanceClientRefSchema, FinanceClientBindingSchema,
+  FinanceClientFailureStateSchema, FinanceClientErrorDetailsSchema, FinanceClientRoleCapabilitySchema,
+  FinanceClientProvenanceSchema,
+  FinanceClientCapabilitiesSchema, FinanceClientContactFieldSchema, FinanceClientRecordSchema,
+  FinanceClientPageSchema, FinanceClientResolutionSchema, FinanceClientSearchQuerySchema,
+  FinanceClientResolveQuerySchema, FinanceClientNamespaceTransitionSchema, FinanceClientNamespaceSchema,
+  type FinanceClientRef, type FinanceClientBinding, type FinanceClientRole, type FinanceClientFailureState,
+  type FinanceClientRoleCapability, type FinanceClientCapabilities, type FinanceClientRecord,
+  type FinanceClientSearchQuery, type FinanceClientPage, type FinanceClientResolution,
+  type FinanceClientProvenance, type FinanceClientContactField, type FinanceClientErrorDetails,
+  type FinanceClientNamespaceTransition,
+} from './finance-clients.js'
 
 export * from './comms-customer-imports.js'
 export * from './comms-contact-lists.js'
