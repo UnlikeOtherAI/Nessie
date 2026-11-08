@@ -1,0 +1,43 @@
+import { useTranslation } from 'react-i18next'
+import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
+import { addressKeys, commercialKeys, fieldText } from '../../../../facades/finance-drafts/model'
+import { FormField } from '../../../shared/FormField'
+import { Input } from '../../../shared/FormControls'
+import { Section } from '../../../shared/PageBody'
+export type DraftFieldProps = { buffer: DraftBuffer; disabled: boolean; change: (path: string, value: string) => void }
+export const DraftTextField = ({ buffer, disabled, change, path, label }: DraftFieldProps
+  & { path: string; label: string }) => {
+  const { t } = useTranslation('finance')
+  const source = path.split('.').reduce<unknown>((value, key) => value && typeof value === 'object'
+    ? (value as Record<string, unknown>)[key] : null, buffer.base)
+  const kind = source && typeof source === 'object' && 'source' in source
+    ? (source.source as { kind: string }).kind : 'entered'
+  return <FormField label={label} help={t('drafts.provenance.' + (Object.hasOwn(buffer.edits, path) ? 'entered' : kind))}>
+    <Input disabled={disabled} value={fieldText(buffer, path)} onChange={event => change(path, event.target.value)} />
+  </FormField>
+}
+export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
+  const { t } = useTranslation('finance')
+  const address = props.owner.split('.').reduce<unknown>((value, key) => value && typeof value === 'object'
+    ? (value as Record<string, unknown>)[key] : null, props.buffer.base) as {
+      address?: { lines?: { value: string }[] }
+    } | null
+  return <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+    {addressKeys.map(key => {
+      const path = props.owner + '.address.' + key
+      const line = key === 'line1' ? 0 : key === 'line2' ? 1 : null
+      if (line !== null) return <FormField key={key} label={t('drafts.fields.' + key)}>
+        <Input disabled={props.disabled} value={props.buffer.edits[path] ?? address?.address?.lines?.[line]?.value ?? ''}
+          onChange={event => props.change(path, event.target.value)} /></FormField>
+      return <DraftTextField {...props} key={key} path={path} label={t('drafts.fields.' + key)} />
+    })}
+  </div>
+}
+export const DraftCommercial = (props: DraftFieldProps & { owner: string; title: string }) => {
+  const { t } = useTranslation('finance')
+  return <Section title={props.title}>
+    <div className="grid gap-4 sm:grid-cols-2">{commercialKeys.map(key => <DraftTextField {...props}
+      key={key} path={props.owner + '.' + key} label={t('drafts.fields.' + key)} />)}</div>
+    <DraftAddress {...props} />
+  </Section>
+}

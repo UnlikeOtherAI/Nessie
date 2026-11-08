@@ -1,3 +1,4 @@
+import { ClientDraftDoorway } from '../drafts/ClientDraftDoorway'
 import { useTranslation } from 'react-i18next'
 import type { FinanceClientCapabilities, FinanceClientRef } from '@nessie/schemas'
 import { useFinanceClientCapabilities, useFinanceClientResolution,
@@ -11,7 +12,12 @@ export type ClientFinanceSource = { provider: string; teamId: string; authorityI
   objectId: string; recordId: string }
 
 /** One protected client context for Finance and business/person Clients sections. No financial facts are inferred. */
-export const ClientFinanceContext = (props: { reference: FinanceClientRef } | { crm: ClientFinanceSource }) => {
+type ContextProps = { reference: FinanceClientRef } | { crm: ClientFinanceSource }
+export const ClientFinanceContext = (props: ContextProps) => <div className="grid gap-4">
+  <ClientDraftDoorway reference={'reference' in props ? props.reference : undefined} />
+  <CurrentClientFinanceContext {...props} />
+</div>
+const CurrentClientFinanceContext = (props: ContextProps) => {
   const admission = useFinanceClientAdmission()
   const capabilities = useFinanceClientCapabilities()
   if (!capabilities.data) return <FinanceClientState state={capabilities.isError
@@ -60,15 +66,14 @@ const ResolvedClientFinanceContext = ({ reference, source, fence, inClients, ref
     teamId: reference.teamId, objectId: reference.nativeObjectId }, reference.nativeRecordId)
   return <section className="grid min-w-0 gap-4" data-client-finance-context data-nessie-private>
     <h2 className="break-words text-lg font-semibold">{client.displayName ?? t('live.unnamedClient')}</h2>
+    {inClients ? <ClientDraftDoorway reference={reference} /> : null}
     <dl className="grid gap-2 break-words text-sm">
-      <div><dt className="text-[color:var(--tx3)]">{t('live.nativeId')}</dt>
-        <dd className="break-all">{reference.nativeObjectId} / {reference.nativeRecordId}</dd></div>
       {client.contactFields.map(field => <div key={field.key}>
         <dt className="text-[color:var(--tx3)]">{field.label}</dt>
         <dd>{Array.isArray(field.value) ? field.value.join(', ') : field.value}</dd>
       </div>)}
     </dl>
-    <p role="status">{t('live.recordsUnavailable')}</p>
+    <p role="status">{t('drafts.contextHint')}</p>
     <div className="flex flex-wrap gap-3">
       <button className="admin-button admin-button-secondary" type="button"
         onClick={() => { if (query.canUse()) void open(path) }}>{t('live.openClient')}</button>
