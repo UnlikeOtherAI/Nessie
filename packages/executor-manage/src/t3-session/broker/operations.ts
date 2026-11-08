@@ -6,6 +6,7 @@ import { enqueueT3Operation } from './enqueue.js'
 import { acknowledgeT3RelayFrame, cancelT3Relay, readT3RelayFrame } from './reader.js'
 import type { T3BrokerDeps } from './exchange.js'
 import type { T3BrokerCredential } from './authority.js'
+import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { requireT3, T3BrokerError } from './validation.js'
 
 export type T3FiniteRequest = Extract<ExecutorT3Request, {
@@ -16,6 +17,7 @@ export type T3StreamRequest = Extract<ExecutorT3Request, {
 }>
 export interface T3BrokerContext {
   readonly credential: T3BrokerCredential;
+  readonly initiation?: T3OperationInitiation;
   readonly readerId: string;
   readonly invalidated: AbortSignal;
   current(signal: AbortSignal): Promise<Omit<ExecutorT3Routing, 'correlationId' | 'relayOrdinal'>>;
@@ -34,7 +36,8 @@ async function* exchange(deps: T3BrokerDeps, context: T3BrokerContext,
   request: ExecutorT3LaneOperation, caller: AbortSignal) {
   const signal = AbortSignal.any([caller, context.invalidated])
   await current(context, request, signal)
-  const row = await enqueueT3Operation(deps, context.credential, context.readerId, request)
+  const row = await enqueueT3Operation(deps, context.credential, context.readerId, request,
+    new Date(), context.initiation)
   try {
     for (;;) {
       await current(context, request, signal)

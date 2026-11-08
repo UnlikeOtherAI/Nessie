@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { lockExecutorConnection } from '../../executor-daemon-proof.js'
 import { grantSelection, importRefused, importUnavailable, requireActiveImportGrant, retainedImportSelectionKey,
-  selectEntitledRetainedImportThreads } from './import-authority.js'
+  selectEntitledRetainedImportThreads, requireCurrentImportCapture } from './import-authority.js'
 
 export type RetainedT3ReadGrantInput = {
   grantId: string; executorId: string; environmentId: string;
@@ -25,6 +25,7 @@ export async function consumeRetainedT3ReadGrant(tx: Prisma.TransactionClient,
     || input.physicalRootKey !== grant.physicalRootKey
       || input.captureGeneration !== grant.captureGeneration) importRefused()
   if (executor.status !== 'online') importUnavailable()
+  await requireCurrentImportCapture(tx, grant)
   const selection = grantSelection(grant)
   if (input.scope === 'whole_source') {
     if (input.threadId !== undefined || selection.kind !== 'whole_source') importRefused()

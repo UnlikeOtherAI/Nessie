@@ -8,6 +8,19 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/executor#test:t3-session-control-source": { "dependsOn": [], "cache": false, "env": ["T3_SESSION_CONTROL_REFERENCE"] },
+    "@nessie/executor#test:t3-session-control": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-workspace-source": { "dependsOn": [], "cache": false, "env": ["T3_WORKSPACE_SOURCE_REPOSITORY"] },
+    "@nessie/executor#test:t3-session-workspace": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-physical-source": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-physical-source-installed": { "dependsOn": ["build"], "cache": false, "env": ["NESSIE_EXECUTOR_PACKAGED_CLI"] },
+    "@nessie/executor#test:t3-session-interactive": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-catalog": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-native-codex": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-broker": { "dependsOn": ["build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-session-client": { "dependsOn": ["build"], "cache": false },
+    "test:coding-session-mcp": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/api#test:t3-session-wire": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:session-detail": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:t3-environment-authority": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]

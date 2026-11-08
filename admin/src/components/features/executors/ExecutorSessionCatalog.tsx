@@ -11,6 +11,7 @@ import { DataTable } from '../../shared/DataTable'
 import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
+import { RetainedImportDoorway } from './RetainedImportDoorway'
 import { useRetainedImportSiteAgent } from '../../../hooks/useRetainedImportSiteAgent'
 
 const SOURCES = ['all', 't3', 'codex', 'claude'] as const
@@ -42,6 +43,8 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   </div>
   return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
     {filter}
+    {source === 'all' || source === 't3'
+      ? <RetainedImportDoorway executorId={executorId} onOpen={() => setSource('t3')} /> : null}
     <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
       {() => <>{list.sections.map(section => <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
         {section.availability === 'unavailable' ? <p role="status" className="text-sm text-[color:var(--tx2)]">

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { once } from 'node:events'
 import test from 'node:test'
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import { T3_SOURCE_COMMIT } from '@nessie/schemas/t3-session'
@@ -8,8 +9,60 @@ import { createT3BrokerAuthorization } from '../src/t3-session/broker/authority.
 import { exchangeExecutorT3Operations } from '../src/t3-session/broker/exchange.js'
 import { sweepT3Broker } from '../src/t3-session/broker/sweep.js'
 import { resolveT3BrokerRouting } from '../src/t3-session/broker/routing.js'
+import { createT3RuntimeLease } from '../src/t3-session/broker/runtime-lease.js'
+import { authorizeExecutorDaemonControlCallInTransaction } from '../src/executor-daemon.js'
+import { completeT3CatalogPublicationInTransaction, writeT3CatalogPageInTransaction }
+  from '../src/t3-session/source-index/publication-store.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('caller-owned control transaction retains the actual machine signature and epoch fences', async t => {
+  const f = await t3BrokerFixture(t)
+  const payload = { executorId: f.executorId, connectionEpoch: '1', observedAt: f.now.toISOString(),
+    operation: 't3.operations.exchange' }
+  const control = { ...payload, payload, signature: f.signPayload('t3_operations', payload).signature,
+    type: 't3_operations' as const }
+  let calls = 0
+  const invoke = (input = control) => f.prisma.$transaction(tx =>
+    authorizeExecutorDaemonControlCallInTransaction(tx, input, async () => { calls++; return 'authenticated' }, f.now))
+  await assert.rejects(invoke({ ...control, signature: 'forged' }), { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  assert.equal(calls, 0)
+  await assert.rejects(invoke({ ...control, connectionEpoch: '2' }), { code: 'EXECUTOR_CONNECTION_FENCED' })
+  assert.equal(calls, 0)
+  assert.equal(await invoke(), 'authenticated')
+  assert.equal(calls, 1)
+})
+
+databaseTest('idle runtime lease invalidates on signed registry replacement and refuses expired readiness', async t => {
+  const f = await t3BrokerFixture(t)
+  await f.prisma.executorT3SessionSource.updateMany({ where: { executorId: f.executorId },
+    data: { legacyHydratedGeneration: 'generation:1' } })
+  const header = { ...f.source, captureGeneration: 'generation:1', selectionKey: 'fixture:all',
+    sourceHighWater: '10', snapshotDigest: 'synthetic-digest', totalPages: 1, totalEntries: 1,
+    scope: 'source' as const, publicationGrantRef: 'fixture:storage-only', provenance: 'prospective_unattested' as const }
+  await f.prisma.$transaction(async tx => {
+    await writeT3CatalogPageInTransaction(tx, header, { pageOrdinal: 0, firstEntry: 0,
+      entries: [{ threadId: f.threadId, groupPath: [f.environmentId], groupOrdinal: 0, rowOrdinal: 0,
+        sourceState: 'archived' }] })
+    await completeT3CatalogPublicationInTransaction(tx, header)
+  })
+  const key = { executorId_environmentId: { executorId: f.executorId, environmentId: f.environmentId } }
+  // Metadata fixture only; this lease never grants operation/native authority.
+  await f.prisma.executorT3Runtime.create({ data: { ...f.source, captureGeneration: 'generation:1',
+    connectionEpoch: 1n, runtimeGeneration: 'held:one', sourceRevision: T3_SOURCE_COMMIT,
+    state: 'ready', expiresAt: new Date(Date.now() + 60_000) } })
+  const parent = new AbortController()
+  const target = { executorId: f.executorId, environmentId: f.environmentId, connectionEpoch: '1' }
+  const lease = await createT3RuntimeLease(f.prisma, target, parent.signal)
+  t.after(() => { lease.close(); parent.abort() })
+  const lost = once(lease.invalidated, 'abort', { signal: AbortSignal.timeout(12_000) })
+  await f.prisma.executorT3Runtime.update({ where: key, data: { runtimeGeneration: 'held:two' } })
+  await lost // No operation or current() call drives this check.
+  assert.equal(lease.invalidated.aborted, true)
+  await assert.rejects(lease.current(parent.signal))
+  await f.prisma.executorT3Runtime.update({ where: key, data: { expiresAt: new Date(0) } })
+  await assert.rejects(createT3RuntimeLease(f.prisma, target, parent.signal), { code: 'T3_RUNTIME_UNAVAILABLE' })
+})
 
 databaseTest('machine-only exchange cannot mint an unoffered result or convert runtime readiness into source authority', async t => {
   const f = await t3BrokerFixture(t)
