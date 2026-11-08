@@ -1,6 +1,6 @@
 # Connecting Clients and Finance
 
-Status: revised after adversarial round 5 of 6. This is a proposed implementation contract, not a claim that Finance is live.
+Status: six adversarial rounds complete; implementation authorised and starting. This is a proposed implementation contract, not a claim that Finance is live.
 
 ## Decision
 
@@ -150,4 +150,4 @@ Pipeline/contracts, recognised-revenue accounting, profitability, cross-team mod
 
 The requested process is six rounds, five independent Sol reviewers per round: data authority/architecture; UI and product flow; accounting/provider integrity; forecasts/data quality; security/agent access/reliability/evaluation. Each later round receives the revised plan and explicit dispositions of the previous findings. New tasks are used for every re-check. Review reports are stored under reviews; the coordinator integrates and decides rather than silently treating every suggestion as a requirement.
 
-Rounds 1–5: complete, twenty-five reports integrated with explicit dispositions. Round 6: not started. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.
+Rounds 1–6: complete, thirty reports integrated with explicit dispositions. The final round found no new substantiated defects. Implementation evidence is tracked separately; all acceptance boxes remain unchecked until verified. The decision register distinguishes accepted decisions, corrected factual premises and deliberate release gates. Review completion never implies a green implementation evaluation.

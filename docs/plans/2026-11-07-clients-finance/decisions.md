@@ -151,10 +151,16 @@ Round 5 is complete: five reports integrated, four findings resolved. There are 
 
 ## Round 6 experience disposition
 
-[Experience review](reviews/round-6-experience.md), original 672b952efad49368a8611b7d0c1c0b5cb91de2b1, substantiated no new defect. It checked live/demo routes, copied bindings, drafts, recovery, settlement roles, unavailable prediction outputs and legitimate requested sharing. The other four final perspectives are pending; all 117 implementation cases remain unchecked.
+[Experience review](reviews/round-6-experience.md), original 672b952efad49368a8611b7d0c1c0b5cb91de2b1, substantiated no new defect. It checked live/demo routes, copied bindings, drafts, recovery, settlement roles, unavailable prediction outputs and legitimate requested sharing. The other four final perspectives are integrated below; all 117 implementation cases remain unchecked.
 
 ## Round 6 authority, accounting and forecasting dispositions
 
-The [authority](reviews/round-6-authority.md), [accounting](reviews/round-6-accounting.md) and [forecasting](reviews/round-6-forecasting.md) reviews each found no new substantiated defect. They confirmed the revised credit compatibility, cash-only prediction admission, early unsupported-pipeline check and existing requested-share policy. Their concrete challenges and verification limits remain in the reports. Security is the only final review still pending.
+The [authority](reviews/round-6-authority.md), [accounting](reviews/round-6-accounting.md) and [forecasting](reviews/round-6-forecasting.md) reviews each found no new substantiated defect. They confirmed the revised credit compatibility, cash-only prediction admission, early unsupported-pipeline check and existing requested-share policy. Their concrete challenges and verification limits remain in the reports. The security perspective is integrated below.
 
 The integration branch has incorporated current main before product implementation. The reviewed discovery evidence remains pinned to its original source revision; implementation verification will name its actual new revision.
+
+## Round 6 security and final discovery disposition
+
+[Security review](reviews/round-6-security.md), original c89ba48d2607698c887d725f90a576cafc33a677, substantiated no new defect. It independently checked destination-limited unattended reads, legitimate requested sharing, protected context retirement, source registration, recovery and current-page versus worker identity.
+
+All six rounds are complete: five fresh Sol reviewers per round, 30 integrated reports, explicit dispositions for every finding. The final round found no new defects across all five perspectives. The approved implementation contract is the eight principal documents plus 117 uniquely owned, unchecked evaluations. Product implementation begins from the updated integration branch; design closure is not runtime verification.
