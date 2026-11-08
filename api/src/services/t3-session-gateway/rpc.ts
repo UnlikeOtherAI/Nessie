@@ -6,20 +6,26 @@ import * as Cause from 'effect/Cause'
 import { RpcGroup, RpcSchema, RpcSerialization, RpcServer } from 'effect/rpc'
 import type * as Rpc from 'effect/rpc/Rpc'
 import type * as Headers from 'effect/http/Headers'
+import type * as Scope from 'effect/Scope'
+import { RpcScopeAuthorization } from '@nessie/t3-session-source/contracts'
 import { ExecutorT3Descriptors, type ExecutorT3Descriptor, type ExecutorT3Method } from '@nessie/executor-protocol/t3-session'
 import { TerminalOutputProtocol } from '@nessie/t3-session-source/engine'
 import { T3GatewayTransportError, T3_OPERATION_ID_HEADER, type T3GatewayBinding,
   type T3StreamRequest } from './contracts.js'
-import { dispatchT3Finite, dispatchT3Stream, isT3StreamRequest, prepareT3RpcRequest } from './dispatch.js'
+import { dispatchT3Finite, dispatchT3Stream, isT3Method, isT3StreamRequest, prepareT3RpcRequest } from './dispatch.js'
 import { T3SocketWire } from './socket-wire.js'
 
 // This union contains only the reviewed generated allowlist. Never serve WsRpcGroup.
 export const T3GatewayRpcGroup = RpcGroup.make(...Object.values(ExecutorT3Descriptors))
 type AllowedRpc = ExecutorT3Descriptor<ExecutorT3Method>
+type GatewayHandlers = { readonly [Current in AllowedRpc as Current['_tag']]: Rpc.ToHandlerFn<Current, Scope.Scope> }
+type ErasedHandler = (input: never, options: never) => Rpc.WrapperOr<
+  Effect.Effect<unknown, unknown, Scope.Scope> | Stream.Stream<unknown, unknown, Scope.Scope>>
 
-const handlers = (binding: T3GatewayBinding, wire: T3SocketWire): RpcGroup.HandlersFrom<AllowedRpc> => {
-  const mapped = Object.fromEntries(Object.entries(ExecutorT3Descriptors).map(([tag, descriptor]) => {
-    const method = descriptor._tag
+const handlers = (binding: T3GatewayBinding, wire: T3SocketWire): GatewayHandlers => {
+  const mapped: Partial<GatewayHandlers> = {}
+  const add = <M extends ExecutorT3Method>(method: M): void => {
+    const descriptor = ExecutorT3Descriptors[method]
     const run = (input: unknown, options: { headers: Headers.Headers; requestId: string | number }) => {
       const controller = new AbortController()
       const signal = AbortSignal.any([controller.signal, binding.invalidated, wire.controller.signal])
@@ -46,11 +52,14 @@ const handlers = (binding: T3GatewayBinding, wire: T3SocketWire): RpcGroup.Handl
         )
       }), Effect.ensuring(release))
     }
-    return [tag, run]
-  }))
-  // Object.fromEntries erases the correlated key/value relation. Every key comes
-  // from its original descriptor; request/reply unions validate again at dispatch.
-  return mapped as RpcGroup.HandlersFrom<AllowedRpc>
+    // Dynamic invocation erases this one method's payload/result relation.
+    // Original request/reply codecs and correlation checks restore it at dispatch.
+    const erased: ErasedHandler = run
+    mapped[method] = erased as GatewayHandlers[M]
+  }
+  for (const method of Object.keys(ExecutorT3Descriptors) as ExecutorT3Method[]) add(method)
+  // Every original descriptor has been installed, including streaming methods.
+  return mapped as GatewayHandlers
 }
 
 const brokerStream = (
@@ -75,6 +84,21 @@ export const serveT3RpcSocket = (wire: T3SocketWire, binding: T3GatewayBinding):
   const abort = () => wire.close(1013)
   binding.invalidated.addEventListener('abort', abort, { once: true })
   if (binding.invalidated.aborted) abort()
+  const scopeAuthorization = RpcScopeAuthorization.of((effect, options) => Effect.gen(function* () {
+    if (!isT3Method(options.rpc._tag)) return yield* Effect.die(new T3GatewayTransportError('invalid_request'))
+    const signal = AbortSignal.any([binding.invalidated, wire.controller.signal])
+    const current = Effect.tryPromise({
+      try: async () => { signal.throwIfAborted(); await binding.current(signal); signal.throwIfAborted() },
+      catch: () => { wire.close(1013); return new T3GatewayTransportError('unavailable') },
+    }).pipe(Effect.orDie)
+    // This is the real canonical credential/runtime lease, not source-app local
+    // identity. Each handler still performs input/target/mutation admission in
+    // the actual broker; this freshness check cannot grant those permissions.
+    yield* current
+    const result = yield* effect
+    yield* current
+    return result
+  }))
   const program = Effect.gen(function* () {
     const protocol = yield* RpcServer.Protocol.make(write => Effect.gen(function* () {
       yield* Stream.fromAsyncIterable(wire.messages(), () => new T3GatewayTransportError('closed')).pipe(
@@ -98,7 +122,8 @@ export const serveT3RpcSocket = (wire: T3SocketWire, binding: T3GatewayBinding):
       Effect.provide(T3GatewayRpcGroup.toLayer(handlers(binding, wire))),
       Effect.provideService(RpcServer.Protocol, TerminalOutputProtocol.withOutputWindow(protocol)),
     )
-  }).pipe(Effect.scoped, Effect.provide(Logger.layer([])))
+  }).pipe(Effect.scoped, Effect.provideService(RpcScopeAuthorization, scopeAuthorization),
+    Effect.provide(Logger.layer([])))
   return Effect.runPromise(program, { signal: wire.controller.signal }).then(() => undefined, () => {
     if (!wire.controller.signal.aborted) wire.close(1013)
   }).finally(() => {
@@ -114,4 +139,4 @@ const closeInputOnFailure = (wire: T3SocketWire) => <A, E, R>(effect: Effect.Eff
   effect.pipe(Effect.catchCause(() => Effect.sync(() => wire.close(1013))))
 
 /** Type export for tool adapters: the source input/success/failure relation stays intact. */
-export type T3GatewayRpcHandler<M extends ExecutorT3Method> = Rpc.ToHandlerFn<ExecutorT3Descriptor<M>>
+export type T3GatewayRpcHandler<M extends ExecutorT3Method> = Rpc.ToHandlerFn<ExecutorT3Descriptor<M>, Scope.Scope>
