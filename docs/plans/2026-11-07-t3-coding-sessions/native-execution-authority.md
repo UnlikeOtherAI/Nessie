@@ -18,6 +18,8 @@ No new independent tool authorization path is introduced here.
 | Operation | Production path / consumer | Result and retry |
 | --- | --- | --- |
 | Offer service descriptor | Signed daemon `POST /api/executor-daemon/t3/native-execution`, `execution.issuer.offer` | Pending offer; same descriptor and connection epoch keep the original five-minute expiry |
+| List offers | Human `listT3ExecutionIssuerOffers(db,actor,executorId,publicOrigin)` | Current owner/team, epoch/revision/origin; finite pending descriptors, never approval |
+| Return to enrollment review | Human `listT3ExecutionIssuerEnrollments(db,actor,executorId)` | Latest 64 own reviews, including revoked/expired; current selected-team owner |
 | Create enrollment | `POST /api/t3/execution/issuer-enrollments` | `{offerId,requestId}`; exact owner/request retry returns original challenge |
 | Poll protected challenge | Signed daemon `execution.issuer.pending` | At most 64 unexpired pending challenges; never approval |
 | Submit local proof | Signed daemon `execution.issuer.proof` | Exact stored challenge, descriptor, signature and current executor epoch/revision; identical proof only |
@@ -40,14 +42,68 @@ reservations. SQL guards immutable bindings and monotonic evidence/revocation.
 Inspection stores original input with the existing encrypted command codec,
 protected authority reference, relay HMAC and its key version. No fake relay,
 provider session ID or native ID is created by inspection or reservation.
+Additive migration `20261108010001_t3_execution_offer_revision` captures the
+authorization revision of new offers. Older offers without this evidence cannot
+be enrolled. Once a pending offer expires, a new authenticated observation creates
+a new candidate; no expired row is extended or removed to recover discovery.
 
-Execution composition is still in progress. Graph receipt intake must bind the
-actual protected managed graph, every original target, source root/generation,
-operation SHA, HMAC and initiation. The graph has no launch digest. Only a later
-protected preparation receipt can supply the actual held native process digest.
-Normal command admission and native effects remain closed until these producers
-are composed. T03C owns service output attestation; runtime owns the original
-executing graph. Retained readiness and aliases cannot replace either proof.
+`operation-admission.ts` exposes separate credential/actor inspection preparation
+and common `refreshT3OperationInspection(services,{reference,request,initiation},signal)`.
+The opaque operation carries `mode: inspection`; normal consumption, projection
+and effects reject that mode. Refresh uses actual current UOA/tool/credential
+authority and preserves the captured initiating actor and origin. Prospective
+inspection requires current whole-source command/private-owner admission for
+the exact original `orchestration.launchThread`; it cannot authorize target effects.
+
+`native-execution-inspection.ts` persists the original encrypted request and
+protected `{version:1,credential,initiation}` with its HMAC/key version. Its finite
+create/refresh producers return `T3NativeExecutionInspection`; only
+`captureT3NativeExecutionInspection` yields the exact payload for the existing
+backend RSA signer. Bounded read/pending results are protected restore candidates,
+not authority. Before a correlation-selected reference is restored for ingress,
+`consumeT3NativeExecutionInspectionInitiator` compares the actually consumed
+initiator with the saved actor, agent, source scopes, method and initiation.
+A refreshed actor deadline can find the original record but cannot replace or
+renew it; credential rotation is not reconciled here.
+
+`native-execution-graph.ts` verifies the independently enrolled GRAPH signature,
+original nonce, every target, root/generation, request SHA, HMAC, initiation and
+full custody equality with enrollment. This observation is the concrete target
+resolver used by normal launch admission. Unknown or mismatched targets still
+fail. `sourceEvidenceDigest` hashes exact GRAPH payload UTF8 bytes, without a
+domain or JSON reserialization. The graph has no launch digest and no native ID.
+
+`native-execution-admission.ts` consumes the sealed normal operation and real
+active relay before returning an opaque reserve/launch/associate phase. Reserve
+has no provider/native session ID. Launch requires the independent service's
+PREPARATION receipt for the held native process digest and the original provider
+session ID allocated by Orchestrator before adapter-open. Associate must use that
+same stored provider ID. `native-execution-receipts.ts` verifies exact phase bytes,
+nonce, custody, source and operation again before storing independent native
+stdout evidence. Its observed request ID is a provider-frame ID, not an inferred
+backend correlation ID. `consumeVerifiedT3NativeAssociation` consumes the accepted
+receipt and current parent authority; an alias or selector never grants execution.
+
+All challenge/phase acceptance windows are at most five seconds. Accepted graph
+and reservation records retain the original operation/reference/source/issuer
+upper bound. Preparation is evidence only, so its fresh receipt may follow the
+earlier accepted reserve window; original workspace effects still need normal
+operation authority. Every phase issues a fresh finite admission, not an extended
+old token. Exact accepted receipts can be acknowledged under current parent
+authority; substitutions and renewed deadlines fail. There is no implicit renewal
+after the original parent lifetime expires.
+
+The original launch result retains its codec and full projection. The projector
+checks the graph-allocated thread and original project, permits only that newly
+created thread outside retained catalog membership, and reconsumes every other
+referenced thread/environment. The original `resumed` receipt meaning is preserved.
+
+Execution composition and qualification remain incomplete. T03C's native service
+refuses the older same-user managed creator: actual SYSTEM process/thread/token
+isolation is required before issuer or graph proof can succeed. Runtime owns
+the original graph and held settings/credential producer. Broker owns actual
+polling, signing, first-command transition and dispatch; UI/tool owners expose
+the same canonical operation. No backend bypass or readiness claim is added.
 
 Qualification: source-only checkpoint. The crypto fixtures are authored, not run.
 Parent must run the focused authority Turbo gate with an isolated migrated

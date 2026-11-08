@@ -297,10 +297,22 @@ export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
 export * from './t3-session/environments/index.js'
 export { T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema,
+  listT3ExecutionIssuerOffers, listT3ExecutionIssuerEnrollments,
   consumeT3ExecutionIssuerOffer, pendingT3ExecutionIssuerChallenges, consumeT3ExecutionIssuerProof,
   createT3ExecutionIssuerEnrollment, readT3ExecutionIssuerEnrollment, startT3ExecutionIssuerVerification,
   approveT3ExecutionIssuerEnrollment,
   revokeT3ExecutionIssuerEnrollment } from './t3-session/authorization/native-execution-issuer.js'
+export { createT3NativeExecutionInspection, pendingT3NativeExecutionInspections,
+  readT3NativeExecutionInspection, refreshT3NativeExecutionInspection, captureT3NativeExecutionInspection,
+  consumeT3NativeExecutionInspectionInitiator,
+  type T3NativeExecutionInspection,
+  type T3NativeInspectionInput } from './t3-session/authorization/native-execution-inspection.js'
+export { consumeT3NativeExecutionGraph } from './t3-session/authorization/native-execution-graph.js'
+export { T3NativeExecutionPhaseInputSchema, consumeT3NativeExecutionAdmission,
+  captureT3NativeExecutionAdmission, consumeT3NativeExecutionReceipt,
+  type T3NativeExecutionPhaseInput,
+  type T3NativeExecutionAdmission } from './t3-session/authorization/native-execution-admission.js'
+export { consumeVerifiedT3NativeAssociation } from './t3-session/authorization/native-execution-association.js'
 export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
 export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
 export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'

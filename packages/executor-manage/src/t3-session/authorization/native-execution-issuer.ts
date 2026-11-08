@@ -28,12 +28,40 @@ export const consumeT3ExecutionIssuerOffer = async (tx: T3CredentialDb, executor
   const executor = await tx.executor.findUnique({ where: { id: executorId } })
   if (!executor || executor.status !== 'online' || descriptor.executorId !== executorId
     || executionIssuerKeyId(descriptor.publicKey) !== descriptor.keyId) return executionRefused()
-  const id = executionDigest({ descriptor, epoch: executor.activeConnectionEpoch.toString() }).slice(7)
-  const row = await tx.executorT3ExecutionIssuerOffer.upsert({ where: { id }, update: {}, create: {
-    id, executorId, keyId: descriptor.keyId, descriptor, connectionEpoch: executor.activeConnectionEpoch,
+  const current = await tx.executorT3ExecutionIssuerOffer.findFirst({ where: {
+    executorId, keyId: descriptor.keyId, descriptor: { equals: descriptor },
+    connectionEpoch: executor.activeConnectionEpoch, executorRevision: executor.authorizationRevision,
+    expiresAt: { gt: new Date() },
+  }, orderBy: { createdAt: 'desc' } })
+  // A retry keeps its original live offer. Once that offer expires, the next
+  // authenticated observation creates a new candidate rather than extending it.
+  const row = current ?? await tx.executorT3ExecutionIssuerOffer.create({ data: {
+    id: randomBytes(32).toString('hex'), executorId, keyId: descriptor.keyId, descriptor,
+    connectionEpoch: executor.activeConnectionEpoch, executorRevision: executor.authorizationRevision,
     expiresAt: new Date(Date.now() + 300_000),
   } })
   return { offerId: row.id, status: 'pending' as const, expiresAt: row.expiresAt.toISOString() }
+}
+
+/** Human review discovery. A displayed descriptor remains an untrusted candidate. */
+export const listT3ExecutionIssuerOffers = async (
+  db: PrismaClient, actor: AuthorizedActionContext, executorId: string, publicOrigin: string,
+) => {
+  requireT3ExecutionOwnerActor(actor)
+  const human = await requireT3EnvironmentHuman(db, actor, true)
+  return db.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [human])
+    await lockExecutorConnection(tx, executorId)
+    const { executor } = await requireT3ExecutionOwner(tx, human, executorId)
+    const rows = await tx.executorT3ExecutionIssuerOffer.findMany({ where: { executorId,
+      connectionEpoch: executor.activeConnectionEpoch, executorRevision: executor.authorizationRevision,
+      expiresAt: { gt: new Date() } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 64 })
+    return rows.flatMap(row => {
+      const descriptor = T3ExecutionIssuerDescriptorSchema.parse(row.descriptor)
+      if (descriptor.executorId !== executorId || descriptor.pairedOrigin !== publicOrigin) return []
+      return [{ offerId: row.id, descriptor, expiresAt: row.expiresAt.toISOString(), status: 'pending' as const }]
+    })
+  })
 }
 
 const review = (row: ExecutorT3ExecutionIssuer) => ({ enrollmentId: row.id, keyId: row.keyId,
@@ -42,6 +70,22 @@ const review = (row: ExecutorT3ExecutionIssuer) => ({ enrollmentId: row.id, keyI
   status: row.revokedAt ? 'revoked' as const : row.expiresAt.getTime() <= Date.now() ? 'expired' as const
     : row.approvedAt ? 'active' as const : row.localProofDigest ? 'pending-human' as const : 'pending-local' as const,
 })
+
+export const listT3ExecutionIssuerEnrollments = async (
+  db: PrismaClient, actor: AuthorizedActionContext, executorId: string,
+) => {
+  requireT3ExecutionOwnerActor(actor)
+  const human = await requireT3EnvironmentHuman(db, actor, true)
+  return db.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [human])
+    await lockExecutorConnection(tx, executorId)
+    await requireT3ExecutionOwner(tx, human, executorId)
+    const rows = await tx.executorT3ExecutionIssuer.findMany({ where: { executorId,
+      organizationId: human.tenant.organizationId, teamId: human.tenant.teamId!, userId: human.actor.actorId },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 64 })
+    return rows.map(review)
+  })
+}
 
 export const createT3ExecutionIssuerEnrollment = async (
   db: PrismaClient, actor: AuthorizedActionContext, raw: unknown, publicOrigin: string,
@@ -56,7 +100,8 @@ export const createT3ExecutionIssuerEnrollment = async (
     await lockExecutorConnection(tx, offer.executorId)
     const { executor } = await requireT3ExecutionOwner(tx, human, offer.executorId)
     const descriptor = T3ExecutionIssuerDescriptorSchema.parse(offer.descriptor)
-    if (descriptor.pairedOrigin !== publicOrigin || offer.connectionEpoch !== executor.activeConnectionEpoch) {
+    if (descriptor.pairedOrigin !== publicOrigin || offer.connectionEpoch !== executor.activeConnectionEpoch
+      || offer.executorRevision !== executor.authorizationRevision) {
       return executionRefused()
     }
     const identity = { executorId: offer.executorId, teamId: human.tenant.teamId!, userId: human.actor.actorId,
