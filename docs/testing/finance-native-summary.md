@@ -91,3 +91,8 @@ rather than claiming completeness. Artifacts, legal finalization and schedule co
 remain independently withheld until their actual chain is verified. Added transport DB
 cases cover operation/key distinction, exact snapshot absence and independent issuer view.
 These additions have source checks only until the updated Maxis run executes them.
+
+Settlement route composition passes its own strict economic_debtor filter type, with
+the existing original-debtor explanation on that page. It does not reuse the document
+summary's reviewed_association filter. The generic client URL chooses no accounting
+basis itself; the owning destination keeps its documented immutable-anchor meaning.
