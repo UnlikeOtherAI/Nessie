@@ -5,6 +5,7 @@ import type {
   ExecutorSessionDetailProducer,
 } from '@nessie/schemas/t3-session/detail'
 import { RelayEnvironmentConnectResponse } from '@nessie/t3-session-source/contracts/relay'
+import { EnvironmentId, ThreadId } from '@nessie/t3-session-source/contracts'
 import * as Schema from 'effect/Schema'
 import { requireT3EnvironmentHuman } from '../authorization/human.js'
 import { admitT3EnvironmentScope, renewT3EnvironmentAdmission } from '../authorization/admission.js'
@@ -59,7 +60,8 @@ export const resolveExecutorSessionDetail = async (
   await renewT3EnvironmentAdmission(prisma, human, publicOrigin, admission)
   checkSignal(signal)
   const identity = { executorId: row.executorId, sessionId: row.sessionId, source: 't3' as const,
-    environmentId: source.environmentId, threadId: source.threadId,
+    environmentId: Schema.decodeUnknownSync(EnvironmentId)(source.environmentId),
+    threadId: Schema.decodeUnknownSync(ThreadId)(source.threadId),
     physicalRootKey: source.physicalRootKey, captureGeneration: source.captureGeneration }
   if (!source.physicalRootKey || !source.captureGeneration) return { state: 'unavailable', identity,
     reason: 'source_unavailable' }
@@ -68,7 +70,7 @@ export const resolveExecutorSessionDetail = async (
   // Connectable means source-scoped bootstrap is available; the gateway still establishes its signed runtime lane.
   return { state: 'connectable', identity: { ...identity, physicalRootKey: source.physicalRootKey,
     captureGeneration: source.captureGeneration }, routeKey: admission.routeKey,
-    credentialScope: { kind: 'thread_read', environmentId: source.environmentId, threadId: source.threadId },
+    credentialScope: { kind: 'thread_read', environmentId: identity.environmentId, threadId: identity.threadId },
     authorizationExpiresAt: admission.expiresAt }
 }
 

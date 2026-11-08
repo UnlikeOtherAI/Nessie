@@ -33,8 +33,9 @@ export class T3ReadReferences {
   notification(value: S.OrchestrationV2Notification | undefined): void {
     if (value && 'childThreadId' in value.source) this.thread(value.source.childThreadId)
   }
-  pending(values: readonly S.OrchestrationV2PendingBackgroundTask[]): void {
-    for (const value of values) if ('childThreadId' in value) this.thread(value.childThreadId)
+  pending(values: S.OrchestrationV2ThreadShell['pendingBackgroundTasks']
+    | S.OrchestrationV2ProviderThread['pendingBackgroundTasks']): void {
+    for (const value of values ?? []) if ('childThreadId' in value) this.thread(value.childThreadId)
   }
   shell(value: S.OrchestrationV2ThreadShell | S.OrchestrationV2AppThread): void {
     this.thread(value.id)

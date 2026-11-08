@@ -7,7 +7,7 @@ import { createT3NativeExecutionInspection, readT3NativeExecutionInspection,
   from '../authorization/native-execution-inspection.js'
 import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-daemon-proof.js'
-import { lockT3BrokerAuthorities, type T3BrokerCredential } from './authority.js'
+import { lockT3BrokerAuthorities, type T3BrokerCredential, type T3BrokerAuthority } from './authority.js'
 import type { T3BrokerDeps } from './exchange.js'
 import { t3RelayDigest } from './crypto.js'
 import { resolveT3BrokerRouting } from './routing.js'
@@ -18,7 +18,8 @@ import { requireT3 } from './validation.js'
  * preparation. Neither this challenge nor its graph receipt allocates one.
  */
 export async function prepareT3BrokerExecution(deps: T3BrokerDeps, credential: T3BrokerCredential,
-  request: ExecutorT3LaneOperation, signal: AbortSignal, initiation?: T3OperationInitiation) {
+  request: ExecutorT3LaneOperation, signal: AbortSignal, initiation?: T3OperationInitiation
+): Promise<{ authority: T3BrokerAuthority; digest: { digest: string; version: string } }> {
   requireT3(isT3NativeLaunchOperation(request), 'T3_OPERATION_UNBOUND')
   const authority = await deps.authorization.inspect(request, credential, signal, initiation)
   const encoded = encodeExecutorT3LaneOperation(request)

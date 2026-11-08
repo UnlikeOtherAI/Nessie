@@ -3,10 +3,15 @@ import { revalidateT3EnvironmentCredential, type T3AuthenticatedCredential } fro
 import { T3EnvironmentError } from './errors.js'
 
 /** One accepted request/socket, never a credential registry. Idle streams lose authority within 15 seconds. */
+export interface T3CredentialLease {
+  invalidated: AbortSignal;
+  current(purpose?: 'read' | 'command'): Promise<T3AuthenticatedCredential>;
+  close(): void;
+}
 export const createT3CredentialLease = (
   services: T3CredentialServices, admitted: T3AuthenticatedCredential,
   target: T3CredentialTarget, signal: AbortSignal,
-) => {
+): T3CredentialLease => {
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   let deadline: ReturnType<typeof setTimeout> | undefined

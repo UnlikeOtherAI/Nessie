@@ -12,6 +12,14 @@ import { requireT3 } from './validation.js'
 import { cancelT3Reader } from './reader.js'
 
 export type T3BrokerLease = Omit<T3BrokerContext, 'readerId'> & { close(): Promise<void> }
+export interface T3GatewayBrokerBinding {
+  invalidated: AbortSignal;
+  current: T3BrokerContext['current'];
+  http(request: ExecutorT3HttpRequest, signal: AbortSignal): ReturnType<typeof exchangeT3Resource>;
+  finite(request: T3FiniteRequest, signal: AbortSignal): ReturnType<typeof executeT3Operation>;
+  stream(request: T3StreamRequest, signal: AbortSignal): ReturnType<typeof openT3Subscription>;
+  close(): Promise<void>;
+}
 
 /** Accepts the actual crypto lease. Generation comes only from a current signed
  * daemon announcement of its held runtime, never from the client routing DTO.
@@ -19,7 +27,7 @@ export type T3BrokerLease = Omit<T3BrokerContext, 'readerId'> & { close(): Promi
 export async function createT3GatewayBinding(
   deps: T3BrokerAuthorityServices & { encryptionKeyRing: EncryptionKeyRingInput },
   lease: ReturnType<typeof createT3CredentialLease>, signal: AbortSignal,
-) {
+): Promise<T3GatewayBrokerBinding> {
   signal.throwIfAborted()
   const first = await lease.current('read')
   signal.throwIfAborted()
@@ -50,7 +58,7 @@ export async function createT3GatewayBinding(
  * every original request. Lease routing/invalidations never confer authority.
  */
 export function createT3BrokerBinding(deps: T3BrokerAuthorityServices & { encryptionKeyRing: EncryptionKeyRingInput },
-  lease: T3BrokerLease) {
+  lease: T3BrokerLease): T3GatewayBrokerBinding {
   const closed = new AbortController()
   const invalidated = AbortSignal.any([lease.invalidated, closed.signal])
   const context: T3BrokerContext = { credential: lease.credential, readerId: randomUUID(), invalidated,

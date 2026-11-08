@@ -1,8 +1,8 @@
 import { randomBytes, createHash } from 'node:crypto'
-import { Prisma, type ExecutorT3ExecutionInspection } from '@prisma/client'
+import { Prisma, type ExecutorT3ExecutionInspection, type ExecutorT3ExecutionIssuer } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decodeExecutorT3Request, encodeExecutorT3Request, T3ExecutionInspectionSchema,
-  type T3ExecutionInspection } from '@nessie/schemas/t3-session'
+  type T3ExecutionInspection, type ExecutorT3Request } from '@nessie/schemas/t3-session'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from '../../executor-command-codec.js'
 import { t3RelayDigest } from '../broker/crypto.js'
 import { captureT3OperationReference, consumeT3OperationInspectionSource,
@@ -11,6 +11,8 @@ import type { T3CredentialDb } from './credential-store.js'
 import { executionDigest, executionRefused } from './native-execution-crypto.js'
 import { requireT3ExecutionIssuer } from './native-execution-owner.js'
 import { matchesT3InspectionInitiator } from './inspection-retry-policy.js'
+import type { T3EnvironmentAdmission } from './admission.js'
+import type { T3OperationSourceAccess } from './operation-source.js'
 
 export type T3NativeInspectionInput = {
   issuerId: string; relayHmac: string; fingerprintKeyVersion: string; encryptionKeyRing: EncryptionKeyRingInput
@@ -35,7 +37,13 @@ export const captureT3NativeExecutionInspection = (opaque: T3NativeExecutionInsp
 export const captureT3ExecutionOperation = (admission: T3OperationAdmission) => ({ version: 1 as const,
   credential: captureT3OperationReference(admission), initiation: admission.initiation })
 
-export const consumeT3ExecutionInspectionContext = async (tx: T3CredentialDb, admission: T3OperationAdmission) => {
+export type T3ExecutionInspectionContext = {
+  source: T3OperationSourceAccess; scope: T3EnvironmentAdmission;
+  request: Extract<ExecutorT3Request, { method: 'orchestration.launchThread' }>;
+  original: ReturnType<typeof captureT3ExecutionOperation>;
+}
+export const consumeT3ExecutionInspectionContext = async (tx: T3CredentialDb, admission: T3OperationAdmission
+): Promise<T3ExecutionInspectionContext> => {
   const source = await consumeT3OperationInspectionSource(tx, admission)
   const request = admission.request, scope = source.admissions[0]
   if (request.kind !== 'request' || request.method !== 'orchestration.launchThread' || !request.commandId
@@ -140,7 +148,8 @@ const restoreInspection = (
 /** A poll or graph intake cannot use the stale candidate as authorization. */
 export const consumeT3NativeExecutionInspection = async (
   tx: T3CredentialDb, admission: T3OperationAdmission, inspectionId: string,
-) => {
+): Promise<T3ExecutionInspectionContext & { row: ExecutorT3ExecutionInspection;
+  issuer: ExecutorT3ExecutionIssuer; challenge: T3ExecutionInspection }> => {
   const context = await consumeT3ExecutionInspectionContext(tx, admission)
   const row = await tx.executorT3ExecutionInspection.findUnique({ where: { id: inspectionId } })
   if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()

@@ -16,7 +16,7 @@ export const verifyT3Dpop = async (input: {
     const header = decodeProtectedHeader(input.proof)
     const jwk = header.jwk
     if (header.typ !== 'dpop+jwt' || header.alg !== 'ES256' || !jwk || jwk.kty !== 'EC'
-      || jwk.crv !== 'P-256' || jwk.d !== undefined || header.jku || header.x5u
+      || jwk.crv !== 'P-256' || 'd' in jwk || header.jku || header.x5u
       || typeof jwk.x !== 'string' || typeof jwk.y !== 'string') throw Error('key')
     const { payload } = await jwtVerify(input.proof, await importJWK(jwk, 'ES256'), {
       algorithms: ['ES256'], typ: 'dpop+jwt', currentDate: now, requiredClaims: ['jti', 'htm', 'htu', 'iat'],

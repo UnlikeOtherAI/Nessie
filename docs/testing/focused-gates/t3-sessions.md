@@ -1,5 +1,8 @@
 # T3 session verification gates
 
+Root's observed compiler, migration and focused test results, with their exact
+limits, are recorded in [combined qualification](../t3-integration-qualification.md).
+
 Human execution-key enrollment uses the existing `test:session-catalog` admin
 unit gate and local-only `test:ui:execution-issuer` and `test:e2e:execution-issuer`
 journeys. Contracts, serial qualification commands, private automation fences

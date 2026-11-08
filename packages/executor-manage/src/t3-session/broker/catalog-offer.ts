@@ -15,7 +15,7 @@ import { t3RelayDigest } from './crypto.js'
  */
 export async function prepareT3CatalogOffer(tx: Prisma.TransactionClient,
   deps: Pick<T3BrokerDeps, 'encryptionKeyRing'>, row: ExecutorT3Relay,
-  admission: T3OperationAdmission, request: ExecutorT3LaneOperation) {
+  admission: T3OperationAdmission, request: ExecutorT3LaneOperation): Promise<T3LaneExchangeResult['offers'][number]> {
   requireT3(isRetainedT3LaneOperation(request) && admission.purpose === 'read', 'T3_OPERATION_UNBOUND')
   requireT3(row.requestCiphertext, 'T3_LANE_CLOSED')
   const spool = object(decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext),
