@@ -184,6 +184,8 @@ test('Retail setup validates, retains reporting currency and Cancel leaves the s
   assert.equal(invalid.destination, 'retail_setup')
   const cancel = command(fields(session, 'retail_setup', { select_1921: 'CZK' }), 'retail_setup', 'retail-cancel', 'retail_preferences')
   assert.equal(cancel.session.records.home.retail.currency, 'EUR')
+  const opened = command(session, 'retail_preferences', 'retail-edit-currency', 'retail_setup').session
+  assert.equal(command(opened, 'retail_setup', 'retail-cancel', 'retail_empty').destination, 'retail_preferences')
 })
 test('Retail accounts validate names/minor units, retain original currency and create once per editor', () => {
   let session = command(configured(), 'retail_accounts', 'add', 'retail_account_new').session
