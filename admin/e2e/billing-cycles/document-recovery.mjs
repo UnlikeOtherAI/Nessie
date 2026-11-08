@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { captureBillingState } from '../billing-organisation/shell.mjs'
 
 const copyUrl = new URL('../../src/i18n/locales/en-GB/billing.json', import.meta.url)
 const copy = JSON.parse(await readFile(copyUrl, 'utf8'))
@@ -18,7 +19,7 @@ export const verifyDocumentRecovery = async (page, { kind, proofDir, label, read
   await page.getByRole('alert').filter({ hasText: words.unavailable }).waitFor()
   assert.equal(await page.getByText(words.managerOnly, { exact: true }).count(), 0)
   assert.equal(await page.getByText(words.empty, { exact: true }).count(), 0)
-  await page.screenshot({ path: resolve(proofDir, `${label}-capability-unavailable.png`), fullPage: true })
+  await captureBillingState(page, resolve(proofDir, `${label}-capability-unavailable.png`))
   fail = false
   await page.getByRole('button', { name: copy.cycles.retry, exact: true }).click()
   await ready()
@@ -30,7 +31,7 @@ export const verifyDocumentRecovery = async (page, { kind, proofDir, label, read
   await page.getByRole('alert').filter({ hasText: words.unavailable }).waitFor()
   assert.equal(await page.getByText(words.empty, { exact: true }).count(), 0)
   assert.equal(await page.getByText(words.managerOnly, { exact: true }).count(), 0)
-  await page.screenshot({ path: resolve(proofDir, `${label}-list-unavailable.png`), fullPage: true })
+  await captureBillingState(page, resolve(proofDir, `${label}-list-unavailable.png`))
   fail = false
   await page.getByRole('button', { name: copy.cycles.retry, exact: true }).click()
   await ready()
