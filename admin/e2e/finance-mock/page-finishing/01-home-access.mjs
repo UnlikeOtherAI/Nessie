@@ -42,7 +42,9 @@ try {
     const screen = id => page.locator(`[data-finance-screen="${id}"]`).last()
     const settle = async () => {
       await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
-      await page.evaluate(async () => { await document.fonts.ready
+      await page.evaluate(async () => {
+        await (await import('/src/navigation/transition-state.ts')).whenStackSettled()
+        await document.fonts.ready
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))) })
     }
     const wait = async id => { await screen(id).waitFor(); await settle() }

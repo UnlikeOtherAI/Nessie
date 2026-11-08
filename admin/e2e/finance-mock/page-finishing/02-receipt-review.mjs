@@ -173,7 +173,7 @@ try {
     await page.getByLabel('Tax amount', { exact: true }).fill('25.00')
     await click('Mark ready')
     await at('receipt_review')
-    assert.equal(await page.getByLabel('Total', { exact: true }).getAttribute('aria-invalid'), 'true')
+    assert.equal(await page.getByLabel('Total amount', { exact: true }).getAttribute('aria-invalid'), 'true')
     await capture('receipt_review', 'receipt_review-invalid')
     await page.getByLabel('Tax amount', { exact: true }).fill('20.00')
     await page.getByLabel('Tags', { exact: true }).fill('Studio, November, Checked')
