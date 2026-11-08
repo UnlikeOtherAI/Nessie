@@ -302,6 +302,8 @@ exports `T3NativeExecutionSecretReadInputSchema` (only `{preparationReceipt}`),
 `consumeT3NativeExecutionSecretReadAdmission(tx, opaqueOperation, input)` and
 `captureT3NativeExecutionSecretReadAdmission(opaque)`. Capture returns the exact
 persisted payload string and rejects forged or expired process-local seals.
+The input schema/type are imported and reexported from the public shared
+native-execution intake module, so the consumer and daemon wire use one shape.
 The consumer uses `consumeT3NativeExecutionContext`, verifies the enrolled-key
 preparation signature and full binding/custody/graph nonce, and bounds expiry by
 the observation and current source/operation/graph/relay/issuer deadlines. A
