@@ -346,6 +346,27 @@ correction migration remains a draft pending isolated PostgreSQL qualification.
 Native/external history still needs an actual owner-specific capture/import
 producer; inventory observation cannot establish that association.
 
+The next review found a distinct blocking bridge path at private
+`fbf4fb781c32a4f9f354b72df2281c6cb9383524` and public
+`5688c25c2d9cfa90cc9cf0d84de0403e95cbf0ed`. Command admission checks the
+computer generation and owner namespace but not the requested session. The
+public bridge then merges native discovery into `session_list` and reads
+external history through `session_status`, without an owner-specific session
+association. A legitimately admitted computer owner can therefore reach unknown
+retained history through that source path even when canonical session access
+denies it. This is source evidence, not a live/provider exploit claim.
+T03C owns the necessary private and public correction: bind each target and
+result to the admitted session/generation before access or publication. Unknown
+external/native and legacy managed sessions remain unavailable until continuity
+is proven; inventory and a reused owner key cannot supply that proof. Filtering
+after unauthorized data has been persisted or streamed is insufficient.
+
+T03C's own frozen setup, four audited private package producers, Prisma client
+generation and normal deployment of all 749 migrations to both isolated targets
+have passed. The correction SQL remains uncommitted pending functional and
+upgrade validation. Registered functional checks have started; no result from
+that batch is claimed here, and the new bridge finding remains open.
+
 The next usable milestone is one disposable original-client coding journey
 through Nessie admission, executor transport and an admitted provider. It needs
 the corrected foundation, canonical authorized idempotent save/use/delivery,
