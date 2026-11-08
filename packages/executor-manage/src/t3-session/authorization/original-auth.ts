@@ -12,11 +12,11 @@ const session = Schema.toCodecJson(AuthSessionState)
 const ticket = Schema.toCodecJson(AuthWebSocketTicketResult)
 
 export const decodeT3TokenExchange = Schema.decodeUnknownSync(exchange)
-export const encodeT3AccessToken = (wire: typeof AuthAccessTokenResult.Encoded) =>
+export const encodeT3AccessToken = (wire: typeof token.Encoded) =>
   Schema.encodeSync(token)(Schema.decodeUnknownSync(token)(wire))
-export const encodeT3AuthSession = (wire: typeof AuthSessionState.Encoded) =>
+export const encodeT3AuthSession = (wire: typeof session.Encoded) =>
   Schema.encodeSync(session)(Schema.decodeUnknownSync(session)(wire))
-export const encodeT3SocketTicket = (wire: typeof AuthWebSocketTicketResult.Encoded) =>
+export const encodeT3SocketTicket = (wire: typeof ticket.Encoded) =>
   Schema.encodeSync(ticket)(Schema.decodeUnknownSync(ticket)(wire))
 
 /** Explicit permissions prevent the original client's legacy scope expansion. */
@@ -40,8 +40,10 @@ export const t3AuthFailure = (error: unknown) => {
       new EnvironmentRequestInvalidError({ code: 'invalid_request', reason: error.code === 'T3_ENVIRONMENT_SCOPE_DENIED'
         ? 'scope_not_granted' : 'invalid_command', traceId })) }
   }
-  if (error instanceof T3EnvironmentError && error.code !== 'T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE'
-    && error.code !== 'T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND') {
+  if (error instanceof T3EnvironmentError && !error.code.endsWith('_UNBOUND')
+    && !['T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE', 'T3_ENVIRONMENT_OFFLINE',
+      'T3_ENVIRONMENT_SOURCE_UNAVAILABLE', 'T3_ENVIRONMENT_SOURCE_CONFLICT',
+      'T3_ENVIRONMENT_CAPTURE_INCOMPLETE'].includes(error.code)) {
     return { status: 401, body: Schema.encodeSync(Schema.toCodecJson(EnvironmentAuthInvalidError))(
       new EnvironmentAuthInvalidError({ code: 'auth_invalid', reason: 'invalid_credential', traceId })) }
   }

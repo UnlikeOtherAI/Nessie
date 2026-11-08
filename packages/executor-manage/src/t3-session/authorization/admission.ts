@@ -1,7 +1,8 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { captureHumanAuthorityReference, matchesCapturedHumanAuthority } from '@nessie/runtime'
-import { sessionAccessWhere } from '../../executor-session-access.js'
+import { retainedImportSessionAccessWhere } from '../ownership/import-session-access.js'
 import { executorInSelectedTeamWhere } from '../../executor-team-scope.js'
+import { lockExecutorMutation } from '../../executor-access-mutations.js'
 import {
   t3EnvironmentAvailability, t3EnvironmentOwnerWhere, t3EnvironmentSelect,
 } from '../environments/directory.js'
@@ -44,7 +45,9 @@ export const admitT3EnvironmentScope = async (
   input: T3EnvironmentAdmissionInput, now = new Date(),
 ): Promise<T3EnvironmentAdmission> => {
   const human = await requireT3EnvironmentHuman(prisma, actor, input.purpose !== 'read')
-  return consumeT3EnvironmentScope(prisma, human, publicOrigin, input, now)
+  return '$transaction' in prisma
+    ? prisma.$transaction(tx => consumeT3EnvironmentScope(tx, human, publicOrigin, input, now))
+    : consumeT3EnvironmentScope(prisma, human, publicOrigin, input, now)
 }
 
 /** Internal under-lock half. The supplied actor must already carry canonical current human admission. */
@@ -56,6 +59,10 @@ export const consumeT3EnvironmentScope = async (
   if (!input.expectedEnvironmentId || !input.routeKey
     || (input.scope.kind === 'thread' && !input.scope.threadId)) return t3EnvironmentNotFound()
   if (input.purpose === 'bootstrap' && input.scope.kind !== 'environment') return t3EnvironmentNotFound()
+  const route = await prisma.executorT3Environment.findUnique({ where: { routeKey: input.routeKey },
+    select: { executorId: true } })
+  if (!route) return t3EnvironmentNotFound()
+  await lockExecutorMutation(prisma, route.executorId)
   const ownerOnly = input.purpose !== 'read' || input.scope.kind === 'environment'
   const executorWhere = ownerOnly ? await t3EnvironmentOwnerWhere(prisma, human) : {
     organizationId: human.tenant.organizationId, removedAt: null, status: { not: 'revoked' as const },
@@ -64,8 +71,7 @@ export const consumeT3EnvironmentScope = async (
   const thread = input.scope.kind === 'thread' ? input.scope.threadId : null
   const row = await prisma.executorT3Environment.findFirst({
     where: { routeKey: input.routeKey, executor: executorWhere,
-      ...(thread === null ? {} : { sources: { some: { threadId: thread,
-        session: await sessionAccessWhere(prisma, human) } } }),
+      ...(thread === null ? {} : { sources: { some: { threadId: thread } } }),
     }, select: t3EnvironmentSelect,
   })
   if (!row) return t3EnvironmentNotFound()
@@ -75,18 +81,31 @@ export const consumeT3EnvironmentScope = async (
   if (row.sourceConflict || row.roots.length > 1) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SOURCE_CONFLICT')
   }
-  requireT3EnvironmentSourceGrant()
+  const grant = await requireT3EnvironmentSourceGrant(prisma, human, {
+    executorId: row.executorId, environmentId: row.environmentId, scope: input.scope,
+  })
+  if (thread !== null && !await prisma.executorT3SessionSource.findFirst({ where: {
+    executorId: row.executorId, environmentId: row.environmentId, threadId: thread,
+    physicalRootKey: grant.physicalRootKey, captureGeneration: grant.captureGeneration,
+    session: await retainedImportSessionAccessWhere(prisma, human, grant.grantId),
+  }, select: { threadId: true } })) return t3EnvironmentNotFound()
   await requireT3EnvironmentHuman(prisma, human)
+  now = new Date(Math.max(now.getTime(), Date.now()))
+  if (grant.expiresAt <= now) throw new T3EnvironmentError('T3_ENVIRONMENT_AUTHORITY_CHANGED')
   const result = {
     executorId: row.executorId, environmentId: row.environmentId, routeKey: row.routeKey,
     organizationId: human.tenant.organizationId, teamId: human.tenant.teamId!, userId: human.actor.actorId,
     purpose: input.purpose, scope: Object.freeze({ ...input.scope }),
     authorizationRevision: row.executor.authorizationRevision,
     connectionEpoch: row.executor.activeConnectionEpoch.toString(),
-    sourceBinding: JSON.stringify(row.roots.map(root => [root.physicalRootKey, root.captureGeneration,
-      root.availability, root.catalogCompleteGeneration, root.legacyHydratedGeneration])),
+    sourceBinding: JSON.stringify({ grantId: grant.grantId, generation: grant.generation,
+      selectionKey: grant.selectionKey, physicalRootKey: grant.physicalRootKey,
+      captureGeneration: grant.captureGeneration,
+      roots: row.roots.map(root => [root.physicalRootKey, root.captureGeneration,
+        root.availability, root.catalogCompleteGeneration, root.legacyHydratedGeneration]) }),
     endpoint: Object.freeze(t3EnvironmentEndpoint(publicOrigin, row.routeKey)),
-    availability: t3EnvironmentAvailability(row, now), expiresAt: new Date(now.getTime() + 30_000).toISOString(),
+    availability: t3EnvironmentAvailability(row, now),
+    expiresAt: new Date(Math.min(now.getTime() + 30_000, grant.expiresAt.getTime())).toISOString(),
   }
   return Object.freeze({ ...result, [admissionSeal]: Object.freeze({
     human: captureHumanAuthorityReference(human), binding: JSON.stringify(result),

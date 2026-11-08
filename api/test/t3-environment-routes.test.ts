@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import { registerT3EnvironmentDirectoryRoutes } from '../src/routes/t3-environment-directory.js'
 import { registerT3EnvironmentAuthRoutes } from '../src/routes/t3-environment-auth.js'
@@ -29,11 +30,7 @@ test('registered routes expose offline discovery and fail closed without current
     } })
     assert.equal(list.statusCode, 200)
     assert.equal(list.headers['cache-control'], 'no-store')
-    const environments = list.json().environments
-    assert.equal(environments[0].environmentId, world.environmentId)
-    assert.equal(environments[0].endpoint.httpBaseUrl,
-      `https://api.nessie.test/t3/environments/${world.routeKey}/`)
-    assert.equal(environments[0].connectable, false)
+    assert.deepEqual(list.json().environments, [])
     assert.equal('data' in list.json(), false)
     const url = `/api/t3/environments/${world.routeKey}/connect`
     const mismatch = await app.inject({ method: 'POST', url, payload: { expectedEnvironmentId: 'different' } })
@@ -41,9 +38,24 @@ test('registered routes expose offline discovery and fail closed without current
     assert.equal(mismatch.json().error.code, 'T3_ENVIRONMENT_SOURCE_MISMATCH')
     const unavailable = await app.inject({ method: 'POST', url,
       payload: { expectedEnvironmentId: world.environmentId } })
-    assert.equal(unavailable.statusCode, 503)
-    assert.equal(unavailable.json().error.code, 'T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND')
+    assert.equal(unavailable.statusCode, 403)
+    assert.equal(unavailable.json().error.code, 'T3_ENVIRONMENT_SCOPE_DENIED')
     assert.equal('credential' in unavailable.json(), false)
+    const detail = `/api/executors/${world.executorId}/coding-sessions/${world.sessionId}/detail`
+    assert.equal((await app.inject(`${detail}?sourceHint=codex`)).statusCode, 404)
+    assert.equal((await app.inject(`${detail}?sourceHint=t3`)).statusCode, 403)
+    assert.equal((await app.inject({ method: 'POST', url: `${detail}/connect`,
+      payload: { sourceHint: 't3', threadId: world.threadId } })).statusCode, 400)
+    assert.equal((await app.inject({ method: 'POST', url: `${detail}/connect`,
+      payload: { sourceHint: 't3' } })).statusCode, 403)
+    const nativeId = randomUUID()
+    await prisma.executorHostSession.create({ data: { executorId: world.executorId, sessionId: nativeId,
+      ownerKey: 'synthetic-native', title: 'Native fixture', agent: 'claude', root: 'synthetic',
+      status: 'idle', reportedAt: new Date(), requestedUntil: new Date(0) } })
+    const native = await app.inject(`/api/executors/${world.executorId}/coding-sessions/${nativeId}/detail?sourceHint=claude`)
+    assert.equal(native.statusCode, 200)
+    assert.deepEqual(native.json(), { state: 'native', identity: { executorId: world.executorId,
+      sessionId: nativeId, source: 'claude' } })
     const mount = `/t3/environments/${world.routeKey}`
     const session = await app.inject(`${mount}/api/auth/session`)
     assert.equal(session.statusCode, 200)

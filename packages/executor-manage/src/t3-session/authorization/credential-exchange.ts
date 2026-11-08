@@ -10,6 +10,7 @@ export const requireT3LiveCredential = (
   credential: ExecutorT3Credential | null, kind: 'bootstrap' | 'access' | 'socket', now: Date,
   allowConsumed = false,
 ): ExecutorT3Credential => {
+  now = new Date(Math.max(now.getTime(), Date.now()))
   if (!credential || credential.kind !== kind) throw new T3EnvironmentError('T3_ENVIRONMENT_CREDENTIAL_INVALID')
   if (credential.revokedAt || credential.expiresAt <= now) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_CREDENTIAL_REVOKED')

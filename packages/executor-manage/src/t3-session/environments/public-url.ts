@@ -15,7 +15,7 @@ export const t3EnvironmentEndpoint = (publicOrigin: string, routeKey: string) =>
   const httpBaseUrl = `${origin.origin}/t3/environments/${encodeURIComponent(routeKey)}/`
   const ws = new URL('ws', httpBaseUrl)
   ws.protocol = origin.protocol === 'https:' ? 'wss:' : 'ws:'
-  return { httpBaseUrl, wsBaseUrl: ws.href }
+  return { httpBaseUrl, wsBaseUrl: ws.href, providerKind: 'manual' as const }
 }
 
 /** Structural target binding only, not DPoP signature or replay verification. */
@@ -24,7 +24,7 @@ export const requireT3PublicProofTarget = (input: {
   publicUrl: string; method: string
 }): void => {
   const endpoint = t3EnvironmentEndpoint(input.publicOrigin, input.routeKey)
-  const expected = input.endpoint === 'websocket' ? endpoint.wsBaseUrl
+  const expected = input.endpoint === 'websocket' ? new URL('ws', endpoint.httpBaseUrl).href
     : new URL(input.endpoint === 'token' ? 'oauth/token' : 'api/auth/session', endpoint.httpBaseUrl).href
   const method = input.endpoint === 'token' ? 'POST' : 'GET'
   if (input.publicUrl !== expected || input.method !== method) {
