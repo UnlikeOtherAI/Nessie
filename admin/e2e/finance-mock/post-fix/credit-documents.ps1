@@ -13,7 +13,7 @@ try {
   if ($Mode -eq 'types') {
     pnpm exec tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler `
       --esModuleInterop --resolveJsonModule admin/src/components/features/finance/finance-transition.ts `
-      admin/src/components/features/finance/finance-record-presentation.ts admin/test/finance-session-credit-documents-integrity.test.ts
+      admin/src/components/features/finance/finance-record-presentation.ts admin/test/finance-session-credit-documents.test.ts
   } else {
     if (Get-NetTCPConnection -LocalPort 6848,6849 -State Listen -ErrorAction SilentlyContinue) {
       throw 'An assigned Finance verification port is already listening.'
@@ -23,7 +23,7 @@ try {
     $env:NESSIE_UI_CATALOG_E2E_FIXTURE = '1'
     $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
     $env:FINANCE_CREDIT_BASE = if ($Mode -eq 'before') { '1' } else { '0' }
-    node --import tsx admin/e2e/finance-mock/implementation/credit-documents-integrity.mjs
+    node --import tsx admin/e2e/finance-mock/post-fix/credit-documents.mjs
   }
   if ($LASTEXITCODE -ne 0) { throw "Finance credit-documents $Mode check exited $LASTEXITCODE" }
 } finally {
