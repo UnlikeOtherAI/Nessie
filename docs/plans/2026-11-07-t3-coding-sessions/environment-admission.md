@@ -145,11 +145,35 @@ receipt/relay state. It is never accepted as public authentication.
 refreshT3CredentialReference reloads family, credential and original human and
 reconsumes current authority; consumeT3CredentialReference is its under-lock half.
 
-projectT3OperationResult preserves original typed results. The implemented
-thread-title policy releases only requested, re-admitted thread keys and removes
-extraneous transport properties through the original codec. Every other reply,
-including unclassified errors, fails with T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND.
-No generic field-name walker claims to filter all referenced resources.
+projectT3OperationResult preserves original typed results. The thread-title policy
+releases only requested, re-admitted keys. The read policy now covers all five
+original HTTP read bodies, archived shell/family/older-settled/projection/search
+RPC results and the four original orchestration stream frame types. Shell and
+older-settled responses require whole-source scope. Each release consumes current
+source selection, root generation and canonical imported-session access, including
+typed thread/environment references in lineage, inherited rows, context, handoffs,
+transfers, subagents, provider-thread ownership and stream events. Thread/project
+pairs must match the current published source mapping. This is source metadata
+consistency, not a project/workspace action grant. Foreign environments remain
+denied outside the exact admitted environment.
+
+Cursor-bearing pages are atomic: any unauthorized reference rejects the page.
+No post-pagination row removal invents counts, order, positions or cursors.
+Exact-thread shares therefore refuse a snapshot containing ungranted lineage or
+inherited content. Original codec round-trips preserve date/ID-table/compact
+representations and remove extra properties; arbitrary source HTTP headers are
+discarded. Stored paths, attachment descriptors, provider IDs and opaque tool
+output remain admitted transcript content, never resource or native credentials.
+Byte access and command targets require their separate canonical owners.
+
+These are policies on the existing signed broker's original source responses,
+not a new source reader or callback assertion. Passive captures still cannot
+produce live streams; the real runtime/iterator must be bound before delivery.
+Turn-item and worktree methods remain blocked by their unresolved nonthread
+request targets despite having typed result policies. Unclassified original
+errors and unknown future event/context owners remain refused with
+T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND. No generic field-name walker claims to
+authorize hidden identities inside arbitrary tool output.
 consumeT3NativeEffectAdmission reconsumes the operation then denies with
 T3_ENVIRONMENT_NATIVE_AUTHORITY_UNBOUND. ExecutorT3NativeAlias is not a custody
 grant; provider-session/runtime-generation DTOs cannot manufacture one.
@@ -199,7 +223,10 @@ current UOA selected-team and exact-thread denial, offline discovery, URL
 binding and registered Fastify routes. Synthetic rows in the storage fixture
 exercise persistence only; they do not claim a protected source-owner issuer.
 Operation fixtures cover refresh mutation and rejection of forged in-process
-brands. Positive production exchange, stream invalidation and renewal tests await the
+brands. Six additional authored read fixtures cover cursor preservation,
+inherited references, wrong transcript owner, exact-thread isolation, foreign
+environments, streamed search and unknown context refusal. They have not run.
+Positive production exchange, stream invalidation and renewal tests await the
 integrated source-owner producer and protected consent path.
 
 Combined parent qualification: export an isolated migrated DATABASE_URL,
@@ -243,8 +270,9 @@ Prisma/backrelations/migrations and existing API auth route registration.
 The source imports were checked against T05 private
 d59ac0424cef270fe677079007575f30571ffffc and public
 0572735d6b0d169e29cdd1fb9e6b93fa108f36ee through Git objects. No sibling
-checkout was read or changed, and neither revision was merged here. The parent
-must integrate them before compilation. The wrapper also checks the current
+checkout was read or changed. Both are now present through the authorized parent
+merge e348c5e8/public c02b036a. No competing sibling followup was cherry-picked.
+The wrapper also checks the current
 physical root, environment and capture generation after locked consumption;
 a whole-source grant for an older capture cannot admit a replacement.
 Discovery and consumer errors use the same typed denial/unavailability mapping.
