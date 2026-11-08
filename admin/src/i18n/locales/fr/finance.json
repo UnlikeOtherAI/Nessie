@@ -714,5 +714,16 @@
     "sourceError": "Choisissez un justificatif disponible ou laissez ce champ vide.",
     "supportingEvidence": "Justificatif",
     "openSource": "Ouvrir le justificatif"
+  },
+  "taxTreatments": {
+    "teamDefault": "Utiliser le choix par défaut de l’équipe",
+    "rate20": "TVA à 20 %",
+    "rate5": "TVA à 5 %",
+    "rate21": "TVA à 21 %",
+    "rate12": "TVA à 12 %",
+    "zero": "Taux zéro",
+    "exempt": "Exonéré",
+    "outside": "Hors champ",
+    "reverse": "Autoliquidation"
   }
 }

@@ -1,3 +1,4 @@
+import { lineTaxMinor } from './tax-treatment'
 import type { FinanceSession } from './finance-records'
 import { initialReceiptIntake, type ReceiptIntake } from './intake-model'
 import { financeMovement } from './ledger-model'
@@ -132,13 +133,8 @@ export const receiptLineTotals = (line: ReceiptLine,
   // Round each line's net once; round its tax from that committed net, then add the two integer amounts.
   const net = roundReceiptMinor(BigInt(price) * quantity.numerator, quantity.denominator)
   if (net === undefined) return undefined
-  const rates: Record<string, string> = { 'Standard VAT': '20', 'Zero rated': '0', Exempt: '0' }
-  const percent = /^(\d+(?:\.\d{1,4})?)%$/.exec(line.tax)
-  const rateText = percent?.[1] ?? rates[line.tax]
-  const rate = rateText === undefined ? undefined : receiptDecimal(rateText, 4)
-  if (!rate || rate.numerator > 100n * rate.denominator) return { net }
-  const tax = roundReceiptMinor(BigInt(net) * rate.numerator, 100n * rate.denominator)
-  if (tax === undefined) return undefined
+  const tax = lineTaxMinor(net, line.tax)
+  if (tax === undefined) return { net }
   const total = roundReceiptMinor(BigInt(net) + BigInt(tax), 1n)
   return total === undefined ? undefined : { net, tax, total }
 }

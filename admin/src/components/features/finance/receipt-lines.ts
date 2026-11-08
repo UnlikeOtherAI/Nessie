@@ -1,3 +1,4 @@
+import { invoiceTaxChoices } from './tax-treatment'
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
 import { receiptDraftValues, receiptForScreen } from './receipt-editor'
 import { currencyPrecision, putReceipt, receiptLineTotals, receiptMinor,
@@ -6,8 +7,7 @@ import { receiptDecimal, receiptMinorText } from './receipt-decimal'
 
 const newLineTax = (session: FinanceSession): string => {
   const choice = receiptDraftValues('receipt_review', session).taxTreatment
-  return ({ '20% VAT': 'Standard VAT', 'Zero rated': 'Zero rated', Exempt: 'Exempt' } as Record<string, string>)[choice]
-    ?? 'Standard VAT'
+  return choice === '20% VAT' ? 'Standard VAT' : invoiceTaxChoices.includes(choice) ? choice : 'Standard VAT'
 }
 
 export const receiptLineValues = (screen: string, session: FinanceSession): Record<string, string> => {

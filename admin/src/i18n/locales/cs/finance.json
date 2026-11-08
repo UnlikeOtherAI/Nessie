@@ -714,5 +714,16 @@
     "sourceError": "Vyberte dostupný podpůrný doklad nebo ponechte pole prázdné.",
     "supportingEvidence": "Podpůrný doklad",
     "openSource": "Otevřít podpůrný doklad"
+  },
+  "taxTreatments": {
+    "teamDefault": "Použít výchozí nastavení týmu",
+    "rate20": "20 % DPH",
+    "rate5": "5 % DPH",
+    "rate21": "21 % DPH",
+    "rate12": "12 % DPH",
+    "zero": "Nulová sazba",
+    "exempt": "Osvobozeno",
+    "outside": "Mimo předmět daně",
+    "reverse": "Přenesení daňové povinnosti"
   }
 }

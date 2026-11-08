@@ -714,5 +714,16 @@
     "sourceError": "Wählen Sie einen verfügbaren Beleg oder lassen Sie das Feld leer.",
     "supportingEvidence": "Beleg",
     "openSource": "Beleg öffnen"
+  },
+  "taxTreatments": {
+    "teamDefault": "Teamstandard verwenden",
+    "rate20": "20 % MwSt.",
+    "rate5": "5 % MwSt.",
+    "rate21": "21 % MwSt.",
+    "rate12": "12 % MwSt.",
+    "zero": "Nullsteuersatz",
+    "exempt": "Steuerbefreit",
+    "outside": "Nicht steuerbar",
+    "reverse": "Umkehr der Steuerschuldnerschaft"
   }
 }
