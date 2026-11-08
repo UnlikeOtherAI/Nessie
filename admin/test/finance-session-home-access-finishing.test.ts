@@ -21,7 +21,8 @@ const project = (session: FinanceSession, id: string) =>
   walk(projectFinanceRecords(screens[id]!, id, session, screens).content)
 const command = (session: FinanceSession, screen: string, nodeId: string, destination: string) =>
   applyFinanceCommand(session, { screen, nodeId, actions: [{ type: 'navigation', targetRoute: destination }] }).session
-const field = (session: FinanceSession, screen: string, id: string, value: string) => setFinanceSearch(session, screen, id, value)
+const field = (session: FinanceSession, screen: string, id: string, value: string) =>
+  setFinanceSearch(session, screen, id, value)
 const configured = () => command(field(initial(), 'retail_setup', 'select_1921', 'EUR'),
   'retail_setup', 'button_1923', 'retail_configured')
 const account = (session: FinanceSession, name: string, currency: string, opening: string) => {
