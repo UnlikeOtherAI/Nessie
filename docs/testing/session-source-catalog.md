@@ -12,6 +12,11 @@ uses `SidebarMenu`; pages use `DataTable`. The monitor has a Sessions tab at
 `/dev/computers/:executorId?view=sessions`; monitoring is not polled while that
 tab is selected. The existing monitor remains the default.
 
+All and T3 also expose the shared [retained import doorway](retained-import-review.md).
+It uses the admitted T05 issuer/grant APIs inside Computer Sessions, with
+human-only UOA approval and a separate protected source-owner confirmation.
+Pending or active import permission is never treated as published history.
+
 The All / T3 / Codex / Claude filter lives in `?source=` through `useTabParam`.
 All preserves separate source sections, and includes existing terminal reports.
 Native sections retain their server order; no client-wide timestamp sort or
