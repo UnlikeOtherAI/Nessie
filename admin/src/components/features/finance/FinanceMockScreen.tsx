@@ -41,6 +41,7 @@ import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFil
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
 import { retailReceiptSession, retainRetailReceipts } from './retail-record'
+import { retailNavigationPath, withRetailRoute } from './retail-route'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -50,8 +51,10 @@ const loadScreens = async (phone: boolean) => {
 }
 
 /** Native Nessie controls over the complete, authored Finance mock inventory. */
-export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportSourceId }: {
+export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportSourceId,
+  retailAccountId, retailReceiptId }: {
   screenId: string; page?: number; pageSize?: number; receiptId?: string; reportSourceId?: string
+  retailAccountId?: string; retailReceiptId?: string
 }) => {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
@@ -60,9 +63,10 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const scoped = withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId)
+    const scoped = withRetailRoute(withReportRoute(withReceiptRoute(stored, receiptId), reportSourceId),
+      retailAccountId, retailReceiptId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId, reportSourceId])
+  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId])
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {
@@ -121,13 +125,16 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const result = applyFinanceCommand(withReportRoute(withReceiptRoute(current, receiptId), reportSourceId),
+      const scoped = withRetailRoute(withReportRoute(withReceiptRoute(current, receiptId), reportSourceId),
+        retailAccountId, retailReceiptId)
+      const result = applyFinanceCommand(scoped,
         { screen: screenId, nodeId, actions, businessListRoute })
       destination = result.destination
       nextSession = result.session
       return result.session
     })
-    if (destination) void open(reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession))
+    if (destination) void open(retailNavigationPath(
+      reportNavigationPath(receiptNavigationPath(destination, nextSession), nextSession), nextSession))
   }
   const runtime: MockRuntime = {
     screenId,
@@ -177,11 +184,14 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, reportS
         })
     } : undefined,
     field: (id, value) => {
-      updateFinanceMock(current => editIntakeField(current, screenId, id, value)
+      updateFinanceMock(stored => {
+        const current = withRetailRoute(stored, retailAccountId, retailReceiptId)
+        return editIntakeField(current, screenId, id, value)
         ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
-        ?? setFinanceSearch(current, screenId, id, value))
+        ?? setFinanceSearch(current, screenId, id, value)
+      })
       const target = settingsFieldDestination(screenId, id, value)
       if (target) void open(receiptNavigationPath(target, snapshot))
       if (financeSearchFields[id] && (page || screenId.endsWith('_page_2'))) {

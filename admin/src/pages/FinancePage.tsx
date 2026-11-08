@@ -4,6 +4,7 @@ import { useFinanceMock } from '../components/features/finance/mock-store'
 import navigation from '../components/features/finance/data/navigation.json'
 import { resolveFinanceDestination } from '../components/features/finance/finance-transition'
 import { withReceiptRoute } from '../components/features/finance/receipt-route'
+import { withRetailRoute } from '../components/features/finance/retail-route'
 
 export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }) => {
   const { screen } = useParams<{ screen: string }>()
@@ -17,13 +18,17 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   const stored = useFinanceMock()
   const receiptId = params.get('receipt') ?? undefined
   const reportSourceId = params.get('reportSource') ?? undefined
-  const snapshot = withReceiptRoute(stored, receiptId)
+  const retailAccountId = params.get('retailAccount') ?? undefined
+  const retailReceiptId = params.get('retailReceipt') ?? undefined
+  const snapshot = withRetailRoute(withReceiptRoute(stored, receiptId), retailAccountId, retailReceiptId)
   const { menuScreen } = snapshot
   const home = (navigation.destinations as Record<string, Record<string, string>>)[menuScreen]?.overview ?? 'overview'
   const target = screen ?? home
   const catalog = target.startsWith('review_') && target !== 'review_queue'
   const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
-  return <FinanceMockScreen key={`${screenId}:${receiptId ?? ''}:${reportSourceId ?? ''}`} screenId={screenId} receiptId={receiptId} reportSourceId={reportSourceId}
+  const identity = [screenId, receiptId, reportSourceId, retailAccountId, retailReceiptId].join(':')
+  return <FinanceMockScreen key={identity} screenId={screenId} receiptId={receiptId} reportSourceId={reportSourceId}
+    retailAccountId={retailAccountId} retailReceiptId={retailReceiptId}
     page={requestedPage ? requestedPage - 1 : undefined}
     pageSize={requestedSize ? Math.min(requestedSize, 100) : undefined} />
 }

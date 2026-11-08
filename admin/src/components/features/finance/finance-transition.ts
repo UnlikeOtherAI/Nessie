@@ -12,14 +12,15 @@ import { reducePreferencesRecord } from './preferences-record'
 import { reduceReceiptFiles } from './receipt-files'
 import { reduceIntakeRule } from './intake-rules'
 import { reduceHomeRecord } from './home-record'
-import { retailDestination } from './retail-record'
+import { retailDerivedStateKeys, retailDestination } from './retail-record'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
   const state = { ...current.state }
   let destination: string | undefined
   for (const action of command.actions) {
-    if (action.type === 'set_state' && action.stateKey && !ledgerDerivedStateKeys.has(action.stateKey)) {
+    if (action.type === 'set_state' && action.stateKey && !ledgerDerivedStateKeys.has(action.stateKey)
+      && !retailDerivedStateKeys.has(action.stateKey)) {
       state[action.stateKey] = action.value ?? null
     }
     if (action.type === 'toggle' && action.stateKey) state[action.stateKey] = !state[action.stateKey]

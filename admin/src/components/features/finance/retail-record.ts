@@ -24,6 +24,7 @@ export const retailReceiptSession = (session: FinanceSession): FinanceSession =>
 export const retainRetailReceipts = (session: FinanceSession, scoped: FinanceSession): FinanceSession =>
   updateRetail(session, { receipts: scoped.records.receipts })
 const currencies = ['GBP', 'EUR', 'CZK']
+export const retailDerivedStateKeys = new Set(['retail_setup_done', 'retail_account_created', 'retail_receipt_created'])
 const accountFields: Record<string, 'name' | 'currency' | 'opening'> = {
   input_3614: 'name', select_3615: 'currency', input_3616: 'opening',
 }
