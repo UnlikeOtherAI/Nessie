@@ -29,6 +29,8 @@ const resolution = { binding, provenance, client: { reference, role: 'person', d
 
 const mount = async (options: { picker?: boolean; crm?: boolean } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/finance/live/clients' })
+  // React imported before a DOM uses the legacy input bridge in this Node fixture.
+  Object.assign(dom.window.HTMLInputElement.prototype, { attachEvent: () => undefined, detachEvent: () => undefined })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
     HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true })) {
@@ -167,7 +169,9 @@ test('capability renewal retires rows while keeping focused picker controls and 
     const input = ui.dom.window.document.querySelector<HTMLInputElement>('input[type="search"]')!
     const setter = Object.getOwnPropertyDescriptor(ui.dom.window.HTMLInputElement.prototype, 'value')!.set!
     await act(async () => {
-      setter.call(input, 'Harbour'); input.dispatchEvent(new ui.dom.window.Event('input', { bubbles: true }))
+      input.focus(); setter.call(input, 'Harbour')
+      input.dispatchEvent(new ui.dom.window.Event('input', { bubbles: true }))
+      input.dispatchEvent(new ui.dom.window.KeyboardEvent('keyup', { bubbles: true }))
     })
     await ui.waitFor(() => ui.calls.some(path => path.includes('query=Harbour')))
     input.focus(); input.setSelectionRange(3, 3)
