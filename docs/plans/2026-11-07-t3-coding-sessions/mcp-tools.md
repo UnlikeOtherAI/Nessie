@@ -46,11 +46,16 @@ avoids maintaining a second Zod transcription of original payloads.
 External calls require `coding_sessions_read` for receipt-free operations and
 `coding_sessions_execute` for mutating or conditionally mutating operations.
 Original owner/read/operate admission remains separate: a read scope cannot
-grant access to an owner-only file read. Read never implies execute.
-**The Prisma enum, credential issuance/consent schema and translated
-consent UI do not yet contain these scopes.** Their shared schema/UI owners must
-add explicit opt-in grants without upgrading existing credentials. The adapter's
-scope vocabulary does not itself make those grants issuable.
+grant access to an owner-only file read. Neither scope implies the other.
+The additive Prisma migration `20261108008000_coding_session_mcp_scopes`
+adds both enum values without changing existing requests or credentials.
+OAuth clients must name each scope; absent or foreign-only scope requests retain
+the previous defaults and include neither coding scope. Device and consent
+schemas and resource metadata use the existing Prisma enum allowlist. Both
+permissions start unchecked in the shared `PairingDecision` panel, with labels
+and explanations in all seven locales. Approval still intersects the original
+request with the person's choices; refresh cannot widen that grant.
+This source is authored, not migrated or exercised against a running service.
 
 Internal discovery joins `runCatalogMembers` through its optional
 `codingSessions` input. The two groups are `t3-read` and `t3-execute` under
@@ -76,13 +81,13 @@ Cancelling observation must not stop the provider or erase a mutation receipt.
 | Capability | Source contract in this checkpoint | Required production binding |
 | --- | --- | --- |
 | T3 retained/archived/nested catalog, search and family | Original finite RPC inventory; five HTTP history descriptors | Admitted source/catalog publication and gateway, preserving groups/order/full paging |
-| All/T3/native Codex/native Claude source filter | No invented common catalog | Catalog owner's exact three-source schema/service; provider never substitutes for source |
+| All/T3/native Codex/native Claude source filter | Agreed canonical `listExecutorSessionCatalog(prisma, actor, {executorId?, source, cursor?, limit?})`, route `/api/executor-sessions/catalog` | Parent-integrated catalog and home identity admission; provider never substitutes for source |
 | Native Codex and native Claude reads/control | Existing native bridge remains unchanged | Native owners' admitted operations with exact source IDs and supported receipt semantics |
 | T3 create/send/queue/steer/stop/lifecycle | Per-command and per-method original input codecs | Canonical broker, lifecycle handlers and custody; no generic command tool |
 | Questions, plans and saved-secret delivery | Sealed answer operation excluded from ordinary tool catalog | T13 canonical save/use/reference broker and original request binding; no plaintext fields |
 | Files/workspace/review/lineage | Original supported RPC inventory and schemas | Respective resource owners and original encoded result projection |
 | Interactive apps and terminals | Finite inventory; streaming operations withheld | Producing-item/destination admission, secure form boundary and bounded resource service |
-| Read and execute grants | Distinct external scope checks and internal exact-name grant adapter | Shared scope migration, OAuth/device consent and live worker grant composition |
+| Read and execute grants | Additive enum, explicit OAuth/device consent, seven locales, distinct external checks and internal exact-name grant adapter | Apply/qualify migration and consent; parent-integrated live worker grant composition |
 | WebMCP | Shared public operation/schema exports available | Browser owner registers its controls through the same canonical gateway |
 
 Nothing here supplies original-human continuity, signs a launch manifest, copies
@@ -100,10 +105,28 @@ MCP SDK in-memory wire fixtures cover explicit grants, read-versus-execute denia
 withdrawal and same-ID forwarding. Their synthetic gateways test adapters only;
 they do not qualify UOA revocation, receipt deduplication or provider execution.
 
+Issuance fixtures cover explicit request parsing, OAuth consent/token exchange,
+rotation/revocation/no-widen for each scope, device approval intersection and
+legacy-request preservation. Render-free admin fixtures check independent
+summaries in all seven locales. The local headless consent journey mounts the
+existing `PairingDecision` and its real selection hook at desktop and phone
+widths; it checks unchecked defaults and independent selection, including an
+execute-only request. It does not prove authenticated issuance or source access.
+
 No install, build, typecheck, test suite, database, server, browser or provider
-journey has run for this checkpoint. A serial qualification window was requested
-from the parent. The [focused gate entry](../../testing/focused-gates.md#coding-session-mcp-adapters)
-records the qualification commands and registration dependencies.
+journey has run for this checkpoint. Only bounded built-in source parsing and
+whitespace checks are permitted. The parent will qualify the combined integrated
+graph; this worker has no heavy lane. The [focused gate entry](../../testing/focused-gates.md#coding-session-mcp-adapters)
+records the qualification commands and registration dependencies. Consent UI
+verification and matching base/final screenshot evidence remain pending; no
+screenshots or rendered-success claims are part of this source checkpoint.
+
+The next composition requires parent-integrated T09 ingress and T07 dispatch
+producers. `CodingSessionToolGateway.execute(actor, operation, request, {signal?})`
+must delegate to those admitted canonical operations, with `boundTools` derived
+from real bindings. The live worker grant reader must resolve current exact tool
+grants through the existing worker authority on discovery and dispatch. A static
+set, test callback, legacy-history grant or tool binding cannot substitute for it.
 
 After integration, exercise both real tool surfaces against all three sources:
 full source-filtered paging/history; a permitted create/send/queue/steer/stop;

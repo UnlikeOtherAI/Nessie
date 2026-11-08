@@ -30,11 +30,14 @@ const value: SiteAgentContextValue = {
   screenshot: null, busy: false, error: null, send: async () => undefined, stop: () => undefined,
   saveProcedure: async () => undefined, saving: false, saved: null,
 }
-const requested: AgentAccessScope[] = ['boards_read', 'website_tools']
+const requested: AgentAccessScope[] = state === 'coding-permissions'
+  ? ['coding_sessions_read', 'coding_sessions_execute']
+  : state === 'coding-execute-only' ? ['coding_sessions_execute'] : ['boards_read', 'website_tools']
 const Permissions = () => {
   const [granted, setGranted] = useGrantedScopes(requested)
   return <main className="mx-auto max-w-xl p-5"><h1 className="mb-4 text-xl font-semibold">Connect a program</h1>
-    <PairingDecision clientName="Website tools client" credentialExpiresAt="2027-01-15T12:00:00Z"
+    <PairingDecision clientName={state.startsWith('coding-') ? 'Coding client' : 'Website tools client'}
+      credentialExpiresAt="2027-01-15T12:00:00Z"
       requested={requested} granted={granted} onGrantedChange={setGranted}
       note="Review what this program may do before allowing access." />
   </main>
@@ -50,7 +53,7 @@ await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient()}>
     <AuthSessionContext.Provider value={{ me: null } as AuthSessionContextValue}>
-      {state === 'permissions' ? <Permissions /> : <Chat />}
+      {['permissions', 'coding-permissions', 'coding-execute-only'].includes(state) ? <Permissions /> : <Chat />}
     </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

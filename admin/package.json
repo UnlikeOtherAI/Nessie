@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:coding-session-mcp": "node scripts/run-tests.mjs unit test/coding-session-consent.test.ts",
+    "test:e2e:coding-session-consent": "node --max-old-space-size=512 e2e/your-guy/coding-consent.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",

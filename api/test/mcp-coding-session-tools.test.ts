@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import type { AgentAccessScope } from '@prisma/client'
 import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -17,7 +18,7 @@ test('ordinary MCP composition does not advertise unbound session operations', (
 
 test('registered MCP wire checks scopes each call and preserves same-ID retry and unknown outcomes', async () => {
   const calls: unknown[] = []
-  let scopes: string[] = []
+  let scopes: AgentAccessScope[] = []
   let loseReply = false
   const boundTools = new Set([operation])
   const gateway: CodingSessionToolGateway = { boundTools, execute: async (_actor, _operation, request) => {
@@ -27,7 +28,7 @@ test('registered MCP wire checks scopes each call and preserves same-ID retry an
       isError: false }
   } }
   // A synthetic gateway qualifies only MCP registration and transport plumbing.
-  // The actual credential schema cannot issue these scopes at this base.
+  // Credential issuance and UOA authority need their separate database journeys.
   const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context: {
     scopes, codingSessions: gateway, actorContext: { tenant: { teamId: 'selected-team' } },
   } as unknown as McpToolContext }) }, gateway)
