@@ -1040,6 +1040,15 @@ live protected-policy revocation, including the PA. Canonical services are bound
 directly; no fixture manufactures positive UOA or native authority. Real
 request/status/revoke and post-commit retry through internal/external transports,
 plus human review in the existing computer/native surfaces, remain unrun.
+`coding-session-actor-grants.test.ts` and
+`coding-session-actor-grants-postgres.test.ts` join the executor-manage task.
+They cover the protected registry entries, exact method/command and independent
+scope policy, unlocked negative snapshots, the shared policy-mutation lock and
+reconsumption after revoke. The database fixture uses its own organisation and
+agent; it claims no UOA/source authority. Both are authored and unrun. The
+combined graph must also run the runtime builtin summary/category/PA-set checks
+and team-admin protected policy checks because the lock was moved to runtime
+and the existing team-admin export now re-exports it unchanged.
 Public policy and both private dispatch fixtures cover `vcs.listRefs`: false/
 omitted refresh needs read, only true needs execution and a durable command ID,
 the combined method advertises `readOnlyHint: false`, and withdrawal blocks retry.

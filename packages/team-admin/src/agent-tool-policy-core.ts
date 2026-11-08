@@ -4,7 +4,10 @@ import {
   findProtectedExplicitToolPolicyKeys,
   stripProtectedExplicitToolPolicy,
   SYSTEM_TOOL_DEFINITIONS,
+  acquireAgentToolPolicyLock,
 } from '@nessie/runtime'
+
+export { acquireAgentToolPolicyLock } from '@nessie/runtime'
 
 /**
  * The part of agent tool-policy administration that every writer of an agent
@@ -139,17 +142,6 @@ export const mergeAgentToolPolicy = (
     }
   }
   return next
-}
-
-export const acquireAgentToolPolicyLock = async (
-  tx: Prisma.TransactionClient,
-  agentId: string,
-): Promise<void> => {
-  await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(
-      hashtextextended(${`${agentId}:tool_policy`}, 0)
-    )
-  `)
 }
 
 /**
