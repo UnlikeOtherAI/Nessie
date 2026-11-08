@@ -88,7 +88,7 @@ CREATE UNIQUE INDEX "finance_native_operations_ledger_id_key_key" ON "finance_na
 CREATE INDEX "finance_native_documents_ledger_id_kind_id_idx" ON "finance_native_documents"("ledger_id", "kind", "id");
 CREATE INDEX "finance_native_documents_ledger_id_original_invoice_id_idx" ON "finance_native_documents"("ledger_id", "original_invoice_id");
 CREATE UNIQUE INDEX "finance_native_documents_ledger_id_id_key" ON "finance_native_documents"("ledger_id", "id");
-CREATE UNIQUE INDEX "finance_native_documents_source_draft_id_source_draft_revis_key" ON "finance_native_documents"("source_draft_id", "source_draft_revision");
+CREATE UNIQUE INDEX "finance_native_documents_source_draft_id_key" ON "finance_native_documents"("source_draft_id");
 CREATE UNIQUE INDEX "finance_native_documents_series_id_series_number_key" ON "finance_native_documents"("series_id", "series_number");
 CREATE UNIQUE INDEX "finance_native_documents_ledger_id_issuer_id_number_key" ON "finance_native_documents"("ledger_id", "issuer_id", "number");
 CREATE UNIQUE INDEX "finance_native_documents_ledger_id_operation_id_key" ON "finance_native_documents"("ledger_id", "operation_id");

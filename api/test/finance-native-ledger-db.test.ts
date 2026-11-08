@@ -179,7 +179,7 @@ dbTest('receipt collisions retain original hash/event and eventless effects roll
   }), state('23514'))
 })
 
-dbTest('document/number/component history is immutable and duplicate draft revision consumes no number', async t => {
+dbTest('document/number/component history is immutable and repeat draft issue across revisions consumes no number', async t => {
   const n = await fixture(t); const original = await n.invoice()
   const before = (await n.client.query('SELECT * FROM finance_native_series WHERE id=$1', [n.invoiceSeries])).rows
   for (const sql of ['UPDATE finance_native_documents SET gross_amount=121 WHERE id=$1',
@@ -189,6 +189,11 @@ dbTest('document/number/component history is immutable and duplicate draft revis
     await assert.rejects(n.client.query(sql, [original.id]), state('P0001'))
   await assert.rejects(n.document('invoice', original.content, ['100', '20', '120'],
     { draftId: original.request.draftId, revision: 1 }), state('23505'))
+  const changedContent = { ...original.content, terms: draftEntered('Changed after original issue') }
+  await n.f.drafts.save(n.f.state.actor, { ...original.request, key: randomUUID(), expectedRevision: 1,
+    content: changedContent })
+  await assert.rejects(n.document('invoice', changedContent, ['100', '20', '120'],
+    { draftId: original.request.draftId, revision: 2 }), state('23505'))
   await assert.rejects(n.client.query('UPDATE finance_native_series SET next_number=next_number+1 WHERE id=$1',
     [n.invoiceSeries]), state('23514'))
   assert.deepEqual((await n.client.query('SELECT * FROM finance_native_series WHERE id=$1', [n.invoiceSeries])).rows, before)
