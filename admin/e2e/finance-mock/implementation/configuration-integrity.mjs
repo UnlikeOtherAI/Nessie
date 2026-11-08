@@ -54,6 +54,10 @@ try {
       await page.getByRole('dialog').last().getByRole('button', { name: 'Close', exact: true }).click()
       await settled()
     }
+    const back = async () => {
+      await page.getByRole('button', { name: /^Back from / }).click()
+      await settled()
+    }
     const menu = async name => {
       for (let i = 0; i < 6 && await page.getByRole('dialog').count(); i++) await close()
       if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) {
@@ -126,7 +130,7 @@ try {
       await field('Name').fill('Interest received'); await click('Save category'); await ready('categories')
       await menu('Transactions'); await click('New transaction'); await ready('transaction_new')
       await field('Type').selectOption('Income'); await field('Category').selectOption({ label: 'Interest received' })
-      await page.getByRole('button', { name: /^Back from / }).click(); await ready('transactions')
+      await back(); await ready('transactions')
     }
 
     await start('Scheduled entries'); await row('Software subscription'); await ready('schedule_failed')
@@ -178,10 +182,10 @@ try {
     await row('Reporting currency, year and timezone'); await ready('reporting_preferences')
     if (!base) {
       assert.equal(await field('Financial year start day').inputValue(), '6')
-      await field('Financial year start day').fill('1'); await click('Cancel'); await ready('preferences')
+      await field('Financial year start day').fill('1'); await back(); await ready('preferences')
       await row('Reporting currency, year and timezone')
-      assert.equal(await field('Financial year start day').inputValue(), '6'); await click('Cancel')
-    } else await click('Cancel')
+      assert.equal(await field('Financial year start day').inputValue(), '6'); await back()
+    } else await back()
     await menu('Reports'); await field('From').fill('2026-04-06'); await field('To').fill('2027-04-05')
     await row('Income and spending'); await ready('report_income'); await capture('financial-year-report')
     if (!base) {
