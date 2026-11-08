@@ -93,7 +93,9 @@ try {
     try {
       await page.goto(adminUrl + '/finance/live/clients')
       const search = page.getByRole('searchbox')
-      await search.fill('Live Harbour')
+      await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
+      const filtered = page.waitForResponse(response => new URL(response.url()).searchParams.get('query') === 'Live Harbour')
+      await search.fill('Live Harbour'); await filtered
       await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
       const input = await search.elementHandle()
       await search.focus(); await search.evaluate(element => element.setSelectionRange(4, 4))
