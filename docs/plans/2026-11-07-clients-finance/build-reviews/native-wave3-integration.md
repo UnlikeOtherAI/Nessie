@@ -63,8 +63,8 @@ Every candidate changed by a wave-3 worker has the same Git blob as its source c
   must append to that same document and number.
 - Parent SQL still needs complete prepare/finalize/legal/dispute action, event and
   receipt dispatch, finalization-based capacity, and exact historical-prefix guards.
-  The parent candidate currently contains the scoped unique keys and K01 evidence
-  guard only. It is not a complete migration installation protocol.
+  The parent candidate currently contains scoped unique keys, the K01 evidence
+  guard and verified FK/index naming alignment. It is not a complete migration installation protocol.
 - Financial readers and schedules must join the finalization event, reserve prepared
   credit correction capacity separately, and withhold unknown transmission coverage.
   Generic current readers must not count prepared or legacy-unassessed documents as
@@ -80,5 +80,8 @@ Every candidate changed by a wave-3 worker has the same Git blob as its source c
 - CI requires a dedicated serialized migrated Finance database; renaming the ordinary
   concurrent API database would not isolate installation-wide transitions. Canonical
   migrations need explicit atomicity and real clean/retained/failure deployment proof.
-- Maxis package/SQL/DB checks, real authenticated browser flows, PDF visual inspection,
-  screenshot pairs and independent review remain before central acceptance and PR.
+- The integrated source graph, SQL execution/drift, setup, commit-fence, access and
+  policy gates have passed as recorded in native-wave3-verification.md. Broader
+  financial/lifecycle/disclosure/artifact database checks, real authenticated browser
+  flows, PDF inspection and independent review remain before central acceptance and
+  PR. The user waived screenshots for this run.
