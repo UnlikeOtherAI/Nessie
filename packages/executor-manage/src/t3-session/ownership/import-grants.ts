@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { captureHumanAuthorityReference, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { RetainedImportChallengeInputSchema, RetainedImportChallengeSchema, RetainedImportCommitSchema,
-  RetainedImportGrantStatusSchema, RetainedImportGrantReviewSchema, retainedImportChallengeDigestInput,
+  RetainedImportActivationSchema, RetainedImportGrantReviewSchema, retainedImportChallengeDigestInput,
     type AuthorizedActionContext, type RetainedImportChallengeInput,
   type RetainedImportCommit } from '@nessie/schemas'
 import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
@@ -11,6 +11,7 @@ import { grantSelection, importDigest, importRefused, prepareImportHuman, requir
   requireImportRoot, sameImportRecipient } from './import-authority.js'
 import { requireRetainedIssuer, verifyRetainedIssuerSignature } from './import-issuer-authority.js'
 import { consumeRetainedImportLiveProof } from './import-verification.js'
+import { issueRetainedImportLease } from './import-lease-issuer.js'
 
 export async function createRetainedImportChallenge(db: PrismaClient, actor: AuthorizedActionContext,
   raw: RetainedImportChallengeInput) {
@@ -117,8 +118,18 @@ export async function commitRetainedImportConsent(db: PrismaClient, admission: H
         localConsumptionId: input.liveProof.consumptionId, localReceiptDigest: receiptDigest } })
       if (claimed.count !== 1) importRefused()
     }
-    return RetainedImportGrantStatusSchema.parse({ grantId: grant.id, generation: grant.generation,
-      status: 'active', basis: 'prospective_import', legacyCopyProvenance: grant.acceptedBaseline })
+    // Bootstrap is only for this actual native consumption and saved human. A
+    // reconciliation can reissue tokens but cannot move the original deadline.
+    const deadline = Math.min((grant.consumedAt ?? now).getTime() + 60_000, input.liveProof.expiresAtMs)
+    const selection = grantSelection(grant)
+    const bootstrapLeases = []
+    for (const purpose of selection.kind === 'whole_source' ? ['capture', 'publish'] as const : ['read', 'publish'] as const) {
+      bootstrapLeases.push(await issueRetainedImportLease(tx, actor, { grantId: grant.id, purpose,
+        captureGeneration: grant.captureGeneration,
+        threadIds: purpose === 'read' && selection.kind === 'threads' ? selection.threadIds : [], projectIds: [] }, deadline))
+    }
+    return RetainedImportActivationSchema.parse({ grantId: grant.id, generation: grant.generation,
+      status: 'active', basis: 'prospective_import', legacyCopyProvenance: grant.acceptedBaseline, bootstrapLeases })
   })
 }
 
