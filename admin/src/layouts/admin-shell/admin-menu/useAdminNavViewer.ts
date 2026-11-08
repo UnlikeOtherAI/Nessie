@@ -12,10 +12,12 @@ export const useAdminNavViewer = (): AdminNavViewer => {
   return useMemo(() => ({
     billingAvailable: billing.isSuccess,
     canManageBilling: billing.data?.canManageBilling === true,
+    canReadTeamUsage: billing.data?.canReadTeamUsage === true,
     isAdmin: me?.user.roleIds.includes('admin') ?? false,
     isOwner: me?.user.roleIds.includes('owner') ?? false,
     isSuperAdmin: me?.user.superAdmin ?? false,
     canManageOrganization: organization.data?.administration.status === 'allowed',
     isUoaSession: me?.auth.providerType === 'uoa',
-  }), [billing.data?.canManageBilling, billing.isSuccess, me, organization.data?.administration.status])
+  }), [billing.data?.canManageBilling, billing.data?.canReadTeamUsage,
+    billing.isSuccess, me, organization.data?.administration.status])
 }

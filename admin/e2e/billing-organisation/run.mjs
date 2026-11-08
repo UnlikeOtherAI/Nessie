@@ -13,6 +13,7 @@ import { verifyAuthorityRecovery } from './authority-recovery.mjs'
 import { verifyEmptyTeamRecovery } from './empty-team-recovery.mjs'
 import { verifyOverviewDoorways } from './overview-doorways.mjs'
 import { verifyRegionRecovery } from './region-recovery.mjs'
+import { verifyTeamReader } from './team-reader.mjs'
 
 const output = process.env.BILLING_ORGANISATION_PROOF_DIR
 assert.ok(output, 'Set BILLING_ORGANISATION_PROOF_DIR outside the checkout')
@@ -29,6 +30,10 @@ try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
+    if (process.argv.includes('--team-reader-only')) {
+      report.push(...await verifyTeamReader({ browser, device, width, output }))
+      continue
+    }
     if (process.argv.includes('--region-recovery-only')) {
       report.push(...await verifyRegionRecovery({ browser, device, width, output, credits, statement, subject }))
       continue
@@ -118,7 +123,7 @@ try {
         const json = (data) => route.fulfill({ json: { data } })
         if (path === '/api/billing/capability') return capabilityUnavailable
           ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
-          : json({ canManageBilling: !member, canReadStatement: !member,
+          : json({ canManageBilling: !member, canReadTeamUsage: false, canReadStatement: !member,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
         if (path === '/api/billing/credits/funding-request') {
           writes.push({ path, body: route.request().postDataJSON() })
@@ -247,6 +252,7 @@ try {
       await context.close()
     }
     if (process.argv.includes('--headlines-only') || process.argv.includes('--screens-only')) continue
+    report.push(...await verifyTeamReader({ browser, device, width, output }))
     report.push(...await verifyRegionRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyAuthorityRecovery({ browser, device, width, output, credits, statement, subject }))

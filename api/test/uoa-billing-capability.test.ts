@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { organisationCapabilities } from './uoa-billing-organisation-fixtures.js'
+import { billingAuthority } from './uoa-billing-authority-fixtures.js'
 
 import {
   capabilityFromUoaOrganisation,
@@ -14,12 +14,13 @@ import {
 } from './uoa-billing-statement-fixtures.js'
 
 test('UOA billing role wins over the local OrganizationMember role', async () => {
-  const response = organisationCapabilities()
+  const response = billingAuthority()
   const capability = await getUoaBillingCapability(
     prisma() as never,
     { ...actorContext, actor: { ...actorContext.actor, roles: ['member'] } } as never,
     { env, fetchImpl: (async (input, init) => {
       assert.equal(new URL(String(input)).pathname, '/billing/v1/organisation/capabilities')
+      assert.equal(new Headers(init?.headers).get('x-uoa-billing-authority-protocol'), '1.0.0')
       assert.equal(new Headers(init?.headers).get('x-uoa-app-key'), env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE)
       return new Response(JSON.stringify(response))
     }) as typeof fetch },
@@ -37,7 +38,7 @@ test('a local owner receives no management capability when UOA makes them a memb
         organisation_id: 'uoa-org',
         team_id: 'uoa-team-b',
       },
-      capabilities: { can_view_billing: false, can_manage_billing: false },
+      access: 'none',
     } as never,
     7,
   )

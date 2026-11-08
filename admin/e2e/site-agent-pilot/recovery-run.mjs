@@ -78,7 +78,7 @@ try {
       if (path.endsWith('/capability') && billingFails) return route.fulfill({ status: 502,
         json: { error: { code: 'UOA_BILLING_RESPONSE_INVALID', message: 'safe' } } })
       if (path.endsWith('/capability')) return route.fulfill({ json: { data: {
-        canManageBilling: canManage, canReadStatement: canManage,
+        canManageBilling: canManage, canReadTeamUsage: false, canReadStatement: canManage,
         scope: { organisationId: data.subject.organisation_id, teamId: data.subject.team_id,
           userId: data.subject.user_id, tokenVersion: 7 },
       } } })

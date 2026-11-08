@@ -41,9 +41,10 @@ export const AdminSidebarNav = ({
     () => ({
       billingAvailable: billing.isSuccess,
       canManageBilling: billing.data?.canManageBilling === true,
+      canReadTeamUsage: billing.data?.canReadTeamUsage === true,
       canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
     }),
-    [billing.isSuccess, billing.data?.canManageBilling,
+    [billing.isSuccess, billing.data?.canManageBilling, billing.data?.canReadTeamUsage,
       canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
   );
   // W29: the count is the entitlement-scoped failed-runs feed the triage

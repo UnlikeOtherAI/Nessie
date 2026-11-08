@@ -9,6 +9,7 @@ import { SETTINGS_NAV, isSettingsNavItemVisible } from './settings-nav-items';
 export type AdminNavViewer = {
   billingAvailable?: boolean;
   canManageBilling?: boolean;
+  canReadTeamUsage?: boolean;
   isAdmin: boolean;
   isOwner: boolean;
   isSuperAdmin: boolean;
@@ -142,7 +143,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     doorwayTitleKey: 'adminNav.adminNavigation.doorways.billingTitle',
     doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.billingDescription',
     items: [
-      { path: '/admin/billing', label: 'Credits and billing', visibleTo: (viewer) => viewer.canManageBilling === true,
+      { path: '/admin/billing', label: 'Credits and billing',
+        visibleTo: (viewer) => viewer.canManageBilling === true || viewer.canReadTeamUsage === true,
         leading: { icon: 'credits' }, scopeHint: 'organisation' },
       {
         path: '/admin/usage', label: 'Operations usage',

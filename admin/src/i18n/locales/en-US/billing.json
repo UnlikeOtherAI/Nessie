@@ -422,5 +422,14 @@
     "unavailable": "Organization billing could not be loaded. Try again.",
     "attentionUnavailable": "Billing notifications could not be checked. Open billing to review the current balance and payment options.",
     "history": "Billing history"
+  },
+  "teamUsage": {
+    "unavailable": "Team usage could not be loaded. Try again.",
+    "title": "Team usage",
+    "activity": "Recorded activity",
+    "recorded": "Recorded credit usage",
+    "waived": "Waived usage",
+    "retained": "Retained team credit history",
+    "empty": "No records for this period."
   }
 }

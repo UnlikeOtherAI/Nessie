@@ -69,7 +69,7 @@ export const fixtureContext = async (browser, {
     if (path.startsWith('/api/billing/')) state.billingRequests.push(url)
     if (path === '/api/billing/capability') {
       if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
-      return json({ canManageBilling: canManage, canReadStatement: canManage, scope })
+      return json({ canManageBilling: canManage, canReadTeamUsage: false, canReadStatement: canManage, scope })
     }
     if (path === '/api/billing/credits/funding-request') {
       state.notifications.push(route.request().postDataJSON())

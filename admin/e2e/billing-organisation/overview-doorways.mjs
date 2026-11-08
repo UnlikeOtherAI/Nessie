@@ -37,7 +37,7 @@ export const verifyOverviewDoorways = async ({ browser, device, width, output, c
         if (path === '/api/admin/overview') return json({ items: [], unavailable: [] })
         if (path === '/api/billing/capability') return scenario === 'capability-unavailable'
           ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
-          : json({ canManageBilling: manager, canReadStatement: manager,
+          : json({ canManageBilling: manager, canReadTeamUsage: false, canReadStatement: manager,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
         if (path.startsWith('/api/billing/')) financialReads.push(path)
         if (path === '/api/billing/overview') return json(overview)

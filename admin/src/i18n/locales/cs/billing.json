@@ -423,5 +423,14 @@
     "unavailable": "Fakturaci organizace se nepodařilo načíst. Zkuste to znovu.",
     "attentionUnavailable": "Oznámení k fakturaci se nepodařilo ověřit. Otevřete fakturaci a zkontrolujte aktuální zůstatek a možnosti platby.",
     "history": "Historie fakturace"
+  },
+  "teamUsage": {
+    "unavailable": "Využití týmu se nepodařilo načíst. Zkuste to znovu.",
+    "title": "Využití týmu",
+    "activity": "Zaznamenaná aktivita",
+    "recorded": "Zaznamenaná spotřeba kreditů",
+    "waived": "Prominutá spotřeba",
+    "retained": "Uchovaná historie týmových kreditů",
+    "empty": "Za toto období nejsou žádné záznamy."
   }
 }

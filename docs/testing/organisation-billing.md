@@ -29,6 +29,13 @@ funding/add-on catalogue copy and name the selected team's entitlement target;
 they remain controlled responses, not production financial evidence.
 `--region-recovery-only` checks that choosing the billing region immediately
 refreshes the organisation overview and same-scope add-on offers, without reload.
+`--team-reader-only` opens Team usage from the actual Admin menu at desktop and
+phone widths. It checks confirmed records, pending data without invented numbers,
+unavailable-read retry, foreground revocation, and refusal when the selected team
+is not administered. No organisation financial requests or mutations may occur.
+The focused API task includes strict schema 2 negotiation, exact selected-team
+actor and lifecycle key, foreign subject/product/month refusals, injected money
+field rejection, and revocation between upstream read and publication.
 
 The [review record](organisation-billing-review.md#signed-consumer-boundary)
 also identifies the signed Nessie/UOA integration revisions and its seeded

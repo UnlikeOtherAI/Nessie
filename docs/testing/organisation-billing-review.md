@@ -39,16 +39,20 @@ entitlement and payer subscription are different facts.
 
 ## Findings requiring upstream proof or continued work
 
-Release is held for the owner's 8 November authority clarification: team-only
-admins may read only their own team's data. The current branch and the signed
-checks below still permit a team manager to manage organisation billing; those
-checks prove the earlier contract, not acceptance of the clarified requirement.
-UOA must supply the authoritative team-scoped read-only projection and admission
-contract before Nessie can expose it. Nessie must not filter organisation totals
-locally or treat the current broad capability as team-only read authority.
-Organisation owners/admins retain organisation billing management. Final
-verification must cover team-only read access, other-team and organisation-money
-denial, and mutation denial alongside organisation-manager access.
+The owner's 8 November authority clarification limits team-only admins to their
+own team's read-only data. The consumer now uses UOA protocol 6.4.0's explicit
+team-reader capability and team overview; it never filters organisation totals.
+Organisation owners/admins retain organisation billing management. The earlier
+signed checks below validate the former policy, not this clarified requirement.
+Release still needs fresh signed integration with UOA's tightened implementation.
+
+The focused consumer API gate passed 93 service/HTTP tests on Maxis, including
+exact selected-team binding, foreign response rejection and revocation before
+publication. These are not PostgreSQL coverage. The headless Vite journey passed
+10 desktop/phone cases through Admin's Usage + Billing doorway: confirmed,
+pending, unavailable/retry, revocation and other-team refusal. No organisation
+financial request was made by the team reader. Screenshots are retained outside
+the checkout under the billing evidence directory's `authority-64` folder.
 
 On 8 November 2026, the owner chose to keep legacy TEST team funds as history
 and start organisation wallets fresh at zero. This resolves disposition for the

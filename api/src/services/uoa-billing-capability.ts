@@ -3,11 +3,11 @@ import type {
   AuthorizedActionContext,
   UoaBillingCapability,
 } from '@nessie/schemas'
-import type { BillingOrganisationCapabilitiesV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCapabilitiesV2 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
-  getUoaBillingOrganisationCapabilities,
-} from './uoa-billing-organisation.js'
+  getUoaBillingAuthority,
+} from './uoa-billing-authority.js'
 import type { UoaBillingClientDeps } from './uoa-billing-client.js'
 
 type BillingCapabilityPrisma = Pick<
@@ -16,13 +16,14 @@ type BillingCapabilityPrisma = Pick<
 >
 
 export const capabilityFromUoaOrganisation = (
-  projection: BillingOrganisationCapabilitiesV1,
+  projection: BillingCapabilitiesV2,
   tokenVersion: number,
 ): UoaBillingCapability => {
-  const canManageBilling = projection.capabilities.can_manage_billing
+  const canManageBilling = projection.access === 'organisation_manager'
   return {
     canManageBilling,
-    canReadStatement: projection.capabilities.can_view_billing,
+    canReadStatement: canManageBilling,
+    canReadTeamUsage: projection.access === 'team_reader',
     scope: {
       organisationId: projection.subject.organisation_id,
       teamId: projection.subject.team_id,
@@ -41,7 +42,7 @@ export const getUoaBillingCapability = async (
   actorContext: AuthorizedActionContext,
   deps?: UoaBillingClientDeps,
 ): Promise<UoaBillingCapability> => {
-  const projection = await getUoaBillingOrganisationCapabilities(
+  const projection = await getUoaBillingAuthority(
     prisma,
     actorContext,
     deps,

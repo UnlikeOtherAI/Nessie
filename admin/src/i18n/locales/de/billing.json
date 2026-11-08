@@ -422,5 +422,14 @@
     "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut.",
     "attentionUnavailable": "Abrechnungshinweise konnten nicht geprüft werden. Öffnen Sie die Abrechnung, um den aktuellen Kontostand und die Zahlungsoptionen zu prüfen.",
     "history": "Abrechnungsverlauf"
+  },
+  "teamUsage": {
+    "unavailable": "Die Teamnutzung konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "title": "Teamnutzung",
+    "activity": "Erfasste Aktivität",
+    "recorded": "Erfasster Credit-Verbrauch",
+    "waived": "Erlassener Verbrauch",
+    "retained": "Aufbewahrte Team-Credit-Historie",
+    "empty": "Keine Einträge für diesen Zeitraum."
   }
 }

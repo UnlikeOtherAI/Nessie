@@ -422,5 +422,14 @@
     "unavailable": "Impossibile caricare la fatturazione dell’organizzazione. Riprova.",
     "attentionUnavailable": "Impossibile verificare le notifiche di fatturazione. Apri la fatturazione per controllare il saldo attuale e le opzioni di pagamento.",
     "history": "Cronologia della fatturazione"
+  },
+  "teamUsage": {
+    "unavailable": "Impossibile caricare l’utilizzo del team. Riprova.",
+    "title": "Utilizzo del team",
+    "activity": "Attività registrata",
+    "recorded": "Consumo di crediti registrato",
+    "waived": "Consumo abbuonato",
+    "retained": "Cronologia conservata dei crediti del team",
+    "empty": "Nessun record per questo periodo."
   }
 }

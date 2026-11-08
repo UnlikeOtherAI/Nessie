@@ -43,7 +43,8 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const json = (data) => route.fulfill({ json: { data } })
-        if (path === '/api/billing/capability') return json({ canManageBilling: true, canReadStatement: true,
+        if (path === '/api/billing/capability') return json({ canManageBilling: true,
+          canReadTeamUsage: false, canReadStatement: true,
           scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
         if (path === '/api/billing/recurring-addons') return json(organisationAddons(subject, 'sandbox', token).recurring_addons)
         if (path === '/api/billing/overview') {

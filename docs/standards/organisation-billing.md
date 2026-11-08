@@ -70,12 +70,35 @@ any changed exposure requires a new assessment before activation.
 
 ## Public contract
 
-The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.3.0,
+The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.4.0,
 organisation protocol 1.3.0, at upstream immutable commit
-`b70add005a1c07f35dd998dc2231679d4ce0dcca`. Its SHA-256 manifest and
+`7b18ebe709db2bc64a39491532c22e51c554f2af`. Its SHA-256 manifest and
 `scripts/verify-billing-protocol-vendor.mjs` protect every upstream file.
 The [public guide](../../packages/billing-statement-protocol/ORGANISATION-BILLING.md)
 defines the strict schemas, types and independent section states.
+
+The viewer capability opts into `X-UOA-Billing-Authority-Protocol: 1.0.0` on
+the existing capability endpoint. Its strict schema 2 distinguishes
+`organisation_manager`, `team_reader` and `none`; no schema 1 fallback can
+grant reader access. Existing organisation-only financial gates continue to
+consume the unchanged strict schema 1, whose team-only financial permissions
+are false. Only the organisation-manager branch carries a financial scope.
+
+Team readers use the same `/admin/billing` doorway, which renders Team usage
+instead of financial controls. `GET /api/billing/team-overview` relays UOA's
+canonical `/billing/v1/team/overview` through the non-null selected-team
+lifecycle actor and its original custody. The server verifies every subject,
+team, product and requested month and rechecks authority before publication.
+The browser cache includes the exact organisation, team, user, epoch and locale.
+Revocation removes cached reader content when the capability refreshes.
+
+Team usage shows canonical recorded activity, separately proven usage sources,
+and retained TEAM credit history. It never sums sources or computes a team bill,
+reveals shared organisation money, displays opaque source IDs, or offers money
+mutations. Pending sections contain no numeric data; only unavailable reads
+offer Retry. Existing product budget safeguards, native scope registration and
+ordinary run owners' tightening of their own limits are separate capabilities;
+the team-usage page exposes none of those controls.
 
 The lightweight `/billing/v1/organisation/capabilities` POST checks current
 authority without Stripe, Ledger or wallet work. The overview POST uses the same
