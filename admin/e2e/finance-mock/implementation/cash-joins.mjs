@@ -109,6 +109,22 @@ try {
     await click('Unlink receipt only'); await wait('transaction_evidence_unlinked')
     await menu('Receipts'); await wait('receipts')
     await row('OfficeLab.*OL-1082'); await wait('receipt_review')
+    await page.getByLabel('Type', { exact: true }).selectOption('Credit note')
+    await click('Mark ready'); await wait('receipt_ready_unlinked')
+    await click('Create transaction'); await wait('transaction_new')
+    await capture('credit-note-prefill')
+    if (!base) {
+      assert.equal(await page.getByLabel('Type', { exact: true }).inputValue(), 'Refund')
+      await click('Save transaction'); await wait('transaction')
+      await screen('transaction').getByText('£120.00', { exact: true }).waitFor()
+      await capture('credit-note-cash', true)
+      flows.push({ width, name: 'credit note prefills and commits a positive expense refund with retained evidence' })
+    }
+
+    await start('transaction_evidence')
+    await click('Unlink receipt only'); await wait('transaction_evidence_unlinked')
+    await menu('Receipts'); await wait('receipts')
+    await row('OfficeLab.*OL-1082'); await wait('receipt_review')
     await click('Mark ready'); await wait('receipt_ready_unlinked')
     await click('Find matching transaction'); await wait('receipt_match')
     await capture('receipt-cash-candidates')
@@ -156,6 +172,15 @@ try {
       await screen('rent_transaction').getByText('-£800.00', { exact: true }).waitFor()
       flows.push({ width, name: 'historical schedule retains rent ID and excludes unrelated cash' })
     }
+
+    for (const alias of ['calendar_invoice_payment', 'calendar_power_payment', 'tag_studio_power_payment', 'calendar_refund']) {
+      await start(alias)
+      await capture(alias)
+    }
+    await start('transaction_new')
+    await click('Manage receipt evidence'); await wait('new_transaction_evidence')
+    await click('Choose existing receipt'); await wait('new_transaction_evidence_pick')
+    await capture('new-evidence-picker')
 
     await start('reconcile_match')
     await page.getByRole('button', { name: /Review matching|Match remaining refund/ }).click()
