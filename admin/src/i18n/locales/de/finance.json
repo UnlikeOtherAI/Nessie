@@ -711,6 +711,8 @@
     "referenceError": "Geben Sie eine eindeutige Gutschriftnummer ein.",
     "dateError": "Geben Sie ein gültiges Korrekturdatum ein, das nicht vor dem ursprünglichen Rechnungsdatum liegt.",
     "breakdownError": "Geben Sie nichtnegative Netto- und Steuerminderungen ein, deren Summe dem Gutschriftbetrag entspricht.",
-    "sourceError": "Wählen Sie einen verfügbaren Beleg oder lassen Sie das Feld leer."
+    "sourceError": "Wählen Sie einen verfügbaren Beleg oder lassen Sie das Feld leer.",
+    "supportingEvidence": "Beleg",
+    "openSource": "Beleg öffnen"
   }
 }

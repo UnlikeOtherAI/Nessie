@@ -2,11 +2,20 @@ import { commitCreditDocument, creditDocumentIssues, invoiceCreditMinor, prepare
 import { invoiceForScreen } from './invoice-identity'
 import { financeField, type FinanceCommand, type FinanceTransition } from './finance-records'
 import { updateBusiness, minorUnits, invoiceTotals, settlements } from './business-model'
+import { updateReceiptDomain } from './receipt-model'
 
 export const reduceInvoiceLifecycle = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
   const { screen, nodeId } = command
   const b = session.records.business
+  if (nodeId?.startsWith('credit-source-open:')) {
+    const doc = b.credits[nodeId.slice('credit-source-open:'.length)]
+    if (doc?.source) session = updateReceiptDomain(session, { selectedId: doc.source.receiptId,
+      ...doc.source.sourceId ? { intake: { ...session.records.receipts.intake,
+        sourceView: { receiptId: doc.source.receiptId, sourceId: doc.source.sourceId, page: 0,
+          returnRoute: `invoice_history?invoice=${doc.invoiceId}` } } } : {},
+    })
+  }
   const id = invoiceForScreen(screen, session)
   const invoice = id ? b.invoices[id] : undefined
   if ((nodeId === 'button_1026' || nodeId === 'button_1027') && invoice) {

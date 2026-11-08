@@ -67,7 +67,7 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
   if (screen === 'invoice_history') return appendFinanceContent(source, docs.map(doc => ({
     id: `credit-document-${doc.id}`, component: 'section', children: [
       { id: `${doc.id}-title`, component: 'heading', props: { level: 2, text: doc.reference } },
-      facts(`${doc.id}-facts`, [['date', doc.date], ['original', `${doc.original.reference} · ${doc.invoiceId}`],
+      facts(`${doc.id}-facts`, [['date', doc.date], ['original', doc.original.reference],
         ['originalDate', doc.original.issued],
         ['originalTotal', financeMoney(invoiceTotals(doc.original).total / 100, doc.currency)], ['reason', doc.reason],
         ...doc.taxReview === 'reviewed' ? [
@@ -75,8 +75,14 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
           ['taxDifference', financeMoney((doc.taxMinor ?? 0) / 100, doc.currency)],
         ] as [string, string][] : [],
         ['totalDifference', financeMoney(doc.totalMinor / 100, doc.currency)],
-        ...doc.source ? [['source', `${doc.source.receiptId} · ${doc.source.revision}`] as [string, string]] : [],
-      ]), ...doc.taxReview === 'pending' ? [text(`${doc.id}-pending`, 'pendingHelp')] : [],
+        ...doc.source ? [['supportingEvidence', session.records.receipts.byId[doc.source.receiptId]?.values.reference
+          || session.records.receipts.byId[doc.source.receiptId]?.values.supplier || '—'] as [string, string]] : [],
+      ]), ...doc.source ? [{ id: `credit-source-open:${doc.id}`, component: 'button',
+        props: { labelKey: 'creditDocuments.openSource', variant: 'secondary' },
+        interaction: [{ type: 'navigation' as const, targetRoute: doc.source.sourceId
+          ? `receipt_source?receipt=${doc.source.receiptId}&source=${doc.source.sourceId}`
+          : `receipt_review?receipt=${doc.source.receiptId}` }],
+      }] : [], ...doc.taxReview === 'pending' ? [text(`${doc.id}-pending`, 'pendingHelp')] : [],
     ],
   })))
   if (['invoice', 'invoice_issued', 'invoice_015_paid', 'invoice_012', 'invoice_013_paid',
