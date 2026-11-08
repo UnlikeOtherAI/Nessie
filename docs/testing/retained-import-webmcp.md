@@ -16,6 +16,18 @@ No sibling source is copied or cherry-picked. The admitted base is private
 The shared public tool/projection export signatures were read from pushed
 `bd48133a8b67fb05119aed985e3d28b6a190259b` using Git objects; they match the
 adapter. That checkpoint has not been independently merged into this checkout.
+UI checkpoint `1ea2dfe14f8fd807d0c3a6a8ee154c16cde9a3cb` was also read through
+Git objects. Its transport types, generation-scoped keys and narrow doorway
+hunk match the agreed composition. It has not been independently merged here.
+
+Read-only review found an outstanding page-retirement race in that transport:
+each mutation performs its own asynchronous read after the adapter's dispatch
+check. The transport must accept the call's abort signal, check it immediately
+after that read and before POST/DELETE, and forward it to supported POST calls.
+The adapter must pass the same registry/caller signal. The authored regression
+`page retirement during the transport internal preflight` covers all four
+mutations; it is unrun and is expected to fail against the current transport.
+Parent/transport-owner correction is required before qualification.
 
 ## Operation coverage
 
