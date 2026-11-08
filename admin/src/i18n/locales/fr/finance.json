@@ -379,7 +379,7 @@
     "requestId": "Référence de la demande",
     "filename": "Nom du fichier",
     "format": "Format du fichier",
-    "bytes": "Taille en octets",
+    "bytes": "Taille du fichier",
     "requestedAction": "Votre demande",
     "records": "Enregistrements",
     "context": "Contexte",
@@ -491,9 +491,19 @@
     "requestRetained": "Votre demande exacte et son contexte vérifié sont conservés ici. Aucune réponse d’agent n’a été générée.",
     "noRequest": "Aucune demande n’a été enregistrée dans cette conversation.",
     "accountantHandoff": "Dossier comptable pour cette période",
-    "handoffHelp": "Comprend les documents enregistrés, mouvements, avoirs, affectations et relevés de la période choisie, ainsi que les enregistrements liés hors période. Les détails CSV et JSON conservent les liens. Les fichiers originaux se téléchargent séparément depuis chaque reçu.",
+    "handoffHelp": "Comprend les documents, paiements et relevés de cette période ainsi que les enregistrements associés. Téléchargez les images séparément depuis chaque reçu.",
     "recordType": "Type d’enregistrement",
-    "documentSign": "Signe du document"
+    "documentSign": "Signe du document",
+    "cashEntry": "Mouvement de trésorerie",
+    "creditNote": "Avoir",
+    "paymentLink": "Affectation de paiement",
+    "cashCorrection": "Correction de trésorerie",
+    "statement": "Relevé",
+    "transfer": "Virement",
+    "supplierDocument": "Document fournisseur",
+    "undatedIncluded": "La date de {{reference}} est indisponible. Le document est inclus avec ses documents associés.",
+    "recordNotIncluded": "L’enregistrement référencé {{reference}} n’est pas inclus.",
+    "notIncluded": "Non inclus"
   },
   "supplierLayout": {
     "documentTotals": "Les totaux des documents utilisent les devises d’origine ; ils n’indiquent pas les montants déjà payés.",
@@ -584,7 +594,12 @@
     "currency": "Devise",
     "parentBalances": "Compte parent · soldes par devise.",
     "replacementHelp": "{{schedules}} utilisent {{account}}. Choisissez un compte actif en {{currency}} pour les futures écritures.",
-    "replacementHistory": "Seules les futures écritures changent. Les transactions existantes conservent leur compte."
+    "replacementHistory": "Seules les futures écritures changent. Les transactions existantes conservent leur compte.",
+    "archiveReview": "{{account}} conserve son solde de {{balance}} et son historique et n’accepte plus de nouvelles écritures.",
+    "archiveScheduleReview": "Les futures écritures de {{schedules}} utiliseront {{replacement}}.",
+    "archiveRetained": "{{account}} · {{balance}} · historique conservé. Les nouvelles écritures sont désactivées.",
+    "archiveScheduleCurrent": "{{schedule}} utilise désormais {{account}}.",
+    "restoreHelp": "Autoriser à nouveau les écritures en {{currency}}. Les écritures planifiées conservent leurs comptes actuels."
   },
   "receiptLines": {
     "edit": "Modifier une ligne du reçu",

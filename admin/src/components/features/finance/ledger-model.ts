@@ -6,6 +6,7 @@ export { commitLedgerMovement } from './ledger-mutation'
 export type LedgerAccount = {
   id: string; name: string; type: string; currency: string; parentId?: string
   opening: string; date: string; archived: boolean; creditLimit?: string
+  archiveScheduleIds?: string[]
 }
 export type LedgerTransfer = {
   id: string; fromId: string; toId: string; sent: string; received: string; fee: string; date: string

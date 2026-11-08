@@ -379,7 +379,7 @@
     "requestId": "Riferimento richiesta",
     "filename": "Nome file",
     "format": "Formato file",
-    "bytes": "Dimensione in byte",
+    "bytes": "Dimensione del file",
     "requestedAction": "La tua richiesta",
     "records": "Registrazioni",
     "context": "Contesto",
@@ -491,9 +491,19 @@
     "requestRetained": "La richiesta esatta e il contesto verificato sono conservati qui. Nessuna risposta dell’agente è stata generata.",
     "noRequest": "Nessuna richiesta è stata registrata in questa conversazione.",
     "accountantHandoff": "Consegna al commercialista per questo periodo",
-    "handoffHelp": "Include documenti salvati, movimenti, note di credito, assegnazioni ed estratti del periodo selezionato, oltre ai record collegati di altri periodi. I dettagli CSV e JSON conservano i collegamenti. I file originali si scaricano separatamente da ciascuna ricevuta.",
+    "handoffHelp": "Include documenti, pagamenti ed estratti conto per questo periodo e i record correlati. Scarica le immagini separatamente da ogni ricevuta.",
     "recordType": "Tipo di record",
-    "documentSign": "Segno del documento"
+    "documentSign": "Segno del documento",
+    "cashEntry": "Movimento di cassa",
+    "creditNote": "Nota di credito",
+    "paymentLink": "Allocazione del pagamento",
+    "cashCorrection": "Rettifica di cassa",
+    "statement": "Estratto conto",
+    "transfer": "Trasferimento",
+    "supplierDocument": "Documento del fornitore",
+    "undatedIncluded": "La data di {{reference}} non è disponibile. Il documento è incluso con i documenti correlati.",
+    "recordNotIncluded": "Il record di riferimento {{reference}} non è incluso.",
+    "notIncluded": "Non incluso"
   },
   "supplierLayout": {
     "documentTotals": "I totali dei documenti usano le valute originali e non indicano quanto è già stato pagato.",
@@ -584,7 +594,12 @@
     "currency": "Valuta",
     "parentBalances": "Conto principale · saldi per valuta.",
     "replacementHelp": "{{schedules}} usano {{account}}. Scegli un conto attivo in {{currency}} per le registrazioni future.",
-    "replacementHistory": "Cambiano solo le registrazioni future. Le transazioni esistenti mantengono il loro conto."
+    "replacementHistory": "Cambiano solo le registrazioni future. Le transazioni esistenti mantengono il loro conto.",
+    "archiveReview": "{{account}} conserva il saldo di {{balance}} e la cronologia e non accetta più nuove registrazioni.",
+    "archiveScheduleReview": "Le registrazioni future di {{schedules}} useranno {{replacement}}.",
+    "archiveRetained": "{{account}} · {{balance}} · cronologia conservata. Le nuove registrazioni sono disattivate.",
+    "archiveScheduleCurrent": "{{schedule}} ora usa {{account}}.",
+    "restoreHelp": "Consenti di nuovo le registrazioni in {{currency}}. Le registrazioni pianificate mantengono i conti attuali."
   },
   "receiptLines": {
     "edit": "Modifica riga della ricevuta",

@@ -16,7 +16,7 @@ export const ledgerMovementRow = (session: FinanceSession, movement: FinanceMove
   const category = movement.splits?.map(split => split.category).join(' / ') ?? movement.category
   const reference = movement.reference && !movement.transferId ? ` · ${movement.reference}` : ''
   return financeRecordRow(`movement-${movement.id}`, `${movement.payee}${reference}`,
-    `${movement.date} · ${movement.account} · ${category}`,
+    `${movement.date} · ${settingsAccountLabel(session, movement.accountId ?? '')} · ${category}`,
     financeMoney(movement.amount, movement.currency), transfer ? 'transfer' : ledgerDetailRoute(movement.id), movement.id)
 }
 const transactionLists = ['transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches',
@@ -53,8 +53,8 @@ export const ledgerListMovements = (id: string, session: FinanceSession): Financ
 }
 const detailScreens = ['transaction', 'transaction_history', 'income_saved', 'imported_cleaner_locked',
   ...Object.keys(ledgerMovementRoutes).filter(id => !['transaction_split', 'office_split'].includes(id))]
-const detailRows = (movement: FinanceMovement) => [
-  { c0: 'Account', c1: `${movement.account} · ${movement.currency}` }, { c0: 'Date', c1: movement.date },
+const detailRows = (session: FinanceSession, movement: FinanceMovement) => [
+  { c0: 'Account', c1: settingsAccountLabel(session, movement.accountId ?? '') }, { c0: 'Date', c1: movement.date },
   { c0: 'Amount', c1: financeMoney(movement.amount, movement.currency) },
   { c0: 'Category', c1: movement.splits ? 'Split categories' : movement.category },
   ...movement.reference ? [{ c0: 'Reference', c1: movement.reference }] : [],
@@ -63,9 +63,9 @@ const detailRows = (movement: FinanceMovement) => [
   ...movement.location ? [{ c0: 'Place', c1: movement.location }] : [],
   ...movement.splits?.map(split => ({ c0: split.category, c1: financeMoney(split.amount, movement.currency) })) ?? [],
 ]
-const movementTable = (movement: FinanceMovement): MockNode => ({ id: 'ledger-movement-details', component: 'table',
+const movementTable = (session: FinanceSession, movement: FinanceMovement): MockNode => ({ id: 'ledger-movement-details', component: 'table',
   presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2] },
-  props: { columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }], rows: detailRows(movement) } })
+  props: { columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }], rows: detailRows(session, movement) } })
 export const projectLedgerMovements = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
   let screen = source
   if (transactionLists.includes(id)) {
@@ -100,12 +100,12 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
     if (id === 'locked_transaction' && node.id === 'alert_896' && movement) return { ...node,
       props: { ...node.props, text: `${movement.payee} is included in a completed reconciliation.`
         + ' Reopen that statement before editing this transaction.' } }
-    if (detail && node.id === 'paragraph_1801' && movement) return movement.splits ? movementTable(movement)
+    if (detail && node.id === 'paragraph_1801' && movement) return movement.splits ? movementTable(session, movement)
       : { ...node, props: { ...node.props,
         text: `${movement.date} · ${financeMoney(movement.amount, movement.currency)} · ${movement.category}` } }
     if (detail && node.component === 'table' && id !== 'transaction_history') return { ...node,
       presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2] },
-      props: { ...node.props, rows: detailRows(movement) } }
+      props: { ...node.props, rows: detailRows(session, movement) } }
     if (id === 'transaction_history' && node.component === 'table' && movement) return { ...node, props: { ...node.props,
       columns: [{ key: 'c0', label: 'Record history' }, { key: 'c1', label: 'Reference' }],
       rows: (movement.history ?? ['Existing entry']).map(text => ({ c0: text, c1: movement.id })) } }
@@ -130,7 +130,7 @@ export const projectLedgerMovements = (source: MockScreen, id: string, session: 
       { id: incomeCategoryField, component: 'select',
         props: { labelKey: 'configuration.incomeCategory', value: newFinanceCategory(session, 'income', 'Income')?.id ?? '',
           options: financeCategoryOptions(session, 'Income') } }] : [child]) }
-    if (id === 'income_saved' && node.id === 'paragraph_2209' && movement) return movementTable(movement)
+    if (id === 'income_saved' && node.id === 'paragraph_2209' && movement) return movementTable(session, movement)
     if (id === 'transaction_new' && node.id === 'select_624') {
       const income = financeField(session, id, 'select_617', 'Expense') === 'Income'
       return { ...node, props: { ...node.props, options: financeCategoryOptions(session, income ? 'Income' : 'Expense'),
@@ -200,8 +200,8 @@ const projectTransfer = (screen: MockScreen, id: string, session: FinanceSession
   if (!transfer) return screen
   const from = financeAccount(session, transfer.fromId)!, to = financeAccount(session, transfer.toId)!
   const rows = [
-    { c0: 'From account', labelKey: 'transferReview.from', c1: from.name },
-    { c0: 'To account', labelKey: 'transferReview.to', c1: to.name },
+    { c0: 'From account', labelKey: 'transferReview.from', c1: settingsAccountLabel(session, from.id) },
+    { c0: 'To account', labelKey: 'transferReview.to', c1: settingsAccountLabel(session, to.id) },
     { c0: 'Amount sent', labelKey: 'transferReview.sent', c1: financeMoney(transfer.sent, from.currency) },
     { c0: 'Amount received', labelKey: 'transferReview.received', c1: financeMoney(transfer.received, to.currency) },
     { c0: 'Transfer fee', labelKey: 'transferReview.fee', c1: financeMoney(transfer.fee, from.currency) },
@@ -213,9 +213,11 @@ const projectTransfer = (screen: MockScreen, id: string, session: FinanceSession
       presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [2, 3, 4] },
       props: { ...node.props, rows, columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }] } }
     if (node.id === 'paragraph_2923') return { ...node, props: { textKey: 'transferReview.recorded',
-      textValues: { date: transfer.date, from: from.name, to: to.name,
+      textValues: { date: transfer.date, from: settingsAccountLabel(session, from.id),
+        to: settingsAccountLabel(session, to.id),
         sent: financeMoney(transfer.sent, from.currency), received: financeMoney(transfer.received, to.currency) } } }
-    if (node.id === heading && id === 'transfer') return { ...node, props: { ...node.props, text: `${from.name} → ${to.name}` } }
+    if (node.id === heading && id === 'transfer') return { ...node, props: { ...node.props,
+      text: `${settingsAccountLabel(session, from.id)} → ${settingsAccountLabel(session, to.id)}` } }
     if (node.id === 'badge_693') return { ...node, props: { ...node.props, text: `Linked transfer · ${transfer.date}` } }
     if (['paragraph_695', 'paragraph_2924'].includes(node.id)) return { ...node, props: { ...node.props,
       text: `${transfer.date} · ${from.currency} / ${to.currency}`

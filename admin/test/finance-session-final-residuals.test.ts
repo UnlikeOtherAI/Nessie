@@ -49,6 +49,7 @@ test('duplicate account labels retain the chosen ID for new cash, edits and tran
     input_622: '2026-11-08' })
   s = click(s, 'transaction_new', 'button_634').session
   assert.equal(financeMovement(s, s.records.ledger.selectedMovementId)!.accountId, 'second')
+  assert.match(JSON.stringify(nodes(s, 'transaction')), /Reserve bank · GBP · #2/)
   assert.equal(accountBalanceMinor(s, 'second'), -1000)
   assert.equal(accountBalanceMinor(s, 'reserve'), 0)
   s = fill(s, 'transaction_edit', { select_642: 'reserve' })
@@ -60,6 +61,7 @@ test('duplicate account labels retain the chosen ID for new cash, edits and tran
   s = click(s, 'transfer_confirm', 'button_690').session
   const transfer = s.records.ledger.transfers[s.records.ledger.selectedTransferId!]!
   assert.equal(transfer.toId, 'second'); assert.equal(transfer.fromId, 'reserve')
+  assert.match(JSON.stringify(nodes(s, 'transfer_confirm')), /Reserve bank · GBP · #2/)
 })
 
 test('a transfer template carries its explicit destination through both transaction and missed-entry origins', () => {
@@ -87,6 +89,11 @@ test('archive commits schedule replacement atomically and rejects an invalid rep
   assert.equal(s.records.ledger.accounts.main!.archived, true)
   assert.equal(s.records.settings.schedules.rent!.accountId, 'reserve')
   assert.equal(s.records.settings.schedules.weekly!.accountId, 'reserve')
+  assert.deepEqual(s.records.ledger.accounts.main!.archiveScheduleIds, ['rent', 'weekly'])
+  s.records.settings.schedules.rent!.accountId = 'eur'
+  const archive = nodes(s, 'account_archived_done').find(row => row.id === 'paragraph_2314-rent')!
+  assert.deepEqual(archive.props!.textValues,
+    { schedule: s.records.settings.schedules.rent!.name, account: 'Euro account · EUR' })
   assert.deepEqual(s.records.movements, before)
   assert.deepEqual(s.records.settings.schedules.rent!.occurrences,
     initial().records.settings.schedules.rent!.occurrences)
@@ -141,18 +148,37 @@ test('reference admission is symmetric and both candidate writers skip occupied 
   assert.equal(nextCreditReference(s), 'CN-003')
 })
 
-test('a receipt credit keeps its negative meaning in the file table, summary and typed downloaded record', () => {
+test('a receipt credit keeps its negative meaning in the readable preview and typed downloaded record', () => {
   let s = initial()
   s.records.receipts.byId.harbour!.values.type = 'Credit note'
   s = captureFinanceExport(withAgent(s, { exportDraft: { ...defaultExportDraft(), format: 'JSON' } })).session
   const projected = nodes(s, 'agent_file')
   const table = projected.find(row => row.id === 'table_2399')!
-  assert.match(JSON.stringify(table.props!.rows), /−24.60/)
-  assert.match(String(projected.find(row => row.id === 'agent-file-row-harbour')!.props!.text), /-£24.60/)
+  assert.match(JSON.stringify(table.props!.rows), /-24.60/)
+  assert.equal((table.props!.columns as unknown[]).length, 5)
+  assert.equal(projected.some(row => row.id.startsWith('agent-file-row-')), false)
+  assert.match(JSON.stringify(projected.find(row => row.id === 'agent-file-facts')!.props!.rows), /KB| B/)
   const snapshot = selectedFinanceExport(s)!.snapshot
   assert.equal(snapshot.kind, 'receipts')
   if (snapshot.kind === 'receipts') {
     assert.equal(snapshot.rows[0]!.documentSign, -1)
     assert.equal(snapshot.rows[0]!.values.total, '24.60')
   }
+})
+
+test('an evidence detour keeps the transaction edit draft until the person explicitly cancels it', () => {
+  let s = click(initial(), 'transaction', 'button_612').session
+  s = fill(s, 'transaction_edit', { input_643: 'Keep through evidence', input_638: '123.45' })
+  const cash = structuredClone(s.records.movements)
+  const manage = nodes(s, 'transaction_edit').find(row => row.props?.label === 'Manage receipt evidence')!
+  s = click(s, 'transaction_edit', manage.id).session
+  const back = nodes(s, 'transaction_evidence').find(row => row.props?.label === 'Return to transaction')!
+  s = click(s, 'transaction_evidence', back.id).session
+  assert.equal(s.fields['transaction_edit:input_643'], 'Keep through evidence')
+  assert.equal(s.fields['transaction_edit:input_638'], '123.45')
+  assert.deepEqual(s.records.movements, cash)
+  s = click(s, 'transaction_edit', 'button_646').session
+  s = click(s, 'transaction', 'button_612').session
+  assert.equal(s.fields['transaction_edit:input_643'], undefined)
+  assert.deepEqual(s.records.movements, cash)
 })

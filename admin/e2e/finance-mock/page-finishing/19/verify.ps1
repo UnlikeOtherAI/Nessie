@@ -25,6 +25,9 @@ try {
     $env:NAV_E2E_API_PORT = '6828'
     $env:CHROMIUM_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
     $env:FINANCE_19_PHASE = $Mode
+    if (-not $env:FINANCE_EVIDENCE_DIR) {
+      $env:FINANCE_EVIDENCE_DIR = 'D:/BuildArtifacts/nessie/finance-completeness-20261107/page-finishing/19-reporting-settings'
+    }
     node admin/e2e/finance-mock/page-finishing/19/run.mjs
   }
   if ($LASTEXITCODE -ne 0) { throw "Finance group 19 $Mode exited $LASTEXITCODE" }

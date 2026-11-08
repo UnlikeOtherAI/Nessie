@@ -11,7 +11,7 @@ import { selectFinanceReportScope } from './settings-model'
 
 export type { ExportReceipt } from './receipt-export'
 export type ExportSnapshot = { kind: 'receipts'; scope: { from: string; to: string; filter: unknown }
-  receiptIds: string[]; rows: ExportReceipt[]; exclusions: { id: string; reason: string }[] }
+  receiptIds: string[]; rows: ExportReceipt[]; exclusions: { id: string; reason: string; label?: string }[] }
   | { kind: 'report'; report: FinanceReportSnapshot }
   | AccountantHandoff
 export type FinanceExport = {
@@ -120,7 +120,8 @@ export const captureFinanceExport = (session: FinanceSession): { session: Financ
     if (!rows.length) return fail('emptySelection')
     snapshot = { kind: 'receipts', scope: { from: scope.from, to: scope.to, filter: session.records.receipts.filter ?? null },
       receiptIds: rows.map(row => row.id), rows: rows.map(exportReceipt),
-      exclusions: candidates.filter(row => !rows.includes(row)).map(row => ({ id: row.id, reason: row.status })) }
+      exclusions: candidates.filter(row => !rows.includes(row)).map(row => ({ id: row.id, reason: row.status,
+        label: [row.values.supplier, row.values.reference].filter(Boolean).join(' · ') })) }
   } else return fail('exportChoice')
   const id = `finance-export-${session.epoch}-${agents.nextId}`, format = draft.format as FinanceExport['format']
   const file = buildFinanceExport({ id, actor: agents.actor, epoch: session.epoch,

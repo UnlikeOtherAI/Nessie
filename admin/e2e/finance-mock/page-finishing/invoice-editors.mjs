@@ -115,7 +115,7 @@ try {
         await preview('button_3448', `${name}_sent_pdf`, `${name}_sent`)
         await click('Record payment', `${name}_payment`)
       } else {
-        await press('button_3443', 'agent_send_done')
+        await press('button_3443', 'agent_sent')
         await capture(`${name}_approval_recorded`)
         await click('Return to invoice', `${name}_issued`)
         await click('Record payment', `${name}_payment`)

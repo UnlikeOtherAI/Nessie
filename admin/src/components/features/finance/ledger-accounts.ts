@@ -92,7 +92,7 @@ export const reduceLedgerAccounts = (command: FinanceCommand, result: FinanceTra
       schedules: { ...session.records.settings.schedules, ...Object.fromEntries(schedules.map(row => [row.id,
         { ...row, accountId: replacement!.id }])) },
     })
-    saveAccount({ ...account, archived: true })
+    saveAccount({ ...account, archived: true, archiveScheduleIds: schedules.map(row => row.id) })
   }
   if (['button_819', 'button_4053'].includes(nodeId ?? '') || screen === 'main_account_restore'
     && command.actions.some(action => action.stateKey === 'main_archived' && action.value === false)) {

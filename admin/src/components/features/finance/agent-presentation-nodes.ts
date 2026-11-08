@@ -13,10 +13,12 @@ export const agentFacts = (id: string, values: [string, string][]): MockNode => 
     columns: [{ key: 'label', label: 'Field' }, { key: 'value', label: 'Value' }],
     rows: values.map(([key, value]) => ({ labelKey: `agentTasks.${key}`, value })) },
 })
-export const agentTable = (id: string, columns: string[], rows: string[][], numeric: string[] = []): MockNode => ({
+export const agentTable = (id: string, columns: string[], rows: (string | MockNode[])[][],
+  numeric: string[] = [], nodeColumns: string[] = []): MockNode => ({
   id, component: 'table', presentation: { kind: 'table', stack: true,
     numericColumns: columns.flatMap((key, index) => numeric.includes(key) ? [`c${index}`] : []) },
-  props: { columns: columns.map((key, index) => ({ key: `c${index}`, labelKey: `agentTasks.${key}`, label: key })),
+  props: { columns: columns.map((key, index) => ({ key: `c${index}`, labelKey: `agentTasks.${key}`, label: key,
+    ...nodeColumns.includes(key) ? { nodes: true } : {} })),
     rows: rows.map(row => Object.fromEntries(row.map((value, index) => [`c${index}`, value]))) },
 })
 export const agentBack = (screen: MockScreen, route: string): MockScreen => mapFinanceScreen(screen,
