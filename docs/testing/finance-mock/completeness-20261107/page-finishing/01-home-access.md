@@ -23,7 +23,8 @@ changes in this tranche.
 - Required-base tree: `1dc60cc86004efeabc4b0eaa4afaacc286ef132c`. Its clean
   immutable-source run captured all six changed states at both widths, with 17
   total scroll segments, no runtime errors and no API requests. Every image was
-  inspected individually. Final browser acceptance remains pending.
+  inspected individually. Root's later combined browser acceptance is recorded
+  in the [integration checkpoint](../implementation/integration-page-finishing-01-08.md).
 
 ## Exact shared hunks
 
@@ -166,6 +167,7 @@ still in progress. The first scoped lint attempt found one 130-character test
 line; the line was wrapped and the scoped gate then passed. Neither failed
 attempt is counted as acceptance.
 
-Current After captures, all 43 pages at both widths, actual changed user flows,
-shared Help/WebMCP and individual final visual inspection remain queued on the
-shared verification mutex. No final UI approval is claimed before those finish.
+Root completed the recovered combined replay: 86 route inspections, 22 changed
+states and 18 ordinary flow receipts at 1280/390, including shared Help/WebMCP.
+The exact revision, visual inspection and limits are in the
+[integration checkpoint](../implementation/integration-page-finishing-01-08.md).

@@ -97,7 +97,7 @@ try {
       } else if (id === 'card_payment_recorded') {
         await start('account_card')
         await click('Record card payment as transfer', 'card_payment')
-        await click(mode === 'before' ? 'Review £100.00 payment' : 'Review card payment', 'card_payment_review')
+        await click('Review card payment', 'card_payment_review')
         await click('Record card payment', id)
       } else if (id === 'old_cash_account') {
         await start('accounts_archived')
