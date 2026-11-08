@@ -18,13 +18,17 @@ database coverage. Two regressions cover same-supplier exact-reference recovery
 and nondefault card amounts/dates from review through recorded readback.
 Strict UI and rendered paired acceptance remain pending.
 
-The local `shared-finishing.mjs` journey covers five collection no-match/Clear
+The local `shared-finishing.mjs` journey covers four collection no-match/Clear
 flows and a nondefault card payment at 1280/390. Before mode loads immutable
 `0de3bcb8b2d282f216cc551a5986dce6d2f2f76b` source, separately recording harness
 revision. Its first pinned attempt exceeded Node's default git-show output
 buffer on generated inventory JSON. The fixture now caches those Git objects
 with an explicit 64 MiB buffer; the failed capture is not acceptance evidence.
 Matching before/after receipts remain outside Git under `shared-finishing`.
+The first ordinary-page sweep also confirmed that Scheduled entries has no
+search field at this base despite its search adapter. That separate missing
+doorway remains open; the shared renderer journey does not fabricate that field
+or claim schedule-search acceptance.
 
 Nested-dialog menu fixtures now await the shared navigation transition after
 each real Close. This avoids sampling a closing overlay and trying to click a
