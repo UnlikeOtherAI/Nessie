@@ -58,7 +58,8 @@ export const FinanceNativeRoute = () => {
   const exactFilter = nativeSummaryFilter(client)
   if (pathname === '/finance/live/settlements') return ports.settlementInventory
     ? <FinanceNativeSettlementInventory key={admission.identity + search}
-      {...ports.settlementInventory({ ledgerId, filter: exactFilter })} /> : missing('unavailable')
+      {...ports.settlementInventory({ ledgerId,
+        filter: client ? { basis: 'economic_debtor', client } : null })} /> : missing('unavailable')
   if (settlementId) return ports.settlementPage
     ? <FinanceNativeSettlementPage key={admission.identity + settlementId}
       {...ports.settlementPage({ ledgerId, settlementId })} /> : missing('unavailable')

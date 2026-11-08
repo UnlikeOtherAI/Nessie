@@ -5,7 +5,7 @@ import type { FinanceNativeSettlementInventory, FinanceNativeSettlementPage } fr
 import type { FinanceNativeDocumentsReader, FinanceNativeDocumentArtifacts } from
   '../../../../facades/finance-native-documents/contracts'
 import type { NativeSummaryTransport } from '../../../../facades/finance-native-summary/load'
-import type { NativeSummaryFilter } from '../../../../facades/finance-native-summary/model'
+import type { SettlementFilter } from '../../../../facades/finance-native-settlements/contracts'
 
 /** Parent-owned bindings remain explicit. Missing ports neither manufacture data nor enable an effect. */
 export type FinanceNativeIntegrationPorts = {
@@ -15,7 +15,7 @@ export type FinanceNativeIntegrationPorts = {
   documentOperation?: FinanceNativeDocumentsReader['getOperation']
   documentArtifacts?: FinanceNativeDocumentArtifacts
   schedule?: NativeSummaryTransport['getSchedule']
-  settlementInventory?: (input: { ledgerId: string; filter: NativeSummaryFilter }) =>
+  settlementInventory?: (input: { ledgerId: string; filter: SettlementFilter | null }) =>
     ComponentProps<typeof FinanceNativeSettlementInventory>
   settlementPage?: (input: { ledgerId: string; settlementId: string }) =>
     ComponentProps<typeof FinanceNativeSettlementPage>
