@@ -1,5 +1,10 @@
 # T3 session verification gates
 
+Shared session detail: [native recovery checks, original presentation seams and unbound dependencies](../session-detail.md).
+Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding fixtures to the same gate.
+The focused `@nessie/admin#test:session-detail` gate uses Turbo dependency builds;
+the headless `@nessie/admin test:e2e:session-detail` journey is local-only. Both
+are authored but unrun in the detail worker's SOURCE/TINY checkpoint.
 Environment directory/admission has the authored `test:t3-environment-authority`
 gate on `@nessie/executor-manage` and `@nessie/api`. Export an isolated migrated
 `DATABASE_URL`, `TZ=UTC`, `TURBO_CONCURRENCY=1`, then run `pnpm exec turbo run
@@ -9,6 +14,116 @@ remain declared and require the allocated serial resource window. This source
 tranche has not run the gate. See [environment admission](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md)
 for exact routes, fixtures, credential crypto/storage fixtures, unbound source-grant/broker prerequisites and the
 pending UI/WebMCP/internal/external MCP journey.
+## Gateway wire
+
+`@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
+HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
+fixtures. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
+lists its production binding dependencies and unclaimed acceptance.
+The gate is authored but unrun under the source-only resource restriction.
+
+Parent integration must add `@nessie/api#test:t3-session-wire` to the root Turbo
+registry with `dependsOn: ["@nessie/executor-protocol#build",
+"@nessie/t3-session-source#build"]`, `env: ["DATABASE_URL"]` and `cache: false`.
+It must also reconcile the API lockfile importer for direct
+`@nessie/executor-protocol`, `@nessie/t3-session-source` and `effect@4.1.2`.
+No root lockfile or Turbo registry is edited by this worker.
+
+After the serial Maxis lane is granted and the owning prerequisites are built,
+export the allocated `DATABASE_URL` and run:
+
+```powershell
+$env:NODE_OPTIONS = '--max-old-space-size=512'
+pnpm exec turbo run test:t3-session-wire --filter=@nessie/api --concurrency=1
+```
+
+Use `--only` only after the exact prerequisite builds passed in the same owning
+checkout. Compilers retain their separate 5 GiB limit; do not inherit the test
+heap for compilation. This gate has no PostgreSQL queries or native builds.
+
+## Session files (T14)
+
+Source-only checkpoint: the gates below are authored, not executed. Their
+synthetic admission fixtures do not establish original-human or native resource
+authority. The production signed broker remains unbound. See [the file contract](../../plans/2026-11-07-t3-coding-sessions/files.md).
+
+After an explicit serial heavy window, use lifecycle-disabled frozen dependencies
+in the owned worktree, export `DATABASE_URL` and `TURBO_CONCURRENCY=1`, and run:
+
+```text
+pnpm exec turbo run test:t3-session-files --filter=@nessie/executor --concurrency=1
+pnpm exec turbo run test:t3-session-files --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1
+```
+
+The public-only equivalent is `pnpm exec turbo run test:t3-session-files
+--root-turbo-json=scripts/turbo.public.json --concurrency=1` from `executor/`.
+Normal engine and executor build prerequisites must succeed first; no sibling
+outputs are accepted. Compiler heaps stay at 5 GiB, test heaps at 512 MiB, with
+at least 12 GiB free before a Maxis heavy start. These fixtures use no PostgreSQL
+and never access protected UOA/DB services. Private checks cover original codec
+validation, opaque handles and the real production route's unbound refusal.
+
+Run the normal engine source/type/consumer gate after the added patch family.
+No browser/native journey is claimed until the signed broker and UI are joined;
+then exercise upload, queue edit, question attachment, generated file/image,
+Range, cancel/retry, cross-source denial, expiry/revocation and native export.
+
+## Runtime composition
+
+Runtime composition and single-writer state: [handoff and open prerequisites](../../plans/2026-11-07-t3-coding-sessions/runtime-composition.md).
+`test:t3-session-runtime` on `@nessie/executor` depends on its real build and
+checks checkout-state refusal. The normal `test:t3-session-engine` gate includes
+real SQLite lock contention/process-loss/reopen fixtures and required-runtime
+port checks. These additions are authored, not yet run; positive native/provider
+startup and shutdown require their separately integrated production owners.
+
+## Broker intake
+
+The authored `test:t3-session-broker` gate covers paired-machine signatures,
+offered-attempt correlation, concurrent receipt retries, immutable evidence,
+vault-persistence gating, bounded expiry, retained tombstones and capture locks.
+Its API leg uses the production daemon registrar and real database rows. The
+continuation adds ordered catalog replay/gaps/currentness and 5,101 identities,
+real relay credit/erasure constraints, native-list isolation, signed original
+lane retries and finite grant signature/forgery fixtures. All continuation cases
+are authored and unrun; T05/T08/runtime prerequisites need parent integration.
+It is not yet qualified; the [intake checkpoint and missing publication contracts](../../plans/2026-11-07-t3-coding-sessions/broker-intake.md)
+record its limits.
+
+After parent integration and a serial heavy window, build the combined graph
+and migrate its isolated target; do not prepare separate worker installs. Export `DATABASE_URL` and
+`TZ=UTC`; run `pnpm exec turbo run test:t3-session-broker
+--filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`.
+The test scripts cap Node at 512 MiB; compiler prerequisites retain the existing
+5 GiB ceiling. No browser, native, live-provider or source-import job belongs to
+this gate. No database means skipped cases, not passing database coverage.
+The public lane/signature leg uses the public root task of the same name with
+`--root-turbo-json=scripts/turbo.public.json --concurrency=1`; it depends on the
+normal public build and grants no native execution proof.
+
+## Retained capture and other source gates
+## Retained original-owner boundary
+
+`pnpm exec turbo run test:retained-t3-owner --filter=@nessie/executor-manage
+--concurrency=1` retains `^build` prerequisites and a 512 MiB test process.
+Export an isolated `DATABASE_URL` and `TZ=UTC`; the new fixtures simulate Prisma
+storage and UOA transport while consuming the actual canonical admission
+factory. They do not replace database concurrency or live UOA qualification.
+The public `test:t3-session-import-source` gate also runs
+`test/t3-session-import/original-owner.test.mjs` with its existing builtin
+type-erasure prerequisite. Run it through the public Turbo graph with
+`T3_SESSION_IMPORT_REFERENCE` set to the verified original source repository.
+Both updated gates are authored but unrun pending an explicit serial resource
+window. No dependency installation or compiler ran in the source lane.
+
+Manual acceptance remains blocked: an admitted person must open the same exact
+retained T3 thread through Dev/computer Sessions, WebMCP and internal/external
+MCP, observe the canonical prerequisite result, then exercise only a separately
+integrated legitimate positive admission. No positive original-human producer
+or reachable broker/tool/UI composition is supplied by this tranche. See the
+[evidence and required contract](../../plans/2026-11-07-t3-coding-sessions/retained-owner-admission.md).
+
+## Existing capture and contract gates
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
@@ -88,3 +203,21 @@ The source gate adds duplicate-ID and bounded-correlation cases. A later explici
 cases and all 32 original-engine cases, zero failures/skips. The initial memory
 refusal and launcher error remain preserved; see
 [the exact checkpoint and resource evidence](../../reviews/2026-11-08-t04-historical-privacy.md).
+
+The runtime gate's real writer-incarnation fixture requires
+`T3_RUNTIME_FIXTURE_ROOT` naming an approved private artifact root outside all
+checkouts and durable user state. It checks the actual scoped writer/database,
+stable incarnation within one acquisition, successor identity and closed-owner
+refusal; it preserves its files. Missing setup fails rather than skips. This
+fixture is authored/unrun and joins the coordinator's single integrated engine
+qualification, not an independent worker install or native launch.
+## Prospective import enrollment and lease fences
+
+The same retained-owner gate includes retained-import-proof.test.ts and
+retained-import-fences-postgres.test.ts. Export an isolated DATABASE_URL for the
+Turbo run; without it the PostgreSQL fence case skips. The five signature/nonce
+fixtures and database case are authored and unrun in the SOURCE/TINY window.
+Run the real native issuer/enrollment/import journey after the parent integrates
+the physical producer, 09000 migration, UOA step-up surface and held runtime
+composition; see [the authority contract](../../plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+No unrelated native build is authorized by this documentation or test command.

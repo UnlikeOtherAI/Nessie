@@ -76,7 +76,8 @@ export const recordExecutorDaemonChallenge = async (
 export const claimExecutorConnection = async (
   prisma: PrismaClient,
   input: { challenge: string; executorId: string; signature: string },
-): Promise<{ connectionEpoch: string; status: string }> => prisma.$transaction(async (tx) => {
+): Promise<{ connectionEpoch: string; status: string;
+  sessionPairingSource?: import('@nessie/schemas').ExecutorSessionPairingSource }> => prisma.$transaction(async (tx) => {
   await lockExecutorConnection(tx, input.executorId)
   const executor = await requireDaemonExecutor(tx, input.executorId)
   if (!verifyExecutorDaemonSignature(
@@ -123,7 +124,8 @@ export const claimExecutorConnection = async (
       cameOnline: executorWasOffline(executor, claimedAt), executorId: executor.id, now: claimedAt,
     })
   }
-  return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status }
+  return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status,
+    sessionPairingSource: await executorSessionPairingSource(tx, executor.id) }
 })
 
 /**
@@ -387,3 +389,4 @@ export const authorizeExecutorDaemonControlCall = async <Result>(
     return action(tx)
   })
 }
+import { executorSessionPairingSource } from './executor-session-pairing-source.js'

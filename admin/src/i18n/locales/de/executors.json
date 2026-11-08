@@ -179,5 +179,87 @@
     "promotionSummary": "Geprüfte Änderungen zum Anwenden: {{count}}. Gültig bis {{expires}}.",
     "reject": "Ablehnen",
     "confirmPromotion": "Übernahme bestätigen"
+  },
+  "catalog": {
+    "sources": {
+      "all": "Alle",
+      "t3": "T3",
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    },
+    "source": "Quelle der Sitzungen",
+    "t3Unavailable": "Der T3-Verlauf ist nicht verfügbar. Die ursprüngliche Quelle und der Eigentümer wurden noch nicht bestätigt.",
+    "reported": "Es werden nur gemeldete Sitzungen angezeigt. Ältere Unterhaltungen wurden möglicherweise noch nicht gemeldet.",
+    "emptyReported": "Für diese Quelle wurden noch keine Sitzungen gemeldet.",
+    "list": "{{source}}-Sitzungen",
+    "more": "Weitere Sitzungen laden",
+    "actions": "Aktionen",
+    "computerView": "Computeransicht",
+    "monitor": "Überwachung"
+  },
+  "retainedImport": {
+    "review": {
+      "issuer": "Diesem Ursprung den Export des Verlaufs erlauben?",
+      "import": "Gespeicherten T3-Verlauf importieren",
+      "revoke": "Berechtigung widerrufen"
+    },
+    "explain": {
+      "issuer": "Erlauben Sie diesem Ursprung, seinen gespeicherten T3-Verlauf bis zum Ablauf für den unten genannten Empfänger zu exportieren, zu lesen und zu veröffentlichen. Der Import erfordert weiterhin eine gesonderte Bestätigung auf dem Quellcomputer.",
+      "import": "Fordern Sie Zugriff auf den unten angezeigten Verlauf an. Der Eigentümer der Quelle muss genau diese Anfrage in Nessie Computer bestätigen, bevor der Import beginnen kann.",
+      "revoke": "Widerrufen Sie diese Berechtigung für künftige Zugriffe. Bereits an andere Orte kopierter Verlauf wird dadurch nicht gelöscht."
+    },
+    "action": {
+      "issuer": "Genehmigen",
+      "import": "Importieren",
+      "revoke": "Widerrufen"
+    },
+    "computer": "Computer",
+    "source": "Quelle",
+    "recipient": "Empfänger",
+    "team": "Team",
+    "scope": "Einzubeziehender Verlauf",
+    "wholeSource": "Gesamter gespeicherter Verlauf dieser Quelle",
+    "selected_one": "{{count}} ausgewähltes Gespräch",
+    "selected_other": "{{count}} ausgewählte Gespräche",
+    "expires": "Berechtigung läuft ab",
+    "expiryUnavailable": "Ablauf nicht verfügbar",
+    "baseline": "Diese Berechtigung gilt ab jetzt. Sie belegt weder ursprüngliche Urheberschaft oder Eigentümerschaft noch die Originalkopie oder die Echtheit der nativen App.",
+    "localConfirmation": "Fahren Sie in Nessie Computer auf {{computer}} fort. Nur der Eigentümer der Quelle kann dort den Zugriff bestätigen.",
+    "verifyDetails": "Verifizierungsdetails",
+    "fingerprint": "Fingerabdruck des Quellschlüssels",
+    "title": "Gespeicherter T3-Verlauf",
+    "discover": "T3-Verlauf importieren",
+    "loading": "Gespeicherte Quellen werden geprüft…",
+    "unavailable": "Der gespeicherte Verlauf ist nicht verfügbar. Versuchen Sie erneut, den Zugriff und die aktuellen Quellen des Computers zu prüfen.",
+    "denied": "Ihr aktuelles Konto und Team dürfen diese gespeicherte Quelle nicht prüfen.",
+    "empty": "Dieser Computer hat keine gespeicherte T3-Quelle angeboten.",
+    "retry": "Erneut versuchen",
+    "reviewAction": "Berechtigung prüfen",
+    "prepare": "Berechtigung anfordern",
+    "refresh": "Status aktualisieren",
+    "sourceFallback": "Gespeicherte T3-Quelle",
+    "status": {
+      "pending-local": "Warten auf den Nachweis, dass der Computer seinen Quellschlüssel besitzt. Dies genehmigt keinen Zugriff.",
+      "pending-human": "Der Computer hat den Schlüsselbesitz nachgewiesen. Prüfen und genehmigen Sie die Berechtigung mit Ihrem Anmeldecode.",
+      "active": "Berechtigung genehmigt. Der Import erfordert weiterhin die Bestätigung des Quelleneigentümers auf dem Computer.",
+      "revoked": "Berechtigung widerrufen. Fordern Sie für einen erneuten Import eine neue Berechtigung an.",
+      "expired": "Berechtigung abgelaufen. Fordern Sie eine neue an, um fortzufahren."
+    },
+    "importStatus": {
+      "pending": "Warten auf Bestätigung am Quellcomputer. Es besteht noch kein Importzugriff.",
+      "active": "Die Importberechtigung ist aktiv. Der Verlauf erscheint, sobald der Computer den autorisierten Katalog veröffentlicht.",
+      "revoked": "Importberechtigung widerrufen.",
+      "expired": "Importberechtigung abgelaufen."
+    },
+    "requestFailed": "Die Anfrage konnte nicht bestätigt werden. Aktualisieren Sie ihren Status oder wiederholen Sie dieselbe Anfrage.",
+    "verificationFailed": "Verifizierung fehlgeschlagen. Prüfen Sie Ihren Code oder fordern Sie einen neuen an.",
+    "environmentId": "Ursprüngliche Umgebungs-ID",
+    "enrollmentId": "Berechtigungs-ID",
+    "grantId": "Importberechtigungs-ID",
+    "recipientSubject": "Empfängerreferenz",
+    "teamId": "Teamreferenz",
+    "sourceRoot": "Quellstammreferenz",
+    "importUnavailable": "Der Import ist erst verfügbar, wenn die aktuelle Berechtigung dieser Quelle verifiziert werden kann."
   }
 }

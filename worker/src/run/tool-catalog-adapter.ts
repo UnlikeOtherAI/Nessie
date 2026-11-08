@@ -13,6 +13,8 @@ import {
 import type { McpToolset } from './mcp-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { WEB_GATHERING_BRIEF, webGatheringGuide, webOperationGroup } from './web-gathering-catalog.js'
+import { codingSessionCatalogOperations } from './coding-session-tool-catalog.js'
+import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
 
@@ -153,6 +155,10 @@ export const executorCatalogOperations = (
 }))
 
 export type RunCatalogInput = {
+  /** Supplied only by the canonical session admission composition after explicit tool-grant reads. */
+  codingSessions?: {
+    gateway: CodingSessionToolGateway; grantedToolIds: ReadonlySet<string>; grantedScopes: ReadonlySet<string>
+  }
   builtins: readonly BuiltinToolDefinition[]
   mcpToolset: McpToolset
   executorDescriptors: readonly ToolSchemaDescriptor[]
@@ -177,6 +183,8 @@ export const runCatalogMembers = (input: RunCatalogInput): {
   const computers = Array.isArray(properties?.executorId?.enum)
     ? properties.executorId.enum.filter((item): item is string => typeof item === 'string') : []
   const operations = [
+    ...codingSessionCatalogOperations(input.codingSessions?.gateway,
+      input.codingSessions?.grantedToolIds ?? new Set(), input.codingSessions?.grantedScopes ?? new Set()),
     ...builtinCatalogOperations(input.builtins),
     ...mcpCatalogOperations(input.mcpToolset),
     ...executorCatalogOperations(input.executorDescriptors),

@@ -269,6 +269,25 @@
     "earlier_one": "{{count}} demande précédente",
     "earlier_other": "{{count}} demandes précédentes"
   },
+  "detail": {
+    "checkDelivery": "Vérifier la réception",
+    "draftNotSaved": "Le message n’a pas été envoyé car sa copie de récupération n’a pas pu être enregistrée. Autorisez le stockage du site et saisissez les secrets dans les champs prévus à cet effet.",
+    "activity": "Activité",
+    "inherited": "Issu d’un travail précédent",
+    "loading": "Chargement…",
+    "loadItem": "Charger l’élément complet",
+    "earlier": "Charger les activités précédentes",
+    "historyFailed": "Cet historique n’a pas pu être chargé. Réessayez.",
+    "historyUnavailable": "L’historique précédent n’est pas accessible avec cette connexion.",
+    "bodyUnavailable": "L’élément complet n’est pas accessible avec cette connexion.",
+    "requestUnavailable": "La réponse à cette demande T3 n’est pas encore raccordée.",
+    "viewerUnavailable": "Cet élément nécessite un lecteur compatible.",
+    "step": {
+      "pending": "En attente",
+      "running": "En cours",
+      "completed": "Terminé"
+    }
+  },
   "notice": {
     "approval": "{{program}} attend votre validation",
     "question": "{{program}} a une question pour vous",

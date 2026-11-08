@@ -269,6 +269,25 @@
     "earlier_one": "{{count}} frühere Anfrage",
     "earlier_other": "{{count}} frühere Anfragen"
   },
+  "detail": {
+    "checkDelivery": "Zustellung prüfen",
+    "draftNotSaved": "Die Nachricht wurde nicht gesendet, weil ihre Kopie zur Wiederherstellung nicht gespeichert werden konnte. Erlauben Sie den Website-Speicher und geben Sie Geheimnisse nur in die dafür vorgesehenen Felder ein.",
+    "activity": "Aktivität",
+    "inherited": "Aus früherer Arbeit",
+    "loading": "Wird geladen…",
+    "loadItem": "Vollständigen Eintrag laden",
+    "earlier": "Frühere Aktivitäten laden",
+    "historyFailed": "Dieser Verlauf konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "historyUnavailable": "Der frühere Verlauf ist über diese Verbindung nicht verfügbar.",
+    "bodyUnavailable": "Der vollständige Eintrag ist über diese Verbindung nicht verfügbar.",
+    "requestUnavailable": "Das Beantworten dieser T3-Anfrage ist noch nicht angebunden.",
+    "viewerUnavailable": "Dieser Eintrag benötigt eine unterstützte Ansicht.",
+    "step": {
+      "pending": "Ausstehend",
+      "running": "In Bearbeitung",
+      "completed": "Abgeschlossen"
+    }
+  },
   "notice": {
     "approval": "{{program}} braucht Ihre Freigabe",
     "question": "{{program}} hat eine Frage an Sie",

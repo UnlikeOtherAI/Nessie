@@ -1,0 +1,89 @@
+import { randomUUID } from 'node:crypto'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { ExecutorT3HttpRequest } from '@nessie/schemas/t3-session'
+import { createT3BrokerAuthorization, type T3BrokerAuthorityServices } from './authority.js'
+import { executeT3Operation, openT3Subscription, exchangeT3Resource,
+  type T3BrokerContext, type T3FiniteRequest, type T3StreamRequest } from './operations.js'
+import type { createT3CredentialLease } from '../authorization/credential-lease.js'
+import { captureT3CredentialReference } from '../authorization/credential-access.js'
+import { resolveT3BrokerRouting } from './routing.js'
+import { lockExecutorConnection } from '../../executor-daemon-proof.js'
+import { requireT3 } from './validation.js'
+import { cancelT3Reader } from './reader.js'
+
+export type T3BrokerLease = Omit<T3BrokerContext, 'readerId'> & { close(): Promise<void> }
+
+/** Accepts the actual crypto lease. Generation comes only from a current signed
+ * daemon announcement of its held runtime, never from the client routing DTO.
+ */
+export async function createT3GatewayBinding(
+  deps: T3BrokerAuthorityServices & { encryptionKeyRing: EncryptionKeyRingInput },
+  lease: ReturnType<typeof createT3CredentialLease>, signal: AbortSignal,
+) {
+  signal.throwIfAborted()
+  const first = await lease.current('read')
+  signal.throwIfAborted()
+  return createT3BrokerBinding(deps, {
+    credential: captureT3CredentialReference(first),
+    invalidated: AbortSignal.any([signal, lease.invalidated]),
+    current: async signal => {
+      signal.throwIfAborted()
+      const principal = await lease.current('read')
+      signal.throwIfAborted()
+      requireT3(principal.admission.executorId === first.admission.executorId
+        && principal.admission.environmentId === first.admission.environmentId
+        && principal.admission.connectionEpoch === first.admission.connectionEpoch, 'T3_DELIVERY_FENCED')
+      const routing = await deps.prisma.$transaction(async tx => {
+        await lockExecutorConnection(tx, principal.admission.executorId)
+        return resolveT3BrokerRouting(tx, principal.admission)
+      })
+      signal.throwIfAborted()
+      return routing
+    },
+    close: async () => { lease.close() },
+  })
+}
+
+/** Production gateway adapter; the credential still undergoes T08 admission for
+ * every original request. Lease routing/invalidations never confer authority.
+ */
+export function createT3BrokerBinding(deps: T3BrokerAuthorityServices & { encryptionKeyRing: EncryptionKeyRingInput },
+  lease: T3BrokerLease) {
+  const closed = new AbortController()
+  const invalidated = AbortSignal.any([lease.invalidated, closed.signal])
+  const context: T3BrokerContext = { credential: lease.credential, readerId: randomUUID(), invalidated,
+    current: signal => lease.current(AbortSignal.any([signal, invalidated])) }
+  const broker = { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+    authorization: createT3BrokerAuthorization(deps) }
+  const pending = new Set<Promise<void>>()
+  const watch = async <T>(work: () => Promise<T>) => {
+    invalidated.throwIfAborted()
+    let finish!: () => void
+    const done = new Promise<void>(resolve => { finish = resolve })
+    pending.add(done)
+    try { return await work() } finally { pending.delete(done); finish() }
+  }
+  let closing: Promise<void> | undefined
+  return {
+    invalidated,
+    current: context.current,
+    http: (request: ExecutorT3HttpRequest, signal: AbortSignal) =>
+      watch(() => exchangeT3Resource(broker, context, request, signal)),
+    finite: (request: T3FiniteRequest, signal: AbortSignal) =>
+      watch(() => executeT3Operation(broker, context, request, signal)),
+    async *stream(request: T3StreamRequest, signal: AbortSignal) {
+      invalidated.throwIfAborted()
+      yield* openT3Subscription(broker, context, request, signal)
+    },
+    close(): Promise<void> {
+      closing ??= (async () => {
+        closed.abort()
+        try {
+          await cancelT3Reader(broker, context.readerId)
+          await Promise.allSettled([...pending])
+        } finally { await lease.close() }
+      })()
+      return closing
+    },
+  }
+}

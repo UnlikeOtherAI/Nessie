@@ -25,6 +25,10 @@ import { hashAuthorizationCode } from './authorization-decision.js'
 export const AUTHORIZATION_REQUEST_TTL_MS = 10 * 60_000
 
 const ALL_SCOPES = Object.keys(AgentAccessScope) as AgentAccessScope[]
+// Coding history and execution must be requested by name and approved separately.
+// An older client omitting scope must not silently ask for either new permission.
+const DEFAULT_SCOPES = ALL_SCOPES.filter(scope =>
+  scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute')
 
 /** RFC 7636 §4.1: 43–128 characters from the unreserved set. */
 const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/
@@ -43,15 +47,15 @@ export type AuthorizationRequestRefusal = {
  * Names this server does not define are ignored rather than refused: clients
  * routinely add `openid` or `offline_access` on their own, and RFC 6749 §3.3
  * lets the server grant a different set, which the token response then states.
- * A request naming none of ours asks for all of them, which the person narrows
- * on the consent screen.
+ * A request naming none of ours asks for the existing workspace scopes, which
+ * the person narrows on the consent screen. Coding scopes require explicit names.
  */
 export const requestedScopesOf = (scope: unknown): AgentAccessScope[] => {
   const named = typeof scope === 'string'
     ? scope.split(/\s+/).filter((value): value is AgentAccessScope =>
         (ALL_SCOPES as string[]).includes(value))
     : []
-  return named.length > 0 ? ALL_SCOPES.filter((value) => named.includes(value)) : ALL_SCOPES
+  return named.length > 0 ? ALL_SCOPES.filter((value) => named.includes(value)) : DEFAULT_SCOPES
 }
 
 /**

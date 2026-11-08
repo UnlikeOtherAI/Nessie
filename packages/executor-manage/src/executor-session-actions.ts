@@ -2,6 +2,7 @@ import type { PrismaClient, Prisma } from '@prisma/client'
 import { captureSavedActorAuthority, keyedDigest, keyedDigestMatches, prepareSavedActorAuthority,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { ExecutorSessionActionSchema, ExecutorSessionConversationSchema,
+  ExecutorCodingSessionAuthoritySchema, canonicalExecutorJson, executorCodingSessionResultScope,
   type AuthorizedActionContext, type ExecutorSessionActionBody,
   type ExecutorSessionActionReceipt } from '@nessie/schemas'
 
@@ -11,6 +12,7 @@ import {
   SESSION_ANSWER_TTL_MS, openSessionAnswer, requireAnswerableRequest, sealSessionAnswer, splitSessionAnswer,
 } from './executor-session-answers.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
+import { sessionSurfaceAuthority } from './executor-session-view-authority.js'
 
 const refused = () => new ExecutorError(EXECUTOR_ERROR_CODES.STATE_TRANSITION_INVALID, 'Session input is unavailable.')
 const alreadyAnswered = () => new ExecutorError(EXECUTOR_ERROR_CODES.SESSION_REQUEST_ALREADY_ANSWERED,
@@ -44,10 +46,10 @@ export const requestExecutorSessionAction = async (
   prisma: PrismaClient, encryption: EncryptionKeyRingInput, actor: AuthorizedActionContext,
   input: HostSessionId, body: ExecutorSessionActionBody, now = new Date(),
 ) => {
-  const { row } = await requireHostSession(prisma, actor, input)
+  const { row, canInteract } = await requireHostSession(prisma, actor, input)
   const userId = actor.actor.actorId
   const teamId = actor.tenant.teamId
-  if (row.executor.pairingOwnerUserId !== userId || !teamId) throw sessionNotFound()
+  if (!canInteract || !teamId) throw sessionNotFound()
   const source = fingerprintSource(input, body)
   const sameAction = (prior: { userId: string; fingerprint: string }) =>
     prior.userId === userId && keyedDigestMatches(encryption, FINGERPRINT_PURPOSE, source, prior.fingerprint)
@@ -68,17 +70,20 @@ export const requestExecutorSessionAction = async (
     throw refused()
   }
   return prisma.$transaction(async (tx) => {
+    if (!(await requireHostSession(tx, actor, input)).canInteract) throw sessionNotFound()
     const scope = { organizationId: actor.tenant.organizationId, teamId, userId }
     const authority = await captureSavedActorAuthority(tx, scope, actor)
     if (authority.decision.status !== 'allowed' || !authority.origin) throw refused()
     if (await tx.executorSessionAction.count({ where: { ...input, state: 'pending' } }) >= 8) throw refused()
     const expiresAt = new Date(now.getTime() + (answering ? SESSION_ANSWER_TTL_MS : INPUT_TTL_MS))
+    const sessionAuthority = await sessionSurfaceAuthority(tx, actor, input, 'session_user_action', body.id)
     const payload = { sessionId: input.sessionId, ownerKey: row.ownerKey, ...body,
       ...(split ? { answer: split.stored } : {}), expiresAt: expiresAt.toISOString() }
     const sealed = split?.sealed ? sealSessionAnswer(encryption, split.sealed) : null
     // The partial unique index on (executor, session, request) refuses a second open answer here.
     await tx.executorSessionAction.createMany({ data: [{ id: body.id, ...input, ...scope,
-      kind: body.kind, origin: authority.origin, fingerprint: keyedDigest(encryption, FINGERPRINT_PURPOSE, source),
+      kind: body.kind, origin: authority.origin, ...(sessionAuthority ? { sessionAuthority } : {}),
+      fingerprint: keyedDigest(encryption, FINGERPRINT_PURPOSE, source),
       expiresAt, ...(answering ? { requestId: answering.requestId } : {}), ...(sealed ?? {}),
       payloadCiphertext: encryptExecutorCommandJson(encryption, payload) }], skipDuplicates: true })
     const result = await tx.executorSessionAction.findUnique({ where: { id: body.id } })
@@ -91,8 +96,7 @@ export const requestExecutorSessionAction = async (
 export const readExecutorSessionAction = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: HostSessionId, id: string, now = new Date(),
 ) => {
-  const { row } = await requireHostSession(prisma, actor, input)
-  if (row.executor.pairingOwnerUserId !== actor.actor.actorId) throw sessionNotFound()
+  if (!(await requireHostSession(prisma, actor, input)).canInteract) throw sessionNotFound()
   const result = await prisma.executorSessionAction.findFirst({
     where: { ...input, id, userId: actor.actor.actorId },
     select: { state: true, code: true, expiresAt: true },
@@ -111,6 +115,22 @@ export const prepareSessionActions = async (
 }, admission, undefined, { fresh: true }) })))
 
 const ERASED = { payloadCiphertext: null, sealedSecret: null, secretKeyVersion: null }
+
+export const consumeSessionActionAuthority = async (
+  tx: Prisma.TransactionClient, entry: Awaited<ReturnType<typeof prepareSessionActions>>[number],
+) => {
+  const current = await tx.executorSessionAction.findUnique({ where: { id: entry.action.id } })
+  if (!current || current.state !== 'pending' || current.expiresAt <= new Date()
+    || !entry.authority.actorContext || (await entry.authority.consume(tx, current.origin)).status !== 'allowed') return null
+  const scope = await sessionSurfaceAuthority(tx, entry.authority.actorContext,
+    { executorId: current.executorId, sessionId: current.sessionId }, 'session_user_action', current.id)
+  if (!scope) return null
+  const original = ExecutorCodingSessionAuthoritySchema.safeParse(current.sessionAuthority)
+  if (!original.success || canonicalExecutorJson(executorCodingSessionResultScope(original.data))
+    !== canonicalExecutorJson(executorCodingSessionResultScope(scope))) return null
+  scope.expiresAt = new Date(Math.min(Date.parse(scope.expiresAt), current.expiresAt.getTime())).toISOString()
+  return scope
+}
 
 /**
  * Settle receipts and expiries, then offer what is still pending. An answer
@@ -135,10 +155,13 @@ export const exchangeSessionActions = async (
     if (!current || current.state !== 'pending' || current.expiresAt <= now || !current.payloadCiphertext) continue
     if ((await authority.consume(tx, current.origin)).status !== 'allowed' || !authority.actorContext) continue
     try {
-      const { row } = await requireHostSession(tx, authority.actorContext,
+      const { row, canInteract } = await requireHostSession(tx, authority.actorContext,
         { executorId, sessionId: current.sessionId })
-      if (row.executor.pairingOwnerUserId !== current.userId) continue
+      if (!canInteract || row.executor.pairingOwnerUserId !== current.userId) continue
       const payload = decryptExecutorCommandJson(encryption, current.payloadCiphertext)
+      const scope = await consumeSessionActionAuthority(tx, { action, authority })
+      if (current.sessionAuthority !== null && !scope) continue
+      if (scope) payload.codingSessionAuthority = scope
       if (current.sealedSecret) {
         payload.answer = openSessionAnswer(encryption, payload.answer as Record<string, unknown>, current.sealedSecret)
         handedOver.push(current.id)

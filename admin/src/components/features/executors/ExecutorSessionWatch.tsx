@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -15,6 +15,7 @@ import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
 import { ExecutorSessionSharing } from './ExecutorSessionSharing'
 import { ExecutorConversation } from './ExecutorConversation'
 import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
+import { useSessionSiteAgent } from '../../../hooks/useSessionSiteAgent'
 
 /**
  * One piece of coding work, watched. This is the whole screen, and both
@@ -45,6 +46,8 @@ export const ExecutorSessionWatch = ({
   const [sharing, setSharing] = useState(false)
   const [closeFailed, setCloseFailed] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
+  const toolRoot = useRef<HTMLDivElement>(null)
+  useSessionSiteAgent(toolRoot, executorId, sessionId, view.isError ? undefined : view.data)
   const session = view.data?.session
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
   // Who may close is the computer's own answer, and only its administrators
@@ -73,7 +76,7 @@ export const ExecutorSessionWatch = ({
   const status = session ? sessionStatusSentence(session.status) : null
   const external = session?.origin === 'external'
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" ref={toolRoot}>
       <ScreenHeader
         actions={[
           ...(closable ? [{
@@ -124,9 +127,6 @@ export const ExecutorSessionWatch = ({
                     program: EXECUTOR_CODING_AGENT_LABELS[session.agent],
                   })}
                   {external ? ` · ${dev('watch.existing')}` : ''}
-                  {typeof session.turn === 'number' ? ` · ${dev('watch.turns', { count: session.turn })}` : ''}
-                  {typeof session.totalCostUsd === 'number'
-                    ? ` · ${dev('watch.cost', { amount: session.totalCostUsd.toFixed(2) })}` : ''}
                 </p>
               ) : null}
               {record?.ticketWork?.ticket ? (
@@ -141,7 +141,8 @@ export const ExecutorSessionWatch = ({
                 </p>
               ) : null}
               {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
-                key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
+                key={JSON.stringify([executorId, sessionId, view.data.canInteract === true])}
+                conversation={view.data.conversation} canInteract={view.data.canInteract === true}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
                 computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
               /> : view.data.screen ? <>
