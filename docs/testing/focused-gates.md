@@ -1001,3 +1001,13 @@ absolute independently built SDK package and a new absolute output directory.
 It checks UOA subject verification, forged replacement refusal, retirement during
 a request and document nonce rejection without network credentials. Production
 window and account flows still require the native application check above.
+
+For the Windows browser host, configure native/kelpie/windows with the same pinned
+CEF inputs and -DNESSIE_KELPIE_TESTS=ON, build nessie_kelpie_account_test, and run
+ctest --test-dir <build> -R nessie_kelpie_account_test --output-on-failure. It checks
+the real SDK host-session protocol, retirement fence and native transport scope.
+It is machine-only; the signed Nessie browser/window journey is a separate check.
+Build/release scope regressions run with node --test scripts/native-build-inputs.test.mjs
+scripts/ci-scope.test.mjs scripts/release-components.test.mjs (48 passed on Maxis at
+c90f0fc0). Mobile TypeScript passed at 5b81b48c and the Expo adapter compiled at
+e9cfc58a; these do not claim installed Android behavior.
