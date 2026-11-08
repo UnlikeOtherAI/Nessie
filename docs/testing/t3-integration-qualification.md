@@ -271,6 +271,21 @@ There is no production preclaim admission owner or native destination-row
 observation producer. Startup/recovery authority and production `open` remain
 unfinished; a conditional deadline and captured command lineage grant nothing.
 
+The direct machine-only package interface was also exercised on Maxis at public
+`354cd5c5cd40f613d690114986745344efcf502a`, Node 24.19.0, outside the test runner.
+A fresh isolated original SQLite database retained its synthetic pending row
+through preparation and expiry; the low-level conditional transition acquired
+exactly one attempt/lease, and replay refused without another mutation. Evidence
+and the database remain at
+`D:/BuildArtifacts/nessie/t3-7a4698a9-verification/effect-claim-interface-rE9UCK`.
+The engine provenance SHA-256 is
+`72eeeac02b6a073d0029e097be5c95d67a02df47c95a2a4bf3eebbeffd7a76d1`.
+No native authority or provider was exercised. The native source-resource map
+still has no destination database/writer registration; no positive row receipt
+or recovery permit was invented to bridge that gap. Public
+`d7a9be80e0990422107a4f5dec96040707aabd4e` records this interface probe and
+destination-custody audit; its change after `354cd5c` is documentation only.
+
 ## Isolated database
 
 The verification cluster listens only on `127.0.0.1:57832` under
