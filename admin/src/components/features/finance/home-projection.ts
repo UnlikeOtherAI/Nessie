@@ -40,7 +40,7 @@ export const projectHomeRecord = (screen: MockScreen, id: string, session: Finan
       || money(0, report.scope.currency), 'invoices'),
   stat('stat_2340', 'Due to suppliers', home.supplierDue ? money(home.supplierDue.due, home.supplierDue.currency) : '—',
     'payables'))
-  if (metrics.length) body.push({ id: 'home-decisions', component: 'grid', props: { columns: 2 }, children: metrics })
+  if (metrics.length) body.push({ id: 'home-decisions', component: 'row', children: metrics })
   const attention: MockNode[] = []
   if (choices.receipts) attention.push(...home.receipts.map(receipt => financeRecordRow(`receipt-open:${receipt.id}`,
     receipt.values.supplier || receipt.values.reference, [receipt.status, receipt.values.reference,

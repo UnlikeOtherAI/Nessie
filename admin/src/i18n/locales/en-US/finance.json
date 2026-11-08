@@ -272,7 +272,17 @@
     "date": "Date",
     "total": "Total in original currency",
     "currency": "Original currency",
-    "category": "Category"
+    "category": "Category",
+    "accountName": "Account name",
+    "accountCurrency": "Account currency",
+    "openingBalance": "Opening balance",
+    "noAccounts": "No accounts in Retail yet. Add the first account for this team.",
+    "noReceipts": "No receipts in Retail yet. Add an original to review it.",
+    "noTransactions": "No transactions in Retail yet.",
+    "noInvoices": "No invoices in Retail yet.",
+    "noSuppliers": "No suppliers in Retail yet.",
+    "noSchedules": "No scheduled entries in Retail yet.",
+    "noReports": "No reports in Retail yet."
   },
   "cashJoins": {
     "cancelTask": "Cancel transaction task",
