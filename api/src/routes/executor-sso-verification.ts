@@ -39,7 +39,8 @@ export const registerExecutorSsoVerificationRoutes = (app: FastifyInstance, deps
     const { accessChangeId } = request.params as { accessChangeId: string }
     try {
       return createApiResponse(await executorSsoVerification(
-        deps.prisma, actorContext, { ...body, accessChangeId }, deps.uoaAssuranceResolver))
+        deps.prisma, actorContext, { ...body, accessChangeId },
+        deps.uoaAssuranceResolver, deps.executorAuthorityTransport))
     } catch (error) {
       if (sendExecutorSsoError(reply, error)) return reply
       throw error

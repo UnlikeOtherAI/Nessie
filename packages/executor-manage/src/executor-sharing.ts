@@ -9,6 +9,8 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endExecutorConversationLeasesInTransaction, executorLeaseAuditActor, listLiveExecutorLeaseRefs } from './executor-conversation-lease.js'
 import { closeExecutorCodingSessionsInTransaction } from './executor-coding-session-closes.js'
 import { readExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
+import { currentExecutorAssignmentPeople, lockExecutorAssignmentAuthority,
+  prepareExecutorAssignmentActor } from './executor-private-assignment-authority.js'
 
 type Client = PrismaClient | Prisma.TransactionClient
 
@@ -41,8 +43,7 @@ export const getExecutorSharing = async (
   const executor = await requireSharingTeam(prisma, actor, executorId, teamId)
   const canonicalPeople = actor.actionContext.uoaIdentity ? readExecutorSharingPeople(preparedPeople, actor) : null
   const [people, projects, members, candidates] = await Promise.all([
-    prisma.executorPrivateAssignment.findMany({ where: { executorId, principalKind: 'user' },
-      include: { user: { select: { displayName: true, uoaSub: true } } }, orderBy: { createdAt: 'asc' } }),
+    currentExecutorAssignmentPeople(prisma, actor, executorId, preparedPeople),
     prisma.executorProjectAccess.findMany({ where: { executorId }, select: { projectId: true } }),
     canonicalPeople ? [] : prisma.teamMember.findMany({ where: { teamId, user: {
       organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
@@ -53,13 +54,14 @@ export const getExecutorSharing = async (
   ])
   return {
     executorId, teamId, ownerUserId: executor.pairingOwnerUserId, everyone: executor.teamAccess?.everyone ?? false,
-    people: people.flatMap((entry) => entry.userId && entry.user ? [{
-      userId: entry.userId, name: entry.user.uoaSub ? null : entry.user.displayName, role: entry.role,
+    people: people.flatMap((entry) => entry.userId ? [{
+      userId: entry.userId, name: canonicalPeople?.find(person => person.userId === entry.userId)?.name
+        ?? members.find(person => person.userId === entry.userId)?.user.displayName ?? null, role: entry.role,
     }] : []),
     projects: projects.map((entry) => ({
       projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? 'Private project',
     })),
-    availablePeople: canonicalPeople ?? members.map((entry) => ({
+    availablePeople: canonicalPeople?.map(({ userId, name }) => ({ userId, name })) ?? members.map((entry) => ({
       userId: entry.userId, name: entry.user.uoaSub ? null : entry.user.displayName,
     })),
     availableProjects: candidates.map((entry) => ({ projectId: entry.id, name: entry.name })),
@@ -68,12 +70,15 @@ export const getExecutorSharing = async (
 
 /** Sharing is an immediate human mutation. Its audit and revocation fences commit together. */
 export const updateExecutorSharing = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext,
+  prisma: PrismaClient, source: AuthorizedActionContext,
   input: { executorId: string; teamId: string; change: ExecutorSharingChange },
   preparedPeople?: PreparedExecutorSharingPeople,
-) => prisma.$transaction(async (tx) => {
+) => {
+  const actor = await prepareExecutorAssignmentActor(prisma, source)
+  return prisma.$transaction(async (tx) => {
   const { executorId, teamId, change } = input
   await lockExecutorMutation(tx, executorId)
+  await lockExecutorAssignmentAuthority(tx, actor, change.kind === 'person' ? [change.userId] : [])
   const executor = await requireSharingTeam(tx, actor, executorId, teamId)
   const canonicalPeople = actor.actionContext.uoaIdentity ? readExecutorSharingPeople(preparedPeople, actor) : null
   const leases = await listLiveExecutorLeaseRefs(tx, executorId)
@@ -88,12 +93,12 @@ export const updateExecutorSharing = async (
       if (!member) throw refused()
       await setPrivateAssignmentInTransaction(tx, actor, {
         executorId, assignment: { principalKind: 'user', userId: change.userId, role: change.role },
-      })
+      }, preparedPeople)
     } else {
       if (change.userId === executor.pairingOwnerUserId) throw refused()
       await removePrivateAssignmentInTransaction(tx, actor, {
         executorId, principal: { principalKind: 'user', userId: change.userId },
-      })
+      }, preparedPeople)
     }
   } else {
     await tx.executorTeamAccess.upsert({ where: { executorId },
@@ -131,4 +136,5 @@ export const updateExecutorSharing = async (
   })
   const remaining = new Set((await listLiveExecutorLeaseRefs(tx, executorId)).map((entry) => entry.id))
   return leases.filter((entry) => !remaining.has(entry.id))
-})
+  })
+}
