@@ -1687,6 +1687,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
@@ -2995,6 +2996,7 @@ model ProjectMember {
 }
 
 model Team {
+  financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
@@ -14372,6 +14374,25 @@ model CommsServiceRequest {
 
 // One selected customer authority for the exact UOA organisation/team pair.
 // Unbound local installs keep their local ids and null external bindings.
+
+/// Immutable reference metadata only. Authority deletion retires history through a trigger, never an FK cascade.
+model FinanceClientBinding {
+  id                  String    @id @default(uuid()) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  teamId              String    @map("team_id") @db.Uuid
+  authorityId         String    @map("authority_id") @db.Uuid
+  endpointNamespaceId String    @map("endpoint_namespace_id") @db.Uuid
+  namespaceHash       String    @map("namespace_hash")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  retiredAt           DateTime? @map("retired_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "finance_client_bindings_org_fk")
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "finance_client_bindings_team_fk")
+  // One active generation per org/team is a partial unique index in the binding migration.
+  @@index([authorityId])
+  @@map("finance_client_bindings")
+}
+
 model CommsCrmAuthority {
   crmRecordWatches CommsCrmRecordWatch[]
   id                String           @id @default(uuid()) @db.Uuid
