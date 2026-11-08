@@ -88,6 +88,35 @@ dbTest('a shared computer is refused; a private one asks once and waits for its 
   }
 })
 
+dbTest('the organisation is named only to a daemon that asks for it', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const asked: string[] = []
+  const deps = { ...handshakeDeps, organizationName: async (executor: { id: string }) => {
+    asked.push(executor.id)
+    return 'Acme Holdings'
+  } }
+  try {
+    const older = await handshakeFolderSync(prisma, deps,
+      world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }) as never)
+    assert.equal('organizationName' in older.response, false, 'an older daemon parses the answer strictly')
+    assert.deepEqual(asked, [], 'nothing is read for a daemon that did not ask')
+    const newer = await handshakeFolderSync(prisma, deps, world.signed('handshake', {
+      requested: { rootLabel: 'Nessie', includeSensitive: true }, wantsOrganizationName: true,
+    }) as never)
+    assert.equal(newer.response.organizationName, 'Acme Holdings')
+    assert.deepEqual(asked, [world.executorId])
+    const unreadable = await handshakeFolderSync(prisma, { ...handshakeDeps, organizationName: async () => null },
+      world.signed('handshake', {
+        requested: { rootLabel: 'Nessie', includeSensitive: true }, wantsOrganizationName: true,
+      }) as never)
+    assert.equal('organizationName' in unreadable.response, false, 'an unreadable name is left out, never guessed')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('paused refuses reads and writes; turned off refuses everything and drops the authority', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)

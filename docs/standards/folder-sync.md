@@ -63,7 +63,8 @@ The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
 - Sync is offered only on a `private` executor and acts only for its pairing
   owner. A shared computer is refused with `EXECUTOR_FOLDER_SYNC_PRIVATE_ONLY`
   and its console shows `not_private`.
-- Enabling takes two acts. On the machine, the person picks a folder (default
+- Enabling takes two acts. On the machine, the person picks a main folder
+  (suggested: the one another team on this computer already syncs into, else
   `~/Documents/Nessie`) and, on Nessie Computer's Documents tab, turns on
   **Keep a copy of {team}'s documents on this computer**; the daemon's
   handshake creates the row as `requested` and its heartbeat carries
@@ -73,6 +74,13 @@ The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
   the computer's team selected) as the row's `humanAuthority` and sets it
   `live`. There is no password step-up: it is the person's own documents on
   their own computer.
+- The handshake answers the team's display name (`teamLabel`) and, only when
+  the request carries `wantsOrganizationName: true`, the organisation's
+  (`organizationName`), read live as the pairing claim reads it (UOA for a
+  bound organisation) and never stored. Earlier daemons parse the answer
+  strictly, so it never goes to one that did not ask; a name that cannot be
+  read now is left out, and the daemon reads it from its pairing claim rather
+  than naming a folder from a guess.
 - The handshake is the only path that creates the row. A handshake on a
   `disabled` row asks again (`requested`); a row whose owner or team no longer
   matches the pairing (the computer was paired again) starts over as
@@ -113,7 +121,7 @@ Spaces are `readableKnowledgeSpaceWhere` for the owner, filtered by
 | Space | Mirrored | Wire |
 |---|---|---|
 | Project and organisation spaces the owner can read | yes | `SyncSpace` |
-| The owner's personal space | yes, as `<Team>/My Documents/` | `SyncSpace.personal = true` |
+| The owner's personal space | yes, as `<team folder>/My Documents/` (rule 8) | `SyncSpace.personal = true` |
 | Agent homes and agent-private spaces | no | `excludedSpaces`, `agent_private_space` |
 | `sensitive` and `restricted` tiers | yes, like any other space the owner can read; `SyncSpace.sensitivity` is `sensitive` for both | `SyncSpace` |
 
@@ -250,10 +258,18 @@ so every computer and every pass computes the same tree. Disk layout:
    prefix is kept literally. Renaming `Report (2).md` to `Report.md` asks for
    the title `Report`, which Nessie accepts (duplicate titles are legal) and
    the mapping re-suffixes.
-8. The team folder is the team's display name, cleaned like any folder, with
-   the executor id's short tag appended when another sync in the same root
-   already holds the name. It is allocated once from the handshake's label and then
-   fixed.
+8. Several teams share one main folder, each in its own team folder
+   `<Organisation>/<Team>` (`team-folder.ts`): the organisation's and the
+   team's display names, each cleaned like any folder. A new team folder never
+   is, holds or sits inside another sync's team folder on this computer
+   (`foldersOverlap`, names compared as siblings are). On a clash the executor
+   id's short tag goes on the team segment; when the clash is the organisation
+   folder itself (an older sync's one-segment `<Team>` folder of that name), on
+   the organisation segment; then on both. The folder is named once, when the
+   engine first syncs, from the handshake's `teamLabel` and `organizationName`
+   (or the pairing claim's organisation when the handshake has none), and then
+   fixed. A sync named before this layout keeps its one-segment `<Team>`
+   folder.
 9. A mapped name the ignore rules below would match (`x.tmp`, `~$deck.docx`,
    `Thumbs.db`) is escaped so the folder syncs it: a leading `_`, or a
    trailing `_` after the extension when the extension is the reason
@@ -652,7 +668,7 @@ engine against the fake server: C1–C9 and C24 in
 | C19 | Disk full | Downloads pause; engine state `disk_full`, retried; one alert | |
 | C20 | Path too long or illegal name | Mapping truncates; an unmappable name never blocks the rest | `name_not_supported` |
 | C21 | Sync folder deleted or moved | Engine state `root_missing`; no deletes propagate; choosing the moved folder (marker intact) resumes | |
-| C22 | Pointing sync at a non-empty folder | The console asks first (`confirm_existing_files`) | |
+| C22 | Pointing sync at a non-empty folder | The console asks first (`confirm_existing_files`). The count leaves out other teams' folders in it — their team folders and any folder holding another sync's marker — which are never this team's new files | |
 | C23 | Mass delete | Held deletes, confirmed or restored by a person | |
 | C24 | Two computers both offline-edit one file | C1 on whichever reconnects second | `edited_on_both_sides` |
 | C25 | Page moved across spaces in Nessie | Local move; a pending local edit goes with it | |
@@ -808,26 +824,34 @@ person's folder:
 
 | Path | Holds |
 |---|---|
-| `config.json` | `{ version, root, rootRealPath, enabled, paused, includeSensitive, syncId, teamFolder }` (`includeSensitive` is retired; the server ignores it). Not in the executor descriptor, so turning sync on or off is never a policy revision |
+| `config.json` | `{ version, root, rootRealPath, enabled, paused, includeSensitive, syncId, teamFolder }` (`includeSensitive` is retired; the server ignores it). `teamFolder` is the team folder under `root`, forward slashes: `<Organisation>/<Team>`, or one `<Team>` segment for an older sync; null until named. Not in the executor descriptor, so turning sync on or off is never a policy revision |
 | `index.json` | Entries, the server manifest, the per-space cursors, each space's last directory (`spaceDirs`), conflict ids already told, merge bases held, actions started but not finished, and the last journal sequence folded in. Written whole and atomically |
 | `journal.ndjson` | One record per line, flushed before the side effect it announces; replayed at start and folded into the index |
 | `bases/<pageId>` | The base text of a mergeable entry (A7), replaced when its base advances |
 | `pending/` | In-flight downloads, `<pageId>.<versionId>.part` |
 | `trash/<yyyy-mm-dd>/<relPath>` | Local recycle copies, kept 30 days; `trash/.entries/` holds one record per trashed item for **Deleted files** |
-| `status.json`, `conflicts.json` | What the engine last decided and its rows, for `sync status` and the console |
+| `status.json`, `conflicts.json` | What the engine last decided and its rows, for `sync status` and the console. `status.json` keeps the team's and organisation's names as last learned (`teamLabel`, `organizationName`; the pairing claim is read once per start, and hourly while a name is unknown), so the console's state can carry `teamFolder` — where this team's files go under the chosen or suggested main folder, named or still to be named — before the first pass |
 | `requests/` | Console choices (resolutions, held-delete decisions) waiting for the engine, one file each |
 
 The folder's identity is a marker file in the root, `<root>/.nessie-sync-<executorId>`
 (`{ syncId, executorId, teamFolder, createdAt }`), one per executor so several
-teams share one root. A missing marker or a root whose real path changed is
-`root_missing`; choosing a folder that carries this executor's marker
-resumes; a fresh folder gets a new `syncId`.
+teams share one root. A marker whose `teamFolder` is not one or two cleaned
+names is not one the engine wrote and is ignored. A missing marker or a root
+whose real path changed is `root_missing`; choosing a folder that carries
+this executor's marker resumes; a fresh folder gets a new `syncId`.
+
+The suggested main folder (`main-folder.ts`) is the folder another team on
+this computer already syncs into — the earliest by its marker's `createdAt`,
+found from the other teams' state folders — else `~/Documents/Nessie`. Every
+team's Documents tab and `sync on` without a folder offer it, so several teams
+share one main folder by default.
 
 The root rule (`syncRootRefusal`): absolute; an existing directory the
 account can write; not a link; not inside, equal to or containing any
 workspace folder or the agents' `~/Nessie`; nowhere near the executor's state;
 not inside another sync's team folder on this computer
-(`root_inside_other_sync`, found from the markers beside and above the root).
+(`root_inside_other_sync`, found from the markers beside and above the root,
+whose team folders are one or two segments under their own root).
 Independently, a scan never walks into a directory that holds a sync marker:
 another team's mirror there is that team's, never this team's new files.
 `~/Documents/Nessie` is created on first use when it is the chosen default;

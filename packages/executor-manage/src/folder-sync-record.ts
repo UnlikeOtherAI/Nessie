@@ -32,6 +32,13 @@ export type FolderSyncHandshakeDeps = {
   adminOrigin: string
   /** `FileService`'s upload ceiling; the handshake announces the lower of it and 5 GiB. */
   maxUploadBytes: number
+  /**
+   * The organisation's display name, read live (UOA for a bound organisation)
+   * and never stored. Asked only when the daemon sends `wantsOrganizationName`;
+   * null when it cannot be read now, so the answer leaves it out and the
+   * daemon reads it from its pairing claim.
+   */
+  organizationName?: (executor: FolderSyncExecutor) => Promise<string | null>
 }
 
 /** The admin's Sync tab for one computer. */
@@ -106,6 +113,10 @@ export const handshakeFolderSync = async (
     sync = existing
   }
   const floor = await readKnowledgeChangeFloor(prisma)
+  // Earlier daemons parse the answer strictly: the name goes only to one that asked.
+  const organizationName = body.wantsOrganizationName && deps.organizationName
+    ? (await deps.organizationName(executor))?.trim().slice(0, 255) || null
+    : null
   return {
     executor,
     requested: becameRequested,
@@ -113,6 +124,7 @@ export const handshakeFolderSync = async (
     response: {
       status: sync.status as FolderSyncHandshakeResponse['status'],
       teamLabel: team.name?.slice(0, 255) || 'Team',
+      ...(organizationName ? { organizationName } : {}),
       computerLabel: executor.label.trim().slice(0, 255) || 'Computer',
       // Every document the owner can read is mirrored. A daemon still sends its
       // own `requested.includeSensitive`, which nothing reads, and reads this.

@@ -54,6 +54,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { executorPairingNames } from '../services/executor-pairing-identity.js'
 import { withKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { createKnowledgePageWithReceiptInTransaction } from '../services/knowledge-page-creations.js'
 import { sendExecutorError } from './executor-route-errors.js'
@@ -175,6 +176,18 @@ export const registerExecutorDaemonSyncRoutes = (
       const outcome = await handshakeFolderSync(prisma, {
         adminOrigin: resolveAdminOrigin(deps.config) ?? deps.config.api.publicUrl ?? 'http://localhost',
         maxUploadBytes: deps.config.storage.maxUploadBytes,
+        // The organisation's name for `<Organisation>/<Team>`, read as the
+        // pairing claim reads it. Unreadable now: left out, and the daemon
+        // asks its claim instead of naming a folder from a guess.
+        organizationName: async (admitted) => {
+          const executor = await prisma.executor.findUnique({ where: { id: admitted.id } })
+          if (!executor) return null
+          return executorPairingNames(prisma, executor, { assuranceResolver: deps.uoaAssuranceResolver })
+            .then((names) => names.organization.name, (error: unknown) => {
+              request.log.warn({ err: error, executorId: admitted.id }, 'Organisation name unavailable for folder sync')
+              return null
+            })
+        },
       }, body)
       if (outcome.requested) {
         await writeAuditEntry(prisma, {
