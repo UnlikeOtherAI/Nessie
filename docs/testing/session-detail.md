@@ -34,6 +34,12 @@ navigation resolver, with the ordinary route dispatcher as its shell-free fallba
 
 ## T3 presentation boundary and blockers
 
+The subsequent [source connection contract](session-detail-connection.md) assigns
+one type-only producer interface to T08 and browser client exports to T19. It
+records the catalog and WebMCP integration hunks without importing their unmerged
+implementations into this worktree. Full composition still waits for those
+parent-integrated prerequisites.
+
 `facades/executors/t3-session/original-types.ts` aliases the original projection,
 stream snapshot fields and item-read input/result from the generated
 `@nessie/schemas/t3-session` exports. No original record is converted into
