@@ -27,3 +27,9 @@ Their HTTP/provider boundaries remain synthetic. The responsive recovery checks
 cover customer billing; operator budget admission retains its separate
 `test:e2e:billing-budget-admission` gate.
 
+`@nessie/admin test:e2e:site-agent-recovery --billing-only` exercises the actual
+protected embedded chat at desktop/phone widths with controlled HTTP, including
+independent organisation funding failure, a reconciliation hold without Retry,
+and member Ask with zero financial reads. It builds only the explicit local
+frame/host fixtures and skips the unrelated external-host journey.
+
