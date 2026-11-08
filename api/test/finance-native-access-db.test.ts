@@ -128,10 +128,13 @@ for (const asAgent of [false, true]) dbTest('runtime agent ' + asAgent
   assert.equal(actor.actor.actorType, asAgent ? 'agent' : 'user')
   assert.equal(actor.actor.actorId, asAgent ? f.agent.id : f.user.id)
   if (asAgent) assert.deepEqual(actor.actor.roles, [])
+  await assert.rejects(prepareFinanceNativeAccess(f.prisma, f.runtimeActor, invoiceView, f.runtime),
+    { reason: 'policy_denied' })
   let reads = 0
+  // An unrepresented source refuses before reader admission, even when view is also denied.
   await assert.rejects(withFinanceNativeRead(f.prisma, f.runtimeActor, 'finance_invoice', async () => {
     reads++; return 'protected metadata'
-  }, f.runtime), { reason: 'policy_denied' })
+  }, f.runtime), { reason: 'disclosure_unrepresentable' })
   await f.grant(invoiceView)
   await f.grant(invoiceView, 'agent', f.agent.id)
   await assert.rejects(withFinanceNativeRead(f.prisma, f.runtimeActor, 'finance_invoice', async () => {
