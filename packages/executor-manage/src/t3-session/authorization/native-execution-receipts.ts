@@ -8,6 +8,7 @@ import { consumeT3NativeExecutionContext, lockT3NativeReservation,
   type T3NativeExecutionContext } from './native-execution-context.js'
 import { executionDigest, executionBytesDigest, executionRefused,
   verifyExecutionReceipt } from './native-execution-crypto.js'
+import { requireT3NativeProcessPurpose } from './native-process-policy.js'
 
 type Reservation = Awaited<ReturnType<typeof lockT3NativeReservation>>
 
@@ -22,6 +23,7 @@ export const verifyT3NativePreparation = (
     T3_EXECUTION_PREPARATION_DOMAIN, raw)
   const payload = T3ExecutionPreparationPayloadSchema.parse(JSON.parse(receipt.payload))
   requireReceiptBinding(context, reservation, receipt, payload, reservation.row.reservePayload)
+  requireT3NativeProcessPurpose(context.request, payload.processPurpose)
   if (!reservation.row.reservationReceipt) return executionRefused()
   return { receipt, payload }
 }
@@ -84,7 +86,8 @@ export const consumeT3NativeExecutionReceipt = async (
     const association = T3ExecutionAssociationPayloadSchema.parse(decoded)
     if (!row.associatePayload || !row.launchPayload || !row.providerSessionId) return executionRefused()
     const phase = T3ExecutionAdmissionSchema.parse(JSON.parse(row.associatePayload))
-    if (phase.phase !== 'associate' || phase.providerSessionId !== row.providerSessionId
+    if (phase.phase !== 'associate' || phase.processPurpose !== 'provider'
+      || association.processPurpose !== 'provider' || phase.providerSessionId !== row.providerSessionId
       || association.providerSessionId !== row.providerSessionId || association.launchDigest !== phase.launchDigest
       || association.observation.observedAtMs > association.issuedAtMs
       || association.observation.observedAtMs

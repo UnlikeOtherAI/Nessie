@@ -28,7 +28,8 @@ export const consumeVerifiedT3NativeAssociation = async (
     T3_EXECUTION_ASSOCIATION_DOMAIN, row.associationReceipt)
   const evidence = T3ExecutionAssociationPayloadSchema.parse(JSON.parse(receipt.payload))
   const phase = T3ExecutionAdmissionSchema.parse(JSON.parse(row.associatePayload)), binding = context.binding
-  if (phase.phase !== 'associate' || evidence.admissionDigest !== executionBytesDigest(row.associatePayload)
+  if (phase.phase !== 'associate' || phase.processPurpose !== 'provider' || evidence.processPurpose !== 'provider'
+    || evidence.admissionDigest !== executionBytesDigest(row.associatePayload)
     || evidence.nonce !== phase.nonce || evidence.launchDigest !== phase.launchDigest
     || evidence.providerSessionId !== row.providerSessionId || evidence.nativeId !== row.nativeId
     || executionDigest(evidence.binding) !== executionDigest(binding)
