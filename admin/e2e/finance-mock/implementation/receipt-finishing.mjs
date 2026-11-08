@@ -192,7 +192,20 @@ try {
       // All 21 assigned compositions at both widths; unchanged pages have DOM evidence, no screenshot churn.
       const assignments = JSON.parse(await readFile('docs/testing/finance-mock/completeness-20261107/layout/assignments.json', 'utf8'))
       for (const id of assignments.groups.filter(group => ['03', '04'].includes(group.id)).flatMap(group => group.ids)) {
-        await start(id)
+        if (id === 'receipt_xero_sent') {
+          await start('receipt_review'); await click('Mark ready', 'receipt_ready_linked')
+          await click('Ask agent to prepare a Xero draft bill', 'agent_denied')
+          await click('Choose agent access', 'agent_access')
+          await page.getByRole('checkbox', { name: /Use connected accounting tools/ }).check()
+          await click('Save access', 'preferences')
+          if (width === 390) await button('Finance menu').click()
+          await page.getByRole('navigation', { name: 'Finance', exact: true })
+            .getByRole('link', { name: 'Receipts', exact: true }).click(); await wait('receipts')
+          await page.getByRole('row').filter({ hasText: 'OfficeLab · OL-1082' }).getByRole('button').click()
+          await wait('receipt_ready_linked')
+          await click('Ask agent to prepare a Xero draft bill', 'agent_xero')
+          await click('Record reviewed request', 'receipt_xero_sent')
+        } else await start(id)
         const content = await screen(id).innerText()
         const geometry = await screen(id).evaluate(node => ({ width: node.clientWidth, scroll: node.scrollWidth,
           controls: [...node.querySelectorAll('button,input,select')].map(control => ({
