@@ -418,7 +418,7 @@
     "sandbox": "Sandbox · Testzahlungen",
     "asOf": "Stand: {{time}}",
     "reserved": "{{amount}} für ausstehende Aufgaben reserviert",
-    "managerOnly": "Nur Organisations- und Teamadministratoren können die Abrechnung einsehen.",
+    "managerOnly": "Nur Eigentümer und Administratoren der Organisation können deren Abrechnung einsehen.",
     "unavailable": "Die Organisationsabrechnung konnte nicht geladen werden. Versuchen Sie es erneut.",
     "attentionUnavailable": "Abrechnungshinweise konnten nicht geprüft werden. Öffnen Sie die Abrechnung, um den aktuellen Kontostand und die Zahlungsoptionen zu prüfen.",
     "history": "Abrechnungsverlauf"

@@ -20,7 +20,7 @@ export const registerBillingOrganisationRoutes = (
       const presentation = { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }
       const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
       if (!admission.capabilities.can_manage_billing || !admission.capabilities.can_view_billing) {
-        throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation and team admins can view billing.', 403)
+        throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
       }
       let generation: bigint | undefined
       try { generation = await reserveUoaBillingAttentionGeneration(deps.prisma, actor) }

@@ -418,7 +418,7 @@
     "sandbox": "Sandbox · test payments",
     "asOf": "As of {{time}}",
     "reserved": "{{amount}} reserved for pending work",
-    "managerOnly": "Only organisation admins and team admins can view billing.",
+    "managerOnly": "Only organisation owners and admins can view organisation billing.",
     "unavailable": "Organisation billing could not be loaded. Try again.",
     "attentionUnavailable": "Billing notifications could not be checked. Open billing to review the current balance and payment options.",
     "history": "Billing history"

@@ -31,8 +31,9 @@ action can start newly authorized owed work while retaining the earlier failure.
   home, authority, current public protocol, organisation LIVE/Sandbox setting,
   financial-only nullable actor, independent sections and member notification
   contract are defined in [organisation billing](organisation-billing.md).
-  Ordinary members see no financial data; current UOA organisation/team managers
-  use one organisation overview. Selected-team admission and runtime attribution
+  Ordinary members see no financial data; current UOA organisation owners/admins
+  use one organisation overview. Team-only admins receive a distinct read-only
+  usage projection for their own selected team. Selected-team admission and runtime attribution
   remain separate from the organisation financial aggregation.
   The server validates public schemas and source/action bindings. The browser
   never compiles schemas with runtime eval; billing history must load under the

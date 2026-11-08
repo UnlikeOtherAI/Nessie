@@ -23,8 +23,11 @@ offered update; a retired financial GET cannot grant old member access.
 ## Authority and financial scope
 
 UOA owns the organisation, membership, financial policy, wallets, subscriptions,
-rating and payment lifecycle. An active organisation owner/admin, or an active
-owner/admin of any active team in that organisation, may view and manage billing.
+rating and payment lifecycle. Only an active organisation owner/admin may view
+and manage organisation billing. A team-only owner/admin may read UOA's distinct
+usage projection for the selected team they administer. It contains no shared
+organisation wallet, bill, payment controls, subscriptions or organisation invoices.
+Administering another team does not grant access to the selected team's usage.
 Ordinary members receive no financial projection. Local Nessie roles and stored
 membership rows never grant billing authority or select notification recipients.
 
@@ -138,8 +141,8 @@ confirmed rows if that refresh is held or unavailable.
 
 An exact selected-team member may POST `/billing/v1/credits/funding-request`
 without reading financial data. UOA checks current member admission, refuses
-current managers, and names current organisation/team managers throughout the
-organisation. The null financial actor cannot use this nonfinancial endpoint.
+current financial managers, and names current organisation owners/admins as
+recipients. The null financial actor cannot use this nonfinancial endpoint.
 There is no wallet lookup, financial GET, mode-context negotiation or browser
 recipient selection before this request.
 The same Ask control is available on the billing refusal screen reached by an

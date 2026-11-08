@@ -418,7 +418,7 @@
     "sandbox": "Sandbox · pagos de prueba",
     "asOf": "Actualizado a {{time}}",
     "reserved": "{{amount}} reservados para tareas pendientes",
-    "managerOnly": "Solo los administradores de la organización y de los equipos pueden ver la facturación.",
+    "managerOnly": "Solo los propietarios y administradores de la organización pueden ver su facturación.",
     "unavailable": "No se pudo cargar la facturación de la organización. Vuelve a intentarlo.",
     "attentionUnavailable": "No se pudieron comprobar las notificaciones de facturación. Abre la facturación para consultar el saldo actual y las opciones de pago.",
     "history": "Historial de facturación"
