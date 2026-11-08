@@ -22,8 +22,9 @@ export const startBusinessServer = async ({ plugins = [], cacheName = 'business-
     optimizeDeps: { entries: ['e2e/finance-mock/index.html'] },
     plugins: [...plugins, ...immutableRevision ? [{ name: 'immutable-finance-base', enforce: 'pre', load(id) {
       const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
-      if (path.startsWith('admin/src/components/features/finance/') && /\.tsx?$/.test(path)
-        || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)) {
+      if (path.startsWith('admin/src/components/features/finance/') && /\.(?:tsx?|json)$/.test(path)
+        || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
+        || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)) {
         return execFileSync('git', ['show', `${immutableRevision}:${path}`], { cwd: REPO_ROOT, encoding: 'utf8' })
       }
     } }] : []],
