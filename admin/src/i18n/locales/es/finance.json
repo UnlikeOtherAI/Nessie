@@ -180,6 +180,13 @@
     "basis": "Los importes usan las fechas de las transacciones. Los registros sin hora conservan su día en la zona horaria del informe. No se trata del beneficio contable ni del impuesto adeudado.",
     "returnReport": "Volver al informe",
     "transactions": "Ver transacciones de origen",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "missingRate": "{{name}} · {{amount}} · {{date}}: excluido; no hay tipo {{from}} → {{to}} para esta fecha.",
+    "invalidAmount": "{{name}} · {{amount}}: excluido; el importe no es válido.",
+    "invalidDate": "{{name}} · {{date}}: excluido; la fecha no es válida.",
+    "invalidSplit": "{{name}} · {{amount}}: excluido; el reparto por categoría no coincide con la transacción.",
+    "transfer": "{{name}} · {{amount}}: el principal transferido se excluye de ingresos y gastos.",
+    "adjustment": "{{name}} · {{amount}}: el ajuste de saldo se excluye de ingresos y gastos.",
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: la fuente se eliminó; el resultado guardado conserva el importe original."
   }
 }
