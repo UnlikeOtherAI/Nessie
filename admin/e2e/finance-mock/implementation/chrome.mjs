@@ -12,6 +12,9 @@ import { financePageIcon } from '../../../src/components/features/finance/financ
 const output = process.env.FINANCE_EVIDENCE_DIR
 if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
 const base = process.env.FINANCE_CHROME_BASE === '1'
+const executionRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+const executionTree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim()
+const startingWorkingTree = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' })
 const server = await startChromeServer(base)
 const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
 assert.equal(health.status, 200)
@@ -112,6 +115,18 @@ try {
     await wait('supplier_bill')
     receipts.push({ width, flow: 'retained supplier_bill_paid address opens canonical supplier_bill' })
     if (base) { await context.close(); continue }
+
+    await start('invoice_settings')
+    await screen('invoice_settings').getByRole('textbox', { name: 'Legal business name', exact: true }).fill('Sample file')
+    await screen('invoice_settings').getByRole('textbox', { name: 'Bank account / IBAN', exact: true })
+      .fill('SAMPLE ACCOUNT — not payable')
+    await screen('invoice_settings').getByRole('button', { name: 'Save invoice details', exact: true }).click()
+    await wait('preferences')
+    await page.evaluate(() => window.__fixtureOpenRoute('/finance/invoice_preview'))
+    await wait('invoice_preview')
+    assert.match(await screen('invoice_preview').innerText(), /Sample file/)
+    assert.match(await screen('invoice_preview').innerText(), /SAMPLE ACCOUNT — not payable/)
+    receipts.push({ width, flow: 'explicitly entered issuer/payment text survives Save and document readback unchanged' })
 
     // Ordinary shell entry, then every Studio destination through the shared menu.
     await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html`, { timeout: 180000 })
@@ -257,10 +272,13 @@ try {
   assert.deepEqual(runtimeErrors, [])
   assert.deepEqual(financialRequests, [])
   assert.deepEqual(consoleErrors, [])
+  const endingRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  if (!base) assert.equal(endingRevision, executionRevision, 'Source revision changed during browser verification')
   await writeFile(resolve(output, 'results.json'), JSON.stringify({ base, sourceRevision: base ? CHROME_BASE
-    : execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-  tree: execFileSync('git', ['rev-parse', base ? `${CHROME_BASE}^{tree}` : 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
-  workingTree: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }), host: process.env.COMPUTERNAME,
+    : executionRevision, executionRevision, endingRevision,
+  tree: base ? execFileSync('git', ['rev-parse', `${CHROME_BASE}^{tree}`], { encoding: 'utf8' }).trim() : executionTree,
+  workingTree: startingWorkingTree, endingWorkingTree: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }),
+  host: process.env.COMPUTERNAME,
   node: process.version, headless: true, browser: await browser.version(), viewportWidths: [1280, 390],
   captures, changedIcons, normalizedAliases, runtimeErrors, financialRequests, consoleErrors, receipts }, null, 2))
   console.log(`${base ? 'Actual base' : 'Final'} Finance chrome: ${receipts.length} receipts, zero runtime/Finance API errors`)

@@ -9,6 +9,10 @@ import { boundProps, type MockNode, type MockScreen } from '../src/components/fe
 import { initialFinanceRecords, type FinanceSession } from '../src/components/features/finance/finance-records'
 import { projectFinanceRecords } from '../src/components/features/finance/finance-record-presentation'
 import { financeInventory } from '../src/components/features/finance/finance-inventory'
+import { financeAuthoredScreen } from '../src/components/features/finance/finance-presentation-copy'
+import { setBusinessField } from '../src/components/features/finance/business-record'
+import { applyFinanceCommand } from '../src/components/features/finance/finance-transition'
+import { setFinanceSearch } from '../src/components/features/finance/finance-search'
 
 const data = new URL('../src/components/features/finance/data/', import.meta.url)
 const desktop = JSON.parse(readFileSync(new URL('desktop.json', data), 'utf8')) as Record<string, MockScreen>
@@ -74,7 +78,7 @@ test('all 1094 presented layouts and responsive record projections omit implemen
   const session = initial()
   assert.equal(Object.keys(desktop).length + Object.keys(mobile).length, 1094)
   for (const source of [desktop, mobile]) for (const [id, screen] of Object.entries(source)) {
-    const view = financePresentation(screen)
+    const view = financePresentation(financeAuthoredScreen(screen))
     inspect([...view.content, ...view.help], id, session)
   }
   for (const inventory of [financeInventory(desktop), financeInventory(desktop, mobile)]) {
@@ -86,4 +90,16 @@ test('all 1094 presented layouts and responsive record projections omit implemen
   // Editable payment facts are business data, so repair their seed rather than filtering arbitrary customer inputs.
   assert.equal(session.records.business.settings.input_2475, 'GB 123 4567 89')
   assert.equal(session.records.business.settings.input_2477, 'Main account')
+})
+
+test('authored copy adaptation never rewrites a saved customer issuer or payment instruction', () => {
+  const edit = (session: FinanceSession, id: string, value: string) =>
+    setBusinessField(session, 'invoice_settings', id, value) ?? setFinanceSearch(session, 'invoice_settings', id, value)
+  let session = edit(initial(), 'input_2473', 'Sample file')
+  session = edit(session, 'input_2477', 'SAMPLE ACCOUNT — not payable')
+  session = applyFinanceCommand(session, { screen: 'invoice_settings', nodeId: 'button_2482', actions: [] }).session
+  const inventory = financeInventory(desktop)
+  const view = financePresentation(projectFinanceRecords(inventory.invoice_preview!, 'invoice_preview', session, inventory))
+  assert.match(JSON.stringify(view.content), /Sample file/)
+  assert.match(JSON.stringify(view.content), /SAMPLE ACCOUNT — not payable/)
 })

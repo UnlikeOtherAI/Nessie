@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { financePresentation } from '../../../src/components/features/finance/mock-presentation.ts'
-import { financePresentationText, financePresentationValue } from '../../../src/components/features/finance/finance-presentation-copy.ts'
+import { financeAuthoredScreen, financePresentationText, financePresentationValue } from '../../../src/components/features/finance/finance-presentation-copy.ts'
 import { financeInventory } from '../../../src/components/features/finance/finance-inventory.ts'
 import { initialFinanceRecords } from '../../../src/components/features/finance/finance-records.ts'
 import { projectFinanceRecords } from '../../../src/components/features/finance/finance-record-presentation.ts'
@@ -43,7 +43,7 @@ const nodes = (items, path) => { for (const node of items) {
   nodes(node.children ?? [], `${path}/${node.id}`)
 } }
 for (const source of [desktop, mobile]) for (const [id, screen] of Object.entries(source)) {
-  const presented = financePresentation(screen)
+  const presented = financePresentation(financeAuthoredScreen(screen))
   nodes([...presented.content, ...presented.help], `authored/${id}`)
   scan(financePresentationValue(screen.context), `context/${id}`)
   layouts++
