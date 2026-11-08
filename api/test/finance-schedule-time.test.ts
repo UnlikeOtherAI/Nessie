@@ -177,3 +177,18 @@ test('duplicate writer source generations and inconsistent native snapshots refu
   refreshManifest(snapshot)
   failure(() => calculate(snapshot), 'invalid_event_history')
 })
+
+
+test('missing association state cannot place a team obligation in an exact client view or imply zero', () => {
+  const input = oneInvoice()
+  input.population.clientFilter = { organizationId: input.organizationId, teamId: input.teamId,
+    provider: 'deepcrm', authorityBindingId: '55555555-5555-4555-8555-555555555555',
+    nativeObjectId: 'fictional-business-object', nativeRecordId: 'fictional-business-record' }
+  input.events = input.events.filter(event => event.kind !== 'association')
+  refreshManifest(input)
+  const result = calculate(input)
+  assert.equal(result.state, 'partial')
+  assert.deepEqual(result.contributions, [])
+  assert.deepEqual(result.reconciliation, { state: 'incomplete', currencies: null })
+  assert.ok(result.exclusions.some(item => item.reason === 'association_unresolved'))
+})

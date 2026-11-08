@@ -967,4 +967,4 @@ Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](pr
 
 ## Clients and Finance foundations
 
-Run `test:finance-clients --filter=@nessie/schemas --filter=@nessie/api` for the [live reference API](clients-finance-reference.md). Its PostgreSQL cases require an exclusive migrated database whose name contains `clients_finance`; skipped cases are not coverage. Run `test:finance-contracts --filter=@nessie/schemas` and `test:finance-money --filter=@nessie/schemas --filter=@nessie/api` through Turbo with `DATABASE_URL` exported. See [capability contracts](../standards/finance-capabilities.md) and [exact money](finance-money.md) for scope and limits. The shared picker uses local-only `test:ui:crm-reference-picker --filter=@nessie/admin` plus the existing headless CRM journeys; see [picker verification](crm-reference-picker.md). UI tests never run in CI.
+The [Clients–Finance gate catalog](focused-gates/clients-finance.md) lists the current client API, capability, exact-money, schedule and local UI gates with their database and release limits.

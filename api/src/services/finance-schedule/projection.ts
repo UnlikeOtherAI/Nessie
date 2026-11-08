@@ -88,6 +88,10 @@ export function projectScheduleDocument(input: FinanceScheduleInput, document: F
     exclusions.push({ documentId: document.documentId, eventId: principal.eventId, reason: principal.status })
     return null
   }
+  if (input.population.clientFilter && !association) {
+    exclusions.push({ documentId: document.documentId, eventId: null, reason: 'association_unresolved' })
+    return null
+  }
   if (input.population.clientFilter && association
     && canonicalScheduleJson(input.population.clientFilter) !== canonicalScheduleJson(association.client)) {
     exclusions.push({ documentId: document.documentId, eventId: association.eventId, reason: 'client_filter' })

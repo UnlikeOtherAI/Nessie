@@ -70,6 +70,7 @@ function calculate(value: FinanceScheduleInput, calendar: FinanceScheduleCalenda
   const freshness = coverage.includes('unavailable') ? 'unavailable' : coverage.includes('partial') ? 'partial'
     : coverage.includes('stale') ? 'stale' : 'complete'
   const financialComplete = input.population.coverage === 'complete' && freshness === 'complete'
+    && !exclusions.some(item => item.reason === 'association_unresolved')
     && contributions.every(item => item.state !== 'incomplete')
   const currencies = financialComplete ? totals(input, contributions) : null
   const state = input.population.coverage === 'unavailable' || coverage.every(value => value === 'unavailable')

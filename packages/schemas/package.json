@@ -15,6 +15,10 @@
     "./finance-money": {
       "types": "./src/finance-money.ts",
       "default": "./dist/finance-money.js"
+    },
+    "./finance-schedule": {
+      "types": "./src/finance-schedule.ts",
+      "default": "./dist/finance-schedule.js"
     }
   },
   "scripts": {
@@ -43,7 +47,8 @@
     "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
     "test:finance-contracts": "node --test --import tsx src/__tests__/finance-issuer.test.ts src/__tests__/finance-capabilities.test.ts",
     "test:finance-money": "node --test --import tsx src/__tests__/finance-money.test.ts",
-    "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts"
+    "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts",
+    "test:finance-schedule": "node --test --import tsx src/__tests__/finance-schedule.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/kelpie-shared": "0.1.7",
