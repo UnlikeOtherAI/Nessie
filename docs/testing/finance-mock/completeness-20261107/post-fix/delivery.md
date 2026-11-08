@@ -12,7 +12,7 @@ the [original ledger](../delivery.md) retain their own evidence and limits.
 
 | Contract | Review IDs | Owner and current disposition |
 | --- | --- | --- |
-| Distinct receipt rows/search by record identity | PF01-001 | Root shared collection repair queued with EmptyState work. Two same-supplier records must remain independently reachable, including exact-reference search. |
+| Distinct receipt rows/search by record identity | PF01-001 | Implemented and verified through ordinary manual entry and exact-reference search at 1280/390: [source, tests and matching evidence](../implementation/shared-finishing.md). |
 | Exact fractional receipt line arithmetic | PF01-002 | Receipt-integrity implementation tranche from `dd698b89b2`; exact decimal rounding and Ready/readback regression required. |
 | Retained alternate originals and truthful duplicate comparison | PF01-004 | Receipt-integrity tranche; one source-byte store, explicit source identity and ordinary view/download doorway. |
 | Paired transfer mutation integrity through every doorway | PF02-01 | Ledger-integrity tranche; enforce at the canonical writer, with paired/locked recovery. |
