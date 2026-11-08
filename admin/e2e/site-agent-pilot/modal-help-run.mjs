@@ -6,6 +6,7 @@ import { hostname } from 'node:os'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin } from '../connected-mail/servers.mjs'
+import { settled } from '../deepcrm-tools/helpers.mjs'
 import { openChatDoorway, settleChatRail } from './header-doorway.mjs'
 const output = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 const path = output ? relative(REPO_ROOT, resolve(output)) : ''
@@ -31,6 +32,7 @@ try {
       ? route.fulfill({ contentType: 'text/html', body: html }) : route.fallback())
     const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message))
     const take = async name => {
+      await settled(page)
       await page.screenshot({ path: resolve(output, width + '-' + name + '.png'), fullPage: true })
       evidence.push({ width, name })
     }
@@ -44,14 +46,23 @@ try {
       await close.waitFor(); await reachable(close)
       await dialog.getByRole('textbox', { name: 'Review note', exact: true }).fill('Keep the draft')
       await take('dialog-over-background-help')
-      const help = dialog.getByRole('button', { name: 'Assistant', exact: true })
-      if (!await help.isVisible()) {
-        await dialog.getByRole('button', { name: 'More page actions', exact: true }).click()
-        await page.getByRole('menuitem', { name: 'Assistant', exact: true }).click()
-      } else await help.click()
-      await page.getByRole('tab', { name: 'Help', exact: true }).click(); await settleChatRail(page)
+      const openHelp = async () => {
+        const help = dialog.getByRole('button', { name: 'Assistant', exact: true })
+        if (!await help.isVisible()) {
+          await dialog.getByRole('button', { name: 'More page actions', exact: true }).click()
+          await page.getByRole('menuitem', { name: 'Assistant', exact: true }).click()
+        } else await help.click()
+        await page.getByRole('tab', { name: 'Help', exact: true }).click(); await settleChatRail(page)
+      }
+      await openHelp()
       const hide = page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true })
       await reachable(hide); await take('help-opened-from-dialog')
+      await page.keyboard.press('Escape')
+      await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
+      await dialog.waitFor()
+      assert.equal(await dialog.getByRole('textbox', { name: 'Review note', exact: true }).inputValue(), 'Keep the draft')
+      await openHelp(); await reachable(hide)
+      await take('help-reopened-after-escape')
       if (width === 1280) {
         await dialog.getByRole('button', { name: 'Open nested confirmation', exact: true }).click()
         const nested = page.getByRole('dialog', { name: 'Sample confirmation', exact: true })

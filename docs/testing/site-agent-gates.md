@@ -15,7 +15,8 @@ The local-only `test:e2e:site-agent-modal-help` journey uses the actual host
 provider, shared rail, Dialog and ScreenHeader at 1280 and 390 px. It checks
 pointer delivery to a dialog’s right-edge close control over an already-open
 Help rail, explicit Help from that dialog, nested confirmation precedence,
-retained form text and a later dialog’s independent ownership. It uses a
+Escape closing Help while retaining the dialog and its form text, and a later
+dialog’s independent ownership. It uses a
 source-checked Vite server and writes an exact-revision completion manifest
 and screenshots to an absolute external SITE_AGENT_PILOT_EVIDENCE_DIR.
 The machine-only full-bleed-layers.test.ts lifetime regression is included in
