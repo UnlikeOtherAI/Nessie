@@ -10,11 +10,22 @@ successful session synchronization.
 C04's `1d8bc75539` stable-subject migration and `021c3d903d` + `a18fcd1e11`
 authority source are integrated at `ddb0cd1f38`; V02's authority-source checks
 remain pending. C05 public `db4bd5972777bcfae2df4f00f0292581bc17fb97` is
-pushed/fetched, not integrated: 26 patches/five files, 18 actual-source checks
-and 169-operation manifest compatibility proof were reported. It preserves exact
-dedicated strings and structurally redacts registered tool/log events; native
-masked questions are refused pending the canonical port. It supplies no save/use
-broker or engine co-build. SDK/native/prior-paste retention remains unverified.
+rejected historical source: its 18 checks missed a Codex outer-request-ID
+response leak, malformed MCP metadata leak and unbounded primitive traversal.
+P02 public `fdfdfed264be073a085a893ff3916fdd11c65f72` binds outer IDs and native
+`callId`, validates metadata types and bounds
+traversal and correlation bytes/count. Its 27 actual-source checks reproduce the
+old logger leaks and verify their removal, exact supplied strings and unchanged
+native callbacks. The 26-operation/five-file corrected manifest is
+`85f076324103220a4dce9358684899de8f6cfa3eb4121fcf88a6dd8bfdf13a04`;
+current state/T19/124-operation T02 extraction/privacy composition is 177
+operations, freshly computed SHA-256
+`39ce53a11d6b526e1b154fa54fd2e0e50777c3c916b996bb178a26b15ba69a7a`.
+Old-boundary application and replay fail closed; extraction overlaps none of the
+five privacy paths. Native masked questions remain refused pending T13's real
+canonical field/ordinal port. Final co-build qualification awaits F02's corrected
+committed contract tuple and the allocated resource lane. This source checkpoint
+supplies no save/use broker. SDK/native/prior-paste retention remains unverified.
 T13's actual authorized idempotent save/use/delivery broker is still missing.
 
 ## Required boundaries
