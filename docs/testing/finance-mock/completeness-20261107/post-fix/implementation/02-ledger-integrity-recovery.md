@@ -22,8 +22,24 @@ guidance. No backend, native, filing or statutory acceptance is claimed.
 
 On Maxis, the combined Turbo unit gate passes 354 cases, with no failures or
 skips and no database coverage. Strict types pass across the Finance UI and all
-Finance session tests. Seven-language lint passes. Rendered acceptance and
-matching baseline screenshots are pending; the local mutex-protected runner is
+Finance session tests. Seven-language and scoped ESLint gates pass.
+
+Rendered acceptance passed at `1a0b682438` on Maxis, 1280/390, with 34
+capture/flow/WebMCP records, no runtime errors and no API requests. It covers
+ordinary entry, report-owned transfer edit/invalid/Back/reopen/commit, paired
+retirement and Keep, rejected backdating, Keep reconciled, empty-reason refusal,
+explicit reopening, chronological repair and an ordinary November completion.
+The browser found and prompted a fix for cash-task retirement on the reopening
+doorway; a regression now enters through New transaction. A rejected entry asks
+for its own reopening reason instead of prefilling an unrelated selected payee.
+Desktop statement and phone reopening/validation screenshots were inspected.
+The matching baseline loaded `dd698b89b23f20b625c31f68298fd201045b7304`
+and recorded 20 characterization results at both widths, reproducing isolated
+transfer editing and unreviewed backdated writes. Those observations are not
+acceptance. Evidence remains outside Git under
+`D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-ledger-recovery/{before,after}`.
+
+The local mutex-protected runner is
 `admin/e2e/finance-mock/post-fix/ledger-integrity-verify.ps1 -Mode before|after`.
 Its fixture reuses the shared immutable-source server rather than introducing
 another baseline loader.
