@@ -269,3 +269,18 @@ Gradle tasks). These are compilation and boundary evidence, not installed Back
 or authenticated acceptance. A subsequent iOS presentation fence also prevents
 a queued external-display disconnect from reopening Browser after the person
 has returned to Nessie.
+
+At e364e06876 the full Release simulator app built, installed in place under
+`com.unlikeotherai.nessie` and loaded its accepted admin release on the existing
+iPad simulator (iOS 26.5). The page retained the real `https://app.nessie.works`
+origin and `/login` route; both document-cache and native-browser capabilities
+were present. The actual update dialog Cancel action, WebView reload and process
+termination/relaunch retained selected release
+`7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3`,
+with no update dialog after refusal. Native diagnostics used only origin, route,
+release IDs and capability flags; no credentials were read. The app was signed
+out. Native offline network blocking, grant authentication and Browser navigation
+remain unverified. The earlier failed startup candidate had a stale local-fixture
+URL compiled into its bundle. The verified rebuild used an explicit Xcode
+`EXPO_PUBLIC_ADMIN_URL` setting and task-specific Metro temporary directory, and
+the emitted configuration was checked before installation.
