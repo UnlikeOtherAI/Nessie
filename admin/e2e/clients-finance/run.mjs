@@ -48,7 +48,7 @@ try {
       evidence.push({ width, name, url: page.url() })
     }
     try {
-      await mainJourney({ page, fixture, adminUrl, take })
+      await mainJourney({ page, fixture, adminUrl, take, width })
       await failureJourney({ page, fixture, adminUrl, take })
       await freshnessJourney({ page, fixture, adminUrl, take })
       fixture.setLong(true)

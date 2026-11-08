@@ -15,9 +15,11 @@ const clickDoorway = async page => {
   await page.getByRole('link', { name: 'Choose a real client', exact: true }).click()
 }
 
-export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
+export const mainJourney = async ({ page, fixture, adminUrl, take, width }) => {
   await page.goto(adminUrl + '/finance')
-  await page.locator('[data-finance-live="home"]').getByText('Choose a real client', { exact: true }).waitFor()
+  // The phone root is its navigation list; desktop also presents the home body.
+  if (width === 390) await page.getByRole('link', { name: 'Choose a real client', exact: true }).waitFor()
+  else await page.locator('[data-finance-live="home"]').getByText('Choose a real client', { exact: true }).waitFor()
   const demoOverview = page.getByRole('link', { name: 'Overview', exact: true })
   if (await demoOverview.isVisible()) assert.equal(await demoOverview.getAttribute('aria-current'), null)
   await take('finance-home-menu')
