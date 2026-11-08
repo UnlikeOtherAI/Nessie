@@ -36,6 +36,8 @@ try {
     const field = name => (base ? page : page.locator('[data-finance-task]').last())
       .getByLabel(name, { exact: true })
     const wait = async id => {
+      await page.waitForFunction(id => document.querySelector('main[data-pathname]')?.getAttribute('data-pathname')
+        === `/finance/${id}`, id)
       await screen(id).waitFor()
       await screen(id).getByText('Loading page…', { exact: true }).waitFor({ state: 'hidden' })
       await page.evaluate(() => document.fonts.ready)
