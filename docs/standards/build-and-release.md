@@ -361,9 +361,14 @@ identity and publishing workflow. Generated frameworks live under Cargo output
 and ignored desktop staging paths, and never enter Git. Cargo watches tracked
 SDK source and its Git revision, excluding generated build trees.
 
-Native SDK preparation retains its complete output in `OUT_DIR/kelpie/build.log`.
-If preparation fails, Cargo also prints the last 80 lines in its error output,
-so CI exposes the underlying toolchain, download or compilation error.
+Windows SDK compilation uses the short, ignored `.artifacts/k` directory inside
+the owning worktree. Cargo debug and release builds reuse that tree instead of
+nesting CEF below their hashed `OUT_DIR`: a pinned CEF wrapper source reached
+260 characters in the CI release path and MSVC could not open it.
+
+Complete SDK logs stay in `.artifacts/k/build.log` on Windows and
+`OUT_DIR/kelpie/build.log` on Apple. If preparation fails, Cargo also prints the
+last 80 lines, exposing the underlying toolchain, download or compilation error.
 
 This integration is still being verified; these build inputs do not establish
 installed native browser flows or App Store acceptance.

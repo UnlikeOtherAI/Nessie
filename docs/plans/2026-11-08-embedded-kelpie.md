@@ -416,3 +416,10 @@ The full automatic Windows preparation passed on Maxis from the same revision,
 including a fresh pinned CEF download, wrapper/runtime compilation and staging.
 The CI-specific cause remains unresolved. Cargo now exposes the last 80 log
 lines on native SDK preparation failures while retaining the complete log.
+
+The 15ef6a46 CI diagnostics identified the release-only failure: the pinned CEF
+wrapper source path is exactly 260 characters below Cargo’s release `OUT_DIR`,
+while its debug equivalent is 258. MSVC reports C1083 for that release path.
+Windows SDK preparation now uses the short ignored `.artifacts/k` directory in
+the owning worktree, shared by that worktree’s debug and release builds. Apple
+SDK output paths and the pinned CEF source, sandbox and runtime checks are unchanged.

@@ -122,8 +122,9 @@ fn prepare_windows(manifest: &Path) {
         .canonicalize()
         .expect("repository root");
     let root = windows_shell_path(&root);
-    let out =
-        PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output directory")).join("kelpie");
+    // MSVC still rejects CEF source paths at MAX_PATH; Cargo release OUT_DIR adds
+    // enough nesting to hit that limit even in the short GitHub runner checkout.
+    let out = root.join(".artifacts/k");
     fs::create_dir_all(&out).expect("create native browser build output");
     for file in [
         "native/kelpie/windows",
