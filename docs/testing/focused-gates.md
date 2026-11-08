@@ -991,4 +991,9 @@ Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
 
+## Executor AI connections and owner confirmation
+
+See [Executor AI connection and owner-confirmation checks](focused-gates/executor-ai-connections.md)
+for public executor, shared console and API owner-recovery verification.
+
 [Popover outside-press checks](popover-dismiss.md) cover mouse and touch dismissal, nested menus, search, history and dialog ownership.

@@ -360,3 +360,16 @@ reports whether the connection has private-owner session access; shared
 connections do not collect existing conversation metadata. Explicit owner
 queries refresh the provider inventory. A missing or expired heartbeat receipt
 stops channel delivery. Disabling the local switch takes effect immediately.
+
+### Owner confirmation after a UOA token change
+
+A paired computer retains the owner proof used when it was connected. A fresh
+UOA login can advance the owner’s token version while that retained proof still
+looks unexpired locally. The Computers detail now exposes Confirm owner when
+the admitted viewer is the same subject, organisation and team with a newer
+token version. Only the pairing owner’s explicit confirmation captures the new
+proof; reading computer details never refreshes it. The tray’s team-name refusal
+points to this recovery and retries the authoritative name lookup afterward.
+
+The shared console’s AI tab and multiple local ChatGPT/model-server connections
+are described in `executor/docs/local-ai-connections.md`.

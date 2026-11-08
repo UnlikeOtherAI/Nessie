@@ -308,7 +308,8 @@ export const registerExecutorRoutes = (
     const proofRow = found.executor.pairedByViewer
       ? await prisma.executor.findUnique({ where: { id: executorId },
         select: { organizationId: true, pairingUoaIdentity: true } }) : null
-    const ownerConfirmationNeeded = proofRow ? await executorOwnerConfirmationNeeded(prisma, proofRow) : false
+    const ownerConfirmationNeeded = proofRow
+      ? await executorOwnerConfirmationNeeded(prisma, proofRow, actorContext.actionContext.uoaIdentity) : false
     return createApiResponse(ExecutorRecordSchema.parse({
       ...found.executor, ...(ownerConfirmationNeeded ? { ownerConfirmationNeeded } : {}),
     }))
