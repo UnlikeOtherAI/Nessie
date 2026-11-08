@@ -19,7 +19,6 @@ const effects: Record<string, { kind: 'save' | 'discard' | 'clear'; scope: strin
 }
 
 export const applyMockFormAction = (current: MockFormState, nodeId?: string): MockFormState => {
-  if (nodeId === 'button_1747') return { ...current, fields: { ...current.savedFields } }
   const effect = nodeId ? effects[nodeId] : undefined
   if (!effect) return current
   const scoped = (record: Record<string, string>, inside: boolean) => Object.fromEntries(

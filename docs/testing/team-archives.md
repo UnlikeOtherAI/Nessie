@@ -1,7 +1,8 @@
 # Team archive
 
-**Admin → Advanced → Danger** is the final Advanced destination, in the danger
-colour. A signed-in organisation owner or administrator can delete the selected
+**Admin → Advanced → Danger** is a tab alongside the tool views. Only an admin
+of the selected team or organisation sees it; organisation owners retain access.
+An organisation owner/admin can delete the selected
 team through two confirmations: **Are you sure?** and **Are you really really
 sure?!**. This archives the shared UOA team across every connected product.
 Permanent deletion is held. No erasure job or purge timer is created.
@@ -14,9 +15,10 @@ fresh assertion of the exact selected organisation and team. It stores no
 second team lifecycle or membership authority. Backend-only and MCP agent
 credentials cannot initiate the human confirmation flow.
 
-Danger has the shared page assistant's parameter-free route identity. That
-registration grants no archive authority; mutation still requires the person's
-exact-team session. The signed-out receipt has no authenticated helper route.
+Danger uses `/admin/advanced/tools?source=danger`. Its standalone route is
+removed. The tab's display verdict comes from `GET /api/teams/:teamId/archive/access`;
+both archive mutations independently recheck live UOA organisation administration
+and exact-team session authority. The signed-out receipt has no authenticated helper route.
 
 The upstream contract is
 [`UnlikeOtherAuthenticator`'s shared team archive](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/blob/main/Docs/Auth/team-archive.md):
@@ -102,8 +104,8 @@ or installation is required for these API/admin changes.
 The admin archive gate also checks destination visibility, route catalogues,
 standalone-window composition and the page-assistant route allowlist.
 
-The explicit development fixture runs the real Danger page, Advanced destination
-registry, tenant gate and receipt page against fixture authority:
+The explicit development fixture runs the real Danger tab, tenant gate and
+receipt page against fixture authority:
 
 ```powershell
 pnpm exec turbo run build --filter=@nessie/executor-protocol --concurrency=1
@@ -117,6 +119,8 @@ It refuses an occupied server, checks `@vite/client`, runs headless Chromium at
 double-click protection, refusal, processing, session retirement, reload,
 automatic receipt recovery, stable retry IDs and return to sign-in. Provider
 effects are fixtures, not real billing or production product sessions.
+Use `TEAM_DANGER_LANGUAGES=en-GB` for a focused language run and
+`TEAM_DANGER_CAPTURE_SCREENSHOTS=0` when unchanged dialogs need no captures.
 
 Screenshots stay outside the checkout at `~/.nessie/testing/team-danger`, or
 `TEAM_DANGER_SCREENSHOTS`. Pair Advanced navigation with the actual base revision

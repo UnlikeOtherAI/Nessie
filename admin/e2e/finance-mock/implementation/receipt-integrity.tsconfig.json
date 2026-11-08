@@ -1,0 +1,23 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "baseUrl": "../../../..",
+    "paths": {
+      "@nessie/client-core": ["packages/client-core/src/index.ts"],
+      "@nessie/schemas": ["packages/schemas/src/index.ts"],
+      "@nessie/schemas/*": ["packages/schemas/src/*"],
+      "@nessie/screen-bar": ["packages/screen-bar/src/index.ts"],
+      "@nessie/site-agent-browser": ["packages/site-agent-browser/src/index.ts"],
+      "@nessie/executor-protocol": ["executor/packages/protocol/src/index.ts"],
+      "@nessie/executor-protocol/*": ["executor/packages/protocol/src/*"],
+      "@unlikeotherai/billing-statement-protocol": ["packages/billing-statement-protocol/src/index.ts"]
+    }
+  },
+  "include": [
+    "../../../src/vite-env.d.ts",
+    "../../../src/pages/FinancePage.tsx",
+    "../../../src/components/features/finance/FinanceMockScreen.tsx",
+    "../../../test/finance-session-receipt-integrity.test.ts"
+  ]
+}

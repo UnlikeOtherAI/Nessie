@@ -1,3 +1,4 @@
+import { requireSuperAdmin as requirePlatformSuperAdmin } from './super-admin.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
@@ -230,27 +231,8 @@ export const createServerContext = () => {
    * human actor whose `users.super_admin` is set; otherwise sends 403/401 and
    * returns false.
    */
-  const requireSuperAdmin = async (
-    actorContext: AuthorizedActionContext,
-    reply: FastifyReply,
-  ): Promise<boolean> => {
-    if (actorContext.actor.actorType !== 'user') {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Super-admin access required')
-      return false
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: actorContext.actor.actorId },
-      select: { superAdmin: true },
-    })
-
-    if (user?.superAdmin) {
-      return true
-    }
-
-    sendApiError(reply, 403, 'FORBIDDEN', 'Super-admin access required')
-    return false
-  }
+  const requireSuperAdmin = (actorContext: AuthorizedActionContext, reply: FastifyReply): Promise<boolean> =>
+    requirePlatformSuperAdmin(prisma, actorContext, reply)
 
   // Validate a client-supplied membership role against the allowed vocabulary,
   // defaulting to 'member' when omitted. Returns null for an unknown role so the

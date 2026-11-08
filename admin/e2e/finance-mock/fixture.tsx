@@ -10,9 +10,12 @@ import { retireTeamContent } from '../../src/lib/team-content-context'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { FinanceSharedAssistant, assistantClient } from './shared-assistant'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
 import '../../src/styles.css'
 
 const params = new URLSearchParams(location.search)
+const localLanguageSession = { me: null, token: null, sessionMode: 'local' } as unknown as AuthSessionContextValue
 const screen = params.get('screen') ?? 'overview'
 Object.assign(window, { __financeFixtureRetireTeam: retireTeamContent })
 const Fixture = () => {
@@ -24,7 +27,8 @@ const Fixture = () => {
       {phone ? <PhoneContextualRoot><FinanceSidebarNav /></PhoneContextualRoot> : <FinanceSidebarNav />}
     </div>
     <main className={`${menuOnly ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 flex-col`} data-pathname={pathname}>
-      <Routes><Route path="/finance/:screen" element={<FinancePage />} /><Route path="*" element={<FinancePage />} /></Routes>
+      <Routes><Route path="/finance/:screen" element={<FinancePage allowCatalog />} />
+        <Route path="*" element={<FinancePage allowCatalog />} /></Routes>
     </main>
   </div>
 }
@@ -39,6 +43,8 @@ void initializeLocalization().then(() => createRoot(root).render(
 <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
   <ApiClientProvider client={params.get('assistant') === '1' ? assistantClient
     : createApiClient({ baseUrl: '', token: 'finance-mock-fixture' })}>
-    <RouterProvider router={router} />
+    <AuthSessionContext.Provider value={localLanguageSession}><LocalizationProvider>
+      <RouterProvider router={router} />
+    </LocalizationProvider></AuthSessionContext.Provider>
   </ApiClientProvider>
 </QueryClientProvider>))

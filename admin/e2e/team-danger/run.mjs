@@ -17,18 +17,21 @@ process.env.NESSIE_UI_CATALOG_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false, env: { VITE_NESSIE_TEAM_DANGER_FIXTURE: '1' } })
 let browser
 const errors = []
+const languages = process.env.TEAM_DANGER_LANGUAGES?.split(',') ?? ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+let activePage
 try {
   assert((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'), 'Expected this checkout’s Vite server')
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'en-GB',
       reducedMotion: 'reduce', hasTouch: width === 390 })
+    activePage = page
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     page.on('requestfailed', (request) => console.error(`${request.url()}: ${request.failure()?.errorText}`))
     const open = async (state = 'ready', language = 'en-GB') => {
       await page.goto(`${ADMIN_URL}/e2e/team-danger/index.html?state=${state}&language=${language}`)
-      try { await page.locator('a[href="/admin/advanced/danger"]').click({ timeout: 60_000 }) } catch (error) {
+      try { await page.locator('a[href="/admin/advanced/tools?source=danger"]').click({ timeout: 60_000 }) } catch (error) {
         await page.screenshot({ path: path.join(output, `blocked-${width}.png`), fullPage: true })
         console.error((await page.locator('body').innerText()).slice(0, 2000))
         console.error(server.output().slice(-3000))
@@ -37,6 +40,7 @@ try {
       await page.getByTestId('team-danger-delete').waitFor()
     }
     const screenshot = async (state) => {
+      if (process.env.TEAM_DANGER_CAPTURE_SCREENSHOTS === '0') return
       await page.waitForFunction(() => document.documentElement.dataset.appearance === 'ready'
         && document.documentElement.dataset.theme === 'daylight')
       return page.screenshot({ path: path.join(output, `${state}-${width}.png`),
@@ -103,7 +107,7 @@ try {
     await page.evaluate(() => window.teamDangerFixture.release())
     await page.getByRole('heading', { name: 'Design Studio is archived' }).waitFor()
     assert.equal(await calls(), 1)
-    for (const language of ['en-US', 'cs', 'de', 'fr', 'it', 'es']) {
+    for (const language of languages.filter(language => language !== 'en-GB')) {
       await open('ready', language)
       await screenshot(`danger-${language}`)
       await page.getByTestId('team-danger-delete').click()
@@ -127,7 +131,7 @@ try {
       })
       assert(fits, `${language}: translated actions must fit inside the dialog content`)
     }
-    for (const language of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) for (const state of [
+    for (const language of languages) for (const state of [
       'ready', 'pending', 'failed', ...(language === 'en-GB' ? ['receipt-failed'] : []),
     ]) {
       console.log(`Checking signed-out receipt: ${width}px, ${language}, ${state}`)
@@ -135,10 +139,9 @@ try {
       const doneTitle = copy.doneTitle.replaceAll('{{team}}', 'Design Studio')
       const localeSuffix = language === 'en-GB' ? '' : `-${language}`
       await page.goto(`${ADMIN_URL}/e2e/team-danger/index.html?flow=integration&state=${state}&language=${language}`)
-      const danger = page.locator('a[href="/admin/advanced/danger"]')
+      const danger = page.locator('a[href="/admin/advanced/tools?source=danger"]')
       await danger.waitFor()
       if (state === 'ready' && language === 'en-GB') {
-        assert.equal(await danger.locator('span[class*="--danger"]').evaluate(node => getComputedStyle(node).color), 'rgb(220, 38, 38)')
         await screenshot('advanced-navigation')
       }
       await danger.click()
@@ -188,6 +191,13 @@ try {
     await page.close()
   }
   assert.deepEqual(errors, [])
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ path: path.join(output, 'failure.png'), fullPage: true })
+    console.error(await activePage.locator('body').innerText())
+    console.error(await activePage.evaluate(() => JSON.stringify(window.teamDangerFixture)))
+  }
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(server)
