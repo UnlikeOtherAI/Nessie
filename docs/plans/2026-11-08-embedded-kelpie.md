@@ -123,3 +123,19 @@ Every replacement grant receives that check as well. An asserted subject or
 decoded JWT alone cannot select another person's local browser profile. The
 account transport is injected in contract tests; production has one fixed HTTPS
 transport with no renderer-controlled endpoint or authentication override.
+
+The Android Expo module now binds a private :kelpie service and presents the
+SDK’s complete browser Activity. Only a verified UOA subject selects its files,
+preferences and WebView profile. Closing or retiring the browser terminates that
+SDK process; a later person starts with fresh in-memory SDK state. Grants cross
+private same-UID Binder IPC, remain in memory and renew through the current main
+document. Android 28, a 64-bit process and WebView MULTI_PROFILE are prerequisites;
+older Nessie devices keep the existing app without advertising this capability.
+The SDK has its own Gradle included build so its Compose compiler stays scoped.
+At 4e606c60, the independent SDK build, Kotlin lint and unit tests passed on Maxis.
+The Expo adapter and installed Android flow are still being verified.
+
+On dictator at 7b939f67, the full NessieKelpie.framework build and the native
+owner/replacement/retirement/document checks passed. The production Tauri library
+also passed cargo check with the Store feature/configuration. A running, signed
+Nessie bundle and its browser/account flows remain to be checked.
