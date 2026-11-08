@@ -5,11 +5,27 @@ import { UoaBillingError, type UoaBillingClientDeps } from '../services/uoa-bill
 import { billingPresentation, sendBillingError } from './billing-request.js'
 import { StatementQuerySchema } from './billing-request-schemas.js'
 import type { RouteDeps } from './types.js'
+import { getUoaBillingTeamOverview } from '../services/uoa-billing-authority.js'
 import { reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneration } from '../services/uoa-billing-alerts.js'
 
 export const registerBillingOrganisationRoutes = (
   app: FastifyInstance, deps: RouteDeps, upstream: UoaBillingClientDeps = {},
 ): void => {
+  app.get('/api/billing/team-overview', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const query = parseInput(StatementQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    try {
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await getUoaBillingTeamOverview(deps.prisma, actor, query.month,
+        { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }))
+    } catch (error) {
+      const response = sendBillingError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
   app.get('/api/billing/overview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply

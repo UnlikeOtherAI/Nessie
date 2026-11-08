@@ -47,7 +47,7 @@ try {
           capabilityReads += 1
           return unavailable ? route.fulfill({ status: 503, json: { error: {
             code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'UnlikeOtherAI billing rejected the request with status 503.',
-          } } }) : json({ canManageBilling: true, canReadStatement: true, scope })
+          } } }) : json({ canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope })
         }
         if (path.startsWith('/api/billing/')) downstream.push(path)
         if (path === '/api/billing/overview') return json(overview)

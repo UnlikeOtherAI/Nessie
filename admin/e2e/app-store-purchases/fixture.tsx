@@ -86,7 +86,7 @@ overview.sections.funding = { state: 'confirmed', message: 'Organisation funding
   automatic_top_up: credit.automatic_top_up, conversion: credit.conversion,
 } }
 const responses: Record<string, unknown> = {
-  '/api/billing/capability': { canManageBilling: true, canReadStatement: true, scope },
+  '/api/billing/capability': { canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope },
   '/api/billing/credits': billingCreditsV1ConformanceFixture,
   '/api/billing/recurring-addons': addons,
   '/api/billing/statement': statement,

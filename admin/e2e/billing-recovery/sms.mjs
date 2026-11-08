@@ -48,7 +48,7 @@ const createCase = async (locale, canManage, width) => {
     const json = (data) => route.fulfill({ json: { data } })
     const refused = (status, code) => route.fulfill({ status, json: { error: { code, message: 'Private diagnostic' } } })
     if (url.pathname === '/api/billing/capability') return state.capabilityError ? refused(503, 'UNAVAILABLE')
-      : json({ canManageBilling: canManage, canReadStatement: canManage, scope: {
+      : json({ canManageBilling: canManage, canReadTeamUsage: false, canReadStatement: canManage, scope: {
         organisationId: base.ids.mailbox, teamId: base.ids.team, tokenVersion: 1, userId: base.ids.user,
       } })
     if (url.pathname === '/api/billing/credits/funding-request') {

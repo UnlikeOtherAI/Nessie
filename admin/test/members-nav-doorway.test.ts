@@ -25,6 +25,14 @@ const navItem = (path: string) => {
 }
 
 const peopleItem = () => navItem('/admin/people')
+
+test('UOA team readers reach the billing home without organisation management authority', () => {
+  const reader = viewer({ isUoaSession: true, canReadTeamUsage: true, canManageBilling: false })
+  assert.equal(isAdminNavItemVisible(navItem('/admin/billing'), reader), true)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/billing'), viewer({ isAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/usage'), reader), false)
+})
+
 const peopleGroup = () => {
   const group = ADMIN_NAV.find((entry) => entry.id === 'people')
   assert.ok(group, 'no People nav group')

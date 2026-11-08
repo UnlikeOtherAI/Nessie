@@ -179,7 +179,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     // The Admin sidebar reads billing capability as it mounts, so any walk
     // through /admin races it; answer with no billing authority at all.
     if (pathname === '/api/billing/capability') return {
-      canManageBilling: false, canReadStatement: false,
+      canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
       scope: { organisationId: ids.organization, teamId: ids.team, tokenVersion: 0, userId: ids.user },
     }
     return undefined

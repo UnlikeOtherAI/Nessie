@@ -33,7 +33,7 @@ export const verifyAuthorityRecovery = async ({ browser, device, width, output, 
         const json = (data) => route.fulfill({ json: { data } })
         if (path === '/api/billing/capability') {
           capabilityReads += 1
-          return json({ canManageBilling: manager, canReadStatement: manager,
+          return json({ canManageBilling: manager, canReadTeamUsage: false, canReadStatement: manager,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
         }
         if (path.startsWith('/api/billing/')) reads.push(path)

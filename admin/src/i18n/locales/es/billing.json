@@ -422,5 +422,14 @@
     "unavailable": "No se pudo cargar la facturación de la organización. Vuelve a intentarlo.",
     "attentionUnavailable": "No se pudieron comprobar las notificaciones de facturación. Abre la facturación para consultar el saldo actual y las opciones de pago.",
     "history": "Historial de facturación"
+  },
+  "teamUsage": {
+    "unavailable": "No se pudo cargar el uso del equipo. Inténtalo de nuevo.",
+    "title": "Uso del equipo",
+    "activity": "Actividad registrada",
+    "recorded": "Consumo de créditos registrado",
+    "waived": "Consumo exonerado",
+    "retained": "Historial conservado de créditos del equipo",
+    "empty": "No hay registros para este período."
   }
 }

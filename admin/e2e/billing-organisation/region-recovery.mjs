@@ -25,7 +25,8 @@ export const verifyRegionRecovery = async ({ browser, device, width, output, cre
     await context.route('**/api/**', async route => {
       const request = route.request(), path = new URL(request.url()).pathname
       const json = data => route.fulfill({ json: { data } })
-      if (path === '/api/billing/capability') return json({ canManageBilling: true, canReadStatement: true,
+      if (path === '/api/billing/capability') return json({ canManageBilling: true,
+        canReadTeamUsage: false, canReadStatement: true,
         scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
       if (path === '/api/billing/region') {
         if (request.method() === 'POST') {

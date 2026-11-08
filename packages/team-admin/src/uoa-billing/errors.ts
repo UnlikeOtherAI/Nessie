@@ -1,5 +1,5 @@
 import { BILLING_CONTEXT_ERROR_CODES, BILLING_CREDITS_TOP_UP_PATH,
-  BILLING_CUSTOMER_INVOICES_LIST_PATH } from '@unlikeotherai/billing-statement-protocol'
+  BILLING_CUSTOMER_INVOICES_LIST_PATH, BILLING_TEAM_OVERVIEW_PATH } from '@unlikeotherai/billing-statement-protocol'
 
 /** UnlikeOtherAI billing's refusals as Nessie relays them: a code of a closed vocabulary and a safe status. */
 export class UoaBillingError extends Error {
@@ -17,6 +17,7 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_UPSTREAM_REJECTED'
       | (typeof BILLING_CONTEXT_ERROR_CODES)[number]
       | 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
+      | 'BILLING_TEAM_ACCESS_REQUIRED'
       // UOA's own refusal of an SMS or billing-region action, relayed by its code
       // (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`, `BILLING_REGION_REQUIRED`, `BILLING_ORG_MANAGER_REQUIRED`).
       | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED'
@@ -68,6 +69,11 @@ const readCode = async (response: Response): Promise<string | undefined> => {
  * be billed") rather than that billing said no. Session renewal and permission keep their own codes.
  */
 export const uoaBillingRefusal = async (response: Response, path: string): Promise<UoaBillingError> => {
+  if (response.status === 403 && path === BILLING_TEAM_OVERVIEW_PATH
+    && await readCode(response) === 'BILLING_TEAM_ACCESS_REQUIRED') {
+    return new UoaBillingError('BILLING_TEAM_ACCESS_REQUIRED',
+      'UnlikeOtherAI requires access to this selected team.', 403)
+  }
   if (response.status === 402 && path.startsWith('/billing/v1/voice/')) {
     const value = await readUoaBillingJson(response) as Record<string, unknown> | null
     if (value && typeof value === 'object' && !Array.isArray(value)

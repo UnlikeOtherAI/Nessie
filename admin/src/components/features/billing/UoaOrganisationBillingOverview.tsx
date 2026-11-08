@@ -1,6 +1,6 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BillingOrganisationSectionV1, BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useUoaOrganisationBilling } from '../../../facades/billing/organisation'
 import { isAppStoreApp } from '../../../lib/app-store-app'
 import { QueryState } from '../../shared/QueryState'
@@ -11,6 +11,7 @@ import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingSubscriptionControls } from './UoaBillingSubscriptionControls'
 import { UoaBillingRecurringAddonsPanel } from './UoaBillingRecurringAddonsPanel'
 import { BillingSupportLink } from './BillingSupportLink'
+import { BillingReadSection } from './BillingReadSection'
 
 const Funding = ({ data }: { data: BillingOrganisationFundingV1 }) => {
   const { t } = useTranslation('billing')
@@ -33,23 +34,6 @@ const Funding = ({ data }: { data: BillingOrganisationFundingV1 }) => {
   </section>
 }
 
-const OverviewSection = <T,>({ title, section, retry, refreshing, children }: {
-  title: string
-  section: BillingOrganisationSectionV1<T>
-  retry: () => void
-  refreshing: boolean
-  children: (data: T) => ReactNode
-}) => {
-  const { t } = useTranslation('billing')
-  if (section.state === 'confirmed') return <>{children(section.data)}</>
-  return <section className="grid gap-2" role={section.state === 'unavailable' ? 'alert' : 'status'}>
-    <h2 className="admin-section-heading">{title}</h2>
-    <p className="text-sm text-[color:var(--tx2)]">{section.message}</p>
-    {section.state === 'unavailable' && <button className="admin-button admin-button-secondary justify-self-start"
-      disabled={refreshing} onClick={retry} type="button">{t('cycles.retry')}</button>}
-  </section>
-}
-
 export const UoaOrganisationBillingOverview = () => {
   const { t, i18n } = useTranslation('billing')
   const overview = useUoaOrganisationBilling()
@@ -65,7 +49,7 @@ export const UoaOrganisationBillingOverview = () => {
         {t(`overview.${data.financial_scope.mode}`)} · {t('overview.organisation')}
       </p>
       <div className="grid min-w-0 grid-cols-1 gap-8 md:grid-cols-2">
-        <OverviewSection title={t('overview.billToday')} section={data.sections.accrued_bill} {...status}>
+        <BillingReadSection title={t('overview.billToday')} section={data.sections.accrued_bill} {...status}>
           {(bill) => <section className="grid content-start gap-2" data-testid="accrued-bill">
             <h2 className="admin-section-heading">{t('overview.billToday')}</h2>
             {bill.totals.length === 0 ? <p>{t('statement.totalUnavailable')}</p>
@@ -80,8 +64,8 @@ export const UoaOrganisationBillingOverview = () => {
               </li>)}
             </ul>}
           </section>}
-        </OverviewSection>
-        <OverviewSection title={t('credits.balance')} section={data.sections.credits} {...status}>
+        </BillingReadSection>
+        <BillingReadSection title={t('credits.balance')} section={data.sections.credits} {...status}>
           {(credits) => <section className="grid content-start gap-2">
             <h2 className="admin-section-heading">{t('credits.balance')}</h2>
             <p className="text-[28px] font-semibold tracking-tight" data-testid="remaining-credits">
@@ -96,7 +80,7 @@ export const UoaOrganisationBillingOverview = () => {
               {credits.billing_status.message}
             </p>}
           </section>}
-        </OverviewSection>
+        </BillingReadSection>
       </div>
       {data.sections.attention?.state === 'confirmed' && data.sections.attention.data.length > 0 && (
         <Notice data-testid="billing-credit-attention" role="status" tone="warning">
@@ -107,14 +91,14 @@ export const UoaOrganisationBillingOverview = () => {
           </ul>
         </Notice>
       )}
-      <OverviewSection title={t('credits.buyCredits')} section={data.sections.funding} {...status}>
+      <BillingReadSection title={t('credits.buyCredits')} section={data.sections.funding} {...status}>
         {(funding) => <Funding data={funding} />}
-      </OverviewSection>
-      <OverviewSection title={t('statement.yourPlan')} section={data.sections.subscription} {...status}>
+      </BillingReadSection>
+      <BillingReadSection title={t('statement.yourPlan')} section={data.sections.subscription} {...status}>
         {(subscription) => <UoaBillingSubscriptionControls subscription={subscription} />}
-      </OverviewSection>
+      </BillingReadSection>
       <UoaBillingRecurringAddonsPanel financialScope={data.financial_scope} />
-      <OverviewSection title={t('overview.history')} section={data.sections.history} {...status}>
+      <BillingReadSection title={t('overview.history')} section={data.sections.history} {...status}>
         {(history) => <SettingsGroup title={t('overview.history')}>
           <SettingsLinkRow title={t('cycles.view')} to={`/admin/billing/cycles?billing_mode=${data.financial_scope.mode}`} />
           <SettingsLinkRow title={t('invoices.view')} to={`/admin/billing/invoices?billing_mode=${data.financial_scope.mode}`} />
@@ -127,7 +111,7 @@ export const UoaOrganisationBillingOverview = () => {
             </Fragment>
           ))}
         </SettingsGroup>}
-      </OverviewSection>
+      </BillingReadSection>
     </div>}
   </QueryState>
 }

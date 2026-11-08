@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { UoaOrganisationBillingOverview } from '../components/features/billing/UoaOrganisationBillingOverview'
+import { UoaTeamUsageOverview } from '../components/features/billing/UoaTeamUsageOverview'
 import { BillingFundingRequest } from '../components/features/billing/BillingFundingRequest'
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
@@ -33,6 +34,7 @@ export const BillingPage = () => {
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
   const canManage = billingCapability.isSuccess && billingCapability.data.canManageBilling
+  const canReadTeam = billingCapability.isSuccess && billingCapability.data.canReadTeamUsage === true
   // A return from UOA prompts verification; its URL does not prove payment. The intent
   // (docs/navigation/overview.md §8), so the notice shows for this visit and a
   // refresh or Back lands on the plain address without re-announcing it.
@@ -68,7 +70,7 @@ export const BillingPage = () => {
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={t('page.creditsAndBillingTitle')} />
+      <ScreenHeader title={t(canReadTeam ? 'teamUsage.title' : 'page.creditsAndBillingTitle')} />
 
       <PageBody>
         <QueryState query={billingCapability} errorLabel={t('recovery.unavailable')} loadingLabel={t('credits.loading')}>
@@ -119,7 +121,7 @@ export const BillingPage = () => {
             {t('region.title')}: {t(`region.names.${regionView.region}`)} · {regionView.currency}
           </p>}
           <UoaOrganisationBillingOverview />
-          </> : <div className="grid justify-items-start gap-3">
+          </> : canReadTeam ? <UoaTeamUsageOverview /> : <div className="grid justify-items-start gap-3">
             <p role="alert">{t('overview.managerOnly')}</p>
             <BillingFundingRequest primary />
           </div>}

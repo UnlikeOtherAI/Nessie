@@ -21,7 +21,7 @@ const budget = {
 }
 const list = { schema_version: 1, product: 'nessie', organization_id: ids.org,
   team_id: ids.team, budgets: [budget] }
-const capability = { canManageBilling: true, canReadStatement: true,
+const capability = { canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
   scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user } }
 
 /** Wait until the route has recorded `count` budget writes. */
