@@ -137,6 +137,24 @@ try {
       assert.equal(await page.locator('#finance-input_293').inputValue(), '136.00')
       await click('Save changes'); await wait('receipt_saved'); await capture('offline-kept-readback') }
     await start(); await menu('Invoices'); await click('New invoice'); await wait('invoice_new')
+    await field('input_937', '425.00'); await click('Switch team'); await wait('team_switch'); await capture('invoice-switch')
+    await click(base ? 'Save and switch to Retail' : 'Save and continue to Retail')
+    if (base) await wait('invoice_draft')
+    else {
+      await wait('team_other'); await click('Return to Studio'); await menu('Invoices'); await wait('invoices')
+      await page.getByLabel('Search invoices', { exact: true }).fill('INV-015'); await row('INV-015'); await wait('invoice_draft')
+      await screen('invoice_draft').getByText('£570.00', { exact: true }).first().waitFor()
+    }
+    await observe('invoice-switch-readback')
+    await start('saveFailure=once'); await menu('Invoices'); await click('New invoice'); await wait('invoice_new')
+    await field('input_937', 'bad'); await click('Save draft'); await wait('offline'); await capture('invoice-offline')
+    if (!base) {
+      await click('Retry saving'); await wait('offline'); await page.getByRole('alert').waitFor(); await capture('invoice-offline-invalid')
+      await field('input_937', '430.00'); await click('Retry saving'); await wait('invoice_draft')
+      await screen('invoice_draft').getByText('£576.00', { exact: true }).first().waitFor()
+      await observe('invoice-offline-readback')
+    }
+    await start(); await menu('Invoices'); await click('New invoice'); await wait('invoice_new')
     await click('Add invoice line'); await wait('invoice_lines'); await click('Remove Printed handbook')
     await wait('invoice_design_only'); await click('Edit retained Design services'); await wait('invoice_design_edit')
     await field('input_3461', '450.00'); await field('input_3462', '90.00'); await click('Save retained line')
