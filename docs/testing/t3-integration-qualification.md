@@ -13,7 +13,7 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed with original command capture and persisted effect metadata | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `5fe4759931981dfcce7b7475647ff639b730f2032b2d457f6f0cfcbb059fdabc` |
+| Strict original engine build | Passed with accepted preparation lineage | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `89878462d70635375fd17d557cd4b6f660ce17a0c2ebcf292573e2777f5b92c3` |
 | Engine and client focused Turbo suites | 13 engine and 20 client tests passed; zero skips | Original SQLite/history behavior, strict consumers, JSON declaration regression and browser client behavior through public `b75e7d7` |
 | Combined CLI/server compilation | Passed after integration fixes | Engine, protocol, executor and backend prerequisites; final worker/API serial rebuilds passed at the unchanged 5120 MiB limit |
 | Server declaration boundary Turbo suite | 236 passed, zero skips | API and worker exports and transitive declarations; explicit browser-client and billing-protocol mappings |
@@ -32,7 +32,8 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 87 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, scoped launch-command capture and fiber-local persisted effect metadata |
+| Executor runtime Turbo suite | 94 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, persisted effect metadata and accepted initial-run/release relationships |
+| Source-package publication | 11 package-source tests passed, zero skips; real Windows directory-lock recovery passed | Finite rename retries, previous/failed generation retention, rollback failure, provenance binding and real FILE_LIST_DIRECTORY share exclusion; no native executor build or installed custody claim |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
 | Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
@@ -155,6 +156,38 @@ declarations and zero dependency implementations. Focused tests used Turbo
 No backend authority, claim query, native source, migration, secret-read enablement
 or production registration changed. Installed/native/provider flows remain
 unfinished and unclaimed.
+
+Public `8a09ecebc791b28b5133a51ba92c5cbbd9e4f280` observes the original launch's durable initial run after `message.dispatch`
+and its actual preparation-release command before dispatch. Recognition becomes
+available only after successful original release dispatch. The reservation owner
+matches the exact outbox command/thread/start/run against that accepted predecessor;
+different parents, commands, messages or runs refuse terminally. A lookup between
+commit and observation refuses without closing the still-preparing reservation.
+These relationships grant no claim or provider authority. Admission before
+`claimNext`, the real hosts and the post-association writer remain unbound.
+
+The current ten-family replay has 283 extraction and 36 privacy operations,
+SHA-256 `89878462d70635375fd17d557cd4b6f660ce17a0c2ebcf292573e2777f5b92c3`.
+Maxis passed the six-task source/protocol/CLI build, 15 producer/14 privacy/40
+actual-source checks, 13 engine and 94 runtime cases, all with zero skips. The
+composite consumer remains 470 files, 77 contract declarations and zero dependency
+implementations. Relevant logs are
+`.artifacts/qualification/prepared-release-{source-tests,request-tests,final-build,runtime-engine-tests}.log`;
+the initial source-fixture parser failure was corrected before the passing run.
+
+The first combined build completed compilation but Windows denied moving `dist`.
+The publisher now retries only Windows EPERM/EACCES/EBUSY directory renames for
+at most five seconds, preserves complete generations and restores/report failures
+without per-file overwrites. All 11 source-package cases passed, including seven
+new publication cases. The actual Windows interface was then exercised with a
+FILE_LIST_DIRECTORY handle sharing READ only: the real publisher waited for its
+release, completed in 437 ms and retained the old/new contents. Evidence remains
+under `D:/BuildArtifacts/nessie/t3-7a4698a9-verification/package-publication-2df33b01-3a93-49e0-b526-fb910ec3b779`;
+the publisher SHA-256 is `e0c177c7fea7ea19b1140225f1fff0969fd2ad1104b531368c706c8a84d61808`.
+The final full build passed through the same publication path. No process was
+killed and no generation removed to recover it. This verifies build publication,
+not installed execution; no executor native binary, provider or real secret read
+was started. The indexed public pin remains `7bfc`.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector
