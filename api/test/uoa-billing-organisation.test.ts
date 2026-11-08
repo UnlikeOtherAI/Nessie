@@ -22,6 +22,20 @@ test('a held organisation bill preserves independently confirmed credits and fun
   assert.equal('data' in result.sections.accrued_bill, false)
 })
 
+test('strict organisation funding retains source-authorized disable without quotes or collection', async () => {
+  const value = organisationOverview()
+  assert.equal(value.sections.funding.state, 'confirmed')
+  if (value.sections.funding.state !== 'confirmed') throw new Error('expected source funding')
+  const funding = value.sections.funding.data
+  funding.capabilities = { can_top_up: false, can_manage_automatic_top_up: true }
+  funding.collection.stripe_collection_enabled = false
+  funding.funding_policy.offers = []
+  funding.automatic_top_up.options = []
+  assert.equal(funding.automatic_top_up.disable_action?.enabled, true)
+  const result = await read(value)
+  assert.deepEqual(result.sections.funding, value.sections.funding)
+})
+
 test('the overview refuses financial scope, actor, history and held-total contamination', async () => {
   for (const alter of [
     (value: ReturnType<typeof organisationOverview>) => { value.financial_scope.organisation_id = 'another-org' },

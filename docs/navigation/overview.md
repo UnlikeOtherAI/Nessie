@@ -1,5 +1,10 @@
 # Navigation — how it is done
 
+Empty-team recovery uses the existing tenant sign-in doorway with
+`intent=choose-team`; [team hosts](../standards/team-hosts.md) defines its exact
+organisation binding and suppression of old-team restoration. UOA owns creation
+permission and the chooser; this navigation hint grants no session or membership.
+
 This is the standing rulebook for anything that moves a person between
 screens, opens an overlay, or handles Back, in the admin (`admin/`), the
 native shells (`mobile/`, `desktop/`) and the tests that pin them. It was built

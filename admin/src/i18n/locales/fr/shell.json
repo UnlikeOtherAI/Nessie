@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Chargement de l’équipe…",
   "tenantPortal": {
-    "noTeams": "Vous avez ouvert une session, mais vous n’appartenez à aucune équipe de {{name}}. Demandez à une personne de l’organisation de vous inviter.",
+    "noTeams": "Aucune équipe ne vous est accessible dans {{name}}. Si vous gérez cette organisation, créez une équipe pour continuer.",
     "openingTeam": "Ouverture de votre équipe…",
     "addressUnavailable": "Cette adresse ne peut pas être ouverte avec votre session actuelle.",
     "openNessie": "Ouvrir Nessie",
     "tryAgain": "Réessayer",
     "signIn": "Se connecter",
     "signInToOpen": "Connectez-vous pour ouvrir cette équipe dans Nessie.",
-    "openFailed": "Cette équipe n’a pas pu être ouverte. Réessayez dans un instant."
+    "openFailed": "Cette équipe n’a pas pu être ouverte. Réessayez dans un instant.",
+    "chooseOrCreateTeam": "Choisir ou créer une équipe"
   },
   "navigation": {
     "comms": "Clients",

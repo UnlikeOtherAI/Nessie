@@ -57,6 +57,15 @@ replaces independent account/mode tests.
 
 ## Evidence quality
 
+A production SELECT-only count on deployed `2694c808` at
+`2026-11-08T03:08:04.070Z` found eight retained Sandbox team wallets across six
+organisations: four had positive balances across three organisations, two had
+consent pointers, and two had a non-DISABLED state. The two LIVE team wallets
+both had zero balances and no consent pointers. Pointer/state counts do not
+establish consent validity. No IDs or money values were disclosed. The temporary
+read-only job was removed after saving the sanitized evidence outside worktrees.
+This measures exposure; it grants no disposition or rollout authority.
+
 Capture failed capability before retrying, and save recovery separately. Include
 both an ordinary member and a local owner refused by UOA. On phones scroll to
 the state being demonstrated and wait for route arrival opacity to reach one.
