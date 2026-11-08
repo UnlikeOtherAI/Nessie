@@ -5,6 +5,8 @@ export type FinanceTaskRoute = {
   kind: 'dialog'; home: string; dismissId?: string; review: string
   /** A picker can close without applying the workflow command attached to its authored Back target. */
   dismissWithoutCommand?: boolean
+  /** An acknowledgement or explicit recovery return follows its declared destination. */
+  dismissToDestination?: boolean
 }
 export type FinanceRoutePresentation = FinanceTaskRoute | { kind: 'page'; review: string }
 
@@ -23,7 +25,8 @@ export const financeTaskRoutes: Readonly<Record<string, FinanceTaskRoute>> = {
   receipt_filters: { kind: 'dialog', home: 'receipts', review: 'L02' },
   receipt_delete: { kind: 'dialog', home: 'receipt_edit_ready', dismissId: 'button_394', review: 'L02' },
   unsaved_receipt: { kind: 'dialog', home: 'receipt_review', dismissId: 'button_444', review: 'L02' },
-  receipt_saved: { kind: 'dialog', home: 'receipt_review', dismissId: 'button_346', review: 'L02' },
+  receipt_saved: { kind: 'dialog', home: 'receipt_review', dismissId: 'button_346',
+    dismissToDestination: true, review: 'L02' },
   receipt_deleted: { kind: 'dialog', home: 'receipts', dismissId: 'button_397', review: 'L02' },
   receipt_line_new: { kind: 'dialog', home: 'receipt_lines', dismissId: 'button_343', review: 'L03' },
   receipt_precision_error: { kind: 'dialog', home: 'receipt_jpy', review: 'L03' },
@@ -76,7 +79,8 @@ export const financeTaskRoutes: Readonly<Record<string, FinanceTaskRoute>> = {
   reconcile_ready: { kind: 'dialog', home: 'reconcile_match', review: 'L12' },
   reconcile_card_ready: { kind: 'dialog', home: 'reconcile_card', review: 'L12' },
   reconcile_eur_ready: { kind: 'dialog', home: 'reconcile_eur', review: 'L12' },
-  reconcile_reopen: { kind: 'dialog', home: 'statement', dismissId: 'button_904', review: 'L12' },
+  reconcile_reopen: { kind: 'dialog', home: 'statement', dismissId: 'button_904',
+    dismissToDestination: true, review: 'L12' },
   invoice_filters: { kind: 'dialog', home: 'invoices', review: 'L13' },
   invoice_line_removed: { kind: 'dialog', home: 'invoice_lines', review: 'L13' },
   invoice_design_issue: { kind: 'dialog', home: 'invoice_design_draft', review: 'L14' },
