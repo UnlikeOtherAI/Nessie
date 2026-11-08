@@ -4,6 +4,8 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
+Finite T3 page-tool contracts, original-host registration prerequisites and source-only checks follow [finite-read WebMCP](docs/testing/t3-finite-read-webmcp.md).
+
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
 

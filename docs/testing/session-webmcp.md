@@ -6,6 +6,13 @@ classify application sources, or establish three-source parity. No compiler,
 package test, browser, native app or provider has run for this tranche; the
 coordinator's serial qualification window is still required.
 
+The subsequent admitted `ee5ce6c79ab1b9569ff392217e2ec08ccf05dac4` private and
+`0d92328de464355d6ef676db0230047edb5e1bdc` public parents include the retained
+tool contracts/transport and root finite-read facade. The finite-read consumer
+now uses that facade and original codecs, but is deliberately not registered:
+the actual detail host scope and human UI endpoint remain prerequisites. See
+[finite-read WebMCP](t3-finite-read-webmcp.md) for exact source coverage and gaps.
+
 ## Home and shared dispatch
 
 `ExecutorSessionWatch` is the owning surface. Both Dev's session route and
