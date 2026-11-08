@@ -116,7 +116,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
-- **Private Git package access and native image build tools:** follow
+- **Private Git package access and isolated preparation:** follow
   [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies) for repository-scoped
   `DEEP_AGENT_READ_TOKEN` / `REMEMBER_READ_TOKEN` and install prerequisites; never widen, commit or log credentials.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
