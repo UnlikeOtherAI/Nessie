@@ -185,6 +185,14 @@
     "draftEvidenceHelp": "Questi documenti appartengono alla bozza della transazione. Salva la transazione per confermare il collegamento.",
     "evidenceHelp": "File originali di questo documento. Gli importi sono indicati nella transazione."
   },
+  "sourceEvidence": {
+    "originalReady": "L’originale è conservato. Puoi visualizzare o scaricare il file selezionato.",
+    "returnOriginal": "Torna all’originale",
+    "noEvidence": "Nessuna ricevuta è collegata.",
+    "noDraftEvidence": "Nessuna ricevuta è selezionata per questa bozza di transazione.",
+    "unlinked": "Il collegamento alla transazione è stato rimosso. La ricevuta e i suoi file originali sono conservati.",
+    "draftUnlinked": "La ricevuta non è più selezionata per questa bozza di transazione. I suoi file originali sono conservati."
+  },
   "reports": {
     "noData": "Nessuna transazione corrisponde a questa selezione.",
     "count": "Numero di transazioni",

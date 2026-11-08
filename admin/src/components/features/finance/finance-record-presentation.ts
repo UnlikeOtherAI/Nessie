@@ -18,6 +18,7 @@ import { projectCashIntegrity } from './cash-integrity-presentation'
 import { projectAgentRecord } from './agent-presentation'
 import { projectReceiptSupplierControls } from './supplier-projection'
 import { projectScanRecovery } from './scan-recovery-presentation'
+import { projectSourceEvidence } from './source-evidence-presentation'
 
 export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
   screens: Record<string, MockScreen> = {}): MockScreen => {
@@ -32,5 +33,6 @@ export const projectFinanceRecords = (source: MockScreen, id: string, session: F
   screen = projectCollectionTags(projectCollectionControls(screen, id, session), id, session)
   screen = projectHomeRecord(screen, id, session, screens)
   screen = projectCashIntegrity(projectCashHandoff(screen, id, session), id, session)
+  screen = projectSourceEvidence(screen, id, session)
   return projectScanRecovery(projectAgentRecord(screen, id, session), id, session)
 }

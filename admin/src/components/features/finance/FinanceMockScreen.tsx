@@ -53,6 +53,7 @@ import { FinanceMenu } from './FinanceMenu'
 import { financeAuthoredMenus } from './finance-menu'
 import { financeHeaderAction, financeHeaderAssistant } from './finance-header'
 import { FinanceLanguageSettings, type FinanceLanguageSettingsHandle } from './FinanceLanguageSettings'
+import { sourceEvidenceLayout } from './source-evidence-presentation'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -262,6 +263,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   const ledgerNotice = snapshot.records.ledger.error?.screen === screenId
     && !fieldIssueKeys.some(key => key.startsWith('ledgerValidation.'))
   const body = hasHeader ? content.slice(content[1]?.component === 'divider' ? 2 : 1) : content
+  const sourceLayout = sourceEvidenceLayout(screenId, body)
   const recordActions = <>
     {screen && active ? <FinanceRecordActions screenId={screenId} session={snapshot} field={runtime.field}
       command={(id, targetRoute) => act([{ type: 'navigation', targetRoute }], id)} /> : null}
@@ -290,6 +292,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
         {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
       {ledgerNotice ? <Notice tone="danger" role="alert">
         {t(`ledgerValidation.${snapshot.records.ledger.error!.key}`)}</Notice> : null}
+      {downloadFailed ? <Notice tone="danger" role="alert">{t('downloadFailed')}</Notice> : null}
       {screenId === 'account_locale' ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
         formId={languageFormId} hideActions onReturn={() => act([{ type: 'navigation', targetRoute: task.home }], undefined, true)} />
         : screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <p role="status">{t('loading')}</p>}
@@ -328,10 +331,13 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
             ? <FinanceMenu screen={screenId} menuScreen={snapshot.menuScreen} frame="pane" />
             : screenId === 'account_locale' ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
               onReturn={() => navigate('reporting_preferences')} />
-              : <MockNodes key={snapshot.epoch} nodes={body} runtime={runtime} />}</div>}
+              : <MockNodes key={snapshot.epoch} nodes={sourceLayout.body} runtime={runtime} />}</div>}
       {recordActions}
       </div>
     </PageBody>
+    {sourceLayout.footer.length ? <PageFooter className="grid min-w-0 gap-2 border-t border-[color:var(--line)] py-3">
+      <MockNodes nodes={sourceLayout.footer} runtime={runtime} />
+    </PageFooter> : null}
     {view?.pagination ? <PageFooter><PaginationFooter canNext={view.pagination.page + 1 < view.pagination.pageCount}
       canPrevious={view.pagination.page > 0} page={view.pagination.page} pageCount={view.pagination.pageCount}
       pageSize={view.pagination.pageSize}

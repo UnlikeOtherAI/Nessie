@@ -185,6 +185,14 @@
     "draftEvidenceHelp": "Estos justificantes pertenecen al borrador de la transacción. Guarda la transacción para confirmar la asociación.",
     "evidenceHelp": "Archivos originales de este justificante. Los importes se muestran en la transacción."
   },
+  "sourceEvidence": {
+    "originalReady": "El original se conserva. Puedes ver o descargar el archivo seleccionado.",
+    "returnOriginal": "Volver al original",
+    "noEvidence": "No hay ningún recibo vinculado.",
+    "noDraftEvidence": "No hay ningún recibo seleccionado para este borrador de transacción.",
+    "unlinked": "Se ha eliminado el vínculo con la transacción. El recibo y sus archivos originales se conservan.",
+    "draftUnlinked": "El recibo ya no está seleccionado para este borrador de transacción. Sus archivos originales se conservan."
+  },
   "reports": {
     "noData": "Ninguna transacción coincide con esta selección.",
     "count": "Número de transacciones",
