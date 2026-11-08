@@ -183,6 +183,7 @@
     "editSupplier": "Edit supplier",
     "clearSearch": "Clear search",
     "supplierDefaults": "Supplier defaults",
-    "aliases": "Also known as: {{names}}"
+    "aliases": "Also known as: {{names}}",
+    "categorySuggestion": "Suggested category: {{category}}. Confirm it, then check the amounts against the original."
   }
 }

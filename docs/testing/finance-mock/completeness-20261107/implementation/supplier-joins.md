@@ -50,8 +50,10 @@ are unchanged.
   that same selector, so an archived category cannot masquerade as active.
 - `chooseReceiptSupplier(session, receiptId, supplierId, useDefaults?)` writes
   only that receipt's pending values. It refuses deleted receipts. New drafts,
-  including retained uploads without a supplier, use saved defaults; the explicit
-  defaults action changes only a draft. Receipt
+  including untouched retained uploads without a supplier, use saved defaults;
+  previously saved or reviewed documents require the explicit defaults action.
+  The category suggestion caption follows the pending category in all seven
+  locales. The explicit defaults action changes only a draft. Receipt
   Save remains the only receipt commit boundary.
 
 Shared changes to retain during integration:

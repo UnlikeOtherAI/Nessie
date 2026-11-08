@@ -183,6 +183,7 @@
     "editSupplier": "Upravit dodavatele",
     "clearSearch": "Vymazat hledání",
     "supplierDefaults": "Výchozí hodnoty dodavatele",
-    "aliases": "Také pod názvem: {{names}}"
+    "aliases": "Také pod názvem: {{names}}",
+    "categorySuggestion": "Navržená kategorie: {{category}}. Potvrďte ji a zkontrolujte částky podle originálu."
   }
 }

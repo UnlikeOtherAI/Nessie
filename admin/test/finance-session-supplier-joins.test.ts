@@ -118,6 +118,9 @@ test('new receipts consume saved defaults while existing documents require an ex
   assert.equal(receiptDraftValues('receipt_review', session).category, 'Travel')
   assert.equal(receiptDraftValues('receipt_review', session).currency.slice(0, 3), 'EUR')
   assert.equal(receiptDraftValues('receipt_review', session).taxTreatment, 'Exempt')
+  const suggestion = nodes(projectFinanceRecords(screens.receipt_review!, 'receipt_review', session).content)
+    .find(node => node.id === 'alert_280')!
+  assert.deepEqual(suggestion.props!.textValues, { category: 'Travel' })
   session = execute(session, 'receipt_review', 'receipt-leave-discard', 'receipts').session
   session = execute(session, 'receipts', 'receipt-add-manual', 'receipt_manual').session
   session = choose(picker(session, 'receipt_manual'), 'office').session
@@ -134,6 +137,13 @@ test('new receipts consume saved defaults while existing documents require an ex
   assert.equal(receiptDraftValues('receipt_review', session).currency, 'EUR')
   assert.equal(receiptDraftValues('receipt_review', session).taxTreatment, 'Exempt')
   assert.equal(getReceipt(session, uploaded.id)!.values.supplierId, '')
+  for (const record of [{ ...uploaded, revision: 1 }, { ...uploaded, status: 'Ready' as const }]) {
+    session = updateReceiptDomain(putReceipt(session, record), { drafts: {} })
+    session = choose(picker(session), 'office').session
+    assert.equal(receiptDraftValues('receipt_review', session).supplierId, 'office')
+    assert.equal(receiptDraftValues('receipt_review', session).category, 'Office supplies')
+    assert.equal(receiptDraftValues('receipt_review', session).currency, 'GBP — British pound')
+  }
 })
 
 test('archived default categories resolve through the existing settings replacement selector', () => {
@@ -240,6 +250,8 @@ test('document totals preserve credit direction and refuse unsafe aggregation of
   const receipt = getReceipt(session, 'office')!
   session = putReceipt(session, { ...receipt, values: { ...receipt.values, type: 'Credit note' } })
   assert.equal(supplierDocumentTotals(session, 'office').GBP, -13200)
+  session = putReceipt(session, { ...receipt, values: { ...receipt.values, type: 'Credit note', total: '90071992547409.90' } })
+  assert.equal(supplierDocumentTotals(session, 'office').GBP, undefined)
   session = putReceipt(session, { ...receipt, values: { ...receipt.values, total: '90071992547409.00' } })
   const email = getReceipt(session, 'office-email')!
   session = putReceipt(session, { ...email, values: { ...email.values, total: '90071992547409.00' } })

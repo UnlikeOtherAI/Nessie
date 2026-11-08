@@ -129,6 +129,8 @@ export const projectReceiptSupplierControls = (source: MockScreen, id: string, s
   // Insert before the financial editor's Save actions, keeping the existing body and Help owner.
   let inserted = false
   return mapFinanceScreen(source, node => {
+    if (node.id === 'alert_280') return { ...node, props: { ...node.props,
+      textKey: 'supplierJoins.categorySuggestion', textValues: { category: values.category } } }
     if (!supplier && node.interaction?.some(item => item.targetRoute === 'supplier_defaults')) return null
     if (!inserted && node.children?.some(child => child.component === 'select'
       && receiptFields[id]?.[child.id] === 'type')) {
