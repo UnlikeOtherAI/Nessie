@@ -17,6 +17,25 @@ import { getExecutorForUser } from '../src/executor-records.js'
 
 if (!process.env.DATABASE_URL) throw new Error('ORIGINAL_SESSION_PATHS_REQUIRE_ISOLATED_DATABASE')
 
+test('accepted start replay is idempotent and another start cannot retarget its original association', async () => {
+  const f = await originalCodingFixture()
+  try {
+    const started = await f.start()
+    await f.result(started.commandId, started.sessionId, true)
+    const before = await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({
+      where: { commandId: started.commandId },
+    })
+    const binding = await f.bind(), conflicting = await f.command(binding)
+    assert.equal((await f.poll())?.commandId, conflicting)
+    await assert.rejects(f.result(conflicting, started.sessionId), /EXECUTOR_SESSION_ADMISSION_CONFLICT/)
+    assert.deepEqual(await f.raw.executorPrivateSessionAdmission.findUniqueOrThrow({
+      where: { commandId: started.commandId },
+    }), before)
+    assert.equal(await f.raw.executorPrivateSessionAdmission.count({ where: { executorId: f.executorId } }), 1)
+    assert.equal((await f.raw.executorCommand.findUniqueOrThrow({ where: { id: conflicting } })).state, 'started')
+  } finally { await f.cleanup() }
+})
+
 test('accepted real start associates exactly one session; A0/A1 readers work without borrowing host custody or renewing it', async () => {
   const f = await originalCodingFixture()
   try {
