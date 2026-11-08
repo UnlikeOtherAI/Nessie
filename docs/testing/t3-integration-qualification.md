@@ -19,7 +19,7 @@ combined qualification.
 | Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
 | Translation lint | Passed in all seven locales | Integrated enrollment UI and catalog strings |
 | Navigation surface gate | Passed; seven regression tests, zero skips | 204 classified routes and existing route-action rules |
-| Prisma generation and migration deploy | Passed through 761 migrations | Dedicated local API database; includes original-session authority `11000`, immutable frames `11001`, UOA grant guard `11002` and cold inspection registry `11003` |
+| Prisma generation and migration deploy | Passed through 762 migrations | Dedicated local API database; includes original-session authority `11000`, immutable frames `11001`, UOA grant guard `11002`, cold inspection registry `11003` and terminal reference invalidation `11004` |
 | Executor management package build | Passed after 12 dependency builds | Strict declarations; named authority/lease/broker types, original ID codecs and original ISO date cursor |
 | Frame/backend prerequisite build | Passed; 13 tasks | Strict executor-manage, source contracts, protocol and schemas after frame/reconciliation integration |
 | Environment authority Turbo suite | 32 passed, zero skips | Actual isolated PostgreSQL; issuer/frame storage and cryptographic/seal boundaries |
@@ -27,10 +27,11 @@ combined qualification.
 | Broker Turbo suite | 46 passed, zero skips | Includes unchanged 5,101-entry completion/paging under the default transaction timeout, immutable receipts and separate cold inspection routing |
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
-| Public signed-lane/effect Turbo suite | 16 passed, zero skips | Actual effect signatures, exact correlation, finite fragments and cold inspection ACK lifecycle |
+| Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
+| Executor runtime Turbo suite | 52 passed, zero skips | Real external file-backed state/capture/writer fixtures, original selection, inspection retention/cleanup failure, typed HTTP errors and protected control framing |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
-| Private assignment/lifecycle Turbo suite | 34 passed, six failed; zero skips | Five durable reference/continuation invalidation failures assigned for additive repair; one foreign-executor fixture omitted its required pairing owner and is corrected for rerun |
-| Public private-assignment/byte Turbo suite | 34 passed, six failed; zero skips | All six failures occurred at the synthetic unspawned ChildProcess's absent stdio array; fixture initialization corrected, byte/ACK cases still require rerun |
+| Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
+| Public private-assignment/byte Turbo suite | 40 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; byte-stream fixture awaits EOF separately from native positive clearance; no installed authority inferred |
 | Windows common Cargo suite | 54 passed, zero ignored | Actual Windows common schemas, signatures, custody and handle helpers |
 | Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
 | Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
@@ -40,8 +41,9 @@ The current finite provider/frame sources compile in both Windows binaries.
 Native suites and installed verification remain separate. Full executor CLI and
 backend builds passed all 15 tasks, repeated after the cold inspection registry
 and lifecycle integration. The later protected CLI entry and native HTTP transport
-still require a combined build. Additive reference-invalidation migration `11004`
-is integrated but has not yet run in the isolated database. The original manifest is now
+also passed the combined 15-task build after correcting inspection Promise and
+Effect 4 interruption exit handling. Additive reference-invalidation migration
+`11004` applied successfully in the isolated database. The original manifest is now
 `345b17a5cbf8913815ac1b482393e72d7612994e0b905bea9d2c1fe14323b9be`;
 the 11 engine and 20 client cases passed again against it. No installed package
 or positive provider launch is claimed.
