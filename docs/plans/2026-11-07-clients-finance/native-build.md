@@ -34,3 +34,9 @@ Dependent ownership covers issuer configuration, numbering/issuance, invoice rea
 - [ ] Complete current-team permission, recovery, source/amount, local headless and independent screenshot checks before release.
 
 Every enabled native capability ships with its owning surface and contextual doorway. No work in this wave performs live issuance, real payments, customer messaging, production deployment, new UOA identity storage or automatic external sync. Actual product operations remain subject to their normal permissions.
+
+## Renderer dependency wiring
+
+The API pins pdf-lib 1.17.1, @pdf-lib/fontkit 1.1.1 and @fontsource/noto-sans 5.2.10 for local packaged Latin/Czech font bytes. The renderer uses no browser dependency or remote resource fetch. The parent owns api/package.json, pnpm-lock.yaml and the test:finance-native-render Turbo/catalog registration. Source implementation, actual PDF/Unicode/layout checks and API production packaging remain pending integration and Maxis verification. The ledger worker confirmed its clean isolated t3-959c186d worktree at 8d06b2a9ba; its candidate SQL remains unapplied outside canonical migration history.
+
+Parent wiring checks on Minis: pinned pnpm 10.22.0 frozen lockfile validation passed; the new renderer Turbo dry-run resolves the API test command and its dependency builds; all 17 native-build-input regression cases passed with no skips. The actual lockfile classifier reports unchanged Windows and Linux native dependency inputs for this API-only addition. No renderer test, generated PDF, production image or native build is claimed by these setup checks.
