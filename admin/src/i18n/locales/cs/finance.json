@@ -272,7 +272,12 @@
     "date": "Datum",
     "total": "Celkem v původní měně",
     "currency": "Původní měna",
-    "category": "Kategorie"
+    "category": "Kategorie",
+    "accountName": "Název účtu",
+    "accountCurrency": "Měna účtu",
+    "openingBalance": "Počáteční zůstatek",
+    "noAccounts": "Retail zatím nemá žádné účty. Přidejte první účet tohoto týmu.",
+    "noReceipts": "Retail zatím nemá žádné účtenky. Přidejte originál, který chcete zkontrolovat."
   },
   "cashJoins": {
     "cancelTask": "Zrušit přiřazování transakce",

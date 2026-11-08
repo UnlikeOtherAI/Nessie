@@ -272,7 +272,12 @@
     "date": "Date",
     "total": "Total dans la devise d’origine",
     "currency": "Devise d’origine",
-    "category": "Catégorie"
+    "category": "Catégorie",
+    "accountName": "Nom du compte",
+    "accountCurrency": "Devise du compte",
+    "openingBalance": "Solde initial",
+    "noAccounts": "Retail n’a pas encore de comptes. Ajoutez le premier compte de cette équipe.",
+    "noReceipts": "Retail n’a pas encore de reçus. Ajoutez un original pour le vérifier."
   },
   "cashJoins": {
     "cancelTask": "Annuler la tâche de transaction",
