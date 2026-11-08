@@ -7,6 +7,8 @@ When designing or building UI in the admin or Nessie, consult [the UI design ski
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
 for all copy and composition.
 
+Prospective retained T3 issuer enrollment, human-only approval and shared WebMCP/MCP boundaries follow [retained import authority](docs/plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+
 ## Rule zero — a capability is not done until a person can reach it
 
 This is the standard every other one serves. Nessie's recurring failure is not

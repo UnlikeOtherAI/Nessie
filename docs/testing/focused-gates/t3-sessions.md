@@ -101,3 +101,14 @@ The source gate adds duplicate-ID and bounded-correlation cases. A later explici
 cases and all 32 original-engine cases, zero failures/skips. The initial memory
 refusal and launcher error remain preserved; see
 [the exact checkpoint and resource evidence](../../reviews/2026-11-08-t04-historical-privacy.md).
+
+## Prospective import enrollment and lease fences
+
+The same retained-owner gate includes retained-import-proof.test.ts and
+retained-import-fences-postgres.test.ts. Export an isolated DATABASE_URL for the
+Turbo run; without it the PostgreSQL fence case skips. The five signature/nonce
+fixtures and database case are authored and unrun in the SOURCE/TINY window.
+Run the real native issuer/enrollment/import journey after the parent integrates
+the physical producer, 09000 migration, UOA step-up surface and held runtime
+composition; see [the authority contract](../../plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
+No unrelated native build is authorized by this documentation or test command.

@@ -66,49 +66,14 @@ recheck or consumer callback. It cannot recognize or approve an arbitrary
 function, and it cannot read any content. It is not a qualified producer and is
 not installed as a capability. The physical reader remains separately owned.
 
-## Required composition and prospective import decision
+## Prospective import is a separate authority
 
-A positive historical lease needs an independently authenticated original-human
-relation to the exact source/thread, a live original-ownership generation and
-revocation fence, current admission for that same person, and recognition of
-the physical producer's exact held recheck function. The final callback scope
-must bind actor, org/team, executor, root, environment, thread, capture,
-ownership generation and `retained-history-read`; it must end at callback exit,
-expiry or revocation. Recheck before content access, at each page boundary and
-before publication. A serialized reference or supplied callback is not enough.
-The integrated base contains neither the historical evidence producer nor the
-physical recognizer export. No provisional callback-based success path is added.
-
-If independently verifiable historical evidence does not exist, the supported
-next product decision is **explicit prospective import/read admission**, with
-historical ownership still recorded as unknown. It is a different authority
-kind and needs an approved canonical contract before implementation:
-
-1. A currently admitted person explicitly selects the exact admitted source and
-   import scope through the shared Dev/computer-session surface. A caller's
-   assertion is an import request, not proof of historical authorship. Source
-   content is not disclosed merely to obtain this decision.
-2. The canonical service records an independently authorized, product-specific
-   import grant, retaining only stable UOA references and exact source/scope
-   evidence. Do not copy profiles, roles, memberships or hierarchy. The record
-   must say that historical ownership is unknown; do not reuse `managed_start`
-   or fill an `originalOwner` field from today's pairing owner.
-3. The existing broker authenticates that committed grant for the selected
-   caller/team and exact live physical lease. Permanent grant generation and
-   withdrawal fences prevent revoke/regrant, subject replacement/restoration,
-   executor reassignment or source replacement from reviving an earlier grant.
-   Current read freshness stays at most 60 seconds. Control, takeover, provider
-   credentials and custody renewal remain separate decisions.
-4. UI, WebMCP and internal/external MCP invoke that one finite canonical action
-   with an idempotency key. Retries reconcile its durable decision; history uses
-   the existing bounded page operations and no second transcript store. Exact
-   operation/input/result and receipt schemas belong to the integrated contract
-   owner. No speculative wire or tool registration is introduced here.
-
-The parent owns that product/contract decision and the dependent composition.
-This tranche does not claim that a self-declaration or prospective grant proves
-historical facts, nor that current administrator authority authorizes another
-person's retained content.
+The approved prospective enrollment/import implementation and its concrete
+routes, signatures, lifetime, revocation and integration limits are documented
+in [retained import authority](retained-import-authority.md). It does not change
+this historical evidence finding or reinterpret current login as original human
+ownership. The earlier refusal checkpoint below remains historical verification
+evidence; new prospective code is source-only and unqualified.
 
 ## Verification status
 

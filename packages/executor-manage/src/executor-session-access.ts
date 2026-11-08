@@ -81,6 +81,10 @@ export const sessionGrantWhere = async (
   const shared: Prisma.ExecutorHostSessionWhereInput = organization.externalOrgId
     ? boundShared : { shares: { some: { userId } } }
   return {
+    // Prospective imports have their own canonical subject/scope predicate.
+    // This marker is written with the first HostSession insert, before any source
+    // mapping exists, so legacy pairing-owner and native-view paths cannot leak it.
+    importGrantId: null,
     executor: {
       AND: [team],
       organizationId: viewer.organizationId, removedAt: null, scopeKind: 'private',

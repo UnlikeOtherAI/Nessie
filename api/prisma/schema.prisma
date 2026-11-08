@@ -1323,6 +1323,8 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  retainedImportGrants ExecutorT3ImportGrant[]
+  retainedImportIssuers ExecutorT3ImportIssuer[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
@@ -1687,6 +1689,8 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  retainedImportGrants ExecutorT3ImportGrant[]
+  retainedImportIssuers ExecutorT3ImportIssuer[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
@@ -2995,6 +2999,8 @@ model ProjectMember {
 }
 
 model Team {
+  retainedImportGrants ExecutorT3ImportGrant[]
+  retainedImportIssuers ExecutorT3ImportIssuer[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
@@ -7596,6 +7602,9 @@ model Executor {
   folderSyncOperations   ExecutorFolderSyncOperation[]
   folderSyncAlerts       UserAlert[]                     @relation("ExecutorFolderSyncAlert")
   t3Environments         ExecutorT3Environment[]
+  retainedImportGrants   ExecutorT3ImportGrant[]
+  retainedImportIssuers ExecutorT3ImportIssuer[]
+  retainedIssuerOffers ExecutorT3IssuerOffer[]
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
@@ -7627,6 +7636,9 @@ model ExecutorProjectAccess {
 
 /// Short-lived, owner-only screen relay. Durable terminal history stays on the executor.
 model ExecutorHostSession {
+  /// Immutable at first insertion: historical native paths must never infer this grant from pairing.
+  importGrantId String? @map("import_grant_id") @db.Uuid
+  importGrant ExecutorT3ImportGrant? @relation(fields: [importGrantId], references: [id], onDelete: Cascade)
   executorId       String   @map("executor_id") @db.Uuid
   sessionId        String   @map("session_id") @db.Uuid
   ownerKey         String   @map("owner_key")
@@ -7698,6 +7710,8 @@ model ExecutorT3Environment {
 
 /// Explicit admission manifest only. Physical keys are executor-proven opaque references, not paths.
 model ExecutorT3SourceRoot {
+  importGrants ExecutorT3ImportGrant[]
+  importIssuers ExecutorT3ImportIssuer[]
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   physicalRootKey String @map("physical_root_key")
@@ -7762,6 +7776,145 @@ model ExecutorT3SessionSource {
 }
 
 /// Explicit original native references only; home keys are opaque, not host paths or credentials.
+/// Prospective product grant. Pending rows are one-use local-owner challenges, not authority.
+model ExecutorT3ImportGrant {
+  id String @id @db.Uuid
+  requestId String @map("request_id") @db.Uuid
+  issuerEnrollmentId String @map("issuer_enrollment_id") @db.Uuid
+  issuer ExecutorT3ImportIssuer @relation(fields: [issuerEnrollmentId], references: [id], onDelete: Cascade)
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  subject String
+  externalOrgId String @map("external_org_id")
+  externalTeamId String @map("external_team_id")
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  physicalRootKey String @map("physical_root_key")
+  admittedRootKey String @map("admitted_root_key")
+  databaseIdentity String @map("database_identity")
+  environmentIdentity String @map("environment_identity")
+  captureGeneration String @map("capture_generation")
+  generation String @db.Uuid
+  executorRevision Int @map("executor_revision")
+  connectionEpoch BigInt @map("connection_epoch")
+  selection Json
+  /// A challenge nonce is not a bearer grant. Activation also requires protected local consent and fresh UOA admission.
+  challenge Json
+  challengeDigest String @map("challenge_digest")
+  challengeExpiresAt DateTime @map("challenge_expires_at") @db.Timestamptz(6)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  acceptedBaseline String @default("not_attested_by_original_source") @map("accepted_baseline")
+  /// Stable captured authority references only, no roles, profiles, memberships or bearer receipts.
+  humanAuthority Json @map("human_authority")
+  sourceOwnerGeneration String? @map("source_owner_generation")
+  localApprovalId String? @unique @map("local_approval_id")
+  localReceiptDigest String? @map("local_receipt_digest")
+  localConsumptionId String? @map("local_consumption_id")
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey],
+    references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
+  leases ExecutorT3ImportReadLease[]
+  verifications ExecutorT3ImportVerification[]
+  importedSessions ExecutorHostSession[]
+  @@unique([executorId, userId, teamId, requestId], map: "executor_t3_import_grants_request_key")
+  @@index([organizationId, teamId, subject], map: "executor_t3_import_grants_recipient_idx")
+  @@map("executor_t3_import_grants")
+}
+
+/// Short-lived read/capture/publication admission; opaque bearer material is stored only as a digest.
+model ExecutorT3ImportReadLease {
+  id String @id @db.Uuid
+  grantId String @map("grant_id") @db.Uuid
+  tokenDigest String @unique @map("token_digest")
+  purpose String
+  threadIds String[] @map("thread_ids")
+  projectIds String[] @map("project_ids")
+  humanAuthority Json @map("human_authority")
+  connectionEpoch BigInt @map("connection_epoch")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  localCheckedAt DateTime? @map("local_checked_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  grant ExecutorT3ImportGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  @@index([grantId, expiresAt], map: "executor_t3_import_read_leases_grant_idx")
+  @@map("executor_t3_import_read_leases")
+}
+
+/// Untrusted candidate public metadata. A daemon report never enrolls an issuer.
+model ExecutorT3IssuerOffer {
+  id String @id @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  keyId String @map("key_id")
+  offer Json
+  digest String @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  @@index([executorId, expiresAt])
+  @@map("executor_t3_issuer_offers")
+}
+
+/// Explicit product delegation of an exact source-bound public key. No profile,
+/// membership, factor, original authorship or binary-attestation assertion.
+model ExecutorT3ImportIssuer {
+  id String @id @db.Uuid
+  requestId String @map("request_id") @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  subject String
+  externalOrgId String @map("external_org_id")
+  externalTeamId String @map("external_team_id")
+  environmentId String @map("environment_id")
+  physicalRootKey String @map("physical_root_key")
+  admittedRootKey String @map("admitted_root_key")
+  databaseIdentity String @map("database_identity")
+  environmentIdentity String @map("environment_identity")
+  keyId String @map("key_id")
+  publicKey String @map("public_key")
+  challenge Json
+  challengeDigest String @map("challenge_digest")
+  executorRevision Int @map("executor_revision")
+  localProofDigest String? @map("local_proof_digest")
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  grants ExecutorT3ImportGrant[]
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  sourceRoot ExecutorT3SourceRoot @relation(fields: [executorId, environmentId, physicalRootKey],
+    references: [executorId, environmentId, physicalRootKey], onDelete: Cascade, onUpdate: NoAction)
+  @@unique([executorId, userId, teamId, requestId], map: "executor_t3_import_issuers_request_key")
+  @@index([organizationId, teamId, subject], map: "executor_t3_import_issuers_recipient_idx")
+  @@map("executor_t3_import_issuers")
+}
+
+/// One-use server nonce, bound to an actual native transition and optional read lease.
+model ExecutorT3ImportVerification {
+  id String @id @db.Uuid
+  grantId String @map("grant_id") @db.Uuid
+  leaseId String? @map("lease_id") @db.Uuid
+  operation String
+  challenge Json
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  proofDigest String? @map("proof_digest")
+  grant ExecutorT3ImportGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  @@index([grantId, expiresAt], map: "executor_t3_import_verifications_grant_idx")
+  @@map("executor_t3_import_verifications")
+}
+
 model ExecutorT3NativeAlias {
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
