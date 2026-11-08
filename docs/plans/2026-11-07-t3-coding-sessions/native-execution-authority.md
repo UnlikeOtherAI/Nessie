@@ -153,8 +153,10 @@ prove native acceptance.
 All challenge/phase acceptance windows are at most five seconds. Accepted graph
 and reservation records retain the original operation/reference/source/issuer
 upper bound. Preparation is evidence only, so its fresh receipt may follow the
-earlier accepted reserve window; original workspace effects still need normal
-operation authority. Every phase issues a fresh finite admission, not an extended
+earlier accepted reserve window; workspace mutations and secret resolution still
+need their own concrete finite prelaunch effect admission. Normal command
+admission, inspection, graph and reservation alone do not authorize those effects.
+Every phase issues a fresh finite admission, not an extended
 old token. Exact accepted receipts can be acknowledged under current parent
 authority; substitutions and renewed deadlines fail. There is no implicit renewal
 after the original parent lifetime expires.
@@ -177,3 +179,100 @@ Parent must run the focused authority Turbo gate with an isolated migrated
 the real owner-dialog → UOA approval → graph → reserve → prepare → launch →
 association journey, including expiry, wrong key, epoch change and revocation.
 No native signing, installation, browser, database or runtime success is claimed.
+
+## First prelaunch effect contract: selected provider secret read
+
+This is an agreed implementation boundary, not an available grant or frozen
+schema export. The first effect is one fixed protected `op read` child for one
+selected provider reference and destination slot. Other preparation effects
+(workspace/git/attachments/setup/rollback/shadow-home materialization) remain
+unavailable until their own held-operation evidence exists.
+
+Runtime's pinned-source audit identifies `ProviderInstanceRegistry.readInstanceSecrets`
+before `SecretResolver.read`, `driver.create` and provider-session allocation.
+The original codecs select ordered non-string environment entries and then
+`secretReferencesInSettings` config slots. Runtime's pinned `25bf84ab` codec audit
+finds no `SettingsSecretValue` fields in either `CodexSettings` or `ClaudeSettings`:
+their config-slot plan is empty and the initial native producer must refuse any
+candidate config slot for these drivers. Only environment references are eligible.
+The original resolver is not a pure
+read: its only registered driver is OnePassword, with process spawning, lifetime
+caching, batch template writes, `op inject`, individual fallback and a 45-second
+timeout. A generic permission for that resolver is therefore excluded.
+
+The codec agreement preserves the original wire representation and digest inputs:
+
+- `ProviderInstanceConfig` contains `driver`, optional trimmed `displayName` and
+  `accentColor`, optional `environment` and `enabled`, and optional raw `config`.
+  The enclosing `ServerSettings` codec does not insert driver config defaults.
+  `providerConfigDigest` hashes the sorted `canonicalExecutorJson` of the original
+  `Schema.encodeSync(ProviderInstanceConfig)(decodedEntry)`, with a `sha256:` prefix.
+- Environment wire entries have `name`, `value` (default empty string), `sensitive`
+  (default false), optional `valueRedacted`, and optional `{provider, reference}`
+  `secret`. Decode replaces `value` with that reference and forces `sensitive=true`;
+  encoding a reference emits `value:''`, `secret` and `sensitive=true`. Slot indices
+  retain their position in the full environment array. Duplicate references are
+  separate slots; neither grouping nor deduplication changes the plan.
+- `secretProvidersDigest` uses the same original encode, sorted canonical JSON
+  and prefixed SHA-256 convention for the `SecretProviderConfig` record map.
+  Entries contain `kind`, trimmed nonempty `label` and optional raw `config`;
+  the enclosing settings default is an empty map.
+- The only admitted secret-provider kind is `one_password`. Its original config
+  contains only `account`, matching `^[A-Za-z0-9][A-Za-z0-9._-]*$` with at most
+  253 characters. References must satisfy the exact original `op://` grammar
+  (maximum 1024 characters) in
+  `packages/secret-provider-onepassword/src/shared/definition.ts`.
+  There is no original profile/environment config to promote into authority.
+  Native process profile/environment restrictions come from protected tool
+  installation and creator policy, not additional candidate fields.
+
+These are runtime's source-audited encoding requirements, not an attestation of a
+native implementation. Native must reconstruct them from held settings bytes;
+a candidate digest cannot replace codec validation. Runtime keeps the sink
+installer private. Dedicated per-slot delivery must resolve the exact immutable
+sink from the held plan and recipient generation, never an exported callback,
+caller-selected destination or raw secret-string return. The framing/receiver
+ABI still requires a concrete native/runtime contract before backend issuance.
+
+The native producer contract is `HoldPlan` → `PrepareRead` → `ConsumeRead`:
+
+- Reconstruct the full ordered plan independently from service-held settings,
+  compare runtime's exact codec/canonical encodings, and retain the plan. A
+  candidate's method or digest does not establish this evidence.
+- Select account, reference and destination only from that held plan. Pin a
+  fixed descriptor from an immutable trusted tool installation/release record,
+  including actual image/namespace/version and fixed profile/environment.
+  `pin_execution_image`, PATH resolution or a caller-provided hash cannot supply
+  tool trust. No sign-in/account-prompt authority is implied.
+- Verify a fresh backend admission and durably claim the read before resuming
+  its new SYSTEM-created, protected child in a nested Job. The service owns the
+  sole stdout handle. Require zero exit, EOF and positive empty-Job clearance,
+  then recheck source/recipient and deliver once through a dedicated private
+  channel to the same graph generation and immutable internal slot sink.
+
+Receipt/admission evidence must preserve the original command, request SHA,
+relay HMAC, initiation, complete source/graph binding and enrolled service
+custody. It also binds the held resource/generation/settings identity and bytes,
+provider and secret-provider configuration digests, plan identity, exact slot,
+reference/account, trusted installation, actual process descriptor and recipient.
+No reservation, provider-session ID or native ID is fabricated for this phase.
+Secret values and their content digests never become backend receipts, daemon
+DTOs or logs. Duplicate slots each require a separate one-use read.
+
+The initial contract has one absolute deadline: no later than five seconds from
+backend issuance, the observation deadline or any current operation, source,
+graph, relay or issuer deadline. Acceptance, child execution, clearance and value
+delivery must all finish before it. Native expiration terminates/cleans up the
+child and releases no value. Timeout or uncertain delivery consumes the read
+permanently; replay cannot extend expiry, retry the child or switch slots. This
+does not inherit the original resolver's 45-second timeout. Longer execution
+would require a separately agreed execution/release protocol.
+
+Backend implementation will consume the existing sealed normal operation and
+current graph/relay through `consumeT3NativeExecutionContext`, verify the
+independently enrolled service observation and persist exact proof/permit bytes
+with one-use identity. It must wait for the concrete native observation schema,
+independent plan reconstruction and trusted installation contract; none is
+substituted by this document. Runtime owns selector/sink composition, native
+owns held observation/creator/value delivery, and root owns installation and
+combined qualification.
