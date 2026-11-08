@@ -50,6 +50,7 @@ export type ExecutorDaemonControlType =
    * signed `operation` keeps one from being replayed as another.
    */
   | 'sync'
+  | 'retained_import'
 
 export const verifyExecutorDaemonSignature = (
   machinePublicKey: string,

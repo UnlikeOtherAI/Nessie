@@ -286,6 +286,21 @@ export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
 export { inspectRetainedT3ReadAdmission, type RetainedT3ReadAdmission,
   type RetainedT3ReadTarget } from './t3-session/ownership/retained-read-admission.js'
+export { createRetainedImportChallenge, commitRetainedImportConsent, revokeRetainedImportGrant,
+  readRetainedImportGrant, prepareRetainedImportGrantActor, listRetainedImportGrants } from './t3-session/ownership/import-grants.js'
+export { createRetainedIssuerEnrollment, readRetainedIssuerEnrollment, discoverRetainedImportIssuers,
+  revokeRetainedIssuerEnrollment, reportRetainedIssuerOffer,
+  pendingRetainedIssuerActions } from './t3-session/ownership/import-issuers.js'
+export { reportRetainedIssuerPossession, startRetainedIssuerVerification,
+  approveRetainedIssuerEnrollment } from './t3-session/ownership/import-issuer-approval.js'
+export { issueRetainedImportVerification, withdrawRetainedImportLocally } from './t3-session/ownership/import-verification.js'
+export { createRetainedImportReadLease, checkRetainedImportReadLease } from './t3-session/ownership/import-leases.js'
+export { consumeT3CatalogPublication, admitRetainedT3SessionMapping,
+  type T3CatalogPublicationAdmission } from './t3-session/ownership/import-publication.js'
+export { consumeRetainedT3ReadGrant, type RetainedT3ReadGrantInput } from './t3-session/ownership/import-read-grant.js'
+export { resolveRetainedT3ReadGrants } from './t3-session/ownership/import-resolution.js'
+export { retainedImportSessionAccessWhere } from './t3-session/ownership/import-session-access.js'
+export { selectEntitledRetainedImportThreads } from './t3-session/ownership/import-authority.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
