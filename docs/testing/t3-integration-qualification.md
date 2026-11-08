@@ -32,13 +32,16 @@ combined qualification.
 | Private assignment/lifecycle Turbo suite | 34 passed, six failed; zero skips | Five durable reference/continuation invalidation failures assigned for additive repair; one foreign-executor fixture omitted its required pairing owner and is corrected for rerun |
 | Public private-assignment/byte Turbo suite | 34 passed, six failed; zero skips | All six failures occurred at the synthetic unspawned ChildProcess's absent stdio array; fixture initialization corrected, byte/ACK cases still require rerun |
 | Windows common Cargo suite | 54 passed, zero ignored | Actual Windows common schemas, signatures, custody and handle helpers |
-| Windows service Cargo suite | 62 passed, one failed; zero ignored | Real directory rename unexpectedly succeeded with metadata-only handles; directory share-accounting repair is awaiting combined rerun |
+| Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
+| Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
 | Selected Node runtime probe | Node 24.19.0 passed; installed Node 22.23.4 refused | Real SQLite denied-operation and transaction-state checks; no installation performed |
 
 The current finite provider/frame sources compile in both Windows binaries.
 Native suites and installed verification remain separate. Full executor CLI and
 backend builds passed all 15 tasks, repeated after the cold inspection registry
-and lifecycle integration. The original manifest is now
+and lifecycle integration. The later protected CLI entry and native HTTP transport
+still require a combined build. Additive reference-invalidation migration `11004`
+is integrated but has not yet run in the isolated database. The original manifest is now
 `345b17a5cbf8913815ac1b482393e72d7612994e0b905bea9d2c1fe14323b9be`;
 the 11 engine and 20 client cases passed again against it. No installed package
 or positive provider launch is claimed.
