@@ -36,6 +36,18 @@ Production Image app/admin/web checks remain unrun; Docker is unavailable on
 this host. No installed custody, executing lifecycle or end-to-end parity is
 claimed.
 
+The first private frozen setup found thirteen identical duplicate snapshot
+mappings in the integrated lockfile. Further inspection found six missing
+package records and nine missing dependency snapshots. The correction removes
+the duplicate copies and restores the missing records verbatim from the
+qualified public lockfile at `5688c25c2d9cfa90cc9cf0d84de0403e95cbf0ed`.
+Every original unique record, importer, version and private Git pin is preserved.
+The resulting 2,005 package records and 2,006 snapshots have complete importer
+and transitive dependency references, with package resolution metadata present.
+A pnpm 10.22.0 frozen, offline, script/pnpmfile-disabled lockfile-only install
+passed across all 55 workspace projects and preserved that complete graph.
+No root dependencies, compilers or functional gates ran during this repair.
+
 | Source checkpoint | What is integrated | Remaining evidence |
 | --- | --- | --- |
 | T01 public `0f53775b804df5558e5a3be6b8a6d6c6f830f638`, private `f59f1c7cd65a291cd2d91fbaf63ee96c2f776cbc` | Original contracts, unbound transport ledger, session mapping/receipts and focused gates | Foundation corrections below; no gateway binding, provider operation or canonical secret broker |
