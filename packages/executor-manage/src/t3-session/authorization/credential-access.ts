@@ -9,6 +9,7 @@ import { insertT3Credential, lockT3CredentialFamily, recordT3Proof } from './cre
 import { consumeT3CredentialAuthority, prepareT3CredentialHuman, requireT3CredentialUrl,
   type T3CredentialServices, type T3CredentialTarget } from './credential-authority.js'
 import { requireT3LiveCredential } from './credential-exchange.js'
+import { lockT3HumanAuthorityRows } from './authority-locks.js'
 import { encodeT3AuthSession, encodeT3SocketTicket, t3AuthDescriptor, t3CredentialPermissions } from './original-auth.js'
 
 const principalSeal = Symbol('nessie.t3.credential-principal')
@@ -71,6 +72,7 @@ export const authenticateT3EnvironmentCredential = async (
   if (family.proofKeyThumbprint && !proof) throw new T3EnvironmentError('T3_ENVIRONMENT_PROOF_MISMATCH')
   const actor = await prepareT3CredentialHuman(services, family, input.purpose === 'command' || kind === 'socket')
   return services.prisma.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [actor])
     const now = new Date()
     const current = await lockT3CredentialFamily(tx, family.id, now)
     const credential = requireT3LiveCredential(await tx.executorT3Credential.findUnique({
@@ -122,6 +124,7 @@ export const consumeT3CredentialReference = async (
     throw new T3EnvironmentError('T3_ENVIRONMENT_CREDENTIAL_INVALID')
   }
   const now = new Date()
+  await lockT3HumanAuthorityRows(tx, [actor])
   const current = await lockT3CredentialFamily(tx, reference.familyId, now)
   if (!matchesCapturedHumanAuthority(current.humanAuthority, actor)) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_CREDENTIAL_REVOKED')
@@ -153,6 +156,7 @@ export const issueT3EnvironmentSocketTicket = async (
   if (!family) throw new T3EnvironmentError('T3_ENVIRONMENT_CREDENTIAL_REVOKED')
   const actor = await prepareT3CredentialHuman(services, family, true)
   return services.prisma.$transaction(async tx => {
+    await lockT3HumanAuthorityRows(tx, [actor])
     const now = new Date()
     const current = await lockT3CredentialFamily(tx, family.id, now)
     await consumeT3CredentialAuthority(tx, actor, current, input, 'read', now)

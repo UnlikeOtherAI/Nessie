@@ -28,6 +28,8 @@ export type T3EnvironmentAdmission = Readonly<{
   purpose: T3EnvironmentAdmissionInput['purpose']; scope: Readonly<T3EnvironmentScope>
   authorizationRevision: number; connectionEpoch: string
   sourceBinding: string
+  sourceGrant: Readonly<{ grantId: string; generation: string; selectionKey: string
+    physicalRootKey: string; captureGeneration: string; expiresAt: string }>
   endpoint: Readonly<ReturnType<typeof t3EnvironmentEndpoint>>
   availability: ReturnType<typeof t3EnvironmentAvailability>
   expiresAt: string
@@ -97,6 +99,9 @@ export const consumeT3EnvironmentScope = async (
     purpose: input.purpose, scope: Object.freeze({ ...input.scope }),
     authorizationRevision: row.executor.authorizationRevision,
     connectionEpoch: row.executor.activeConnectionEpoch.toString(),
+    sourceGrant: Object.freeze({ grantId: grant.grantId, generation: grant.generation,
+      selectionKey: grant.selectionKey, physicalRootKey: grant.physicalRootKey,
+      captureGeneration: grant.captureGeneration, expiresAt: grant.expiresAt.toISOString() }),
     sourceBinding: JSON.stringify({ grantId: grant.grantId, generation: grant.generation,
       selectionKey: grant.selectionKey, physicalRootKey: grant.physicalRootKey,
       captureGeneration: grant.captureGeneration,

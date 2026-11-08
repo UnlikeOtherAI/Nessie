@@ -1,16 +1,19 @@
 import type { ExecutorT3Target } from '@nessie/schemas/t3-session'
 import type { T3CredentialDb } from './credential-store.js'
-import type { T3AuthenticatedCredential } from './credential-access.js'
+import type { T3OperationSourceAccess } from './operation-source.js'
 import { retainedImportSessionAccessWhere } from '../ownership/import-session-access.js'
 import { requireT3EnvironmentSourceGrant } from './source-grant.js'
 import { T3EnvironmentError } from './errors.js'
 
 /** Resolve every original target against current product/source authority, never the routing thread alone. */
 export const consumeT3OperationTargets = async (
-  tx: T3CredentialDb, credential: T3AuthenticatedCredential, targets: readonly ExecutorT3Target[],
+  tx: T3CredentialDb, source: T3OperationSourceAccess, targets: readonly ExecutorT3Target[],
 ): Promise<void> => {
-  const { admission, actor } = credential
+  const { actor } = source
   for (const target of targets) {
+    const admission = source.admissions.find(row => row.scope.kind === 'environment'
+      || target.kind === 'thread' && row.scope.threadId === target.id)
+    if (!admission) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
     if (target.environmentId && target.environmentId !== admission.environmentId) {
       throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
     }
