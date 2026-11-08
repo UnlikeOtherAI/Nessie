@@ -45,17 +45,37 @@ transfer, adoption or promised migration date follows from this UI change.
 Legacy team consent scheduling must refuse new charges after the organisation
 epoch while recovering already captured attempts on their original account.
 
-UOA is completing accrued add-on and adjustment source proofs, independent
-funding/subscription account-tuple proofs, disable controls when offers or FX
-are unavailable, and canonical customer copy. A pending bill must remain held
-until its source coverage is proven. Empty-team creation, organisation admin
-team access and signed browser integration also require direct flow evidence.
+UOA has focused source proofs for accrual, captured funding/subscription accounts,
+and independent saved controls. Its broad regression gate remains unfinished.
+A pending bill must remain held until its source coverage is proven. The actual
+empty-team creation/chooser journey still needs upstream flow evidence; seeded
+financial sessions do not prove that browser bootstrap.
 
 Two audit inferences were narrower than reported: the current UOA wallet
 projection retains numeric confirmed organisation balances alongside a pending
 settlement status, and its legacy-named team-mode resolver delegates to the
 organisation policy. Neither establishes continuity for retained team funds or
 replaces independent account/mode tests.
+
+## Signed consumer boundary
+
+Nessie API `72d2ebc3da` against isolated UOA `e9b8be6f` passed 16 HTTP checks and
+eight desktop/phone manager/member journeys. Actual UOA signatures, assurance,
+current authority and PostgreSQL guards run behind the real Nessie billing
+routes and strict validators. This covers zero-TeamMember org managers,
+cross-team management, member denial/nonfinancial Ask, equal organisation
+balances under two actor teams, and confirmed invoice/PDF access during a list
+hold. Product sign-in, product references/custody/alerts and the exact loopback
+transport are disclosed fixtures; no provider payment is claimed.
+
+The original dialog also survived a real ten-minute server token expiry. Its
+old click returned 409; a deliberate fresh click returned 204 and disabled the
+synthetic saved consent. Original-source invoice recovery then supplied the
+same confirmed organisation history from either selected team. An unset region
+explained the next funding hold. Choosing US through the page at `479572d555`
+immediately refreshed the overview/add-on offers; desktop/phone reads confirmed
+the saved consent was disabled. This exposed and fixed the missing cache
+invalidation after region choice. Only isolated synthetic state changed.
 
 ## Evidence quality
 
