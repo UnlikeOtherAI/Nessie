@@ -187,7 +187,7 @@
     },
     {
       "round": 6,
-      "status": "in_progress",
+      "status": "complete",
       "reviewers": [
         {
           "area": "experience",
@@ -212,8 +212,16 @@
           "branch": "t3/review-forecasting-round-6",
           "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-3cf71a1a",
           "commit": "4330c764f0eed938a3749152d617006fe38d4ab6"
+        },
+        {
+          "area": "security",
+          "branch": "t3/clients-finance-security-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-fa95341f",
+          "commit": "c89ba48d2607698c887d725f90a576cafc33a677"
         }
       ]
     }
-  ]
+  ],
+  "discoveryStatus": "complete",
+  "implementationStatus": "starting"
 }
