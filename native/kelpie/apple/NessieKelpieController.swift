@@ -67,8 +67,9 @@ final class NessieKelpieController {
     private func accept(_ grant: NessieKelpieGrant, action: String, requestID: UUID) async throws {
         if action == "open" { try await open(grant); return }
         guard let provider else { throw KelpieUOASession.Failure(status: 401) }
-        if action == "session" { try await provider.accept(grant, requestID: requestID) }
-        else { try await provider.updateFromHost(grant) }
+        if action == "session" { try await provider.accept(grant, requestID: requestID) } else {
+            try await provider.updateFromHost(grant)
+        }
     }
 
     private static func localProfile(_ value: Any?) throws -> (subject: String, binding: String) {
