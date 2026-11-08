@@ -202,6 +202,15 @@ that the confirmed balance refreshed successfully.
 
 ## Verification
 
+Serve this compatible 6.4 consumer before UOA's organisation-cutover migration
+and traffic change. During the overlap, an unavailable or unsupported authority
+response leaves billing unavailable without clearing authentication or falling
+back to TEAM finances. After consumer delivery, release the verified UOA revision
+only with fresh read-only deletion, captured-work and LIVE-exposure checks.
+The approved TEST-history disposition does not bypass retained-source mode-edit
+guards or the inclusive installation-month hold. UOA's runbook owns the migration
+and original-source recovery sequence.
+
 The [review findings](../testing/organisation-billing-review.md) distinguish
 consumer fixes, corrected audit inferences and remaining integration blockers.
 

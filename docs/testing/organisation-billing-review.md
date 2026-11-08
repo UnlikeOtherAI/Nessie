@@ -44,9 +44,9 @@ own team's read-only data. The consumer now uses UOA protocol 6.4.0's explicit
 team-reader capability and team overview; it never filters organisation totals.
 Organisation owners/admins retain organisation billing management. The earlier
 signed checks below validate the former policy, not this clarified requirement.
-Release still needs fresh signed integration with UOA's tightened implementation.
+Fresh signed integration with UOA's tightened implementation is recorded below.
 
-The focused consumer API gate passed 93 service/HTTP tests on Maxis, including
+The focused consumer API gate passed 94 service/HTTP tests on Maxis, including
 exact selected-team binding, foreign response rejection and revocation before
 publication. These are not PostgreSQL coverage. The headless Vite journey passed
 10 desktop/phone cases through Admin's Usage + Billing doorway: confirmed,
@@ -56,6 +56,40 @@ the checkout under the billing evidence directory's `authority-64` folder.
 The complete organisation billing journey then passed all 66 desktop/phone
 cases, including payment contexts, saved controls, authority changes, empty-team
 recovery and overview doorways. Its evidence is in `authority-64-full`.
+
+## Final 6.4 authority verification
+
+Nessie `e8150e52ce` against UOA runtime `cc3aaf4a5d` passed 23 signed HTTP
+consumer checks and eight headless desktop/phone journeys. UOA's documentation
+head `fdcaa6005a` has the same API source tree. The consumer exercised Admin's
+real billing doorway for organisation owners/admins and the selected-team reader;
+members used the nonfinancial Ask control. Other-team administration grants no
+financial or selected-team reader authority. Direct financial reads and mutations
+refuse team-only and ordinary member actors. Team usage exposes three separate
+captured account/mode sources and only its own retained TEAM history.
+
+The actual UOA overview keeps an unconfirmed bill held while confirmed credits,
+funding and subscriptions remain available. Cycles and held invoice history are
+reachable. The local boundary uses real Nessie routes, signing and strict DTO
+validation with real UOA HTTP, current authority, original assurance and PostgreSQL
+guards. Product sessions, local references/custody/alerts and loopback transport
+are seeded fixtures; this is not production SSO or a provider payment.
+
+API/admin source typechecking passed 85 Turbo tasks. After moving the reader's
+unchanged cache identity into the billing key factory, the admin gate passed
+3,086 unit tests and its typecheck; archive scripts passed three tests with one
+existing platform skip. Changed-source lint and seven-locale checks passed.
+Signed evidence is retained in `signed-uoa-authority-64` outside the checkout.
+
+The 8 November 12:10–12:15 UTC read-only production snapshot used deployed
+`324de4cc` and immutable image `6bd4d40a98da`. It found no unfinished or
+incompatible TEAM deletion jobs, no funded LIVE wallet, four positive TEST
+wallets across three organisations, and two retained TEST consent pointers.
+The new organisation policy/cutover tables were absent; legacy TEAM policy rows
+were empty. One October Sandbox SMS reservation remains uncertain, with its
+original scope/quote, provider receipt and active nonlegacy prepaid budget hold.
+It was not reset or recovered. All 16 action-intent actors were expired. These
+counts are a dated readiness snapshot, not permission to alter captured records.
 
 On 8 November 2026, the owner chose to keep legacy TEST team funds as history
 and start organisation wallets fresh at zero. This resolves disposition for the
