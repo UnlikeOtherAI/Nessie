@@ -21,7 +21,8 @@ test('the actual effective-policy route publishes native supported pairs and tru
   const data = EffectivePolicySchema.parse(response.json().data)
   const native = data.decisions.filter(d => ['finance_issuer', 'finance_invoice', 'finance_credit',
     'finance_settlement', 'finance_forecast'].includes(d.resourceType))
-  assert.equal(native.length, 13)
+  assert.equal(native.length, 14)
+  assert.deepEqual(native.filter(d => d.action === 'edit').map(d => d.resourceType), ['finance_invoice'])
   assert.deepEqual(native.filter(d => d.action === 'link').map(d => d.resourceType), ['finance_settlement'])
   const link = native.find(d => d.action === 'link')!
   assert.equal(link.decision.allowed, false)

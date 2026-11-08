@@ -191,3 +191,23 @@ current view policy independently through real access preparation and retains th
 source refusal before reader work, both before and after view grants. This changes
 no production guard or grant. The policy gate did not run after the access failure;
 both require the next run. Evidence: native-access-policy-24 at the exact revision.
+
+## Maxis access/policy run 25 and access lint 26
+
+Revision: d60c4f36c6357d4330e0c24fd4b7d7beffebb4bf. All 25 access cases passed
+with zero skips; focused ESLint passed the repaired access suite. Policy discovery
+ran 11 cases: eight passed, three failed, zero skipped. Its explicit oracle still
+listed 13 native pairs, omitting the already-integrated finance_invoice/edit pair
+required by disputes. Production discovery and the shared form already expose the
+correct 14 pairs. The parent updates the five API/admin expectations and policy
+guide, retaining independent grants, deny/approval/scope checks and adding an exact
+route assertion that only finance_invoice offers native Edit. No grant is seeded
+and no production policy behavior changes. Rerun remains required. Evidence:
+native-access-policy-25 and native-access-lint-26 under the exact revision on Maxis.
+
+## Verification presentation
+
+The user waived screenshots for this work on 8 November 2026. Screenshot pairs are
+not a delivery prerequisite for this run. Actual user-flow and rendered/browser
+verification remain separate required evidence; none is claimed by the SQL, unit
+or database suites above.

@@ -7,7 +7,7 @@ import { checkPolicyBatch, getEffectivePolicy } from '../src/services/policy.js'
 import type { FinanceNativeRequirement } from '../src/services/finance-native-access.js'
 
 const matrix = {
-  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign'],
+  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
 } as const
@@ -40,14 +40,14 @@ const fixture = (rows: Row[] = []) => {
 const nativeDecisions = async (prisma: PrismaClient, selected = actor) =>
   (await getEffectivePolicy(prisma, selected, resources)).decisions
 
-test('effective discovery includes exactly thirteen supported native pairs with no default grants or role bypass', async () => {
+test('effective discovery includes exactly fourteen supported native pairs with no default grants or role bypass', async () => {
   const f = fixture()
   const all = await getEffectivePolicy(f.prisma, actor)
   assert.deepEqual(all.decisions.filter(d => resources.includes(d.resourceType as keyof typeof matrix))
     .map(({ resourceType, action }) => ({ resourceType, action })), expected)
   for (const role of ['owner', 'admin', 'member']) {
     const decisions = await nativeDecisions(f.prisma, { ...actor, actor: { ...actor.actor, roles: [role] } })
-    assert.equal(decisions.length, 13)
+    assert.equal(decisions.length, 14)
     for (const d of decisions) assert.deepEqual(d.decision,
       { allowed: false, reasonCode: 'NO_MATCHING_ALLOW', policySource: 'none' })
   }
