@@ -77,11 +77,13 @@ export const LocalInferenceHostStatus = ({
     : computers.isPending ? null
       : computers.data?.find((computer) => computer.id === host.executorId)?.label ?? host.displayLabel
   const hostName = (host: LocalInferenceHost): string | null => {
-    const computer = computerName(host)
+    if (role !== 'local_cli') return computerName(host)
+    if (computers.isPending) return null
     // "Claude Code on Mac mini", or with the account its owner named: "Claude Code · Work on Mac mini".
-    return role === 'local_cli' && computer !== null
-      ? t('localInference.cli.name', { engine: cliModel(host)?.displayName ?? host.displayLabel, computer })
-      : computer
+    // A CLI host is enrolled under its engine's name, so without the computer it is named for the engine alone.
+    const engine = cliModel(host)?.displayName ?? host.displayLabel
+    const computer = computers.data?.find((candidate) => candidate.id === host.executorId)?.label
+    return computer ? t('localInference.cli.name', { engine, computer }) : engine
   }
   const availabilityLabel = (host: LocalInferenceHost): string => host.availability === 'online'
     ? t('localInference.host.onlineLabel')
