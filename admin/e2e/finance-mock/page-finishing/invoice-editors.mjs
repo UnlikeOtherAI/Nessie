@@ -35,6 +35,7 @@ try {
     const editLines = () => press('button_2075', 'invoice_lines')
     await start()
     await click('Next page', 'invoices')
+    await page.getByText('Page 2 of 2', { exact: true }).waitFor()
     const pagedRecord = page.locator('.finance-records').getByRole('button').first()
     const recordLabel = await pagedRecord.getAttribute('aria-label')
     await pagedRecord.click()
