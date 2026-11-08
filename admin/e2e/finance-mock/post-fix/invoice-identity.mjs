@@ -149,7 +149,7 @@ try {
         assert.equal((await data()).records.business.invoices[second].credit, 10000)
         assert.equal((await data()).records.business.invoices[first].credit, 0)
         await capture('paid-partial-credit')
-        await button('History').click(); await ready('invoice_history')
+        await button('View invoice history').click(); await ready('invoice_history')
         assert.match(await screen('invoice_history').innerText(), /Unused service/)
         await capture('invoice-history')
         await menu()

@@ -158,3 +158,13 @@ test('issue, PDF and credit presentation read the addressed document after later
   assert.equal(findInvoice(restored, deletedId)?.deleted, false)
   assert.equal(findInvoice(restored, first)?.reference, 'CLIENT-FIRST')
 })
+
+test('an untouched credit amount uses the addressed invoice remaining total', () => {
+  let session = create(initial())
+  session = field(session, 'invoice_new', 'input_937', '100.00')
+  session = issue(session)
+  const result = run(session, 'invoice_credit', 'button_1026', 'invoice_credit_review')
+  assert.equal(result.destination, 'invoice_credit_review')
+  assert.equal(result.session.records.business.creditDraft?.amount, 18000)
+  assert.equal(result.session.records.business.creditDraft?.invoiceId, invoiceEditorId(session))
+})
