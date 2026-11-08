@@ -89,7 +89,7 @@ export const reduceCashCorrection = (command: FinanceCommand, transition: Financ
     original.currency)!
     session = additionalLedgerMovement(session, { ...original, id: review.movementId, date: review.date,
       amount: ledgerAmount(delta, original.currency), correctionOf: original.id, kind: 'adjustment',
-      note: review.reason, evidenceId: undefined, splits: undefined, locked: false,
+      note: review.reason, importId: undefined, evidenceId: undefined, splits: undefined, locked: false,
       history: [`${review.date} · ${review.reason} · ${original.id}`] })
     if (!financeMovement(session, review.movementId)) return failure(session)
     session = updateLedger(session, { corrections: { ...ledger.corrections, [review.id]: structuredClone(review) },
