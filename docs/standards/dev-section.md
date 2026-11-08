@@ -17,6 +17,11 @@ The planned full T3 coding-session experience, executor-owned runtime and shared
 client contract are specified in [the implementation plan](../plans/2026-11-07-t3-coding-sessions/overview.md).
 That plan records acceptance gaps; it does not change the shipped behavior described here.
 
+The [detail recovery checkpoint](../testing/session-detail.md) adds computer-scoped
+native drafts and exact action recovery across reloads, removes detail cost/turn
+totals, and records the still-unbound original T3 client presentation. Its functional
+and browser qualification remains pending; it does not establish three-source parity.
+
 ## What it is: a window the owner can answer through
 
 A person opens Dev to see what is happening, to tell a stuck task from a

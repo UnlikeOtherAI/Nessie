@@ -124,9 +124,6 @@ export const ExecutorSessionWatch = ({
                     program: EXECUTOR_CODING_AGENT_LABELS[session.agent],
                   })}
                   {external ? ` · ${dev('watch.existing')}` : ''}
-                  {typeof session.turn === 'number' ? ` · ${dev('watch.turns', { count: session.turn })}` : ''}
-                  {typeof session.totalCostUsd === 'number'
-                    ? ` · ${dev('watch.cost', { amount: session.totalCostUsd.toFixed(2) })}` : ''}
                 </p>
               ) : null}
               {record?.ticketWork?.ticket ? (
@@ -141,7 +138,8 @@ export const ExecutorSessionWatch = ({
                 </p>
               ) : null}
               {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
-                key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
+                key={JSON.stringify([executorId, sessionId, view.data.canInteract === true])}
+                conversation={view.data.conversation} canInteract={view.data.canInteract === true}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
                 computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
               /> : view.data.screen ? <>
