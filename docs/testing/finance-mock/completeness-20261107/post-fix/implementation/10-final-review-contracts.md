@@ -94,3 +94,10 @@ settlement before interacting. Receipt review exposed the current label
 `Total amount`; the harness now asserts the rejected mismatch on that actual
 field. These two harness corrections still need replay. No product acceptance
 is inferred from them.
+
+## Current accepted checkpoint
+
+All 16 families now have accepted desktop/phone receipts. The [current integrated
+acceptance](12-integration-acceptance.md) records exact revisions, flows, counts,
+superseded failures and scope limits. Earlier pending statements in this report
+describe its historical checkpoint. Final PR/CI delivery is tracked separately.
