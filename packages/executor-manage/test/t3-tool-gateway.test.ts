@@ -3,6 +3,8 @@ import test from 'node:test'
 import { decodeExecutorT3Routing, decodeExecutorT3ToolInput, executorT3ToolOperations,
   decodeExecutorT3LaneReply, requestTargets, T3_SOURCE_COMMIT, type ExecutorT3ToolRequest } from '@nessie/schemas/t3-session'
 import { snapshotT3ToolRequest, t3CodingSessionToolResult } from '../src/t3-session/broker/tool-codec.js'
+import { t3ToolLaunchIdentity } from '../src/t3-session/broker/tool-launch-identity.js'
+import { codingSessionToolScope } from '../src/coding-session-tool-adapter.js'
 import { createT3CodingSessionToolGateway, createT3FiniteReadGateway, type T3CodingSessionToolGatewayServices }
   from '../src/t3-session/broker/tool-gateway.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -78,11 +80,14 @@ test('production gateway cancels before service access and does not echo malform
   assert.equal(malformed.content[0]!.text.includes('private-should-not-echo'), false)
 })
 
-test('UI constructor has the same finite inventory and cannot manufacture an MCP grant', async () => {
+test('UI constructor retains reads only and cannot manufacture an MCP grant', async () => {
   const services = {} as T3CodingSessionToolGatewayServices
   const ui = createT3FiniteReadGateway(services)
   const mcp = createT3CodingSessionToolGateway(services)
-  assert.deepEqual(ui.boundTools, mcp.boundTools)
+  const launchName = 't3_session_rpc_orchestration_launchThread'
+  assert.equal(mcp.boundTools.has(launchName), true)
+  assert.equal(ui.boundTools.has(launchName), false)
+  assert.deepEqual(ui.boundTools, new Set([...mcp.boundTools].filter(name => name !== launchName)))
   const actor = { actor: { actorType: 'user', actorId: routing.executorId },
     tenant: { teamId: routing.executorId }, actionContext: { agentCredentialId: routing.executorId } } as
     unknown as AuthorizedActionContext
@@ -92,4 +97,87 @@ test('UI constructor has the same finite inventory and cannot manufacture an MCP
   // Neither constructor receives a successful injected authority or a DB stub.
   const cancelled = await ui.execute(actor, operation, request(), { signal: AbortSignal.abort() })
   assert.equal(JSON.parse(cancelled.content[0]!.text).error, 'CODING_SESSION_CALL_CANCELLED')
+})
+
+const launchOperation = executorT3ToolOperations().find(row => row.method === 'orchestration.launchThread')!
+const launchArgs = () => ({ executorId: routing.executorId, environmentId: routing.environmentId,
+  commandId: 'command:spustit/原文', input: {
+    commandId: 'command:spustit/原文', projectId: 'project:原文', threadId: 'thread:原文',
+    title: 'Původní vlákno', modelSelection: { instanceId: 'codex', model: 'fixture-model' },
+    runtimeMode: 'full-access', interactionMode: 'default', workspaceStrategy: { type: 'root' },
+    initialMessage: { messageId: 'message:原文', text: 'spusť původní příkaz', attachments: [] },
+  } })
+
+test('launch uses original codec, execute policy and complete original target extraction', () => {
+  const args = launchArgs()
+  const decoded = decodeExecutorT3ToolInput(launchOperation, args)
+  assert.equal(launchOperation.receipt, 'durable-command-or-delivery')
+  assert.equal(launchOperation.annotations.readOnlyHint, false)
+  assert.equal(codingSessionToolScope(launchOperation, decoded), 'coding_sessions_execute')
+  assert.deepEqual(decoded.input, args.input)
+  assert.deepEqual(requestTargets(decoded), [
+    { kind: 'thread', id: 'thread:原文', scope: 'create' },
+    { kind: 'project', id: 'project:原文', scope: 'existing' },
+  ])
+  assert.deepEqual(snapshotT3ToolRequest(launchOperation, decoded, routing).input, args.input)
+  const reuse = decodeExecutorT3ToolInput(launchOperation, { ...args, input: { ...args.input,
+    reuseExistingThread: true,
+    workspaceStrategy: { type: 'existing_worktree', worktreePath: 'C:/workspace/原文', branch: 'větev' },
+  } })
+  assert.deepEqual(requestTargets(reuse), [
+    { kind: 'thread', id: 'thread:原文', scope: 'existing' },
+    { kind: 'project', id: 'project:原文', scope: 'existing' },
+    { kind: 'workspace', id: 'C:/workspace/原文', scope: 'resolve' },
+  ])
+  for (const invalid of [
+    { ...args, commandId: undefined }, { ...args, commandId: 'different-command' },
+    { ...args, origin: 'human' }, { ...args, runtimeGeneration: 'caller-runtime' },
+    { ...args, input: { ...args.input, provenance: { actorId: 'pretend-owner' } } },
+    { ...args, input: { ...args.input, publicKey: 'pretend-native-key' } },
+  ]) assert.throws(() => decodeExecutorT3ToolInput(launchOperation, invalid), /T3_TOOL_INPUT_REJECTED/)
+})
+
+test('launch transport identity survives retries but never authorizes changed input', () => {
+  const args = launchArgs()
+  const decode = (value: unknown) => decodeExecutorT3ToolInput(launchOperation, value)
+  const identity = t3ToolLaunchIdentity(decode(args))
+  assert.deepEqual(t3ToolLaunchIdentity(decode(structuredClone(args))), identity)
+  assert.match(identity.correlationId, /^t3-tool-launch:[0-9a-f]{64}$/u)
+  assert.match(identity.readerId, /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u)
+  // A changed payload must collide at the same broker row and fail its saved
+  // request/authority comparisons, never obtain a fresh transport attempt.
+  assert.deepEqual(t3ToolLaunchIdentity(decode({ ...args, input: { ...args.input, title: 'changed' } })), identity)
+  for (const changed of [
+    { ...args, executorId: 'da42b287-5f71-4fee-851d-65c09be5f546' },
+    { ...args, environmentId: 'different-environment' },
+    { ...args, commandId: 'next-command', input: { ...args.input, commandId: 'next-command' } },
+  ]) {
+    const next = t3ToolLaunchIdentity(decode(changed))
+    assert.notEqual(next.correlationId, identity.correlationId)
+    assert.notEqual(next.readerId, identity.readerId)
+  }
+  assert.throws(() => t3ToolLaunchIdentity(request()), /T3_COMMAND_ID_REQUIRED/)
+})
+
+test('actual launch gateway refuses absent authority without claiming no prior effect or creating retry IDs', async () => {
+  const gateway = createT3CodingSessionToolGateway({} as T3CodingSessionToolGatewayServices)
+  const actor = { tenant: { teamId: routing.executorId } } as AuthorizedActionContext
+  const decoded = decodeExecutorT3ToolInput(launchOperation, launchArgs())
+  const responses = []
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const reply = await gateway.execute(actor, launchOperation, decoded, {})
+    assert.equal(reply.isError, true)
+    const result = JSON.parse(reply.content[0]!.text)
+    assert.equal(result.error, 'CODING_SESSION_EXECUTION_UNAVAILABLE')
+    assert.equal(result.outcome, 'unknown')
+    assert.equal(result.commandId, decoded.commandId)
+    assert.equal(result.correlationId, t3ToolLaunchIdentity(decoded).correlationId)
+    assert.equal(result.retry, 'reconcile_same_command')
+    assert.equal(reply.content[0]!.text.includes('spusť'), false)
+    responses.push(result)
+  }
+  assert.deepEqual(responses[0], responses[1])
+  const ui = createT3FiniteReadGateway({} as T3CodingSessionToolGatewayServices)
+  assert.equal(JSON.parse((await ui.execute(actor, launchOperation, decoded, {})).content[0]!.text).error,
+    'CODING_SESSION_OPERATION_UNBOUND')
 })
