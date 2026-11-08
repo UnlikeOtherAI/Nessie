@@ -206,12 +206,14 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
         const rejection = await validateIssuerSetupRejection(buffer.attempt,
           await runInTeamContent(context, () => gateway.reconcileSetup!(original)),
           discovery.data!.ledgerId!, saved)
-        if (!guard() || readDraft().attempt?.command.key !== buffer.attempt.command.key) return
-        const next: IssuerBuffer = { ...buffer, scope: { ...buffer.scope, ledgerId: rejection.canonical.ledgerId,
+        const latest = readDraft()
+        if (!guard() || !record.canUse() || latest.attempt?.command.key !== original.command.key
+          || latest.receipt) return
+        const next: IssuerBuffer = { ...latest, scope: { ...latest.scope, ledgerId: rejection.canonical.ledgerId,
           issuerId: rejection.canonical.issuerId }, base: saved,
-          form: rebaseIssuerForm(saved, buffer.form, buffer.touched as IssuerField[]),
+          form: rebaseIssuerForm(saved, latest.form, latest.touched as IssuerField[]),
           attempt: null, submitted: null, receipt: null,
-          history: [...buffer.history.slice(-99), { attempt: buffer.attempt, receipt: null, rejection }] }
+          history: [...latest.history.slice(-99), { attempt: original, receipt: null, rejection }] }
         const key = issuerBufferKey()
         if (!key || !writeStored(key, next) || !resolveIssuerAttempt(buffer.attempt)) { setState('storage'); return }
         setDraft(next); setState('review'); setAbsent(false); refusal.current = ''
