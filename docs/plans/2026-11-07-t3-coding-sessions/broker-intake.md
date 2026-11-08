@@ -46,6 +46,8 @@ protected actor references restore through `refreshT3ActorOperationAdmission`.
 MCP origin is captured before human derivation. Dispatch and each result read
 repeat the shared authority consumption. Calls have a 30-second ceiling and
 erase demand on exit; the shared tool output ceiling remains 128 KiB.
+The routing admission also receives the exact original method/command so an
+explicit tool grant cannot be inferred from target access alone.
 
 Workers 20/21 own registration and explicit per-call tool grants. T08's internal
 actor path also needs their canonical persisted grant consumer for subsequent
@@ -61,6 +63,18 @@ consent. A tray creator's lease cannot serve another recipient. Initial runtime
 composition rejects unsupported multi-grant operations atomically. Actor and
 catalog-lease producer imports require parent integration; source-only fixtures
 do not establish a successful user/tool journey.
+
+Actor policy locks must precede executor locks. The existing daemon control
+boundary now exposes `authorizeExecutorDaemonControlCallInTransaction`; the
+original wrapper delegates to that same signature/epoch/liveness implementation.
+The broker calls T08's opaque `lockT3OperationAdmissions` through
+`lockT3BrokerAuthorities` before its executor lock on enqueue/read and before the
+shared signed core on exchange/effect. Signed paths retain their authenticated
+preflight before preparing saved actors outside the transaction. Mixed exchanges
+prelock the full bounded batch in canonical order. The actor batch-lock producer
+must be integrated before this ordering can be qualified. A real PostgreSQL fixture for
+signature and epoch rejection through the shared transaction core is authored
+and unrun.
 
 ## Ordered publication
 
@@ -198,3 +212,26 @@ executor-manage root exports/signature domains, API daemon registrar/rate-limit
 paths/maintenance timer, focused scripts/Turbo tasks, public API client/daemon
 cadence/protocol exports. The executor gitlink stays unstaged; `04000`, environment
 auth routes, gateway codecs, admin components and personal state are untouched.
+
+## Authenticated finite read doorway
+
+The browser-safe contract `@nessie/schemas/t3-session/finite-read` names
+`POST /api/executors/:executorId/t3/finite-reads`. Its body is
+`{environmentId, method, input}`. `T3FiniteReadBody` derives its correlated encoded
+input types from the original protocol; the server must decode `input` with the
+same original method codec. No actor, token, scope, epoch, runtime generation,
+command receipt or native key is accepted from the browser.
+
+The bounded contract admits only archived shell, thread family, thread titles,
+thread projection and thread search. The actual gateway must intersect its
+implemented finite receipt-none inventory and freshly admit the authenticated
+actor, selected team, every target and signed runtime. Conditional `vcs.listRefs`,
+commands, streams, HTTP forwarding and unsupported graph targets are excluded.
+Results use the same projected text envelope as MCP, capped at 128 KiB in UTF-8;
+retrying a read requires new admission.
+
+At this checkpoint the contract and three negative/serialization fixtures are
+authored; the route is not yet registered. Production composition awaits the
+parent-integrated opaque actor admission/lock producer and retained lease
+issuer/replay graph. Root owns the admin facade and WebMCP workers register the
+shared doorway. No HTTP, compiler, database or browser execution is claimed.

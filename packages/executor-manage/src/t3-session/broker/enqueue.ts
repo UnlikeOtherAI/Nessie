@@ -8,7 +8,7 @@ import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-da
 import { t3FingerprintKey, t3RelayDigest } from './crypto.js'
 import { requireT3 } from './validation.js'
 import { t3RelayKey, type T3BrokerDeps } from './exchange.js'
-import type { T3BrokerCredential } from './authority.js'
+import { lockT3BrokerAuthorities, type T3BrokerCredential } from './authority.js'
 import type { T3OperationInitiation } from '../authorization/operation-initiation.js'
 import { resolveT3BrokerRouting } from './routing.js'
 import { canonicalExecutorJson } from '../../executor-canonical-json.js'
@@ -30,6 +30,7 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
   const authority = await deps.authorization.prepare(request, credential, undefined, initiation)
   const reference = captureActorAuthorityReference(authority.actor)
   return deps.prisma.$transaction(async tx => {
+    await lockT3BrokerAuthorities(tx, [authority])
     await lockExecutorConnection(tx, request.executorId)
     const executor = await requireDaemonExecutor(tx, request.executorId)
     requireT3(executor.status === 'online' && executor.activeConnectionEpoch.toString() === request.connectionEpoch,
