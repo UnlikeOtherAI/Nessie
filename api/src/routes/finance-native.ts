@@ -1,0 +1,66 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportContextSchema,
+  FinanceNativeIssuerQuerySchema, FinanceNativeIssuerStateSchema, FinanceNativeSeriesQuerySchema,
+  FinanceNativeSeriesSchema, FinanceNativeRecoveryQuerySchema,
+  FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-transport'
+import { financeNativeRequirement } from '../services/finance-native-core/transaction.js'
+import { createFinanceNativeTransportServices, type FinanceNativeTransportServices,
+  type FinanceNativeTransportCommands,
+  type FinanceNativeTransportSettlementReaders } from '../services/finance-native-transport/services.js'
+import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
+  financeNativeTransportOutput as output, FinanceNativeTransportUnavailable } from './finance-native-boundary.js'
+import { registerFinanceNativeCommandRoutes } from './finance-native-commands.js'
+import { registerFinanceNativeReadRoutes } from './finance-native-reads.js'
+import type { RouteDeps } from './types.js'
+
+const Empty = z.object({}).strict()
+const Id = z.string().uuid()
+const IssuerQuery = z.object({ ledgerId: Id,
+  version: z.string().regex(/^[1-9][0-9]{0,9}$/).transform(Number)
+    .pipe(z.number().int().max(2147483647)).optional() }).strict()
+export type FinanceNativeRouteOptions = {
+  services?: FinanceNativeTransportServices
+  commands?: Partial<FinanceNativeTransportCommands>
+  settlements?: FinanceNativeTransportSettlementReaders
+}
+/** Ordinary current human only. Each actual service still owns its admission and commit fences. */
+export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDeps,
+  options: FinanceNativeRouteOptions = {}) => {
+  const services = options.services ?? createFinanceNativeTransportServices(deps.prisma)
+  const boundary = createFinanceNativeRouteBoundary(deps)
+  app.get(Base + '/context', (request, reply) => boundary(request, reply, false, async actor => {
+    if (!parse(Empty, request.query, reply)) return undefined
+    return output(FinanceNativeTransportContextSchema, await services.readContext(actor))
+  }))
+  app.get(Base + '/issuer', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
+    const query = parse(IssuerQuery, request.query, reply)
+    if (!query) return undefined
+    return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
+      output(FinanceNativeIssuerStateSchema.nullable(), await services.readFinanceNativeIssuer(deps.prisma, actor,
+        FinanceNativeIssuerQuerySchema.parse(query))))
+  }))
+  app.get(Base + '/series/:seriesId', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
+    const params = parse(z.object({ seriesId: Id }).strict(), request.params, reply)
+    const query = parse(z.object({ ledgerId: Id }).strict(), request.query, reply)
+    if (!params || !query) return undefined
+    return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
+      output(FinanceNativeSeriesSchema.nullable(), await services.readFinanceNativeSeries(deps.prisma, actor,
+        FinanceNativeSeriesQuerySchema.parse({ ...query, ...params }))))
+  }))
+  app.get(Base + '/operations/:key', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
+    const params = parse(z.object({ key: Id }).strict(), request.params, reply)
+    const query = parse(FinanceNativeRecoveryQuerySchema.omit({ key: true }), request.query, reply)
+    if (!params || !query) return undefined
+    const requirement = financeNativeRequirement(query.action)
+    return protect([{ resourceType: requirement.resourceType, action: 'view' }], async () => {
+      const result = output(FinanceNativeRecoveredOperationSchema,
+        await services.recoverFinanceNativeOperation(deps.prisma, actor, { ...query, ...params }))
+      if (result.receipt && (result.receipt.key !== params.key || result.receipt.action !== query.action
+        || result.receipt.ledgerId !== query.ledgerId)) throw new FinanceNativeTransportUnavailable()
+      return result
+    })
+  }))
+  registerFinanceNativeCommandRoutes(app, deps, services, options.commands)
+  registerFinanceNativeReadRoutes(app, deps, services.readers, options.settlements)
+}
