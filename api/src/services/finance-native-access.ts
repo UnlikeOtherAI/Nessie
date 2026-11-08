@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, agentWorkingInTeamWhere } from '@nessie/db'
-import { matchesActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
+import { matchesActorAuthorityReference, AgentIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, isExplicitToolGranted, prepareDerivedActorHumanAuthority,
   prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsumedFinanceNativeSourceDelivery,
@@ -132,7 +132,7 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
       // Policy-only projection. Never returned or consumed as a human/agent authority carrier.
       const agentPolicy = financePolicyActor(original)
       agentPolicy.actor = { actorType: 'agent', actorId: agentId, roles: [] }
-      agentPolicy.actionContext = { ...agentPolicy.actionContext, agentId }
+      agentPolicy.actionContext = { ...agentPolicy.actionContext, agentId: AgentIdSchema.parse(agentId) }
       const grant = await checkPolicy(client, agentPolicy, requirement.resourceType, requirement.action)
       if (!grant.allowed) return fail(grant.requiresApproval ? 'approval_required' : 'policy_denied')
     }

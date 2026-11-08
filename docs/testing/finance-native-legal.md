@@ -386,3 +386,8 @@ preserves its closed legal failure code rather than collapsing it into a transpo
 uncertainty. The native boundary maps owned issue/credit/settlement/allocation/association/
 dispute/legal errors before the base core error and never exposes diagnostic causes.
 This preserves refusal vocabulary without claiming finalization admission.
+
+Maxis SQL probe 15 rejected the original legal-lifecycle file at position 9180 with
+42601. The parent r2 candidate parenthesizes the CASE expression in its availability
+outcome IF condition. Apply r2 in place of the original after independent verification;
+retain the original failing file and database. The r2 file is not canonical or accepted.

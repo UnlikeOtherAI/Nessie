@@ -186,7 +186,10 @@ test('document ports use actual strict POST queries and flat snapshots without i
   const query = new URL(calls[3]!.path, 'http://localhost').searchParams
   assert.equal(query.get('ledgerId'), snapshot.ledgerId)
   assert.equal(query.get('throughSequence'), '30'); assert.equal(query.has('snapshot'), false)
-  await assert.rejects(reader.getOperation({ snapshot, operationId: nativeSummaryId(7) }),
-    { code: 'FINANCE_NATIVE_UNAVAILABLE', status: 503 })
-  assert.equal(calls.length, 5, 'Unavailable operation-id recovery performs no key-based HTTP request')
+  await reader.getOperation({ snapshot, operationId: nativeSummaryId(7) })
+  const operation = new URL(calls[5]!.path, 'http://localhost')
+  assert.equal(operation.pathname, '/api/finance/native/operation-ids/' + nativeSummaryId(7))
+  assert.equal(operation.searchParams.get('ledgerId'), snapshot.ledgerId)
+  assert.equal(operation.searchParams.get('throughSequence'), snapshot.throughSequence)
+  assert.equal(calls.length, 6, 'Operation-id read never substitutes the attempt-key recovery URL')
 })

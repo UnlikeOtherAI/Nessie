@@ -88,5 +88,7 @@ export function requireLegalAvailabilityForFinalization(facts: readonly LegalFac
       || s.recipient.economicDebtorHash !== economicDebtorHash) return refuse('not_finalizable')
     dates.push(s.occurredAt)
   }
-  return { issueOccurredAt: dates.sort()[0] }
+  const [issueOccurredAt] = dates.sort()
+  if (!issueOccurredAt) return refuse('not_finalizable')
+  return { issueOccurredAt }
 }

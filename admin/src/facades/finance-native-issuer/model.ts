@@ -47,13 +47,14 @@ export const issuerSetup = (scope: IssuerScope, state: FinanceNativeIssuerState 
   const expectedConfigurationVersion = state?.configuration.reference.configurationVersion ?? 0
   const rule = FINANCE_NATIVE_ISSUER_RULESETS.find(item => item.issuingCountryCode === form.rules)
   const lines = [form.address1, form.address2, form.address3, form.address4].filter(value => value !== '')
-  const address = { lines: lines.length ? lines : undefined, locality: present(form.locality),
-    region: present(form.region), postalCode: present(form.postalCode), countryCode: present(form.addressCountry) }
+  const address = Object.fromEntries(Object.entries({ lines: lines.length ? lines : undefined,
+    locality: present(form.locality), region: present(form.region), postalCode: present(form.postalCode),
+    countryCode: present(form.addressCountry) }).filter(([, value]) => value !== undefined))
   const configuration = FinanceIssuerConfigurationSchema.parse({ schemaVersion: 1,
     reference: { organizationId: scope.organizationId, teamId: scope.teamId, issuerId: scope.issuerId,
       configurationVersion: expectedConfigurationVersion + 1 },
-    business: { legalName: present(form.legalName),
-      postalAddress: Object.values(address).some(value => value !== undefined) ? address : undefined,
+    business: { ...(form.legalName !== '' ? { legalName: form.legalName } : {}),
+      ...(Object.keys(address).length ? { postalAddress: address } : {}),
       registrations: form.registrations, taxRegistrations: form.taxRegistrations },
     issuingCountryCode: form.country || null, defaultCurrencyCode: form.currency || null,
     ruleset: form.rules === 'retained' ? state?.configuration.ruleset : rule?.reference ?? null,
