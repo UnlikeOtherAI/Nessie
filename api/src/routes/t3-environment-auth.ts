@@ -6,7 +6,7 @@ import {
   resolveExecutorSessionDetail, connectExecutorT3SessionDetail,
 } from '@nessie/executor-manage'
 import { z } from 'zod'
-import { parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendT3EnvironmentError, T3EnvironmentRouteParams } from './t3-environment-directory.js'
 import { t3CredentialRequest } from './t3-environment-auth-ingress.js'
@@ -41,8 +41,8 @@ export const registerT3EnvironmentAuthRoutes = (app: FastifyInstance, deps: Rout
         reply.raw.once('close', cancel)
         try {
           const producer = action === 'resolve' ? resolveExecutorSessionDetail : connectExecutorT3SessionDetail
-          return await producer(deps.prisma, actor, resolvePublicOrigin(request, deps.config),
-            { ...params, ...hint }, controller.signal)
+          return createApiResponse(await producer(deps.prisma, actor, resolvePublicOrigin(request, deps.config),
+            { ...params, ...hint }, controller.signal))
         } catch (error) {
           if (sendT3EnvironmentError(reply, error)) return reply
           throw error
