@@ -188,7 +188,7 @@ export const prepareExecutorAccessChange = async (
     change: input.change,
     executorId: executor.id,
     requiresFreshVerification: requiresFreshExecutorVerification(input.change),
-    ...(actorContext.actionContext.uoaIdentity ? { humanAuthority: captureHumanAuthorityReference(actorContext) } : {}),
+    humanAuthority: captureHumanAuthorityReference(actorContext),
     ...(targetUoaSubject !== undefined ? { targetUoaSubject } : {}),
   })
   })
