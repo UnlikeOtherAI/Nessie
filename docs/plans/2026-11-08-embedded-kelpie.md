@@ -1,0 +1,63 @@
+# Kelpie inside Nessie
+
+Status: implementation in progress. The SDK is pinned under vendor/kelpie;
+production entry points and authenticated native adapters are not yet wired.
+
+## Scope and ownership
+
+Kelpie owns the complete browser UI, tabs, settings, profiles, rendering, automation
+and agent connectivity. Nessie owns its containing window or scene and existing
+UOA sign-in. Hosts must not implement another address bar or tab strip, copy a
+refresh credential into Kelpie, or create a second durable identity store.
+
+The production hosts are the Tauri desktop app on macOS and Windows and the Expo
+mobile app on iOS and Android. The older Swift-only desktop experiment is not the
+production host. Linux retains its existing Nessie shell; standalone Kelpie on
+Linux continues sharing only the native C++ core.
+
+## Home and doorways
+
+The browser surface is a native Kelpie controller or window. Your settings →
+Accounts → Browsers is its management home. Open browser is also available in
+the existing conversation browser picker, beside the device choice. These actions
+use the existing native shell bridge and are advertised only by native builds
+that include the SDK. Existing web and older-shell behavior stays reachable.
+
+Mac and Windows open a browser window owned by Nessie. Mobile presents the full
+browser controller. iPad can present that controller in a host-selected connected
+external-display scene while retaining its browser session and tabs.
+
+## Session boundary
+
+Nessie's authenticated web document owns refresh, account choice and sign-out.
+The native provider receives a stable UOA subject and changing session fence,
+and delegates authenticated requests to that existing session. Sign-in and sign-out
+return to Nessie's account flow. A response from a retired account cannot enter
+the new browser session. Browser website profiles must remain separate across
+different UOA people. Changing teams for the same person preserves their browser.
+
+Required operations are current profile, avatar, browser bookmark read/write
+with ETag conflicts, settings events and a short-lived agent connection ticket.
+Nessie's confidential UOA session proof differs from Kelpie's standalone public
+OAuth account token. The production adapter must use a UOA-backed contract for
+that existing proof, preserving live revocation and original authentication
+assurance. It must not impersonate a registered standalone native app.
+
+Only the trusted main Nessie document may drive the native session bridge.
+Arbitrary pages inside Kelpie receive neither that bridge nor Nessie's credentials.
+Requests are bounded, tied to a session fence and retired on navigation or sign-out.
+The Windows containing process and browser host use private local IPC.
+
+## Delivery and verification
+
+The source pin, native build inputs, CI/release dependency filters and packaging
+change together. Apple Store builds use the SDK's WebKit inputs and resources.
+Windows retains CEF bootstrap, sandbox and matching-certificate verification.
+
+Exercise the actual Nessie doorways on Mac, Windows, iPad and Android: signed-out
+and signed-in startup, two navigated tabs, agent connectivity, browser close with
+Nessie alive, sign-out, account replacement and recovery. Verify an external-display
+scene where hardware is available and state any physical-display limitation.
+Browser UI journeys stay local and headless. Store acceptance remains a separate
+release check. No production integration or Store acceptance is claimed by the
+SDK extraction alone.
