@@ -995,3 +995,9 @@ DATABASE_URL=… pnpm exec turbo run test:kelpie --filter=@nessie/api --concurre
 The API gate includes kelpie-host-session.test.ts and kelpie-ticket.test.ts; native
 and rendered acceptance remain scoped to the adapters actually changed, as tracked
 in [the integration plan](../plans/2026-11-08-embedded-kelpie.md).
+
+The Apple authority boundary runs through scripts/test-kelpie-apple.sh with the
+absolute independently built SDK package and a new absolute output directory.
+It checks UOA subject verification, forged replacement refusal, retirement during
+a request and document nonce rejection without network credentials. Production
+window and account flows still require the native application check above.

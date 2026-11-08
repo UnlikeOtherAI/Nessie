@@ -116,3 +116,10 @@ iOS currently uses App-Bound Domains for its accepted-release service worker.
 WebKit applies that choice to every WKWebView and denies arbitrary-site script
 access, which conflicts with embedded browser automation. The user's cache
 preference is pending; no iOS cache or domain setting has been changed yet.
+
+Native profile selection now verifies the grant directly with UOA /me before
+opening private browser data, and checks the returned subject against the grant.
+Every replacement grant receives that check as well. An asserted subject or
+decoded JWT alone cannot select another person's local browser profile. The
+account transport is injected in contract tests; production has one fixed HTTPS
+transport with no renderer-controlled endpoint or authentication override.

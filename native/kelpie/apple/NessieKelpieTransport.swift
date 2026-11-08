@@ -1,16 +1,24 @@
 import Foundation
 import KelpieBrowser
 
+protocol NessieKelpieAccountTransport {
+    func request(_ path: String, method: String, body: Data?, version: String?, grant: NessieKelpieGrant) async throws -> KelpieUOASession.Response
+    func settingsSocket(namespace: String, key: String, grant: NessieKelpieGrant) throws -> URLSessionWebSocketTask
+    func close()
+}
+
 /// The access grant never enters renderer cookies, URL parameters, disk caches or redirects.
-final class NessieKelpieTransport: NSObject, URLSessionTaskDelegate {
-    private lazy var session: URLSession = {
+final class NessieKelpieTransport: NessieKelpieAccountTransport {
+    private let session: URLSession
+
+    init() {
         let config = URLSessionConfiguration.ephemeral
         config.httpCookieStorage = nil
         config.urlCache = nil
         config.timeoutIntervalForRequest = 20
         config.timeoutIntervalForResource = 25
-        return URLSession(configuration: config, delegate: self, delegateQueue: nil)
-    }()
+        session = URLSession(configuration: config, delegate: NoRedirects(), delegateQueue: nil)
+    }
 
     func request(_ path: String, method: String, body: Data?, version: String?, grant: NessieKelpieGrant) async throws -> KelpieUOASession.Response {
         let route: String
@@ -52,8 +60,10 @@ final class NessieKelpieTransport: NSObject, URLSessionTaskDelegate {
 
     func close() { session.invalidateAndCancel() }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
+    private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
     }
 }
