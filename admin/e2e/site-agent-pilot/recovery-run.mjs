@@ -153,9 +153,9 @@ try {
     const open = async () => {
       currentPageRequests = 0
       await page.goto(`${ADMIN_URL}/admin/site-agents?assistant=chat`)
-      if (!await page.getByRole('tab', { name: 'Assistant', exact: true }).isVisible()) {
-        await page.getByRole('button', { name: 'Assistant', exact: true }).click()
-      }
+      // The explicit chat intent opens the rail; do not race its entrance by
+      // clicking the screen action again beneath the phone sheet.
+      await settleChatRail(page)
       await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
       await page.waitForFunction(() => document.querySelector('[data-nessie-embed-host]'))
       const frame = await (async () => {
@@ -299,35 +299,35 @@ try {
       assert.equal(financialReads, beforeMemberReads)
       await screenshot('member-no-financial-read')
       if (!billingOnly) {
-      await send('access')
-      await frame.getByRole('button', { name: 'Try again', exact: true }).waitFor()
-      await screenshot('access')
-      await frame.getByRole('button', { name: 'Try again', exact: true }).click()
-      await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
-      await frame.getByRole('alert').waitFor({ state: 'hidden' })
-      await frame.getByText('Ask me about this page or anything else.', { exact: true }).waitFor()
-      await screenshot('access-reconnected')
-      handoffFails = true
-      await page.reload()
-      for (let i = 0; i < 200; i += 1) {
-        const current = page.frames().find((frame) => frame.url().includes('/site-agent/embed/'))
-        if (current) { frame = current; break }
-        await new Promise((resolve) => setTimeout(resolve, 50))
-      }
-      const active = frame
-      await active.getByRole('button', { name: 'Try again', exact: true }).waitFor()
-      await screenshot('reconnect')
-      handoffFails = false
-      await active.getByRole('button', { name: 'Try again', exact: true }).click()
-      await active.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
-      await screenshot('reconnected')
-      const priorEnds = ended
-      const element = await active.frameElement()
-      await element.evaluate((node) => node.remove())
-      for (let i = 0; i < 100 && ended === priorEnds; i += 1) {
-        await new Promise((resolve) => setTimeout(resolve, 50))
-      }
-      assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
+        await send('access')
+        await frame.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+        await screenshot('access')
+        await frame.getByRole('button', { name: 'Try again', exact: true }).click()
+        await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+        await frame.getByRole('alert').waitFor({ state: 'hidden' })
+        await frame.getByText('Ask me about this page or anything else.', { exact: true }).waitFor()
+        await screenshot('access-reconnected')
+        handoffFails = true
+        await page.reload()
+        for (let i = 0; i < 200; i += 1) {
+          const current = page.frames().find((frame) => frame.url().includes('/site-agent/embed/'))
+          if (current) { frame = current; break }
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        const active = frame
+        await active.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+        await screenshot('reconnect')
+        handoffFails = false
+        await active.getByRole('button', { name: 'Try again', exact: true }).click()
+        await active.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+        await screenshot('reconnected')
+        const priorEnds = ended
+        const element = await active.frameElement()
+        await element.evaluate((node) => node.remove())
+        for (let i = 0; i < 100 && ended === priorEnds; i += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
       }
     } else {
       await screenshot('funding-requested')
