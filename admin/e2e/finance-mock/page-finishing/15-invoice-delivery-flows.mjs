@@ -115,9 +115,7 @@ export const runInvoiceDeliveryFlows = async ui => {
   }
   if (base) return
   // Shared assistant/WebMCP uses the existing fixture and the same modal-owned controls.
-  await ui.page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=invoice_credit&assistant=1`,
-    { waitUntil: 'domcontentloaded' })
-  await wait('invoice_credit')
+  await start('invoice_credit', true)
   await button('Assistant').click()
   await ui.page.getByTestId('help-rail').filter({ visible: true }).waitFor()
   await ui.page.evaluate(() => window.__fixtureHistoryBack()); await wait('invoice_credit')
