@@ -165,7 +165,8 @@ export const lockSecretCreation = async (
   prisma: Prisma.TransactionClient, authority: SecretVaultAuthority, name: string,
 ): Promise<void> => {
   const { organizationId } = await readSecretVaultAuthority(prisma, authority)
-  await prisma.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(
+  // The lock returns void; expose a scalar column for Prisma without changing the held lock.
+  await prisma.$queryRaw(Prisma.sql`SELECT 1 AS acquired FROM pg_advisory_xact_lock(
     hashtextextended(${`nessie:secret-name:${organizationId}:${name}`}, 0))`)
 }
 

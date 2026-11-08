@@ -46,10 +46,13 @@ export const makeSecretRouteApp = ({ seed }: { seed?: StoredSecret } = {}) => {
     tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID } }
   const prisma = {
     $transaction: async <T>(callback: (tx: PrismaClient) => Promise<T>) => callback(prisma),
-    $executeRaw: async () => 0,
-    $queryRaw: async (query: { strings: readonly string[] }) => {
-      assert.ok(query.strings.join('').includes('pg_advisory_xact_lock'), 'only the name-lock SQL is modeled')
-      return []
+    $queryRaw: async (query: { strings: readonly string[]; values: readonly unknown[] }) => {
+      assert.match(query.strings.join(''), /^SELECT 1 AS acquired FROM pg_advisory_xact_lock\(/u,
+        'only the driver-safe name-lock SQL is modeled')
+      assert.equal(query.values.length, 1)
+      assert.ok(typeof query.values[0] === 'string'
+        && query.values[0].startsWith(`nessie:secret-name:${ORGANIZATION_ID}:`))
+      return [{ acquired: 1 }]
     },
     organization: { findUnique: async ({ where }: { where: { id: string } }) =>
       where.id === ORGANIZATION_ID ? { externalOrgId: null } : null },
