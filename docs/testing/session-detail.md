@@ -111,9 +111,11 @@ client storage partition; it grants no server authority. Existing Dev fixture
 scenarios get independent partitions. The detail fixture supplies a stable partition
 to exercise reload and scenario changes.
 
-The source lane ran only `git diff --check`, `node --max-old-space-size=384 --check`
-on the new browser runner, and a bounded built-in JSON parse of all seven new
-translation objects. These are not compiler, translation-lint or functional passes.
+The source lane ran only `git diff --check`, Node 24.19.0 built-in
+`node --max-old-space-size=384 --check` on the two new facade modules, the unit
+fixture, the browser fixture and its runner, and a bounded built-in JSON parse of
+all seven new translation objects. These are not TypeScript compiler,
+translation-lint or functional passes; TSX rendering was not executed.
 
 Before integration can be called complete, exercise actual native Codex and Claude
 through the existing Dev doorway, then actual admitted T3 retained/live detail and
