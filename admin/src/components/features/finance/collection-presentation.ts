@@ -122,7 +122,8 @@ export const projectCollectionControls = (source: MockScreen, id: string, sessio
   }
   if (['transaction_bulk', 'receipt_bulk'].includes(id)) {
     const ids = home === 'transactions' ? financeMovements(session).filter(item => !item.transferId).map(item => item.id)
-      : Object.values(session.records.receipts.byId).filter(item => item.status !== 'Deleted').map(item => item.id)
+      : Object.values(session.records.receipts.byId).filter(item => item.status !== 'Deleted'
+        && (item.id !== 'office-email' || session.records.receipts.duplicate.kind !== 'pending')).map(item => item.id)
     screen = appendFinanceContent(screen, ids.flatMap(recordId => {
       const target = bulkTarget(session, home, recordId)
       return target ? [selectionField(session, home, recordId, `${target.title} · ${target.amount}`)] : []

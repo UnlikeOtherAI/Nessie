@@ -17,7 +17,9 @@ export const bulkTarget = (session: FinanceSession, home: CollectionHome, id: st
   return record && record.status !== 'Deleted' ? { id, revision: record.revision,
     fingerprint: JSON.stringify({ values: record.values, status: record.status, movementId: record.movementId,
       revision: record.revision, lines: record.lines, sourceId: record.sourceId }),
-    title: [record.values.supplier, record.values.reference].filter(Boolean).join(' · '), date: record.values.date,
+    title: [record.values.supplier, record.values.reference,
+      record.sources.find(source => source.id === record.sourceId)?.filename].filter(Boolean).join(' · '),
+    date: record.values.date,
     amount: receiptMoney(record.values.total, record.values.currency),
     category: record.values.category } : undefined
 }
