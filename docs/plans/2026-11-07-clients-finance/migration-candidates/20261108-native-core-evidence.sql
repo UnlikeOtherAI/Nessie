@@ -60,7 +60,7 @@ BEGIN
     OR context->>'teamId' IS DISTINCT FROM scope.team_id::text
     OR EXISTS (SELECT 1 FROM finance_native_events WHERE ledger_id=NEW.ledger_id AND operation_id=NEW.operation_id)
     OR jsonb_typeof(context->'actor') IS DISTINCT FROM 'object'
-    OR context->'actor'->>'type' IS DISTINCT FROM CASE WHEN op.agent_id IS NULL THEN 'user' ELSE 'agent' END
+    OR context->'actor'->>'type' IS DISTINCT FROM (CASE WHEN op.agent_id IS NULL THEN 'user' ELSE 'agent' END)
     OR (context->'actor'->>'id') IS NULL
     OR (context->'actor'->>'id') !~ '^[0-9a-fA-F-]{36}$'
     OR (op.agent_id IS NOT NULL AND context->'actor'->>'id' IS DISTINCT FROM op.agent_id::text) THEN
