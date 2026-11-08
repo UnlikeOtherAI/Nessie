@@ -19,12 +19,17 @@ export async function createRetainedImportChallenge(db: PrismaClient, actor: Aut
   return db.$transaction(async tx => {
     await lockExecutorConnection(tx, original.issuer.executorId)
     const { issuer, human, executor } = await requireRetainedIssuer(tx, actor, request.issuerEnrollmentId, true)
+    const root = await tx.executorT3SourceRoot.findUniqueOrThrow({ where: { executorId_physicalRootKey: {
+      executorId: issuer.executorId, physicalRootKey: issuer.physicalRootKey } }, select: { captureGeneration: true } })
+    // A selected-thread grant can use an existing capture, but cannot certify a
+    // new whole-source capture. Whole-source refresh gets a fresh product ID.
+    if (request.selection.kind === 'threads' && !root.captureGeneration) importRefused()
     const input = { ...request, executorId: issuer.executorId, environmentId: issuer.environmentId,
       physicalRootKey: issuer.physicalRootKey, admittedRootKey: issuer.admittedRootKey,
       databaseIdentity: issuer.databaseIdentity, environmentIdentity: issuer.environmentIdentity,
       // This is a new product capture generation, not a claim of captured state.
       // The importer must materialize it before the catalog can mark it ready.
-      captureGeneration: randomUUID() }
+      captureGeneration: request.selection.kind === 'threads' ? root.captureGeneration! : randomUUID() }
     const now = new Date()
     const expiresAt = new Date(input.grantExpiresAtMs)
     if (expiresAt.getTime() <= now.getTime() || expiresAt.getTime() > Math.min(now.getTime() + 300_000,
