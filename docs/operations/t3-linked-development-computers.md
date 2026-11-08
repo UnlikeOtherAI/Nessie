@@ -172,3 +172,27 @@ repository-wide Markdown structure check reported two existing violations in
 the unchanged `docs/plans/2026-11-07-t3-coding-sessions/overview.md`: no Table of
 Contents section and no chapter link for `engine-extraction.md`. Those files
 have no diff from this task's base `ddb0cd1f381461c10b7fbddc293fac64d3def518`.
+
+## Temporary review access closed
+
+Later on 8 November, the user authorized autonomous execution for the existing
+Minis review. Maxis → Minis was renewed through the supported owner CLI with
+`auto` access, preserving its HTTPS and loopback routes. A one-time browser
+pairing token was transferred through an owner-only temporary file; the file
+was erased and the browser bridge memory reset after use. No credential value
+was printed or committed.
+
+The pending read command was approved through the existing T3 UI. Selecting
+Auto in the composer did not change the active run's supervised mode; another
+approval request followed. The user then directed all remaining work to Maxis.
+The Minis review was stopped through its visible Stop generation control.
+Its final observed state was interrupted, with no active run or pending request,
+and its thread runtime remained `approval-required`. No review result is claimed.
+
+Maxis → Minis is restored to `approval-required` and reachable, with both routes
+preserved. The temporary managed-link session and browser session were revoked
+and their absence verified through the owner CLI; the owned browser tab is
+closed. A failed attempt to raise access for stopping the review left the link
+at Auto and created no additional managed-link session. No persistent Full
+access change was made. The Mac link was unchanged. The original SSH fallback
+and review worktree remain preserved; no remote server was restarted.
