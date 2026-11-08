@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { executorCodingSessionsAllowed, prepareExecutorPrivateSessionOwner,
   consumeExecutorPrivateSessionOwner } from '@nessie/executor-manage'
+import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { ExecutorCodingSessionsFactsSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
@@ -92,6 +93,11 @@ export const codingSessionsOffer = async (
     select: { actorUserId: true },
   })
   if (!candidate || !actorContext || !binding.executorId) return null
+  if (actorContext.actionContext.uoaIdentity) {
+    const current = await prepareSavedActorHumanAuthority(actorContext, actorContext, { fresh: true })
+    if (!current.actorContext) return null
+    actorContext = current.actorContext
+  }
   const receipt = await prepareExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId)
   const original = await consumeExecutorPrivateSessionOwner(prisma, actorContext, binding.executorId, receipt)
   if (!original || original.generationId !== binding.originalOwnerGeneration

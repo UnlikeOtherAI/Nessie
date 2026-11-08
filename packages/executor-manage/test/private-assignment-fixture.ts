@@ -100,7 +100,29 @@ export const privateAssignmentFixture = async () => {
   }
   return { raw, prisma, organizationId, externalOrgId, externalTeamId, teamId: team.id, projectId: project.id,
     ownerId, adminId, memberId, otherId, allowed, roles, subjects, proofs, owner, actorFor, sourceFor,
-    people, executorId: created.executor.id, transport, assuranceResolver, cleanup,
+    people, executorId: created.executor.id, invitation: created.invitation, transport, assuranceResolver, cleanup,
     admission, allProofs, encryption,
     setRoster: (rows: typeof rosterOverride) => { rosterOverride = rows } }
+}
+
+/** A second real custody record and fresh signed admission, with no identity/profile mirror. */
+export const mintPrivateAssignmentProof = async (
+  f: Awaited<ReturnType<typeof privateAssignmentFixture>>, userId: string,
+  input: { sameFamily: boolean; subject?: string },
+) => {
+  const previous = await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: f.proofs.get(userId)! } })
+  if (input.subject !== undefined) {
+    f.subjects.set(userId, input.subject)
+    await f.raw.user.update({ where: { id: userId }, data: { uoaSub: input.subject } })
+  }
+  const id = randomUUID(), subject = f.subjects.get(userId)!
+  await f.raw.uoaAssuranceCredential.create({ data: { id, subject, assuranceId: subject,
+    organizationId: f.externalOrgId, teamId: f.externalTeamId, tokenVersion: 1,
+    familyId: input.sameFamily ? previous.familyId : randomUUID(),
+    connectionId: input.sameFamily ? previous.connectionId : randomUUID(), clientDomain: previous.clientDomain,
+    expiresAt: new Date(Date.now() + 600_000),
+    ...encryptWithKeyRing(toEncryptionKeyRing(f.encryption), 'uoa.assurance', `fixture-${id}`) } })
+  f.proofs.set(userId, id)
+  f.allProofs.push(id)
+  return f.actorFor(userId)
 }

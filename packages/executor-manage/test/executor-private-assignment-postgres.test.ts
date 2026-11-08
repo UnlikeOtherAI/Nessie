@@ -92,13 +92,8 @@ test('subject/owner/team changes invalidate original grants irreversibly; an exp
     await setPrivateAssignment(f.prisma, f.owner, grant(f.executorId, f.memberId), await f.people(f.owner))
     assert.equal((await getExecutorForUser(f.prisma, member, f.executorId))?.access.privateAssignment, 'use')
     for (const data of [{ pairingOwnerUserId: f.adminId }, { pairingTeamId: randomUUID() }]) {
-      const machine = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
-      await f.raw.executor.update({ where: { id: f.executorId }, data })
-      await f.raw.executor.update({ where: { id: f.executorId }, data: {
-        pairingOwnerUserId: machine.pairingOwnerUserId, pairingTeamId: machine.pairingTeamId,
-      } })
-      assert.equal(await getExecutorForUser(f.prisma, member, f.executorId), null)
-      assert.equal(await getExecutorForUser(f.prisma, f.owner, f.executorId), null)
+      await assert.rejects(f.raw.executor.update({ where: { id: f.executorId }, data }), /new executor pairing/u)
+      assert.ok(await getExecutorForUser(f.prisma, member, f.executorId), 'refused retargeting never changes valid grants')
     }
   } finally { await f.cleanup() }
 })
@@ -120,7 +115,12 @@ test('prepared confirmation binds original actor custody and target subject, wit
       undefined, await f.people(f.owner)))
     f.subjects.set(f.memberId, subject)
     await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: subject } })
-    await confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+      undefined, await f.people(f.owner)), /prepare the change again/u)
+    const restored = await prepareExecutorAccessChange(f.prisma, f.owner, { executorId: f.executorId,
+      change: { kind: 'private_assignment', action: 'set', assignment: grant(f.executorId, f.memberId).assignment },
+    }, await f.people(f.owner))
+    await confirmExecutorAccessChange(f.prisma, f.owner, { ...restored, freshVerificationSatisfied: true },
       undefined, await f.people(f.owner))
     assert.equal((await getExecutorForUser(f.prisma, await f.actorFor(f.memberId), f.executorId))?.access.privateAssignment, 'use')
     const next = await prepareExecutorAccessChange(f.prisma, f.owner, { executorId: f.executorId,

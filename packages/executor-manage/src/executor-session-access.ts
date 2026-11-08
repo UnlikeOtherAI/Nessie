@@ -110,9 +110,9 @@ export const requireHostSession = async (
     where: { AND: [await sessionAccessWhere(prisma, actor), input] },
     include: { executor: { select: { pairingOwnerUserId: true, status: true, label: true, lastSeenAt: true } } },
   })
-  const original = row ? await executorPrivateSessionOwnerScope(prisma, actor, input.executorId) : null
-  const canInteract = Boolean(original)
-  const canShare = canInteract && row?.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
+  const owner = row ? await executorPrivateSessionOwnerScope(prisma, actor, input.executorId, 'read') : null
+  const canInteract = Boolean(owner && await executorPrivateSessionOwnerScope(prisma, actor, input.executorId, 'control'))
+  const canShare = Boolean(owner) && row?.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
   if (!row || (ownerOnly && !canShare)) throw sessionNotFound()
   return { row, canShare, canInteract }
 }

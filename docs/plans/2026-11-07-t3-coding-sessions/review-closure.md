@@ -205,6 +205,29 @@ These are source checks, not module/type, migration or product acceptance. T02C
 still owns PRIMARY; T03C has run no dependency installation, compiler, database,
 server, provider or native workload. The corrected V03 gates remain unrun here.
 
+Review of T03C checkpoint `04239cc22c3709536340d15408f2759d940a1d35` found that
+its proof-ID check also denied original human A's phone credential A1. The
+subsequent source separates `read` and `control` receipt purposes. Fresh exact
+A/U/org/team admission reads already-admitted retained history without replacing
+pairing proof A0 and without requiring A0's retired credential row to survive GC.
+A read receipt cannot authorize input, bridge dispatch or Close; current control
+support retains the actual accepted execution-custody carrier. Renewal still
+requires the original current credential or proven non-null exact family and
+connection continuity. No unrelated same-subject login renews custody.
+
+Thirteen new PostgreSQL cases are now authored across package, API and worker.
+Their fixtures exercise signed enrollment, connection, bindings, unique accepted
+start command/results, A0/A1 reads and the real realtime predicate, read-only
+recipient regrant, actual queued delivery/new B bindings, People and SSO
+prepared-confirmation HTTP, audited same-family renewal, and unknown history.
+The HTTP fixture injects only the application-owned canonical UOA transport; its
+factor challenge binds signed subject and exact action digest. No owner port
+returns synthetic authorization success. All functional cases remain unrun.
+The current source-only parser pass covers 31 changed TypeScript files, with no
+failures or file over 500 lines; AGENTS remains at 949 lines. The new correction
+SQL/manifest are still an uncommitted draft pending PRIMARY and real PostgreSQL
+qualification, preserving the one-new-migration and immutable-source constraints.
+
 V02 completed a frozen script-disabled dependency install, Prisma generation,
 separate API/worker migrations and the subject-migration gate with one passing
 case and no skips. Scoped lint, discovery and migration-integrity checks passed.

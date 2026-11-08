@@ -7,8 +7,9 @@ tools remain the owning surfaces and doorways; this change adds no UI.
 
 ## Original evidence and current admission
 
-`executor-manage` prepares an `OriginalOwnerReceipt` and consumes it again at a
-protected read or effect. Private class fields bind the current admitted actor,
+`executor-manage` prepares an `OriginalOwnerReceipt` with an explicit `read` or
+`control` purpose and consumes that purpose again at a protected boundary.
+Private class fields bind the current admitted actor,
 executor, original generation, UUID and exact subject, local/external org/team,
 current custody reference, authorization revision and connection epoch. JSON
 cannot carry the receipt. A persisted binding or command stores references,
@@ -20,13 +21,19 @@ pairing transaction. Its immutable evidence is the accepted generation,
 executor, original UUID/subject and org/team references, original assurance ID,
 custody metadata digest and acceptance time. It contains no UOA profile,
 membership, session or token bytes. The assurance ID names the existing custody
-authority; the historical digest proves scope, not current permission. Every
-use still requires fresh generic admission and live current accepted custody.
-The caller's current assurance must be the computer's explicitly accepted proof.
-A live original proof stored elsewhere does not admit a different login.
+authority; the historical digest proves scope, not current permission.
+Read ownership requires fresh admission for the exact original human and selected
+team. A second phone/browser credential A1 can read A's admitted history without
+replacing pairing credential A0. Expiry or collection of A0's credential row does
+not erase immutable historical ownership. Control separately requires live
+original execution custody; this checkpoint accepts its actual current carrier,
+not a read receipt or an unrelated login. The native personal principal/holder
+gate remains independent. Renewal below is a third boundary: finding A0 live
+elsewhere cannot renew custody for a new login.
 
 User, team and assurance references deliberately have no cascading foreign key
-into this evidence. Missing references deny. Subject, org/team placement and
+into this evidence. Missing human/team references deny; credential availability
+separately gates control and renewal. Subject, org/team placement and
 original custody-scope changes permanently invalidate it. Recreating a team
 under the same external ID, restoring a subject, or regranting computer Admin
 does not clear that stamp or retarget the original generation. Executor removal

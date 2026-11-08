@@ -15,7 +15,7 @@ export const boundOwnerSessionGrant = async (db: Client, viewer: {
   select: { executorId: true, generationId: true } })
   const admitted: Prisma.ExecutorHostSessionWhereInput[] = []
   for (const owner of owners) {
-    const original = actor ? await executorPrivateSessionOwnerScope(db, actor, owner.executorId) : null
+    const original = actor ? await executorPrivateSessionOwnerScope(db, actor, owner.executorId, 'read') : null
     if (actor && original?.generationId !== owner.generationId) continue
     const sessions = await db.executorPrivateSessionAdmission.findMany({ where: owner,
       select: { sessionId: true, ownerKey: true } })

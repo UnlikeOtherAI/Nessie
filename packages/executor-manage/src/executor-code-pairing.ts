@@ -13,7 +13,7 @@ import {
   type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
-import { establishExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
+import { establishExecutorPrivateSessionOwner, executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
 import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
@@ -176,6 +176,10 @@ export const claimExecutorCodePairing = async (
       })) : null
       if (!executor || executor.pairingOwnerUserId !== authority.userId
         || executor.status === 'revoked' || digest !== pairing.claimDigest) pairingUnavailable()
+      if (org.externalOrgId !== null && executor.scopeKind === 'private'
+        && (!authority.actorContext || !await executorPrivateSessionOwnerScope(tx, authority.actorContext, executor.id))) {
+        pairingUnavailable()
+      }
       return { executorId: executor.id, pairingId: pairing.id, status: 'confirmed' }
     }
     // One machine key belongs to one executor row, decided under the key's lock.
