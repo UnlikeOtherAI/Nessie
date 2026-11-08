@@ -9,12 +9,12 @@ import {
   reportExecutorHeartbeat,
   submitExecutorDescriptor,
   submitExecutorEnrollment,
+  verifyExecutorTeamEntries,
 } from '@nessie/executor-manage'
 import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import {
-  ExecutorDaemonAudienceBodySchema,
   ExecutorDaemonChallengeBodySchema,
   ExecutorDaemonChallengeSchema,
   ExecutorDaemonClaimBodySchema,
@@ -28,14 +28,15 @@ import {
   ExecutorDaemonCommandReceiptBodySchema,
   ExecutorDaemonHeartbeatBodySchema,
   ExecutorDaemonHeartbeatSchema,
+  ExecutorDaemonTeamsBodySchema,
+  ExecutorDaemonTeamsSchema,
   PendingExecutorEnrollmentSchema,
   SubmitExecutorEnrollmentBodySchema,
 } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { sendPersonDisplayError } from '../lib/person-display-errors.js'
-import { answerExecutorAudience } from '../services/executor-audience.js'
+import { resolveExecutorTeamNames } from '../services/executor-team-names.js'
 import { issueExecutorDaemonChallenge, verifyExecutorDaemonChallenge } from '../services/executor-daemon-auth.js'
-import { sendExecutorError } from './executor-route-errors.js'
+import { sendExecutorError, sendTeamNamesUnavailable } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
@@ -108,17 +109,28 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
     },
   )
 
-  // "Who can send work here" for the computer's own app: a signed read, nothing stored.
+  // Team names for the computer's own app, no person and nothing stored
+  // (docs/executor-protocol/team-names.md). Each entry is proved by its own
+  // executor's key; the ones that do not verify are left out of the answer.
   app.post(
-    '/api/executor-daemon/audience',
+    '/api/executor-daemon/teams',
     { config: { public: true } },
     async (request, reply) => {
-      const body = parseInput(ExecutorDaemonAudienceBodySchema, request.body, reply)
+      const body = parseInput(ExecutorDaemonTeamsBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        return createApiResponse(await answerExecutorAudience(deps, body))
+        const executors = await verifyExecutorTeamEntries(prisma, body)
+        const names = await resolveExecutorTeamNames(prisma, executors)
+        return createApiResponse(ExecutorDaemonTeamsSchema.parse({
+          teams: executors.flatMap((executor) => {
+            const named = names.get(executor.id)
+            return named ? [{
+              executorId: executor.id, organizationName: named.organization.name, teamName: named.team?.name ?? null,
+            }] : []
+          }),
+        }))
       } catch (error) {
-        if (sendExecutorError(reply, error) || sendPersonDisplayError(reply, error)) return reply
+        if (sendTeamNamesUnavailable(reply, error)) return reply
         throw error
       }
     },

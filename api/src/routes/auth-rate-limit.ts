@@ -202,7 +202,6 @@ export const guardMcpSecretWrite = async (
 const AGENT_WRITE_METHODS = new Set(['DELETE', 'PATCH', 'POST', 'PUT'])
 
 const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
-  '/api/executor-daemon/audience',
   '/api/executor-daemon/claim',
   '/api/executor-daemon/heartbeat',
   '/api/executor-daemon/descriptor',
@@ -211,6 +210,8 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/commands/receipt',
   '/api/executor-daemon/browser-cookie-imports/pending',
   '/api/executor-daemon/browser-cookie-imports/upload',
+  // Connectionless team names: a signed batch read, priced like its siblings.
+  '/api/executor-daemon/teams',
   '/api/executor-enrollments/submit',
   // Local inference uses the same already-paired machine class: only the claim
   // handshake and the executor-host enrollment stay on HTTP; attempts, frames

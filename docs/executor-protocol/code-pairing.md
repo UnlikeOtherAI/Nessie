@@ -98,10 +98,11 @@ replacement is offered. Replacement requires explicit local agreement and a
 proof from the old machine key; it revokes the old executor instead of leaving
 an abandoned active row. Several teams on one machine remain deferred.
 
-Organisation and team names are live projections from UOA for SSO-bound
-installs. Only stable references are retained; pairing creates no duplicate
-identity, membership, or organisation hierarchy store. An unbound install uses
-its existing local organisation and team authority.
+Organisation and team names on a claim are display-only projections resolved
+without a person: UOA's public team lookup for SSO-bound installs, the local
+names otherwise ([team names](team-names.md)). Only stable references are
+retained; pairing creates no duplicate identity, membership, or organisation
+hierarchy store. The claimant's authority is decided live when they claim.
 
 The older enrollment endpoints remain an operator/older-client protocol;
 the current website, tray and menu bar no longer present invitations or shell

@@ -34,8 +34,6 @@ const machineKey = (encoded: string) => {
  * (`attachment`) is not a receipt, and a receipt is not a poll.
  */
 export type ExecutorDaemonControlType =
-  /** "Who can send work here" (`POST /api/executor-daemon/audience`), a read only. */
-  | 'audience'
   | 'session_view'
   | 'attachment'
   | 'browser_cookie_import.poll'
@@ -55,7 +53,8 @@ export type ExecutorDaemonControlType =
 
 export const verifyExecutorDaemonSignature = (
   machinePublicKey: string,
-  domain: ExecutorDaemonControlType | 'claim' | 'heartbeat',
+  /** `teams` proves one entry of the connectionless team-names read (`executor-team-entries.ts`). */
+  domain: ExecutorDaemonControlType | 'claim' | 'heartbeat' | 'teams',
   payload: Record<string, unknown>,
   signature: string,
 ): boolean => {

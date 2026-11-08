@@ -3,7 +3,6 @@ import {
   ExecutorSsoVerificationSchema,
   ExecutorAccessChangeResponseSchema,
   ExecutorCreateResponseSchema,
-  ExecutorDaemonAudienceRequestSchema,
   ExecutorDaemonChallengeResponseSchema,
   ExecutorDaemonClaimRequestSchema,
   ExecutorDaemonCommandAttachmentRequestSchema,
@@ -16,6 +15,8 @@ import {
   ExecutorDaemonDescriptorResponseSchema,
   ExecutorDaemonHeartbeatWithFolderSyncRequestSchema,
   ExecutorDaemonHeartbeatResponseSchema,
+  ExecutorDaemonTeamsRequestSchema,
+  ExecutorDaemonTeamsResponseSchema,
   ExecutorEnrollmentRequestSchema,
   ExecutorPrivateAssignmentSchema,
   ExecutorAccessViewResponseSchema,
@@ -107,8 +108,9 @@ export const ExecutorDaemonChallengeBodySchema = z.object({
 }).strict()
 export type ExecutorDaemonChallengeBody = z.infer<typeof ExecutorDaemonChallengeBodySchema>
 
-export const ExecutorDaemonAudienceBodySchema = ExecutorDaemonAudienceRequestSchema
-export type ExecutorDaemonAudienceBody = z.infer<typeof ExecutorDaemonAudienceBodySchema>
+export const ExecutorDaemonTeamsBodySchema = ExecutorDaemonTeamsRequestSchema
+export type ExecutorDaemonTeamsBody = z.infer<typeof ExecutorDaemonTeamsBodySchema>
+export const ExecutorDaemonTeamsSchema = ExecutorDaemonTeamsResponseSchema
 
 export const ExecutorDaemonClaimBodySchema = ExecutorDaemonClaimRequestSchema
 export type ExecutorDaemonClaimBody = z.infer<typeof ExecutorDaemonClaimBodySchema>

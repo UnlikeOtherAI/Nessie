@@ -288,8 +288,9 @@ detail-page element remains, moves into a dialog, or is removed.
 The [executor protocol](executor-protocol/code-pairing.md)
 defines machine proof, expiry, atomic claims and replacement. The code is a
 lookup value, never a machine credential.
-UOA-bound organisation and team names are read from UOA; Nessie retains only
-stable references for the connection.
+UOA-bound organisation and team names are read from UOA's public team lookup,
+never through a person's session; Nessie retains only stable references for the
+connection ([team names](executor-protocol/team-names.md)).
 
 `pnpm --filter @nessie/admin test:e2e:executor-pairing` runs the wired Add a
 computer dialog headlessly against controlled API answers on this worktree's
