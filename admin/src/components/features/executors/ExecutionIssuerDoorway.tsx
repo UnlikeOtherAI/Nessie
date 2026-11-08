@@ -22,7 +22,7 @@ const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }
   executorId: string; enrollmentId?: string; signal: AbortSignal
   onSelect: (id: string) => void; onClose: () => void
 }) => {
-  const { t } = useTranslation('executors')
+  const { t, i18n } = useTranslation('executors')
   const now = useNow(1_000)
   const api = useApiClient()
   const context = useTeamContentContext()
@@ -60,7 +60,7 @@ const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }
               label={t('executionIssuer.candidates')} empty={<p>{t('executionIssuer.empty')}</p>}
               columns={[{ key: 'candidate', header: t('executionIssuer.candidates'), render: row => <span>
                 <span className="block">{t('executionIssuer.candidate')}</span>
-                <span className="block text-sm">{new Intl.DateTimeFormat(undefined,
+                <span className="block text-sm">{new Intl.DateTimeFormat(i18n.language,
                   { dateStyle: 'short', timeStyle: 'short' }).format(new Date(row.expiresAt))}</span>
               </span> }, { key: 'action', header: t('catalog.actions'), render: row => <button type="button"
                 className="admin-button admin-button-secondary" disabled={facade.request.isPending || Date.parse(row.expiresAt) <= now}
@@ -70,7 +70,11 @@ const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }
             errorLabel={t('executionIssuer.unavailable')}>
             {() => <DataTable rows={facade.enrollments.data ?? []} rowKey={row => row.enrollmentId} expandable={false}
               label={t('executionIssuer.permissions')} empty={<p>{t('executionIssuer.noPermissions')}</p>}
-              columns={[{ key: 'status', header: t('sessions.status'), render: row => t(`executionIssuer.status.${row.status}`) }]}
+              columns={[{ key: 'status', header: t('sessions.status'), render: row =>
+                <span data-execution-enrollment={row.enrollmentId}>{t(`executionIssuer.status.${row.status}`)}</span> },
+              { key: 'expires', header: t('retainedImport.expires'), render: row =>
+                new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' })
+                  .format(new Date(row.expiresAt)) }]}
               onRowClick={row => onSelect(row.enrollmentId)} rowActionLabel={() => t('executionIssuer.review')} />}
           </QueryState>
         </>}
@@ -120,3 +124,5 @@ export const ExecutionIssuerDoorway = ({ executorId }: { executorId: string }) =
       onSelect={select} onClose={() => select(undefined, true)} /> : null}
   </div>
 }
+
+export default ExecutionIssuerDoorway
