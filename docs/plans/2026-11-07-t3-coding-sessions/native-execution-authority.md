@@ -259,6 +259,15 @@ No reservation, provider-session ID or native ID is fabricated for this phase.
 Secret values and their content digests never become backend receipts, daemon
 DTOs or logs. Duplicate slots each require a separate one-use read.
 
+The permanent logical identity is the accepted graph plus the original full-array
+environment index. New plan, read or sink IDs cannot restart an accepted slot
+after expiry or uncertain delivery. Exact original receipt/admission bytes may
+reconcile under current authority; reconciliation never renews or repeats the
+read. The backend tranche reserves additive migration
+`20261108011005_t3_execution_secret_reads` for immutable graph-linked persistence;
+it is not implemented until the concrete native schema and original index/sink
+evidence are available. Migrations `11000` through `11004` remain immutable.
+
 The initial contract has one absolute deadline: no later than five seconds from
 native preparation observation, the observation deadline or any current operation, source,
 graph, relay or issuer deadline. Acceptance, child execution, clearance and value
