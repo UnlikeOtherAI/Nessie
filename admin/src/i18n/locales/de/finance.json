@@ -416,6 +416,7 @@
     "noRequest": "In diesem Gespräch wurde keine Anfrage festgehalten."
   },
   "supplierLayout": {
+    "documentTotals": "Belegsummen werden in den ursprünglichen Währungen angezeigt; sie zeigen nicht, wie viel bereits bezahlt wurde.",
     "nameRequired": "Gib einen Lieferantennamen ein.",
     "emailInvalid": "Gib eine gültige Rechnungs-E-Mail-Adresse ein oder lass das Feld leer.",
     "mergeHelp": "Die Belege gehören künftig zum beibehaltenen Lieferanten. Der ursprüngliche Lieferantentext, die Beträge und die Zahlungen bleiben unverändert.",

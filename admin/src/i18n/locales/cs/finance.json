@@ -416,6 +416,7 @@
     "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek."
   },
   "supplierLayout": {
+    "documentTotals": "Součty dokladů jsou v původních měnách; neukazují, kolik bylo zaplaceno.",
     "nameRequired": "Zadejte název dodavatele.",
     "emailInvalid": "Zadejte platný fakturační e-mail, nebo pole nechte prázdné.",
     "mergeHelp": "Doklady budou patřit ponechanému dodavateli. Původní text dodavatele, částky a platby zůstanou beze změny.",

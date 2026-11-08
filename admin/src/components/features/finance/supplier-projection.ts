@@ -67,7 +67,7 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
             : item.id === 'cafe' ? 'supplier_cafe' : 'supplier'))
     const explanation = id === 'suppliers' ? all(source.content, session).find(node => node.id === 'paragraph_2435') : undefined
     return replaceFinanceBody(source, [...controls(source, session).filter(node => node.id !== 'button_2292'),
-      ...explanation ? [explanation] : [],
+      ...explanation ? [{ ...explanation, props: { textKey: 'supplierLayout.documentTotals' } }] : [],
       { id: 'business-suppliers', component: 'section',
       layout: { separators: 'between' }, children: rows },
     ...picker && !suppliers.length ? [{ id: 'supplier-no-matches', component: 'paragraph',

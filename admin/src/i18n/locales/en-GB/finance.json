@@ -416,6 +416,7 @@
     "noRequest": "No request has been recorded in this conversation."
   },
   "supplierLayout": {
+    "documentTotals": "Document totals use original currencies; they do not show how much has been paid.",
     "nameRequired": "Enter a supplier name.",
     "emailInvalid": "Enter a valid billing email, or leave it empty.",
     "mergeHelp": "Documents will belong to the retained supplier. Original supplier text, amounts and payments stay unchanged.",
