@@ -92,7 +92,9 @@ export const serveT3RpcSocket = (wire: T3SocketWire, binding: T3GatewayBinding):
         supportsNotifications: true, codecFor: RpcSerialization.json.codecFor,
       }
     }))
-    yield* RpcServer.make(T3GatewayRpcGroup, { disableTracing: true, disableFatalDefects: true, concurrency: 32 }).pipe(
+    // Match the wire's admitted-request cap so long-lived subscriptions cannot
+    // occupy every permit while a finite request silently waits in another queue.
+    yield* RpcServer.make(T3GatewayRpcGroup, { disableTracing: true, disableFatalDefects: true, concurrency: 64 }).pipe(
       Effect.provide(T3GatewayRpcGroup.toLayer(handlers(binding, wire))),
       Effect.provideService(RpcServer.Protocol, RpcOutputProtocol.withOutputWindow(protocol)),
     )
