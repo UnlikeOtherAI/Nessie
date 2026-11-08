@@ -1,3 +1,4 @@
+import type { TaxDocumentReview } from './tax-document'
 import { lineTaxMinor } from './tax-treatment'
 import type { FinanceSession } from './finance-records'
 import { initialReceiptIntake, type ReceiptIntake } from './intake-model'
@@ -23,10 +24,12 @@ export type ReceiptSource = { id: string; filename: string; pages: string[]; ava
 export type ReceiptRecord = {
   id: string; values: ReceiptFields; status: ReceiptStatus; sources: ReceiptSource[]; sourceId?: string
   reviewMethod: 'source' | 'manual'
+  document?: TaxDocumentReview
   movementId?: string; lines: ReceiptLine[]; revision: number; history: { title: string; text: string }[]
   delivery?: ReceiptDelivery; deliveryHistory?: ReceiptDelivery[]
 }
-export type ReceiptDraft = { values: ReceiptFields; errors: Partial<Record<keyof ReceiptFields, string>> }
+export type ReceiptDraft = { values: ReceiptFields; errors: Partial<Record<keyof ReceiptFields, string>>
+  document?: TaxDocumentReview; documentErrors?: Record<string, string> }
 export type ReceiptLineEditor = { line: ReceiptLine; net?: string; errors: Record<string, string> }
 export type ReceiptDomain = {
   intake: ReceiptIntake

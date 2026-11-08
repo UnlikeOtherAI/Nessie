@@ -54,7 +54,8 @@ export const reduceSupplierRecord = (command: FinanceCommand, transition: Financ
   if (destination === 'supplier_picker' && receiptFields[screen]) {
     const receipt = receiptForScreen(screen, session)
     session = updateReceiptDomain(session, { drafts: { ...session.records.receipts.drafts,
-      [receipt.id]: { values: receiptDraftValues(screen, session), errors: {} } } })
+      [receipt.id]: { ...session.records.receipts.drafts[receipt.id],
+        values: receiptDraftValues(screen, session), errors: {} } } })
     session = updateBusiness(clearFields(session, 'supplier_picker'), { pickerOrigin: screen,
       supplierPicker: { receiptId: receipt.id, returnRoute: screen }, error: undefined })
   }

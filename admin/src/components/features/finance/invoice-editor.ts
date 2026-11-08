@@ -1,3 +1,5 @@
+import { editInvoiceTaxDocument, invoiceTaxFieldValues } from './invoice-tax-document'
+import { taxDocumentIssues } from './tax-document'
 import { invoiceTotals, lineTotals, minorUnits, updateBusiness, validDate, validateInvoice,
   findInvoice, invoiceEditorId, selectInvoiceEditor, updateInvoiceEditor, invoiceReferenceClash,
   type Invoice, type InvoiceLine, type InvoiceId } from './business-model'
@@ -20,7 +22,8 @@ export const invoiceEditorScreens = ['invoice_new', 'invoice_lines', 'invoice_de
 export const invoiceFieldValues = (screen: string, session: FinanceSession): Record<string, string> => {
   if (!invoiceEditorScreens.includes(screen)) return screen === 'invoice_settings' ? session.records.business.settings : {}
   const draft = selectInvoiceEditor(session).draft
-  return { ...Object.fromEntries(Object.entries(headerFields).map(([id, key]) => [id, String(draft[key])])),
+  return { ...invoiceTaxFieldValues(session),
+    ...Object.fromEntries(Object.entries(headerFields).map(([id, key]) => [id, String(draft[key])])),
     ...Object.fromEntries(Object.entries(lines).flatMap(([id, [lineId, key]]) => {
       const item = draft.lines.find(value => value.id === lineId)
       return item ? [[id, key === 'taxAmount' ? item.taxAmount ?? (lineTotals(item).tax / 100).toFixed(2) : item[key] ?? '']] : []
@@ -31,7 +34,8 @@ export const invoiceFieldErrors = (screen: string, session: FinanceSession): Rec
   if (!session.records.business.error) return {}
   const record = selectInvoiceEditor(session).draft
 
-  const errors: Record<string, string> = {}
+  const errors: Record<string, string> = taxDocumentIssues(record.document, { issueDate: record.issued,
+    currency: record.currency, tax: (invoiceTotals(record).tax / 100).toFixed(2) })
   if (!record.reference.trim()) errors.input_930 = 'invoiceHeader'
   if (invoiceReferenceClash(session, record)) errors.input_930 = 'invoiceReferenceClash'
   if (!validDate(record.issued)) errors.input_931 = 'invoiceHeader'
@@ -54,7 +58,9 @@ export const setInvoiceField = (session: FinanceSession, screen: string, id: str
   const committed = session.records.business.invoices[invoiceEditorId(session)]
   if (!committed || committed.deleted || committed.status !== 'draft') return session
   let draft = selectInvoiceEditor(session).draft
-  if (headerFields[id]) draft = { ...draft, [headerFields[id]]: value }
+  const documentEdit = editInvoiceTaxDocument(session, draft, id, value)
+  if (documentEdit) draft = documentEdit
+  else if (headerFields[id]) draft = { ...draft, [headerFields[id]]: value }
   else if (lines[id]) {
     const [lineId, key] = lines[id]!
     draft = { ...draft, lines: draft.lines.map(item => item.id !== lineId ? item : {
@@ -150,7 +156,10 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
     if (error) return { session: updateBusiness(session, { error }), destination: issue ? 'invoice_new' : screen }
     const record = { ...structuredClone(source), reference: source.reference.trim(), deleted: false,
       status: issue ? 'issued' as const : 'draft' as const,
-      issuer: { ...current.settings },
+      issuer: { ...current.settings, ...source.document && source.document.regime !== 'unreviewed' ? {
+        input_2473: source.document.sellerName, input_2474: source.document.sellerAddress,
+        input_2475: source.document.sellerTaxId,
+      } : {} },
       history: issue ? [...source.history, 'Invoice issued'] : source.history }
     session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
       draft: structuredClone(record), preview: undefined }),
