@@ -18,7 +18,12 @@ assert.equal(health.status, 200)
 assert.match(await health.text(), /@vite\/client/)
 if (process.argv.includes('--serve')) {
   console.log(`Finance chrome fixture ready: ${ADMIN_URL}`)
-  await new Promise(done => { process.on('SIGINT', done); process.on('SIGTERM', done) })
+  await new Promise(done => {
+    process.on('SIGINT', done)
+    process.on('SIGTERM', done)
+    process.stdin.once('data', done)
+    process.stdin.resume()
+  })
   await server.close()
   process.exit(0)
 }
