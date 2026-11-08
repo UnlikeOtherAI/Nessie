@@ -573,7 +573,8 @@
     "fee": "Frais de virement",
     "date": "Date",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
-    "reviewCard": "Vérifier le règlement de la carte"
+    "reviewCard": "Vérifier le règlement de la carte",
+    "feeHelp": "Les virements déplacent de l’argent entre les comptes. Seuls les frais ({{fee}}) comptent comme dépense."
   },
   "accountPresentation": {
     "currencyFixed": "Devise : {{currency}}. Les transactions existantes conservent cette devise.",
@@ -581,7 +582,9 @@
     "recordedBalance": "Solde enregistré",
     "childBalances": "Soldes des sous-comptes",
     "currency": "Devise",
-    "parentBalances": "Compte parent · soldes par devise."
+    "parentBalances": "Compte parent · soldes par devise.",
+    "replacementHelp": "{{schedules}} utilisent {{account}}. Choisissez un compte actif en {{currency}} pour les futures écritures.",
+    "replacementHistory": "Seules les futures écritures changent. Les transactions existantes conservent leur compte."
   },
   "receiptLines": {
     "edit": "Modifier une ligne du reçu",

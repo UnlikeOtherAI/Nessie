@@ -573,7 +573,8 @@
     "fee": "Überweisungsgebühr",
     "date": "Datum",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
-    "reviewCard": "Kartenausgleich prüfen"
+    "reviewCard": "Kartenausgleich prüfen",
+    "feeHelp": "Überweisungen verschieben Geld zwischen Konten. Nur die Gebühr ({{fee}}) zählt als Ausgabe."
   },
   "accountPresentation": {
     "currencyFixed": "Währung: {{currency}}. Bestehende Buchungen behalten diese Währung.",
@@ -581,7 +582,9 @@
     "recordedBalance": "Erfasster Kontostand",
     "childBalances": "Kontostände der Unterkonten",
     "currency": "Währung",
-    "parentBalances": "Übergeordnetes Konto · Kontostände nach Währung."
+    "parentBalances": "Übergeordnetes Konto · Kontostände nach Währung.",
+    "replacementHelp": "{{schedules}} verwenden {{account}}. Wählen Sie für künftige Buchungen ein aktives Konto in {{currency}}.",
+    "replacementHistory": "Nur künftige Buchungen ändern sich. Bestehende Transaktionen behalten ihr Konto."
   },
   "receiptLines": {
     "edit": "Belegposition bearbeiten",

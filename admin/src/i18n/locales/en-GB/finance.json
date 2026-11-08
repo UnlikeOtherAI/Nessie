@@ -573,7 +573,8 @@
     "fee": "Transfer fee",
     "date": "Date",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
-    "reviewCard": "Review card payment"
+    "reviewCard": "Review card payment",
+    "feeHelp": "Transfers move money between accounts. Only the fee ({{fee}}) counts as spending."
   },
   "accountPresentation": {
     "currencyFixed": "Currency: {{currency}}. Existing transactions keep this currency.",
@@ -581,7 +582,9 @@
     "recordedBalance": "Recorded balance",
     "childBalances": "Child account balances",
     "currency": "Currency",
-    "parentBalances": "Parent account · balances by currency."
+    "parentBalances": "Parent account · balances by currency.",
+    "replacementHelp": "{{schedules}} use {{account}}. Choose an active {{currency}} account for future entries.",
+    "replacementHistory": "Only future entries change. Existing transactions keep their account."
   },
   "receiptLines": {
     "edit": "Edit receipt line",

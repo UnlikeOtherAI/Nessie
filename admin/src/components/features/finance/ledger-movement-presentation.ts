@@ -187,6 +187,8 @@ const projectTransfer = (screen: MockScreen, id: string, session: FinanceSession
     const from = ledgerAccountFromOption(session, get('select_677', ledgerAccountOption(session, 'main')))
     const to = ledgerAccountFromOption(session, get('select_678', ledgerAccountOption(session, 'eur')))
     return mapFinanceScreen(screen, node => {
+      if (node.id === 'paragraph_686') return { ...node, props: { ...node.props,
+        textKey: 'transferReview.feeHelp', textValues: { fee: financeMoney(get('input_683', '2.50'), from?.currency ?? 'GBP') } } }
       if (node.id === 'input_680') return { ...node, props: { ...node.props, label: `Amount sent · ${from?.currency ?? 'GBP'}` } }
       if (node.id === 'input_683') return { ...node, props: { ...node.props, label: `Fee · ${from?.currency ?? 'GBP'}` } }
       return node.id === 'input_681' ? { ...node, props: { ...node.props,

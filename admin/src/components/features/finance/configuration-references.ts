@@ -9,9 +9,10 @@ export const settingsAccountOptions = (session: FinanceSession) => financeAccoun
 export const settingsAccountLabel = (session: FinanceSession, id: string): string => {
   const account = financeAccount(session, id)
   if (!account) return '—'
-  const duplicate = financeAccounts(session).some(other => other.id !== id
-    && other.name === account.name && other.currency === account.currency)
-  return `${account.name} · ${account.currency}${duplicate ? ` · ${account.id}` : ''}`
+  const matches = financeAccounts(session).filter(other => other.name === account.name
+    && other.currency === account.currency)
+  const ordinal = matches.length > 1 ? ` · #${matches.findIndex(row => row.id === id) + 1}` : ''
+  return `${account.name} · ${account.currency}${ordinal}`
 }
 export const activeSettingsAccount = (session: FinanceSession, id: string) => {
   const account = financeAccount(session, id)

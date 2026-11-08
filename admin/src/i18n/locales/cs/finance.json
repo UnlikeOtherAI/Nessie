@@ -573,7 +573,8 @@
     "fee": "Poplatek za převod",
     "date": "Datum",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
-    "reviewCard": "Zkontrolovat úhradu karty"
+    "reviewCard": "Zkontrolovat úhradu karty",
+    "feeHelp": "Převod přesouvá peníze mezi účty. Do výdajů se počítá pouze poplatek ({{fee}})."
   },
   "accountPresentation": {
     "currencyFixed": "Měna: {{currency}}. Stávající transakce si tuto měnu ponechají.",
@@ -581,7 +582,9 @@
     "recordedBalance": "Evidovaný zůstatek",
     "childBalances": "Zůstatky podúčtů",
     "currency": "Měna",
-    "parentBalances": "Nadřazený účet · zůstatky podle měny."
+    "parentBalances": "Nadřazený účet · zůstatky podle měny.",
+    "replacementHelp": "{{schedules}} používají účet {{account}}. Pro budoucí zápisy vyberte aktivní účet v měně {{currency}}.",
+    "replacementHistory": "Změní se pouze budoucí zápisy. Stávající transakce zůstanou na svém účtu."
   },
   "receiptLines": {
     "edit": "Upravit položku dokladu",

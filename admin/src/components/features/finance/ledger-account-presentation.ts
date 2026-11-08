@@ -39,6 +39,12 @@ export const projectLedgerAccounts = (source: MockScreen, id: string, session: F
     const requiresReplacement = accountScheduleUses(session, account.id).length > 0
     const replacement = archiveReplacement(session)
     const rentAccount = financeAccount(session, session.records.settings.schedules.rent?.accountId ?? '')
+    if (node.id === 'paragraph_2305') return { ...node, props: { ...node.props,
+      textKey: 'accountPresentation.replacementHelp', textValues: {
+        schedules: accountScheduleUses(session, account.id).map(row => row.name).join(', '),
+        account: account.name, currency: account.currency } } }
+    if (node.id === 'paragraph_2307') return { ...node, props: { ...node.props,
+      textKey: 'accountPresentation.replacementHistory' } }
     if (node.id === 'select_2306') return { ...node, props: { ...node.props,
       value: replacement?.id ?? '', options: settingsAccountOptions(session).filter(item =>
         item.value !== account.id && financeAccount(session, item.value)?.currency === account.currency) } }

@@ -573,7 +573,8 @@
     "fee": "Commissione di trasferimento",
     "date": "Data",
     "recorded": "{{date}} · {{from}} −{{sent}} · {{to}} +{{received}}",
-    "reviewCard": "Verifica il pagamento della carta"
+    "reviewCard": "Verifica il pagamento della carta",
+    "feeHelp": "I trasferimenti spostano denaro tra conti. Solo la commissione ({{fee}}) conta come spesa."
   },
   "accountPresentation": {
     "currencyFixed": "Valuta: {{currency}}. Le transazioni esistenti mantengono questa valuta.",
@@ -581,7 +582,9 @@
     "recordedBalance": "Saldo registrato",
     "childBalances": "Saldi dei sottoconti",
     "currency": "Valuta",
-    "parentBalances": "Conto principale · saldi per valuta."
+    "parentBalances": "Conto principale · saldi per valuta.",
+    "replacementHelp": "{{schedules}} usano {{account}}. Scegli un conto attivo in {{currency}} per le registrazioni future.",
+    "replacementHistory": "Cambiano solo le registrazioni future. Le transazioni esistenti mantengono il loro conto."
   },
   "receiptLines": {
     "edit": "Modifica riga della ricevuta",
