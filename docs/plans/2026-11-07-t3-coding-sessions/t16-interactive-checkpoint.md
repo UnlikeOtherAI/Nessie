@@ -7,10 +7,14 @@ branch `t3/t3-session-interactive`, from private
 `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`. The parent owns integration and the
 private executor pin. This checkpoint does not advance that pin.
 
-Public source checkpoint: `20c18997738a6648d2b592e68cb2e9b1404bc2fc`, pushed
-to `t3/t16-interactive-resources`. Its four focused fixture files contain 18
+Public source checkpoint: `c056db2159afb5bc9f1969214b36182b48c285d3`, pushed
+to `t3/t16-interactive-resources`. Its four focused fixture files contain 19
 authored checks. None has run. Eleven source/fixture modules passed the bounded
 syntax-only probe; that probe executes no imports or fixture bodies.
+This includes `20c18997738a6648d2b592e68cb2e9b1404bc2fc` and
+`245cd408316eb785e9983444f378faa90d8bff19`. The later commits ensure a resource
+mismatch after terminal acquisition interrupts the waiting consumer, and require
+the exact source fence at every request constraint check.
 
 The public [interactive resource boundary](../../../executor/docs/t3-interactive-resources.md)
 records the concrete operation/input/result, finite/stream, grant and retry
