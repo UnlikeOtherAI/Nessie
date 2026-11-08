@@ -999,7 +999,8 @@ in [the integration plan](../plans/2026-11-08-embedded-kelpie.md).
 The Apple authority boundary runs through scripts/test-kelpie-apple.sh with the
 absolute independently built SDK package and a new absolute output directory.
 It checks UOA subject verification, forged replacement refusal, retirement during
-a request and document nonce rejection without network credentials. Production
+a request, document nonce rejection and reuse of the same runtime after hiding
+without network credentials. Production
 window and account flows still require the native application check above.
 
 For the Windows browser host, configure native/kelpie/windows with the same pinned

@@ -10,7 +10,7 @@ public final class NessieKelpieIOSHost {
     private let presentation = NessieKelpieIOSPresentation()
     private var controller: NessieKelpieController?
     private var nonce: UUID?
-    private init() { presentation.onClose = { [weak self] in self?.controller?.retire() } }
+    private init() { presentation.onClose = { [weak self] in self?.controller?.hide() } }
 
     public func connectMain(_ window: UIWindow) { presentation.mainWindow = window }
 

@@ -6,6 +6,7 @@ import KelpieBrowser
 @MainActor
 protocol NessieKelpiePresentation: AnyObject {
     func show(_ browser: KelpieBrowserSession) async throws
+    func hide()
     func close()
 }
 
@@ -60,6 +61,9 @@ final class NessieKelpieController {
         default: throw KelpieUOASession.Failure(status: 400)
         }
     }
+
+    /// Returning to Nessie retains tabs while pausing browser automation.
+    func hide() { presentation.hide() }
 
     func retire() {
         generation = UUID()

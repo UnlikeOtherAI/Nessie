@@ -88,7 +88,7 @@ class KelpieBrowserService : Service() {
             val candidate = KelpieSession(grant) { action, request, session ->
                 handler.post {
                     if (closing) return@post
-                    if (action == "signIn" || action == "signOut") activity?.finish()
+                    if (action == "signIn" || action == "signOut") activity?.returnToNessie()
                     send(3, JSONObject().put("protocolVersion", 1).put("nonce", nonce)
                         .put("requestId", request).put("session", session).put("action", action).toString())
                 }

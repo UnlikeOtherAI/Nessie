@@ -8,6 +8,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
     var onClose: (() -> Void)?
     weak var mainWindow: UIWindow?
     weak var externalScene: UIWindowScene?
+    private var visible = false
     private var generation = UUID()
     private var browser: KelpieBrowserPresentation?
     private var container: UIViewController?
@@ -19,6 +20,8 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
         guard let mainWindow, !mainWindow.isHidden, mainWindow.windowScene != nil,
               let root = mainWindow.rootViewController else { throw KelpieUOASession.Failure(status: 503) }
         if browser?.session !== session { close(); browser = KelpieBrowserPresentation(session: session) }
+        visible = true
+        session.setScenePhase(.active)
         registerAccessory(on: root)
         if let externalScene { browser?.present(in: externalScene); return }
         if navigation?.presentingViewController != nil { return }
@@ -44,7 +47,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
 
     func connected(_ scene: UIWindowScene) {
         externalScene = scene
-        guard let browser else { return }
+        guard visible, let browser else { return }
         hideLocal()
         browser.present(in: scene)
     }
@@ -52,7 +55,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
     func disconnected(_ scene: UIWindowScene) {
         guard externalScene === scene else { return }
         externalScene = nil
-        guard let browser else { return }
+        guard visible, let browser else { return }
         browser.detach()
         let attempt = generation
         Task { [weak self] in
@@ -61,9 +64,17 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
         }
     }
 
-    func revealHost() { hideLocal(); mainWindow?.makeKeyAndVisible() }
+    func revealHost() { hide(); mainWindow?.makeKeyAndVisible() }
+
+    func hide() {
+        visible = false
+        browser?.session.setScenePhase(.inactive)
+        browser?.detach()
+        hideLocal()
+    }
 
     func close() {
+        visible = false
         generation = UUID()
         if #available(iOS 27.0, *), let registration = accessory as? UISceneAccessoryRegistration {
             accessoryOwner?.unregisterSceneAccessory(registration)
