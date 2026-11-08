@@ -78,3 +78,10 @@ the trusted main-document origin and that nonce; desktop commands also require
 the main window. Browser pages never receive these globals. Native requests and
 responses are bounded and tied to the current person, team and original-proof
 session fence. The platform adapters are still being implemented.
+
+The shared Apple provider is under native/kelpie/apple. It accepts only the
+production UOA issuer and Nessie connection resource, holds scoped grants in
+memory, preserves bookmark ETags and HTTP failures, refuses redirects and
+unlisted operations, and single-flights renewal through the main document with
+a 15-second deadline. Retiring it cancels transport and fences late responses.
+The desktop and Expo presentation adapters have not yet been connected to it.
