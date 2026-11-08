@@ -71,7 +71,9 @@ const verifyExecutor = async (
   const operationKey = block.grantOperationKey
   if (!operationKey || !IMPLEMENTED_EXECUTOR_OPERATION_KEYS.some((key) => key === operationKey)) return false
   const { viewer } = await requireOutcomeJob(tx, context, outcomeJobId)
-  if (!await executorHumanOrganizationRole(tx, context.tenant.organizationId, context.actor.actorId, context)) return false
+  if (!await executorHumanOrganizationRole(tx, context.tenant.organizationId, context.actor.actorId, context)) {
+    return false
+  }
   const [executor, agent, logicalTool, projectEntitled] = await Promise.all([
     tx.executor.findFirst({ where: { id: block.resourceId,
       organizationId: context.tenant.organizationId, removedAt: null,
