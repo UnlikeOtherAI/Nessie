@@ -28,7 +28,7 @@ test('directory requires whole-source consent and offline status does not become
     await assert.rejects(readT3Environment(prisma, reader, origin, world.routeKey), denied)
     await assert.rejects(connectT3Environment(prisma, reader, origin, {
       routeKey: world.routeKey, expectedEnvironmentId: world.environmentId,
-    }), denied)
+    }), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
     await prisma.executor.update({ where: { id: world.executorId }, data: { status: 'offline' } })
     const offline = await prisma.executorT3Environment.findUniqueOrThrow({ where: { routeKey: world.routeKey },
       select: t3EnvironmentSelect })
@@ -61,9 +61,10 @@ test('pairing and exact-thread sharing cannot replace prospective source-owner c
     }
     await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, {
       ...input, scope: { kind: 'environment' },
-    }), denied)
+    }), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
     for (const purpose of ['bootstrap', 'command'] as const) {
-      await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, { ...input, purpose }), denied)
+      await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, { ...input, purpose }),
+        purpose === 'command' ? denied : { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
     }
     await assert.rejects(admitT3EnvironmentScope(prisma, reader, origin, {
       ...input, scope: { kind: 'thread', threadId: world.threadId.slice(4) },

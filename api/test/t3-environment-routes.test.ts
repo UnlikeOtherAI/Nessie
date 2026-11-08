@@ -79,7 +79,7 @@ test('registered routes expose offline discovery and fail closed without current
     actor = await world.actorFor(world.memberId)
     assert.deepEqual((await app.inject('/api/t3/environments')).json(), { environments: [] })
     const shared = await app.inject({ method: 'POST', url, payload: { expectedEnvironmentId: world.environmentId } })
-    assert.equal(shared.statusCode, 404)
+    assert.equal(shared.statusCode, 403)
     actor = undefined
     assert.equal((await app.inject('/api/t3/environments')).statusCode, 401)
   } finally { await app.close(); await world.cleanup(); await prisma.$disconnect() }
