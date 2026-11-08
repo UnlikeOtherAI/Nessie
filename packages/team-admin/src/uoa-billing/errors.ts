@@ -52,7 +52,9 @@ export const readUoaBillingJson = async (response: Response): Promise<unknown> =
 
 /** The `code` of UOA's error body, or undefined when there is none to read. */
 const readCode = async (response: Response): Promise<string | undefined> => {
-  const body = await readUoaBillingJson(response.clone()).catch(() => null)
+  let body: unknown
+  try { body = await readUoaBillingJson(response.clone()) }
+  catch { return undefined }
   const code = body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>).code
     : undefined
   return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,127}$/.test(code) ? code : undefined

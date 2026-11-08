@@ -25,6 +25,8 @@ does not prove a provider payment or production behaviour.
 - Format integer credit counts without losing precision. Money displays remain
   UOA-authored; Nessie does not recalculate amounts.
 - Reserve notification ordering state only after a fresh UOA manager verdict.
+- Keep billing refusals bounded even when their response body is unreadable or
+  has already been cancelled by the transport.
 
 The screenshot fixture incorrectly enabled Subscribe and Cancel simultaneously
 for an existing add-on. The revised journey starts unsubscribed, follows a
