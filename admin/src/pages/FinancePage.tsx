@@ -22,7 +22,7 @@ export const FinancePage = ({ allowCatalog = false }: { allowCatalog?: boolean }
   const target = screen ?? home
   const catalog = target.startsWith('review_') && target !== 'review_queue'
   const screenId = catalog && !allowCatalog ? 'not_found' : resolveFinanceDestination(target, snapshot)
-  return <FinanceMockScreen key={`${screenId}:${receiptId ?? ''}`} screenId={screenId} receiptId={receiptId}
+  return <FinanceMockScreen screenId={screenId} receiptId={receiptId}
     page={requestedPage ? requestedPage - 1 : undefined}
     pageSize={requestedSize ? Math.min(requestedSize, 100) : undefined} />
 }

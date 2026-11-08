@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { financeRoutePresentations, financeTaskHome, financeTaskRoutes } from '../src/components/features/finance/finance-task-routes'
+import { financeTaskBackground, financeTaskRouteState, readFinanceTaskOrigin } from '../src/components/features/finance/finance-task-navigation'
+import { financeTaskContent, findFinanceTaskControl } from '../src/components/features/finance/finance-task-content'
+import { initialFinanceRecords } from '../src/components/features/finance/finance-records'
+import { financePresentation } from '../src/components/features/finance/mock-presentation'
+import type { MockNode, MockScreen } from '../src/components/features/finance/mock-types'
+
+const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+const assignments = read('../../docs/testing/finance-mock/completeness-20261107/layout/assignments.json')
+const desktop: Record<string, MockScreen> = read('../src/components/features/finance/data/desktop.json')
+const flatten = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
+
+test('every financial route has exactly one explicit page/dialog disposition and a reachable page home', () => {
+  const ids: string[] = assignments.groups.flatMap((group: { ids: string[] }) => group.ids)
+  assert.equal(ids.length, 495)
+  assert.deepEqual(Object.keys(financeRoutePresentations).sort(), ids.sort())
+  for (const [id, task] of Object.entries(financeTaskRoutes)) {
+    assert.equal(financeRoutePresentations[financeTaskHome(id)]?.kind, 'page', id)
+    assert.ok(desktop[task.home], id)
+    if (task.dismissId) assert.ok(findFinanceTaskControl(desktop[id]!.content, task.dismissId), id)
+  }
+  for (const id of ['receipt_review', 'receipt_manual', 'receipt_edit_ready', 'receipt_lines', 'invoice_new',
+    'invoice_lines', 'transaction_new', 'transaction_edit', 'account_new', 'schedule_new', 'analysis_new']) {
+    assert.equal(financeRoutePresentations[id]?.kind, 'page', id)
+  }
+})
+
+test('task origins are presentation-only addresses and expire with their session/team', () => {
+  const origin = { screenId: 'receipts', receiptId: 'harbour', page: 1, pageSize: 3,
+    triggerId: 'button_62', epoch: 2, generation: 'team-one' }
+  const state = financeTaskRouteState('receipt_filters?receipt=harbour', origin)
+  assert.deepEqual(readFinanceTaskOrigin(state, 2, 'team-one'), origin)
+  assert.equal(readFinanceTaskOrigin(state, 3, 'team-one'), undefined)
+  assert.equal(readFinanceTaskOrigin(state, 2, 'team-two'), undefined)
+  assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, screenId: 'receipt_filters' } }, 2, 'team-one'), undefined)
+  assert.equal(readFinanceTaskOrigin({ financeTaskOrigin: { ...origin, page: -2 } }, 2, 'team-one'), undefined)
+  assert.equal(financeTaskRouteState('receipt_review', origin), undefined)
+  assert.equal(financeTaskBackground('supplier_new', { state: {}, fields: {}, savedFields: {},
+    records: initialFinanceRecords(), epoch: 2, menuScreen: 'overview' }, 'team-two', state).screenId, 'suppliers')
+})
+
+test('compact presentation retains every authored financial control exactly once without mutating source', () => {
+  for (const [id, task] of Object.entries(financeTaskRoutes)) {
+    const source = desktop[id]!, before = JSON.stringify(source)
+    const content = financePresentation(source).content.slice(2)
+    const state = read('../src/components/features/finance/data/manifest.json').defaults
+    const compact = financeTaskContent(content, state, task.dismissId)
+    const expected = flatten(content).filter(node => ['input', 'select', 'textarea', 'upload'].includes(node.component))
+    const actual = flatten(compact.nodes)
+    for (const field of expected) {
+      assert.equal(actual.filter(node => node.id === field.id).length, 1, `${id}/${field.id}`)
+    }
+    assert.equal(JSON.stringify(source), before)
+    assert.equal(new Set(compact.actions.map(node => node.id)).size, compact.actions.length)
+    assert.ok(!compact.actions.some(node => node.id === task.dismissId))
+  }
+})
