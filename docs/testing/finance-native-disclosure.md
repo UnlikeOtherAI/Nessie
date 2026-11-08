@@ -59,3 +59,20 @@ On reserved Maxis, use the actual Turbo dependency path, an exported exclusive m
 ## Self-review
 
 Business authorization is still the canonical native access service. The shared module records and reconsumes its attempt; it supplies no independent policy evaluator, identity directory, service-account substitute, ready flag or signature-as-grant. Current snapshots cannot outlive a changed ledger generation. Immutable commercial evidence is not relabelled current, and historical access remains conditional on current canonical policy and original authority. Plain requested shares preserve the existing room-history rule. The main remaining limitations are explicit: no enabled tool, no cross-process retained-capability reopening, no automatic pruning/recovery proof, and no actual package/DB execution yet.
+
+## Actual reader selector binding
+
+Consumed sources are now compared with the actual strict reader selector, including ledger,
+issuer identity/version, document identity or operation key/action/access. UUID spelling is
+normalized for selector identity; exact mutation commitments retain their original text.
+Issuer latest/omitted-version reads cannot reuse an admitted immutable version. A source for
+one document or operation cannot release another. Generic association, aggregate, series and
+financial readers refuse agent output until they have a genuine output source variant.
+
+The agent adapter uses getCommercialDocument, which reuses canonical loading but returns only
+immutable commercial evidence. Current association, financial coverage and balances do not
+leave that service through a document receipt. Human display readers retain independent
+current policy admission. The source closure still rechecks before and after reads and output.
+
+Authored actual-fixture regressions cover admitted v1 versus v2/latest/another ledger and
+retained old-version readback. Execution remains part of the Maxis integrated gates.

@@ -96,15 +96,16 @@ export const createFinanceNativeSourceDelivery = async (db: FinanceNativeSourceD
   deliveries.set(receipt, { source, version, consumeAuthority: input.consumeAuthority, retired: false })
   return receipt
 }
-const assertEvidence = async (db: FinanceNativeSourceDb, state: Delivery): Promise<void> => {
-  const saved = state.source.evidence
-  const selection: FinanceNativeSourceSelection = saved.kind === 'operation_receipt'
+const evidenceSelection = (saved: FinanceNativeSource['evidence']): FinanceNativeSourceSelection =>
+  saved.kind === 'operation_receipt'
     ? { kind: saved.kind, ledgerId: saved.ledgerId, key: saved.key, action: saved.action, access: saved.access }
     : saved.kind === 'document'
     ? { kind: saved.kind, ledgerId: saved.ledgerId, documentId: saved.documentId }
     : saved.kind === 'issuer_configuration' ? { kind: saved.kind, ledgerId: saved.ledgerId,
       issuerId: saved.issuerId, version: saved.version }
       : { kind: saved.kind, ledgerId: saved.ledgerId, mode: saved.mode, throughSequence: saved.throughSequence }
+const assertEvidence = async (db: FinanceNativeSourceDb, state: Delivery): Promise<void> => {
+  const selection = evidenceSelection(state.source.evidence)
   const evidence = await loadFinanceNativeSourceEvidence(db, state.source.binding, selection)
   if (!same(evidence, state.source.evidence)) return nativeSourceFailure('source_changed')
 }
@@ -154,6 +155,16 @@ export const hasConsumedFinanceNativeSourceDelivery = (receipt: FinanceNativeSou
       && matchesActorAuthorityReference(state.source.binding.original, actor)
       && bindingMatches(state.source.binding, financeNativeSourceBinding(actor, state.source.binding.runId)))
   } catch { return false }
+}
+/** Bind a consumed receipt to the actual reader selector; UUID spelling is not a new identity. */
+export const matchesConsumedFinanceNativeSourceSelection = (receipt: FinanceNativeSourceDelivery | undefined,
+  actor: AuthorizedActionContext, selection: FinanceNativeSourceSelection): boolean => {
+  if (!hasConsumedFinanceNativeSourceDelivery(receipt, actor)) return false
+  const state = receipt && deliveries.get(receipt)
+  if (!state) return false
+  const normalize = (value: FinanceNativeSourceSelection) => Object.fromEntries(Object.entries(value).map(([key, v]) =>
+    [key, ['ledgerId', 'documentId', 'issuerId', 'key'].includes(key) && typeof v === 'string' ? v.toLowerCase() : v]))
+  return same(normalize(evidenceSelection(state.source.evidence)), normalize(selection))
 }
 export const retireFinanceNativeSourceDelivery = (receipt: FinanceNativeSourceDelivery): void => {
   const state = deliveries.get(receipt)

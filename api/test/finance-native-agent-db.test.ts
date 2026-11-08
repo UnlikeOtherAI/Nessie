@@ -4,6 +4,7 @@ import test from 'node:test'
 import { prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 import { consumeFinanceNativeSourceDelivery, financeNativeSourceBinding,
   revalidateConsumedFinanceNativeSource } from '@nessie/runtime/finance-native-source'
+import { readFinanceNativeIssuer } from '../src/services/finance-native-core/index.js'
 import { prepareFinanceNativeAccess } from '../src/services/finance-native-access.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { financeNativeReceipt } from '../src/services/finance-native-core/transaction.js'
@@ -135,4 +136,22 @@ dbTest('original output uses its action; a retained card independently needs cur
   fresh.addAll(context.consumedSources!.list()); fresh.recordAdmittedVersion!(structuredClone(source))
   await assert.rejects(revalidateConsumedFinanceNativeSource(f.prisma, fresh, source,
     financeNativeSourceBinding(actor, f.run.id)), { reason: 'unrepresentable' })
+})
+
+dbTest('consumed issuer-v1 source refuses v2, latest and another ledger while retaining the admitted old version', async t => {
+  const f = await createNativeAgentFixture(); t.after(f.close)
+  const context = f.context()
+  const prepared = await f.adapter.prepareRead(context.actorContext, { kind: 'issuer_configuration',
+    ledgerId: f.ledgerId, issuerId: f.issuerId, version: 1 }, f.runtime)
+  await consumeFinanceNativeSourceDelivery(f.prisma, prepared.delivery, context.consumedSources!,
+    financeNativeSourceBinding(context.actorContext, f.run.id))
+  const runtime = { ...f.runtime, sourceDelivery: prepared.delivery }
+  await f.appendConfiguration()
+  for (const query of [{ ledgerId: f.ledgerId }, { ledgerId: f.ledgerId, issuerId: f.issuerId, version: 2 },
+    { ledgerId: randomUUID(), issuerId: f.issuerId, version: 1 }])
+    await assert.rejects(readFinanceNativeIssuer(f.prisma, context.actorContext, query, runtime),
+      { reason: 'disclosure_unrepresentable' })
+  const old = await readFinanceNativeIssuer(f.prisma, context.actorContext,
+    { ledgerId: f.ledgerId, issuerId: f.issuerId, version: 1 }, runtime)
+  assert.equal(old?.configuration.reference.configurationVersion, 1)
 })

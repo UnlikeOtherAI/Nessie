@@ -4,7 +4,8 @@ import { matchesActorAuthorityReference, type AuthorizedActionContext } from '@n
 import { consumeActorHumanAuthority, isExplicitToolGranted, prepareDerivedActorHumanAuthority,
   prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsumedFinanceNativeSourceDelivery,
-  recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
+  recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, matchesConsumedFinanceNativeSourceSelection,
+  type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
 import { checkPolicy } from './policy.js'
 import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
@@ -160,10 +161,21 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     } })
 }
 
+/** Agent reads need both current admission and the actual immutable selector in their consumed source. */
+export const requireFinanceNativeReadSelection = (actor: AuthorizedActionContext,
+  runtime?: FinanceNativeRuntime, selection?: FinanceNativeSourceSelection): void => {
+  const needsSource = actor.actor.actorType !== 'user' || actor.actionContext.agentId
+    || actor.actionContext.toolId || actor.actionContext.agentCredentialId
+  if (!needsSource && !runtime?.sourceDelivery) return
+  if (!selection || !matchesConsumedFinanceNativeSourceSelection(runtime?.sourceDelivery, actor, selection))
+    return fail('disclosure_unrepresentable')
+}
+
 /** Human protected reads recheck success AND failure delivery; held receipts never renew themselves. */
 export const withFinanceNativeRead = async <T>(db: PrismaClient, source: AuthorizedActionContext,
   resourceType: FinanceNativeRequirement['resourceType'], work: (actor: AuthorizedActionContext) => Promise<T>,
-  runtime?: FinanceNativeRuntime): Promise<T> => {
+  runtime?: FinanceNativeRuntime, selection?: FinanceNativeSourceSelection): Promise<T> => {
+  requireFinanceNativeReadSelection(source, runtime, selection)
   const access = await prepareFinanceNativeAccess(db, source, { resourceType, action: 'view' }, runtime)
   await access.recheckDelivery(db)
   let result: T
