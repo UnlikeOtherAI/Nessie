@@ -17,3 +17,11 @@ storage and CacheStorage context with the preceding regular HTTPS document.
 Check the final `mode` and all persistence fields, not just module or worker
 success. At ed7e993727, archived resources loaded but those stores were isolated;
 that result rules out using the archive as the current authentication context.
+
+`pnpm --filter @nessie/mobile test:e2e:native-admin-document` builds the shared
+resource-linker fixture and runs its real Chromium journey with the browser
+offline. Set `NATIVE_ADMIN_CACHE_EVIDENCE` to a durable artifacts directory. Copy
+its `document-probe.js` into the separate simulator app before installing it;
+the final probe stage must report `mode: linked-https`, every persistence field
+true, and the expected module, lazy import, worker, JSON, CSS and image results.
+The source linker is a transport candidate, not production startup integration.

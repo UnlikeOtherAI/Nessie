@@ -203,3 +203,10 @@ cookies, localStorage and CacheStorage were not retained in that archive context
 A successful archive render therefore does not satisfy the authentication or
 persistence contract. The self-contained-script transport keeps the regular
 HTTPS document context and remains the direction being validated.
+
+The next transport candidate links verified saved modules to document-scoped Blob
+URLs with an import map in a regular HTTPS document. The source prototype lives
+in `mobile/native-admin-cache`; it is not wired into production startup. Its
+local-only browser journey covers cached modules, cyclic dependencies, dynamic
+imports, a module worker graph, CSS, an image, static JSON and existing storage.
+The simulator probe consumes the same compiled fixture after its archive check.

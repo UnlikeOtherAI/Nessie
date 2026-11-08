@@ -134,8 +134,27 @@ final class NativeCacheProbe: UIResponder, UIApplicationDelegate, WKNavigationDe
             do {
                 let value = try await webView.evaluateJavaScript("window.cacheProbe")
                 self.writeReport(value as? [String: Any] ?? ["archiveEvaluationError": "no result"])
+                self.startLinkedProbe(webView)
             } catch { self.writeReport(["archiveEvaluationError": error.localizedDescription]) }
         }
+    }
+
+    private func startLinkedProbe(_ webView: WKWebView) {
+        guard let resource = Bundle.main.url(forResource: "document-probe", withExtension: "js"),
+              let script = try? String(contentsOf: resource, encoding: .utf8) else {
+            writeReport(["linkedProbeError": "missing compiled document-probe.js"])
+            return
+        }
+        let escaped = script.replacingOccurrences(of: "</script", with: "<\\/script")
+        let html = """
+        <!doctype html><title>Nessie document transport probe</title>
+        <script>\(escaped)</script>
+        <script>NessieDocumentProbe.runDocumentProbe().catch(error => {
+          window.webkit.messageHandlers.cacheProbe.postMessage({linkedProbeError:String(error)});
+        });</script>
+        """
+        webView.loadSimulatedRequest(URLRequest(url: URL(string: "https://nessie-cache-probe.invalid/conversation")!),
+                                     responseHTML: html)
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
