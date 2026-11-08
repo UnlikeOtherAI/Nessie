@@ -189,6 +189,22 @@ Native masked fields remain refused until the real canonical port is bound.
 
 ## Authority verification and critical path
 
+T03C has merged the exact T03B/import prerequisite into its owned repair branch
+at `8d3b6ba162832da04d59164a1d8e8b3bccd31e24`, from required parent
+`139ac7951ff7a069ec2327236dedce0c8bba7485`. Its source-only repair is in progress:
+an opaque original-owner receipt, immutable product generation/custody references,
+accepted managed-start associations, separate computer grants, subject-pinned
+read shares and explicit continuity renewal. Inventory never adopts history.
+The [original custody standard](../../standards/executor-original-session-custody.md)
+records the exact unknown/native-history dependency. The additive correction SQL
+is deliberately still a draft until PRIMARY permits real PostgreSQL qualification;
+no committed migration was changed. Five registered PostgreSQL regressions are
+authored but unrun. Node parsing passed 25 changed TypeScript files, with no file
+over 500 lines; the 748 committed migration SQL files remain byte-identical.
+These are source checks, not module/type, migration or product acceptance. T02C
+still owns PRIMARY; T03C has run no dependency installation, compiler, database,
+server, provider or native workload. The corrected V03 gates remain unrun here.
+
 V02 completed a frozen script-disabled dependency install, Prisma generation,
 separate API/worker migrations and the subject-migration gate with one passing
 case and no skips. Scoped lint, discovery and migration-integrity checks passed.

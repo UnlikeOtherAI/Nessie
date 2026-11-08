@@ -163,6 +163,10 @@ of this backend change.
 
 ## Machine capabilities and sessions
 
+Original private-session ownership is separate from computer use/Admin grants;
+its immutable evidence, explicit custody renewal, subject-pinned read shares and
+unknown-history limits follow [original session custody](executor-original-session-custody.md).
+
 A correctly signed capability report takes effect immediately. There is no
 machine-permission review, approval badge or second identity check. Local
 configuration still determines which folders, programs and tools the daemon
