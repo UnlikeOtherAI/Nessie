@@ -4,6 +4,8 @@ import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportContextSchema,
   FinanceNativeIssuerQuerySchema, FinanceNativeIssuerStateSchema, FinanceNativeSeriesQuerySchema,
   FinanceNativeSeriesSchema, FinanceNativeRecoveryQuerySchema,
   FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-transport'
+import { FinanceNativeSetupReconciliationSchema } from '@nessie/schemas/finance-native-setup'
+import { FinanceNativeIssuerSetupSchema } from '@nessie/schemas/finance-native-operations'
 import { financeNativeRequirement } from '../services/finance-native-core/transaction.js'
 import { createFinanceNativeTransportServices, type FinanceNativeTransportServices,
   type FinanceNativeTransportCommands,
@@ -32,6 +34,14 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
   app.get(Base + '/context', (request, reply) => boundary(request, reply, false, async actor => {
     if (!parse(Empty, request.query, reply)) return undefined
     return output(FinanceNativeTransportContextSchema, await services.readContext(actor))
+  }))
+  app.post(Base + '/issuer/reconcile', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
+    if (!parse(Empty, request.query, reply)) return undefined
+    const command = parse(FinanceNativeIssuerSetupSchema, request.body, reply)
+    if (!command) return undefined
+    return protect([{ resourceType: 'finance_issuer', action: 'admin' }], async () =>
+      output(FinanceNativeSetupReconciliationSchema,
+        await services.reconcileFinanceNativeSetup(deps.prisma, actor, command)))
   }))
   app.get(Base + '/issuer', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
     const query = parse(IssuerQuery, request.query, reply)

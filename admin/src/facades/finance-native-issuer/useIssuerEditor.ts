@@ -10,6 +10,7 @@ import { retainIssuerAttempt, retainIssuerReceipt, resolveIssuerAttempt, pending
 import { issuerForm, issuerSetup, rebaseIssuerForm, issuerFieldForIssue, type IssuerField } from './model'
 import { emptyIssuerBuffer, reviveIssuerBuffer, type IssuerBuffer } from './buffer'
 import { createSeriesAttempt, emptySeriesForm, validateIssuerReceipt, type IssuerAttempt } from './attempts'
+import { validateIssuerSetupRejection } from './reconciliation'
 import { issuerFailure, validateIssuerSeries, type FinanceNativeIssuerGateway } from './gateway'
 
 const Context = z.object({ organizationId: z.string().uuid(), teamId: z.string().uuid(),
@@ -63,6 +64,11 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
   const canDisplay = active && matchingLedger && (firstVisible || discovery.data?.actions.view && record.canUse())
   const canConfigure = canDisplay && Boolean(discovery.data?.actions.configure)
   const canCreateSeries = canDisplay && Boolean(discovery.data?.actions.createSeries && saved)
+  const pendingSetup = draft.draft.attempt?.action === 'issuer.configure' ? draft.draft.attempt : null
+  const canRebaseSetup = active && Boolean(pendingSetup && !draft.draft.receipt && gateway.reconcileSetup
+    && discovery.data?.actions.configure && discovery.data.actions.view && saved && record.canUse()
+    && (pendingSetup.command.ledgerId !== discovery.data.ledgerId
+      || pendingSetup.command.configuration.reference.issuerId !== saved.configuration.reference.issuerId))
   const version = saved?.configuration.reference.configurationVersion ?? 0
   const baseVersion = draft.draft.base?.configuration.reference.configurationVersion ?? 0
   const conflict = Boolean(saved && draft.draft.initialized && version !== baseVersion)
@@ -173,7 +179,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       } else {
         const failure = issuerFailure(error); refusal.current = failure
         setState(failure); setAbsent(false)
-        if (failure === 'conflict') record.refetch()
+        if (failure === 'conflict') { record.refetch(); discovery.refetch() }
       }
     } finally { lock.current = false; if (guard()) setBusy(false) }
   }
@@ -189,6 +195,30 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
   }, [active, draft.draft, flush])
   const continueCurrent = async () => {
     const buffer = readDraft()
+    if (canRebaseSetup && buffer.attempt?.action === 'issuer.configure' && saved && gateway.reconcileSetup) {
+      if (lock.current) return
+      const context = readTeamContentContext(); const identity = admission.identity
+      const guard = () => mounted.current && isCurrentTeamContent(context)
+        && current.current.admission.identity === identity && current.current.discovery.canUse()
+      const original = buffer.attempt
+      lock.current = true; setBusy(true)
+      try {
+        const rejection = await validateIssuerSetupRejection(buffer.attempt,
+          await runInTeamContent(context, () => gateway.reconcileSetup!(original)),
+          discovery.data!.ledgerId!, saved)
+        if (!guard() || readDraft().attempt?.command.key !== buffer.attempt.command.key) return
+        const next: IssuerBuffer = { ...buffer, scope: { ...buffer.scope, ledgerId: rejection.canonical.ledgerId,
+          issuerId: rejection.canonical.issuerId }, base: saved,
+          form: rebaseIssuerForm(saved, buffer.form, buffer.touched as IssuerField[]),
+          attempt: null, submitted: null, receipt: null,
+          history: [...buffer.history.slice(-99), { attempt: buffer.attempt, receipt: null, rejection }] }
+        const key = issuerBufferKey()
+        if (!key || !writeStored(key, next) || !resolveIssuerAttempt(buffer.attempt)) { setState('storage'); return }
+        setDraft(next); setState('review'); setAbsent(false); refusal.current = ''
+      } catch { if (guard()) { setState('unavailable'); record.refetch(); discovery.refetch() } }
+      finally { lock.current = false; if (guard()) setBusy(false) }
+      return
+    }
     if (!canDisplay || !record.canUse() || buffer.receipt
       || buffer.attempt && (!absent || !['conflict', 'invalid'].includes(refusal.current))) return
     const next: IssuerBuffer = { ...buffer, base: saved ?? null,
@@ -202,7 +232,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
     setDraft(next); setState('review'); setAbsent(false); refusal.current = ''
   }
   return { draft, discovery, record, series, active, canDisplay, canConfigure, canCreateSeries,
-    conflict, state, errors, busy, absent, continueCurrent,
+    conflict, state, errors, busy, absent, continueCurrent, canRebaseSetup,
     receiptVerified: Boolean(draft.draft.receipt && verifiedKey.current === draft.draft.attempt?.command.key),
     refresh: () => { discovery.refetch(); record.refetch(); series.refetch() },
     perform, change: <K extends IssuerField>(field: K, value: IssuerBuffer['form'][K]) => {

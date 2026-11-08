@@ -31,6 +31,26 @@
     "./finance-native-rules": {
       "types": "./src/finance-native-rules.ts",
       "default": "./dist/finance-native-rules.js"
+    },
+    "./finance-native-setup": {
+      "types": "./src/finance-native-setup.ts",
+      "default": "./dist/finance-native-setup.js"
+    },
+    "./finance-native-transport": {
+      "types": "./src/finance-native-transport.ts",
+      "default": "./dist/finance-native-transport.js"
+    },
+    "./finance-native-legal": {
+      "types": "./src/finance-native-legal.ts",
+      "default": "./dist/finance-native-legal.js"
+    },
+    "./finance-native-disputes": {
+      "types": "./src/finance-native-disputes.ts",
+      "default": "./dist/finance-native-disputes.js"
+    },
+    "./finance-native-agent": {
+      "types": "./src/finance-native-agent.ts",
+      "default": "./dist/finance-native-agent.js"
     }
   },
   "scripts": {
