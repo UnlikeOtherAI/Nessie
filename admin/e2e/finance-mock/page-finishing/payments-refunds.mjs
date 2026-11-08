@@ -106,8 +106,14 @@ const fullCredit = async width => {
   assert.equal(paid.business.error, undefined)
   assert.equal(Object.values(paid.business.allocations).filter(row => row.recordId === 'inv014'
     && row.kind === 'payment' && row.linked).reduce((sum, row) => sum + row.amount, 0), 120000)
-  await click('button_3290'); await wait('paid_invoice_credit')
-  await capture('paid-credit-review', width); await click('button_3292'); await wait('invoice')
+  await click('button_3290'); await wait(base ? 'paid_invoice_credit' : 'invoice_credit')
+  await capture('paid-credit-review', width)
+  if (base) await click('button_3292')
+  else {
+    await click('button_1026'); await wait('invoice_credit_review')
+    await click('button_1774')
+  }
+  await wait('invoice')
   await click('business-refund-entry'); await wait('customer_refund')
 }
 try {
