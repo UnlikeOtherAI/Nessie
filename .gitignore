@@ -75,3 +75,6 @@ infrastructure/terraform/*.tfstate.*
 infrastructure/terraform/*.tfplan
 
 __pycache__/
+
+# Generated framework from the pinned Kelpie SDK
+desktop/src-tauri/resources/kelpie/

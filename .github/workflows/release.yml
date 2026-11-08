@@ -159,6 +159,8 @@ jobs:
           pnpm exec turbo run build --filter=@nessie/executor...
           pnpm --dir desktop run prepare:executor-runtime
 
+      - uses: ./.github/actions/setup-kelpie-apple
+
       - uses: ./.github/actions/setup-apple-signing
 
       - name: Build the Developer ID signed and notarized desktop

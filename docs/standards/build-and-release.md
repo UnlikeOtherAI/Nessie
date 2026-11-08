@@ -317,3 +317,25 @@ Prisma migration folders under `api/prisma/migrations/` are immutable once commi
 ## Package-manager distribution
 
 Homebrew CLI and app casks, signed APT/RPM repositories and WinGet use immutable, publisher-verified artifacts. Build candidates separately from publication; see [package distribution](../releasing-executor-packages.md).
+
+## Embedded Kelpie SDK inputs
+
+Nessie pins Kelpie under vendor/kelpie. The Mac Cargo build invokes
+scripts/prepare-kelpie-apple.sh, verifies the exact checked-out source pin, and
+consumes the SDK's complete WebKit browser, six C++ libraries and Metal inference.
+It builds NessieKelpie.framework with the shared Apple provider and desktop ABI.
+KelpieBrowserResources.bundle belongs inside that framework's Resources directory,
+where the linked browser resource anchor resolves it. Tauri bundles and signs the
+framework in both Developer ID and Store apps; it contains no CEF helper or
+standalone launcher. The Store build continues to carry no executor.
+
+Apple builds need CMake, Ninja, SwiftLint and the Tuist version in Kelpie's
+.mise.toml. The setup-kelpie-apple action installs those inputs for the existing
+Mac release workflows. SDK and adapter compilation run with an explicit
+environment allowlist. Signing remains with the containing app's established
+identity and publishing workflow. Generated frameworks live under Cargo output
+and ignored desktop staging paths, and never enter Git. Cargo watches tracked
+SDK source and its Git revision, excluding generated build trees.
+
+This integration is still being verified; these build inputs do not establish
+installed native browser flows or App Store acceptance.
