@@ -276,3 +276,75 @@ whitespace checks ran. No HTTP, compiler, database, browser, UOA/native-consent
 or held-runtime success is claimed. The integrated manual journey must exercise
 both real UI reads and both MCP callers, source and tool revocation, offline
 recovery, cancellation and late replies before this capability is qualified.
+
+## Native execution phase intake
+
+`exchangeT3NativeExecution` is mounted at
+`POST /api/executor-daemon/t3/native-execution` (64 KiB). It uses the existing
+enrolled daemon verifier with the separate `t3_native_execution` signing domain.
+Every input has executor, epoch, observed time and signature. All operations are
+finite; none returns a stream, user tool credential or transcript.
+
+| Operation | Additional input | Result / authority |
+| --- | --- | --- |
+| `execution.issuer.offer` | Execution-purpose descriptor | Pending offer from canonical issuer intake; not enrollment approval |
+| `execution.issuer.pending` | None | Only this authenticated executor's pending challenges |
+| `execution.issuer.proof` | Protected owner-dialog receipt | Pending-human enrollment; enrolled key is not taken from a receipt |
+| `execution.phase` | Environment, correlation, relay HMAC, phase selector | Exact opaque phase payload signed by the production application RS256/JWKS key |
+| `execution.receipt` | Same relay selector, protected service receipt | Canonical enrolled-key receipt consumption |
+
+The broker authenticates the daemon before reading the protected relay. It
+checks the original encrypted request and HMAC, refreshes the saved human or
+agent admission outside the transaction, then takes the canonical batch locks
+before executor/source locks. Inside the same real daemon verifier it checks
+current epoch, live relay, command, runtime and initiation, consumes the opaque
+phase or receipt, and reconsumes original authority before returning. A raw DTO
+cannot reach the application signer. Signed phases expire within five seconds.
+
+Reserve selects `{phase:'reserve',graphId}` and contains no native or provider
+session ID. Launch selects `{phase:'launch',reservationId,preparationReceipt}`.
+The execution service produces `T3ExecutionPreparationPayloadSchema` under
+`nessie.t3.execution.preparation.v1` only after original authorized preparation
+has produced and held the actual process descriptor, before spawn. Its
+`launchDigest` hashes that exact native payload. It is absent from the prelaunch
+graph and cannot be inferred from normalized `launchThread` input, guessed cwd
+or environment. Workspace/git effects still require original command and target
+authority. Associate's provider-session selector is not evidence: the protected
+service's observed provider output and enrolled receipt must establish it.
+
+Descriptor, actor and initiation references hash sorted-key
+`canonicalExecutorJson`. A phase `admissionDigest` hashes the exact serialized
+payload's UTF-8 bytes, without reserialization or a signing domain. Signatures
+use the canonical protocol domain, one newline and exact payload bytes. Replay
+and nonce transitions belong to the canonical persisted phase/receipt consumers;
+an HTTP retry never creates a replacement phase or renews its expiry.
+
+Human enrollment is separately mounted at
+`/api/t3/execution/issuer-enrollments`: POST selects an existing offer with a UUID
+request ID; GET/DELETE `/:enrollmentId` read/revoke; POST
+`/:enrollmentId/verification` and `/approve` use current UOA authority and the
+existing assurance resolver. Enrollment IDs are 64 lowercase hex characters.
+The canonical owner/admin producer checks the private computer and both local
+protected proof and human approval. These are interactive security ceremonies,
+not WebMCP/MCP actions. The owning Computer surface still needs the integrated
+execution-key review UI; the route alone is not delivery. Machine receipts are
+private, and tools must use the original operation gateway rather than this
+endpoint.
+
+The authority owner supplies migration10000 and opaque issuer/phase/inspection
+producers. The runtime owner supplies the managed executing graph and original
+preparation order; custody supplies protected service receipts. Non-executing
+inspection is separate from an execution relay: it needs a persisted challenge,
+exact original request, saved initiation and HMAC key version, then fresh source
+admission and service graph proof before normal command admission. Retained
+readiness is never widened into execution permission. These prerequisite imports
+and the inspection-to-command composition must be integrated before compilation
+or any positive native qualification.
+
+Native boundary, opaque-signer, real-PG machine-signature and negative human HTTP
+fixtures are authored under `test:t3-session-broker`; none has run in SOURCE/TINY.
+Pending manual journey: actual Computer enrollment with UOA and protected local
+dialog; original authorized preparation; reservation, exact process preparation,
+launch and observed association; denied cross-purpose key, expired phase,
+revoked human/source/tool authority, and lost-response replay. Root owns the
+serial build/sign/install and this installed journey.
