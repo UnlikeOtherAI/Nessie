@@ -1,0 +1,171 @@
+import type { ExecutorT3Relay, Prisma, PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { decodeExecutorT3LaneOperation, decodeExecutorT3LaneReply, encodeExecutorT3LaneReply,
+  T3_LANE_LIMITS, type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
+import { authorizeExecutorDaemonControlCall } from '../../executor-daemon.js'
+import { decryptExecutorCommandJson, encryptExecutorCommandJson } from '../../executor-command-codec.js'
+import { parseT3LaneExchange, requireT3LaneCorrelation } from './lane-codec.js'
+import { t3RelayDigest } from './crypto.js'
+import { requireT3, T3BrokerError } from './validation.js'
+import type { T3BrokerAuthorization } from './authority.js'
+import { recordT3RuntimeAnnouncements, resolveT3BrokerRouting } from './routing.js'
+import { T3EnvironmentError } from '../authorization/errors.js'
+import { retireT3Relay } from './retire.js'
+
+export type T3BrokerDeps = {
+  prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; authorization: T3BrokerAuthorization;
+}
+export const t3RelayKey = (row: Pick<ExecutorT3Relay, 'executorId' | 'environmentId' | 'correlationId'>) => ({
+  executorId_environmentId_correlationId: { executorId: row.executorId,
+    environmentId: row.environmentId, correlationId: row.correlationId },
+})
+export function relayOperation(deps: Pick<T3BrokerDeps, 'encryptionKeyRing'>, row: ExecutorT3Relay) {
+  requireT3(row.requestCiphertext, 'T3_LANE_CLOSED')
+  const request = decodeExecutorT3LaneOperation(
+    decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext).request)
+  requireT3(request.executorId === row.executorId && request.environmentId === row.environmentId
+    && request.correlationId === row.correlationId && request.connectionEpoch === row.connectionEpoch.toString()
+    && request.runtimeGeneration === row.runtimeGeneration, 'T3_LANE_CORRELATION')
+  return request
+}
+
+/** The sole signed daemon session lane; authentication precedes authority reads.
+ * Live authority is consumed again inside the connection-fenced transaction.
+ */
+export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: unknown, now = new Date()) {
+  const parsed = parseT3LaneExchange(input)
+  requireT3(Buffer.byteLength(JSON.stringify(parsed)) <= T3_LANE_LIMITS.frameBytes + T3_LANE_LIMITS.controlBytes,
+    'T3_LANE_CAPACITY')
+  const { signature, ...payload } = parsed
+  const control = { ...payload, signature, payload, type: 't3_operations' as const }
+  await authorizeExecutorDaemonControlCall(deps.prisma, control,
+    tx => recordT3RuntimeAnnouncements(tx, parsed.executorId, parsed.connectionEpoch, parsed.runtimes, now), now)
+  const candidates = await deps.prisma.executorT3Relay.findMany({ where: { executorId: parsed.executorId,
+    connectionEpoch: BigInt(parsed.connectionEpoch), expiresAt: { gt: now }, state: { in: ['queued', 'offered', 'responding'] },
+  }, orderBy: { createdAt: 'asc' }, take: T3_LANE_LIMITS.active })
+  const prepared = new Map<string, Awaited<ReturnType<T3BrokerAuthorization['prepare']>>>()
+  const deadline = AbortSignal.timeout(5_000)
+  await Promise.all(candidates.map(async row => {
+    try {
+      const authority = await deps.authorization.prepare(relayOperation(deps, row), row.authorityReference, deadline)
+      prepared.set(JSON.stringify([row.environmentId, row.correlationId]), authority)
+    } catch (error) {
+      if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)) throw error
+    }
+  }))
+  return authorizeExecutorDaemonControlCall(deps.prisma, control, async tx => {
+    const result: T3LaneExchangeResult = { acknowledged: [], offers: [], controls: [] }
+    const consume = async (tx: Prisma.TransactionClient, row: ExecutorT3Relay) => {
+      const authority = prepared.get(JSON.stringify([row.environmentId, row.correlationId]))
+      try {
+        requireT3(authority, 'T3_LANE_AUTHORITY_EXPIRED')
+        await authority.consume(tx)
+        const routing = await resolveT3BrokerRouting(tx, {
+          ...row, connectionEpoch: row.connectionEpoch.toString(),
+        })
+        requireT3(routing.runtimeGeneration === row.runtimeGeneration, 'T3_DELIVERY_FENCED')
+        return authority
+      } catch (error) {
+        if (!(error instanceof T3EnvironmentError) && !(error instanceof T3BrokerError)) throw error
+        await retireT3Relay(tx, row)
+        return null
+      }
+    }
+    let buffered = (await tx.executorT3Relay.aggregate({ where: { executorId: parsed.executorId },
+      _sum: { responseBytes: true } }))._sum.responseBytes ?? 0
+    for (const frame of parsed.frames) {
+      const key = { executorId: parsed.executorId, environmentId: frame.environmentId, correlationId: frame.correlationId }
+      const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(key) })
+      if (!row || row.expiresAt <= new Date() || row.state === 'cancelled' || row.state === 'expired') {
+        result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
+        continue
+      }
+      requireT3(row.connectionEpoch === BigInt(parsed.connectionEpoch)
+        && row.runtimeGeneration === frame.runtimeGeneration, 'T3_DELIVERY_FENCED')
+      const digest = t3RelayDigest(deps.encryptionKeyRing, frame, row.fingerprintKeyVersion).digest
+      if (row.responseOrdinal === frame.ordinal) {
+        requireT3(row.responseDigest === digest, 'T3_FRAME_REPLAY_CONFLICT')
+        result.acknowledged.push({ ...key, ordinal: frame.ordinal })
+        continue
+      }
+      requireT3(row.state === 'offered' || row.state === 'responding', 'T3_DELIVERY_NOT_OFFERED')
+      requireT3(row.responseCiphertext === null && frame.ordinal === row.responseOrdinal + 1
+        && row.acknowledgedOrdinal === row.responseOrdinal, 'T3_LANE_CREDIT_REQUIRED')
+      const authority = await consume(tx, row)
+      if (!authority) {
+        result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
+        continue
+      }
+      const request = relayOperation(deps, row)
+      let reply = frame.reply
+      if (reply !== undefined) {
+        const decoded = decodeExecutorT3LaneReply(reply)
+        requireT3LaneCorrelation(request, decoded)
+        requireT3(row.stream ? decoded.kind !== 'result' : decoded.kind !== 'stream', 'T3_REPLY_KIND_MISMATCH')
+        requireT3(row.stream || frame.final, 'T3_FINITE_REPLY_NOT_FINAL')
+        let projected
+        try { projected = await authority.project(decoded, tx) } catch (error) {
+          if (!(error instanceof T3EnvironmentError)) throw error
+          await retireT3Relay(tx, row)
+          result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
+          continue
+        }
+        requireT3LaneCorrelation(request, projected)
+        reply = projected === decoded ? reply : encodeExecutorT3LaneReply(projected)
+      } else requireT3(row.stream && frame.final, 'T3_EMPTY_FINITE_REPLY')
+      const response = { reply: reply ?? null, final: frame.final }
+      const bytes = Buffer.byteLength(JSON.stringify(response))
+      requireT3(bytes <= T3_LANE_LIMITS.frameBytes && buffered + bytes <= T3_LANE_LIMITS.bufferedBytes,
+        'T3_LANE_CAPACITY')
+      if (!await consume(tx, row)) {
+        result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
+        continue
+      }
+      await tx.executorT3Relay.update({ where: t3RelayKey(row), data: {
+        responseCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, response), responseBytes: bytes,
+        responseOrdinal: frame.ordinal, responseDigest: digest, final: frame.final, state: 'responding',
+      } })
+      buffered += bytes
+      result.acknowledged.push({ ...key, ordinal: frame.ordinal })
+    }
+    const active = new Set(parsed.active.map(row => JSON.stringify([row.environmentId, row.correlationId])))
+    for (const candidate of candidates) {
+      const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(candidate) })
+      if (!row || row.expiresAt <= new Date() || !['queued', 'offered', 'responding'].includes(row.state)) continue
+      const authority = await consume(tx, row)
+      if (!authority) continue
+      if (row.state === 'responding' && !row.final && !active.has(JSON.stringify([row.environmentId, row.correlationId]))) {
+        // A restarted daemon lost this subscription's original iterator. Retire
+        // demand so the client reconnects with its original source cursor.
+        await retireT3Relay(tx, row)
+        continue
+      }
+      if (row.state === 'queued' || row.state === 'offered' && !active.has(JSON.stringify([row.environmentId, row.correlationId]))) {
+        if (result.offers.length >= T3_LANE_LIMITS.exchangeFrames) continue
+        const request = decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext!).request
+        // This decode protects against stale or substituted persisted envelopes.
+        relayOperation(deps, row)
+        result.offers.push({ request: request as T3LaneExchangeResult['offers'][number]['request'],
+          requestDigest: row.requestDigest, expiresAt: row.expiresAt.toISOString() })
+        await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { state: 'offered' } })
+        if (row.commandId) await tx.executorT3Delivery.updateMany({ where: {
+          executorId: row.executorId, environmentId: row.environmentId, correlationId: row.correlationId,
+          state: 'prepared',
+        }, data: { state: 'offered' } })
+      }
+    }
+    for (const target of parsed.active) {
+      const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey({ ...target, executorId: parsed.executorId }) })
+      const current = row && row.expiresAt > new Date() && row.connectionEpoch === BigInt(parsed.connectionEpoch)
+        && row.runtimeGeneration === target.runtimeGeneration && ['offered', 'responding'].includes(row.state)
+      if (!current) result.controls.push({ ...target, state: 'cancel', nextOrdinal: 0 })
+      else {
+        const authority = await consume(tx, row)
+        if (!authority) { result.controls.push({ ...target, state: 'cancel', nextOrdinal: 0 }); continue }
+        result.controls.push({ ...target, state: row.responseCiphertext === null && !row.final ? 'credit' : 'hold',
+          nextOrdinal: row.responseOrdinal + 1, expiresAt: row.expiresAt.toISOString() })
+      }
+    }
+    return result
+  }, new Date(now.getTime() + Math.max(0, Date.now() - now.getTime())))
+}

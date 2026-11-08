@@ -295,6 +295,20 @@ export {
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
 export * from './t3-session/environments/index.js'
+export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
+export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
+export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
+export { T3BrokerError } from './t3-session/broker/validation.js'
+export { exchangeExecutorT3Operations, type T3BrokerDeps } from './t3-session/broker/exchange.js'
+export { executeT3Operation, openT3Subscription, exchangeT3Resource,
+  type T3BrokerContext } from './t3-session/broker/operations.js'
+export { sweepT3Broker } from './t3-session/broker/sweep.js'
+export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
+export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'
+export { checkT3EffectAuthority } from './t3-session/broker/effect-authority.js'
+export { createT3BrokerBinding, createT3GatewayBinding, type T3BrokerLease } from './t3-session/broker/binding.js'
+export { recordT3CatalogPublication } from './t3-session/source-index/publication-intake.js'
+export { readT3CatalogPageInTransaction } from './t3-session/source-index/publication-read.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
