@@ -56,6 +56,17 @@ assert.deepEqual(await bundle(), controllerUpdate, 'preview changes do not creat
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('the default bundle uses the declared admin release series', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-native-admin-declaration-'))
+  try {
+    await writeFile(join(root, 'index.html'), '<!doctype html><head></head><body></body>')
+    const { version } = JSON.parse(await readFile(new URL('../release-version.json', import.meta.url), 'utf8'))
+    const bundle = await writeNativeAdminBundle(root)
+    assert.equal(await readFile(join(root, '.nessie-native-admin/release-base'), 'utf8'), version)
+    assert.deepEqual(await writeNativeAdminBundle(root, { versionBase: version }), bundle)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
 test('note-only changes create a new release without entering the native startup inventory', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-note-bundle-'))
   const root = join(directory, 'dist')

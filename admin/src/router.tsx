@@ -54,6 +54,7 @@ import {
   ComputerDetailPage,
   DevComputerPage,
   DevHomePage,
+  DevDashboardPage,
   FinancePage,
   DevSessionPage,
   ExecutorSessionPage,
@@ -243,6 +244,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/finance', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/:screen', element: lazyElement(FinancePage, 'detail') },
       { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
+      { path: '/dev/dashboard', element: lazyElement(DevDashboardPage, 'detail') },
       { path: '/dev', element: lazyElement(DevHomePage, 'list') },
       { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       {
