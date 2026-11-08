@@ -438,5 +438,24 @@
     "newSupplier": "Nový dodavatel",
     "newTemplate": "Nová šablona",
     "newTransaction": "Nová transakce"
+  },
+  "scanRecovery": {
+    "position": "Pořadí",
+    "page": "Strana",
+    "actions": "Akce",
+    "supplier": "Dodavatel",
+    "reference": "Číslo dokladu",
+    "date": "Datum dokladu",
+    "net": "Základ daně",
+    "tax": "Daň",
+    "total": "Celkem",
+    "category": "Kategorie",
+    "due": "Datum splatnosti",
+    "source": "Aktuální originál",
+    "transaction": "Transakce",
+    "unlinked": "Žádná propojená transakce",
+    "linked": "Transakce je propojena",
+    "paperReview": "Soubor Locked_invoice.pdf zůstává zašifrovaný; údaje byly ověřeny podle papírového dokladu.",
+    "currentSource": "Aktuální zdroj: {{filename}}. Soubor Damaged_scan.pdf zůstává původním zdrojem tohoto dokladu v historii; opakované zpracování používá stejný doklad a zachovává zadané údaje."
   }
 }

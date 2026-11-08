@@ -438,5 +438,24 @@
     "newSupplier": "Nouveau fournisseur",
     "newTemplate": "Nouveau modèle",
     "newTransaction": "Nouvelle transaction"
+  },
+  "scanRecovery": {
+    "position": "Ordre",
+    "page": "Page",
+    "actions": "Actions",
+    "supplier": "Fournisseur",
+    "reference": "Référence",
+    "date": "Date du document",
+    "net": "Montant hors taxes",
+    "tax": "Montant des taxes",
+    "total": "Total",
+    "category": "Catégorie",
+    "due": "Date d’échéance",
+    "source": "Original actuel",
+    "transaction": "Transaction",
+    "unlinked": "Aucune transaction liée",
+    "linked": "Transaction liée",
+    "paperReview": "Locked_invoice.pdf reste chiffré ; les données ont été vérifiées sur le document papier.",
+    "currentSource": "Source actuelle : {{filename}}. Damaged_scan.pdf reste la source initiale de ce document dans l’historique ; les nouvelles tentatives réutilisent le même document et conservent les valeurs saisies."
   }
 }
