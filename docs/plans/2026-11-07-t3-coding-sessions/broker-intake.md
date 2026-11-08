@@ -496,3 +496,37 @@ and Worker21's gateway invocation require parent integration with this source.
 Receipt/fingerprint and PostgreSQL expiry/racing-first-dispatch fixtures are
 authored in `test:t3-session-broker`, unrun. Successful terminal projection,
 revocation, real MCP retry and installed native behavior remain unqualified.
+
+## Protected provider frame intake
+
+The existing authenticated `POST /api/executor-daemon/t3/native-execution`
+accepts `operation:'execution.frame'` alongside phase intake. Its signed daemon
+envelope selects only the original executor/environment/correlation/relay HMAC
+and `input:{reservationId,frameReceipt}`. The receipt must be the dedicated
+service-signed `FRAME_PREPARATION` observation of held serializer bytes. The graph
+does not load machine keys. No caller-authored method, hash, provider identity,
+home, binding, nonce or lifetime is accepted as frame authority.
+
+The production path authenticates through the existing daemon verifier before
+restoring the protected relay's original request/reference/initiation. It then
+prelocks the complete opaque operation batch, repeats the same verifier in the
+executor transaction, checks the immutable relay and consumes current original
+command authority. `consumeT3NativeExecutionFrameAdmission` verifies the enrolled
+service receipt, original launch, provider purpose, exact accepted launch payload
+and custody, and owns immutable frame replay state. It is separate from the
+post-association effect-grant producer.
+
+`signT3NativeExecutionFrameAdmission` accepts only that opaque consumer result.
+It captures the exact payload string, validates the shared strict schema and
+five-second window, then signs UTF-8 `nessie.t3.execution.frame.v1 + '\n' + payload`
+using the existing production RS256/JWKS key. It neither reserializes the payload
+nor creates or renews a nonce. The native service must independently verify the
+signature against its protected enrolled origin, compare exact held bytes and
+process, and claim the nonce before the write. Association remains separate.
+
+This source requires Auth3's concrete `native-execution-frames.ts` producer and
+the public frame schemas from `0ba8d4f` through parent integration. Envelope,
+unsealed-signer and wrong-domain/missing-relay PostgreSQL fixtures are authored,
+unrun. Actual protected serializer observation, native write/replay verification
+and the parent relay consumer remain the runtime/custody owners' integration;
+no native or end-to-end success is claimed here.

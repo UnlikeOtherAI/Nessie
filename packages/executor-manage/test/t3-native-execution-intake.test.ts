@@ -8,12 +8,17 @@ import { t3BrokerFixture } from './t3-broker.fixture.js'
 import { signT3NativeExecutionInspection } from '../src/t3-session/broker/inspection-signing.js'
 import type { T3NativeExecutionInspection } from '../src/t3-session/authorization/native-execution-inspection.js'
 import { parseT3LaneExchange } from '../src/t3-session/broker/lane-codec.js'
+import { T3_EXECUTION_FRAME_PREPARATION_DOMAIN } from '@nessie/schemas/t3-session'
+import { signT3NativeExecutionFrameAdmission } from '../src/t3-session/broker/native-frame-signing.js'
 
 const envelope = { executorId: '11111111-1111-4111-8111-111111111111', connectionEpoch: '1',
   observedAt: '2026-11-08T10:00:00.000Z', signature: 'a'.repeat(86) }
 const selection = { ...envelope, environmentId: 'original/environment', correlationId: 'original/correlation',
   relayHmac: `hmac-sha256:${'a'.repeat(64)}`, operation: 'execution.phase',
   input: { phase: 'reserve', graphId: 'b'.repeat(64) } }
+const frameInput = { reservationId: 'b'.repeat(64), frameReceipt: {
+  domain: T3_EXECUTION_FRAME_PREPARATION_DOMAIN, payload: '{}', keyId: 'c'.repeat(64), signature: 'a'.repeat(86),
+} }
 
 test('native intake selects protected state and rejects caller-authored authority', () => {
   assert.equal(T3NativeExecutionIntakeSchema.safeParse(selection).success, true)
@@ -39,6 +44,29 @@ test('application signer cannot sign a DTO cast to an opaque native admission', 
   assert.throws(() => signT3NativeExecutionAdmission(issuer,
     { phase: 'reserve', reservationId: 'b'.repeat(64) } as unknown as T3NativeExecutionAdmission))
   assert.equal(keyRead, false)
+})
+
+test('frame intake carries only reservation and protected observation, never serializer claims', () => {
+  const input = { ...selection, operation: 'execution.frame', input: frameInput }
+  // This is envelope acceptance only; the empty signed payload cannot establish
+  // a protected frame observation or acquire the consumer's opaque brand.
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse(input).success, true)
+  for (const field of ['binding', 'providerSessionId', 'method', 'frameSha256', 'driver', 'bytes',
+    'actorReference', 'initiationReference', 'launchDigest', 'nonce', 'expiresAtMs']) {
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input,
+      input: { ...frameInput, [field]: 'invented' } }).success, false, field)
+    assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input, [field]: 'invented' }).success, false, field)
+  }
+  assert.equal(T3NativeExecutionIntakeSchema.safeParse({ ...input,
+    input: { reservationId: frameInput.reservationId } }).success, false)
+})
+
+test('frame signer refuses unsealed captured payloads before reading the production key', () => {
+  let read = false
+  const issuer = { kid: 'fixture', get privateKeyPem() { read = true; throw new Error('Private key reached') } }
+  assert.throws(() => signT3NativeExecutionFrameAdmission(issuer,
+    { ...frameInput, payload: '{}' } as unknown as Parameters<typeof signT3NativeExecutionFrameAdmission>[1]))
+  assert.equal(read, false)
 })
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -78,5 +106,11 @@ databaseTest('native machine intake verifies the enrolled daemon key and purpose
     environmentId: f.environmentId, correlationId: 'no-relay', relayHmac: `hmac-sha256:${'a'.repeat(64)}`,
     input: { phase: 'reserve', graphId: 'b'.repeat(64) } })
   await assert.rejects(exchangeT3NativeExecution(deps, signer, missingRelay),
+    { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
+  const frame = { operation: 'execution.frame', environmentId: f.environmentId,
+    correlationId: 'no-relay', relayHmac: `hmac-sha256:${'a'.repeat(64)}`, input: frameInput }
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_effect_authority', frame)),
+    { code: 'EXECUTOR_DAEMON_PROOF_INVALID' })
+  await assert.rejects(exchangeT3NativeExecution(deps, signer, f.signed('t3_native_execution', frame)),
     { code: 'T3_EXECUTION_RELAY_UNAVAILABLE' })
 })
