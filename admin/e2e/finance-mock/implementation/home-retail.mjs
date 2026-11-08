@@ -86,6 +86,7 @@ try {
         await page.screenshot({ path: resolve(output, `${name}-lower-${width}.png`), animations: 'disabled' })
       }
     }
+    const observe = async name => receipts.push({ name, width, text: await page.locator('main').innerText() })
     await start(); await capture('overview')
     await click('Change overview'); await wait('overview_customise')
     for (const label of ['Receipts needing review', 'Unreconciled accounts', 'Invoices due']) {
@@ -114,7 +115,7 @@ try {
     await wait('team_switch'); await capture('receipt-switch')
     await click(base ? 'Save and switch to Retail' : 'Save and continue to Retail'); await wait('team_other')
     await click('Return to Studio'); await wait('overview'); await menu('Receipts'); await row('OfficeLab')
-    await wait('receipt_review'); await capture('receipt-switch-readback')
+    await wait('receipt_review'); await observe('receipt-switch-readback')
     if (!base) assert.equal(await page.locator('#finance-input_293').inputValue(), '126.00')
     if (!base) {
       await field('input_293', 'bad'); await click('Switch team'); await wait('team_switch')
@@ -141,13 +142,13 @@ try {
     await wait('invoice_design_only'); await click('Edit retained Design services'); await wait('invoice_design_edit')
     await field('input_3461', '450.00'); await field('input_3462', '90.00'); await click('Save retained line')
     await wait('invoice_design_draft'); await menu('Invoices'); await click('Open customers in Clients'); await wait('clients')
-    await row('Oak & Co'); await wait('clients_customer'); await capture('clients-design-draft')
-    await row('INV-015'); await wait('invoice_design_draft'); await capture('clients-draft-reopen')
+    await row('Oak & Co'); await wait('clients_customer'); await observe('clients-design-draft')
+    await row('INV-015'); await wait('invoice_design_draft'); await observe('clients-draft-reopen')
     await start(); await menu('Invoices'); await row('INV-014'); await wait('invoice')
     await click('Credit or cancel'); await wait('invoice_cancel'); await click('Prepare credit note'); await wait('invoice_credit')
     await field('input_1023', '1200.00'); await field('input_1024', 'Project cancelled')
     await click('Review credit note'); await wait('invoice_credit_review'); await click('Confirm credit note'); await wait('invoice')
-    await click('Open customer'); await wait('clients_customer'); await capture('clients-credited')
+    await click('Open customer'); await wait('clients_customer'); await observe('clients-credited')
     await start(); await menu('Receipts'); await row('OfficeLab'); await wait('receipt_review'); await click('Mark ready')
     await wait('receipt_ready_linked'); await menu('Overview'); await wait('overview'); await capture('overview-after-ready')
     if (!base) assert.equal(await screen('overview').getByRole('row').filter({ hasText: 'OfficeLab · OL-1082' }).count(), 0)
@@ -228,7 +229,7 @@ try {
     }
     await start('', '/finance/readonly_finance'); await wait('readonly_finance'); await click('Open shared receipt')
     await wait('permission_readonly'); await click('View original'); await wait('readonly_source'); await click('Next page')
-    await wait('readonly_source_2'); await capture('readonly-missing-page')
+    await wait('readonly_source_2'); await observe('readonly-missing-page')
     assert.equal(await screen('readonly_source_2').getByRole('button', { name: 'Download original', exact: true }).count(), 0)
     await click('Return to details'); await wait('permission_readonly')
     if (!base) {
