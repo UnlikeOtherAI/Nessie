@@ -81,12 +81,11 @@ catalog rows or tool results. Losing a connection does not prove provider stop.
 The canonical catalog checkpoint is private
 `6de5604ee0b7c0f6d3a629b97c75f99da9625be2`:
 `listExecutorSessionCatalog(prisma, actor, query)` and
-`GET /api/executor-sessions/catalog`. It is read as a source reference here, not
-cherry-picked. A catalog row is not connection authority. Native aliases only link
+`GET /api/executor-sessions/catalog`. It arrived through the exact authorized parent merge, without sibling
+cherry-picks. A catalog row is not connection authority. Native aliases only link
 identities; no row/provider-name matching can classify a T3 thread as native.
 
-Preserve the WebMCP checkpoint
-`636d4daa3e1c913da7e1b0b8b6b881b68820d7e6` during parent integration:
+The parent-integrated WebMCP hooks and shared transport remain intact:
 
 - `ExecutorSessionWatch` keeps `useSessionSiteAgent`, `toolRoot`, its hook call
   and root `ref`. Do not overwrite them when composing the source-aware branch.
@@ -99,11 +98,12 @@ Preserve the WebMCP checkpoint
 - Keep the tool worker's `scopeKey` retirement behavior and request-card markers.
   T3 connection scope augments that retirement boundary; it does not bypass it.
 
-Only after the parent lands T19's `/client` exports and T08's authority producer
-will the detail facade compose original state/history/reducers, live/replay/
-reconnect, queue, requests, plans, family and settings. Browser code must never
-import `/engine`. The existing unmounted history renderer and native recovery
-checkpoint remain separately described in [session detail](session-detail.md).
+The `/client` state exports and T08 authority producer are integrated. The
+original finite browser host arrived through parent public
+`148d56ad15c64b4b3c2e8266b811197558a054c9`; the source-aware detail consumes its
+actual `open`, `closed`, history and item-read operations. Browser code never imports `/engine`. Current detail grants are
+`thread_read`; execution controls require canonical execute admission plus the
+original command/receipt/outbox path. See [session detail](session-detail.md).
 
 ## Authored qualification
 
@@ -114,7 +114,7 @@ synthetic decoded values; they prove no source ownership or authority producer.
 The Turbo gate, typecheck, original-codec/browser import qualification and actual
 T08/WebMCP/MCP denied/revoked/reconnect journeys remain unrun under SOURCE/TINY.
 The bounded Node syntax checks and JSON parsing do not substitute for those gates.
-# Integrated HTTP response envelope
+## Integrated HTTP response envelope
 
 The two Nessie detail routes return the standard `{ data: result }` response
 consumed by the existing admin `ApiClient`. Their structured errors retain the

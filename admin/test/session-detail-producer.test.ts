@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApiClient, ApiClientError } from '@nessie/client-core'
 import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
-import { createBrowserSessionDetailProducer, connectResolvedT3Detail } from '../src/facades/executors/t3-session/producer'
+import {
+  createBrowserSessionDetailProducer, connectResolvedT3Detail,
+} from '../src/facades/executors/t3-session/producer'
 import { detailConnectionSchema } from '../src/facades/executors/t3-session/detail-wire'
 import type { ExecutorT3DetailConnectable } from '@nessie/schemas/t3-session/detail'
 
@@ -33,7 +35,8 @@ const response = (data: unknown) => Response.json({ data })
 test('browser producer uses canonical envelopes, exact route assertion and original connect codec', async (t) => {
   const { producer, resolution, connected } = fixture()
   const calls: { url: string; init?: RequestInit }[] = []
-  t.mock.method(globalThis, 'fetch', async (url: string, init?: RequestInit) => {
+  t.mock.method(globalThis, 'fetch', async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     calls.push({ url, init })
     return response(init?.method === 'POST' ? connected : resolution)
   })
@@ -42,7 +45,8 @@ test('browser producer uses canonical envelopes, exact route assertion and origi
   assert.equal(resolved.state, 'connectable')
   const result = await connectResolvedT3Detail(producer, route, resolved as ExecutorT3DetailConnectable, origin, signal)
   assert.equal(result.state, 'connected')
-  assert.equal(calls[0]?.url, `${origin}/api/executors/${route.executorId}/coding-sessions/${route.sessionId}/detail?sourceHint=t3`)
+  assert.equal(calls[0]?.url,
+    `${origin}/api/executors/${route.executorId}/coding-sessions/${route.sessionId}/detail?sourceHint=t3`)
   assert.equal(calls[1]?.init?.body, JSON.stringify({ sourceHint: 't3' }))
   assert.equal(calls[1]?.init?.signal?.aborted, false)
 })
@@ -54,6 +58,10 @@ test('source mismatch and changed capture are rejected, never native fallback', 
   const signal = new AbortController().signal
   await assert.rejects(producer.resolveExecutorSessionDetail(route, signal), /BINDING_REJECTED/u)
   payload = { ...connected, identity: { ...connected.identity, captureGeneration: 'replacement' } }
+  await assert.rejects(connectResolvedT3Detail(producer, route,
+    resolution as ExecutorT3DetailConnectable, origin, signal), /BINDING_REJECTED/u)
+  payload = { state: 'unavailable', reason: 'source_unavailable',
+    identity: { ...resolution.identity, threadId: 'replacement-original-thread' } }
   await assert.rejects(connectResolvedT3Detail(producer, route,
     resolution as ExecutorT3DetailConnectable, origin, signal), /BINDING_REJECTED/u)
 })
@@ -68,9 +76,10 @@ test('scope retirement drops an outstanding resolution and aborts an outstanding
   await assert.rejects(pending, { name: 'AbortError' })
   const next = fixture()
   let aborted = false
-  t.mock.method(globalThis, 'fetch', (_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
-    init?.signal?.addEventListener('abort', () => { aborted = true; reject(new DOMException('', 'AbortError')) })
-  }))
+  t.mock.method(globalThis, 'fetch', (_url: Parameters<typeof fetch>[0], init?: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => { aborted = true; reject(new DOMException('', 'AbortError')) })
+    }))
   const connect = next.producer.connectExecutorT3SessionDetail(route, new AbortController().signal)
   retireTeamContent()
   await assert.rejects(connect, { name: 'AbortError' })
