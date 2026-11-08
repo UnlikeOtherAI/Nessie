@@ -173,3 +173,14 @@ builtin scripts. Browser journeys remain local/headless and outside CI. The
 public executor source is unchanged by this tranche. Final manual evidence must
 record host/revision, real entry point, exact selected source/filter and observed
 success/recovery; changed UI screenshots belong to the UI owner's PR evidence.
+# Integrated builtin verification
+
+On Maxis, 8 November 2026, private integration
+`ed66ff51f882f6e841baeb9de64d4e2ddbe24dd5` ran the combined comparator and
+adapter tests with Node 24.19.0, heap 384 MiB and test concurrency 1:
+**125 passed, zero failures or skips**. The five pinned original-order checks
+also passed against Git object `25bf84ab07f53f141c20239c63e383823a9d5ea0`.
+The no-adapter CLI returned `missing-producer`, Node exit code 2, as required.
+No original-codec package, engine, browser, provider or live-source gate ran.
+These results qualify the bounded harness fixtures only, not live session parity.
+
