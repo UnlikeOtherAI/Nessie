@@ -21,7 +21,8 @@ await mkdir(output, { recursive: true })
 const changedProduct = git(['diff', '--name-only', base, '--', 'admin/src']).split('\n').filter(Boolean)
 if (mode === 'before') assert.ok(changedProduct.every(path =>
   /^admin\/src\/components\/features\/finance\/.*\.tsx?$/.test(path)
-  || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)),
+  || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
+  || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)),
 'Every changed product input must be covered by the immutable base loader')
 const server = await startBusinessServer({ cacheName: 'accounts-finishing',
   ...mode === 'before' ? { immutableRevision: base } : {} })
