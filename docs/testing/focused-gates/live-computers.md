@@ -45,3 +45,10 @@ process flow with a scripted provider. Invoke it through Turbo (public checkout:
 //#test:conversation-control with scripts/turbo.public.json). Source Windows
 launches can be rejected by installed custody; do not bypass that refusal or
 claim installed inference from the read-only probes.
+
+## Session source catalog
+
+The scoped `test:session-catalog` Turbo gate and local-only real-app
+`test:e2e:session-catalog` journey are defined in
+[session source catalog](../session-source-catalog.md). Its source-only status,
+unbound T3 producer and required before/after evidence remain explicit there.

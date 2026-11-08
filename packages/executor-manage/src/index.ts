@@ -5,6 +5,7 @@ export * from './executor-daemon-socket.js'
 export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
+export * from './executor-session-catalog.js'
 export { canReadExecutorSession } from './executor-session-access.js'
 export { readExecutorSessionMetadata } from './executor-session-metadata.js'
 
@@ -284,6 +285,7 @@ export {
 } from './folder-sync-person.js'
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
+export * from './t3-session/environments/index.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,

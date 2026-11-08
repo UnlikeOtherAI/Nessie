@@ -179,5 +179,23 @@
     "promotionSummary": "Modifications vérifiées à appliquer : {{count}}. Expiration : {{expires}}.",
     "reject": "Refuser",
     "confirmPromotion": "Confirmer l’application"
+  },
+  "catalog": {
+    "sources": {
+      "all": "Tous",
+      "t3": "T3",
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    },
+    "source": "Source des sessions",
+    "t3Unavailable": "L’historique T3 est indisponible. La source et le propriétaire d’origine n’ont pas encore été vérifiés.",
+    "reported": "Seules les sessions signalées sont affichées. Les anciennes conversations n’ont peut-être pas encore été signalées.",
+    "emptyReported": "Aucune session n’a été signalée pour cette source.",
+    "list": "Sessions {{source}}",
+    "more": "Charger d’autres sessions",
+    "actions": "Actions",
+    "computerView": "Vue de l’ordinateur",
+    "monitor": "Surveillance"
   }
 }

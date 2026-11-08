@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts",
+    "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",
@@ -25,6 +27,8 @@
     "test:e2e:team-organization-profile": "node e2e/team-organization-profile/run.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:e2e:dev": "node e2e/dev/run.mjs",
+    "test:e2e:session-catalog": "node e2e/session-catalog/run.mjs",
+    "test:session-catalog": "node scripts/run-tests.mjs unit test/session-catalog.test.ts",
     "test:e2e:loading-stability": "node e2e/loading-stability/run.mjs",
     "test:e2e:computer-cache": "node e2e/dev/computer-cache-run.mjs",
     "test:e2e:monitor-demand": "node --import tsx e2e/dev/monitor-demand-run.mjs",

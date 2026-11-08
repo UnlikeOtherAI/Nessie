@@ -179,5 +179,23 @@
     "promotionSummary": "Reviewed changes to apply: {{count}}. Expires at {{expires}}.",
     "reject": "Reject",
     "confirmPromotion": "Confirm promotion"
+  },
+  "catalog": {
+    "sources": {
+      "all": "All",
+      "t3": "T3",
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    },
+    "source": "Session source",
+    "t3Unavailable": "T3 history is unavailable. The original source and owner have not been verified.",
+    "reported": "Only reported sessions are shown. Older conversations may not have been reported yet.",
+    "emptyReported": "No sessions have been reported for this source.",
+    "list": "{{source}} sessions",
+    "more": "Load more sessions",
+    "actions": "Actions",
+    "computerView": "Computer view",
+    "monitor": "Monitor"
   }
 }
