@@ -107,17 +107,42 @@ reducers and canonical ledger/business/settings selectors unchanged.
 
 ## Verification and evidence
 
-Candidate verification passed 136 unit cases through Turbo with a dummy
+Verification passed 136 unit cases through Turbo with a dummy
 `DATABASE_URL`, scoped Finance ESLint, seven-locale translation lint, navigation
 gates and 547 desktop/547 phone source parity. The strict pure projection/test
 graph and shared Checkbox compile passed under the mutex. No database coverage
 is claimed. A full admin typecheck and production build were not run.
 
-The candidate browser run passed 86 state captures and additional vertical and
-horizontal segments, with no Finance API requests, page errors, console errors,
-document/body overflow, title cropping or controls below 44px. Its candidate
-receipt records the uncommitted implementation honestly; clean product-commit
-acceptance and exact revision/tree receipts are appended before handoff.
+The clean final browser run passed **86 states and 117 PNG captures**, including
+vertical and horizontal segments, with no Finance API requests, page errors,
+console errors, document/body overflow, title cropping or tested controls below
+44px. The final run also checks the intake Save/Cancel role and geometry.
+
+- Product commits, both immediately pushed:
+  `04d19966414d3302b131d6d81da555df3aaa667b` and
+  `31fe1c51033183272abed93499a38f04db099f69`.
+- Exercised clean product revision:
+  `31fe1c51033183272abed93499a38f04db099f69`.
+- Exact exercised Git tree: `d34fbd628ec468061235d979ded68636619f56ab`.
+- Host Maxis; Windows; Node `v24.19.0`; headless Chrome `156.0.8078.80`.
+- Viewports: 1280/390 with 900px height, plus 768/1024; Nessie and Midnight;
+  en-GB, en-US, cs, de, es, fr and it control geometry.
+- Before the final scoped type check: 13.7 GiB free RAM, 62% CPU. Before the
+  final browser run: 13.9 GiB free RAM, 22% CPU. Both owned the named mutex.
+
+Observed flows use the ordinary Finance menu and Transactions entry, pinned
+Next/Previous paging, record disclosure and keyboard Enter, a cancelled edit,
+invalid amount Save/correction, long committed supplier/note/amount readback,
+invalid schedule correction, actual receipt Ready and income commits, and
+destructive Keep returning to its editor. Calendar day 2 shows 2 November and
+excludes 1/3 November. A newly saved marker record exists before the real
+team-retirement signal and is absent afterward, with the epoch advanced;
+this check does not reload away the retirement transition. Upload fields
+consume an actual selected local PDF buffer and retain its long filename.
+There are no financial API/runtime errors in these flows.
+
+This scope claims no additional Cxx functional closures. Existing financial
+domain dispositions remain with their foundations and the coordinator.
 
 Local commands:
 
@@ -140,7 +165,23 @@ Evidence stays outside Git under
 `D:\BuildArtifacts\nessie\finance-completeness-20261107\dependent\shared-controls`.
 Revision/tree, source dirtiness, viewport/theme/locale, paths, Finance API
 requests and runtime errors are recorded in JSON. Failed attempts remain
-separate from final receipts. Screenshots are not committed.
+separate from final receipts. Screenshots are not committed. Exact final paths,
+relative to that artifact root:
+
+| Evidence | Path |
+| --- | --- |
+| Actual-base screenshots and revision receipt | `before\2026-11-08T01-22-41-064Z\` |
+| Clean final screenshots and revision receipt | `after\2026-11-08T01-52-20-774Z\` |
+| All 86 matching page/state/theme/viewport pairs, PNG SHA-256 and scroll positions | `pairs.json` |
+| Representative visual inspection and observations | `inspection.json` |
+| Final 136-case unit output | `unit-final.log` |
+
+For example, both screenshot directories contain `movement-facts-390.png`,
+`transaction_new-768-nessie.png`, `report_activity-390.png`,
+`upload-selected-390.png`, `agent_send-390.png` and
+`schedule_weekly-390-midnight-cs.png`. Bottom/right filenames in the pair index
+cover content outside the initial viewport. Both fixture ports were closed
+after acceptance; only the runner's own server/browser were stopped.
 
 Representative pages cover movement facts/cancel/recovery, long committed
 records, receipt facts and two-column histories, generated income facts,
@@ -152,10 +193,15 @@ These are shared-pattern checks, not a substitute for the root's remaining
 per-page finishing and accountant/source review. No live SSO, native,
 financial API/provider, tax or accountant readiness is claimed.
 
-The candidate was visually inspected at the actual PNGs, including the phone
+The core patterns were visually inspected at actual PNGs from clean product
+revision `04d19966414d3302b131d6d81da555df3aaa667b`, including the phone
 fact blocks and long notes, complete signed amounts at 768/1024, paired fields,
 file selection with an unbroken filename, invoice lines/totals, source rows,
 send preview, destructive tone, calendar and seven-locale dark controls.
+The final intake action, selected-file, tablet field and Czech weekday captures
+were re-inspected at `31fe1c51033183272abed93499a38f04db099f69`; the other shared
+renderer/CSS/field/fact/table/validation sources are byte-identical between
+those product commits. The complete automated browser replay is at the latter.
 Inspection found and corrected amount/date misalignment, a Help drawer covering
 resize evidence, duplicate/misleading weekday errors, and body-only horizontal
 overflow that a document-width check missed. The runner now asserts those
