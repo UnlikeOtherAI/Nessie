@@ -241,7 +241,7 @@ try {
     await click('Move page 2 before page 1'); await wait('scan_reordered'); await capture('capture-order')
     await click('Restore receipt front first'); await wait('scan_pages')
     await click('Move page 2 before page 1'); await click('Use this order'); await wait('receipt_processing')
-    await click('Check processing outcome'); await wait('receipt_review')
+    await click(base ? 'Check processing outcome' : 'Check outcome'); await wait('receipt_review')
     await click('Open original'); await wait('receipt_source')
     await page.getByText('The original file is not available', { exact: false }).count()
     await click('Next page'); await wait('receipt_source_2')
