@@ -46,7 +46,7 @@ try {
   try {
     await page.waitForFunction(() => documentProbeState.module && documentProbeState.lazyModule
       && documentProbeState.worker && documentProbeState.css && documentProbeState.image
-      && documentProbeState.wasm && (documentProbeState.worklet || documentProbeState.workletError), null, {timeout:10000})
+      && documentProbeState.wasm && documentProbeState.cycle && (documentProbeState.worklet || documentProbeState.workletError), null, {timeout:10000})
   } catch (error) {
     process.stdout.write(JSON.stringify(await page.evaluate(() => globalThis.documentProbeState)) + '\n')
     throw error
