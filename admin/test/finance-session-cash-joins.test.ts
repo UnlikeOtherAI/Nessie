@@ -286,8 +286,11 @@ test('EUR correction remains on its original account and retained correction cas
   assert.deepEqual([movement.amount, movement.currency, movement.accountId], ['9.00', 'EUR', 'eur'])
   assert.equal(movement.importId, undefined)
   assert.equal(financeMovement(session, 'eur-cloud')?.importId, 'original-batch')
-  assert.equal(commitLedgerMovement(session, { ...movement, deleted: true }), session)
-  assert.equal(commitLedgerMovement(session, { ...movement, amount: '11.00' }), session)
+  for (const next of [{ ...movement, deleted: true }, { ...movement, amount: '11.00' }]) {
+    const rejected = commitLedgerMovement(session, next)
+    assert.deepEqual(rejected.records.movements, session.records.movements)
+    assert.equal(rejected.records.ledger.mutationIssue?.key, 'allocations')
+  }
 })
 
 test('credit-note handoff creates a positive expense refund and keeps its source identity', () => {

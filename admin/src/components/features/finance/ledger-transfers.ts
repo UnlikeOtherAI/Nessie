@@ -1,6 +1,7 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { financeAccount, financeAccounts, ledgerMinor, ledgerAmount, ledgerDate, ledgerFailure, updateLedger,
-  commitLedgerMovement, ledgerDraftId, finishLedgerDraft, clearLedgerFields, type LedgerTransfer } from './ledger-model'
+import { financeAccount, financeAccounts, financeMovement, ledgerMinor, ledgerDate, ledgerFailure, updateLedger,
+  ledgerDraftId, finishLedgerDraft, clearLedgerFields } from './ledger-model'
+import { commitLedgerTransferRecord as commitLedgerTransfer, retireLedgerTransfer } from './ledger-mutation'
 import { ledgerAccountOption, ledgerAccountFromOption, movementLocked } from './ledger-transactions'
 
 export const ledgerTransferFields = (screen: string, session: FinanceSession): Record<string, string> => {
@@ -17,29 +18,17 @@ export const ledgerTransferFields = (screen: string, session: FinanceSession): R
   return { select_677: ledgerAccountOption(session, draft.fromId), select_678: ledgerAccountOption(session, draft.toId),
     input_680: draft.sent, input_681: draft.received, input_683: draft.fee, input_684: draft.date }
 }
-export const commitLedgerTransfer = (session: FinanceSession, transfer: LedgerTransfer): FinanceSession => {
-  let next = session
-  const from = financeAccount(session, transfer.fromId)!, to = financeAccount(session, transfer.toId)!
-  const rows = [
-    { id: `${transfer.id}-out`, account: from, amount: ledgerAmount(-ledgerMinor(transfer.sent, from.currency)!, from.currency),
-      kind: 'transfer' as const, category: 'Transfer' },
-    { id: `${transfer.id}-in`, account: to, amount: transfer.received, kind: 'transfer' as const, category: 'Transfer' },
-    { id: `${transfer.id}-fee`, account: from, amount: ledgerAmount(-ledgerMinor(transfer.fee, from.currency)!, from.currency),
-      kind: 'fee' as const, category: 'Fees' },
-  ]
-  for (const row of rows) next = commitLedgerMovement(next, { id: row.id, payee: `${from.name} → ${to.name}`,
-    date: transfer.date, amount: row.amount, currency: row.account.currency, category: row.category, kind: row.kind,
-    accountId: row.account.id, account: row.account.name, reference: transfer.id, transferId: transfer.id,
-    ...row.kind === 'fee' && ledgerMinor(transfer.fee, from.currency) === 0 ? { deleted: true } : {},
-    history: [`Linked transfer ${transfer.id}`] })
-  return updateLedger(next, { transfers: { ...next.records.ledger.transfers,
-    [transfer.id]: { ...transfer, movementIds: rows.filter(row => Number(row.amount) !== 0).map(row => row.id) } },
-  selectedTransferId: transfer.id, error: undefined })
-}
+export { commitLedgerTransferRecord as commitLedgerTransfer } from './ledger-mutation'
 export const reduceLedgerTransfers = (command: FinanceCommand, result: FinanceTransition): FinanceTransition => {
   let { session, destination } = result
   const { screen, nodeId } = command
   const ledger = session.records.ledger
+  if (screen === 'transaction_delete' && nodeId === 'finance-retire-transfer') {
+    const movement = financeMovement(session, ledger.selectedMovementId)
+    if (!movement?.transferId) return ledgerFailure(session, screen, 'review')
+    session = retireLedgerTransfer(session, movement.transferId)
+    return { session, destination: 'transactions' }
+  }
   if (screen === 'transfer' && nodeId === 'button_696') {
     const transfer = ledger.transfers[ledger.selectedTransferId]
     const lockedId = transfer?.movementIds.find(id => movementLocked(session, id))
@@ -60,7 +49,8 @@ export const reduceLedgerTransfers = (command: FinanceCommand, result: FinanceTr
       || ledgerMinor(received, to.currency) === undefined || ledgerMinor(received, to.currency)! <= 0
       || ledgerMinor(fee, from.currency) === undefined || ledgerMinor(fee, from.currency)! < 0) return ledgerFailure(session, screen, 'amount')
     if (!ledgerDate(date)) return ledgerFailure(session, screen, 'date')
-    session = updateLedger(session, { transferReview: { id: ledgerDraftId(session, screen), fromId: from.id,
+    session = updateLedger(session, { transferReview: { ...ledger.transferReview,
+      id: ledgerDraftId(session, screen), fromId: from.id,
       toId: to.id, sent, received, fee, date, movementIds: [] }, error: undefined })
   }
   if (screen === 'transfer_confirm' && nodeId === 'button_690' || screen === 'card_payment_review' && nodeId === 'button_2919') {

@@ -7,7 +7,7 @@ export type ScheduleRecord = {
   ending: string; count: number; end: string; missing: string; timezone: string
   status: 'active' | 'paused' | 'attention'
   missedDate?: string
-  occurrences: Record<string, { disposition: 'skipped' | 'recorded'; movementId?: string; movementIds?: string[] }>
+  occurrences: Record<string, { disposition: 'skipped' | 'recorded'; movementId?: string; movementIds?: string[]; transferId?: string }>
 }
 export type TemplateRecord = {
   id: string; name: string; kind: 'Expense' | 'Income' | 'Transfer'; payee: string

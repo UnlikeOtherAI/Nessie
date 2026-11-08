@@ -6,6 +6,7 @@ import { nextSettingsId, scheduleSeed, validFinanceAmount, validFinanceDate,
 import { scheduleDetailRoute, scheduleEditor, scheduleEditorRoute, scheduleFields, scheduleFromEditor,
   scheduleRouteId, scheduleValues, validateSchedule } from './schedule-model'
 import { financeMovement, selectLedgerMovement } from './ledger-model'
+import { commitLedgerTransfer } from './ledger-transfers'
 
 const saves: Record<string, string[]> = { schedule_new: ['button_1172', 'button_4100'],
   software_schedule_edit: ['button_1172'], schedule_weekly: ['button_2152'],
@@ -165,8 +166,17 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
         session = withFinanceSettings(session, { occurrenceEditor: { ...editor,
           error: 'settingsMovement' } }); destination = screen
       } else {
-        const movementId = `schedule-${record.id}-${date}`
-        session = additionalLedgerMovement(session, { id: movementId, payee, accountId: from!.id, account: from!.name,
+        const transferId = kind === 'Transfer' ? `schedule-${record.id}-${date}` : undefined
+        const movementId = transferId ? `${transferId}-out` : `schedule-${record.id}-${date}`
+        let movementIds = [movementId]
+        if (transferId) {
+          session = commitLedgerTransfer(session, { id: transferId, fromId: from!.id, toId: to!.id,
+            sent: amount, received: from!.currency === to!.currency ? amount : received,
+            fee: '0.00', date: postedDate, movementIds: [], note: field('input_626', ''),
+            tags: field('input_627', 'November'), reference: field('input_625', `Scheduled ${date}`) })
+          movementIds = session.records.ledger.transfers[transferId]?.movementIds ?? []
+        } else session = additionalLedgerMovement(session, {
+          id: movementId, payee, accountId: from!.id, account: from!.name,
           amount: `${['Expense', 'Transfer'].includes(kind) ? '-' : ''}${amount}`, date: postedDate,
           currency: from!.currency, kind: kind === 'Transfer' ? 'transfer' : kind === 'Income' ? 'income'
             : kind === 'Balance adjustment' ? 'adjustment' : 'expense', note: field('input_626', ''),
@@ -174,15 +184,10 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
           category: kind === 'Transfer' ? 'Transfer' : kind === 'Balance adjustment' ? 'Balance adjustment' : category!.name,
           categoryId: category?.id,
           reference: field('input_625', `Scheduled ${date}`) })
-        const movementIds = [movementId]
-        if (kind === 'Transfer') {
-          movementIds.push(`${movementId}-received`)
-          session = additionalLedgerMovement(session, { ...session.records.movements[movementId]!,
-            id: `${movementId}-received`, accountId: to!.id, account: to!.name, amount: received,
-            currency: to!.currency })
-        }
+
         session = setSchedule(session, { ...record, status: record.status === 'paused' ? 'active' : record.status,
-          occurrences: { ...record.occurrences, [date]: { disposition: 'recorded', movementId, movementIds } } })
+          occurrences: { ...record.occurrences,
+            [date]: { disposition: 'recorded', movementId, movementIds, transferId } } })
         session = withFinanceSettings(session, { occurrenceEditor: undefined }); destination = 'software_missed_saved'
       }
     } else destination = occurrence.disposition === 'recorded' ? 'software_missed_saved' : scheduleDetailRoute(record)

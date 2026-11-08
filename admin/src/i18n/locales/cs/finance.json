@@ -163,7 +163,10 @@
     "review": "Před zaúčtováním tento záznam zkontrolujte.",
     "mapping": "Vybrané mapování neodpovídá dostupným zdrojovým sloupcům.",
     "allocations": "Před snížením nebo smazáním tohoto peněžního pohybu zrušte nebo snižte jeho přiřazení. Zaznamenané opravy měňte další opravou s datem.",
-    "correction": "Zadejte platné pozdější datum, jinou nezápornou celkovou částku a důvod. Původní výdaj musí stále existovat na aktivním účtu."
+    "correction": "Zadejte platné pozdější datum, jinou nezápornou celkovou částku a důvod. Původní výdaj musí stále existovat na aktivním účtu.",
+    "pairedTransfer": "Propojený převod je nutné změnit nebo odstranit jako celek.",
+    "closedPeriod": "Toto datum patří do dokončeného výpisu. Před uložením změny jej zkontrolujte a znovu otevřete.",
+    "continuity": "Před dokončením tohoto výpisu odsouhlaste dřívější znovu otevřené výpisy."
   },
   "ledgerControls": {
     "reviewCardPayment": "Zkontrolovat úhradu karty",
@@ -675,5 +678,15 @@
       "November": "listopad",
       "December": "prosinec"
     }
+  },
+  "ledgerIntegrity": {
+    "removeTransfer": "Odstranit propojený převod",
+    "confirmRemoveTransfer": "Odstranit oba pohyby i poplatek",
+    "removeTransferHelp": "Oba pohyby na účtech a poplatek budou odstraněny společně. Nejprve je nutné zkontrolovat dokončené výpisy a přiřazené pohyby.",
+    "reviewPeriod": "Zkontrolovat a znovu otevřít výpis",
+    "openTransfer": "Otevřít propojený převod",
+    "reopenHelp": "Při opětovném otevření se zachová dokončený snímek a bude nutné znovu provést párování. Znovu se otevřou i pozdější dokončené výpisy tohoto účtu ({{count}}). Odsouhlaste je v pořadí podle data.",
+    "openingAnchor": "Počáteční zůstatek: {{amount}} {{currency}}. Dřívější nespárované pohyby zůstávají dostupné pro párování.",
+    "chainReview": "Dřívější výpis je třeba odsouhlasit. Nejprve jej dokončete, aby byl potvrzen tento počáteční zůstatek."
   }
 }

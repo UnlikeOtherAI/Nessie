@@ -163,7 +163,10 @@
     "review": "Review this record before recording it.",
     "mapping": "The selected mapping does not match the available source columns.",
     "allocations": "Unlink or reduce the allocations before reducing or deleting this cash entry. Retained corrections must be changed through a new dated correction.",
-    "correction": "Enter a valid later date, a different non-negative total and a reason. The original expense must still exist on an active account."
+    "correction": "Enter a valid later date, a different non-negative total and a reason. The original expense must still exist on an active account.",
+    "pairedTransfer": "A linked transfer must be changed or removed as a whole.",
+    "closedPeriod": "This date belongs to a completed statement. Review and reopen it before saving this change.",
+    "continuity": "Reconcile earlier reopened statements before completing this one."
   },
   "ledgerControls": {
     "reviewCardPayment": "Review card payment",
@@ -675,5 +678,15 @@
       "November": "November",
       "December": "December"
     }
+  },
+  "ledgerIntegrity": {
+    "removeTransfer": "Remove linked transfer",
+    "confirmRemoveTransfer": "Remove both entries and fee",
+    "removeTransferHelp": "Both account entries and the fee will be removed together. Completed statements and allocated entries must be reviewed first.",
+    "reviewPeriod": "Review and reopen statement",
+    "openTransfer": "Open linked transfer",
+    "reopenHelp": "Reopening preserves the completed snapshot and requires matching again. Later completed statements in this account will also reopen ({{count}}). Reconcile them in date order.",
+    "openingAnchor": "Opening anchor: {{amount}} {{currency}}. Earlier unmatched entries remain available for matching.",
+    "chainReview": "An earlier statement needs reconciliation. Complete it first to confirm this opening balance."
   }
 }

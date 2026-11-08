@@ -163,7 +163,10 @@
     "review": "Controlla questa registrazione prima di salvarla.",
     "mapping": "La mappatura selezionata non corrisponde alle colonne disponibili nel file di origine.",
     "allocations": "Scollega o riduci le assegnazioni prima di ridurre o eliminare questo movimento. Le correzioni registrate devono essere modificate tramite una nuova correzione datata.",
-    "correction": "Inserisci una data successiva valida, un totale diverso non negativo e un motivo. La spesa originale deve ancora esistere in un conto attivo."
+    "correction": "Inserisci una data successiva valida, un totale diverso non negativo e un motivo. La spesa originale deve ancora esistere in un conto attivo.",
+    "pairedTransfer": "Un trasferimento collegato deve essere modificato o rimosso per intero.",
+    "closedPeriod": "Questa data appartiene a un estratto conto completato. Controllalo e riaprilo prima di salvare la modifica.",
+    "continuity": "Riconcilia gli estratti conto precedenti riaperti prima di completare questo."
   },
   "ledgerControls": {
     "reviewCardPayment": "Controlla il pagamento della carta",
@@ -675,5 +678,15 @@
       "November": "novembre",
       "December": "dicembre"
     }
+  },
+  "ledgerIntegrity": {
+    "removeTransfer": "Rimuovi trasferimento collegato",
+    "confirmRemoveTransfer": "Rimuovi entrambi i movimenti e la commissione",
+    "removeTransferHelp": "Entrambi i movimenti e la commissione saranno rimossi insieme. Prima occorre controllare gli estratti conto completati e i movimenti assegnati.",
+    "reviewPeriod": "Controlla e riapri estratto conto",
+    "openTransfer": "Apri trasferimento collegato",
+    "reopenHelp": "La riapertura conserva l’istantanea completata e richiede una nuova riconciliazione. Verranno riaperti anche gli estratti conto successivi completati di questo conto ({{count}}). Riconciliali in ordine di data.",
+    "openingAnchor": "Saldo iniziale di riferimento: {{amount}} {{currency}}. I movimenti precedenti non riconciliati restano disponibili.",
+    "chainReview": "Un estratto conto precedente richiede la riconciliazione. Completalo prima per confermare questo saldo iniziale."
   }
 }

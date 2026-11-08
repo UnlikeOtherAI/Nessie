@@ -6,6 +6,8 @@ import { financeAccount, financeAccounts, financeMovement, ledgerAmount, ledgerM
 import { ledgerDetailRoute, ledgerMovementForScreen } from './ledger-identity'
 import { cashMutationBlocked } from './cash-allocation-policy'
 import { currencyCode, getReceipt } from './receipt-model'
+import { movementLocked } from './ledger-mutation'
+export { movementLocked } from './ledger-mutation'
 
 export const ledgerAccountOption = (session: FinanceSession, id: string): string => {
   const account = financeAccount(session, id)
@@ -45,11 +47,6 @@ const positive = (value: string, currency: string): number | undefined => {
   const amount = ledgerMinor(value, currency)
   return amount !== undefined && amount > 0 ? amount : undefined
 }
-export const movementLocked = (session: FinanceSession, id: string): boolean =>
-  Boolean(financeMovement(session, id)?.locked)
-  || Object.values(session.records.ledger.statements).some(statement => statement.status === 'complete'
-    && statement.snapshot.some(item => item.id === id))
-
 export const reduceLedgerTransactions = (command: FinanceCommand, result: FinanceTransition): FinanceTransition => {
   let { session, destination } = result
   const { screen, nodeId } = command

@@ -163,7 +163,10 @@
     "review": "Prüfen Sie diesen Eintrag vor dem Buchen.",
     "mapping": "Die gewählte Zuordnung passt nicht zu den verfügbaren Quellspalten.",
     "allocations": "Lösen oder verringern Sie die Zuordnungen, bevor Sie diese Geldbewegung verringern oder löschen. Erfasste Korrekturen müssen durch eine neue datierte Korrektur geändert werden.",
-    "correction": "Geben Sie ein gültiges späteres Datum, einen anderen nicht negativen Gesamtbetrag und einen Grund ein. Die ursprüngliche Ausgabe muss weiterhin auf einem aktiven Konto bestehen."
+    "correction": "Geben Sie ein gültiges späteres Datum, einen anderen nicht negativen Gesamtbetrag und einen Grund ein. Die ursprüngliche Ausgabe muss weiterhin auf einem aktiven Konto bestehen.",
+    "pairedTransfer": "Eine verknüpfte Umbuchung muss als Ganzes geändert oder entfernt werden.",
+    "closedPeriod": "Dieses Datum gehört zu einem abgeschlossenen Kontoauszug. Prüfen und öffnen Sie ihn erneut, bevor Sie die Änderung speichern.",
+    "continuity": "Gleichen Sie frühere erneut geöffnete Kontoauszüge ab, bevor Sie diesen abschließen."
   },
   "ledgerControls": {
     "reviewCardPayment": "Kreditkartenausgleich prüfen",
@@ -675,5 +678,15 @@
       "November": "November",
       "December": "Dezember"
     }
+  },
+  "ledgerIntegrity": {
+    "removeTransfer": "Verknüpfte Umbuchung entfernen",
+    "confirmRemoveTransfer": "Beide Buchungen und Gebühr entfernen",
+    "removeTransferHelp": "Beide Kontobuchungen und die Gebühr werden gemeinsam entfernt. Abgeschlossene Kontoauszüge und zugeordnete Buchungen müssen zuerst geprüft werden.",
+    "reviewPeriod": "Kontoauszug prüfen und erneut öffnen",
+    "openTransfer": "Verknüpfte Umbuchung öffnen",
+    "reopenHelp": "Beim erneuten Öffnen bleibt der abgeschlossene Stand erhalten und ein neuer Abgleich ist erforderlich. Spätere abgeschlossene Auszüge dieses Kontos werden ebenfalls geöffnet ({{count}}). Gleichen Sie sie in Datumsreihenfolge ab.",
+    "openingAnchor": "Anfangssaldo: {{amount}} {{currency}}. Frühere nicht zugeordnete Buchungen stehen weiterhin zum Abgleich bereit.",
+    "chainReview": "Ein früherer Kontoauszug muss abgeglichen werden. Schließen Sie ihn zuerst ab, um diesen Anfangssaldo zu bestätigen."
   }
 }

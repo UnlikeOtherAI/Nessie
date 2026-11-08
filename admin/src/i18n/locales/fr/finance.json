@@ -163,7 +163,10 @@
     "review": "Vérifiez cette écriture avant de l’enregistrer.",
     "mapping": "La correspondance sélectionnée ne convient pas aux colonnes disponibles dans la source.",
     "allocations": "Dissociez ou réduisez les affectations avant de réduire ou supprimer ce mouvement. Les corrections enregistrées doivent être modifiées par une nouvelle correction datée.",
-    "correction": "Saisissez une date ultérieure valide, un total différent non négatif et un motif. La dépense d’origine doit toujours exister sur un compte actif."
+    "correction": "Saisissez une date ultérieure valide, un total différent non négatif et un motif. La dépense d’origine doit toujours exister sur un compte actif.",
+    "pairedTransfer": "Un virement lié doit être modifié ou supprimé dans son ensemble.",
+    "closedPeriod": "Cette date appartient à un relevé terminé. Vérifiez-le et rouvrez-le avant d’enregistrer cette modification.",
+    "continuity": "Rapprochez les relevés antérieurs rouverts avant de terminer celui-ci."
   },
   "ledgerControls": {
     "reviewCardPayment": "Vérifier le paiement de la carte",
@@ -675,5 +678,15 @@
       "November": "novembre",
       "December": "décembre"
     }
+  },
+  "ledgerIntegrity": {
+    "removeTransfer": "Supprimer le virement lié",
+    "confirmRemoveTransfer": "Supprimer les deux écritures et les frais",
+    "removeTransferHelp": "Les deux écritures et les frais seront supprimés ensemble. Les relevés terminés et les écritures affectées doivent d’abord être vérifiés.",
+    "reviewPeriod": "Vérifier et rouvrir le relevé",
+    "openTransfer": "Ouvrir le virement lié",
+    "reopenHelp": "La réouverture conserve l’instantané terminé et impose un nouveau rapprochement. Les relevés ultérieurs terminés de ce compte seront aussi rouverts ({{count}}). Rapprochez-les dans l’ordre des dates.",
+    "openingAnchor": "Solde initial de référence : {{amount}} {{currency}}. Les écritures antérieures non rapprochées restent disponibles.",
+    "chainReview": "Un relevé antérieur doit être rapproché. Terminez-le d’abord pour confirmer ce solde initial."
   }
 }
