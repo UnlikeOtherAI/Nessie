@@ -191,6 +191,11 @@ try {
     if (!base) {
       await click('Change reporting currency'); await wait('retail_setup'); await page.locator('#finance-select_1921').selectOption('CZK')
       await click('Cancel'); await wait('retail_preferences'); await screen('retail_preferences').getByText(/EUR/).waitFor()
+      await click('Change reporting currency'); await wait('retail_setup'); await page.locator('#finance-select_1921').selectOption('CZK')
+      await click('Save Retail preferences'); await wait('retail_configured')
+      await screen('retail_configured').getByText(/CZK/).waitFor()
+      await menu('Accounts'); await row('Shop float'); await wait('retail_account')
+      await screen('retail_account').getByText('Shop float · GBP · -£12.34', { exact: true }).waitFor()
     }
     await menu('Receipts'); await wait('retail_receipts'); await click(base ? 'Add Retail receipt' : 'Add receipt')
     await wait('retail_capture'); await capture('retail-capture')
@@ -203,6 +208,7 @@ try {
     await click(base ? 'Upload receipt' : 'Review receipt'); await wait('retail_receipt_review')
     if (!base) {
       await click('Mark receipt ready'); await wait('retail_receipt_review'); await capture('retail-review-invalid')
+      assert.equal(await page.locator('#finance-retail-currency').inputValue(), 'CZK')
       await field('retail-supplier', 'Parking shop'); await field('retail-total', '5.00')
       await page.locator('#finance-retail-currency').selectOption('GBP')
     }

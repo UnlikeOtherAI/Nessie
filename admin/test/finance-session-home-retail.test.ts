@@ -198,6 +198,10 @@ test('Retail accounts validate names/minor units, retain original currency and c
   assert.equal(Object.keys(session.records.home.retail.accounts).length, 1)
   assert.equal(financeMovements(session).some(row => row.accountId?.startsWith('retail-')), false)
   assert.deepEqual(session.records.ledger.accounts, initial().records.ledger.accounts)
+  session = command(fields(session, 'retail_setup', { select_1921: 'CZK' }),
+    'retail_setup', 'button_1923', 'retail_configured').session
+  assert.equal(session.records.home.retail.currency, 'CZK')
+  assert.equal(session.records.home.retail.accounts['retail-account-1']!.currency, 'GBP')
 })
 test('Retail record routes retain explicit identity when another local record was selected', () => {
   let session = configured()
@@ -211,6 +215,17 @@ test('Retail record routes retain explicit identity when another local record wa
   assert.ok(JSON.stringify(projected(scoped, 'retail_account')).includes('First till'))
   assert.equal(session.records.home.retail.selectedAccountId, 'retail-account-2')
   assert.equal(resolveFinanceDestination('retail_account', withRetailRoute(session, 'retired')), 'retail_accounts')
+})
+test('authored Retail state flags cannot commit preferences, an account or a reviewed receipt', () => {
+  const result = applyFinanceCommand(initial(), { screen: 'retail_setup', nodeId: 'unrelated', actions: [
+    { type: 'set_state', stateKey: 'retail_setup_done', value: true },
+    { type: 'set_state', stateKey: 'retail_account_created', value: true },
+    { type: 'set_state', stateKey: 'retail_receipt_created', value: true },
+  ] })
+  assert.equal(result.session.records.home.retail.currency, undefined)
+  assert.equal(result.session.state.retail_setup_done, false)
+  assert.equal(result.session.state.retail_account_created, false)
+  assert.equal(result.session.state.retail_receipt_created, false)
 })
 test('Retail file validation, exact bytes, required review and stable Ready reopen reuse the receipt domain', async () => {
   let session = configured()
