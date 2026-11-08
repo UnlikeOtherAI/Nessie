@@ -6,6 +6,7 @@ import { FormActions } from '../../shared/FormActions'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import type { FinanceSession } from './finance-records'
 import { invoiceEditorScreens, invoiceFieldErrors } from './invoice-editor'
+import { paymentAllocationId } from './cash-allocation-policy'
 
 export const FinanceRecordActions = ({ screenId, session, field, command }: {
   screenId: string; session: FinanceSession
@@ -17,10 +18,10 @@ export const FinanceRecordActions = ({ screenId, session, field, command }: {
   const editor = invoiceEditorScreens.includes(screenId)
   const draft = ['invoice_draft', 'invoice_multiline_draft', 'invoice_design_draft', 'invoice_remainder_draft'].includes(screenId)
     && session.records.business.invoices.inv015.status === 'draft'
-  const payment = ['invoice_payment', 'supplier_payment', 'power_payment'].includes(screenId)
-  const supplier = screenId !== 'invoice_payment'
-  const allocation = session.records.business.allocations[session.records.business.selectedAllocation
-    ?? (supplier ? 'sp224-original' : 'inv014-original')]
+  const payment = ['invoice_payment', 'calendar_invoice_payment', 'supplier_payment', 'power_payment',
+    'calendar_power_payment', 'tag_studio_power_payment'].includes(screenId)
+  const supplier = !['invoice_payment', 'calendar_invoice_payment'].includes(screenId)
+  const allocation = session.records.business.allocations[paymentAllocationId(session, screenId)]
   const unlinked = !allocation?.linked
   const allocationCommand = `finance-${unlinked ? 'relink' : 'unlink'}-${supplier ? 'supplier' : 'invoice'}-payment`
   return <>

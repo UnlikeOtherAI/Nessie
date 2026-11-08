@@ -1,4 +1,7 @@
 import type { FinanceMovement, FinanceSession } from './finance-records'
+import type { CashCorrection } from './cash-correction'
+import { cashMutationBlocked } from './cash-allocation-policy'
+import { associateReceiptMovement, receiptsForMovement } from './receipt-model'
 
 export type LedgerAccount = {
   id: string; name: string; type: string; currency: string; parentId?: string
@@ -26,8 +29,11 @@ export type LedgerRecords = {
   selectedImportId?: string; selectedStatementId: string; childAccountId?: string
   nextId: number; draftIds: Record<string, string>; submissions: Record<string, string>
   transferReview?: LedgerTransfer; importReview?: LedgerImport; splitDraft?: FinanceMovement
+  taskOrigin?: { kind: 'receipt' | 'schedule' | 'allocation'; id: string; returnRoute: string }
+  corrections: Record<string, CashCorrection>; correctionReview?: CashCorrection; selectedCorrectionId?: string
   mappings: Record<string, { name: string; fields: Record<string, string> }>
-  error?: { screen: string; key: 'required' | 'amount' | 'date' | 'account' | 'split' | 'difference' | 'review' | 'mapping' }
+  error?: { screen: string; key: 'required' | 'amount' | 'date' | 'account' | 'split' | 'difference' | 'review' | 'mapping'
+    | 'allocations' | 'correction' }
 }
 export const ledgerMappingDefaults: Record<string, string> = { select_1209: 'Booking date', select_1210: 'DD/MM/YYYY',
   select_1212: 'Amount', select_1213: 'Full stop: 120.50', select_1215: 'Description', select_1216: 'Reference' }
@@ -51,7 +57,7 @@ export const initialLedgerRecords = (): LedgerRecords => ({
   imports: {}, statements: initialLedgerStatements(), selectedMovementId: 'office', selectedAccountId: 'main',
   movementOrigin: 'transactions',
   selectedTransferId: 'transfer-october', selectedStatementId: 'statement-november',
-  nextId: 1, draftIds: {}, submissions: {},
+  nextId: 1, draftIds: {}, submissions: {}, corrections: {},
   mappings: { 'Main bank CSV': { name: 'Main bank CSV', fields: { ...ledgerMappingDefaults } } },
 })
 const seed = (id: string, payee: string, date: string, amount: string, accountId: string,
@@ -138,10 +144,23 @@ export const accountBalanceMinor = (session: FinanceSession, id: string, cutoff 
 export const updateLedger = (session: FinanceSession, patch: Partial<LedgerRecords>): FinanceSession => ({
   ...session, records: { ...session.records, ledger: { ...session.records.ledger, ...patch } },
 })
-export const commitLedgerMovement = (session: FinanceSession, movement: FinanceMovement): FinanceSession => ({
-  ...session, records: { ...session.records, movements: { ...session.records.movements,
-    [movement.id]: { ...movement, revision: (financeMovement(session, movement.id)?.revision ?? 0) + 1 } } },
+/** Canonical selection, including a missing route identity so it cannot reveal an ambient record. */
+export const selectLedgerMovement = (session: FinanceSession, id: string,
+  origin?: LedgerRecords['taskOrigin']): FinanceSession => ({
+  ...updateLedger(session, { selectedMovementId: id, taskOrigin: origin,
+    ...origin ? { movementOrigin: origin.returnRoute } : {} }),
+  state: { ...session.state, finance_movement: id },
 })
+export const commitLedgerMovement = (session: FinanceSession, movement: FinanceMovement): FinanceSession => {
+  if (cashMutationBlocked(session, movement)) return session
+  let next = { ...session, records: { ...session.records, movements: { ...session.records.movements,
+    [movement.id]: { ...structuredClone(movement),
+      revision: (financeMovement(session, movement.id)?.revision ?? 0) + 1 } } } }
+  if (movement.deleted) for (const receipt of receiptsForMovement(session, movement.id)) {
+    next = associateReceiptMovement(next, receipt.id, undefined)
+  }
+  return next
+}
 export const ledgerFailure = (session: FinanceSession, screen: string,
   key: NonNullable<LedgerRecords['error']>['key']) => ({ session: updateLedger(session, { error: { screen, key } }),
   destination: screen })

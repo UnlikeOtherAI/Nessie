@@ -1,5 +1,7 @@
 import type { FinanceSession } from './finance-records'
 import { financeMockPath } from './mock-routes'
+import { selectLedgerMovement } from './ledger-model'
+import { ledgerMovementRoutes } from './ledger-identity'
 
 const scoped = new Set(['receipt_review', 'receipt_edit_ready', 'linked_receipt_edit', 'receipt_saved', 'receipt_history',
   'receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_source', 'receipt_source_2', 'receipt_delete', 'receipt_deleted',
@@ -11,10 +13,27 @@ for (const route of ['receipt_source_download', 'receipt_source_2_download', 'li
   'linked_receipt_source_2_download', 'processing_delayed']) scoped.add(route)
 
 /** The navigation ledger retains the document identity with the address, including Back/reopened editors. */
-export const withReceiptRoute = (session: FinanceSession, receiptId?: string): FinanceSession => !receiptId
-  ? session : { ...session, records: { ...session.records,
-    receipts: { ...session.records.receipts, selectedId: receiptId } } }
+export const withReceiptRoute = (session: FinanceSession, receiptId?: string, movementId?: string,
+  scheduleId?: string): FinanceSession => {
+  let scoped = receiptId ? { ...session, records: { ...session.records,
+    receipts: { ...session.records.receipts, selectedId: receiptId } } } : session
+  if (movementId) scoped = selectLedgerMovement(scoped, movementId,
+    scoped.records.ledger.selectedMovementId === movementId ? scoped.records.ledger.taskOrigin : undefined)
+  if (scheduleId) scoped = { ...scoped, records: { ...scoped.records, settings: { ...scoped.records.settings,
+    selectedScheduleId: scheduleId, generatedScheduleId: scheduleId } } }
+  return scoped
+}
+const cashRoutes = new Set(['transaction', 'transaction_edit', 'transaction_delete', 'transaction_history',
+  'transaction_location', 'office_split', 'locked_transaction', 'expense_correction', 'expense_correction_review',
+  'expense_correction_done', 'transaction_evidence', 'transaction_evidence_pick', 'transaction_evidence_attach',
+  'evidence_view_edit', 'evidence_view_edit_2', ...Object.keys(ledgerMovementRoutes)])
 export const receiptNavigationPath = (route: string, session: FinanceSession): string => {
-  const path = financeMockPath(route)
-  return scoped.has(route) ? `${path}?receipt=${encodeURIComponent(session.records.receipts.selectedId)}` : path
+  const [id = '', query] = route.split('?'), path = financeMockPath(id)
+  const params = new URLSearchParams(query)
+  if (scoped.has(id)) params.set('receipt', session.records.receipts.selectedId)
+  if (cashRoutes.has(id)) params.set('movement', session.records.ledger.selectedMovementId)
+  if (session.records.settings.generatedScheduleId && ['transactions', 'transactions_page_2'].includes(id)) {
+    params.set('schedule', session.records.settings.generatedScheduleId)
+  }
+  return `${path}${params.size ? `?${params}` : ''}`
 }

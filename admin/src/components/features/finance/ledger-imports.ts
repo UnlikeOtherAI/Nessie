@@ -153,7 +153,8 @@ export const reduceLedgerImports = (command: FinanceCommand, result: FinanceTran
         if (movement && !movement.locked && !movement.evidenceId && movement.revision === 1
           && original && !Object.values(ledger.statements).some(statement => statement.status === 'complete'
             && statement.snapshot.some(item => item.id === id))) {
-          session = commitLedgerMovement(session, { ...movement, deleted: true }); removedIds.push(id)
+          session = commitLedgerMovement(session, { ...movement, deleted: true })
+          if (!financeMovement(session, id)) removedIds.push(id)
         }
       }
       session = updateLedger(session, { imports: { ...session.records.ledger.imports,

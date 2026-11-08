@@ -101,7 +101,9 @@
     "split": "Součet částek kategorií musí odpovídat celkové částce transakce.",
     "difference": "Před dokončením se zůstatek výpisu musí shodovat se spárovaným zůstatkem.",
     "review": "Před zaúčtováním tento záznam zkontrolujte.",
-    "mapping": "Vybrané mapování neodpovídá dostupným zdrojovým sloupcům."
+    "mapping": "Vybrané mapování neodpovídá dostupným zdrojovým sloupcům.",
+    "allocations": "Před snížením nebo smazáním tohoto peněžního pohybu zrušte nebo snižte jeho přiřazení. Zaznamenané opravy měňte další opravou s datem.",
+    "correction": "Zadejte platné pozdější datum, jinou nezápornou celkovou částku a důvod. Původní výdaj musí stále existovat na aktivním účtu."
   },
   "ledgerControls": {
     "reviewCardPayment": "Zkontrolovat úhradu karty",
@@ -171,5 +173,17 @@
     "receiptEvidence": "Přílohy k transakci",
     "draftEvidenceHelp": "Tyto přílohy patří k rozpracované transakci. Jejich přiřazení potvrdíte uložením transakce.",
     "evidenceHelp": "Originální soubory tohoto dokladu. Finanční údaje najdete v transakci."
+  },
+  "cashJoins": {
+    "cancelTask": "Zrušit přiřazování transakce",
+    "reviewAllocation": "Zkontrolovat přiřazení k {{record}}",
+    "editCash": "Upravit peněžní pohyb",
+    "deleteCash": "Smazat peněžní pohyb",
+    "anotherCorrection": "Zaznamenat další opravu",
+    "reviewCorrection": "Zkontrolovat opravu peněžního pohybu",
+    "evidenceDifference": "Změny dokladu nemění peněžní pohyb. Pokud je třeba změnit i jeho částku, zkontrolujte samostatnou opravu s datem.",
+    "createTransaction": "Vytvořit transakci",
+    "chooseTransaction": "Vybrat existující transakci",
+    "manageEvidence": "Spravovat doklady k pohybu"
   }
 }

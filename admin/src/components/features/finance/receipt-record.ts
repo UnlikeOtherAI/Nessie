@@ -18,7 +18,7 @@ export const receiptViewState = (session: FinanceSession, screen = ''): MockStat
   const newTransaction = screen.startsWith('new_transaction_') || screen === 'transaction_new'
   const evidence = newTransaction ? Boolean(session.records.receipts.movementTask?.evidenceReceiptId)
     : screen.startsWith('transaction_evidence') ? receiptsForMovement(session,
-      String(session.state.finance_movement || 'office')).length > 0 : Boolean(current.movementId)
+      session.records.ledger.selectedMovementId).length > 0 : Boolean(current.movementId)
   return { ...session.state, office_ready: current.status === 'Ready',
     office_deleted: byId.office!.status === 'Deleted', office_category_saved: current.revision > 0,
     office_review_linked: Boolean(current.movementId), evidence_linked: evidence,
@@ -122,29 +122,19 @@ export const reduceReceiptRecord = (command: FinanceCommand, transition: Finance
     reduceReceiptCollections, reduceReceiptDelivery]) {
     const next = reduce(command, { session, destination }); session = next.session; destination = next.destination
   }
-  if (nodeId === 'button_539') {
-    const receipt = receiptForScreen(screen, session)
-    session = associateReceiptMovement(session, receipt.id, 'office')
-    session = { ...session, state: { ...session.state, finance_movement: 'office' } }
-  }
   if (['button_3393', 'section_3400'].includes(nodeId)) {
     const unlink = nodeId === 'button_3393'
     if (screen.startsWith('new_transaction_')) {
       const task = session.records.receipts.movementTask
       session = updateReceiptDomain(session, { movementTask: {
-        receiptId: task?.receiptId ?? 'office', mode: 'create', returnRoute: task?.returnRoute ?? 'transaction_new',
+        ...task, receiptId: task?.receiptId ?? '', mode: 'create', returnRoute: task?.returnRoute ?? 'transaction_new',
         evidenceReceiptId: unlink ? undefined : getReceipt(session, 'office')?.status === 'Deleted' ? undefined : 'office',
       } })
     } else {
-      const movementId = String(session.state.finance_movement || 'office')
+      const movementId = session.records.ledger.selectedMovementId
       const id = unlink ? receiptsForMovement(session, movementId)[0]?.id : 'office'
       if (id) session = associateReceiptMovement(session, id, unlink ? undefined : movementId)
     }
-  }
-  if (['receipt_ready_linked', 'receipt_ready_unlinked', 'receipt_match_confirm'].includes(screen)
-    && destination === 'transaction') {
-    const movementId = receiptForScreen(screen, session).movementId
-    session = { ...session, state: { ...session.state, finance_movement: movementId ?? 'office' } }
   }
   return { session: { ...session, state: receiptViewState(session) }, destination }
 }

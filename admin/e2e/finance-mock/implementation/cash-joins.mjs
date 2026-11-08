@@ -1,0 +1,220 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { relative, resolve } from 'node:path'
+import { createServer } from 'vite'
+import { launchBrowser } from '../../navigation/lib/browser.mjs'
+import { ADMIN_PORT, ADMIN_URL, ADMIN_ROOT, REPO_ROOT } from '../../navigation/lib/config.mjs'
+
+const output = process.env.FINANCE_EVIDENCE_DIR
+if (!output) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
+const base = process.env.FINANCE_CASH_BASE === '1'
+const baseRevision = 'f1aaa86f7885b083d7985d2f318b73110f2dbf4f'
+const git = args => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
+const revision = base ? baseRevision : git(['rev-parse', 'HEAD'])
+const results = [], flows = []
+await mkdir(output, { recursive: true })
+const server = await createServer({ root: ADMIN_ROOT, configFile: resolve(ADMIN_ROOT, 'vite.config.ts'),
+  resolve: { alias: { '@nessie/executor-protocol': resolve(REPO_ROOT, 'executor/packages/protocol/src') } },
+  cacheDir: resolve(ADMIN_ROOT, `node_modules/.vite-finance-cash-${base ? 'base' : 'after'}`),
+  optimizeDeps: { entries: ['e2e/finance-mock/index.html'] },
+  plugins: base ? [{ name: 'immutable-cash-base', enforce: 'pre', load(id) {
+    const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
+    if (path.startsWith('admin/src/components/features/finance/') && /\.tsx?$/.test(path)
+      || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)
+      || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)) {
+      return execFileSync('git', ['show', `${baseRevision}:${path}`], { cwd: REPO_ROOT, encoding: 'utf8' })
+    }
+  } }] : [],
+  server: { port: ADMIN_PORT, strictPort: true, host: '127.0.0.1' },
+})
+let browser, currentPage
+try {
+  await server.listen()
+  const health = await fetch(`${ADMIN_URL}/e2e/finance-mock/index.html`)
+  assert.equal(health.status, 200)
+  assert.match(await health.text(), /@vite\/client/)
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+    const page = await context.newPage(), errors = [], requests = []
+    currentPage = page
+    page.setDefaultTimeout(15000)
+    page.on('pageerror', error => errors.push(String(error)))
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('request', request => { if (/\/api\//.test(request.url())) requests.push(request.url()) })
+    const screen = id => page.locator(`[data-finance-screen="${id}"]`)
+    const wait = async id => { await screen(id).waitFor(); await page.evaluate(() => document.fonts.ready) }
+    const start = async (id, menu = false) => {
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}${menu ? '&entry=menu' : ''}`,
+        { waitUntil: 'domcontentloaded', timeout: 120000 })
+      if (!menu || width === 1280) await wait(id)
+      else await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+    }
+    const capture = async (name, newState = false) => {
+      await page.evaluate(() => document.fonts.ready)
+      await page.locator('[data-finance-screen]').evaluate(element => {
+        for (const child of element.querySelectorAll('*')) if (child.scrollTop) child.scrollTop = 0
+      })
+      await page.screenshot({ path: resolve(output, `${name}-${width}.png`), animations: 'disabled' })
+      const text = await page.locator('main').innerText()
+      await writeFile(resolve(output, `${name}-${width}.txt`), text)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name)
+      results.push({ name, width, newState, screen: await page.locator('[data-finance-screen]').getAttribute('data-finance-screen'),
+        errors: [...errors], apiRequests: [...requests] })
+    }
+    const menu = async label => {
+      if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) {
+        await page.getByRole('button', { name: 'Finance menu', exact: true }).click()
+      }
+      await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link', { name: label, exact: true }).click()
+    }
+    const click = async label => page.getByRole('button', { name: label, exact: true }).click()
+    const row = async text => page.getByRole('row').filter({ hasText: new RegExp(text) })
+      .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
+    const back = async () => page.getByRole('button', { name: /^Back/ }).first().click()
+
+    await start('overview', true)
+    await menu('Receipts'); await wait('receipts')
+    await row('OfficeLab.*OL-1082'); await wait('receipt_review')
+    await click('Mark ready'); await wait('receipt_ready_linked')
+    flows.push({ width, name: 'ordinary Finance menu, receipt review and Ready' })
+    await start('transaction_evidence')
+    await click('Unlink receipt only'); await wait('transaction_evidence_unlinked')
+    await click('Return to transaction'); await wait('transaction_edit')
+    await menu('Receipts'); await wait('receipts')
+    await row('OfficeLab.*OL-1082'); await wait('receipt_review')
+    await click('Mark ready'); await wait('receipt_ready_unlinked')
+    await click('Create transaction'); await wait('transaction_new')
+    await page.getByLabel('Payee or payer', { exact: true }).fill('Cash joins paper')
+    await page.getByLabel('Amount · GBP', { exact: true }).fill('84.00')
+    await page.getByLabel('Reference', { exact: true }).fill('CASH-JOIN-84')
+    await click('Manage receipt evidence'); await wait('new_transaction_evidence')
+    await capture('new-evidence-selected')
+    await click('Return to transaction'); await wait('transaction_new')
+    if (!base) assert.equal(await page.getByLabel('Reference', { exact: true }).inputValue(), 'CASH-JOIN-84')
+    await click('Save transaction'); await wait('transaction')
+    if (!base) await screen('transaction').getByText('-£84.00', { exact: true }).waitFor()
+    await capture('receipt-created-cash')
+    if (!base) {
+      await menu('Receipts'); await wait('receipts')
+      await row('OfficeLab.*OL-1082'); await wait('receipt_ready_linked')
+      await row('Linked transaction'); await wait('transaction')
+      await screen('transaction').getByText('-£84.00', { exact: true }).waitFor()
+      flows.push({ width, name: 'receipt create, evidence detour, exact cash reopen and committed association' })
+    }
+
+    await start('transaction_evidence')
+    await click('Unlink receipt only'); await wait('transaction_evidence_unlinked')
+    await menu('Receipts'); await wait('receipts')
+    await row('OfficeLab.*OL-1082'); await wait('receipt_review')
+    await click('Mark ready'); await wait('receipt_ready_unlinked')
+    await click('Find matching transaction'); await wait('receipt_match')
+    await capture('receipt-cash-candidates')
+    await row('OfficeLab.*OL-1082'); await wait('receipt_match_confirm')
+    await capture('receipt-cash-confirmation')
+    await click('Choose another'); await wait('receipt_match')
+    if (!base) {
+      await click('Search other transactions'); await wait('transactions')
+      await page.getByLabel('Search transactions', { exact: true }).fill('Harbour')
+      await row('Harbour Cafe'); await wait('receipt_match_confirm')
+      await click('Link receipt'); await wait('receipt_ready_linked')
+      await row('Linked transaction'); await wait('harbour_transaction')
+      await screen('harbour_transaction').getByText('-£24.60', { exact: true }).waitFor()
+      flows.push({ width, name: 'choose existing cash, confirm selected Harbour, no new cash' })
+    }
+
+    await start('receipt_fx')
+    await click('Mark ready in EUR'); await wait('receipt_fx_ready')
+    if (!base) {
+      await click('Create transaction'); await wait('transaction_new')
+      assert.equal(await page.getByLabel('Payee or payer', { exact: true }).inputValue(), 'Eurotrain')
+      assert.equal(await page.getByLabel('Account', { exact: true }).inputValue(), 'Euro account · EUR')
+      await page.getByLabel('Amount · EUR', { exact: true }).fill('NaN')
+      await click('Save transaction'); await wait('transaction_new')
+      await page.getByRole('alert').filter({ hasText: 'valid amount' }).waitFor()
+      await capture('eur-invalid-draft', true)
+      await page.getByLabel('Amount · EUR', { exact: true }).fill('49.00')
+      await back(); await wait('receipt_fx_ready')
+      await click('Create transaction'); await wait('transaction_new')
+      await click('Cancel transaction task'); await wait('receipt_fx_ready')
+      await click('Create transaction'); await wait('transaction_new')
+      await capture('eur-receipt-prefill', true)
+      await click('Save transaction'); await wait('transaction')
+      await screen('transaction').getByText('-€49.00', { exact: true }).waitFor()
+      await capture('eur-receipt-cash', true)
+      flows.push({ width, name: 'EUR receipt prefill, invalid correction, Cancel, repeat create and EUR cash' })
+    }
+
+    await start('schedule')
+    await click('View generated entries'); await wait('transactions')
+    await capture('historical-rent-cash')
+    if (!base) {
+      assert.equal(await screen('transactions').getByText(/OfficeLab/).count(), 0)
+      await row('Studio rent'); await wait('rent_transaction')
+      await screen('rent_transaction').getByText('-£800.00', { exact: true }).waitFor()
+      flows.push({ width, name: 'historical schedule retains rent ID and excludes unrelated cash' })
+    }
+
+    await start('reconcile_match')
+    await page.getByRole('button', { name: /Finish reconciliation|Match remaining refund/ }).click()
+    await wait('statement')
+    await row('OfficeLab.*OL-1082'); await wait('transaction')
+    await click('Edit transaction'); await wait('locked_transaction')
+    await click('Record a later correction'); await wait('expense_correction')
+    await page.getByLabel('Date', { exact: true }).fill('2026-11-09')
+    await page.getByLabel(/Correct total/).fill('110.00')
+    await page.getByLabel(/Reason/).fill('Correct by ten')
+    await click('Review expense correction'); await wait('expense_correction_review')
+    await capture('later-correction-review')
+    await click('Record linked correction'); await wait('expense_correction_done')
+    await capture('later-correction-recorded')
+    if (!base) {
+      await click('View original entry'); await wait('transaction')
+      await screen('transaction').getByText('-£120.00', { exact: true }).waitFor()
+      await row('Correct by ten'); await wait('transaction')
+      await screen('transaction').getByText('£10.00', { exact: true }).waitFor()
+      await capture('retained-correction-cash', true)
+      flows.push({ width, name: 'reconciled original preserved with separately inspectable £10 dated correction' })
+    }
+
+    await start('invoice_payment')
+    if (!base) {
+      await click('Delete cash entry'); await wait('transaction_delete')
+      await click('Remove transaction'); await wait('transaction_delete')
+      await page.getByRole('alert').filter({ hasText: 'allocations' }).waitFor()
+      await capture('allocated-cash-delete-blocked', true)
+      await click('Review allocation for INV-014'); await wait('invoice_payment')
+    }
+    await click('Remove payment allocation')
+    await page.getByRole('dialog').getByRole('button', { name: 'Remove payment allocation', exact: true }).click()
+    await wait('invoice_payment')
+    if (!base) {
+      await click('Delete cash entry'); await wait('transaction_delete')
+      await click('Remove transaction'); await wait('transaction_deleted')
+      flows.push({ width, name: 'allocated cash deletion blocked, reviewed unlink, explicit deletion succeeds' })
+      await page.evaluate(() => window.__financeFixtureRetireTeam('cash-joins-retirement'))
+      await menu('Invoices'); await wait('invoices')
+      await row('INV-014'); await wait('invoice')
+      await screen('invoice').getByText(/£750.00/).first().waitFor()
+      flows.push({ width, name: 'selected team retirement restores fresh domain state' })
+    }
+    assert.deepEqual(errors, [])
+    assert.deepEqual(requests, [])
+    await context.close()
+  }
+} catch (error) {
+  if (currentPage && !currentPage.isClosed()) {
+    await currentPage.screenshot({ path: resolve(output, 'failure.png') }).catch(() => {})
+    await writeFile(resolve(output, 'failure.txt'), await currentPage.locator('body').innerText()).catch(() => {})
+  }
+  throw error
+} finally {
+  await writeFile(resolve(output, 'results.json'), JSON.stringify({ base, revision,
+    tree: git(['rev-parse', `${revision}^{tree}`]), dirty: Boolean(git(['status', '--porcelain', '--untracked-files=no'])),
+    environment: { host: process.env.COMPUTERNAME, node: process.version, browser: await browser?.version(),
+      port: ADMIN_PORT, locale: 'en-GB', theme: 'nessie' }, results, flows }, null, 2))
+  await browser?.close()
+  await server.close()
+}
+console.log(`Cash joins: ${results.length} captures, ${flows.length} flows, base=${base}, revision=${revision}`)

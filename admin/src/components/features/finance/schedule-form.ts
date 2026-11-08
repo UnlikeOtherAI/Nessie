@@ -6,6 +6,8 @@ import { accountCurrency, selectFinanceSchedules } from './settings-model'
 import { previewSchedule, scheduleDetailRoute, scheduleEditor, scheduleFields,
   scheduleFromEditor } from './schedule-model'
 import { missedEntryEditor, selectedSchedule } from './schedule-record'
+import { financeMovement } from './ledger-model'
+import { ledgerMovementRow } from './ledger-movement-presentation'
 
 const endingFields: Record<string, { ends: string; count: string; date: string }> = {
   schedule_weekly: { ends: 'select_2148', count: 'input_2149', date: 'input_2150' },
@@ -57,7 +59,7 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
       return { ...node, props: { ...node.props, text: `${record.name} · entry recorded` } }
     }
     if (id === 'software_missed_saved' && node.id === 'paragraph_2941') {
-      const movement = session.records.movements[record.occurrences['2026-11-01']?.movementId ?? '']
+      const movement = financeMovement(session, record.occurrences['2026-11-01']?.movementId ?? '')
       return { ...node, props: { ...node.props,
         text: movement ? `${movement.date} · ${movement.payee} · ${movement.account}`
         + ` · ${financeMoney(movement.amount, movement.currency)} · ${movement.category}` : '—' } }
@@ -95,13 +97,16 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
     const generated = session.records.settings.schedules[session.records.settings.generatedScheduleId]
     const ids = Object.values(generated?.occurrences ?? {}).flatMap(item =>
       item.movementIds ?? (item.movementId ? [item.movementId] : []))
-    result = replaceFinanceRecords(result, financeRecordNodes(result, session.state).filter(node => {
-      const movement = node.interaction?.find(action => action.stateKey === 'finance_movement')?.value
-      return typeof movement === 'string' && ids.includes(movement)
-    }))
+    const retained = ids.flatMap(movementId => {
+      const movement = financeMovement(session, movementId)
+      return movement ? [ledgerMovementRow(session, movement)] : []
+    })
+    result = replaceFinanceRecords(result, retained, true)
+    result = mapFinanceScreen(result, node => node.props?.label === 'Back' ? { ...node,
+      interaction: [{ type: 'navigation', targetRoute: generated ? scheduleDetailRoute(generated) : 'schedules' }] } : node)
     result = appendFinanceContent(result, [financeParagraph('finance-generated-scope',
-      `${generated?.name} · ${ids.length} recorded entries`),
-      financeButton('finance-generated-close', 'Back to schedules', 'schedules')])
+      `${generated?.name ?? ''} · ${retained.length} recorded entries`),
+      financeButton('finance-generated-close', 'Back to schedule', generated ? scheduleDetailRoute(generated) : 'schedules')])
   }
   if (id === 'software_missed_saved') {
     const movement = record.occurrences['2026-11-01']?.movementId

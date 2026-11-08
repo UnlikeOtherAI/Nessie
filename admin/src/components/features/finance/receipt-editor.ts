@@ -42,7 +42,7 @@ const fixed: Record<string, string[]> = {
 export const receiptIdForScreen = (screen: string, session: FinanceSession): string => {
   if (screen.startsWith('evidence_view_new')) return session.records.receipts.movementTask?.evidenceReceiptId ?? 'missing-evidence'
   if (screen.startsWith('evidence_view')) {
-    const movementId = String(session.state.finance_movement || 'office')
+    const movementId = session.records.ledger.selectedMovementId
     return receiptsForMovement(session, movementId)[0]?.id ?? (movementId === 'office' ? 'office' : 'missing-evidence')
   }
   const id = Object.entries(fixed).find(([, routes]) => routes.includes(screen))?.[0]

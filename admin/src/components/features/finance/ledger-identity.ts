@@ -1,4 +1,4 @@
-import { financeMovement, clearLedgerFields, updateLedger } from './ledger-model'
+import { financeMovement, clearLedgerFields, updateLedger, selectLedgerMovement } from './ledger-model'
 import type { FinanceCommand, FinanceSession, FinanceTransition } from './finance-records'
 
 /** Authored aliases name a record, never the last generic detail somebody opened. */
@@ -17,8 +17,13 @@ export const ledgerAccountRoutes: Record<string, string> = {
   account: 'main', account_card: 'card', account_eur: 'eur', account_reserve: 'reserve',
   old_cash_account: 'old-cash', account_old_eur: 'old-eur',
 }
-export const ledgerMovementId = (session: FinanceSession, screen: string): string =>
-  ledgerMovementRoutes[screen] ?? session.records.ledger.selectedMovementId
+export const ledgerMovementId = (session: FinanceSession, screen: string): string => {
+  if (['invoice_payment', 'supplier_payment'].includes(screen)) {
+    const allocation = session.records.business.allocations[session.records.business.selectedAllocation ?? '']
+    if (allocation) return allocation.movementId
+  }
+  return ledgerMovementRoutes[screen] ?? session.records.ledger.selectedMovementId
+}
 export const ledgerMovementForScreen = (session: FinanceSession, screen: string) =>
   screen === 'office_split' && session.records.ledger.splitDraft ? session.records.ledger.splitDraft
     : screen === 'income_saved' && !['income'].includes(financeMovement(session, session.records.ledger.selectedMovementId)?.kind ?? '')
@@ -44,7 +49,8 @@ export const transitionLedgerIdentity = (command: FinanceCommand, result: Financ
   if (!movementId && movementFlow.includes(destination)) movementId = ledgerMovementRoutes[command.screen]
   if (!movementId && destination === 'transaction' && !movementFlow.includes(command.screen)
     && !['transaction_new', 'income_new', 'child_transaction_new'].includes(command.screen)) movementId = 'office'
-  if (movementId) session = updateLedger(session, { selectedMovementId: movementId,
+  if (movementId) session = updateLedger(selectLedgerMovement(session, movementId,
+    !explicit && movementFlow.includes(command.screen) ? ledger.taskOrigin : undefined), {
     ...explicit || !movementFlow.includes(command.screen) ? { movementOrigin: command.screen } : {} })
   const explicitAccount = command.actions.find(action => action.stateKey === 'finance_account')
   const accountId = typeof explicitAccount?.value === 'string' ? explicitAccount.value
@@ -84,7 +90,10 @@ export const transitionLedgerIdentity = (command: FinanceCommand, result: Financ
     session = updateLedger(session, { selectedMovementId: 'harbour-income' })
   }
   if (newEditors.includes(destination) && command.screen !== destination
-    && !['transfer_confirm', 'card_payment_review', 'import_mapping', 'import_sheet'].includes(command.screen)) {
+    && !['transfer_confirm', 'card_payment_review', 'import_mapping', 'import_sheet'].includes(command.screen)
+    && !(destination === 'transaction_new' && ['new_transaction_evidence', 'new_transaction_evidence_unlinked',
+      'new_transaction_evidence_pick', 'new_transaction_evidence_attach', 'evidence_view_new', 'evidence_view_new_2',
+      'office_split', 'templates', 'template_edit', 'template_income', 'template_transfer'].includes(command.screen))) {
     session = clearLedgerFields(session, destination)
     ledger = session.records.ledger
     const draftIds = { ...ledger.draftIds, [destination]: `ledger-${destination}-${ledger.nextId}` }
