@@ -45,20 +45,25 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     await context.addInitScript(() => localStorage.setItem('nessie.language', 'en-GB'))
-    const page = await context.newPage()
-    currentPage = page
-    page.setDefaultTimeout(15000)
-    page.on('pageerror', error => runtimeErrors.push(String(error)))
-    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
-    page.on('request', request => {
-      if (/\/api\/(finance|invoices|receipts|transactions|payments|accounts)(\/|\?|$)/.test(request.url())) {
-        financialRequests.push(request.url())
-      }
-    })
+    const newPage = async () => {
+      const next = await context.newPage()
+      currentPage = next
+      next.setDefaultTimeout(15000)
+      next.on('pageerror', error => runtimeErrors.push(String(error)))
+      next.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+      next.on('request', request => {
+        if (/\/api\/(finance|invoices|receipts|transactions|payments|accounts)(\/|\?|$)/.test(request.url())) {
+          financialRequests.push(request.url())
+        }
+      })
+      return next
+    }
+    let page = await newPage()
     const screen = id => page.locator(`[data-finance-screen="${id}"]`)
     const wait = async id => {
       await screen(id).waitFor()
       await screen(id).getByRole('heading', { level: 1 }).waitFor()
+      await page.locator('nav[aria-label="Finance"]').first().waitFor({ state: 'attached', timeout: 120000 })
       await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: 15000 })
       await page.evaluate(() => Promise.all([...document.images].map(image => Promise.race([
         image.decode().catch(() => undefined), new Promise((_, reject) => setTimeout(() => reject(
@@ -79,6 +84,8 @@ try {
     }
     for (const id of captures) {
       console.log(`${base ? 'Base' : 'Final'} ${width}: ${id}`)
+      await page.close()
+      page = await newPage()
       await start(id)
       await capture(id)
       if (!base && id === 'rollout_review') {
@@ -128,12 +135,42 @@ try {
       }
       assert.equal(await screen(id).getByRole('button', { name: 'Finance menu', exact: true }).count(), 0)
       receipts.push({ width, flow: `${id}: ${expected} destinations and shared Back` })
+      if (id !== 'finance_menu') {
+        await screen(id).getByRole('button', { name: /Back/ }).first().click()
+        await wait(id === 'retail_menu' ? 'retail_empty' : 'readonly_finance')
+        receipts.push({ width, flow: `${id}: authored Back restores the scenario home` })
+      }
     }
     await start('access_lost')
     const restricted = page.getByRole('navigation', { name: 'Finance', exact: true })
     assert.equal(await restricted.getByRole('link').count(), 1)
     await restricted.getByRole('link', { name: 'Clients', exact: true }).click()
     await wait('clients_finance_off')
+
+    await start('receipts')
+    const footer = screen('receipts').locator('.admin-page-footer')
+    assert.equal(await footer.getByRole('button', { name: 'Next page', exact: true }).count(), 1)
+    {
+      await footer.getByRole('button', { name: 'Next page', exact: true }).click()
+      await footer.getByRole('button', { name: 'Previous page', exact: true }).click()
+      const geometry = await footer.boundingBox()
+      assert.ok(geometry && geometry.y + geometry.height <= 901)
+      receipts.push({ width, flow: 'shared footer next/previous and reachable bottom geometry' })
+    }
+    await screen('receipts').getByRole('button', { name: 'Add receipts', exact: true }).click()
+    await wait('upload')
+    await screen('upload').getByRole('button', { name: /Back/ }).first().click()
+    await wait('receipts')
+
+    await start('receipt_source', '&assistant=1')
+    assert.equal(await screen('receipt_source').getByRole('button', { name: 'Ask agent', exact: true }).count(), 0)
+    await screen('receipt_source').getByRole('button', { name: 'Assistant', exact: true }).click()
+    const rail = page.locator('[data-testid="help-rail"]:visible')
+    await rail.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+    await rail.getByRole('button', { name: /^(Hide help|Close)$/ }).first().click()
+    await screen('receipt_source').getByRole('button', { name: 'Assistant', exact: true }).click()
+    await rail.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+    receipts.push({ width, flow: 'one shared Assistant doorway; connection recovery, close and reopen' })
 
     // The Finance doorway stages a choice, then commits through the real LocalizationProvider.
     await start('reporting_preferences')
@@ -164,11 +201,13 @@ try {
       const catalog = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${locale}/finance.json`)))
       if (width === 1280) {
         const nav = page.getByRole('navigation', { name: catalog.title, exact: true })
-        await nav.getByRole('link', { name: catalog.menu.preferences, exact: true }).waitFor()
+        for (const key of ['overview', 'receipts', 'transactions', 'accounts', 'invoices', 'suppliers',
+          'schedules', 'reports', 'preferences']) await nav.getByRole('link', { name: catalog.menu[key], exact: true }).waitFor()
       } else {
         await screen('reporting_preferences').getByRole('button', { name: catalog.financeMenu, exact: true }).click()
         const nav = page.getByRole('navigation', { name: catalog.title, exact: true })
-        await nav.getByRole('link', { name: catalog.menu.preferences, exact: true }).waitFor()
+        for (const key of ['overview', 'receipts', 'transactions', 'accounts', 'invoices', 'suppliers',
+          'schedules', 'reports', 'preferences']) await nav.getByRole('link', { name: catalog.menu[key], exact: true }).waitFor()
         await page.evaluate(() => window.__fixtureHistoryBack())
         await wait('reporting_preferences')
       }
@@ -215,12 +254,14 @@ try {
   captures, changedIcons, runtimeErrors, financialRequests, consoleErrors, receipts }, null, 2))
   console.log(`${base ? 'Actual base' : 'Final'} Finance chrome: ${receipts.length} receipts, zero runtime/Finance API errors`)
 } catch (error) {
+  console.error('Finance chrome failure:', String(error), currentPage?.url())
+  await writeFile(resolve(output, 'errors.json'), JSON.stringify({ error: String(error), url: currentPage?.url(),
+    runtimeErrors, financialRequests, consoleErrors, receipts }, null, 2))
   if (currentPage && !currentPage.isClosed()) {
-    await currentPage.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
-    await writeFile(resolve(output, 'failure.txt'), await currentPage.locator('body').innerText())
+    await currentPage.screenshot({ path: resolve(output, 'failure.png'), timeout: 5000 }).catch(() => undefined)
+    await writeFile(resolve(output, 'failure.txt'), await currentPage.locator('body').innerText({ timeout: 5000 })
+      .catch(() => 'No document body became available.'))
   }
-  await writeFile(resolve(output, 'errors.json'), JSON.stringify({ error: String(error), runtimeErrors,
-    financialRequests, consoleErrors, receipts }, null, 2))
   throw error
 } finally {
   await browser.close()

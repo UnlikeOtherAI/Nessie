@@ -2,8 +2,13 @@ import type { IconName } from '../../primitives/icons'
 import type { MockNode } from './mock-types'
 
 type HeaderAction = {
-  icon: Extract<IconName, 'plus' | 'cloudUpload' | 'checklist' | 'eye' | 'download' | 'arrowRight'>
+  icon: Extract<IconName, 'plus' | 'cloudUpload' | 'checklist' | 'eye' | 'download' | 'arrowLeft' | 'arrowRight'
+    | 'pencil' | 'check' | 'archive' | 'trash' | 'refresh'>
   labelKey?: string
+}
+const intentIcons: Record<NonNullable<MockNode['headerAction']>, HeaderAction['icon']> = {
+  create: 'plus', upload: 'cloudUpload', open: 'eye', download: 'download', edit: 'pencil',
+  save: 'check', archive: 'archive', delete: 'trash', retry: 'refresh',
 }
 const actions: Record<string, HeaderAction> = {
   button_6420: { icon: 'plus', labelKey: 'newAccount' },
@@ -17,10 +22,17 @@ const actions: Record<string, HeaderAction> = {
   button_6170: { icon: 'plus', labelKey: 'newTransaction' },
   'receipt-original-view': { icon: 'eye' }, 'receipt-original-download': { icon: 'download' },
 }
+const labelIcons: Record<string, HeaderAction['icon']> = {
+  'intakeFiles.viewOriginal': 'eye', 'intakeFiles.downloadOriginal': 'download',
+  'intakeFiles.previousPage': 'arrowLeft', 'intakeFiles.nextPage': 'arrowRight',
+}
 
 /** IDs and action contracts describe meaning; translated button text never decides behavior. */
 export const financeHeaderAction = (node: MockNode): HeaderAction => {
+  if (node.headerAction) return { ...actions[node.id], icon: intentIcons[node.headerAction] }
   if (node.id.startsWith('receipt-original-open:')) return { icon: 'eye' }
+  const keyedIcon = typeof node.props?.labelKey === 'string' ? labelIcons[node.props.labelKey] : undefined
+  if (keyedIcon) return { icon: keyedIcon }
   return actions[node.id] ?? { icon: 'arrowRight' }
 }
 

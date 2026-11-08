@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocalization } from '../../../providers/LocalizationProvider'
 import { LanguageSelect } from '../../shared/LanguageSelect'
 import { FormActions } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
 import { readTeamContentContext } from '../../../lib/team-content-context'
 
 /** Only the edit is local. Save uses Nessie's existing language authority. */
@@ -19,13 +20,13 @@ export const FinanceLanguageSettings = ({ onReturn }: { onReturn: () => void }) 
     setLanguage(draft)
     onReturn()
   }}>
-    <label className="grid gap-1.5 text-sm">{account('language')}
-      <LanguageSelect value={draft} onChange={setDraft} className="admin-input" />
-    </label>
+    <FormField label={account('language')}>
+      <LanguageSelect value={draft} onChange={setDraft} size="default" className="" />
+    </FormField>
     <p className="text-sm text-[color:var(--tx-muted)]">{t('languageHelp')}</p>
     <FormActions>
-      <button type="button" className="admin-btn-secondary" onClick={onReturn}>{common('cancel')}</button>
-      <button type="submit" className="admin-btn-primary">{common('save')}</button>
+      <button type="button" className="admin-button admin-button-secondary" onClick={onReturn}>{common('cancel')}</button>
+      <button type="submit" className="admin-button admin-button-primary">{common('save')}</button>
     </FormActions>
   </form>
 }

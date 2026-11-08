@@ -40,6 +40,9 @@ test('header entity marks and action semantics do not depend on translated label
     { icon: 'cloudUpload', labelKey: 'addReceipts' })
   const original = { id: 'receipt-original-open:office:office-original', component: 'button' }
   assert.equal(financeHeaderAction(original).icon, 'eye')
+  assert.equal(financeHeaderAction({ id: 'promoted-source-control', component: 'button',
+    props: { labelKey: 'intakeFiles.viewOriginal' } }).icon, 'eye')
+  assert.equal(financeHeaderAction({ id: 'owner-edit-action', component: 'button', headerAction: 'edit' }).icon, 'pencil')
   assert.equal(financeHeaderAction({ id: 'receipt-original-download', component: 'button' }).icon, 'download')
   assert.ok(financeHeaderAssistant({ id: 'source-ask', component: 'button', interaction: [
     { type: 'set_state', stateKey: 'finance_task', value: 'Ask agent' }] }))

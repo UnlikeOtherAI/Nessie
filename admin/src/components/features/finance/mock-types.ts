@@ -11,6 +11,7 @@ export type MockAction = {
 export type MockNode = {
   id: string
   component: string
+  headerAction?: 'create' | 'upload' | 'open' | 'download' | 'edit' | 'save' | 'archive' | 'delete' | 'retry'
   props?: Record<string, unknown>
   children?: MockNode[]
   layout?: { type?: string; columns?: number; gap?: number; separators?: string }
