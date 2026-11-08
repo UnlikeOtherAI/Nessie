@@ -86,6 +86,8 @@ Financial request/response validation uses the complete
 `billingOrganisationFinancialV1Schemas` family on the server, including region,
 purchase status, cancellation and history. Region reads and immutable choices
 use `/billing/v1/organisation/region`. Old 5.9 team schemas remain unchanged.
+Choosing a region refreshes the overview and recurring add-on offers immediately;
+the page does not wait for a later focus or periodic refresh to unblock funding.
 The browser imports types and renders server-validated responses; it never
 compiles JSON schemas with runtime code generation. Hosted CSP remains intact.
 

@@ -27,6 +27,8 @@ automatic top-up controls, including the active arrangement's update action.
 repeating the separate recovery journeys. English fixtures use the current UOA
 funding/add-on catalogue copy and name the selected team's entitlement target;
 they remain controlled responses, not production financial evidence.
+`--region-recovery-only` checks that choosing the billing region immediately
+refreshes the organisation overview and same-scope add-on offers, without reload.
 
 Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
