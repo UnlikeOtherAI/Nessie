@@ -13,7 +13,7 @@ combined qualification.
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Strict original engine build | Passed with accepted preparation lineage | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `89878462d70635375fd17d557cd4b6f660ce17a0c2ebcf292573e2777f5b92c3` |
+| Strict original engine build | Passed with the required protected preclaim owner | Shared portable contract declarations, selected original Codex adapter and immutable serialization; current manifest `2b94d9362ec510c1e8ad32de5a011f3fc941da4998d5222169a860fba1206a4c` |
 | Engine and client focused Turbo suites | 13 engine and 20 client tests passed; zero skips | Original SQLite/history behavior, strict consumers, JSON declaration regression and browser client behavior through public `b75e7d7` |
 | Combined CLI/server compilation | Passed after integration fixes | Engine, protocol, executor and backend prerequisites; final worker/API serial rebuilds passed at the unchanged 5120 MiB limit |
 | Server declaration boundary Turbo suite | 236 passed, zero skips | API and worker exports and transitive declarations; explicit browser-client and billing-protocol mappings |
@@ -32,7 +32,7 @@ combined qualification.
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 94 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, persisted effect metadata and accepted initial-run/release relationships |
+| Executor runtime Turbo suite | 105 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder/write ACK, correlated native relay, shared secret-plan codec, terminal slots, selected original provider/factory refusals, persisted effect metadata, accepted initial-run/release relationships and actual conditional SQLite preclaims |
 | Source-package publication | 11 package-source tests passed, zero skips; real Windows directory-lock recovery passed | Finite rename retries, previous/failed generation retention, rollback failure, provenance binding and real FILE_LIST_DIRECTORY share exclusion; no native executor build or installed custody claim |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
@@ -244,6 +244,32 @@ headless preview tab. The profile has no signed-in Nessie/UOA session; no accoun
 factor, enrollment or production session was created. The tab was closed. This
 is an access prerequisite check, not authenticated Dev acceptance or screenshot
 evidence for the changed screens.
+
+Public `354cd5c5cd40f613d690114986745344efcf502a` supplies the protected preclaim
+checkpoint. It replays 297 extraction and 36 privacy operations,
+combined SHA-256 `2b94d9362ec510c1e8ad32de5a011f3fc941da4998d5222169a860fba1206a4c`
+(extraction SHA-256 `c8ed662571e18286f0e2dd16315e1e05babe74c2e737ec7b01467ae8a8c13f32`).
+All six source/engine/protocol/CLI build tasks, 15 producer, 14 privacy, 40 source,
+13 engine and 105 runtime cases passed on Maxis with zero skips. Compilers and
+test runners kept their existing memory limits. The composite consumer remains
+470 files with 77 contract declarations and zero dependency implementations.
+
+Eleven new runtime cases exercise the actual original SQLite and worker through
+synthetic admission/executor services. They verify read-only preparation, opaque
+scope/outbox ownership, changed and cancelled rows, competing claims, thread
+ordering, required-owner refusal, cancellation and fabricated success. The real
+transaction-contention case holds the actual connection until the deadline has
+passed; the conditional UPDATE returns none and every durable field stays
+unchanged. An initial cross-owner fixture accidentally reused Effect's memoized
+layer; `Layer.fresh(Outbox.layer)` now creates and asserts a distinct outbox.
+The final runtime run passed all 105 cases without weakening production code.
+
+Logs are `.artifacts/qualification/effect-claims-{manifest,source-tests,build,runtime-engine-tests,runtime-final-tests}.log`.
+Focused Turbo tests used `--only` after their exact prerequisites passed here.
+No native binary/provider/installed flow ran for this TypeScript tranche.
+There is no production preclaim admission owner or native destination-row
+observation producer. Startup/recovery authority and production `open` remain
+unfinished; a conditional deadline and captured command lineage grant nothing.
 
 ## Isolated database
 
