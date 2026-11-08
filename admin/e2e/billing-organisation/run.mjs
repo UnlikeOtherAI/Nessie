@@ -48,6 +48,8 @@ try {
         localStorage.setItem('nessie.language', 'en-GB')
       })
       const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
+        auth: { ...account.auth, providerType: 'uoa', providerId: 'fixture-uoa' },
+        uoaTeams: [{ organizationId: ids.org, teamId: ids.team, label: 'Delivery', active: true }],
         user: { ...account.user, roleIds: scenario === 'local-owner-refused' ? ['owner'] : ['member'],
           preferences: { ...account.user.preferences, theme: 'daylight' } },
       }) })
@@ -209,6 +211,7 @@ try {
         }
         if (scenario === 'addons') {
           const panel = page.getByTestId('uoa-billing-recurring-addons')
+          await panel.getByRole('heading', { name: 'Add-ons for Delivery', exact: true }).waitFor()
           assert.equal(await panel.getByRole('button', { name: 'Cancel private research', exact: true }).count(), 0)
           await captureBillingState(page, resolve(output, `${device}-addons-first-time.png`), panel)
           await panel.getByRole('button', { name: 'Subscribe for $50.00/month', exact: true }).click()
@@ -238,7 +241,7 @@ try {
       report.push({ device, scenario, financialReads, writes })
       await context.close()
     }
-    if (process.argv.includes('--headlines-only')) continue
+    if (process.argv.includes('--headlines-only') || process.argv.includes('--screens-only')) continue
     report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyAuthorityRecovery({ browser, device, width, output, credits, statement, subject }))
     report.push(...await verifyEmptyTeamRecovery({ browser, device, width, output }))

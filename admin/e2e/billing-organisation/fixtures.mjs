@@ -12,6 +12,14 @@ export const organisationAddons = (subject, mode, billingContext, offers = false
   fixture.recurring_addons.subject = { user_id: subject.user_id,
     organisation_id: subject.organisation_id, team_id: subject.team_id }
   fixture.recurring_addons.collection.stripe_mode = mode === 'live' ? 'live' : 'test'
+  // Current UOA catalogue copy, not the public conformance fixture's developer prose.
+  fixture.recurring_addons.description = 'These controls target the selected team or the shown subscribing user. '
+    + 'The organisation is the payer. They do not list every add-on instance in the organisation.'
+  for (const offer of fixture.recurring_addons.offers) {
+    offer.description = 'Private research for this team.'
+    offer.benefits = ['Private research for this team.']
+    offer.entitlement.description = 'You can use this add-on.'
+  }
   if (!offers) fixture.recurring_addons.offers = []
   for (const offer of fixture.recurring_addons.offers) for (const action of offer.actions) {
     Object.assign(action.request.body, subject, { billing_context: billingContext })
@@ -60,6 +68,16 @@ export const organisationOverview = ({ credits, statement, subject, billingConte
   }
   if (statement) overview.sections.subscription.data = Object.fromEntries(
     ['plan', 'collection', 'subscription', 'capabilities', 'actions'].map((key) => [key, structuredClone(statement[key])]))
+  if (locale === 'en-GB' || locale === 'en-US') {
+    const funding = overview.sections.funding.data
+    if (funding.funding_policy) Object.assign(funding.funding_policy, {
+      title: 'Add organisation credits',
+      description: 'Credits pay for using connected services. Subscriptions are charged separately.',
+    })
+    if (funding.automatic_top_up.state === 'active') {
+      funding.automatic_top_up.description = 'The saved balance threshold, refill amount, and monthly limit apply.'
+    }
+  }
   for (const section of [overview.sections.funding, overview.sections.subscription]) {
     section.data.collection.stripe_mode = overview.financial_scope.mode === 'live' ? 'live' : 'test'
   }
