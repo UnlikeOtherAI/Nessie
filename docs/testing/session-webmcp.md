@@ -6,6 +6,13 @@ classify application sources, or establish three-source parity. No compiler,
 package test, browser, native app or provider has run for this tranche; the
 coordinator's serial qualification window is still required.
 
+The subsequent admitted `ee5ce6c79ab1b9569ff392217e2ec08ccf05dac4` private and
+`0d92328de464355d6ef676db0230047edb5e1bdc` public parents include the retained
+tool contracts/transport and root finite-read facade. The finite-read consumer
+now uses that facade and original codecs, but is deliberately not registered:
+the actual detail host scope and human UI endpoint remain prerequisites. See
+[finite-read WebMCP](t3-finite-read-webmcp.md) for exact source coverage and gaps.
+
 ## Home and shared dispatch
 
 `ExecutorSessionWatch` is the owning surface. Both Dev's session route and
@@ -109,6 +116,18 @@ the existing authenticated UI boundary. Browser code cannot import the server
 constructor or receive its encryption key ring, actor objects or runtime routing
 authority. No alternate RPC endpoint or generic HTTP tool is introduced here.
 The constructor checkpoint is source evidence, not a positive binding or journey.
+
+Private browser-contract checkpoint `d8f61a2f6f272baa0a1e0eb40b5fb3f6a4d7a04a`
+adds `@nessie/schemas/t3-session/finite-read`: `T3FiniteReadBody` retains the
+original encoded method/input union, with canonical body/params/method/result
+schemas and `t3FiniteReadPath(executorId)`. Its POST body is only
+`{environmentId,method,input}`. The exact boundary admits archived-shell snapshot,
+thread family, titles, projection and search reads; it does not advertise other
+reads, commands or streams. Results are the same bounded projected text envelope.
+This contract was inspected read-only. Its route is not yet registered; parent
+T08 integration and the root-owned typed admin facade are prerequisites to page
+registration. No source readiness is inferred from the method enum. The page
+adapter must still use original tool codecs and the shared decoded-input policy.
 
 With the admitted base, reconcile each operation against
 its actual canonical handler and current page control. Add catalog discovery,

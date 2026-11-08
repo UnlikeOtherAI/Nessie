@@ -13,6 +13,12 @@ Computer Sessions retained-import review, human-only verification controls and s
 
 Session page-tool coverage and outstanding qualification follow [session WebMCP](../../../docs/testing/session-webmcp.md).
 
+Finite T3 page-tool contracts, original-host registration prerequisites and
+source-only checks follow [finite-read WebMCP](../../testing/t3-finite-read-webmcp.md).
+The canonical finite UI route is integrated in source. Page registration still
+requires an atomic original-host identity, scope, state and cancellation port;
+an older projection alongside a new route resolution is not readiness.
+
 Issuer/import page-tool checks and human-only exclusions follow
 [retained import WebMCP](../../testing/retained-import-webmcp.md).
 Mutation transports carry the registration/call signal through internal
