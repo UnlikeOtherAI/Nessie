@@ -1,5 +1,6 @@
 /** Unsigned decimal input, represented exactly; no binary multiplication occurs before rounding. */
-export const receiptDecimal = (text: string, places: number): { numerator: bigint; denominator: bigint } | undefined => {
+export const receiptDecimal = (text: string,
+  places: number): { numerator: bigint; denominator: bigint } | undefined => {
   if (!/^\d+(?:\.\d+)?$/.test(text)) return undefined
   const [whole, fraction = ''] = text.split('.')
   if (fraction.length > places) return undefined

@@ -69,7 +69,8 @@ const sourceDoorway = (receiptId: string, source: ReceiptSource): MockNode => ({
   props: { label: source.filename, variant: 'secondary' },
 })
 /** Each side is a committed document and its own active source, never fixed comparison artwork. */
-const comparisonSource = (session: FinanceSession, receiptId: string, screens: Record<string, MockScreen>): MockNode[] => {
+const comparisonSource = (session: FinanceSession, receiptId: string,
+  screens: Record<string, MockScreen>): MockNode[] => {
   const receipt = getReceipt(session, receiptId)
   if (!receipt || receipt.status === 'Deleted') return [intakeText(`compare-missing-${receiptId}`, 'originalMissing')]
   const source = receipt.sources.find(item => item.id === receipt.sourceId)
