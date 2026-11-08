@@ -133,6 +133,11 @@ actual original SQLite receipts/reopen and required schedule binding. Run both
 through `scripts/turbo.public.json`, concurrency one, after an explicit serial
 resource grant. No PostgreSQL, native build, provider or browser is involved.
 These gates are authored and unrun; source registration is not qualification.
+Native Codex retained readers have a public `//#test:t3-native-codex` Turbo
+gate with the normal executor build prerequisite. It covers native index and
+history paging, exact home identities, aliases, completeness and privacy using
+synthetic sources; canonical native admission remains unbound. Follow the
+[commands and qualification limits](../../../executor/docs/native-codex-retained-source.md#verification).
 
 Retained capture has a build-free `test:t3-session-import-source` gate on
 `@nessie/executor` with explicit `T3_SESSION_IMPORT_REFERENCE`, concurrency one
