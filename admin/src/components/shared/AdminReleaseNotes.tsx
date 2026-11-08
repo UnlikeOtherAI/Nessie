@@ -28,8 +28,7 @@ export const AdminReleaseNotes = ({ current, target }: { current?: string | null
         <h4 className="m-0 text-sm font-semibold">{note.title}</h4>
         <p className="mb-2 mt-1 text-xs text-[color:var(--tx3)]">
           <time dateTime={note.date}>{note.date}</time>
-          {note.pullRequest ? <> · <a className="underline" href={'https://github.com/UnlikeOtherAI/Nessie/pull/' + note.pullRequest}
-            rel="noreferrer" target="_blank">#{note.pullRequest}</a></> : null}
+          {note.pullRequest ? <> · #{note.pullRequest}</> : null}
         </p>
         <ul className="m-0 list-disc space-y-1 pl-5 text-sm">
           {note.changes.map((change, index) => <li className="whitespace-pre-line" key={index}>{change}</li>)}

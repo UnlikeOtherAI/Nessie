@@ -87,6 +87,7 @@ for (const [device, options] of Object.entries({
     for (let index = 1; index <= 12; index++) {
       await writeFile(resolve(notesDirectory, '2026/11/2026-11-07-change-' + String(index).padStart(2, '0') + '.json'),
         JSON.stringify({ schema: 1, title: 'A clearer update prompt ' + index,
+          ...(index === 12 ? { pullRequest: 1646 } : {}),
           changes: Array.from({ length: 8 }, (_, line) => 'Change ' + (line + 1) +
             ': Read the release notes before deciding when to update. Your current version stays selected until you choose Update.') }))
     }
@@ -112,6 +113,7 @@ for (const [device, options] of Object.entries({
       fixture.corrupt(null)
       await popup().getByRole('button', { name: 'Try again', exact: true }).click()
       await popup().getByRole('heading', { name: 'A clearer update prompt 12', exact: true }).waitFor()
+      await popup().getByText(/#1646/).waitFor()
       assert.equal(await popup().locator('article').count(), 10)
       assert.equal(await popup().getByText('Already installed change', { exact: true }).count(), 0)
       assert.equal(await popup().locator('[lang="en"]').count(), 1)
