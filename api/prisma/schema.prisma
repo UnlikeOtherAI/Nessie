@@ -7685,12 +7685,44 @@ model ExecutorT3Environment {
   environmentId String @unique @map("environment_id")
   routeKey String @unique @default(uuid()) @map("route_key")
   createdAt DateTime @default(now()) @map("created_at")
+  /// Sticky evidence of divergent admitted physical roots; never a directory preference.
+  sourceConflict Boolean @default(false) @map("source_conflict")
   executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
   sources ExecutorT3SessionSource[]
   receipts ExecutorT3CommandReceipt[]
+  roots ExecutorT3SourceRoot[]
 
   @@id([executorId, environmentId])
   @@map("executor_t3_environments")
+}
+
+/// Explicit admission manifest only. Physical keys are executor-proven opaque references, not paths.
+model ExecutorT3SourceRoot {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  physicalRootKey String @map("physical_root_key")
+  availability String @default("unavailable")
+  captureGeneration String? @map("capture_generation")
+  catalogCompleteGeneration String? @map("catalog_complete_generation")
+  legacyHydratedGeneration String? @map("legacy_hydrated_generation")
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade, map: "executor_t3_source_roots_environment_fkey")
+  aliases ExecutorT3SourceRootAlias[]
+  sources ExecutorT3SessionSource[]
+
+  @@id([executorId, physicalRootKey])
+  @@unique([executorId, environmentId, physicalRootKey], map: "executor_t3_source_roots_environment_key")
+  @@map("executor_t3_source_roots")
+}
+
+/// Several explicitly admitted path spellings can point at one verified physical root.
+model ExecutorT3SourceRootAlias {
+  executorId String @map("executor_id") @db.Uuid
+  admittedRootKey String @map("admitted_root_key")
+  physicalRootKey String @map("physical_root_key")
+  root ExecutorT3SourceRoot @relation(fields: [executorId, physicalRootKey], references: [executorId, physicalRootKey], onDelete: Cascade, map: "executor_t3_source_root_aliases_root_fkey")
+
+  @@id([executorId, admittedRootKey])
+  @@map("executor_t3_source_root_aliases")
 }
 
 /// Index identity; local engine projections, histories and receipts remain authoritative.
@@ -7708,6 +7740,10 @@ model ExecutorT3SessionSource {
   captureGeneration String? @map("capture_generation")
   sourceHighWater BigInt? @map("source_high_water")
   captureDigest String? @map("capture_digest")
+  physicalRootKey String? @map("physical_root_key")
+  legacyHydratedGeneration String? @map("legacy_hydrated_generation")
+  /// Original lifecycle evidence stays with the app identity, including deleted alias owners.
+  sourceState String @default("unknown") @map("source_state")
   importState String @default("discovered") @map("import_state")
   handoffState String @default("history_only") @map("handoff_state")
   handoffProofRef String? @map("handoff_proof_ref")
@@ -7718,6 +7754,7 @@ model ExecutorT3SessionSource {
   environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade)
   session ExecutorHostSession @relation(fields: [executorId, sessionId], references: [executorId, sessionId], onDelete: Cascade)
   aliases ExecutorT3NativeAlias[]
+  sourceRoot ExecutorT3SourceRoot? @relation(fields: [executorId, environmentId, physicalRootKey], references: [executorId, environmentId, physicalRootKey], onDelete: NoAction, onUpdate: NoAction, map: "executor_t3_session_sources_root_fkey")
 
   @@id([executorId, environmentId, threadId])
   @@unique([executorId, sessionId])
@@ -7736,7 +7773,8 @@ model ExecutorT3NativeAlias {
   strength String
   source ExecutorT3SessionSource @relation(fields: [executorId, environmentId, threadId], references: [executorId, environmentId, threadId], onDelete: Cascade)
 
-  @@id([executorId, environmentId, driver, nativeId, continuationHomeKey])
+  @@id([executorId, environmentId, threadId, driver, nativeId, continuationHomeKey, historyHomeKey])
+  @@index([executorId, environmentId, driver, nativeId, continuationHomeKey], map: "executor_t3_native_aliases_native_home_idx")
   @@index([executorId, environmentId, threadId])
   @@map("executor_t3_native_aliases")
 }

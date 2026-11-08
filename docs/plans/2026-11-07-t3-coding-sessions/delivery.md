@@ -59,8 +59,10 @@ another competing authority implementation. T13 extends that verified canonical
 service for save/use; it does not bypass its locks, subject binding or UOA admission.
 T01's subject migration and session receipt foundation are different schema work.
 
-Before T04/T07 consume the source mapping, T01 resolves A03's physical source-root
-identity and divergent same-computer cloned environment conflict. Before T12/T18
+T04/T07 consume the additive [admitted-source interface](source-mapping.md) for
+A03's physical root identity, divergent same-computer environment conflicts and
+capture-bound legacy hydration. Database representation alone does not implement
+their importer or writer-claim admission. Before T12/T18
 promise captured modes, coordinator resolves A10's dynamic-thread versus immutable
 per-turn guarantee. These are foundation agreements, not dependencies on a live
 provider or another twenty reports.

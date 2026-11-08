@@ -48,7 +48,16 @@ API declaration mapping is integrated from private
 `b87287350b822d0819a138cf0c75991b9d03da74`: the two schema subpaths and the
 executor protocol subpath now point at their actual built declarations. Its
 existing declaration gate still awaits V03's completed prerequisite builds.
-Additive root/native-alias schema work continues.
+The additive [root/association interface](source-mapping.md) is integrated from
+private `5d3daacd254d70d97305c6283d7611127c9d8f0a`. It retains multiple original
+native associations, explicitly admitted roots, sticky clone conflicts and
+generation-bound hydration evidence, with no guessed backfill. The registered
+real PostgreSQL upgrade fixture passed one case with no skips after both
+disposable targets applied all 747 migrations. Prisma 6.19.3 validation passed
+and the deployed-to-model comparison found no T3 table drift. Both older
+migrations remain byte-identical. Importer/handoff and concurrency acceptance
+remain with T04/T07; this serial fixture does not establish concurrent hydration
+versus root-capture advancement.
 
 P02 reports 27 actual-source checks passing with no skips under a 512 MiB heap.
 They reproduce the rejected logger canaries and verify corrected correlation,
@@ -66,12 +75,17 @@ F02 follow-up `b7402d7377054c890215cecc1bbf05e9ce0fbbbf`, integrated at public
 fixture gates with explicit frozen, script-disabled Effect preparation. The
 registered source gate reports fourteen passing checks with no skips, including
 the current four-family composition. Its contract input hash is unchanged.
+Public `53e6bd687e3fda34e4c5c37363c6806cdf614d84` then wraps one fixture assertion
+for strict lint, with no production or helper identity change.
 
 Final qualification must use the exact corrected committed F02 input and P02
 manifest together with the current producer, then run ordinary strict consumers,
 actual import/privacy fixtures and same-artifact history/recovery checks. It
-awaits an available bounded co-build lane; historical `db4` evidence is invalid
-for this final tuple.
+is in progress in V04's bounded co-build lane; historical `db4` evidence is
+invalid for this final tuple. V04 reports the registered source fourteen and
+full fixture twenty-seven checks passing, and both real esbuild plugin orders
+sharing Schema and codec identity. Final strict library, combined-artifact
+history and packaged-runtime checks remain open.
 
 The separate operational request is complete: Maxis, Minis and Mac have their
 Labs gates enabled and all six managed peer directions passed identity/project
@@ -82,7 +96,7 @@ This proves connectivity, not forced relay-outage recovery or session parity.
 ## Original foundation findings and remaining consumers
 
 The independent review of the original T01 checkpoint found these issues; the
-source corrections above close items 1, 2, 4 and 5 at their source boundary;
+source corrections above address all five findings at their source boundary;
 their consumer and runtime evidence remains separately required:
 
 1. Map the schema subpaths to the real built declarations in the API compiler

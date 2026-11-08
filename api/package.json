@@ -182,6 +182,7 @@
     "test:computer-data": "node --test --import tsx test/executor-computer-data-routes.test.ts test/executor-daemon-socket.test.ts test/executor-daemon-socket-db.test.ts test/executor-session-realtime.test.ts",
     "test:appearance-navigation": "node --test --import tsx test/navigation-sections.test.ts test/preferences-merge.test.ts",
     "test:t3-session-foundation": "node --test --test-concurrency=1 --import tsx test/t3-session-foundation.test.ts",
+    "test:t3-session-source-mapping": "node --test --test-concurrency=1 test/t3-session-source-mapping.test.ts",
     "test:secret-uoa-subject-authority": "node --test --test-concurrency=1 --import tsx test/secret-uoa-subject-migration.test.ts"
   },
   "dependencies": {
