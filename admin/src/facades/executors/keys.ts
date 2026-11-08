@@ -25,6 +25,9 @@ export const executorKeys = {
   /** Dev's cross-machine list of the coding work this reader may watch. */
   devTasks: () => ['executors', 'dev-tasks'] as const,
   catalogs: ['executors', 'session-catalog'] as const,
+  retained: (context: string, executorId: string) => ['executors', 'retained-import', context, executorId] as const,
+  retainedRead: (context: string, executorId: string, kind: string, id?: string) =>
+    ['executors', 'retained-import', context, executorId, kind, id ?? 'list'] as const,
   catalog: (context: string, source: string, executorId?: string) =>
     ['executors', 'session-catalog', context, source, executorId ?? 'all'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
