@@ -336,7 +336,7 @@
       "host": { "label": "hýsing", "value": "Docker Compose eða Terraform", "detail": "PostgreSQL 17 með pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tóken, sama API og forritin nota" },
       "mcp": { "label": "mcp", "value": "MCP-tengi", "detail": "Paraðu Claude Code eða Codex til að vinna sem þú" },
-      "executors": { "label": "keyrsluaðilar", "value": "Fjarkeyrsluaðilar", "detail": "macOS-, Linux- og Windows-tölvur" },
+      "executors": { "label": "tölvur", "value": "Nessie Computer", "detail": "macOS-, Linux- og Windows-tölvur" },
       "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Þínir innviðir, þín gögn" }
     }
   },

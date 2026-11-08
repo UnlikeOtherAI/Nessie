@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Donner un outil à un agent",
-      "projection": "Connecter un serveur ne transmet ses outils à personne. Lorsqu’une instance est installée, Nessie l’interroge et projette chaque outil qu’elle annonce dans le registre des outils, que l’admin affiche à <code>/admin/advanced/tools</code> : outils intégrés, outils MCP, outils de bundles et outils de l’exécuteur réunis dans une seule liste, chacun avec sa source et son statut.",
+      "projection": "Connecter un serveur ne transmet ses outils à personne. Lorsqu’une instance est installée, Nessie la sonde et projette chaque outil qu’elle annonce dans le registre des outils, que l’administrateur affiche à <code>/admin/advanced/tools</code> — outils intégrés, outils MCP, outils de paquets et outils d’ordinateurs dans une seule liste, chacun avec sa source et son statut.",
       "status": "Un outil projeté a l’un de trois statuts : <code>active</code>, <code>pending_review</code> ou <code>disabled</code>. Les outils issus d’une installation de périmètre partagé arrivent en <code>pending_review</code> et doivent être approuvés sur cette page avant qu’un agent ne les voie. Ceux de votre propre installation de périmètre <code>user</code> sont actifs immédiatement, puisque la seule personne concernée est vous. La revue est récurrente, et non une formalité ponctuelle : si une interrogation ultérieure constate que la description ou le schéma d’un outil a dérivé, l’outil repasse en <code>pending_review</code> et n’est plus proposé tant que quelqu’un n’a pas examiné le changement.",
       "whoMayCall": "Quels agents peuvent alors appeler un outil actif se décide de deux façons :",
       "callItems": [

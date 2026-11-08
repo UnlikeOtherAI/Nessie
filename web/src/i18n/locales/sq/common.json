@@ -102,7 +102,7 @@
       "installation": "Instalimi",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Ekzekutuesit në distancë"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "Pse Nessie",
@@ -164,13 +164,13 @@
       "summary": "Lidhni Nessie me serverë MCP, dhe çiftoni një agjent të jashtëm që të mund të punojë në Nessie në emrin tuaj."
     },
     "executors": {
-      "navLabel": "Ekzekutuesit në distancë",
-      "title": "Ekzekutuesit në distancë",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Jepni një agjenti një kompjuter të vërtetë për të punuar — në Linux, macOS ose Windows."
     },
     "executorSetup": {
-      "navLabel": "Instaloni një ekzekutues",
-      "title": "Konfiguroni një ekzekutues në distancë",
+      "navLabel": "Instalo Nessie Computer",
+      "title": "Konfiguro Nessie Computer",
       "summary": "Instaloni, çiftoni dhe menaxhoni një kompjuter që funksionon me agjentët e Nessie."
     },
     "eu": {

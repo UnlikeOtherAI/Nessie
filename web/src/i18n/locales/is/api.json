@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Hvað API-ið er",
-    "oneApi": "Nessie er með eitt HTTP-API. Stjórnunarvefforritið, macOS- og iOS-forritin og fjarkeyrsluþjónninn (executor) eru allt venjulegir biðlarar þess, og ekkert af því sem þeir geta gert er aðgengilegt á annan hátt. Þetta er JSON-API ofan á Fastify-þjóni, það er ekki GraphQL, og það er enginn sérstakur „opinber“ hluti: það sem þín eigin forrit kalla á er nákvæmlega það sem varan kallar á.",
+    "oneApi": "Nessie er með eitt HTTP-API. Stjórnunarvefforritið, macOS- og iOS-forritin og Nessie Computer eru allt venjulegir biðlarar þess, og ekkert af því sem þeir geta gert er aðgengilegt á annan hátt. Þetta er JSON-API ofan á Fastify-þjóni, það er ekki GraphQL, og það er enginn sérstakur „opinber“ hluti: það sem þín eigin forskriftir kalla á er nákvæmlega það sem varan kallar á.",
     "versioning": "Engin útgáfuslóð er í leiðunum. Allar leiðir eru undir <code>/api</code>, nema innkomni MCP-endapunkturinn <code>POST /mcp</code> og nokkur <code>/.well-known/</code>-uppgötvunarskjöl. Samhæfni er tryggð með því að bæta eingöngu við reitum, þannig að biðlari sem hunsar það sem hann kannast ekki við heldur áfram að virka."
   },
   "baseUrl": {
@@ -128,8 +128,8 @@
         "family": "Kostnaður og notkun"
       },
       "executors": {
-        "covers": "Vélarnar sem fulltrúar vinna á, umhverfi þeirra og pörunarrásin fyrir executor-þjóninn.",
-        "family": "Executors"
+        "covers": "Tölvurnar sem fulltrúar vinna á, umhverfi þeirra og tengirásin sem Nessie Computer tengist um.",
+        "family": "Tölvur"
       },
       "health": {
         "covers": "Lifun og tilbúningur, báðir opinberir. <code>/api/health/ready</code> athugar líka gagnagrunninn.",
@@ -152,7 +152,7 @@
         "family": "Verkefni og töflur"
       },
       "runs": {
-        "covers": "Lifandi keyrslur fulltrúa: hætta við, halda áfram, endurræsa, tengja við executor.",
+        "covers": "Lifandi keyrslur fulltrúa: hætta við, halda áfram, endurræsa, tengja við tölvu.",
         "family": "Keyrslur"
       },
       "search": {

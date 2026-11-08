@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Czym jest API",
-    "oneApi": "Nessie ma jedno API HTTP. Aplikacja internetowa panelu administracyjnego, aplikacje dla macOS i iOS oraz zdalny demon executora są zwykłymi aplikacjami klienckimi tego API, a nic z tego, co mogą zrobić, nie jest dostępne w inny sposób. To API JSON działające na serwerze Fastify. Nie jest to GraphQL i nie ma osobnego podzbioru „publicznego”: powierzchnia, którą wywołują twoje skrypty, jest tą samą, którą wywołuje produkt.",
+    "oneApi": "Nessie ma jedno API HTTP. Aplikacja webowa panelu administracyjnego, klienty macOS i iOS oraz Nessie Computer są zwykłymi klientami tego API, a nic z tego, co mogą zrobić, nie jest dostępne w inny sposób. To API JSON działające na serwerze Fastify. Nie jest to GraphQL i nie ma osobnego podzbioru „publicznego”: powierzchnia, którą wywołują twoje skrypty, jest tą samą, którą wywołuje produkt.",
     "versioning": "Ścieżka nie zawiera segmentu wersji. Każda trasa znajduje się pod <code>/api</code>, z wyjątkiem przychodzącego punktu MCP <code>POST /mcp</code> i kilku dokumentów wykrywania w <code>/.well-known/</code>. Zgodność zapewnia się, dodając wyłącznie nowe pola, dzięki czemu klient, który ignoruje nierozpoznane dane, nadal działa."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Koszty i zużycie"
       },
       "executors": {
-        "covers": "Maszyny, na których pracują agenci, ich środowiska i kanał parowania demona.",
-        "family": "Executory"
+        "covers": "Komputery, na których pracują agenci, ich środowiska oraz kanał, przez który łączy się Nessie Computer.",
+        "family": "Komputery"
       },
       "health": {
         "covers": "Żywotność i gotowość, obie publiczne. <code>/api/health/ready</code> sprawdza też bazę danych.",
@@ -151,7 +151,7 @@
         "family": "Projekty i tablice"
       },
       "runs": {
-        "covers": "Trwające uruchomienia agentów: anulowanie, kontynuacja, ponowne uruchomienie, powiązanie z executorem.",
+        "covers": "Trwające uruchomienia agentów: anulowanie, kontynuacja, ponowne uruchomienie, powiązanie z komputerem.",
         "family": "Uruchomienia"
       },
       "search": {

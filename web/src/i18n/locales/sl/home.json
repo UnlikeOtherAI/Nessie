@@ -336,7 +336,7 @@
       "host": { "label": "gostitelj", "value": "Docker Compose ali Terraform", "detail": "PostgreSQL 17 s pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Žetoni Bearer, isti API kot ga uporabljajo aplikacije" },
       "mcp": { "label": "mcp", "value": "Povezovalniki MCP", "detail": "Seznanite Claude Code ali Codex, da dela kot vi" },
-      "executors": { "label": "izvajalci", "value": "Oddaljeni izvajalci", "detail": "Računalniki z macOS, Linuxom in Windows" },
+      "executors": { "label": "računalniki", "value": "Nessie Computer", "detail": "Računalniki z macOS, Linuxom in Windows" },
       "data": { "label": "podatki", "value": "Narejeno v EU", "detail": "Vaša infrastruktura, vaši podatki" }
     }
   },

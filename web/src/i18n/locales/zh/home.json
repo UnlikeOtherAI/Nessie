@@ -389,8 +389,8 @@
         "detail": "配对 Claude Code 或 Codex，以你的身份工作"
       },
       "executors": {
-        "label": "执行器",
-        "value": "远程执行器",
+        "label": "电脑",
+        "value": "Nessie Computer",
         "detail": "macOS、Linux 和 Windows 电脑"
       },
       "data": {

@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "किसी एजेंट को टूल देना",
-      "projection": "किसी सर्वर को जोड़ने से उसके टूल्स किसी को नहीं सौंपे जाते। जब इंस्टेंस इंस्टॉल होता है, Nessie उसे probe करता है और हर टूल, जिसका वह विज्ञापन करता है, tool registry में प्रक्षेपित (project) करता है — यही वह सूची है जो <code>/admin/advanced/tools</code> पर दिखती है: built-in tools, MCP tools, bundle tools और एक्ज़ीक्यूटर टूल्स एक ही सूची में, हर एक अपने स्रोत और स्थिति के साथ।",
+      "projection": "किसी सर्वर को कनेक्ट करने से उसके tools किसी को नहीं मिलते। जब कोई instance इंस्टॉल होता है, तो Nessie उसे जाँचता है और हर विज्ञापित tool को tool registry में प्रोजेक्ट करता है, जिसे एडमिन <code>/admin/advanced/tools</code> पर दिखाता है — built-in tools, MCP tools, bundle tools और computer tools एक ही सूची में, हर एक अपने स्रोत और स्थिति के साथ।",
       "status": "एक projected tool की तीन में से एक स्थिति होती है: <code>active</code>, <code>pending_review</code> या <code>disabled</code>। shared-scope install से आए टूल्स <code>pending_review</code> में आते हैं और किसी एजेंट को दिखने से पहले उस पेज पर मंज़ूर करने होते हैं; आपके अपने <code>user</code>-scope install के टूल्स तुरंत active हो जाते हैं, क्योंकि उनमें केवल आप शामिल हैं। समीक्षा एक बार की रस्म नहीं, बल्कि बार-बार होने वाली चीज़ है: अगर बाद की probe में पता चले कि किसी टूल का विवरण या schema बदल गया है, तो वह फिर <code>pending_review</code> में चला जाता है और तब तक पेश नहीं किया जाता जब तक कोई उस बदलाव को न देखे।",
       "whoMayCall": "एक active tool को कौन-से एजेंट बुला सकते हैं, यह दो तरीकों में से एक से तय होता है:",
       "callItems": [

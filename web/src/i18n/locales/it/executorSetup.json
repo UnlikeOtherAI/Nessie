@@ -1,10 +1,10 @@
 {
-  "intro": "L’executor collega a Nessie un computer che controlli tu. Installalo con l’account del sistema operativo i cui file e programmi deve usare. Non serve Node.js né un checkout del codice sorgente.",
+  "intro": "Nessie Computer collega a Nessie un computer che controlli tu. Installalo con l’account del sistema operativo i cui file e programmi deve usare. Non serve Node.js né un checkout del codice sorgente.",
   "macos": {
     "heading": "macOS",
     "cli": "La CLI richiede macOS 15 o successivo su Apple Silicon:",
-    "apps": "Per l’app desktop completa di Nessie, o per l’executor autonomo con la sua finestra dei permessi locali:",
-    "choose": "Scegli l’interfaccia che vuoi usare. Esegui un solo supervisore per ogni associazione. Nell’app dell’executor, <strong>Impostazioni → Apri Nessie Executor quando accedo</strong> controlla l’avvio automatico."
+    "apps": "Per l’app desktop completa di Nessie, o per Nessie Computer da solo:",
+    "choose": "Scegli l’interfaccia che vuoi usare. In Nessie Computer, <strong>Impostazioni → Apri Nessie Computer all’accesso</strong> controlla l’avvio automatico."
   },
   "debian": {
     "heading": "Debian e Ubuntu",
@@ -16,32 +16,32 @@
     "services": "I servizi in background su Linux richiedono systemd. I pacchetti includono il runtime; APT o DNF installano Git e tmux come dipendenze."
   },
   "windows": {
-    "heading": "Executor per Windows",
-    "intro": "Installa l’executor autonomo firmato con WinGet:",
-    "open": "Apri <strong>Nessie Executor</strong> dal menu Start o dall’area di notifica. Le nuove connessioni ai team girano con il tuo account Windows con cui hai effettuato l’accesso. Il programma di installazione fornisce anche il supervisore indipendente per l’account di servizio. I programmi terminale interattivi girano solo in una connessione di sessione utente, dove sono disponibili le loro credenziali di accesso."
+    "heading": "Nessie Computer per Windows",
+    "intro": "Installa Nessie Computer firmato con WinGet:",
+    "open": "Apri <strong>Nessie Computer</strong> dal menu Start o dall’area di notifica. I team che colleghi girano con il tuo account Windows con cui hai effettuato l’accesso. I programmi terminale interattivi girano solo nella tua sessione, dove sono disponibili le loro credenziali di accesso."
   },
   "pair": {
     "heading": "Associa un team",
-    "intro": "Esegui la CLI con il tuo account normale, senza sudo:",
-    "ownServer": "Per il tuo server Nessie, sostituisci <code>nessie</code> con il suo URL API HTTPS. Il comando <strong>Aggiungi team</strong> dell’executor desktop avvia lo stesso flusso.",
+    "intro": "In Nessie Computer, scegli <strong>Connetti un team</strong>. Dalla riga di comando, eseguilo con il tuo account normale, senza sudo:",
+    "ownServer": "Per il server Nessie della tua organizzazione, sostituisci <code>nessie</code> con il suo indirizzo API HTTPS; nell’app, scegli <strong>Usa il server Nessie della tua organizzazione</strong>.",
     "steps": [
-      "Copia il codice di otto cifre mostrato sul computer.",
-      "In Nessie, apri <strong>Admin › Computer › Aggiungi un computer</strong>. Incolla il codice, seleziona organizzazione, team e ambito di accesso, e verifica l’impronta.",
-      "Conferma sul computer l’organizzazione e il team dichiarati.",
-      "Controlla che l’executor sia online, verifica le sue capacità in Nessie e concedi l’accesso agli agenti previsti."
+      "Nessie Computer mostra subito un codice di associazione di otto cifre.",
+      "Premi <strong>Apri Nessie per completare</strong>, oppure in Nessie apri <strong>Admin › Computer › Aggiungi un computer</strong> e digita il codice.",
+      "Nessie mostra il nome e il sistema del computer. Premi <strong>Connetti</strong> se è il tuo.",
+      "Controlla che il computer sia online, poi scegli nella sua pagina quali agenti e persone possono usarlo."
     ],
-    "another": "I codici scadono dopo dieci minuti e funzionano una sola volta. Ripeti <code>login</code> o <strong>Aggiungi team</strong> per associare un altro team. Ogni connessione ha la sua chiave della macchina, le sue cartelle, le sue regole sui comandi e il suo servizio di avvio.",
-    "permissions": "Tutti i comandi sono consentiti per impostazione predefinita, fatti salvi i controlli di sicurezza strutturali; la denylist locale prevale sulla allowlist. I permessi su cartelle e comandi sono salvati solo su questo computer e non possono essere modificati tramite Nessie. Nessie controlla quali persone e agenti possono usare la connessione all’interno del suo team. Prima di cambiare i permessi, ferma il daemon locale, poi riavvialo.",
-    "terminal": "Gli agenti possono anche avviare Codex, Gemini, Claude, una shell o qualsiasi altro programma installato in un terminale interattivo su questo computer, nei limiti di queste regole sui comandi; nient’altro è configurato. Questi programmi devono essere già installati e con l’accesso effettuato con lo stesso account, e macOS e Linux richiedono tmux. Un programma terminale ha l’accesso dell’account di sistema, e la sua cartella non è una sandbox. Il comando <code>command.run</code> in sandbox richiede separatamente il <executors>runtime guest</executors>."
+    "another": "I codici scadono dopo dieci minuti e funzionano una sola volta. Scegli di nuovo <strong>Connetti un team</strong>, oppure ripeti <code>login</code>, per collegare un altro team. Ogni team ha la sua chiave del computer, le sue cartelle, le sue regole sui programmi e il suo servizio di avvio.",
+    "permissions": "Un nuovo team può eseguire app di UnlikeOtherAI, Claude Code, Codex e T3 Code; ogni altro programma ti chiede prima sul computer, dove rispondi Consenti una volta, Consenti sempre o Non consentire. Ogni app locale installata sul computer è utilizzabile, a meno che tu non la disattivi. Cartelle, programmi, siti web e app locali si impostano solo su questo computer, in Access, e Nessie non può modificarli. Nessie decide quali persone e agenti del team possono usarlo. Le modifiche valgono subito, senza riavvio.",
+    "terminal": "Gli agenti possono anche avviare Codex, Claude Code, una shell o qualsiasi altro programma installato in un terminale interattivo su questo computer, nei limiti delle regole dei programmi. Questi programmi devono essere già installati e con l’accesso effettuato con lo stesso account, e macOS e Linux richiedono tmux. Un programma terminale ha l’accesso dell’account di sistema, e la sua cartella non è una sandbox. Il comando <code>command.run</code> in sandbox richiede separatamente il <executors>runtime guest</executors>."
   },
   "startup": {
     "heading": "Avvio, stato e aggiornamenti",
-    "autostart": "Il <code>login</code> interattivo attiva l’avvio automatico dopo che confermi l’associazione. Su macOS, un agente launchd avvia quel team quando accedi. Su Linux, un servizio utente systemd e il lingering mantengono la connessione anche dopo il logout e il riavvio.",
-    "foreground": "<code>disable</code> ferma il servizio senza cancellare la sua associazione né i suoi permessi. Per una sessione in primo piano, disattiva prima il suo servizio, poi usa <daemonCommand/>. Le associazioni create con un <code>--state-dir</code> esplicito usano la supervisione in primo piano.",
+    "autostart": "Il comando interattivo <code>login</code> attiva l’avvio automatico dopo che il team è collegato. Su macOS, un agente launchd avvia quel team quando accedi. Su Linux, un servizio utente systemd e il lingering mantengono la connessione anche dopo il logout e il riavvio. <strong>Metti in pausa</strong> ferma l’uso del computer da parte degli agenti finché non riprendi, e resta in pausa dopo i riavvii.",
+    "foreground": "<code>disable</code> ferma il servizio senza rimuovere il team né i suoi permessi. Per una sessione in primo piano, disattiva prima il suo servizio, poi usa <daemonCommand/>. I team collegati con un <code>--state-dir</code> esplicito girano in primo piano.",
     "logs": "I log della CLI su Mac si trovano in <macLog/>. I log su Linux sono disponibili con <linuxLog/>.",
     "upgrade": "Aggiorna con il tuo gestore di pacchetti:",
-    "windowsUpgrade": "Su Windows usa <wingetUpgrade/>. Dopo l’aggiornamento riavvia ogni servizio della CLI con <code>disable</code> seguito da <code>enable</code>. Le chiavi di associazione della CLI e i permessi locali si trovano in <stateDir/>. Le app desktop conservano il loro stato nella cartella dei dati dell’applicazione dell’account. Entrambi sono fuori dal pacchetto installato, quindi gli aggiornamenti li conservano.",
-    "remove": "Per rimuovere il software, disattiva ogni servizio della CLI oppure disattiva l’impostazione di accesso dell’app ed esci, poi disinstalla con lo stesso gestore di pacchetti. Disinstallando si conserva lo stato di associazione. <strong>Disconnetti</strong> o <strong>Elimina</strong> l’executor in Nessie per revocare l’accesso; eliminare i soli file locali non revoca il record sul server.",
+    "windowsUpgrade": "Su Windows, usa <wingetUpgrade/>. Dopo l’aggiornamento riavvia ogni servizio della CLI con <code>disable</code> seguito da <code>enable</code>. Le chiavi del computer della CLI e i permessi locali si trovano in <stateDir/>. Le app desktop conservano il loro stato nella cartella dei dati dell’applicazione dell’account. Entrambi sono fuori dal pacchetto installato, quindi gli aggiornamenti li conservano.",
+    "remove": "Per rimuovere il software, disattiva ogni servizio della CLI oppure disattiva l’impostazione di accesso dell’app ed esci, poi disinstalla con lo stesso gestore di pacchetti. Disinstallando si conserva lo stato locale della connessione. <strong>Disconnetti</strong> o <strong>Elimina</strong> il computer in Nessie per revocare l’accesso; eliminare i soli file locali non revoca il record sul server.",
     "details": "Per i dettagli di configurazione locale, vedi <executors>controlli locali</executors>."
   }
 }

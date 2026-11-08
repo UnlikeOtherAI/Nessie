@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "API nedir",
-    "oneApi": "Nessie’nin tek bir HTTP API’si vardır. Yönetici web uygulaması, macOS ve iOS istemcileri ile uzak executor daemon’ı bunun sıradan istemcileridir ve yapabildikleri hiçbir şeye başka bir yoldan erişilemez. Fastify sunucusu üzerinde çalışan bir JSON API’dir, GraphQL değildir ve ayrı bir “genel” alt kümesi yoktur: kendi betiklerinizin çağırdığı yüzey, ürünün çağırdığı yüzeydir.",
+    "oneApi": "Nessie’nin tek bir HTTP API’si vardır. Yönetici web uygulaması, macOS ve iOS istemcileri ile Nessie Computer bunun sıradan istemcileridir ve yapabildikleri hiçbir şeye başka bir yoldan erişilemez. Fastify sunucusu üzerinde çalışan bir JSON API’dir; GraphQL değildir ve ayrı bir “genel” alt kümesi yoktur: kendi betiklerinizin çağırdığı yüzey, ürünün çağırdığı yüzeydir.",
     "versioning": "Yolda bir sürüm bölümü yoktur. Gelen MCP uç noktası <code>POST /mcp</code> ve birkaç <code>/.well-known/</code> keşif belgesi dışında her rota <code>/api</code> altında yer alır. Uyumluluk yalnızca alan eklenerek sağlanır; bu nedenle tanımadığı alanları yok sayan bir istemci çalışmaya devam eder."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Maliyet ve kullanım"
       },
       "executors": {
-        "covers": "Ajanların üzerinde çalıştığı makineler, ortamları ve daemon eşleştirme kanalı.",
-        "family": "Executor’lar"
+        "covers": "Ajanların üzerinde çalıştığı bilgisayarlar, bunların ortamları ve Nessie Computer’ın üzerinden bağlandığı kanal.",
+        "family": "Bilgisayarlar"
       },
       "health": {
         "covers": "Canlılık ve hazırlık, ikisi de herkese açık. <code>/api/health/ready</code> ayrıca veritabanını denetler.",
@@ -151,7 +151,7 @@
         "family": "Projeler ve panolar"
       },
       "runs": {
-        "covers": "Canlı ajan çalışmaları: iptal etme, devam ettirme, yeniden başlatma, bir executor’a bağlama.",
+        "covers": "Canlı ajan çalışmaları: iptal etme, devam ettirme, yeniden başlatma, bir bilgisayara bağlama.",
         "family": "Çalışmalar"
       },
       "search": {

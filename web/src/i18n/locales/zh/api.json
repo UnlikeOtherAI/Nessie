@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "API 是什么",
-    "oneApi": "Nessie 只有一套 HTTP API。管理后台网页应用、macOS 和 iOS 客户端以及远程执行器守护进程，都只是它的普通客户端，它们能做的任何事情也只能通过这套 API 完成。它是运行在 Fastify 服务器上的 JSON API，不是 GraphQL，也没有单独划出的“公开”子集：你自己的脚本调用的接口，就是产品本身调用的接口。",
+    "oneApi": "Nessie 只有一套 HTTP API。管理后台网页应用、macOS 和 iOS 客户端以及 Nessie Computer，都只是它的普通客户端，它们能做的任何事情也只能通过这套 API 完成。它是运行在 Fastify 服务器上的 JSON API，不是 GraphQL，也没有单独划出的“公开”子集：你自己的脚本调用的接口，就是产品本身调用的接口。",
     "versioning": "路径中没有版本段。所有路由都位于 <code>/api</code> 之下，入站 MCP 端点 <code>POST /mcp</code> 和少数 <code>/.well-known/</code> 发现文档除外。兼容性通过只增加字段来保证，因此忽略自己无法识别的字段的客户端仍可正常工作。"
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "成本与用量"
       },
       "executors": {
-        "covers": "智能体工作所在的机器、它们的运行环境，以及守护进程的配对通道。",
-        "family": "执行器"
+        "covers": "智能体工作所在的电脑、它们的运行环境，以及 Nessie Computer 连接所经过的通道。",
+        "family": "电脑"
       },
       "health": {
         "covers": "存活与就绪检查，均为公开接口。<code>/api/health/ready</code> 还会检查数据库。",
@@ -151,7 +151,7 @@
         "family": "项目与看板"
       },
       "runs": {
-        "covers": "正在运行的智能体任务：取消、继续、重启、绑定到执行器。",
+        "covers": "正在运行的智能体任务：取消、继续、重启、绑定到电脑。",
         "family": "运行"
       },
       "search": {

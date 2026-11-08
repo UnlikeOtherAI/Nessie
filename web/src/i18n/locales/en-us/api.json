@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "What the API is",
-    "oneApi": "Nessie has one HTTP API. The admin web app, the macOS and iOS clients and the remote executor daemon are all ordinary clients of it, and nothing they can do is reachable any other way. It is a JSON API over a Fastify server, it is not GraphQL, and it has no separate “public” subset: the surface your own scripts call is the surface the product calls.",
+    "oneApi": "Nessie has one HTTP API. The admin web app, the macOS and iOS clients and Nessie Computer are all ordinary clients of it, and nothing they can do is reachable any other way. It is a JSON API over a Fastify server, it is not GraphQL, and it has no separate “public” subset: the surface your own scripts call is the surface the product calls.",
     "versioning": "There is no version segment in the path. Every route lives under <code>/api</code>, except the inbound MCP endpoint at <code>POST /mcp</code> and a handful of <code>/.well-known/</code> discovery documents. Compatibility is managed by only ever adding fields, so a client that ignores what it does not recognize keeps working."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Cost and usage"
       },
       "executors": {
-        "covers": "The machines agents work on, their environments, and the daemon pairing channel.",
-        "family": "Executors"
+        "covers": "The computers agents work on, their environments, and the channel Nessie Computer connects through.",
+        "family": "Computers"
       },
       "health": {
         "covers": "Liveness and readiness, both public. <code>/api/health/ready</code> also checks the database.",
@@ -151,7 +151,7 @@
         "family": "Projects and boards"
       },
       "runs": {
-        "covers": "Live agent runs: cancel, continue, restart, bind to an executor.",
+        "covers": "Live agent runs: cancel, continue, restart, bind to a computer.",
         "family": "Runs"
       },
       "search": {

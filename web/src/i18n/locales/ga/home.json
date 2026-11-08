@@ -336,7 +336,7 @@
       "host": { "label": "óstach", "value": "Docker Compose nó Terraform", "detail": "PostgreSQL 17 le pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Comharthaí Bearer, an API céanna a úsáideann na haipeanna" },
       "mcp": { "label": "mcp", "value": "Naisc MCP", "detail": "Péireáil Claude Code nó Codex chun oibriú mar thusa" },
-      "executors": { "label": "executors", "value": "Executors cianda", "detail": "Meaisíní macOS, Linux agus Windows" },
+      "executors": { "label": "ríomhairí", "value": "Nessie Computer", "detail": "Meaisíní macOS, Linux agus Windows" },
       "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Do bhonneagar, do shonraí" }
     }
   },

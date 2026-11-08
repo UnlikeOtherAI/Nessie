@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dať agentovi nástroj",
-      "projection": "Pripojenie servera nikomu nedáva jeho nástroje. Pri inštalácii inštancie Nessie ju preskúma a každý nástroj, ktorý ohlási, premietne do registra nástrojov. Ten administrácia zobrazuje na <code>/admin/advanced/tools</code> — vstavané nástroje, nástroje MCP, nástroje balíkov a nástroje executora v jednom zozname, každý so svojím zdrojom a stavom.",
+      "projection": "Pripojenie servera nikomu nedáva jeho nástroje. Pri inštalácii inštancie Nessie ju preskúma a každý nástroj, ktorý ohlási, premietne do registra nástrojov. Ten administrácia zobrazuje na <code>/admin/advanced/tools</code> — vstavané nástroje, nástroje MCP, nástroje balíkov a nástroje počítačov v jednom zozname, každý so svojím zdrojom a stavom.",
       "status": "Premietnutý nástroj má jeden z troch stavov: <code>active</code>, <code>pending_review</code> alebo <code>disabled</code>. Nástroje zo zdieľanej inštalácie prídu ako <code>pending_review</code> a na tej stránke ich musí niekto schváliť skôr, než ich agent uvidí. Nástroje z vašej vlastnej inštalácie v rozsahu <code>user</code> sú aktívne hneď, pretože jediná exponovaná osoba ste vy. Kontrola sa opakuje a nie je jednorazový obrad: ak neskoršia kontrola zistí, že sa popis alebo schéma nástroja posunula, nástroj sa vráti do stavu <code>pending_review</code> a prestane sa ponúkať, kým sa na zmenu niekto nepozrie.",
       "whoMayCall": "O tom, ktorí agenti smú aktívny nástroj volať, sa rozhoduje dvoma spôsobmi:",
       "callItems": [

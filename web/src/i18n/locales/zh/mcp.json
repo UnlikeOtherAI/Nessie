@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "为智能体授予工具",
-      "projection": "连接服务器并不会把它的工具交给任何人。安装实例时，Nessie 会对其进行探测，并把它宣布的每个工具投射到工具注册表中。管理后台的 <code>/admin/advanced/tools</code> 页面展示的正是这份注册表：内置工具、MCP 工具、捆绑工具和执行器工具统一列在一起，每个工具都标明了来源和状态。",
+      "projection": "连接服务器并不会把它的工具交给任何人。安装实例时，Nessie 会对其进行探测，并把它宣布的每个工具投射到工具注册表中。管理后台的 <code>/admin/advanced/tools</code> 页面展示的正是这份注册表：内置工具、MCP 工具、捆绑工具和电脑工具统一列在一起，每个工具都标明了来源和状态。",
       "status": "被投射的工具有三种状态之一：<code>active</code>（可用）、<code>pending_review</code>（待审核）或 <code>disabled</code>（已停用）。来自共享范围安装的工具会以 <code>pending_review</code> 状态出现，必须先在该页面审核通过，智能体才能看到它们；来自你自己 <code>user</code> 范围安装的工具则会直接变为可用状态，因为唯一会暴露的人就是你自己。审核是持续进行的，而不是一次性的仪式：如果之后的探测发现某个工具的描述或 Schema 发生了漂移，它会回到 <code>pending_review</code>，在有人审阅该变更之前不再提供。",
       "whoMayCall": "此后，哪些智能体可以调用一个可用的工具，由以下两种方式之一决定：",
       "callItems": [

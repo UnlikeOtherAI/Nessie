@@ -102,7 +102,7 @@
       "installation": "Instalare",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Executori la distanță"
+      "executors": "Nessie Computer"
     },
     "why": {
       "title": "De ce Nessie",
@@ -164,13 +164,13 @@
       "summary": "Conectați Nessie la serverele MCP și asociați un agent extern, ca să poată lucra în Nessie în numele dvs."
     },
     "executors": {
-      "navLabel": "Executori la distanță",
-      "title": "Executori la distanță",
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
       "summary": "Oferiți unui agent un calculator real cu care să lucreze, pe Linux, macOS sau Windows."
     },
     "executorSetup": {
-      "navLabel": "Instalați un executor",
-      "title": "Configurați un executor la distanță",
+      "navLabel": "Instalați Nessie Computer",
+      "title": "Configurați Nessie Computer",
       "summary": "Instalați, asociați și gestionați un calculator care lucrează cu agenții Nessie."
     },
     "eu": {

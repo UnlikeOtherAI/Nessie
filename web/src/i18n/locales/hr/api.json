@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Što je API",
-    "oneApi": "Nessie ima jedan HTTP API. Web aplikacija za administraciju, klijenti za macOS i iOS te udaljeni executor daemon obični su klijenti tog API-ja, a ništa što oni mogu raditi nije dostupno na drugi način. Riječ je o JSON API-ju nad Fastify poslužiteljem, nije to GraphQL i nema zaseban „javni“ podskup: površina koju pozivaju vaše vlastite skripte jednaka je površini koju poziva sam proizvod.",
+    "oneApi": "Nessie ima jedan HTTP API. Web aplikacija za administraciju, klijenti za macOS i iOS te Nessie Computer obični su klijenti tog API-ja, a ništa što oni mogu raditi nije dostupno na drugi način. Riječ je o JSON API-ju nad Fastify poslužiteljem, nije to GraphQL i nema zaseban „javni“ podskup: površina koju pozivaju vaše vlastite skripte jednaka je površini koju poziva sam proizvod.",
     "versioning": "U putanji nema segmenta verzije. Sve rute nalaze se pod <code>/api</code>, osim ulaznog MCP endpointa na <code>POST /mcp</code> i nekoliko dokumenata za otkrivanje pod <code>/.well-known/</code>. Kompatibilnost se održava tako da se polja samo dodaju, pa klijent koji ignorira ono što ne prepoznaje nastavlja raditi."
   },
   "baseUrl": {
@@ -127,8 +127,8 @@
         "family": "Troškovi i potrošnja"
       },
       "executors": {
-        "covers": "Računala na kojima agenti rade, njihova okruženja i kanal za povezivanje daemona.",
-        "family": "Executori"
+        "covers": "Računala na kojima agenti rade, njihova okruženja i kanal preko kojeg se Nessie Computer povezuje.",
+        "family": "Računala"
       },
       "health": {
         "covers": "Živost i spremnost, obje javne. <code>/api/health/ready</code> također provjerava bazu podataka.",
@@ -151,7 +151,7 @@
         "family": "Projekti i ploče"
       },
       "runs": {
-        "covers": "Aktivna izvođenja agenata: otkaži, nastavi, ponovno pokreni, veži za executor.",
+        "covers": "Aktivna izvođenja agenata: otkaži, nastavi, ponovno pokreni, veži za računalo.",
         "family": "Izvođenja"
       },
       "search": {

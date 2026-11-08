@@ -389,8 +389,8 @@
         "detail": "Claude Code나 Codex를 연결해 나처럼 일하게 합니다"
       },
       "executors": {
-        "label": "executors",
-        "value": "원격 실행기",
+        "label": "컴퓨터",
+        "value": "Nessie Computer",
         "detail": "macOS, Linux, Windows 컴퓨터"
       },
       "data": {
