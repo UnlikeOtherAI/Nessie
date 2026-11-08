@@ -2,9 +2,26 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { PDFDocument, PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
+import { canonicalExecutorJson } from '@nessie/schemas'
 import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError,
-  FinanceNativeRenderInputSchema, renderFinanceNativeDocument, renderFinanceNativePrintable,
-  type FinanceNativeRenderInput } from '../src/services/finance-native-render/index.js'
+  FinanceNativeRenderLayoutSchema as FinanceNativeRenderInputSchema,
+  type FinanceNativeRenderLayout as FinanceNativeRenderInput } from '../src/services/finance-native-render/contract.js'
+import { readFinanceNativeRenderLayout } from '../src/services/finance-native-render/validate.js'
+import { financeRenderBlocks } from '../src/services/finance-native-render/content.js'
+import { financeNativePrintable, financeRenderSha256 } from '../src/services/finance-native-render/printable.js'
+import { financeNativePdf } from '../src/services/finance-native-render/pdf.js'
+
+// Layout-only regressions exercise unsupported synthetic money/markup shapes too.
+// Full legal-source admission is covered separately in finance-native-render-source.test.ts.
+function renderFinanceNativePrintable(raw: FinanceNativeRenderInput) {
+  const input = readFinanceNativeRenderLayout(raw)
+  return { inputHash: financeRenderSha256(FINANCE_NATIVE_RENDER_VERSION + '\n' + canonicalExecutorJson(input)),
+    printable: financeNativePrintable(input, financeRenderBlocks(input)) }
+}
+async function renderFinanceNativeDocument(raw: FinanceNativeRenderInput) {
+  const input = readFinanceNativeRenderLayout(raw)
+  return { ...renderFinanceNativePrintable(input), pdf: await financeNativePdf(input, financeRenderBlocks(input)) }
+}
 
 const id = (value: number) => '10000000-0000-4000-8000-' + String(value).padStart(12, '0')
 const field = <T>(value: T) => ({ value, source: { kind: 'entered' as const } })
@@ -41,6 +58,8 @@ function invoice(locale: FinanceNativeRenderInput['locale'] = 'en-GB'): FinanceN
         taxComponents: [{ componentId: 'vat', amount: '21.00' }], grossAmount: '121.00' }],
       netAmount: '100.00', taxAmount: '21.00', grossAmount: '121.00' },
     acceptedText: { title: null, statements: ['Syntetická ukázka, nikoli daňové posouzení.'] },
+    issuerCommercial: { issuerContact: 'accounts@synthetic.invalid',
+      czechRegisterEntry: 'Městský soud v Praze, oddíl C, vložka SYN-123' },
     correction: null,
   }
 }
@@ -53,7 +72,7 @@ function credit(): FinanceNativeRenderInput {
   netAmount: '10.00', taxAmount: '2.10', grossAmount: '12.10' }
   value.correction = { original: { documentId: id(4), documentVersion: 1, number: 'SYN-2026-001',
     issueDate: '2026-11-08', issuer: value.issuer.reference, accepted: original },
-  reason: 'Syntetická částečná oprava ceny.',
+  eventDate: '2026-11-07', reason: 'Syntetická částečná oprava ceny.',
   lines: [{ creditLineId: 'line-1', originalLineId: 'line-1' }] }
   return value
 }
@@ -150,7 +169,7 @@ test('real Czech PDF preserves Unicode, exact amounts, dates and document partic
     assert.ok(inspected.text.includes(expected), expected)
   }
   for (const internal of ['finance-line-half-up-v1', 'finance-currencies-v1', 'synthetic-cz-fixture',
-    'line-1', 'finance-native-document-v1']) assert.equal(inspected.text.includes(internal), false, internal)
+    'line-1', 'finance-native-document-v2']) assert.equal(inspected.text.includes(internal), false, internal)
   assert.equal(inspected.pdf.getAuthor(), '')
   assert.equal(inspected.pdf.getCreationDate()?.toISOString(), '2026-11-08T00:00:00.000Z')
   assert.equal(result.pdf.pageCount, inspected.pdf.getPageCount())

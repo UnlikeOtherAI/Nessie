@@ -1,5 +1,5 @@
 import type { FinanceDraftContent } from '@nessie/schemas'
-import { FinanceNativeRenderError, type FinanceNativeRenderInput } from './contract.js'
+import { FinanceNativeRenderError, type FinanceNativeRenderLayout } from './contract.js'
 
 export type FinanceRenderBlock = { kind: 'title' | 'heading' | 'paragraph' | 'note'; text: string }
   | { kind: 'table'; headers: string[]; widths: number[]; rows: string[][] }
@@ -8,7 +8,7 @@ const words = {
     payer: 'Payer', location: 'Service location', contact: 'Delivery contact', issueDate: 'Issue date',
     supplyDate: 'Supply date', taxPointDate: 'Tax point', dueDate: 'Due date', lines: 'Lines',
     description: 'Description', net: 'Net', gross: 'Total', quantity: 'Quantity', unit: 'Unit price',
-    discount: 'Discount', originalQuantity: 'Original quantity', creditGross: 'Total reduction', basis: 'Tax basis', inclusive: 'Inclusive', exclusive: 'Exclusive', none: 'No tax',
+    discount: 'Discount', correctionEvent: 'Correction event date', originalQuantity: 'Original quantity', creditGross: 'Total reduction', basis: 'Tax basis', inclusive: 'Inclusive', exclusive: 'Exclusive', none: 'No tax',
     taxes: 'Tax components', line: 'Line', component: 'Component', rate: 'Rate', tax: 'Tax',
     totals: 'Totals', terms: 'Terms', original: 'Original invoice', reason: 'Correction reason',
     originalNet: 'Original net', creditNet: 'Credited net', originalTax: 'Original tax', creditTax: 'Credited tax',
@@ -19,7 +19,7 @@ const words = {
     payer: 'Plátce', location: 'Místo plnění', contact: 'Kontakt pro doručení', issueDate: 'Datum vystavení',
     supplyDate: 'Datum plnění', taxPointDate: 'Datum daňového plnění', dueDate: 'Datum splatnosti', lines: 'Položky',
     description: 'Popis', net: 'Základ', gross: 'Celkem', quantity: 'Množství', unit: 'Jednotková cena',
-    discount: 'Sleva', originalQuantity: 'Původní množství', creditGross: 'Celkové snížení', basis: 'Režim daně', inclusive: 'Včetně daně', exclusive: 'Bez daně', none: 'Daň se neuplatňuje',
+    discount: 'Sleva', correctionEvent: 'Datum rozhodné skutečnosti pro opravu', originalQuantity: 'Původní množství', creditGross: 'Celkové snížení', basis: 'Režim daně', inclusive: 'Včetně daně', exclusive: 'Bez daně', none: 'Daň se neuplatňuje',
     taxes: 'Složky daně', line: 'Položka', component: 'Složka', rate: 'Sazba', tax: 'Daň',
     totals: 'Součty', terms: 'Podmínky', original: 'Původní faktura', reason: 'Důvod opravy',
     originalNet: 'Původní základ', creditNet: 'Snížení základu', originalTax: 'Původní daň', creditTax: 'Snížení daně',
@@ -37,7 +37,7 @@ export function financeRenderText(value: string): string {
   if (/\p{Mark}/u.test(normalized)) throw new FinanceNativeRenderError('unsupported_glyph')
   return normalized
 }
-export function financeRenderDate(value: string, locale: FinanceNativeRenderInput['locale']): string {
+export function financeRenderDate(value: string, locale: FinanceNativeRenderLayout['locale']): string {
   const [year, month, day] = value.split('-')
   return locale === 'cs-CZ' ? day + '. ' + month + '. ' + year : day + '/' + month + '/' + year
 }
@@ -51,7 +51,7 @@ function commercialText(value: Commercial): string {
 }
 
 /** A layout tree, not another commercial domain model. Only document allowlisted values enter it. */
-export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRenderBlock[] {
+export function financeRenderBlocks(input: FinanceNativeRenderLayout): FinanceRenderBlock[] {
   const w = words[input.locale]
   const amount = (value: string) => value + ' ' + input.accepted.currency
   const date = (value: string) => financeRenderDate(value, input.locale)
@@ -65,6 +65,7 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
   const address = business.postalAddress
   const issuerText = [business.legalName, ...(address?.lines ?? []), address?.locality, address?.region,
     address?.postalCode, address?.countryCode, ...business.registrations.map(item => item.scheme + ': ' + item.value),
+    input.issuerCommercial.issuerContact, input.issuerCommercial.czechRegisterEntry,
     ...business.taxRegistrations.map(item => item.scheme + ': ' + item.value)].filter(Boolean).join('\n')
   blocks.push({ kind: 'table', widths: [257.5, 257.5], headers: [w.issuer, w.billTo],
     rows: [[issuerText, commercialText(input.content.billTo.commercial)]] })
@@ -118,6 +119,7 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
     text('paragraph', original.number + '\n' + w.issueDate + ': ' + date(original.issueDate)
       + '\n' + w.originalTotal + ': '
       + amount(original.accepted.grossAmount))
+    text('paragraph', w.correctionEvent + ': ' + date(correction.eventDate))
     text('heading', w.reason)
     text('paragraph', correction.reason)
     const originals = new Map(original.accepted.lines.map(line => [line.lineId, line]))
