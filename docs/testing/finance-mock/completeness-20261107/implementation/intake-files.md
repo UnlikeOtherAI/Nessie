@@ -133,6 +133,18 @@ no unrelated dependency build is needed.
   receipts; a stale harness expectation was corrected to the purchase's actual
   Needs review status rather than forcing it Ready.
 
+Final expanded acceptance ran at clean pushed revision
+`bf5498e6c22b503c2ccc2d02c78363e307bbe776`: **66 After captures**, **32 Before
+captures** from the immutable base, and **12 byte-verified downloads** across
+1280/390 pixels. Both manifests record `dirty: false`. All 32 Before images
+have matching After pairs; 34 After images describe newly reachable selected-file
+or recovery states without a prior equivalent. Runtime errors and Finance API
+requests were zero. Final screenshot inspection included the phone file picker,
+replacement error, receipt source, evidence draft, missing page, and desktop/phone
+credit-note and cold-link recovery. The owned browser/server stopped; neither
+6660 nor 6661 had a listener at the final checkpoint. This report-only update
+does not change the exercised product or journey.
+
 Evidence root, outside Git:
 `D:\BuildArtifacts\nessie\finance-completeness-20261107\implementation\intake-files`.
 `before/results.json` records the exact base loaded read-only through Git/Vite;
