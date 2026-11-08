@@ -277,4 +277,9 @@ try {
     JSON.stringify({ error: String(error), requests: fixture.requests }, null, 2),
   )
   throw error
-} finally { await documentContext?.close(); await publicContext?.close(); await context?.close(); await fixture.close() }
+} finally {
+  await documentContext?.close()
+  await publicContext?.close()
+  await context?.close()
+  await fixture.close()
+}
