@@ -1,9 +1,10 @@
 # Finance home and Retail consumers
 
-Implementation is pushed. Final ordinary-entry browser acceptance and its
-actual-base/final screenshot index are still in progress; they are not claimed
-as passing in this checkpoint. The coordinator owns `delivery.md`, the unified
-PR, integration checks and the new source/Czech/UK accountant reviews.
+Home/Retail consumer implementation and focused acceptance are complete. C01-002–008
+are implemented and verified; C01-001 and C01-009 retain and verify foundation
+fixes. Shared L01 chrome/compact-control finishing remains open with its owners.
+The coordinator owns `delivery.md`, the unified PR, integration checks and the
+new source/Czech/UK accountant reviews.
 
 ## Checkout and boundary
 
@@ -14,7 +15,7 @@ PR, integration checks and the new source/Czech/UK accountant reviews.
 - Maxis / Windows, Node 24.19.0, pnpm 10.22.0. Own frozen installation and
   initialized executor; no borrowed/junctioned dependencies or build output.
   Initial load was 13%, with about 13 GiB free RAM; later checks showed
-  13–14 GiB free. Heavy checks acquire `Local\NessieFinanceVerification`,
+  13–17 GiB free. Heavy checks acquire `Local\NessieFinanceVerification`,
   report waits at intervals of at most 60 seconds and release in `finally`.
 - Read AGENTS, UI design, Unslop, navigation/overlays/native-shell, testing,
   Finance, completeness/delivery/ownership, foundation integration and the
@@ -92,11 +93,11 @@ Authored Retail booleans are derived visibility output, never commit authority.
 ## Exact finding disposition
 
 These are scoped implementation dispositions, not edits to the root delivery
-ledger. Browser acceptance remains pending at this checkpoint.
+ledger. The final receipts below cover both desktop and phone acceptance.
 
 | Prior ID | Disposition |
 | --- | --- |
-| C01-001; 03-001/002 | Foundation retained: canonical invoice rows already use `invoiceHome`, `invoiceTotals` and `settlements`. New unit checks prove design/remainder draft routes and credited zero debt. No replacement invoice projection was added. |
+| C01-001; 03-001/002 | Foundation retained: canonical invoice rows already use `invoiceHome`, `invoiceTotals` and `settlements`. Unit checks prove design/remainder draft routes and credited zero debt; ordinary browser Clients readback verifies the retained design route and credit. No replacement invoice projection was added. |
 | C01-002; 01-003 | Implemented: typed origin, existing validated commit/discard, unrelated drafts preserved, invalid Save stays with the target. The base ordinary receipt leave dialog already saves before the authored switch page; that narrow foundation fix is retained, not recounted as missing. |
 | C01-003; 01-003 | Implemented: Offline total/category and invoice fields consume the originating draft. Retry validates it; Keep/Back returns the same pending values. A contextless Offline route offers recovery without inventing a receipt. |
 | C01-004; L01-002/004 | Implemented data behavior for all eight choices, saved versus draft selection, Save/Cancel/Back and draft Restore default. Each choice controls its actual rendered decision/chart. Shared compact Dialog finishing remains the sibling's scope. |
@@ -104,9 +105,9 @@ ledger. Browser acceptance remains pending at this checkpoint.
 | C01-006; L01-005/006 Retail accounts | Implemented: consumed/validated name, currency/opening balance, retained account identity, ordinary list/detail and scoped Cancel. Multiple accounts do not collapse into a boolean. |
 | C01-007 | Implemented: EUR/CZK preference consumption and saved readback, draft Cancel, defaults for new records and preserved original denominations. |
 | C01-008; L01-005/006 Retail receipts | Implemented: exact selected source, existing file validation, manual financial review, actual original/view/download, stable Ready/list/Back and no cash posting. Empty/invalid input cannot reach Ready. |
-| C01-009; 01-008 restricted page-two part; L01-008 | Foundation retained: unavailable bytes have Previous/Return, no fake successful download, no edit doorway and restricted origin. No source/viewer module was duplicated. New unit regression passes; browser recheck is pending. |
+| C01-009; 01-008 restricted page-two part; L01-008 | Foundation retained: unavailable bytes have Previous/Return, no fake successful download, no edit doorway and restricted origin. No source/viewer module was duplicated. Unit regression and the final restricted browser return pass. |
 | L01-001 | Existing copy/source cleanup retained. New controls/errors/help have all seven locales. Existing Finance copy/chrome sweep remains with its sibling. |
-| L01-002 | Home uses the existing shared report/chart and stat/record primitives, with current values and explicit partial-conversion guidance. Final pixels await browser inspection. |
+| L01-002 | Home uses the existing shared report/chart and stat/record primitives, with current values and explicit partial-conversion guidance. Desktop/phone home and chart captures were inspected; final integrated shared presentation remains open. |
 | L01-003 | Existing scoped menu/navigation model retained; flat authored-menu finishing remains Finance chrome ownership. |
 | L01-004 | Semantic Save/Cancel/recovery boundaries implemented. No parallel Dialog framework; compact route host remains sibling-owned. |
 | L01-005 | New fields/actions reuse the current renderer's FormField/Input/Select/Checkbox/FormActions; shared-control geometry remains sibling-owned. |
@@ -143,6 +144,8 @@ Preserve these alongside the six sibling tranches:
     `saveFailure=once` fixture interception. It retains edits through the
     supported leave-keep command and opens the existing Offline route.
     Ordinary product sources contain no failure flag or network simulation.
+13. `docs/testing/focused-gates.md` and `docs/testing/finance-mock.md`: scoped
+    browser-gate signpost and current record/original-byte behavior.
 
 The new cohesive files are `home-{model,record,projection,recovery}.ts`,
 `retail-{record,projection,route}.ts`,
@@ -151,43 +154,144 @@ The new cohesive files are `home-{model,record,projection,recovery}.ts`,
 No generated inventory, historical probe, cash movement/allocation policy,
 supplier identity, global language control or root delivery ledger is edited.
 
-## Verification checkpoint and remaining work
+## Final verification and evidence
 
-- Focused Turbo `test:finance-session --filter=@nessie/admin`: **160 passed**,
-  no failures/skips. Exported dummy `DATABASE_URL`; unit-only, no DB coverage.
-- Focused model/transition/projection/chart TypeScript graph passed earlier;
-  final graph replay after route additions is pending the shared mutex.
-- Seven-language translations, navigation classification and its seven tests,
-  and 547 desktop / 547 phone source parity passed. Final rerun after the two
-  declared Retail query keys is pending.
-- Focused changed-source/test ESLint passed before the last small changes;
-  final replay is in progress. Full admin typecheck/build and native work are
-  outside this focused checkpoint and have not run.
-- Local headless Chrome uses checked-free 6677, this checkout's source aliases,
-  the actual shell entry, and 1280×900 / 390×900. Server health and `@vite/client`
-  are checked on every start. Browser/server close in `finally`.
-- Exact-base screenshots load product modules/catalogs/Page/surface through
-  `git show c5fc2af6…`; no checkout is switched or written. Initial attempts
-  exposed fixture timing/doorway assumptions and are diagnostic, not acceptance.
-  Completed base/final receipt counts, actual revision/tree, image hashes and
-  visually inspected final states will be recorded after the queued replay.
-- Evidence root, outside Git:
-  `D:\BuildArtifacts\nessie\finance-completeness-20261107\dependent\home-retail`.
-  Unchanged Clients/read-only pages receive flow observations, not new PR images.
+Product/test revision exercised: `2cdc233eaa0d7a20bd2c2e81e9374e08246f486c`.
+Exercised Git tree: `cb73fc3419cb1903d9486631a366b6450098cc2b`. Both final browser receipts record a
+clean checkout. The subsequent handoff commit changes documentation only;
+product, fixture, tests and catalogs remain identical to this exercised revision.
+Its exact commit and final tree are returned to the coordinator separately.
 
-Security/architecture self-review: canonical domain selectors and commands own
-money and drafts. No natural-language string matching, financial network call,
-identity duplication or permission mutation is introduced. User-entered names
-render as React text. Original downloads use captured team context; retirement
-stops pending selections/viewers through the existing fences.
+Environment: Maxis / Windows, Node 24.19.0, pnpm 10.22.0, installed Google Chrome
+headless, Nessie theme, 1280×900 and 390×900. Checked-free port 6677 served this
+checkout's real shell entry fixture. Every server start verified HTTP 200 and
+`@vite/client`. Heavy browser/compiler jobs used the named mutex and a 5 GiB
+Node heap, released in `finally`. Browser/server closed; final port check found
+zero listeners. No ChatterBox, native, API/worker/database or provider ran.
 
-Brief/no-extra-UI self-review: all eight authored choices are consumed; existing
-menus, routes, Help/global assistant, WebMCP, shared forms, charts, record rows
-and attachment/download contracts are reused. There is no customer catalog,
-reset, mock/prototype/sample announcement, extra menu or backend-success claim.
+- Focused Turbo `test:finance-session --filter=@nessie/admin`: **161 passed**,
+  no failures/skips, including **15 home/Retail cases**. Exported dummy
+  `DATABASE_URL`; this gate is unit-only and establishes no DB coverage.
+- Strict focused TypeScript home/Retail/model/transition/projection/chart graph,
+  including the new test and both responsive inventories: passed. Full admin
+  typecheck/build and native work were not run.
+- Changed-source/test ESLint, seven-language translations, navigation
+  classification and all seven navigation tests, and source parity for
+  547 desktop + 547 phone screens: passed. Logs are in the evidence root.
+- Exact-base browser run: **56 recorded states/flows** at
+  `c5fc2af6b179c8a5b9fb133a84190bf7686bae1f`, tree
+  `376be19f9d36955630eed42e1b157372e87124ef`.
+- Final browser run: **82 recorded states/flows**, zero page errors,
+  zero Finance API requests and no document overflow. Screens settle after the
+  inventory loading status, fonts and layout frames before capture. The evidence
+  index rejects loading-text captures. Initial diagnostic attempts are excluded.
 
-Outstanding: finish this tranche's browser acceptance/evidence and final checks;
-integrate the sibling cash/supplier/filter/compact-control/chrome scopes; rerun
-integrated source and Czech/UK accountant reviews and the unified PR gates.
-This tab-local frontend work establishes no live SSO, native/provider operation,
-durable financial persistence or statutory/accountant readiness.
+Actual ordinary flows: real shell Finance entry; saved/reopened choices for all
+eight overview options; Cancel and draft Restore default; receipt Save/switch,
+invalid Save, Keep and Discard; receipt Offline invalid Retry/Keep/save; invoice
+Save/switch and saved £570 readback; invoice Offline invalid Retry and corrected
+£576 saved readback; Clients' £540 design draft/reopen and credited remaining
+debt; Ready removing OfficeLab from home attention; completed reconciliation
+reducing its count to zero; existing-payment allocations reducing customer debt
+to £0.00 without new cash; exact 0.90 EUR→GBP correction removing the stale
+home exclusion; Retail EUR setup, saved CZK change and Cancel; invalid and saved
+Shop float/GBP/−£12.34 account through the ordinary menu; empty capture rejection;
+actual PNG selection, required receipt fields, original viewer/download, Ready,
+list reopen and Back; restricted missing-byte page-two return; and the existing
+selected-team retirement boundary for home choices and Retail receipt/viewer.
+
+The picker fixture is a **68-byte PNG**, not a claimed PDF, scan or extraction.
+Both browser widths downloaded `shop-selected.png` and compared the exact bytes:
+SHA-256 `3fd24bcfdb17a6027c5f3ed896d17a020d6ff9d9e4d06362461a9b44b6ac1b52`.
+Unit checks additionally cover independent receipt/invoice drafts, exact minor
+units, one commit per account/capture editor, preserved original currencies,
+explicit route identities/retired IDs, derived-state rejection and the phone
+invoice recovery field regression caught by browser verification.
+
+Evidence root, outside Git:
+`D:\BuildArtifacts\nessie\finance-completeness-20261107\dependent\home-retail`.
+
+- `before/receipt.json` and `after/receipt.json`: actual revisions/trees, clean
+  status, host, viewport, captured text and request/error observations.
+- `comparison.json`: **66 final images**, **52 matching base images** and
+  **14 new-state images**, exact paths, sizes, SHA-256s and both download hashes.
+  Matching names use `before/<state>-<width>.png` and
+  `after/<state>-<width>.png`; selected long states also have `-lower-` pairs.
+- Changed states: overview/default/personalized charts and completion, the eight
+  choices and default draft, receipt/invoice switch and Offline, Retail setup,
+  configured/preferences, account editor/list/detail, capture/review/Ready and
+  original. New states are default draft, invalid Offline/invoice Offline,
+  invalid Retail account/capture/review and the Retail original viewer. The
+  index states why each has no prior equivalent. Clients, unchanged receipt
+  renderers and restricted originals are flow observations without PR images.
+- I inspected desktop/phone home and charts, choice/default controls, switch and
+  Offline fields/errors, Retail setup/preferences/account records, invalid
+  account/capture/review, Ready and the actual shared viewer. Phone invoice
+  fields and settled initial Overview were rechecked after their fixes.
+
+The coordinator should upload the indexed matching pairs side by side in the
+unified PR; new-state Before cells use the index's explanation. Older diagnostic
+PNGs that remain in these directories are not part of this index. No screenshot
+is tracked in Git.
+
+## Self-review and remaining limits
+
+Security/architecture: canonical selectors/commands own cash, obligations,
+receipt status, file bytes and drafts. No NLP intent heuristic, financial network
+call, identity duplication or membership mutation was introduced. Names render
+as React text. Scope, original-source identity, epoch/team retirement and shared
+download context remain effective. This is tab-local state; reload starts anew.
+
+Brief/no extra UI: all eight authored choices are consumed. Existing menus,
+routes, Help/global assistant, WebMCP, forms, charts, record rows and
+AttachmentViewer/download contracts are reused. There is no customer catalog,
+reset, mock/prototype/sample announcement, extra menu, overlay framework or
+backend-success claim. Code files remain below 500 lines; new Nessie controls,
+help and errors have all seven locales.
+
+Shared presentation remains open: compact tasks still use this base's page
+host until the sibling Dialog adapter is integrated. The captured base maps
+Retail detail/create chrome to Overview and the generic Offline route to
+Receipts even for an invoice-owned editor; the body/header record and return
+are correctly scoped. Those active-menu/icon finishing changes belong to the
+Finance chrome owner (L01-003/004/007), alongside the remaining shared-control
+geometry. They are not silently marked complete here. Final integrated rendered
+flows and PR screenshot selection must follow those integrations.
+
+Root still must finish all sibling scopes, integrated checks and the fresh
+pinned-source/Czech/UK accountant reviews before its unified green PR. No live
+SSO, native installation, provider operation, durable financial persistence or
+statutory/accountant readiness is claimed.
+
+## Pushed history
+
+Every commit was pushed immediately. This is the complete pre-handoff history;
+the final documentation-only commit/hash is reported separately. No PR, merge,
+watch, subdelegation or other-checkout write occurred.
+
+```text
+e4f41c12c39414ee5e00f4b364a9572df0c082f3 Consume canonical Finance records on home and retain Retail editors
+1558815763ae7f84ebc351d7e17f944cd4d54945 Retain Retail record identities in Finance navigation
+8d514a102585dced505b72730ff67cfb19a66b55 Keep supplier obligation currency and recovery state canonical
+53114286f189dc8e634d5d27e3f90e5050eac20c Exercise canonical home obligations and Retail retirement in the browser
+facb073e1b0d6e42eed4fd2ef5641507732004d9 Show known zero customer debt and scope home cash explanations
+6ee7ff12d12d8c56b3993a93c007e6c8827a7369 Respect the foundation leave guard in exact-base recovery captures
+60e453501f9675d9dae6d5b2b1f6feec622749ff Limit screenshot evidence to changed home and Retail states
+91fa63cbdb8d950706f6ec531a0d1e65c3231614 Read credited Clients through its retained ordinary doorway
+4b46f84f99a807574f1b71e88a080074a9193d42 Assert the receipt domain's existing amount validation in recovery
+68549090549115d1603a9bac70f62bf56b238eac Verify Retail reporting choices preserve original denominations
+85129906e89893b02e26eacb3c29b97ddeb299f4 Keep the cash period beside its charts and separate from open obligations
+3bed419bfb973b686879bcf27d3503ca904ac377 Require committed Retail setup before reopening configured tasks
+80dfec315fbc676d79f1b0a0728b6a58b54783d4 Document home and Retail contracts, scoped findings and pending browser acceptance
+7a6ccb900f49736087ec2813469d57ba1c8e4aff Catalog the focused home and Retail browser acceptance gate
+48b01fecae32b13b2dcfb37a386e964066a99b6a Open financial record rows without matching the header Back control
+f4d531fddf4a6987c3d75ad926d72a40467734d7 Follow the existing dated-rate return before inspecting home
+c3188eb47408055712a24006b3fb97f329453a66 Use the shared screen header's accessible Back action in Retail
+3cb2370488e862f069fe790bff1eeaac3b62605b Return Retail preference Cancel to its originating surface
+788bf103f31d0108cf9eb30f20b9db99f1ad8e54 Exercise originating invoice drafts through switch and offline recovery
+c1327914d56cbacd4b8fac7e7db14c6058c59d6c Reuse the existing business validation message in offline recovery
+4209d556d0f598bab0f48da5ec7b42a3413f39f9 Identify receipt originals in home attention and settle screenshot navigation
+ad50cd7cde9c270ed013f522392e5e8d1c63d619 Keep originating invoice fields editable in phone offline recovery
+ce8e6fb2075388eb829d987c74afc5b7257b5e9b Capture settled Finance content after phone inventory loading
+2cdc233eaa0d7a20bd2c2e81e9374e08246f486c Keep unchanged receipt renderers as flow observations in the evidence
+```
