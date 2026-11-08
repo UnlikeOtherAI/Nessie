@@ -25,8 +25,10 @@ excluded. The entry carries its release ID. `/.nessie-native-admin-version.json`
 current pointer; `/.nessie-native-admin/manifests/<id>.json` contains file paths, decoded
 byte lengths and SHA-256 hashes. The pointer is written last.
 
-`native-admin-cache-worker.js`, imported by the existing push service worker,
-downloads into a unique staging cache and verifies every file before recording
+`native-admin-cache-controller.js` owns preparation and cache commands for the
+worker and the planned iOS document transport. `native-admin-cache-worker.js`,
+imported by the existing push service worker, adapts worker clients and fetches
+to that controller. It downloads into a unique staging cache and verifies every file before recording
 a complete release. One IndexedDB transaction changes the accepted pointer.
 Partial downloads never become active. Files come only from the current admin
 origin, without credentials or redirects. API responses are never saved there.
@@ -159,3 +161,18 @@ only. Set `NESSIE_CACHE_PROBE_URL`, `NESSIE_CACHE_PROBE_OUTPUT` and the server's
 `NESSIE_CACHE_PROBE_PORT` explicitly. Preserve results before removing the
 worktree. The native platform matrix, raw before/after measurements and remaining
 verification are recorded in the [implementation ledger](../plans/2026-11-05-native-admin-cache.md).
+
+## iOS browser integration in progress
+
+Nessie’s built-in browser must control arbitrary websites and browse reachable
+local sites while preserving accepted/offline admin releases. The global
+App-Bound Domains restriction is incompatible with arbitrary-site script access;
+removing it alone is not delivery. Keep the existing HTTPS origin and cookies.
+
+At source 520314cf41, the isolated iPad simulator probe without App-Bound Domains
+read and wrote CacheStorage, loaded static and dynamic data-URL modules, and ran
+a blob module worker from a simulated HTTPS document. Its origin and secure
+context were retained. The custom-scheme cross-origin module was rejected before
+its resource handler ran. These are transport observations, not production cache
+or authentication acceptance. The same durable cache store and shared controller
+are the basis for the native transport; do not fork update decisions or state.
