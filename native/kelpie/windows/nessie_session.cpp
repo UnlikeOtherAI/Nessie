@@ -68,9 +68,12 @@ void HostSession::Accept(Grant grant, const std::string& request) {
   pending_.clear(); rejected_ = 0; changed_.notify_all();
 }
 void HostSession::Reject(const std::string& request, int status) {
-  std::lock_guard lock(mutex_);
-  if (request != pending_) return;
-  pending_.clear(); rejected_ = status; changed_.notify_all();
+  {
+    std::lock_guard lock(mutex_);
+    if (request != pending_) return;
+    pending_.clear(); rejected_ = status; changed_.notify_all();
+  }
+  if (status == 401 || status == 403) Deauthorize();
 }
 bool HostSession::authorized() const {
   std::lock_guard lock(mutex_);
