@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client'
+import { createHash } from 'node:crypto'
 import { encodeExecutorT3LaneOperation, T3_LANE_LIMITS, type T3LaneExchange,
-  type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
+  T3LaneInspectionAcceptedSchema, type T3LaneExchangeResult } from '@nessie/schemas/t3-session'
+import { canonicalExecutorJson } from '../../executor-canonical-json.js'
 import { pendingT3NativeExecutionInspections, readT3NativeExecutionInspection, refreshT3NativeExecutionInspection }
   from '../authorization/native-execution-inspection.js'
 import { consumeT3NativeExecutionGraph } from '../authorization/native-execution-graph.js'
@@ -10,6 +12,7 @@ import type { T3BrokerDeps } from './exchange.js'
 import { requireT3, T3BrokerError } from './validation.js'
 import { signT3NativeExecutionInspection } from './inspection-signing.js'
 import type { T3NativeExecutionSigner } from './native-execution-signing.js'
+import { resolveT3InspectionRouting } from './inspection-routing.js'
 
 type Candidate = Awaited<ReturnType<typeof readT3NativeExecutionInspection>>
 type Prepared = { candidate: Candidate;
@@ -63,15 +66,26 @@ export async function prepareT3BrokerInspections(deps: T3BrokerDeps, input: T3La
 export async function exchangeT3BrokerInspections(tx: Prisma.TransactionClient, input: T3LaneExchange,
   prepared: readonly Prepared[], signer: T3NativeExecutionSigner | undefined) {
   const inspections: NonNullable<T3LaneExchangeResult['inspections']> = []
-  const inspectionAcknowledged: string[] = []
+  const inspectionAcknowledged: NonNullable<T3LaneExchangeResult['inspectionAcknowledged']> = []
   for (const { candidate, authority } of prepared) {
     const frame = input.inspectionReceipts?.find(item => item.inspectionId === candidate.inspectionId)
     try {
       await authority.consumeInspection(tx)
+      const routing = await resolveT3InspectionRouting(tx, candidate.request)
+      requireT3(routing.runtimeGeneration === candidate.request.runtimeGeneration, 'T3_DELIVERY_FENCED')
       if (frame) {
-        await consumeT3NativeExecutionGraph(tx, authority.admission, frame.receipt)
+        const accepted = await consumeT3NativeExecutionGraph(tx, authority.admission, frame.receipt)
         await authority.consumeInspection(tx)
-        inspectionAcknowledged.push(candidate.inspectionId)
+        const challenge = candidate.challenge
+        inspectionAcknowledged.push(T3LaneInspectionAcceptedSchema.parse({ ...accepted,
+          inspectionId: candidate.inspectionId, executorId: challenge.executorId,
+          environmentId: challenge.environmentId, connectionEpoch: challenge.connectionEpoch,
+          runtimeGeneration: challenge.runtimeGeneration, sourceRevision: challenge.sourceRevision,
+          physicalRootKey: challenge.sourceRootKey, captureGeneration: challenge.sourceGeneration,
+          correlationId: challenge.correlationId, commandId: challenge.commandId,
+          requestSha256: challenge.requestSha256, relayHmac: challenge.relayHmac,
+          receiptDigest: 'sha256:' + createHash('sha256').update(canonicalExecutorJson(frame.receipt)).digest('hex'),
+        }))
         continue
       }
       if (inspections.length >= T3_LANE_LIMITS.exchangeFrames) continue
@@ -79,6 +93,7 @@ export async function exchangeT3BrokerInspections(tx: Prisma.TransactionClient, 
       const challenge = await refreshT3NativeExecutionInspection(tx, authority.admission, candidate.inspectionId)
       const offer = { inspectionId: candidate.inspectionId,
         request: encodeExecutorT3LaneOperation(candidate.request), relayHmac: candidate.relayHmac,
+        retentionExpiresAt: authority.deadline,
         inspection: signT3NativeExecutionInspection(signer, challenge) }
       // The original request limit plus eight signatures fit the lane frame
       // ceiling. Never extend a challenge because this exchange ran late.

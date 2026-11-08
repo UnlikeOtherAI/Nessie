@@ -5,7 +5,7 @@ import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-da
 import { requireT3 } from './validation.js'
 import { relayOperation, t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { requireT3LaneCorrelation } from './lane-codec.js'
-import { resolveT3BrokerRouting } from './routing.js'
+import { resolveT3OperationRouting } from './routing.js'
 import { eraseT3Attempt, retireT3Relay } from './retire.js'
 import { lockT3BrokerAuthorities } from './authority.js'
 import { readT3FiniteTransfer, requireT3SameFiniteTransfer, validateT3FiniteFragment } from './fragment-store.js'
@@ -17,7 +17,7 @@ export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3R
     await lockT3BrokerAuthorities(tx, [authority])
     await lockExecutorConnection(tx, identity.executorId)
     await authority.consume(tx)
-    const routing = await resolveT3BrokerRouting(tx, request)
+    const routing = await resolveT3OperationRouting(tx, request)
     requireT3(routing.runtimeGeneration === request.runtimeGeneration, 'T3_DELIVERY_FENCED')
     const executor = await requireDaemonExecutor(tx, identity.executorId)
     const row = await tx.executorT3Relay.findUniqueOrThrow({ where: t3RelayKey(identity) })

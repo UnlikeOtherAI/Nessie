@@ -10,7 +10,8 @@ import { parseT3LaneExchange, requireT3LaneCorrelation } from './lane-codec.js'
 import { t3RelayDigest } from './crypto.js'
 import { requireT3, T3BrokerError } from './validation.js'
 import { lockT3BrokerAuthorities, type T3BrokerAuthorization } from './authority.js'
-import { recordT3RuntimeAnnouncements, resolveT3BrokerRouting } from './routing.js'
+import { recordT3RuntimeAnnouncements, resolveT3OperationRouting } from './routing.js'
+import { recordT3InspectionRuntimeAnnouncements } from './inspection-routing.js'
 import { T3EnvironmentError } from '../authorization/errors.js'
 import { retireT3Relay } from './retire.js'
 import { prepareT3CatalogOffer } from './catalog-offer.js'
@@ -50,7 +51,11 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
   const { signature, ...payload } = parsed
   const control = { ...payload, signature, payload, type: 't3_operations' as const }
   await authorizeExecutorDaemonControlCall(deps.prisma, control,
-    tx => recordT3RuntimeAnnouncements(tx, parsed.executorId, parsed.connectionEpoch, parsed.runtimes, now), now)
+    async tx => {
+      await recordT3RuntimeAnnouncements(tx, parsed.executorId, parsed.connectionEpoch, parsed.runtimes, now)
+      await recordT3InspectionRuntimeAnnouncements(tx, parsed.executorId, parsed.connectionEpoch,
+        parsed.inspectionRuntimes ?? [], now)
+    }, now)
   const candidates = await deps.prisma.executorT3Relay.findMany({ where: { executorId: parsed.executorId,
     connectionEpoch: BigInt(parsed.connectionEpoch), expiresAt: { gt: now }, state: { in: ['queued', 'offered', 'responding'] },
   }, orderBy: { createdAt: 'asc' }, take: T3_LANE_LIMITS.active })
@@ -81,9 +86,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
         requireT3(isRetainedT3LaneOperation(authority.admission.request)
           || isT3NativeLaunchOperation(authority.admission.request), 'T3_OPERATION_UNBOUND')
         await authority.consume(tx)
-        const routing = await resolveT3BrokerRouting(tx, {
-          ...row, connectionEpoch: row.connectionEpoch.toString(),
-        })
+        const routing = await resolveT3OperationRouting(tx, authority.admission.request)
         requireT3(routing.runtimeGeneration === row.runtimeGeneration, 'T3_DELIVERY_FENCED')
         return authority
       } catch (error) {
