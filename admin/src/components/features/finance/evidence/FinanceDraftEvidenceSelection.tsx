@@ -57,7 +57,7 @@ export const FinanceDraftEvidenceSelection = ({ onSelect, onClose }: {
       const selected = await runInTeamContent(context, () => readFinanceDraftEvidence(api,
         { ...request, requestId: crypto.randomUUID(), attachmentIds: [file.id], page: 0, search: '' }, scope))
       if (!canUse()) return
-      if (selected.files.length !== 1 || selected.files[0].id !== file.id) throw new Error('Evidence selection unavailable')
+      if (selected.files.length !== 1 || selected.files[0]?.id !== file.id) throw new Error('Evidence selection unavailable')
       onSelect(file.id)
     } catch { if (canUse()) setFailed(true) }
     finally { if (canUse()) setChoosing(false) }
