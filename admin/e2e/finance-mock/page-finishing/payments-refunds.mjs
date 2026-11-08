@@ -20,14 +20,25 @@ await mkdir(output, { recursive: true })
 const server = await startBusinessServer({ cacheName: `payments-finishing-${phase}`,
   ...base ? { immutableRevision: requiredBase } : {} })
 let browser, page, context
-const foreground = () => page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true }).last()
+const foreground = () => page.locator('[data-finance-screen]:not([inert]):not([inert] *)').filter({ visible: true }).last()
+const settle = () => page.evaluate(async () => {
+  await (await import('/src/navigation/transition-state.ts')).whenStackSettled()
+  await document.fonts.ready
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+})
 const wait = async id => {
+  await page.waitForFunction(id => document.querySelector('main[data-pathname]')?.getAttribute('data-pathname')
+    === `/finance/${id}`, id)
   await page.locator(`[data-finance-screen="${id}"]:not([inert] *)`).filter({ visible: true }).waitFor()
   await page.waitForFunction(() => ![...document.querySelectorAll('p[role="status"]')]
     .some(node => node.textContent.startsWith('Loading page')))
-  await page.evaluate(() => document.fonts.ready)
+  await settle()
 }
-const click = async id => page.locator(`[data-finance-node="${id}"]:not([inert] *)`).filter({ visible: true }).click()
+const click = async id => {
+  await settle()
+  await page.locator(`[data-finance-node="${id}"]:not([inert] *)`).filter({ visible: true }).click()
+  await settle()
+}
 const field = async (label, value) => page.getByLabel(label, { exact: true }).fill(value)
 const records = () => page.evaluate(async () => {
   const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
@@ -88,8 +99,14 @@ const credit = async () => {
   await click('button_1774'); await wait('invoice')
 }
 const fullCredit = async width => {
-  await start('invoice'); await click('button_990'); await click('button_1872'); await wait('payment_create')
-  await click('button_1894'); await wait('invoice'); await click('button_3290'); await wait('paid_invoice_credit')
+  await start('invoice'); await click('button_990'); await wait('payment_new')
+  await click('button_1872'); await wait('payment_create')
+  await click('button_1894'); await wait('invoice')
+  const paid = await records()
+  assert.equal(paid.business.error, undefined)
+  assert.equal(Object.values(paid.business.allocations).filter(row => row.recordId === 'inv014'
+    && row.kind === 'payment' && row.linked).reduce((sum, row) => sum + row.amount, 0), 120000)
+  await click('button_3290'); await wait('paid_invoice_credit')
   await capture('paid-credit-review', width); await click('button_3292'); await wait('invoice')
   await click('business-refund-entry'); await wait('customer_refund')
 }
