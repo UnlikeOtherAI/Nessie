@@ -93,22 +93,151 @@ No generated authored inventory, route registry, overlay, Help, assistant,
 receipt authority, ledger reducer or business reducer was replaced. No root-owned
 `delivery.md`, audit probe or other checkout was written.
 
-## Verification record
+## Finding disposition
 
-At this implementation checkpoint, the focused unit-only Turbo gate passed
-146 tests, zero failures/skips, with an explicitly dummy `DATABASE_URL`; no
-DB coverage is claimed. All seven translation catalogs, source parity
-(547 desktop/547 phone screens) and navigation gates passed. Final focused
-lint/type/browser receipts and screenshot inspection are recorded below after
-execution. Heavy type/browser work acquires `Local\NessieFinanceVerification`
-in bounded 60-second attempts and releases it in `finally`.
+The final verification receipts below determine closure within this tranche.
+The coordinator still owns the shared delivery ledger and unified acceptance.
 
-## Remaining verification and limits
+| Prior ID | Implemented behavior and evidence boundary |
+| --- | --- |
+| C19-003 | The entered inclusive dates/currency reach report totals, charts and source rows; retry retains the committed query. Browser October/November/EUR selections and unit invalid-period/retry checks. |
+| C19-004 | Seed cash plus committed additions/overrides drive amounts, categories, balances and activity. Browser create/split/delete/import/edit/payment/refund effects and unit count/balance/transfer/adjustment checks. |
+| C19-005; original 04-003 | Category source rows retain category and report scope, show the committed split share, and exclude unrelated records. Browser Office supplies/split readback and unit unrelated-import, date/currency/category checks. |
+| C19-006 | All eleven inputs feed validated preview, immutable Save, normal list/detail/source reopen, Edit and Cancel/Back. Bar/Line/Pie use the shared responsive chart pattern; exact values remain in tables. |
+| C19-007 | Committed currency/timezone/year start supply defaults and the supported transaction-date/fiscal-year basis. Browser CZK/Prague/April readback; unit preference/draft isolation and fiscal boundaries. |
+| C10-009 | The source transaction uses the exact saved dated pair and provenance used by the report; original EUR cash remains. Browser 0.90 correction and source explanation; unit missing/wrong-date/non-finite rates. |
+| C19-009/010; original 04-002 | Settings foundation ownership is preserved. This tranche replaces its seed-only report consumer with canonical chart/totals/detail readback and explicit incomplete conversions. No duplicate settings or rate authority is added. |
 
-The final report will name exact product revision/tree, desktop/phone flows,
-matching base/final captures and any discovered limitations. An initial headless run passed 34 base and 42 implementation receipts at
-1280/390 pixels with zero page errors or Finance API requests. Inspection found
-stale analysis headings and an all-missing-rate zero display; those are corrected,
-and expanded final captures are pending below. Unified PR/checks, shared layout,
-home/agent/export consumers and jurisdiction-specific accountant readiness
-remain outside this tranche. No live SSO/native/provider readiness is claimed.
+Open outside this tranche: all other C01–C20 findings; shared L19 layout work
+beyond the report/chart changes here; Finance home/agent/export consumers;
+the final source comparisons and Czech/UK accountant-readiness review. No
+unrelated finding is implicitly closed.
+
+## Final verification
+
+Product revision exercised: `effa6a145a8a743a7966eb71100c4d6385ee0de9`.
+Product Git tree: `c39adeee73b1827fcfdc4636480d2b63859992ca`.
+The only working change during that replay was this report. Product files,
+fixtures and tests matched the committed revision. The final handoff commit
+updates documentation only and is reported to the coordinator separately.
+
+Host: Maxis / Windows, Node 24.19.0, pnpm 10.22.0, installed Google Chrome
+headless, theme Nessie, 1280×900 and 390×900. Host checks showed 11–18 GiB free
+RAM and 28–59% CPU load during this task. Heavy type/browser jobs used the
+named mutex and a 5 GiB Node heap; no concurrent owned heavy job ran. The
+suggested port 6665 was blocked by browser/Fetch policy. Checked-free port 6675
+served this worktree's source fixture; Vite health and `@vite/client` were
+verified. Its server/browser closed in `finally`; no owned listener remains.
+No ChatterBox tools were available or used.
+
+- Focused Turbo `test:finance-session --filter=@nessie/admin`: **146 passed**,
+  no failures/skips, including 15 report/analysis cases. An exported dummy
+  `DATABASE_URL` was used; this gate is unit-only and proves no DB coverage.
+  Log: `unit-final.log` in the evidence root.
+- Strict focused TypeScript model/transition/projection/analysis/chart graph,
+  including `finance-session-reports.test.ts`: passed. Full admin build and
+  full admin typecheck were not run.
+- Changed-source/test ESLint, `lint:translations` in all seven locales,
+  `lint:finance-mock-source` (547 desktop + 547 phone screens),
+  `lint:navigation-surfaces` and its seven tests: passed.
+- Headless ordinary-entry browser replay: **48 actual-base receipts** and
+  **52 final receipts**, across both widths, zero page errors, zero Finance API
+  requests and no document overflow. The base fixture loads the exact base
+  Finance modules, FinancePage, surface descriptor and catalogs through
+  `git show`; it never checks out or writes another tree.
+
+Observed through ordinary menu/forms: October and November income/spending;
+selected-period sources; Office supplies sources excluding unrelated cash;
+all eleven analysis fields, Line preview, Save/reopen, source readback, Cancel
+and invalid-date recovery; a Pie preview with labelled positive segments and
+negative values retained in the table; new cash, committed split shares and
+keep/delete recovery; end-date balances and daily activity; exact 0.90 dated
+conversion and source explanation; six corrected imported movements; imported
+amount/category edits; a £50 supplier payment; a £125 customer refund; source
+paging/search/detail Back; EUR reporting; committed CZK/Prague/April preferences;
+and selected-team retirement of saved analysis/rates. Unit cases additionally
+cover missing/wrong-date/non-finite rates, NaN/invalid dates/splits, original
+currency separation, transfer/fee/adjustment effects, archived account history,
+snapshot preservation and idempotent Save.
+
+Concrete readbacks: imported spending became £1,509.10; correcting £64 to £74
+made it £1,519.10; the supplier payment made it £1,569.10. The customer refund
+reduced income to £825.00, with difference −£744.10. Missing CZK rates produce
+an explicit incomplete notice and unavailable headline amounts, while retaining
+every excluded original. The original −€29 movement reads the exact 0.90 rate
+and −£26.10 conversion. No invoice obligation is added as another cash entry.
+
+## Screenshot and receipt handoff
+
+Evidence root:
+`D:\BuildArtifacts\nessie\finance-completeness-20261107\dependent\financial-reports`.
+
+- `before/receipt.json`: base revision
+  `f1aaa86f7885b083d7985d2f318b73110f2dbf4f`, tree
+  `df3ae2b01e7d52cd4e78931ad8cc291e26bfbbb1`.
+- `after/receipt.json`: final product revision/tree above; full rendered text,
+  viewport, runtime-error and request observations per state.
+- `comparison.json`: **60 final screenshots**, with exact paths and SHA-256s:
+  58 matching base captures plus two newly validated error-state images. The
+  latter have no prior validation state: the base accepted the reversed dates.
+- Matching names use `before/<state>-1280.png` and
+  `after/<state>-1280.png`, and the same pair at 390. Representative states:
+  `october-income`, `november-income`, `income-sources`, `categories`,
+  `category-sources`, `analysis-editor`, `analysis-preview`, `analysis-sources`,
+  `analysis-saved`, `analysis-pie`, `created-cash-report`,
+  `split-category-report`, `split-category-sources`, `deleted-cash-report`,
+  `balances`, `activity`, `rate-corrected-income`, `rate-corrected-source`,
+  `imported-cash-report`, `edited-import-report`, `supplier-payment-report`,
+  `customer-refund-report`, `eur-report` and `saved-preferences-report`.
+  Selected long states also have matching `-lower-` segments. New validation
+  images are `after/analysis-invalid-{1280,390}.png`.
+
+I inspected representative actual desktop/phone images, including chart labels
+and legend, current analysis titles, category split shares, invalid fields,
+original-currency balances/activity, dated rate provenance, all-missing-rate
+headlines and the final refund result. Earlier failure images remain diagnostic
+and are not indexed as final evidence. No screenshots are tracked in Git.
+The coordinator should upload the indexed before/after pairs into the unified
+PR's side-by-side screenshot table.
+
+## Self-review and limits
+
+Security/architecture: reports read the canonical cash selector and exact saved
+rate authority. Immutable results are detached from editor drafts; Save upserts
+one analysis identity and Cancel leaves saved results intact. React renders
+names/labels as text; no raw financial HTML, new network operation, file-byte
+store, backend, provider, OCR or identity authority was added. Selected-team
+retirement uses the existing store/fences. This is tab-local state and reload
+starts the local data anew.
+
+Brief/no extra UI: all authored inventory and routes remain. This change reuses
+the existing renderer, table/record groups, form/Notice primitives, Recharts
+pattern, route/Back ledger and shared Help/assistant. It adds no menu, catalog,
+reset, sample announcement, second Help or overlay. Code files remain under
+500 lines. All new Nessie controls/errors/help have seven locales.
+
+Scoped findings in the disposition table are implemented and focused-verified.
+Other domains, the unified PR and required CI, final benchmark/accountant review,
+and later home/export/agent consumers remain with the coordinator. No live SSO,
+native installation, provider operation or statutory/accountant readiness is
+claimed. The fixture's finite import data is inherited from the ledger domain;
+this report does not claim a general financial file parser.
+
+## Pushed implementation history
+
+Every commit was pushed immediately. The final documentation-only handoff commit
+follows this product/test history; no PR, merge, watch, checkout creation,
+subdelegation or other-worktree write was performed.
+
+```text
+ae384156de1e8110ee20ab7616f0a67f616da0cc Compute Finance reports and retained analyses from canonical cash
+0ef8243dc573eb44155188002b43839cf0bd5ce6 Translate report exclusions and retired-source explanations
+2aebf9a29b5357c049acd2326d978528337b1409 Retain report source identities through navigation and saved analysis history
+87bb3d2b016fe40cee548a3b2e6e1fdf11ae8453 Preserve exact report conversion rounding and source explanations
+ee9707a66a641d094e3744c56a02dfd9e6e64145 Wait for the ordinary phone Finance entry before report journeys
+772b49e67c19a8b1acd122427a070631a8866f9b Show report conversion gaps and selected analysis identity
+c383e1a15e5ab5c84e950fa0eff695163aa5d44c Refresh retained report scope after committed cash changes
+883501d88b1bf0b99a1073f2f835f8651c1243f5 Open report sources without an unrelated transaction search
+4a8397cf79408e502d6c55578605e6eb88e2ebb2 Cover report source Back and signed pie-chart readback
+effa6a145a8a743a7966eb71100c4d6385ee0de9 Label report pie segments with their source groups
+```
