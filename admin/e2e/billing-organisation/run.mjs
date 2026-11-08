@@ -28,6 +28,10 @@ try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
+    if (process.argv.includes('--payment-recovery-only')) {
+      report.push(...await verifyPaymentRecovery({ browser, device, width, output, credits, statement, subject }))
+      continue
+    }
     if (process.argv.includes('--overview-doorways-only')) {
       report.push(...await verifyOverviewDoorways({ browser, device, width, output, credits, statement, subject }))
       continue

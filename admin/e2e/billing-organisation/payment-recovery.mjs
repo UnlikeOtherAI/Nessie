@@ -5,7 +5,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { enforceHostedBillingPolicy } from '../billing-cycles/hosted-policy.mjs'
 import { organisationOverview, organisationAddons, disableAutomaticTopUpFixture } from './fixtures.mjs'
-import { respondBillingShell } from './shell.mjs'
+import { respondBillingShell, captureBillingState } from './shell.mjs'
 
 /** Real routed controls with synthetic payment boundaries; no Stripe operation. */
 export const verifyPaymentRecovery = async ({ browser, device, width, output, credits, statement, subject }) => {
@@ -152,6 +152,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         assert.equal(new URL(page.url()).pathname, '/admin/billing', 'disable uses no hosted payment or quote')
       } else if (scenario === 'automatic-update') {
         await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()
+        await captureBillingState(page, resolve(output, `${device}-automatic-update.png`))
         await page.getByRole('dialog').getByRole('button', { name: 'Use this automatic top-up option', exact: true }).click()
         await page.getByRole('dialog').waitFor({ state: 'hidden' })
         assert.equal(writes.length, 1)
