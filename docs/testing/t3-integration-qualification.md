@@ -19,19 +19,19 @@ combined qualification.
 | Native helper `cargo check --locked` | Passed | Same public revision; original immutable serializer hook and installed journeys remain pending |
 | Translation lint | Passed in all seven locales | Integrated enrollment UI and catalog strings |
 | Navigation surface gate | Passed; seven regression tests, zero skips | 204 classified routes and existing route-action rules |
-| Prisma generation and migration deploy | Passed through 762 migrations | Dedicated local API database; includes original-session authority `11000`, immutable frames `11001`, UOA grant guard `11002`, cold inspection registry `11003` and terminal reference invalidation `11004` |
+| Prisma generation and migration deploy | Passed through 763 migrations | Dedicated local API database; includes `11000`–`11004` and immutable graph/environment-index secret-read identity `11005` |
 | Executor management package build | Passed after 12 dependency builds | Strict declarations; named authority/lease/broker types, original ID codecs and original ISO date cursor |
 | Frame/backend prerequisite build | Passed; 13 tasks | Strict executor-manage, source contracts, protocol and schemas after frame/reconciliation integration |
-| Environment authority Turbo suite | 32 passed, zero skips | Actual isolated PostgreSQL; issuer/frame storage and cryptographic/seal boundaries |
+| Environment authority Turbo suite | 37 passed, zero skips | Actual isolated PostgreSQL; issuer/frame/secret-read storage and cryptographic/seal boundaries |
 | Catalog Turbo suites | Four passed, zero skips | Management directory and shared catalog schema/projector |
 | Broker Turbo suite | 46 passed, zero skips | Includes unchanged 5,101-entry completion/paging under the default transaction timeout, immutable receipts and separate cold inspection routing |
 | Retained-owner Turbo suite | 19 passed, zero skips | Honest legacy diagnostic exclusion plus actual retained-import authority/SQL fixtures |
 | Original native session authority Turbo suite | 19 passed, zero skips | Actual accepted starts/shares, UOA grant guard, epoch fencing, local viewer and selected-team cases |
 | Public signed-lane/effect Turbo suite | 23 passed, zero skips | Actual effect signatures, exact correlation, finite fragments, cold inspection ACK lifecycle and finite native HTTP fetch boundaries |
-| Executor runtime Turbo suite | 58 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder before queue and write ACK, correlated native relay, and shared original/native secret-plan codec fixture |
+| Executor runtime Turbo suite | 62 passed, zero skips | Real external state/writer, original selection, inspection cleanup, Codex encoder before queue and write ACK, correlated native relay, shared original/native secret-plan codec fixture and terminal graph slot attempts |
 | Packaged-runtime/personal-inference Turbo suite | 63 passed, zero skips | Real copied host runtime/CLI, both licence layouts, missing-authorizer refusal and personal process fences |
 | Private assignment/lifecycle Turbo suite | 43 passed, zero skips | Actual isolated PostgreSQL after `11004`; deletion/placement invalidation, change-and-restore rejection, no-op/reprepare/token rotation and canonical owner/admin lifecycle authority |
-| Public private-assignment/byte Turbo suite | 40 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; byte-stream fixture awaits EOF separately from native positive clearance; no installed authority inferred |
+| Public private-assignment/byte Turbo suite | 42 passed, zero skips | Synthetic ChildProcess uses its actual pipe array; dedicated secret-delivery MAC/ACK boundary; byte-stream EOF remains separate from native positive clearance |
 | Windows common Cargo suite | 58 passed, zero ignored | Actual Windows schemas, signatures, custody/handles and native secret plan checked against actual original codec digests and ordered duplicate slots |
 | Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
 | Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
@@ -41,6 +41,7 @@ combined qualification.
 | Admin page-tool unit gate | 135 passed, zero skips | Includes actual catalog registration/projector and retained-import retry; fake ApiClient now applies the same response schemas as production |
 | Admin enrollment UI gate | Four passed, zero skips | Synthetic review dates are internally consistent; private human controls, expiry/code checks and revocation |
 | Admin catalog hook UI gate | One passed, zero skips | Actual hook and route/source/team retirement plus hidden/private/disabled targets, run independently |
+| Enrollment presentation browser runner | 18 states passed | Nine synthetic states at 1280/390px; phone touch targets and reachable actions; no real approval or native authority |
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector
@@ -64,8 +65,12 @@ or positive provider launch is claimed.
 The serializer checkpoint and strict secret-plan schemas through public `bff1952`
 passed another 15-task CLI/management build. Root retained the original port type
 as `Object.freeze<CodexSerializedOutput>` and updated the exact provenance fixture
-after an independent ten-family replay. Later delivery/slot-attempt checkpoints
-and migration `11005` still require their own integration and qualification.
+after an independent ten-family replay. The private receiver and graph slot
+attempt checkpoints through public `bb529f3` and private `af54c52` then passed
+the 15-task CLI/management build and the focused suites recorded above. Migration
+`11005` applied in the isolated database. The actual private sink, native first
+observation and signed secret-read HTTP checkpoints still require integration.
+No live secret read or value release is inferred.
 
 Runtime packaging and executor CI/build jobs now require Node 24. Preparation
 probes the selected binary and pins the copied bytes by SHA-256 instead of treating a JavaScript target
