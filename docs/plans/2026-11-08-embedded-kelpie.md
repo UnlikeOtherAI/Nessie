@@ -260,3 +260,12 @@ frame/content-policy checks all reported the expected values. Native bundling
 then exposed the missing schema dependency closure; both mobile build paths
 now build that closure through Turbo before Metro. Installed Nessie startup
 remains unverified until the complete bundle succeeds.
+
+At 861ab9354f the Apple session boundary passed verified-owner, forged-owner,
+replacement, request retirement, document nonce and same-runtime hide/reopen
+checks on dictator. At b15c4e299f the complete Mac adapter compiled with strict
+Swift lint; Maxis passed Android host Kotlin compilation and Android lint (161
+Gradle tasks). These are compilation and boundary evidence, not installed Back
+or authenticated acceptance. A subsequent iOS presentation fence also prevents
+a queued external-display disconnect from reopening Browser after the person
+has returned to Nessie.

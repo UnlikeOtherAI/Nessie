@@ -59,7 +59,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
         browser.detach()
         let attempt = generation
         Task { [weak self] in
-            guard let self, self.generation == attempt, self.browser === browser else { return }
+            guard let self, self.visible, self.generation == attempt, self.browser === browser else { return }
             try? await self.show(browser.session)
         }
     }
@@ -67,6 +67,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
     func revealHost() { hide(); mainWindow?.makeKeyAndVisible() }
 
     func hide() {
+        generation = UUID()
         visible = false
         browser?.session.setScenePhase(.inactive)
         browser?.detach()
