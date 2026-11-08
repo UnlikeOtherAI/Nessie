@@ -6,7 +6,7 @@ import { receiptHome } from './receipt-record'
 import { currencyCode, receiptMoney } from './receipt-model'
 import { supplierRouteId } from './supplier-record'
 import { supplierCurrencyChoices, supplierDocuments, supplierDocumentTotals, supplierTaxChoices,
-  supplierTotalAmount } from './supplier-joins'
+  supplierTotalAmount, supplierDefaults } from './supplier-joins'
 import { selectFinanceCategories } from './settings-model'
 import { visibleNode, type MockNode, type MockScreen } from './mock-types'
 
@@ -48,8 +48,9 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
       && (!picker || `${item.name} ${item.taxNumber} ${item.email}`.toLocaleLowerCase('en-GB').includes(query)))
     const rows = suppliers.map(item => financeRecordRow(
       `${picker ? 'business-pick-supplier-' : 'business-supplier-'}${item.id}`, item.name,
-      picker ? [item.taxNumber, item.email, item.address, `${item.category} · ${item.currency}`].filter(Boolean).join(' · ')
-        : `${item.category} · ${item.currency}`,
+      picker ? [item.taxNumber, item.email, item.address,
+        `${supplierDefaults(session, item.id)?.category || '—'} · ${item.currency}`].filter(Boolean).join(' · ')
+        : `${supplierDefaults(session, item.id)?.category || '—'} · ${item.currency}`,
       item.id === 'power' ? `${financeMoney(settlements(session, 'sp224').due / 100)} due`
         : totalText(session, item.id), picker ? b.supplierPicker?.returnRoute ?? 'receipt_review'
           : item.id === 'power' ? 'supplier_power' : item.id === 'eurotrain' ? 'supplier_eurotrain'
@@ -67,7 +68,8 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
     const rows = [facts('business-supplier-profile', [
       { c0: 'Supplier name', c1: record.name }, { c0: 'Tax number', c1: record.taxNumber },
       { c0: 'Billing email', c1: record.email }, { c0: 'Address', c1: record.address },
-      { c0: 'Suggested category', c1: record.category }, { c0: 'Expected currency', c1: record.currency },
+      { c0: 'Suggested category', c1: supplierDefaults(session, owner)?.category || '—' },
+      { c0: 'Expected currency', c1: record.currency },
       { c0: 'Suggested tax treatment', c1: record.tax },
       ...total ? [{ c0: 'Document total', c1: total }] : [],
     ]), ...documentRows(session, owner)]
@@ -103,7 +105,8 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
     const receipts = [...documentRows(session, merge.targetId), ...documentRows(session, merge.sourceId)]
     return replaceFinanceBody(source, [facts('supplier-merge-owners', [
       { c0: 'From', c1: from?.name ?? '' }, { c0: 'Retained supplier', c1: target?.name ?? '' },
-      { c0: 'Billing email', c1: target?.email ?? '' }, { c0: 'Suggested category', c1: target?.category ?? '' },
+      { c0: 'Billing email', c1: target?.email ?? '' },
+      { c0: 'Suggested category', c1: supplierDefaults(session, merge.targetId)?.category || '—' },
       { c0: 'Expected currency', c1: target?.currency ?? '' }, { c0: 'Suggested tax treatment', c1: target?.tax ?? '' },
     ]), ...receipts, ...actions])
   }

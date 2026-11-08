@@ -83,4 +83,16 @@ export const supplierJoinBase = async ({ page, button, ready, direct, start, cap
   await button('Save changes').click()
   await supplier('OfficeLab')
   await capture('supplier-credit-direction')
+
+  await start('Preferences')
+  await node('section_1415').click()
+  await ready('categories')
+  await node('finance-category-open-office').click()
+  await button('Archive category').click()
+  await page.getByLabel('Replacement for new suggestions', { exact: true }).selectOption('Travel')
+  await button('Archive Office supplies').click()
+  await supplier('OfficeLab')
+  await button('Supplier defaults').click()
+  await ready('supplier_defaults')
+  await capture('archived-category-default')
 }
