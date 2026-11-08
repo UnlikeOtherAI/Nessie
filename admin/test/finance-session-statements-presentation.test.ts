@@ -54,10 +54,12 @@ test('completed readback uses reviewed snapshots and preserves exact exclusion r
   session.fields['import_upload:upload_1206'] = 'Retained customer statement.csv'
   session = act(session, 'import_confirm_corrected', 'button_3247', 'import_result_corrected').session
   const batch = Object.values(session.records.ledger.imports)[0]!
+  batch.rows[0]!.payee = 'Sample file'
   session.records.movements[batch.rows[0]!.id] = { ...batch.rows[0]!, amount: '-999.00', revision: 2 }
   const all = nodes(view('import_result', session))
   const rows = all.find(node => node.id === 'ledger-import-entries')!.props!.rows as { id: string; c2: string }[]
   assert.equal(rows.find(row => row.id === batch.rows[0]!.id)!.c2, '-£64.00')
+  assert.ok(JSON.stringify(all).includes('Sample file'), 'retained customer prose never re-enters authored-copy cleanup')
   const excluded = all.find(node => node.id === 'ledger-import-exclusions')!.props!.rows as { c0: string; c1: string }[]
   assert.deepEqual(excluded.map(row => ({ row: row.c0, reason: row.c1 })), batch.exclusions)
   const body = all.find(node => node.id === 'stack_7569')!.children!

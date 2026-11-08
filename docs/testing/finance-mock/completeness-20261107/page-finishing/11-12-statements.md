@@ -127,6 +127,12 @@ C11/C12 financial findings belong to the integrated domain implementation and
 current independent reviewers; this report does not reopen or independently
 approve those authorities from source inspection or old test totals.
 
+One current identity limitation stays with that review: a fresh
+`/finance/statement_october` projection reads the selected statement rather than
+binding October before projection. The ordinary Statements row explicitly selects
+the retained October ID and opens the canonical statement reader. October pairs
+use that actual doorway; this branch does not claim to repair the legacy cold link.
+
 ## Verification and evidence
 
 Pending: this section will record actual unit/type/lint/gate results, browser
