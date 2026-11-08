@@ -21,6 +21,26 @@ const create = (session: FinanceSession) => run(withInvoiceRoute(session), 'invo
 const issue = (session: FinanceSession) => run(run(session, 'invoice_new', 'button_942').session,
   'invoice_issue', 'button_969').session
 
+test('preview Back returns to its addressed editor with unsaved header and lines', () => {
+  let session = create(initial())
+  const id = invoiceEditorId(session)
+  session = field(session, 'invoice_new', 'input_930', 'UNSAVED-PREVIEW')
+  session = field(session, 'invoice_new', 'finance-invoice-notes', 'Retain this note')
+  session = field(session, 'invoice_new', 'input_937', '123.45')
+  const draft = structuredClone(selectInvoiceEditor(session).draft)
+  const preview = run(session, 'invoice_new', 'button_943', 'invoice_preview')
+  const back = run(preview.session, 'invoice_preview', 'preview-back', 'invoice_draft')
+  assert.equal(back.destination, 'invoice_new')
+  assert.equal(invoiceEditorId(back.session), id)
+  assert.deepEqual(selectInvoiceEditor(back.session).draft, draft)
+  assert.notEqual(findInvoice(back.session, id)?.reference, draft.reference)
+  session = run(back.session, 'invoice_new', 'button_942').session
+  assert.equal(selectInvoiceEditor(session).previewOrigin, undefined)
+  assert.equal(run(session, 'invoice_preview', 'preview-back', 'invoice_draft').destination, 'invoice_draft')
+  session = run(back.session, 'invoice_new', 'finance-discard-invoice').session
+  assert.equal(selectInvoiceEditor(session).previewOrigin, undefined)
+})
+
 test('repeated New creates retained independent invoices; issue, edit, preview and reopen preserve identity', () => {
   let session = create(initial()), first = invoiceEditorId(session)
   session = field(session, 'invoice_new', 'input_930', 'JOB-A')

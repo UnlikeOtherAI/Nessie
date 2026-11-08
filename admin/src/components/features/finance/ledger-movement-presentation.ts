@@ -11,13 +11,14 @@ import { ledgerTransferFields } from './ledger-transfers'
 import type { MockNode, MockScreen } from './mock-types'
 import { movementMatchesFilter } from './collection-model'
 
-export const ledgerMovementRow = (session: FinanceSession, movement: FinanceMovement): MockNode => {
+export const ledgerMovementRow = (session: FinanceSession, movement: FinanceMovement,
+  destination?: string): MockNode => {
   const transfer = movement.transferId && session.records.ledger.transfers[movement.transferId]
   const category = movement.splits?.map(split => split.category).join(' / ') ?? movement.category
   const reference = movement.reference && !movement.transferId ? ` · ${movement.reference}` : ''
   return financeRecordRow(`movement-${movement.id}`, `${movement.payee}${reference}`,
     `${movement.date} · ${settingsAccountLabel(session, movement.accountId ?? '')} · ${category}`,
-    financeMoney(movement.amount, movement.currency), transfer ? 'transfer' : ledgerDetailRoute(movement.id), movement.id)
+    financeMoney(movement.amount, movement.currency), destination ?? (transfer ? 'transfer' : ledgerDetailRoute(movement.id)), movement.id)
 }
 const transactionLists = ['transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches',
   'transactions_day', 'transactions_calendar_day', 'transactions_tag', 'transactions_tag_november', 'transactions_tag_travel',
@@ -69,7 +70,9 @@ const movementTable = (session: FinanceSession, movement: FinanceMovement): Mock
 export const projectLedgerMovements = (source: MockScreen, id: string, session: FinanceSession): MockScreen => {
   let screen = source
   if (transactionLists.includes(id)) {
-    const rows = ledgerListMovements(id, session).map(item => ledgerMovementRow(session, item))
+    const rows = ledgerListMovements(id, session).map(item => ledgerMovementRow(session, item,
+      id === 'transactions_tag_travel' ? Object.entries(ledgerMovementRoutes).find(([route, movementId]) =>
+        route.startsWith('travel_') && movementId === item.id)?.[0] : undefined))
     screen = screen.content.some(hasRecord) ? replaceFinanceRecords(screen, rows, true)
       : appendFinanceContent(screen, rows)
   }

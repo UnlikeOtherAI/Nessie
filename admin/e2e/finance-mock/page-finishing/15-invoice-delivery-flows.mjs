@@ -52,6 +52,7 @@ export const runInvoiceDeliveryFlows = async ({ page, width, start, wait, click,
     assert.equal(credits.length, 1); assert.equal(credits[0].totalMinor, -10000)
     await click('Credit invoice', 'invoice_credit')
     assert.equal(await button('Review credit note').count(), 1)
+    await dismiss('invoice_cancel')
     await dismiss('invoice')
     receipts.push({ width, flow: 'credit-edit-dismiss-agent-confirm-reopen', result: 'one £100 credit; no dismissal commit' })
   }

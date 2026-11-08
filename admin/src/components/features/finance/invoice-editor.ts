@@ -126,7 +126,7 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
   const id = invoiceEditorId(session)
   const editor = selectInvoiceEditor(session)
   if (nodeId === 'finance-discard-invoice') session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
-    draft: structuredClone(b.invoices[id]), removedLines: [], preview: undefined,
+    draft: structuredClone(b.invoices[id]), removedLines: [], preview: undefined, previewOrigin: undefined,
   }), { error: undefined })
   if (nodeId === 'button_2081' || nodeId === 'button_2088') {
     const removedId = nodeId === 'button_2081' ? 'design' : 'handbook'
@@ -162,7 +162,7 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
       } : {} },
       history: issue ? [...source.history, 'Invoice issued'] : source.history }
     session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
-      draft: structuredClone(record), preview: undefined }),
+      draft: structuredClone(record), preview: undefined, previewOrigin: undefined }),
     { invoices: { ...current.invoices, [id]: record }, error: undefined })
     if (issue && source.reference === `${current.settings.input_2478}${current.settings.input_2479}`) {
       session = updateBusiness(session, { settings: { ...current.settings,
@@ -174,7 +174,7 @@ export const reduceInvoiceEditor = (command: FinanceCommand, transition: Finance
     const deleted = nodeId === 'finance-delete-draft-confirm'
     const record = { ...b.invoices[id], deleted }
     session = updateBusiness(updateInvoiceEditor(clearEditorFields(session), {
-      draft: structuredClone(record), preview: undefined, removedLines: [],
+      draft: structuredClone(record), preview: undefined, previewOrigin: undefined, removedLines: [],
     }), { invoices: { ...b.invoices, [id]: record }, error: undefined })
     destination = deleted ? 'invoices' : invoiceHome(session)
   }

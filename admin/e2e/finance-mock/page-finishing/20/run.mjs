@@ -20,7 +20,8 @@ const productDiff = execFileSync('git', ['diff', '--name-only', requiredBase, '-
   { encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean)
 const pinnedPath = path => /^admin\/src\/components\/features\/finance\/.*\.(?:tsx?|json)$/.test(path)
   || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
-  || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)
+  || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts',
+    'admin/src/lib/upload-xhr.ts', 'admin/src/lib/format-bytes.ts'].includes(path)
 assert.ok(productDiff.every(pinnedPath),
   'The immutable fixture must cover every changed product input')
 const pinnedModules = new Map()

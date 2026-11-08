@@ -47,11 +47,15 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
-    const page = await context.newPage()
-    page.on('dialog', dialog => { void (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()) })
-    page.setDefaultTimeout(15000)
-    page.on('pageerror', error => errors.push(String(error)))
-    page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
+    let page
+    const createCasePage = async () => {
+      if (page) await page.close()
+      page = await context.newPage()
+      page.on('dialog', dialog => { void (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()) })
+      page.setDefaultTimeout(15000)
+      page.on('pageerror', error => errors.push(String(error)))
+      page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
+    }
     const screen = id => page.locator(`[data-finance-screen="${id}"]:not([inert] [data-finance-screen])`).last()
     const wait = async id => {
       await screen(id).waitFor()
@@ -60,6 +64,7 @@ try {
       await page.evaluate(async () => (await import('/src/navigation/transition-state.ts')).whenStackSettled())
     }
     const start = async id => {
+      await createCasePage()
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}&assistant=1`,
         { waitUntil: 'domcontentloaded', timeout: 120000 })
       await wait(id)
