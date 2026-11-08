@@ -447,7 +447,7 @@
     "reviewConnection": "Postfachverbindung prüfen · {{invoice}}",
     "deliveryFailed": "Die Postfachanfrage konnte nicht fortgesetzt werden. Prüfen Sie die Verbindung und kehren Sie zu Empfänger, Nachricht und Rechnung der gespeicherten Anfrage zurück. Hier wird keine E-Mail gesendet.",
     "deliveryUncertain": "Prüfen Sie die gespeicherte Freigabe für {{invoice}}, bevor Sie eine weitere Anfrage vorbereiten. Das Prüfen des vorhandenen Ergebnisses sendet keine E-Mail.",
-    "connectionHelp": "Prüfen Sie die bestehende Postfachverbindung unter Apps und kehren Sie zur gespeicherten Anfrage zurück. Team, Empfänger, Nachricht und Rechnung bleiben zugeordnet. Diese Seite verbindet keinen Anbieter neu und sendet keine E-Mail.",
+    "connectionHelp": "Prüfen Sie die bestehende Postfachverbindung unter Apps und kehren Sie zur gespeicherten Anfrage zurück. Team, Empfänger, Nachricht und Rechnung bleiben zugeordnet.",
     "reviewConnectionAction": "Postfachverbindung prüfen",
     "returnToRequest": "Zur gespeicherten Anfrage",
     "businessDetails": "Unternehmensdaten",
