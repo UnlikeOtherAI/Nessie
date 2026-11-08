@@ -148,6 +148,14 @@ search or rendered comparison is claimed. No live mismatch count is available.
 
 ## Blocking producer handoff
 
+Independent [T04 qualification](../reviews/2026-11-08-t04-retained-qualification.md)
+now passes the real synthetic original-engine capture/privacy/replay/refresh
+gate and the normal generated package on Node 22. Public delivery is
+`0ec63c9d23ae44e12210d372ab200333ff1e9dca`; the private historical pin remains
+unchanged pending coordinator acceptance. This closes the tested passive
+mask-projection defect, not the original-human/physical-source or gateway
+producer requirements below. No live machine comparison is established.
+
 T04 must provide admitted original-human/physical-source reads, complete retained
 and legacy hydration, exact provenance, safe privacy projection and capture
 generation/sequence. Its `e538dd9` mask-marker defect remains blocking; isolated

@@ -1,5 +1,14 @@
 # T04 retained capture source checkpoint
 
+The independent [Maxis qualification](../../reviews/2026-11-08-t04-retained-qualification.md)
+now supersedes the unrun status below: normal engine/executor builds and types,
+12 real original-engine importer cases, six package cases, strict packed
+consumers and byte-identical regeneration pass on Node 22. The qualified public
+delivery is `0ec63c9d23ae44e12210d372ab200333ff1e9dca`. This remains a passive,
+synthetically qualified importer with unbound real authority and gateway
+producers, not live parity. Parent pin `5688c25` remains unchanged for coordinator
+acceptance. The earlier source checkpoints and their limits below are historical.
+
 T04 is an unqualified source implementation, not an available
 session runtime. It owns public `src/t3-session/{state,import,ownership}`, the
 focused `test/t3-session-import` fixtures, normal package privacy re-export and
