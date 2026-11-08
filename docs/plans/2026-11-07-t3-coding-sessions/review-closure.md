@@ -361,6 +361,18 @@ external/native and legacy managed sessions remain unavailable until continuity
 is proven; inventory and a reused owner key cannot supply that proof. Filtering
 after unauthorized data has been persisted or streamed is insufficient.
 
+The proposed correction carries strict `managed_start` evidence and a
+server-derived reserved command scope, outside tool arguments. Canonical
+admission comes from the unique accepted start result plus fresh control
+authority; the executor separately retains evidence of that actual start.
+The structural tuple digest supplies correlation, not bearer authority. Target,
+tool, purpose, command, generation and result checks must precede content access
+and publication, including replay and failure paths. Lists enumerate only
+explicit admitted managed identities with bounded pagination. Unknown native
+or legacy sessions cannot be stamped retroactively. The committed codecs,
+paired-mode proof, uncertain-start recovery and positive/negative functional
+qualification remain pending; this direction is not wire approval or closure.
+
 T03C's own frozen setup, four audited private package producers, Prisma client
 generation and normal deployment of all 749 migrations to both isolated targets
 have passed. The correction SQL remains uncommitted pending functional and
