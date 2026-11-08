@@ -314,6 +314,7 @@ export { T3NativeExecutionPhaseInputSchema, consumeT3NativeExecutionAdmission,
   type T3NativeExecutionPhaseInput,
   type T3NativeExecutionAdmission } from './t3-session/authorization/native-execution-admission.js'
 export { consumeVerifiedT3NativeAssociation } from './t3-session/authorization/native-execution-association.js'
+export { consumeT3LaunchReceiptAuthority } from './t3-session/authorization/launch-receipt-authority.js'
 export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
 export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
 export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
