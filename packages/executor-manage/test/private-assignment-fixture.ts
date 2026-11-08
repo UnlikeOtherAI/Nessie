@@ -34,12 +34,14 @@ export const privateAssignmentFixture = async () => {
   const roles = new Map([[ownerId, 'owner'], [adminId, 'admin'], [memberId, 'member'], [otherId, 'member']])
   const subjects = new Map(ids.map(id => [id, `opaque/${id}`]))
   const proofs = new Map(ids.map(id => [id, randomUUID()]))
+  const allProofs = [...proofs.values()]
   await raw.organization.create({ data: { id: organizationId, externalOrgId } })
   await raw.user.createMany({ data: ids.map(id => ({ id, uoaSub: subjects.get(id)! })) })
   const project = await raw.project.create({ data: { name: 'Assignment fixture', organizationId } })
   const team = await raw.team.create({ data: { projectId: project.id, externalOrgId, externalTeamId } })
   for (const id of ids) await raw.uoaAssuranceCredential.create({ data: {
     id: proofs.get(id)!, assuranceId: subjects.get(id)!, subject: subjects.get(id)!, organizationId: externalOrgId,
+    familyId: randomUUID(), connectionId: `synthetic-owner/${id}`,
     teamId: externalTeamId, tokenVersion: 1, clientDomain: assignmentSettings.sourceDomain,
     expiresAt: new Date(Date.now() + 600_000),
     ...encryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', `fixture-${id}`),
@@ -89,7 +91,7 @@ export const privateAssignmentFixture = async () => {
   const cleanup = async () => {
     await raw.auditLog.deleteMany({ where: { organizationId } })
     await raw.executor.deleteMany({ where: { organizationId } })
-    await raw.uoaAssuranceCredential.deleteMany({ where: { id: { in: [...proofs.values()] } } })
+    await raw.uoaAssuranceCredential.deleteMany({ where: { id: { in: allProofs } } })
     await raw.team.deleteMany({ where: { id: team.id } })
     await raw.project.deleteMany({ where: { id: project.id } })
     await raw.organization.deleteMany({ where: { id: organizationId } })
@@ -99,5 +101,6 @@ export const privateAssignmentFixture = async () => {
   return { raw, prisma, organizationId, externalOrgId, externalTeamId, teamId: team.id, projectId: project.id,
     ownerId, adminId, memberId, otherId, allowed, roles, subjects, proofs, owner, actorFor, sourceFor,
     people, executorId: created.executor.id, transport, assuranceResolver, cleanup,
+    admission, allProofs, encryption,
     setRoster: (rows: typeof rosterOverride) => { rosterOverride = rows } }
 }

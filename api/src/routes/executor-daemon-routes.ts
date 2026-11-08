@@ -146,7 +146,8 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       const body = parseInput(ExecutorDaemonCommandReceiptBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        await recordAuthorizedExecutorCommandReceipt(prisma, deps.encryptionKeyRing, body)
+        await recordAuthorizedExecutorCommandReceipt(prisma, deps.encryptionKeyRing, body, new Date(),
+          { humanAuthority: deps.humanAuthority })
         // The images the accepted result does not name were never delivered
         // (docs/executor-protocol/command-attachments.md). A failure here
         // fails the receipt, and the daemon's retry of the same receipt is

@@ -8,6 +8,7 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority,
   prepareExecutorAssignmentActor } from './executor-private-assignment-authority.js'
 import type { PreparedExecutorSharingPeople } from './executor-sharing-people.js'
+import { establishExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 
 const PAIRING_TTL_MS = 10 * 60 * 1_000
 
@@ -164,6 +165,7 @@ export const createExecutor = async (
       },
     })
     if (input.scope.kind === 'private') {
+      await establishExecutorPrivateSessionOwner(tx, actorContext, executor.id)
       await tx.executorPrivateAssignment.createMany({
         data: assignments.map((assignment) => (
           assignment.principalKind === 'user'

@@ -13,6 +13,7 @@ import {
   type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
+import { establishExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 
 export type PairingAudit = (tx: Prisma.TransactionClient, event: {
@@ -199,6 +200,9 @@ export const claimExecutorCodePairing = async (
       },
       statusDetail: 'Awaiting authenticated executor connection.',
     } })
+    if (input.scope.kind === 'private' && authority.actorContext) {
+      await establishExecutorPrivateSessionOwner(tx, authority.actorContext, executor.id)
+    }
     if (input.scope.kind === 'private') await tx.executorPrivateAssignment.create({ data: {
       executorId: executor.id, principalKind: 'user', userId: authority.userId, role: 'admin',
       userUoaSubject: authority.actorContext ? await executorAssignmentTargetSubject(tx,

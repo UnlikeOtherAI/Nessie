@@ -1,0 +1,102 @@
+# Original private-session custody
+
+Computer use and administration are product grants. They never establish who
+owns a private coding session, its terminal output, input, bridge or provider
+context. The existing Computers Sessions tab, Dev viewer and private-agent
+tools remain the owning surfaces and doorways; this change adds no UI.
+
+## Original evidence and current admission
+
+`executor-manage` prepares an `OriginalOwnerReceipt` and consumes it again at a
+protected read or effect. Private class fields bind the current admitted actor,
+executor, original generation, UUID and exact subject, local/external org/team,
+current custody reference, authorization revision and connection epoch. JSON
+cannot carry the receipt. A persisted binding or command stores references,
+never the class instance. Daemon delivery prepares current generic admission
+from the captured command source, then freshly prepares/consumes owner authority.
+
+Both pairing writers establish `ExecutorPrivateSessionOwner` in the original
+pairing transaction. Its immutable evidence is the accepted generation,
+executor, original UUID/subject and org/team references, original assurance ID,
+custody metadata digest and acceptance time. It contains no UOA profile,
+membership, session or token bytes. The assurance ID names the existing custody
+authority; the historical digest proves scope, not current permission. Every
+use still requires fresh generic admission and live current accepted custody.
+The caller's current assurance must be the computer's explicitly accepted proof.
+A live original proof stored elsewhere does not admit a different login.
+
+User, team and assurance references deliberately have no cascading foreign key
+into this evidence. Missing references deny. Subject, org/team placement and
+original custody-scope changes permanently invalidate it. Recreating a team
+under the same external ID, restoring a subject, or regranting computer Admin
+does not clear that stamp or retarget the original generation. Executor removal
+retains its normal soft-delete behavior. A new pairing creates a separate
+executor/generation and retains the earlier history and namespace keys.
+
+## Session association is not inventory
+
+`ExecutorPrivateSessionAdmission` names one executor/session/generation and
+owner key, a unique accepted command ID and a digest of structural acceptance
+metadata. The digest does not contain prompt/secret bytes or their hashes.
+The current producer accepts the real `session_start` command/result path:
+the command must carry the original binding generation, complete successfully,
+remain uncancelled and name the exact reviewed bridge and bound owner. Its
+result supplies the new managed session ID. Its original owner receipt is
+consumed again before the association commits.
+
+Signed inventory remains observation only. Neither inventory insertion nor a
+newly seen native session can create an association. Reports do not stamp the
+current pairing generation onto history. IDs, owner keys, native aliases,
+paths and existing retained rows are not rewritten. Unknown bound sessions
+remain unavailable even to the current pairing UUID. Existing bound executors
+without original owner evidence receive no migration backfill.
+
+Native/external history still needs an actual owner-specific import/association
+producer from T04/T05. Its source, original custody and native history must be
+proven together. This checkpoint supplies no adoption API and does not establish
+the all-retained-session goal. A generation or first observation alone cannot
+close that dependency. Genuine unbound local installations retain their existing
+UUID, selected-team and membership semantics; switching an install to bound
+mode cannot use that local branch.
+
+## Explicit renewal and read shares
+
+Owner confirmation first requires the immutable original evidence and exact
+current UUID/subject/org/team. It admits the caller's live original assurance,
+or a live admitted replacement in the same non-null exact custody family and
+connection, with the same accepted scope and client domain. An unrelated fresh
+same-subject login is insufficient. Confirmation audits the accepted transition
+and updates only the current custody reference; it never changes the generation
+or history. Cross-subject, unknown, invalidated or unproven continuity reports
+the existing verification-required error. A retired proof is never spent.
+
+Explicit session output shares pin recipient UUID/subject, grantor UUID/subject,
+selected local team and original admitted session generation. Fresh canonical
+target roster admission and exact reference locks apply when granting or
+regranting. Unknown legacy shares are not backfilled. Subject/team changes
+permanently invalidate existing grants; an explicit owner-authorized regrant
+is required. Read shares never imply input, further sharing, bridge access or
+Close, including when a recipient's UUID equals a former pairing UUID.
+
+## Withdrawal and verification
+
+The additive correction uses existing authorization revisions/connection epochs,
+command cancellation, ended conversation leases, stopped control-plane sessions
+and durable coding-session close requests. SQL invalidation performs those
+effects rather than merely denying future lookups. System withdrawal is
+separate from human Close and still works after the former owner loses admission.
+The daemon's signed poll/reconnect observes the fence. A close request or stopped
+database status is not proof of native/provider exit; later daemon observation
+and actual installed-host checks establish that separately.
+
+The cutover requires a non-rolling drain of previous API/worker and live holders;
+older readers/writers ignore generation/subject fences or can replace pairing
+identity. No deployment is authorized by this work. Existing migrations through
+`20261108003000_executor_private_assignment_subject_authority` remain immutable.
+The new correction has no evidence backfill.
+
+Current qualification is source-only while T02C owns PRIMARY. The authored
+PostgreSQL regressions, normal migrated API/worker gates, actual People and
+prepared-confirmation regrant, queued delivery, stream/host withdrawal, module
+linking and strict types remain unrun. The historical T03B pure probe keeps its
+original revision and is not repair acceptance. See [focused gates](../testing/executor-focused-gates.md).

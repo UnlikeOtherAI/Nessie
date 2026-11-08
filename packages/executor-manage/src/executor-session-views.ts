@@ -23,7 +23,7 @@ export const readExecutorSessionView = async (
   prisma: PrismaClient, encryptionSecret: EncryptionKeyRingInput, actor: AuthorizedActionContext,
   input: HostSessionId, now = new Date(),
 ) => {
-  const { row, canShare } = await requireHostSession(prisma, actor, input)
+  const { row, canShare, canInteract } = await requireHostSession(prisma, actor, input)
   await prisma.executorHostSession.update({
     where: { executorId_sessionId: input }, data: { requestedUntil: new Date(now.getTime() + VIEW_TTL_MS) },
   })
@@ -32,7 +32,7 @@ export const readExecutorSessionView = async (
     online: row.executor.status === 'online' && Boolean(row.executor.lastSeenAt
       && now.getTime() - row.executor.lastSeenAt.getTime() < 60_000),
     session: sessionSummary(row), canShare, executorLabel: row.executor.label,
-    canInteract: row.executor.pairingOwnerUserId === actor.actor.actorId,
+    canInteract,
     conversation: fresh && row.conversationCiphertext
       ? ExecutorSessionConversationSchema.parse(
         decryptExecutorCommandJson(encryptionSecret, row.conversationCiphertext))

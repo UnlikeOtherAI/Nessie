@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { executorCodingSessionOwnerKey, reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
+import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
 import { resolveExecutorAvailability } from './availability.js'
 import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -347,9 +348,12 @@ export const bindExecutorCandidateInTransaction = async (
     data: { nextBindingFence: { increment: 1 } },
     select: { nextBindingFence: true },
   })
+  const originalOwner = input.actorContext
+    ? await executorPrivateSessionOwnerScope(tx, input.actorContext, candidate.executorId) : null
   const binding = await tx.executorBinding.create({
     data: {
-      codingSessionOwnerKey: operationKey === 'mcp.call' && reviewedCodingSessionsServer(capabilityRevision.descriptor)
+      originalOwnerGeneration: originalOwner?.generationId ?? null,
+      codingSessionOwnerKey: originalOwner && operationKey === 'mcp.call' && reviewedCodingSessionsServer(capabilityRevision.descriptor)
         ? executorCodingSessionOwnerKey(candidate.executorId, { actorUserId: candidate.actorUserId,
           agentId: candidate.agentId,
           ...(input.codingSessionContextId ? { contextId: input.codingSessionContextId } : {}) })
@@ -367,7 +371,8 @@ export const bindExecutorCandidateInTransaction = async (
   })
   if (binding.codingSessionOwnerKey && input.actorContext) {
     await capturePersistentCodingSource(tx, { executorId: binding.executorId,
-      ownerKey: binding.codingSessionOwnerKey, actor: input.actorContext })
+      ownerKey: binding.codingSessionOwnerKey, actor: input.actorContext,
+      originalOwnerGeneration: originalOwner?.generationId })
   }
   return {
     bindingId: binding.id,

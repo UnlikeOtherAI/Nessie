@@ -9,6 +9,8 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
+import { boundOwnerSessionGrant, boundSharedSessionGrant } from './executor-private-session-grants.js'
+import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -75,24 +77,12 @@ export const sessionGrantWhere = async (
     principalKind: 'user' as const, userId, invalidatedAt: null, userUoaSubject: reference?.uoaSub ?? null,
     user: { uoaSub: reference?.uoaSub ?? null },
   }
-  // A bound grant cannot follow a computer into another owner's custody or team.
-  // Legacy grants with no provenance require explicit renewal, never a backfill
-  // from today's owner/team. Local-only installations keep their original grants.
-  const grants = organization.externalOrgId && viewer.teamId
-    ? await prisma.executorHostSessionShare.findMany({
-      where: { userId, teamId: viewer.teamId, grantedByUserId: { not: null },
-        session: { executor: { organizationId: viewer.organizationId, AND: [team] } } },
-      distinct: ['grantedByUserId'], select: { grantedByUserId: true },
-    }) : []
-  // Recheck the actual grant and owner in the final content query. A grant
-  // removed or a computer reassigned after the preliminary lookup cannot leak.
-  // Prisma prunes some empty compound filters; denial needs a scalar predicate.
-  const boundShared: Prisma.ExecutorHostSessionWhereInput = grants.length === 0
-    ? { sessionId: { in: [] } } : { OR: grants
-    .map(grant => ({ executor: { pairingOwnerUserId: grant.grantedByUserId! },
-      shares: { some: { userId, teamId: viewer.teamId!, grantedByUserId: grant.grantedByUserId! } } })) }
-  const shared: Prisma.ExecutorHostSessionWhereInput = organization.externalOrgId
-    ? boundShared : { shares: { some: { userId } } }
+  const subject = actor?.actionContext.uoaIdentity?.subject ?? reference?.uoaSub ?? null
+  const shared = organization.externalOrgId
+    ? await boundSharedSessionGrant(prisma, viewer, subject) : { shares: { some: { userId } } }
+  const owner = organization.externalOrgId
+    ? await boundOwnerSessionGrant(prisma, viewer, subject, actor)
+    : { executor: { pairingOwnerUserId: userId, pairingOwner: { uoaSub: null } } }
   return {
     executor: {
       AND: [team],
@@ -100,9 +90,7 @@ export const sessionGrantWhere = async (
       status: { not: 'revoked' },
     },
     OR: [
-      { executor: { pairingOwnerUserId: userId, privateAssignments: {
-        some: { ...humanAssignment, role: 'admin' },
-      } } },
+      { AND: [owner, { executor: { privateAssignments: { some: { ...humanAssignment, role: 'admin' } } } }] },
       { ownerKey: { not: EXISTING_CODING_SESSION_OWNER_KEY }, AND: [shared] },
     ],
   }
@@ -122,8 +110,9 @@ export const requireHostSession = async (
     where: { AND: [await sessionAccessWhere(prisma, actor), input] },
     include: { executor: { select: { pairingOwnerUserId: true, status: true, label: true, lastSeenAt: true } } },
   })
-  const canShare = row?.executor.pairingOwnerUserId === actor.actor.actorId
-    && row.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
+  const original = row ? await executorPrivateSessionOwnerScope(prisma, actor, input.executorId) : null
+  const canInteract = Boolean(original)
+  const canShare = canInteract && row?.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
   if (!row || (ownerOnly && !canShare)) throw sessionNotFound()
-  return { row, canShare }
+  return { row, canShare, canInteract }
 }
