@@ -1,0 +1,36 @@
+# Native Finance implementation execution
+
+The user authorised native implementation on 8 November 2026 after clarifying that Xero is only a functional reference. Native Finance has no connector prerequisite. This execution record supplements [the implementation sequence](implementation.md); it does not mark a capability or acceptance case complete.
+
+## Foundation wave
+
+Start from the integrated 48c10834e15b784a98ca5ed3d26c06a3ee5a6b4b source and this committed execution record. Each child uses its tool-prepared isolated worktree and branch. No child writes another checkout, creates a PR, merges, or edits central acceptance/progress files. Commit only scoped verified changes and push each commit immediately.
+
+| Area | Owned source | Required output |
+| --- | --- | --- |
+| Native ledger persistence and contracts | New finance-native-ledger schemas, Prisma models/forward migration and database invariant cases | Actual issuer/series, immutable invoice/credit evidence, settlement/allocation/reversal and operation/event storage; exact downstream interfaces |
+| UK/Czech document rules | Native rules schemas/service, issuer ruleset registry and country annex | Versioned supported issue/correction validation with exact rounding and explicit unsupported cases |
+| Native authority | Native access service, existing authority refactor if needed, governance resources and focused cases | Canonical current human/delegated-agent permissions without copied identity or Xero grants |
+| Native document rendering | Native renderer modules and focused cases | Versioned immutable invoice/credit output with escaped content and no remote resource reads |
+| Forecast statistical assessment | Existing frozen forecast-assessment owner modules and focused cases | Computed statistical evidence under the existing frozen protocol; no fabricated model or live admission |
+| Independent visual review | New scoped review report only | Inspect all 157 indexed images and report ranked first-time/returning-user findings with exact wording |
+
+The ledger persistence worker runs on Maxis so a new migration can be executed against an isolated PostgreSQL database before its first commit. It must check current host load and resource reservations, use bounded heaps and concurrency, and preserve other sessions’ jobs and databases. Other foundation workers perform bounded source checks only; the coordinator owns integrated heavy verification.
+
+## Dependent implementation
+
+After prerequisite commits are reviewed and integrated, start dependent work from the updated integration head. The bulk-work target is 20 coherent concurrent owners where contracts and independent ownership permit it, with no artificial cap. The initial foundation wave is smaller because dependent writers must use the landed database/schema and authority contracts. Do not report planned workers as running.
+
+Dependent ownership covers issuer configuration, numbering/issuance, invoice reads, credits/corrections, settlement recording/allocation/reversals, native reconciliation, exact association remapping, authenticated document delivery, native schedule inputs/saved runs, agent parity, issuer UI, invoice inventory/detail, issue/correction controls, settlement/reconciliation UI, client summaries/home, localisation, focused transport/database coverage, headless user journeys, and independent security/brief/visual acceptance. Keep connected small changes together and assign each substantial tranche one owner.
+
+## Native acceptance
+
+- [ ] Configure a GB or CZ issuer and reach native issue from a CRM-linked saved draft, with no Xero connection or books declaration.
+- [ ] Issue once under response loss/retry, retain immutable evidence and number, and recover the original receipt without another obligation.
+- [ ] Create a supported full/partial correction through the actual document doorway before enabling issue.
+- [ ] Record and allocate settlement, reverse it safely, and reproduce exact current balances without bank-payment execution.
+- [ ] Reuse the same client-filtered Finance views, native ledger reads and deterministic schedule inputs through the product UI and supported agent interfaces.
+- [ ] Preserve the frozen statistical admission conditions; insufficient permitted history keeps learned outputs unavailable.
+- [ ] Complete current-team permission, recovery, source/amount, local headless and independent screenshot checks before release.
+
+Every enabled native capability ships with its owning surface and contextual doorway. No work in this wave performs live issuance, real payments, customer messaging, production deployment, new UOA identity storage or automatic external sync. Actual product operations remain subject to their normal permissions.

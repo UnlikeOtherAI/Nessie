@@ -248,3 +248,7 @@ Final draft screenshot inspection found the party picker always claimed an extra
 ## Authenticated Mac production boundary
 
 The user-selected Mac Kelpie session was verified through its paired MCP interface on 8 November 2026. Clients → Businesses → Add business loaded the canonical schema form; Cancel returned to the empty list without a mutation. Production Finance still displayed its mock-data disclaimer, and the settled live-client route returned 404. Human sign-in is established; the integrated Finance deployment and native admission/create-return/recovery evidence remain open. The owned tab was closed and all seven existing tabs remained. The [evidence record](../../testing/clients-finance-evidence.md#authenticated-mac-crm-boundary) preserves the environment, observed asset and source-SHA limitation. No implementation input changed, so completed local gates were not rerun.
+
+## Native implementation authorised
+
+The user authorised the native build after the Xero scope correction. The [execution record](native-build.md) defines isolated foundation ownership, dependent implementation and testable native release requirements. Foundation implementation starts before dependent writer/UI work; no new native capability is marked complete by this checkpoint.
