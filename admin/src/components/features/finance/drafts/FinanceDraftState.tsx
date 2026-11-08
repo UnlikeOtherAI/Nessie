@@ -1,0 +1,13 @@
+import { FinanceClientFailureStateSchema } from '@nessie/schemas'
+import { FinanceClientState } from '../live/FinanceClientState'
+import { useTranslation } from 'react-i18next'
+export const FinanceDraftState = ({ state, retry }: { state: string; retry?: () => unknown }) => {
+  const { t } = useTranslation('finance')
+  const source = FinanceClientFailureStateSchema.safeParse(state.startsWith('client:') ? state.slice(7) : null)
+  if (source.success) return <FinanceClientState state={source.data} retry={retry} />
+  return <div className="grid gap-3" role={state === 'pending' || state === 'saved' ? 'status' : 'alert'}>
+    <p>{t('drafts.states.' + state)}</p>
+    {retry ? <button className="admin-button admin-button-secondary justify-self-start min-h-11" type="button"
+      onClick={() => { void retry() }}>{t('drafts.retry')}</button> : null}
+  </div>
+}

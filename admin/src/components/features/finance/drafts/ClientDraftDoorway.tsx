@@ -1,0 +1,20 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { FinanceClientRef } from '@nessie/schemas'
+import { useFinanceDraftCapabilities } from '../../../../facades/finance-drafts/reads'
+import { draftFilterPath } from '../../../../facades/finance-drafts/model'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { FinanceDraftState } from './FinanceDraftState'
+/** Retained documents remain reachable when the current CRM projection cannot be read. */
+export const ClientDraftDoorway = ({ reference }: { reference?: FinanceClientRef }) => {
+  const { t } = useTranslation('finance'); const open = useOpenRoute()
+  const capabilities = useFinanceDraftCapabilities()
+  const [failed, setFailed] = useState(false)
+  if (!capabilities.data || !capabilities.canUse()) return null
+  return <div className="grid gap-3">
+    <button className="admin-button admin-button-secondary min-h-11 justify-self-start" type="button"
+      onClick={() => { if (capabilities.canUse()) void open(reference ? draftFilterPath(reference) : '/finance/live/drafts')
+        .catch(() => setFailed(true)) }}>{t(reference ? 'drafts.clientDrafts' : 'drafts.title')}</button>
+    {failed ? <FinanceDraftState state="unavailable" /> : null}
+  </div>
+}
