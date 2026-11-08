@@ -22,6 +22,7 @@ import type { UserRecord } from '../../src/lib/api-client'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 
 /**
  * The Computers screens over mock data, the same components the routed page
@@ -276,6 +277,15 @@ const Fixture = () => {
 }
 
 const client = createApiClient({ baseUrl: '', token: 'computers-home-fixture' })
+// The sidebar and the owner's confirmation read the signed-in person; the
+// fixture is that person, in the fixture team, with no live session behind it.
+const session = { me: { auth: { providerType: 'uoa' }, context: { organizationId: 'aaaaaaaa-0000-4000-8000-000000000001',
+  teamId: TEAM_ID }, session: { sessionId: 'computers-home-fixture' },
+  uoaTeams: [{ active: true, label: TEAM, teamId: 'uoa-team', organizationId: 'uoa-org', avatarTeamId: TEAM_ID }],
+  user: { id: USERS[0]!.id, roleIds: ['owner'], preferences: {} } },
+  token: 'computers-home-fixture', startupSettled: true, sessionState: 'authenticated',
+  readCurrentToken: () => 'computers-home-fixture', readCurrentUserId: () => USERS[0]!.id,
+  reconcileSession: async () => null, setUoaLocale: async () => undefined } as unknown as AuthSessionContextValue
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Computers home fixture root is missing.')
@@ -283,9 +293,11 @@ document.documentElement.dataset.theme = new URLSearchParams(window.location.sea
 void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
-      <ApiClientProvider client={client}>
-        <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
-      </ApiClientProvider>
+      <AuthSessionContext.Provider value={session}>
+        <ApiClientProvider client={client}>
+          <BrowserRouter><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></BrowserRouter>
+        </ApiClientProvider>
+      </AuthSessionContext.Provider>
     </QueryClientProvider>,
   )
 })
