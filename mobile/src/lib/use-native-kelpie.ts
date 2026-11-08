@@ -55,7 +55,8 @@ export const useNativeKelpie = (adminUrl: string, runScript: (script: string) =>
       if (!value || typeof value !== 'object' || !('type' in value)
         || value.type !== 'nessie:kelpie') return false
       const parsed = NativeKelpieMessageSchema.safeParse(value)
-      if (!nativeKelpie || !trusted(sourceUrl, origin) || !parsed.success || parsed.data.nonce !== binding.current) return true
+      if (!nativeKelpie || !trusted(sourceUrl, origin)
+        || !parsed.success || parsed.data.nonce !== binding.current) return true
       const message = parsed.data
       const serialized = JSON.stringify(message)
       if (serialized.length > 24_576) return true

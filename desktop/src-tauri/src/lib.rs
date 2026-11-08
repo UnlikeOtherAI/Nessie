@@ -7,7 +7,7 @@ use tauri::WebviewWindowBuilder;
 mod direct_updater;
 mod document_window;
 mod executor_companion;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod kelpie;
 mod local_inference;
 mod native_i18n;
@@ -104,7 +104,7 @@ pub fn run() {
             local_inference::local_inference_rotate_machine_key,
             local_inference::local_inference_start_direct_host,
             local_inference::local_inference_stop_direct_host,
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", windows))]
             kelpie::desktop_kelpie,
             shell::desktop_set_badge,
             shell::desktop_set_chrome,
@@ -148,17 +148,17 @@ pub fn run() {
                 _ => PRODUCTION_ADMIN_URL.trim_end_matches('/').to_owned(),
             };
 
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", windows))]
             {
                 let origin = match &window_config.url {
                     WebviewUrl::External(_) => admin_origin.clone(),
-                    _ => "tauri://localhost".to_owned(),
+                    _ => if cfg!(windows) { "http://tauri.localhost" } else { "tauri://localhost" }.to_owned(),
                 };
                 app.manage(kelpie::KelpieState::new(origin));
             }
             let window_builder = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
                 .initialization_script(desktop_init_script(platform, &admin_origin));
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", windows))]
             let window_builder = window_builder.on_page_load(kelpie::page_load);
             let window = window_builder.build()?;
             #[cfg(windows)]
@@ -172,7 +172,7 @@ pub fn run() {
         .expect("error while building Nessie Desktop")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
-                #[cfg(target_os = "macos")]
+                #[cfg(any(target_os = "macos", windows))]
                 kelpie::shutdown(app);
                 executor_companion::shutdown(
                     app.state::<executor_companion::ExecutorCompanionState>()

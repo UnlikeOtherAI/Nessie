@@ -20,6 +20,9 @@
     ]
   },
   "bundle": {
+    "resources": {
+      "resources/kelpie-windows/": "kelpie/"
+    },
     "windows": {
       "digestAlgorithm": "sha256",
       "certificateThumbprint": null,

@@ -3,6 +3,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 pub fn prepare(manifest: &Path) {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        prepare_windows(manifest);
+        return;
+    }
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("macos") {
         return;
     }
@@ -26,48 +30,23 @@ pub fn prepare(manifest: &Path) {
     };
     println!(
         "cargo:rerun-if-changed={}",
-        root.join("native/kelpie").display()
+        root.join("native/kelpie/apple").display()
+    );
+    println!(
+        "cargo:rerun-if-changed={}",
+        root.join("native/kelpie/.swiftlint.yml").display()
     );
     let sdk = root.join("vendor/kelpie");
-    let tracked = Command::new("git")
-        .arg("-C")
-        .arg(&sdk)
-        .args([
-            "ls-files",
+    watch_sdk(
+        &sdk,
+        &[
             "core/apple",
             "core/native",
             "Tuist",
             "Tuist.swift",
             ".swiftlint.yml",
             "scripts/build-apple-sdk.sh",
-        ])
-        .output()
-        .expect("list tracked browser SDK inputs");
-    assert!(
-        tracked.status.success(),
-        "could not enumerate browser SDK sources"
-    );
-    for file in String::from_utf8(tracked.stdout)
-        .expect("SDK source paths are UTF-8")
-        .lines()
-    {
-        println!("cargo:rerun-if-changed={}", sdk.join(file).display());
-    }
-    let head = Command::new("git")
-        .arg("-C")
-        .arg(&sdk)
-        .args(["rev-parse", "--path-format=absolute", "--git-path", "HEAD"])
-        .output()
-        .expect("locate browser SDK revision");
-    assert!(
-        head.status.success(),
-        "could not locate the browser SDK revision"
-    );
-    println!(
-        "cargo:rerun-if-changed={}",
-        String::from_utf8(head.stdout)
-            .expect("SDK Git path is UTF-8")
-            .trim()
+        ],
     );
     println!(
         "cargo:rerun-if-changed={}",
@@ -131,4 +110,98 @@ pub fn prepare(manifest: &Path) {
     if std::env::var("PROFILE").as_deref() == Ok("debug") {
         println!("cargo:rustc-link-arg=-Wl,-rpath,{}", out.display());
     }
+}
+
+fn prepare_windows(manifest: &Path) {
+    assert_eq!(
+        std::env::var("CARGO_CFG_TARGET_ARCH").as_deref(),
+        Ok("x86_64"),
+        "Windows browser requires x64"
+    );
+    let root = manifest
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .canonicalize()
+        .expect("repository root");
+    let out =
+        PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output directory")).join("kelpie");
+    fs::create_dir_all(&out).expect("create native browser build output");
+    for file in [
+        "native/kelpie/windows",
+        "scripts/prepare-kelpie-windows.ps1",
+        "desktop/scripts/sign-kelpie-windows.mjs",
+    ] {
+        println!("cargo:rerun-if-changed={}", root.join(file).display());
+    }
+    watch_sdk(
+        &root.join("vendor/kelpie"),
+        &[
+            "core/windows",
+            "core/native",
+            "scripts/download-cef-windows.ps1",
+            "LICENSE",
+        ],
+    );
+    for name in [
+        "NESSIE_KELPIE_CEF_ROOT",
+        "NESSIE_KELPIE_CEF_WRAPPER",
+        "NESSIE_WINDOWS_SIGN_COMMAND",
+    ] {
+        println!("cargo:rerun-if-env-changed={name}");
+    }
+    let log = out.join("build.log");
+    let output = fs::File::create(&log).expect("create native browser build log");
+    let result = Command::new("pwsh")
+        .args(["-NoProfile", "-NonInteractive", "-File"])
+        .arg(root.join("scripts/prepare-kelpie-windows.ps1"))
+        .arg("-BuildDirectory")
+        .arg(&out)
+        .current_dir(&root)
+        .stdout(Stdio::from(output.try_clone().expect("clone build log")))
+        .stderr(Stdio::from(output))
+        .status()
+        .expect("start the Windows browser SDK build");
+    assert!(
+        result.success(),
+        "Windows browser SDK build failed; inspect {}",
+        log.display()
+    );
+}
+
+fn watch_sdk(sdk: &Path, inputs: &[&str]) {
+    let tracked = Command::new("git")
+        .arg("-C")
+        .arg(sdk)
+        .arg("ls-files")
+        .args(inputs)
+        .output()
+        .expect("list tracked browser SDK inputs");
+    assert!(
+        tracked.status.success(),
+        "could not enumerate browser SDK sources"
+    );
+    for file in String::from_utf8(tracked.stdout)
+        .expect("SDK source paths are UTF-8")
+        .lines()
+    {
+        println!("cargo:rerun-if-changed={}", sdk.join(file).display());
+    }
+    let head = Command::new("git")
+        .arg("-C")
+        .arg(&sdk)
+        .args(["rev-parse", "--path-format=absolute", "--git-path", "HEAD"])
+        .output()
+        .expect("locate browser SDK revision");
+    assert!(
+        head.status.success(),
+        "could not locate the browser SDK revision"
+    );
+    println!(
+        "cargo:rerun-if-changed={}",
+        String::from_utf8(head.stdout)
+            .expect("SDK Git path is UTF-8")
+            .trim()
+    );
 }

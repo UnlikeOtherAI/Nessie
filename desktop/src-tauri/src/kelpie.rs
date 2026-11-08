@@ -4,10 +4,18 @@ use tauri::{Manager, WebviewWindow};
 
 #[cfg(target_os = "macos")]
 mod apple;
+#[cfg(target_os = "macos")]
+use apple as platform;
+#[cfg(windows)]
+mod windows;
+#[cfg(windows)]
+use windows as platform;
 
 pub struct KelpieState {
     origin: String,
     binding: Mutex<Option<String>>,
+    #[cfg(windows)]
+    helper: Mutex<Option<std::sync::Arc<windows::Helper>>>,
 }
 
 impl KelpieState {
@@ -15,6 +23,8 @@ impl KelpieState {
         Self {
             origin,
             binding: Mutex::new(None),
+            #[cfg(windows)]
+            helper: Mutex::new(None),
         }
     }
 }
@@ -60,7 +70,7 @@ fn nonce() -> String {
 
 /// The callback belongs only to the main Nessie WebView. Browser pages have no IPC bridge.
 pub fn page_load(window: WebviewWindow, payload: PageLoadPayload<'_>) {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
         let state = window.state::<KelpieState>();
         match payload.event() {
@@ -68,7 +78,7 @@ pub fn page_load(window: WebviewWindow, payload: PageLoadPayload<'_>) {
                 if let Ok(mut binding) = state.binding.lock() {
                     *binding = None;
                 }
-                apple::retire(window.app_handle());
+                platform::retire(window.app_handle());
             }
             PageLoadEvent::Finished => {
                 if document_origin(payload.url()) != state.origin {
@@ -78,11 +88,11 @@ pub fn page_load(window: WebviewWindow, payload: PageLoadPayload<'_>) {
                 if let Ok(mut binding) = state.binding.lock() {
                     *binding = Some(value.clone());
                 }
-                apple::prepare(window, value);
+                platform::prepare(window, value);
             }
         }
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     let _ = (window, payload);
 }
 
@@ -91,7 +101,7 @@ pub async fn desktop_kelpie(
     window: WebviewWindow,
     message: serde_json::Value,
 ) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
         let state = window.state::<KelpieState>();
         let supplied = message.get("nonce").and_then(|value| value.as_str());
@@ -119,14 +129,14 @@ pub async fn desktop_kelpie(
         if data.len() > 24_576 {
             return Err("Native browser message is too large".into());
         }
-        apple::receive(
+        platform::receive(
             window.app_handle(),
             data,
             supplied.unwrap_or_default().to_owned(),
         )
         .await
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = (window, message);
         Err("Native browser is unavailable on this build".into())
@@ -134,10 +144,71 @@ pub async fn desktop_kelpie(
 }
 
 pub fn shutdown(app: &tauri::AppHandle) {
-    #[cfg(target_os = "macos")]
-    apple::retire(app);
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(any(target_os = "macos", windows))]
+    platform::retire(app);
+    #[cfg(not(any(target_os = "macos", windows)))]
     let _ = app;
+}
+
+/// Both native renderers share the same containing-document authority boundary.
+fn emit_request(app: &tauri::AppHandle, value: serde_json::Value) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let state = app.state::<KelpieState>();
+    let supplied = value.get("nonce").and_then(|value| value.as_str());
+    let current = state.binding.lock().ok().and_then(|value| value.clone());
+    let allowed = window
+        .url()
+        .map(|url| {
+            authorizes_document(
+                window.label(),
+                &url,
+                &state.origin,
+                current.as_deref(),
+                supplied,
+            )
+        })
+        .unwrap_or(false);
+    if !allowed {
+        return;
+    }
+    if value.get("action").and_then(|value| value.as_str()) == Some("signIn") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+    let script = format!(
+        "(() => {{ if (window.top !== window || location.origin !== {} || window.__nessieNativeKelpie?.nonce !== {}) return; window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', {{detail:{}}})); }})()",
+        serde_json::to_string(&state.origin).unwrap_or_default(),
+        serde_json::to_string(&supplied).unwrap_or_default(), value,
+    );
+    let _ = window.eval(script);
+}
+
+fn advertise(window: &WebviewWindow, nonce: &str) {
+    let state = window.state::<KelpieState>();
+    let current = state.binding.lock().ok().and_then(|value| value.clone());
+    if !window
+        .url()
+        .map(|url| {
+            authorizes_document(
+                window.label(),
+                &url,
+                &state.origin,
+                current.as_deref(),
+                Some(nonce),
+            )
+        })
+        .unwrap_or(false)
+    {
+        return;
+    }
+    let script = format!(
+        "(() => {{ if (window.top !== window || location.origin !== {}) return; window.__nessieNativeKelpie = {{protocolVersion:1,nonce:{}}}; window.dispatchEvent(new Event('nessie:native-shell-info')); }})()",
+        serde_json::to_string(&state.origin).unwrap_or_default(), serde_json::to_string(nonce).unwrap_or_default(),
+    );
+    let _ = window.eval(script);
 }
 
 #[cfg(test)]
