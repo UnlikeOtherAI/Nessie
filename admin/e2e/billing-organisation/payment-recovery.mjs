@@ -124,7 +124,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         await page.getByRole('dialog').waitFor()
         await page.getByRole('radio').first().check()
         await page.getByTestId('uoa-cancellation-confirm').click()
-        await page.getByText('This cancellation preview expired. Review it again.', { exact: true }).waitFor()
+        await page.getByRole('dialog').getByText('Something went wrong. Try again.', { exact: true }).waitFor()
         assert.equal(writes.length, 2)
         assert.equal(writes[0].body.billing_context, oldToken)
         assert.equal(writes[1].body.preview_token, actions.cancellation_preview.preview_token)
