@@ -101,7 +101,15 @@ export const mountDraftEditor = async () => {
     cycle: async () => act(async () => { for (const callback of intervals) callback() }),
     visibility: async (next: string) => act(async () => { visible = next;
       dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange')) }),
-    close: async () => { delayed = null; release(); await act(async () => root.unmount()); client.clear()
+    close: async () => {
+      delayed = null; release()
+      await act(async () => {
+        root.unmount()
+        await client.cancelQueries()
+        client.clear()
+        // Drain notifications already batched by Query before removing its browser globals.
+        await new Promise<void>(done => setTimeout(done, 0))
+      })
       retireTeamContent(); dom.window.close()
       for (const [name, descriptor] of previous) {
         if (descriptor) Object.defineProperty(globalThis, name, descriptor)
