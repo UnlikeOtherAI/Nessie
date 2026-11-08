@@ -71,6 +71,26 @@ initiator with the saved actor, agent, source scopes, method and initiation.
 A refreshed actor deadline can find the original record but cannot replace or
 renew it; credential rotation is not reconciled here.
 
+Expired execution graphs have a separate finite, metadata-only reconciliation
+consumer: `launch-receipt-authority.ts` exports
+`consumeT3LaunchReceiptAuthority(tx,currentOpaqueInspection,savedAuthorityReference)`.
+The broker first prepares a fresh inspection from actual ingress, prelocks it,
+and passes only the protected persisted relay reference. The consumer rechecks
+current UOA, the named command/tool grant, private owner and whole-source grant,
+then compares the original actor/agent, source fences, method and initiation.
+Only the saved actor-reference deadline is excluded; credential rotation, source
+replacement and origin changes still fail. The existing execution retry consumer
+continues to require its live parent and graph.
+
+The broker must independently verify the same reader, command and correlation,
+original request SHA/HMAC and command fingerprint using the saved initiation and
+stored fingerprint key version. Success permits receipt metadata only, never
+terminal result bytes, projection, signing, enqueue, acknowledgement, cancellation
+or renewal. Results require independent current normal projection authority;
+without that authority, the outcome remains unknown. This path does not restore
+an expired saved reference or convert inspection mode into operation mode. Current
+source unavailability/revocation still denies the metadata read.
+
 `native-execution-graph.ts` verifies the independently enrolled GRAPH signature,
 original nonce, every target, root/generation, request SHA, HMAC, initiation and
 full custody equality with enrollment. This observation is the concrete target

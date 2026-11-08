@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { captureT3NativeExecutionAdmission, T3NativeExecutionPhaseInputSchema,
   consumeT3NativeExecutionAdmission, type T3NativeExecutionAdmission,
 } from '../src/t3-session/authorization/native-execution-admission.js'
@@ -9,6 +11,9 @@ import { consumeT3OperationInspectionSource,
   type T3OperationAdmission } from '../src/t3-session/authorization/operation-admission.js'
 import { requireT3InspectionTargets } from '../src/t3-session/authorization/operation-inspection-policy.js'
 import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
+import type { T3ActorOperationReference } from '../src/t3-session/authorization/actor-operation-authority.js'
+import { matchesT3ReceiptInitiatorReference } from '../src/t3-session/authorization/inspection-retry-policy.js'
+import { consumeT3LaunchReceiptAuthority } from '../src/t3-session/authorization/launch-receipt-authority.js'
 
 test('native signer boundaries reject forged seals before database access', async () => {
   const db = {} as T3CredentialDb
@@ -20,9 +25,47 @@ test('native signer boundaries reject forged seals before database access', asyn
     expiresAt: admission.deadline } as T3NativeExecutionInspection), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
   const changed = { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' }
   await assert.rejects(consumeT3OperationInspectionSource(db, admission), changed)
+  await assert.rejects(consumeT3LaunchReceiptAuthority(db, admission, { version: 1 }), changed)
   await assert.rejects(consumeT3NativeExecutionInspectionInitiator(db, admission, 'a'.repeat(64)), changed)
   await assert.rejects(consumeT3NativeExecutionAdmission(db, admission,
     { phase: 'reserve', graphId: 'a'.repeat(64) }), changed)
+})
+
+test('receipt comparison excludes only saved actor expiry and never substitutes actor, source, operation or origin', () => {
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: randomUUID() },
+    tenant: { organizationId: randomUUID(), teamId: randomUUID() },
+    actionContext: { requestId: 'current', agentId: randomUUID(), effectiveUserId: randomUUID() } })
+  const initiation = { version: 1 as const, entrypoint: 'mcp' as const,
+    actorType: 'agent' as const, actorId: actor.actor.actorId }
+  const current: T3ActorOperationReference = { version: 1, kind: 'actor', actor, initiation,
+    purpose: 'command', operation: { method: 'orchestration.launchThread' },
+    expiresAt: new Date(Date.now() + 60_000).toISOString(), target: {
+      executorId: randomUUID(), environmentId: 'original:environment', routeKey: randomUUID(),
+      publicOrigin: 'https://nessie.test', sources: [{ scope: { kind: 'environment' },
+        sourceBinding: 'original-source-grant-and-generation', connectionEpoch: '4', authorizationRevision: 3 }],
+    } }
+  const original = { ...structuredClone(current), expiresAt: new Date(0).toISOString() }
+  const saved = { version: 1, credential: original, initiation }
+  const matches = (value: unknown) => matchesT3ReceiptInitiatorReference(current, actor, initiation, value)
+  assert.equal(matches(saved), true, 'comparison only; this result cannot supply a sealed admission')
+  assert.equal(matches({ ...saved, credential: { ...original, expiresAt: 'invalid' } }), false)
+  assert.equal(matches({ ...saved, initiation: { ...initiation, entrypoint: 'gateway' } }), false)
+  assert.equal(matches({ ...saved, credential: { ...original, purpose: 'read' } }), false)
+  assert.equal(matches({ ...saved, credential: { ...original, operation: { method: 'orchestration.getThreadTitles' } } }), false)
+  assert.equal(matches({ ...saved, credential: { ...original, target: { ...original.target,
+    environmentId: 'another-source' } } }), false)
+  assert.equal(matches({ ...saved, credential: { ...original, target: { ...original.target,
+    sources: [{ ...original.target.sources[0], sourceBinding: 'replacement-grant' }] } } }), false)
+  assert.equal(matches({ ...saved, credential: { ...original, actor: { ...actor,
+    actionContext: { ...actor.actionContext, agentId: randomUUID() } } } }), false)
+  assert.equal(matches({ ...saved, credential: { ...original, actor: { ...actor,
+    tenant: { ...actor.tenant, teamId: randomUUID() } } } }), false)
+  const credential = { version: 1 as const, kind: 'socket' as const, familyId: randomUUID(),
+    credentialId: randomUUID(), humanAuthority: actor }
+  const credentialSaved = { version: 1, credential, initiation }
+  assert.equal(matchesT3ReceiptInitiatorReference(credential, actor, initiation, credentialSaved), true)
+  assert.equal(matchesT3ReceiptInitiatorReference({ ...credential, credentialId: randomUUID() },
+    actor, initiation, credentialSaved), false, 'receipt reads do not reconcile credential rotation')
 })
 
 test('phase selectors cannot carry caller-provided native identity, homes, graph evidence or launch digest', () => {
