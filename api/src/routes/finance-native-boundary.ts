@@ -4,6 +4,13 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   type FinanceNativeRequirement } from '../services/finance-native-access.js'
+import { FinanceNativeIssueError } from '../services/finance-native-issue/errors.js'
+import { FinanceNativeSettlementError } from '../services/finance-native-settlement/errors.js'
+import { FinanceNativeAllocationError } from '../services/finance-native-allocation/errors.js'
+import { FinanceNativeAssociationError } from '../services/finance-native-association/errors.js'
+import { FinanceNativeDisputeError } from '../services/finance-native-disputes/errors.js'
+import { FinanceNativeLegalError } from '../services/finance-native-legal/errors.js'
+import { FinanceNativeCreditLegalAdmissionError } from '../services/finance-native-credit/index.js'
 import { FinanceNativeCoreError } from '../services/finance-native-core/index.js'
 import { FinanceNativeReadError } from '../services/finance-native-read/index.js'
 import { requireFinanceNativeTransportHuman } from '../services/finance-native-transport/context.js'
@@ -24,6 +31,20 @@ export const financeNativeTransportOutput = <S extends z.ZodTypeAny>(schema: S, 
   return parsed.data
 }
 export const sendFinanceNativeTransportError = (reply: FastifyReply, error: unknown) => {
+  const owned = error instanceof FinanceNativeIssueError ? 'ISSUE_' + error.issueReason.toUpperCase()
+    : error instanceof FinanceNativeSettlementError ? 'SETTLEMENT_' + error.code.toUpperCase()
+    : error instanceof FinanceNativeAllocationError ? 'ALLOCATION_' + error.code.toUpperCase()
+    : error instanceof FinanceNativeAssociationError ? 'ASSOCIATION_' + error.associationReason.toUpperCase()
+    : error instanceof FinanceNativeDisputeError ? 'DISPUTE_' + error.code.toUpperCase()
+    : error instanceof FinanceNativeLegalError ? 'LEGAL_' + error.code.toUpperCase() : null
+  if (owned && error instanceof FinanceNativeCoreError) {
+    const code = 'FINANCE_NATIVE_' + owned
+    return sendApiError(reply, error.statusCode, code, code)
+  }
+  if (error instanceof FinanceNativeCreditLegalAdmissionError) {
+    const code = 'FINANCE_NATIVE_CREDIT_LEGAL_LIFECYCLE_UNAVAILABLE'
+    return sendApiError(reply, 503, code, code)
+  }
   if (error instanceof FinanceNativeAccessError || error instanceof FinanceNativeCoreError) {
     const code = 'FINANCE_NATIVE_' + error.reason.toUpperCase()
     return sendApiError(reply, error.statusCode, code, code)
