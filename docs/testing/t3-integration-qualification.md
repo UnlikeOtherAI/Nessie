@@ -36,6 +36,19 @@ combined qualification.
 | Windows service Cargo suite | 69 passed, zero ignored | Directory share-accounting repair, actual home/ancestor replacement denial, finite write deadlines and held-pin cleanup; fixture finishes unrelated ACL setup before sticky watches |
 | Native helper Cargo suite | 75 unit and five Job integration tests passed; zero ignored | Actual source/SQLite/ACL/namespace boundaries; fixtures restore the saved DACL directly and send valid strict requests at every replacement boundary |
 | Selected Node runtime probe | Node 24.19.0 passed; installed Node 22.23.4 refused | Real SQLite denied-operation and transaction-state checks; no installation performed |
+| Admin typecheck | 18 tasks passed | Integrated enrollment, catalog WebMCP and original browser contracts through public `90297a9` |
+| Admin catalog/transport unit gate | 19 passed, zero skips | Canonical catalog and enrollment HTTP targets, uncertainty and retirement fences |
+| Admin page-tool unit gate | 135 passed, zero skips | Includes actual catalog registration/projector and retained-import retry; fake ApiClient now applies the same response schemas as production |
+| Admin enrollment UI gate | Four passed, zero skips | Synthetic review dates are internally consistent; private human controls, expiry/code checks and revocation |
+| Admin catalog hook UI gate | One passed, zero skips | Actual hook and route/source/team retirement plus hidden/private/disabled targets, run independently |
+
+The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
+fixtures still expect the retired “Sign in with SSO” page and one selector
+fixture still expects removed board styles. Their source/test files are unchanged
+from merge-base `edfd19611e5fc4f5a8ca204300c59ac8f636d802`; these baseline failures
+remain recorded. The focused catalog hook gate preserves the broader suite and
+checks the changed hook independently. No rendered browser or real enrollment
+flow is inferred from these UI fixtures.
 
 The current finite provider/frame sources compile in both Windows binaries.
 Native suites and installed verification remain separate. Full executor CLI and
