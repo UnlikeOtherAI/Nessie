@@ -52,7 +52,7 @@ export const createFinanceDraftFixture = async () => {
     const holderTeam = await f.prisma.team.findFirstOrThrow({ where: { id: teamId,
       project: { organizationId: f.org.id } }, select: { projectId: true } })
     const channel = await f.prisma.channel.create({ data: { organizationId: f.org.id, teamId,
-      projectId: holderTeam.projectId, label: 'File holder' } })
+      projectId: holderTeam.projectId, slug: 'file-holder-' + randomUUID(), label: 'File holder' } })
     const thread = await f.prisma.thread.create({ data: { channelId: channel.id } })
     const message = await f.prisma.message.create({ data: { threadId: thread.id, role: 'user', content: 'Source',
       userId: f.state.actor.actor.actorId, replyParticipantIds: [] } })

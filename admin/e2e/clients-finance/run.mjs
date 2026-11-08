@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile, readFile } from 'node:fs/promises'
-import { isAbsolute, resolve, relative } from 'node:path'
+import { isAbsolute, resolve, relative, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
 import { createClientsFinanceFixture } from './fixtures.mjs'
-import { mainJourney, failureJourney, freshnessJourney } from './journeys.mjs'
+import { mainJourney, failureJourney, freshnessJourney, chooseSection } from './journeys.mjs'
 import { inspectFinancePrivacy } from './privacy.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 process.env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE = '1'
 const repo = resolve(import.meta.dirname, '../../..')
 const target = process.env.CLIENTS_FINANCE_SHOTS_DIR
-if (!target || !isAbsolute(target) || !relative(repo, target).startsWith('..'))
+const evidencePath = target ? relative(repo, resolve(target)) : ''
+const outside = evidencePath === '..' || evidencePath.startsWith('..' + sep) || isAbsolute(evidencePath)
+if (!target || !isAbsolute(target) || !outside)
   throw new Error('Set CLIENTS_FINANCE_SHOTS_DIR to an absolute evidence directory outside the checkout')
 const shots = resolve(target)
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim()
@@ -37,9 +39,10 @@ try {
       if (['live-client-context', 'business-finance-section', 'person-finance-section'].includes(name)) {
         const privacy = await inspectFinancePrivacy(page, '/@fs/' + repo.replaceAll('\\', '/')
           + '/packages/site-agent-browser/src/index.ts')
-        await writeFile(resolve(shots, width + '-assistant-' + name + '.jpg'),
+        if (privacy.screenshot) await writeFile(resolve(shots, width + '-assistant-' + name + '.jpg'),
           Buffer.from(privacy.screenshot.dataUrl.split(',')[1], 'base64'))
-        evidence.push({ width, name: 'assistant-privacy-' + name, controls: privacy.controls, url: page.url() })
+        evidence.push({ width, name: 'assistant-privacy-' + name, controls: privacy.controls,
+          screenshot: privacy.disposition, url: page.url() })
       }
       evidence.push({ width, name, url: page.url() })
     }
@@ -56,6 +59,7 @@ try {
         await page.goto(adminUrl + '/comms/' + kind + '/deepcrm/' + fixture.binding.teamId + '/record-1')
         await page.getByRole('tab', { name: 'Finance', exact: true })
           .or(page.getByRole('button', { name: 'Record sections', exact: true })).waitFor()
+        await chooseSection(page, 'Details')
         assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
         await take('crm-' + name + '-details')
       }

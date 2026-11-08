@@ -17,17 +17,26 @@ export const inspectFinancePrivacy = async (page, sourceUrl) => {
       }
       const root = siteAgentHostRoots(document)[0]
       if (!root) throw Error('No current page root')
-      const screenshot = await captureSiteAgentScreenshot(document, root)
-      return { observation, serializedCapture, screenshot }
+      let screenshot = null
+      let disposition = 'captured'
+      try { screenshot = await captureSiteAgentScreenshot(document, root) } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'screenshot_unsupported_content') throw error
+        disposition = 'withheld_unsupported_content'
+      }
+      return { observation, serializedCapture, screenshot, disposition }
     } finally { XMLSerializer.prototype.serializeToString = serialize; tools.dispose() }
   }, sourceUrl)
   assert.equal(result.observation.status, 'observed', 'The actual page interface must inspect the current route')
-  assert.ok(result.serializedCapture.length > 0, 'Inspect the DOM actually serialized into the delivered screenshot')
+  if (result.screenshot)
+    assert.ok(result.serializedCapture.length > 0, 'Inspect the DOM actually serialized into the delivered screenshot')
   for (const marker of ['Live Harbour Studio', 'Casey Morgan', 'one@example.invalid', 'two@example.invalid']) {
     assert.equal(JSON.stringify(result.observation).includes(marker), false, 'Page inspection disclosed ' + marker)
     assert.equal(result.serializedCapture.includes(marker), false, 'Screenshot serialization disclosed ' + marker)
   }
-  assert.equal(result.screenshot.mime, 'image/jpeg')
-  assert.ok(result.screenshot.dataUrl.startsWith('data:image/jpeg;base64,'))
-  return { screenshot: result.screenshot, controls: result.observation.value.controls.length }
+  if (result.screenshot) {
+    assert.equal(result.screenshot.mime, 'image/jpeg')
+    assert.ok(result.screenshot.dataUrl.startsWith('data:image/jpeg;base64,'))
+  } else assert.equal(result.disposition, 'withheld_unsupported_content')
+  return { screenshot: result.screenshot, disposition: result.disposition,
+    controls: result.observation.value.controls.length }
 }

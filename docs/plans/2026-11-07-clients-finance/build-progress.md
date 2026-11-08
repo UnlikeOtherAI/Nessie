@@ -2,6 +2,14 @@
 
 The user authorised orchestration and implementation after the six-round discovery. The approved contract remains README.md and its linked annexes. This record tracks integrated source and verification, not design acceptance. One final integrated PR will be opened after delegated branches, required checks and rendered user flows are complete.
 
+## Current verification checkpoint
+
+At fba4b6028e611160d470e987e04548bade963d33, Minis completed the frozen filtered install, Prisma generation and all85 prerequisite/API/admin type tasks. The local Finance component suite passed6of7 cases; its renewal test stopped before the renewal trigger because the JSDOM input bridge did not dispatch the search. The fixture now uses the existing picker test’s focus/keyboard bridge. Unit/shared-picker tasks were interrupted by Turbo’s failure and remain pending.
+
+Maxis fresh deployment finished all747 migrations with zero pending. Client API33of33 and client schema4of4 passed, including original-authority and held metadata tests. Draft API24of26 passed with no skips; both failures were file-holder construction, not executed file assertions. All7new draft SQL cases passed, including observed contention and prompt55P03. Draft schema4of4 passed. The subsequent records/canonical-CRM job succeeded; exact per-suite counts are retained in its external log. The nonmutating schema diff contains existing drift outside Finance; no whole-schema drift-free claim is made. Forward upgrade preserved the12draft/19operation/18event fingerprints.
+
+The live browser reached exact context through the real menu/picker. The screenshot interface safely withheld unsupported content; that attempt did not complete privacy or later journeys. Three diagnostic desktop images were inspected; the home loading image is excluded. Harness corrections preserve the refusal and require loaded/matching capture states. Books source is delivered but not integrated: its committed, unapplied migration has an unmatched dollar quote and the narrow immutability exception is awaiting the user’s answer. No financial reads or central acceptance cases are enabled/checked by these results.
+
 ## Foundation wave
 
 Start independent foundations before dependent feature branches. Broader implementation targets 20 concurrent substantial owners where prerequisites permit; dependent work starts from the updated integration commit after its contract lands.
