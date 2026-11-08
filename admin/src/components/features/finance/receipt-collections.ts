@@ -1,5 +1,6 @@
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { getReceipt, putReceipt, updateReceiptDomain, type ReceiptRecord } from './receipt-model'
+import { getReceipt, updateReceiptDomain, type ReceiptRecord } from './receipt-model'
+import { commitReceiptCategory } from './receipt-category'
 
 const selection: Record<string, string> = { checkbox_543: 'office', checkbox_544: 'harbour', checkbox_545: 'eurotrain' }
 export const selectedReceiptIds = (session: FinanceSession): string[] => Object.entries(selection)
@@ -32,12 +33,10 @@ export const reduceReceiptCollections = (command: FinanceCommand, transition: Fi
     const updated: string[] = [], unchanged: string[] = []
     for (const id of ids) {
       if (id === 'eurotrain') { unchanged.push(id); continue }
-      const receipt = getReceipt(session, id)!
-      session = putReceipt(session, { ...receipt, values: { ...receipt.values, category },
-        revision: receipt.revision + (receipt.values.category === category ? 0 : 1),
-        history: receipt.values.category === category ? receipt.history
-          : [{ title: 'Category saved', text: `${receipt.values.category} → ${category}` }, ...receipt.history] })
-      updated.push(id)
+      const result = commitReceiptCategory(session, id, category)
+      session = result.session
+      if (['applied', 'unchanged'].includes(result.outcome)) updated.push(id)
+      else unchanged.push(id)
     }
     session = updateReceiptDomain(session, { bulkResult: { updated, unchanged, category }, errors: {} })
     session = { ...session, fields: { ...session.fields,
@@ -47,6 +46,7 @@ export const reduceReceiptCollections = (command: FinanceCommand, transition: Fi
     const ids = selectedReceiptIds(session)
     if (!ids.length) return { session: updateReceiptDomain(session, { errors: { checkbox_543: 'choice' } }),
       destination: 'receipt_bulk' }
+    session = updateReceiptDomain(session, { errors: {} })
     session = { ...session, state: { ...session.state, finance_context: ids.map(id => {
       const receipt = getReceipt(session, id)!
       return `${receipt.values.supplier} · ${receipt.values.reference}`

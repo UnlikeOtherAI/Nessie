@@ -99,12 +99,15 @@ const MockNodeView = ({ node, runtime }: { node: MockNode; runtime: MockRuntime 
       style={Number(props.columns) > 2
         ? { gridTemplateColumns: `repeat(${Number(props.columns)}, minmax(0, 1fr))` } : undefined}>{children}</div>
     case 'table': {
-      const columns = props.columns as { key: string; label: string }[]
+      const columns = (props.columns as { key: string; label: string; labelKey?: string }[])
+        .map(column => ({ ...column, label: column.labelKey ? t(column.labelKey) : column.label }))
       const rows = props.rows as Record<string, unknown>[]
       if (props.presentation === 'facts'
         || ['table_2413', 'table_2414', 'table_1154', 'table_4064', 'table_1925'].includes(node.id)) {
-        return <KeyValueList items={rows.map(row => ({ label: mockText(row[columns[0]!.key]),
-          value: <span className="[overflow-wrap:anywhere]">{mockText(row[columns[1]!.key])}</span> }))} />
+        return <KeyValueList items={rows.map(row => ({ label: row.labelKey
+          ? t(mockText(row.labelKey)) : mockText(row[columns[0]!.key]),
+          value: <span className={props.preserveWhitespace ? 'whitespace-pre-wrap [overflow-wrap:anywhere]'
+            : '[overflow-wrap:anywhere]'}>{mockText(row[columns[1]!.key])}</span> }))} />
       }
       const numeric = (key: string) => rows.length > 0 && rows.every(row =>
         typeof row[key] === 'number' || /^[+−-]?[£€$]?\d[\d,.]*(?:\s(?:GBP|EUR|KWD|JPY|CZK|USD|%))?$/.test(mockText(row[key])))

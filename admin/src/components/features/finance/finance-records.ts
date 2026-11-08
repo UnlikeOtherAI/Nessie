@@ -5,6 +5,7 @@ import { initialFinanceCategories, initialFinanceSettings, type FinanceSettings 
 import { initialReceiptDomain, type ReceiptDomain } from './receipt-model'
 import { initialBusinessRecords, businessSeedMovements, type BusinessRecords } from './business-model'
 import { initialLedgerRecords, seededFinanceMovements, type LedgerRecords } from './ledger-model'
+import { initialAgentRecords, type AgentRecords } from './agent-model'
 
 export type FinanceCategory = {
   id: string; name: string; kind: string; parent: string; archived: boolean; replacementId?: string
@@ -20,6 +21,7 @@ export type FinanceMovement = {
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
+  agents: AgentRecords
   reports: ReportRecords
   receipts: ReceiptDomain
   categories: FinanceCategory[]
@@ -37,6 +39,7 @@ export type FinanceCommand = { screen: string; nodeId?: string; actions: MockAct
 
 export const initialFinanceRecords = (): FinanceRecords => {
   const records: FinanceRecords = {
+  agents: initialAgentRecords(),
   reports: initialReportRecords(), receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
   movements: Object.fromEntries(Object.entries(businessSeedMovements())
     .map(([id, row]) => [id, structuredClone(seededFinanceMovements.find(seed => seed.id === id) ?? row)])), rates: [],

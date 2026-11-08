@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { ADMIN_URL, REPO_ROOT } from '../../navigation/lib/config.mjs'
+import { launchBrowser } from '../../navigation/lib/browser.mjs'
+import { agentBaseRevision, startAgentExportsServer } from './agent-exports-server.mjs'
+import { runAgentExportsFlows } from './agent-exports-flows.mjs'
+
+const output = process.env.FINANCE_EVIDENCE_DIR
+if (!output || resolve(output).startsWith(REPO_ROOT)) throw new Error('Set FINANCE_EVIDENCE_DIR outside Git')
+const base = process.env.FINANCE_AGENT_BASE === '1'
+const revision = execFileSync('git', ['rev-parse', base ? agentBaseRevision : 'HEAD'], { encoding: 'utf8' }).trim()
+const tree = execFileSync('git', ['rev-parse', `${revision}^{tree}`], { encoding: 'utf8' }).trim()
+const dirty = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
+await mkdir(output, { recursive: true })
+const receipts = [], downloads = []
+let server, browser, active
+try {
+  server = await startAgentExportsServer(base)
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB', acceptDownloads: true })
+    const page = await context.newPage(), errors = [], requests = []
+    active = page; page.setDefaultTimeout(20000); page.setDefaultNavigationTimeout(120000)
+    page.on('pageerror', error => errors.push(String(error)))
+    page.on('request', request => { if (/\/api\/.*finance|\/api\/finance/.test(request.url())) requests.push(request.url()) })
+    const screen = id => page.locator(`[data-finance-screen="${id}"]`)
+    const wait = async id => {
+      await screen(id).waitFor()
+      await page.getByRole('status').filter({ hasText: 'Loading page' }).waitFor({ state: 'detached' })
+      await page.evaluate(() => document.fonts.ready)
+    }
+    const click = async name => name === 'Back' ? page.getByRole('button', { name: /^Back/ }).first().click()
+      : page.getByRole('button', { name, exact: true }).click()
+    const node = async id => page.locator(`[data-finance-node="${id}"]`).click()
+    const row = async text => page.getByRole('row').filter({ hasText: text })
+      .or(page.getByRole('button', { name: new RegExp(text) })).first().click()
+    const menu = async name => {
+      if (width === 390 && !await page.getByRole('navigation', { name: 'Finance', exact: true }).isVisible()) await click('Finance menu')
+      await page.getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link', { name, exact: true }).click()
+    }
+    const capture = async (name, note) => {
+      await page.mouse.move(0, 0)
+      await page.locator('.admin-page-body').evaluateAll(nodes => nodes.forEach(node => { node.scrollTop = 0 }))
+      const path = resolve(output, `${name}-${width}.png`)
+      await page.screenshot({ path, animations: 'disabled' })
+      const state = await page.locator('[data-finance-screen]').getAttribute('data-finance-screen')
+      const text = await screen(state).innerText()
+      receipts.push({ name, width, state, text, note, screenshot: path,
+        sha256: createHash('sha256').update(await readFile(path)).digest('hex'), errors: [...errors], financeRequests: [...requests] })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, name)
+      const scroller = page.locator('.admin-page-body').last()
+      if (await scroller.evaluate(node => node.scrollHeight > node.clientHeight + 1)) {
+        await scroller.evaluate(node => { node.scrollTop = node.scrollHeight })
+        await page.screenshot({ path: resolve(output, `${name}-lower-${width}.png`), animations: 'disabled' })
+      }
+    }
+    const data = async () => page.evaluate(async () => {
+      const { updateFinanceMock } = await import('/src/components/features/finance/mock-store.ts')
+      let value
+      updateFinanceMock(current => { value = structuredClone(current); return current })
+      return value
+    })
+    const download = async name => {
+      const pending = page.waitForEvent('download')
+      await click('Download file')
+      const file = await pending
+      const path = resolve(output, `${name}-${width}-${file.suggestedFilename()}`)
+      await file.saveAs(path)
+      const bytes = await readFile(path)
+      const receipt = { name, width, path, filename: file.suggestedFilename(), size: bytes.length,
+        sha256: createHash('sha256').update(bytes).digest('hex') }
+      downloads.push(receipt)
+      return { ...receipt, text: bytes.toString('utf8') }
+    }
+    await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('navigation', { name: 'Main navigation', exact: true })
+      .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
+    if (width === 390) {
+      await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
+      await menu('Overview')
+    }
+    await wait('overview')
+    await menu('Reports'); await wait('reports')
+    await page.getByLabel('From', { exact: true }).fill('2026-11-01')
+    await page.getByLabel('To', { exact: true }).fill('2026-11-04')
+    await row('Income and spending'); await wait('report_income')
+    await click('Ask agent about this report'); await wait('agent_report_request'); await capture('report-question')
+    if (base) {
+      await page.getByLabel('Question or requested file', { exact: true }).fill('Vysvětli €29 a jeho zdroj, pls?')
+      await click('Send message'); await wait('agent_received'); await capture('received-request')
+      await menu('Reports'); await click('Ask agent for a report or export'); await wait('agent_export')
+      await capture('export-editor'); await click('Create this file'); await wait('agent_export_running')
+      await capture('export-running', 'Ordinary base request cannot reach a ready result')
+      for (const [id, name] of [['agent_export_done', 'export-ready'], ['agent_file', 'file-preview'],
+        ['agent_export_failed', 'export-failed'], ['agent_access', 'agent-access'], ['agent_review', 'category-review'],
+        ['agent_result', 'category-result'], ['agent_request', 'agent-composer'], ['agent_personal', 'personal-composer'],
+        ['agent_send', 'message-review'], ['agent_sent', 'message-result'], ['agent_reminder', 'reminder-review'],
+        ['reminder_sent', 'reminder-result'], ['agent_xero', 'xero-review'], ['receipt_xero_sent', 'xero-result'],
+        ['xero_delivery_failed', 'xero-failed'], ['xero_delivery_uncertain', 'xero-uncertain']]) {
+        await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
+        await wait(id); await capture(name, 'Focused exact-base authored state; not an ordinary completed request')
+      }
+    } else await runAgentExportsFlows({ page, width, screen, wait, click, node, row, menu, capture, data, download })
+    assert.deepEqual(errors, []); assert.deepEqual(requests, [])
+    await context.close()
+  }
+  await writeFile(resolve(output, 'receipt.json'), JSON.stringify({ revision, tree, dirty, base, host: process.env.COMPUTERNAME,
+    receipts, downloads }, null, 2))
+  console.log(JSON.stringify({ revision, tree, base, states: receipts.length, downloads: downloads.length }))
+} catch (error) {
+  if (active && !active.isClosed()) {
+    await active.screenshot({ path: resolve(output, 'failure.png') }).catch(() => undefined)
+    await writeFile(resolve(output, 'failure.txt'), `${error.stack}\n${await active.locator('body').innerText()}`)
+  }
+  throw error
+} finally { await browser?.close(); await server?.close() }

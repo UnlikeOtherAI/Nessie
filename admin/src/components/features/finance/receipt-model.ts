@@ -7,6 +7,10 @@ export type ReceiptFields = {
 }
 export type ReceiptLine = { id: string; description: string; quantity: string; price: string; tax: string }
 export type ReceiptStatus = 'Needs review' | 'Ready' | 'Processing' | 'Failed' | 'Duplicate' | 'Deleted'
+export type ReceiptDelivery = {
+  id: string; sourceRevision: number; values: ReceiptFields; status: 'uncertain' | 'created' | 'failed'
+  sourceId?: string; filename?: string; connectionId?: string; actor?: 'CFO' | 'Personal assistant'; localOnly?: true
+}
 export type ReceiptSource = { id: string; filename: string; pages: string[]; available: boolean
   blob?: Blob; mime?: string; size?: number; lastModified?: number; origin?: 'picked' | 'capture'
 }
@@ -14,7 +18,7 @@ export type ReceiptRecord = {
   id: string; values: ReceiptFields; status: ReceiptStatus; sources: ReceiptSource[]; sourceId?: string
   reviewMethod: 'source' | 'manual'
   movementId?: string; lines: ReceiptLine[]; revision: number; history: { title: string; text: string }[]
-  delivery?: { id: string; sourceRevision: number; values: ReceiptFields; status: 'uncertain' | 'created' | 'failed' }
+  delivery?: ReceiptDelivery; deliveryHistory?: ReceiptDelivery[]
 }
 export type ReceiptDraft = { values: ReceiptFields; errors: Partial<Record<keyof ReceiptFields, string>> }
 export type ReceiptLineEditor = { line: ReceiptLine; net?: string; errors: Record<string, string> }

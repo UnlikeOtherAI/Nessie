@@ -5,6 +5,7 @@ import type { MockScreen } from './mock-types'
 import { settingsFieldChange } from './settings-runtime'
 import { getReceipt } from './receipt-model'
 import { receiptMatchesFilter } from './receipt-collections'
+import { agentFieldChange } from './agent-model'
 
 const pageSizes: Record<string, number> = { receipts: 5, transactions: 8, invoices: 3, suppliers: 3, schedules: 3 }
 const variants: Record<string, string[]> = {
@@ -20,7 +21,7 @@ export const financeSearchFields: Record<string, string> = { input_2: 'receipts'
   input_906: 'invoices', input_1073: 'suppliers', input_2296: 'schedules' }
 export const setFinanceSearch = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession => {
-  const settings = settingsFieldChange(session, screen, id, value)
+  const settings = agentFieldChange(session, screen, id, value) ?? settingsFieldChange(session, screen, id, value)
   if (settings) return settings
   const home = financeSearchFields[id]
   return !home ? { ...session, fields: { ...session.fields, [`${screen}:${id}`]: value } }

@@ -5,6 +5,9 @@ Public executor extraction: [source pins, portable builds and consumer checks](e
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance mock workspace: [source parity and headless desktop/phone journeys](finance-mock.md#local-verification).
+Finance local agent requests and generated file bytes: the same `test:finance-session`
+Turbo unit gate plus local-only `node admin/e2e/finance-mock/implementation/agent-exports.mjs`;
+see [contracts and evidence](finance-mock/completeness-20261107/implementation/agent-exports.md).
 Finance browser-local record transitions: `DATABASE_URL=… pnpm exec turbo run test:finance-session --filter=@nessie/admin`;
 this unit-only gate makes no database or provider calls. See [the delivery ledger](finance-mock/completeness-20261107/delivery.md).
 Finance shared Help/assistant and native WebMCP: [local flows and complete control inventory](finance-mock.md#shared-help-assistant-and-webmcp).

@@ -208,14 +208,14 @@ test('stale issue/save/cancel routes cannot rewrite paid lifecycle or create a p
   assert.equal(resolveFinanceDestination('invoice_015_cancel', session), 'invoice_015_paid')
 })
 
-test('reviewed send/reminder completion retains exactly the sent values and one history entry', () => {
+test('local message approval retains exactly the reviewed values and one history entry', () => {
   let session = execute(initial(), 'invoice_issue', 'button_969').session
   session = field(session, 'agent_send', 'input_1715', 'Reviewed message')
   session = execute(session, 'agent_send', 'button_1717').session
   session = field(session, 'agent_send', 'input_1715', 'Later unsent text')
   session = execute(session, 'agent_send', 'button_1717').session
   assert.equal(session.records.business.deliveries['inv015-send']?.message, 'Reviewed message')
-  assert.equal(selectInvoice(session, 'inv015').history.filter(item => item.startsWith('Sent')).length, 1)
+  assert.equal(selectInvoice(session, 'inv015').history.filter(item => item.startsWith('Reviewed locally')).length, 1)
   assert.match(view(session, 'agent_sent'), /Reviewed message/)
   assert.doesNotMatch(view(session, 'agent_sent'), /Later unsent text/)
   assert.equal(execute(initial(), 'invoice_delivery_uncertain', 'button_3159').destination, 'agent_send')
