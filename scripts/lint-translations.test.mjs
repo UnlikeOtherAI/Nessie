@@ -77,6 +77,29 @@ test('allows a Czech-only few form in the completeness check', async (t) => {
   assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
 });
 
+test('accepts locale-specific many forms and validates their interpolation', async (t) => {
+  const base = { items_one: '{{count}} item', items_other: '{{count}} items' };
+  const catalogs = { default: base };
+  for (const locale of ['cs', 'fr', 'it', 'es']) {
+    catalogs[locale] = { ...base, items_many: '{{count}} conversations' };
+  }
+  const paths = await fixture(t, { catalogs, source: '' });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+  await writeFile(join(paths.i18n, 'locales/fr/accountMenu.json'),
+    JSON.stringify({ ...catalogs.fr, items_many: '{{number}} conversations' }));
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot, { advanced: true });
+  assert.ok(errors.some(error => error.includes('fr/accountMenu.json: items_many interpolation tokens differ')));
+});
+
+test('rejects plural categories absent from the locale and plural keys without an English base', async (t) => {
+  const base = { items_one: '{{count}} item', items_other: '{{count}} items' };
+  const paths = await fixture(t, { source: '', catalogs: { default: base,
+    de: { ...base, items_many: '{{count}} Dinge' }, fr: { ...base, missing_many: '{{count}} choses' } } });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some(error => error.includes('de/accountMenu.json: unexpected key items_many')));
+  assert.ok(errors.some(error => error.includes('fr/accountMenu.json: unexpected key missing_many')));
+});
+
 test('rejects English prose left in non-English catalogs but permits stable examples', async (t) => {
   const paths = await fixture(t, {
     catalogs: {
