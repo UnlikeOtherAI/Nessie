@@ -1,26 +1,26 @@
 import type { Prisma } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ExecutorT3LaneOperation, ExecutorT3LaneReply, T3EffectSelection } from '@nessie/schemas/t3-session'
 import { prepareT3OperationAdmission, consumeT3OperationAdmission, projectT3OperationResult,
-  consumeT3NativeEffectAdmission } from '../authorization/operation-admission.js'
+  consumeT3NativeEffectAdmission, prepareT3ActorOperationAdmission, refreshT3ActorOperationAdmission,
+  captureT3OperationReference, type T3OperationAdmission } from '../authorization/operation-admission.js'
 import type { T3InitiationReference, T3OperationInitiation } from '../authorization/operation-initiation.js'
 import type { T3CredentialReference } from '../authorization/credential-access.js'
 import { object, requireT3 } from './validation.js'
 
 export type T3BrokerCredential = Parameters<typeof prepareT3OperationAdmission>[1]['credential']
+  | { readonly kind: 'actor'; readonly actor: AuthorizedActionContext }
 export type T3BrokerAuthorityServices = Parameters<typeof prepareT3OperationAdmission>[0]
 
 /** Concrete adapter to T08's live producer. Serialized references never restore
  * its opaque admission. Parent integrates this prerequisite before qualification.
  */
 export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices) {
-  const prepare = async (request: ExecutorT3LaneOperation, credential: T3BrokerCredential,
-    signal = AbortSignal.timeout(5_000), initiation?: T3OperationInitiation | T3InitiationReference) => {
-    const admission = await prepareT3OperationAdmission(services,
-      { request, credential, ...(initiation ? { initiation } : {}) }, signal)
+  const wrap = (admission: T3OperationAdmission) => {
     return {
       actor: admission.actor, deadline: admission.deadline, purpose: admission.purpose,
       initiation: admission.initiation, provenance: admission.provenance,
-      reference: { version: 1 as const, credential: admission.reference, initiation: admission.initiation },
+      reference: { version: 1 as const, credential: captureT3OperationReference(admission), initiation: admission.initiation },
       consume: (tx: Prisma.TransactionClient) => consumeT3OperationAdmission(tx, admission),
       project: async (reply: ExecutorT3LaneReply, tx: Prisma.TransactionClient): Promise<ExecutorT3LaneReply> => {
         await consumeT3OperationAdmission(tx, admission)
@@ -31,16 +31,29 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
         consumeT3NativeEffectAdmission(tx, admission, selection),
     }
   }
+  const prepare = async (request: ExecutorT3LaneOperation, credential: T3BrokerCredential,
+    signal = AbortSignal.timeout(5_000), initiation?: T3OperationInitiation | T3InitiationReference) => {
+    // Actor ingress is a separate real admission path. It must never manufacture
+    // a browser principal or send the actor's captured origin to token admission.
+    const admission = credential.kind === 'actor'
+      ? await prepareT3ActorOperationAdmission(services, { actor: credential.actor, request }, signal)
+      : await prepareT3OperationAdmission(services, { request, credential, ...(initiation ? { initiation } : {}) }, signal)
+    return wrap(admission)
+  }
   return {
     prepare,
     /** Only persisted broker records use restoration. Public contexts carry a
      * sealed initiation; a serialized origin is never a user authentication input.
      */
-    restore(request: ExecutorT3LaneOperation, saved: Prisma.JsonValue, signal = AbortSignal.timeout(5_000)) {
+    async restore(request: ExecutorT3LaneOperation, saved: Prisma.JsonValue, signal = AbortSignal.timeout(5_000)) {
       const row = object(saved, ['version', 'credential', 'initiation'])
       requireT3(row.version === 1 && row.credential && typeof row.credential === 'object'
         && (row.initiation === null || row.initiation && typeof row.initiation === 'object'),
       'T3_LANE_AUTHORITY_EXPIRED')
+      if ('kind' in row.credential && row.credential.kind === 'actor') {
+        const reference = row.credential as Parameters<typeof refreshT3ActorOperationAdmission>[1]['reference']
+        return wrap(await refreshT3ActorOperationAdmission(services, { reference, request }, signal))
+      }
       return prepare(request, row.credential as T3CredentialReference, signal,
         row.initiation === null ? undefined : row.initiation as T3InitiationReference)
     },
