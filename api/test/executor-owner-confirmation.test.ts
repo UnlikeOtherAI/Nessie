@@ -130,3 +130,25 @@ test('a session without a live proof, or in another team, cannot confirm', async
     custody.depsFor(payload)), code('SCOPE_ENTITLEMENT_DENIED'))
   assert.equal(elsewhere.row.pairingUoaIdentity, null)
 })
+
+test('a newer live UOA token epoch exposes owner confirmation before the captured proof expires', async t => {
+  const custody = await createUoaAssuranceFixture({ ...original, tokenVersion: 4 }, settings)
+  t.after(custody.close)
+  const kept = randomUUID()
+  const existing = { ...original, assuranceCredentialId: kept }
+  const db = database({ row: { pairingUoaIdentity: existing }, proofs: new Map([
+    [kept, live()], [custody.identity.assuranceCredentialId, live()],
+  ]) })
+  assert.equal(await executorOwnerConfirmationNeeded(db.prisma, db.row, custody.identity), true)
+  assert.deepEqual(db.row.pairingUoaIdentity, existing, 'reading recovery status does not borrow the new proof')
+  assert.equal(await executorOwnerConfirmationNeeded(db.prisma, db.row, {
+    ...custody.identity, teamId: 'another-team',
+  }), false)
+  assert.equal(await executorOwnerConfirmationNeeded(db.prisma, db.row, {
+    ...custody.identity, subject: 'another-person',
+  }), false)
+  await confirmExecutorOwner(db.prisma, actorFor(ownerId, custody.identity), executorId, custody.depsFor(payload))
+  assert.deepEqual(db.row.pairingUoaIdentity, custody.identity)
+  assert.equal(db.audits.length, 1)
+  assert.equal(await executorOwnerConfirmationNeeded(db.prisma, db.row, custody.identity), false)
+})

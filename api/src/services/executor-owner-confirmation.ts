@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaOrgRequestDeps } from '@nessie/runtime'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { ExecutorError, EXECUTOR_ERROR_CODES, lockExecutorMutation } from '@nessie/executor-manage'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { pairingAuthorityForActor } from './executor-pairing-identity.js'
 
@@ -27,17 +27,29 @@ const liveProof = async (db: Database, value: unknown): Promise<boolean> => {
  * Whether the computer's owner proof is missing or spent. Only a UOA-bound
  * organisation captures one; computers paired before capture existed have none.
  */
-export const executorOwnerConfirmationNeeded = async (db: Database, executor: OwnerProofRow): Promise<boolean> => {
+export const executorOwnerConfirmationNeeded = async (
+  db: Database, executor: OwnerProofRow, currentIdentity?: UoaSessionIdentity,
+): Promise<boolean> => {
   const organization = await db.organization.findUnique({ where: { id: executor.organizationId },
     select: { externalOrgId: true } })
-  return Boolean(organization?.externalOrgId) && !await liveProof(db, executor.pairingUoaIdentity)
+  if (!organization?.externalOrgId) return false
+  if (!await liveProof(db, executor.pairingUoaIdentity)) return true
+  const captured = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
+  // The request has already passed live UOA admission. A newer token epoch for
+  // this exact person/team invalidates the captured proof even before local expiry.
+  // This only exposes recovery; replacing the proof still requires the owner's act.
+  return Boolean(captured.success && currentIdentity && currentIdentity.tokenVersion !== null
+    && captured.data.subject === currentIdentity.subject
+    && captured.data.organizationId === currentIdentity.organizationId
+    && captured.data.teamId === currentIdentity.teamId
+    && captured.data.tokenVersion !== null && currentIdentity.tokenVersion > captured.data.tokenVersion)
 }
 
 /**
  * The pairing owner attaches their current original proof to a computer whose
  * captured proof is missing or spent. It is the owner's explicit act from a live
  * session, verified like a pairing claim, never a later login reused silently;
- * a live proof is never replaced, so delegations bound to it keep their source.
+ * a proof from the current UOA token epoch is never replaced, so delegations bound to it keep their source.
  */
 export const confirmExecutorOwner = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string, deps: UoaOrgRequestDeps = {},
@@ -47,7 +59,9 @@ export const confirmExecutorOwner = async (
     id: executorId, organizationId: actor.tenant.organizationId, pairingOwnerUserId: userId,
     removedAt: null, status: { not: 'revoked' },
   } }) ?? notFound()
-  if (!await executorOwnerConfirmationNeeded(prisma, executor)) return { confirmed: true }
+  if (!await executorOwnerConfirmationNeeded(prisma, executor, actor.actionContext.uoaIdentity)) {
+    return { confirmed: true }
+  }
   const identity = actor.actionContext.uoaIdentity
   if (!identity || !await liveProof(prisma, identity)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
@@ -62,7 +76,7 @@ export const confirmExecutorOwner = async (
     if (!current || current.pairingOwnerUserId !== userId || current.removedAt || current.status === 'revoked') {
       notFound()
     }
-    if (!await executorOwnerConfirmationNeeded(tx, current)) return
+    if (!await executorOwnerConfirmationNeeded(tx, current, identity)) return
     await tx.executor.update({ where: { id: executorId }, data: { pairingUoaIdentity: identity } })
     await writeAuditEntryInTransaction(tx, {
       action: 'executor.owner_confirmed', actorId: userId, actorType: 'user',

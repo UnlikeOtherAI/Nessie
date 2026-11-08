@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Manage local AI connections and restore computer ownership",
+  "changes": [
+    "Computers now offer owner confirmation when a newer sign-in invalidates the proof captured when the computer was connected.",
+    "The updated Nessie Executor has an AI tab for multiple named ChatGPT sign-ins and local or network model servers. Network model servers do not need Nessie Executor installed.",
+    "Executor labels are no longer selectable; text fields and copyable codes remain selectable. Failed model-server saves keep edits available for retry."
+  ],
+  "pullRequest": 1650
+}
