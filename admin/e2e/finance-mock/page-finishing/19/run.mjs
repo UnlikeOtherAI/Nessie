@@ -97,10 +97,11 @@ try {
     // Inspect every assigned current composition; capture only states this family changes.
     for (const id of before ? [] : assignment.ids) {
       await start(id)
-      const content = await screen(id).innerText()
-      const controls = await screen(id).locator('input,select,textarea,button').evaluateAll(nodes => nodes.map(n => ({
+      const surface = await page.getByRole('dialog').count() ? page.getByRole('dialog') : screen(id)
+      const content = await surface.innerText()
+      const controls = await surface.locator('input,select,textarea,button').evaluateAll(nodes => nodes.map(n => ({
         tag: n.tagName, label: n.getAttribute('aria-label') ?? n.labels?.[0]?.textContent ?? n.textContent,
-        id: n.id, value: n.value,
+        id: n.id, value: n.value, width: n.getBoundingClientRect().width, height: n.getBoundingClientRect().height,
       })))
       inspections.push({ id, width, text: content, controls })
     }
