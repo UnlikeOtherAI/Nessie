@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as Schema from 'effect/Schema'
+import { T3EnvironmentError } from '@nessie/executor-manage'
 import { EnvironmentAuthInvalidError, EnvironmentResourceNotFoundError,
   OrchestrationV2ThreadHistoryPage } from '@nessie/t3-session-source/contracts'
 import { ExecutorT3HttpReply, ExecutorT3HttpFailure } from '@nessie/executor-protocol/t3-session'
@@ -83,6 +84,29 @@ test('a revoked response never releases successful history', async t => {
   const response = await fixture.app.inject({ url: `${base}/api/orchestration/shell`, headers: protocolHeaders })
   assert.equal(response.statusCode, 500)
   assert.equal(response.json()._tag, 'EnvironmentInternalError')
+})
+
+test('real credential errors use original auth codecs and missing grants remain internal failures', async t => {
+  for (const [code, status, tag] of [
+    ['T3_ENVIRONMENT_CREDENTIAL_INVALID', 401, 'EnvironmentAuthInvalidError'],
+    ['T3_ENVIRONMENT_PROOF_REPLAY', 401, 'EnvironmentAuthInvalidError'],
+    ['T3_ENVIRONMENT_CREDENTIAL_CONSUMED', 401, 'EnvironmentAuthInvalidError'],
+    ['T3_ENVIRONMENT_SCOPE_DENIED', 400, 'EnvironmentRequestInvalidError'],
+    ['T3_ENVIRONMENT_SOURCE_GRANT_UNBOUND', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_TRANSPORT_UNBOUND', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_AUTHORITY_UNAVAILABLE', 500, 'EnvironmentInternalError'],
+    ['T3_ENVIRONMENT_OFFLINE', 500, 'EnvironmentInternalError'],
+  ] as const) {
+    const { app } = await wireFixture(t, {}, {
+      http: async () => { throw new T3EnvironmentError(code) },
+    })
+    const response = await app.inject({ url: `${base}/api/orchestration/shell`, headers: protocolHeaders })
+    assert.equal(response.statusCode, status, code)
+    assert.equal(response.json()._tag, tag, code)
+    assert.equal(response.headers['cache-control'], 'no-store')
+    assert.equal(Object.hasOwn(response.json(), 'data'), false)
+    assert.equal(response.body.includes(code), false)
+  }
 })
 
 test('epoch changes during a read withhold its otherwise valid response', async t => {

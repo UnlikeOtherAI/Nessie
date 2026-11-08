@@ -9,12 +9,36 @@ import { ExecutorT3Error, ExecutorT3Request } from '@nessie/executor-protocol/t3
 import { OrchestrationV2GetThreadProjectionError, ThreadId } from '@nessie/t3-session-source/contracts'
 import { SocketFrameParts } from '@nessie/t3-session-source/engine'
 import { T3GatewayRpcGroup } from '../src/services/t3-session-gateway/rpc.js'
-import { dispatchT3Finite, isT3StreamRequest, prepareT3RpcRequest, t3GatewayOperation,
+import { dispatchT3Finite, dispatchT3Stream, isT3StreamRequest, prepareT3RpcRequest, t3GatewayOperation,
   t3GatewayRequestPolicy } from '../src/services/t3-session-gateway/dispatch.js'
+import type { T3StreamRequest } from '../src/services/t3-session-gateway/contracts.js'
+import { T3EnvironmentError } from '@nessie/executor-manage'
 import { base, finiteResult, openWire, route, streamResult, wireFixture } from './support/t3-session-wire.js'
 
 const request = (id: string, tag: string, payload: unknown) =>
   JSON.stringify({ _tag: 'Request', id, tag, payload, headers: [] })
+
+test('direct stream dispatch rejects a finite mutation before opening broker demand', async t => {
+  let opened = false
+  const { binding } = await wireFixture(t, { stream: async function* () { opened = true } })
+  const finite = { ...route, kind: 'request', method: 'vcs.listRefs',
+    input: { cwd: 'C:/synthetic/workspace', refresh: true } }
+  const iterator = dispatchT3Stream(binding, finite as unknown as T3StreamRequest, binding.invalidated)
+  await assert.rejects(iterator.next(), /INVALID_REQUEST/)
+  assert.equal(opened, false)
+})
+
+test('spent real socket credential fails before websocket upgrade with original auth failure', async t => {
+  const { app, closed } = await wireFixture(t, {}, {
+    rpc: async () => { throw new T3EnvironmentError('T3_ENVIRONMENT_CREDENTIAL_CONSUMED') },
+  })
+  const response = await app.inject({ url: `${base}/ws?orchestrationProtocol=2`,
+    headers: { upgrade: 'websocket', connection: 'upgrade', 'sec-websocket-version': '13',
+      'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==' } })
+  assert.equal(response.statusCode, 401)
+  assert.equal(response.json()._tag, 'EnvironmentAuthInvalidError')
+  assert.equal(closed(), 0)
+})
 
 test('actual Effect client decodes a multipart original result through the mounted RPC registration', async t => {
   const title = 'Příliš žluťoučký 🐉 '.repeat(12_000)
