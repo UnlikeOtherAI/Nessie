@@ -41,13 +41,9 @@ final class NessieKelpieController {
         let base: Set<String> = ["type", "protocolVersion", "nonce", "requestId", "action"]
         switch action {
         case "openLocal":
-            guard Set(message.keys) == base.union(["profile"]), let profile = message["profile"] as? [String: String],
-                  Set(profile.keys) == ["subject", "session"], let subject = profile["subject"], !subject.isEmpty,
-                  subject.utf8.count <= 256, let binding = profile["session"], binding.utf8.count == 64,
-                  binding.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
-                throw KelpieUOASession.Failure(status: 400)
-            }
-            try await openLocal(subject: subject, binding: binding)
+            guard Set(message.keys) == base.union(["profile"]) else { throw KelpieUOASession.Failure(status: 400) }
+            let profile = try Self.localProfile(message["profile"])
+            try await openLocal(subject: profile.subject, binding: profile.binding)
         case "open", "session", "authorize":
             guard Set(message.keys) == base.union(["grant"]), let grant = message["grant"] as? [String: Any] else {
                 throw KelpieUOASession.Failure(status: 400)
@@ -74,6 +70,16 @@ final class NessieKelpieController {
             provider?.reject(requestID: requestID, status: status)
         default: throw KelpieUOASession.Failure(status: 400)
         }
+    }
+
+    private static func localProfile(_ value: Any?) throws -> (subject: String, binding: String) {
+        guard let profile = value as? [String: String], Set(profile.keys) == ["subject", "session"],
+              let subject = profile["subject"], !subject.isEmpty, subject.utf8.count <= 256,
+              let binding = profile["session"], binding.utf8.count == 64,
+              binding.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+            throw KelpieUOASession.Failure(status: 400)
+        }
+        return (subject, binding)
     }
 
     /// Returning to Nessie retains tabs while pausing browser automation.
