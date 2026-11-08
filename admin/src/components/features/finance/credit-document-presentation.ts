@@ -1,7 +1,9 @@
 import { invoiceForScreen } from './invoice-identity'
 import { invoiceTotals, minorUnits } from './business-model'
 import { creditDocumentIssues, invoiceCredits, invoiceCreditMinor, nextCreditReference,
-  prepareCreditDocument } from './credit-documents'
+  prepareCreditDocument, creditTaxDocument, type CreditDocument } from './credit-documents'
+import { creditLineFields } from './credit-lines'
+import { taxDocumentEditor, taxDocumentFacts } from './tax-document-controls'
 import { appendFinanceContent, financeField, financeMoney, type FinanceSession } from './finance-records'
 import type { MockNode, MockScreen } from './mock-types'
 
@@ -12,6 +14,17 @@ const facts = (id: string, rows: [string, string][]): MockNode => ({ id, compone
     columns: [{ key: 'label', label: '' }, { key: 'value', label: '' }],
     rows: rows.map(([key, value]) => ({ labelKey: `creditDocuments.${key}`, value })),
   } })
+
+const lineFacts = (doc: CreditDocument): MockNode[] => (doc.lines ?? []).map(line => ({
+  id: `${doc.id}-line-${line.originalLineId}`, component: 'section', children: [
+    { id: `${doc.id}-line-${line.originalLineId}-title`, component: 'heading', props: { level: 3,
+      text: doc.original.lines.find(original => original.id === line.originalLineId)?.description } },
+    facts(`${doc.id}-line-${line.originalLineId}-amounts`, [
+      ['netDifference', financeMoney((line.netMinor ?? 0) / 100, doc.currency)],
+      ['taxDifference', financeMoney((line.taxMinor ?? 0) / 100, doc.currency)],
+    ]),
+  ],
+}))
 
 export const creditDocumentFieldErrors = (session: FinanceSession): Record<string, string> => {
   if (session.records.business.error !== 'creditDocument') return {}
@@ -40,14 +53,21 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
           field('credit-date', 'date', '2026-11-07', 'date'),
         ] },
         { id: 'credit-tax-reviewed', component: 'checkbox', props: { labelKey: 'creditDocuments.reviewed', checked: false } },
-        ...reviewed ? [{ id: 'credit-tax-amounts', component: 'row', children: [
-          field('credit-net', 'netReduction', ''), field('credit-tax', 'taxReduction', ''),
-        ] }] : [text('credit-tax-pending', 'pendingHelp')],
+        ...reviewed ? invoice.lines.map((line, index): MockNode => {
+          const [net, tax] = creditLineFields(line.id, index)
+          return { id: `credit-line-${line.id}`, component: 'section', children: [
+            { id: `credit-line-${line.id}-title`, component: 'heading', props: { level: 3, text: line.description } },
+            { id: `credit-line-${line.id}-amounts`, component: 'row', children: [
+              field(net, 'netReduction', '0.00'), field(tax, 'taxReduction', '0.00'),
+            ] },
+          ] }
+        }) : [text('credit-tax-pending', 'pendingHelp')],
         { id: 'credit-source', component: 'select', props: { labelKey: 'creditDocuments.source',
           value: '', options: [{ value: '', label: '' }, ...Object.values(session.records.receipts.byId)
             .filter(item => !['Deleted', 'Duplicate'].includes(item.status))
             .map(item => ({ value: item.id, label: `${item.values.reference || item.id} · ${item.values.supplier}` }))] } },
       ] },
+      taxDocumentEditor(creditTaxDocument(session, invoice), creditDocumentFieldErrors(session), false, [], true),
     ])
   }
   if (screen === 'invoice_credit_review') {
@@ -61,7 +81,9 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
         ['taxDifference', financeMoney((doc.taxMinor ?? 0) / 100, doc.currency)],
       ] as [string, string][] : [],
       ['totalDifference', financeMoney(doc.totalMinor / 100, doc.currency)],
-    ]), ...doc.taxReview === 'pending' ? [text('credit-review-pending', 'pendingHelp')] : []])
+    ]), ...lineFacts(doc),
+    ...doc.document ? [taxDocumentFacts('credit-tax-review', doc.document, doc.date)] : [],
+    ...doc.taxReview === 'pending' ? [text('credit-review-pending', 'pendingHelp')] : []])
   }
   const docs = invoiceCredits(session, id)
   if (screen === 'invoice_history') return appendFinanceContent(source, docs.map(doc => ({
@@ -82,7 +104,9 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
         interaction: [{ type: 'navigation' as const, targetRoute: doc.source.sourceId
           ? `receipt_source?receipt=${doc.source.receiptId}&source=${doc.source.sourceId}`
           : `receipt_review?receipt=${doc.source.receiptId}` }],
-      }] : [], ...doc.taxReview === 'pending' ? [text(`${doc.id}-pending`, 'pendingHelp')] : [],
+      }] : [], ...lineFacts(doc),
+      ...doc.document ? [taxDocumentFacts(`${doc.id}-tax-review`, doc.document, doc.date)] : [],
+      ...doc.taxReview === 'pending' ? [text(`${doc.id}-pending`, 'pendingHelp')] : [],
     ],
   })))
   if (['invoice', 'invoice_issued', 'invoice_015_paid', 'invoice_012', 'invoice_013_paid',

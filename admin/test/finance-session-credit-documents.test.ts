@@ -105,3 +105,59 @@ test('credit cancellation and changed original facts cannot commit a document or
   forged.document.totalMinor = -1
   assert.deepEqual(commitCreditDocument(initial(), forged).records.business.credits, {})
 })
+
+test('mixed-rate credits retain original line identities and reject reallocation beyond each original', () => {
+  let session = initial()
+  session.records.business.invoices.inv014.lines.push({ id: 'books', description: 'Books', quantity: '1',
+    price: '50.00', tax: 'Zero rated' })
+  const values = { input_1023: '170.00', input_1024: 'Two returned items', 'credit-tax-reviewed': 'true',
+    'credit-net': '100.00', 'credit-tax': '20.00', 'credit-net:books': '50.00', 'credit-tax:books': '0.00' }
+  for (const [id, value] of Object.entries(values)) session = field(session, id, value)
+  const prepared = review(session)
+  assert.equal(prepared.destination, 'invoice_credit_review')
+  session = confirm(prepared.session).session
+  const first = invoiceCredits(session, 'inv014')[0]!
+  assert.deepEqual(first.lines, [{ originalLineId: 'design', netMinor: -10000, taxMinor: -2000 },
+    { originalLineId: 'books', netMinor: -5000, taxMinor: 0 }])
+  assert.deepEqual([first.netMinor, first.taxMinor, first.totalMinor], [-15000, -2000, -17000])
+  for (const [id, value] of Object.entries({ ...values, input_1023: '1.00', 'credit-net': '0.00',
+    'credit-tax': '0.00', 'credit-net:books': '1.00' })) session = field(session, id, value)
+  const refused = review(session)
+  assert.equal(refused.destination, 'invoice_credit')
+  assert.ok(invoiceDeliveryFieldErrors('invoice_credit', refused.session)['credit-net:books'])
+  assert.equal(invoiceCredits(refused.session, 'inv014').length, 1)
+  const nodes = flatten(projectFinanceRecords(screens.invoice_history!, 'invoice_history', session).content)
+  assert.ok(nodes.some(node => node.id === `${first.id}-line-books`))
+})
+
+test('credit tax review has its own dated conversion and retained parties independent of the invoice', () => {
+  let session = initial()
+  session.records.business.invoices.inv014.currency = 'EUR'
+  const values = { input_1023: '120.00', input_1024: 'Returned service', 'credit-tax-reviewed': 'true',
+    'credit-net': '100.00', 'credit-tax': '20.00', 'tax-document-regime': 'standard',
+    'tax-document-jurisdiction': 'CZ', 'tax-document-sellerName': 'Correction Seller s.r.o.',
+    'tax-document-sellerAddress': 'Praha 1', 'tax-document-sellerTaxId': 'CZ12345678',
+    'tax-document-buyerAddress': 'London', 'tax-document-supplyDate': '2026-11-02',
+    'tax-document-taxPoint': '2026-11-03' }
+  for (const [id, value] of Object.entries(values)) session = field(session, id, value)
+  let result = review(session)
+  assert.equal(result.destination, 'invoice_credit')
+  assert.ok(invoiceDeliveryFieldErrors('invoice_credit', result.session)['tax-document-domesticTaxReviewed'])
+  session = result.session
+  for (const [id, value] of Object.entries({ 'tax-document-domesticTaxReviewed': 'true',
+    'tax-document-domesticCurrency': 'CZK', 'tax-document-domesticTax': '490.00',
+    'tax-document-conversionRate': '24.5', 'tax-document-conversionDate': '2026-11-03',
+    'tax-document-conversionSource': 'Reviewed correction rate' })) session = field(session, id, value)
+  result = review(session)
+  assert.equal(result.destination, 'invoice_credit_review')
+  const original = structuredClone(session.records.business.invoices.inv014)
+  session = confirm(result.session).session
+  const doc = invoiceCredits(session, 'inv014')[0]!
+  assert.equal(doc.document?.domesticTax, '490.00')
+  assert.equal(doc.document?.sellerName, 'Correction Seller s.r.o.')
+  assert.equal(doc.document?.originalReference, original.reference)
+  assert.deepEqual(doc.original, original)
+  assert.equal(session.records.business.invoices.inv014.document, undefined)
+  session = field(session, 'tax-document-sellerName', 'Later draft')
+  assert.equal(invoiceCredits(session, 'inv014')[0]!.document?.sellerName, 'Correction Seller s.r.o.')
+})

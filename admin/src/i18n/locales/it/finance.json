@@ -714,7 +714,9 @@
     "breakdownError": "Inserisci riduzioni non negative dell’imponibile e dell’imposta la cui somma corrisponda all’importo della nota di credito.",
     "sourceError": "Scegli un documento giustificativo disponibile o lascia il campo vuoto.",
     "supportingEvidence": "Documento giustificativo",
-    "openSource": "Apri il documento giustificativo"
+    "openSource": "Apri il documento giustificativo",
+    "lineAmountError": "Inserisci riduzioni entro gli importi originali della riga, tenendo conto delle note di credito già verificate.",
+    "breakdownRequired": "Verifica il dettaglio fiscale delle righe prima di scegliere un formato del documento fiscale."
   },
   "taxTreatments": {
     "teamDefault": "Usa l’impostazione predefinita del team",

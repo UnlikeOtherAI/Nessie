@@ -101,6 +101,11 @@ dates, reasons and signed differences; obligation balances derive from those
 documents. Reviewed net/tax reductions must add up to the credit total. An
 unreviewed tax breakdown remains explicit in review and History. A credit does
 not create a cash refund or establish statutory validity.
+Reviewed credits retain signed net/tax reductions by original invoice-line ID.
+Each line is limited to its original amounts less earlier reviewed reductions;
+unreviewed credits retain only the agreed total. Each credit has a separate
+party/date/domestic-tax review, reused from the existing document controls.
+Review and invoice History display those retained line and document snapshots.
 Invoice and receipt lines share exact decimal tax arithmetic. Explicit 5%, 12%,
 20% and 21% choices coexist with distinct zero-rated, exempt, outside-scope and
 reverse-charge treatments; currency changes never select a tax policy.

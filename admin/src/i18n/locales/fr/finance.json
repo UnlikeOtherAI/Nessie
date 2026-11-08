@@ -714,7 +714,9 @@
     "breakdownError": "Saisissez des réductions hors taxe et de taxe positives ou nulles dont la somme correspond au montant de l’avoir.",
     "sourceError": "Choisissez un justificatif disponible ou laissez ce champ vide.",
     "supportingEvidence": "Justificatif",
-    "openSource": "Ouvrir le justificatif"
+    "openSource": "Ouvrir le justificatif",
+    "lineAmountError": "Saisissez des réductions dans la limite des montants initiaux de la ligne, déduction faite des avoirs déjà vérifiés.",
+    "breakdownRequired": "Vérifiez la ventilation fiscale par ligne avant de choisir un format de document fiscal."
   },
   "taxTreatments": {
     "teamDefault": "Utiliser le choix par défaut de l’équipe",
