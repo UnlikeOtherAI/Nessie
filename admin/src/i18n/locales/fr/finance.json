@@ -415,6 +415,14 @@
     "requestRetained": "Votre demande exacte et son contexte vérifié sont conservés ici. Aucune réponse d’agent n’a été générée.",
     "noRequest": "Aucune demande n’a été enregistrée dans cette conversation."
   },
+  "supplierLayout": {
+    "nameRequired": "Saisissez le nom du fournisseur.",
+    "emailInvalid": "Saisissez une adresse e-mail de facturation valide ou laissez le champ vide.",
+    "mergeHelp": "Les documents appartiendront au fournisseur conservé. Le texte d’origine du fournisseur, les montants et les paiements resteront inchangés.",
+    "recordPayment": "Enregistrez un paiement déjà effectué. Cette action n’envoie pas d’argent.",
+    "newPayment": "Créez une dépense uniquement si le paiement ne figure pas encore dans vos comptes. Sinon, associez l’écriture existante.",
+    "noPayables": "Aucune facture fournisseur ne correspond à ce filtre d’échéance."
+  },
   "supplierJoins": {
     "chooseSupplier": "Choisir un fournisseur",
     "useDefaults": "Utiliser les valeurs par défaut du fournisseur",

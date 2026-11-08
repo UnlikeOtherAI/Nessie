@@ -18,8 +18,9 @@ const controls = (screen: MockScreen, session: FinanceSession) =>
       && !node.interaction?.some(action => action.stateKey === 'finance_task') && node.props?.variant !== 'link')
 const action = (id: string, key: string, route: string): MockNode => ({ ...financeButton(id, key, route),
   props: { label: key, labelKey: `supplierJoins.${key}`, variant: 'secondary' } })
-const facts = (id: string, rows: Record<string, string>[]): MockNode => ({ id, component: 'table', props: {
-  presentation: 'facts', columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }], rows,
+const facts = (id: string, rows: Record<string, string>[]): MockNode => ({ id, component: 'table',
+  presentation: { kind: 'facts', label: 'c0', value: 'c1' }, props: {
+  columns: [{ key: 'c0', label: 'Field' }, { key: 'c1', label: 'Value' }], rows,
 } })
 const totalText = (session: FinanceSession, id: string) => Object.entries(supplierDocumentTotals(session, id))
   .map(([currency, minor]) => minor === undefined ? `— ${currency}`
@@ -45,6 +46,11 @@ const documentRows = (session: FinanceSession, owner: string): MockNode[] => {
 export const projectSupplierJoins = (source: MockScreen, id: string,
   session: FinanceSession): MockScreen | undefined => {
   const b = session.records.business
+  if (id === 'supplier_new') return mapFinanceScreen(source, node => {
+    const invalid = b.error === 'supplier' && node.id === (b.supplierDraft.name.trim() ? 'input_1108' : 'input_1106')
+    return ['input_1106', 'input_1108'].includes(node.id) ? { ...node, props: { ...node.props,
+      errorKey: invalid ? `supplierLayout.${node.id === 'input_1106' ? 'nameRequired' : 'emailInvalid'}` : undefined } } : node
+  })
   if (['suppliers', 'suppliers_page_2', 'suppliers_no_matches', 'supplier_picker'].includes(id)) {
     const picker = id === 'supplier_picker'
     const query = String(session.fields['supplier_picker:input_1113'] ?? '').trim().toLocaleLowerCase('en-GB')
@@ -59,7 +65,10 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
         : totalText(session, item.id), picker ? b.supplierPicker?.returnRoute ?? 'receipt_review'
           : item.id === 'power' ? 'supplier_power' : item.id === 'eurotrain' ? 'supplier_eurotrain'
             : item.id === 'cafe' ? 'supplier_cafe' : 'supplier'))
-    return replaceFinanceBody(source, [...controls(source, session), { id: 'business-suppliers', component: 'section',
+    const explanation = id === 'suppliers' ? all(source.content, session).find(node => node.id === 'paragraph_2435') : undefined
+    return replaceFinanceBody(source, [...controls(source, session).filter(node => node.id !== 'button_2292'),
+      ...explanation ? [explanation] : [],
+      { id: 'business-suppliers', component: 'section',
       layout: { separators: 'between' }, children: rows },
     ...picker && !suppliers.length ? [{ id: 'supplier-no-matches', component: 'paragraph',
       props: { textKey: 'noMatches' } }] : [],
@@ -106,7 +115,8 @@ export const projectSupplierJoins = (source: MockScreen, id: string,
       options: ['office', 'office-duplicate'].map(value => ({ value, label: b.suppliers[value]!.name })),
     } } : node)
     const receipts = [...documentRows(session, merge.targetId), ...documentRows(session, merge.sourceId)]
-    return replaceFinanceBody(source, [facts('supplier-merge-owners', [
+    return replaceFinanceBody(source, [{ id: 'supplier-merge-help', component: 'paragraph',
+      props: { textKey: 'supplierLayout.mergeHelp' } }, facts('supplier-merge-owners', [
       { c0: 'From', c1: from?.name ?? '' }, { c0: 'Retained supplier', c1: target?.name ?? '' },
       { c0: 'Billing email', c1: target?.email ?? '' },
       { c0: 'Suggested category', c1: supplierDefaults(session, merge.targetId)?.category || '—' },

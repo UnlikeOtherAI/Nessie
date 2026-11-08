@@ -415,6 +415,14 @@
     "requestRetained": "Přesný požadavek a zkontrolovaný kontext jsou zde uchovány. Odpověď agenta nebyla vytvořena.",
     "noRequest": "V této konverzaci nebyl zaznamenán žádný požadavek."
   },
+  "supplierLayout": {
+    "nameRequired": "Zadejte název dodavatele.",
+    "emailInvalid": "Zadejte platný fakturační e-mail, nebo pole nechte prázdné.",
+    "mergeHelp": "Doklady budou patřit ponechanému dodavateli. Původní text dodavatele, částky a platby zůstanou beze změny.",
+    "recordPayment": "Zaznamenejte již provedenou platbu. Peníze se tím neodesílají.",
+    "newPayment": "Výdaj vytvořte pouze tehdy, pokud platba ještě není na vašich účtech. Jinak propojte existující záznam.",
+    "noPayables": "Tomuto filtru splatnosti neodpovídá žádná dodavatelská faktura."
+  },
   "supplierJoins": {
     "chooseSupplier": "Vybrat dodavatele",
     "useDefaults": "Použít výchozí hodnoty dodavatele",
