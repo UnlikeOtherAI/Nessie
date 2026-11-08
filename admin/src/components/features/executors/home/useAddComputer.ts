@@ -12,13 +12,15 @@ import {
   cancelCompanionPairing, confirmCompanionPairing, startCompanionPairing,
 } from '../../../../lib/executor-companion'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
-import type { AddConnection, CodeOutcome, CodeRefusal, ShareChoice } from './AddComputerDialog'
+import type { AddConnection, CodeOutcome, CodeRefusal, FoundComputer, ShareChoice } from './AddComputerDialog'
 import type { ComputerOs } from './computers-home-model'
 
 /** About a minute: long enough for a computer that is on, short enough that nobody stares at a spinner. */
 export const SLOW_AFTER_MS = 60_000
 
 type Attempt = { executorId: string; machineName: string; os: ComputerOs }
+
+type Found = FoundComputer & { code: string; expiresAt: string; fingerprint: string }
 
 const refusalOf = (cause: unknown): CodeRefusal => {
   if (!(cause instanceof ApiClientError)) return 'unavailable'
@@ -31,8 +33,9 @@ const activeRevision = (revisions: ExecutorDescriptorReviewResponse[] | undefine
     .find((revision) => revision.reviewStatus === 'active')
 
 /**
- * Add a computer against the API: look the code up, claim it for the current
- * team as the reader's own computer under the name the machine gave itself,
+ * Add a computer against the API: look the code up and show the person the
+ * computer it names, claim it — only when they press Connect — for the
+ * current team as their own computer under the name the machine gave itself,
  * then follow it until it is heard from, read what it shares, and share it.
  * Mounted once per opening of the dialog, so nothing from a previous attempt
  * carries into the next.
@@ -42,6 +45,7 @@ export const useAddComputer = (nessieAddress: string) => {
   const options = useExecutorPairingOptions(true)
   const preview = usePreviewExecutorPairing()
   const claim = useClaimExecutorPairing()
+  const [found, setFound] = useState<Found | null>(null)
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [waitingSince, setWaitingSince] = useState(0)
   const [slow, setSlow] = useState(false)
@@ -59,22 +63,36 @@ export const useAddComputer = (nessieAddress: string) => {
     return () => window.clearTimeout(timer)
   }, [attempt, online, waitingSince])
 
-  const submitCode = async (code: string): Promise<CodeOutcome> => {
+  /** Look the code up: nothing is claimed, the person sees which computer it names first. */
+  const lookUpCode = async (code: string): Promise<CodeOutcome> => {
+    setFound(null)
+    try {
+      const named = await preview.mutateAsync(code)
+      if (Date.parse(named.expiresAt) <= Date.now()) return { ok: false, refusal: 'invalid' }
+      setFound({
+        code, expiresAt: named.expiresAt, fingerprint: named.fingerprint,
+        machineName: named.machineName.trim().slice(0, 120), os: named.platformFacts.platform.os,
+      })
+      return { ok: true }
+    } catch (cause) {
+      return { ok: false, refusal: refusalOf(cause) }
+    }
+  }
+
+  /** The person pressed Connect on the computer they were shown: claim it for the current team. */
+  const claimFound = async (named: Found): Promise<CodeOutcome> => {
+    if (Date.parse(named.expiresAt) <= Date.now()) return { ok: false, refusal: 'invalid' }
     const choices = options.data ?? (await options.refetch()).data
     if (!choices) return { ok: false, refusal: 'unavailable' }
     // Options name only the team the reader is in now; a computer is always added there.
     const team = choices.teams.length === 1 ? choices.teams[0] : undefined
     if (!team) return { ok: false, refusal: 'noTeam' }
     try {
-      const found = await preview.mutateAsync(code)
-      if (Date.parse(found.expiresAt) <= Date.now()) return { ok: false, refusal: 'invalid' }
       const claimed = await claim.mutateAsync({
-        code, fingerprint: found.fingerprint, label: found.machineName.trim().slice(0, 120), teamId: team.id,
+        code: named.code, fingerprint: named.fingerprint, label: named.machineName, teamId: team.id,
         scope: ExecutorScopeSchema.parse({ kind: 'private', organizationId: choices.organization.id }),
       })
-      setAttempt({
-        executorId: claimed.executorId, machineName: found.machineName, os: found.platformFacts.platform.os,
-      })
+      setAttempt({ executorId: claimed.executorId, machineName: named.machineName, os: named.os })
       setWaitingSince(Date.now())
       setSlow(false)
       return { ok: true }
@@ -83,11 +101,27 @@ export const useAddComputer = (nessieAddress: string) => {
     }
   }
 
-  /** Nessie Desktop asks the computer it runs on for a code, then adds it like any other. */
+  const connectFound = async (): Promise<CodeOutcome> =>
+    found ? claimFound(found) : { ok: false, refusal: 'invalid' }
+
+  /**
+   * Nessie Desktop asks the computer it runs on for a code, then adds it like
+   * any other. The person already chose this very computer, so it is claimed
+   * as soon as the code names it.
+   */
   const connectThisComputer = async (): Promise<CodeOutcome> => {
     let code: string
     try { code = await startCompanionPairing(nessieAddress) } catch { return { ok: false, refusal: 'unavailable' } }
-    const outcome = await submitCode(code)
+    let outcome: CodeOutcome = { ok: false, refusal: 'unavailable' }
+    try {
+      const named = await preview.mutateAsync(code)
+      outcome = await claimFound({
+        code, expiresAt: named.expiresAt, fingerprint: named.fingerprint,
+        machineName: named.machineName.trim().slice(0, 120), os: named.platformFacts.platform.os,
+      })
+    } catch (cause) {
+      outcome = { ok: false, refusal: refusalOf(cause) }
+    }
     if (!outcome.ok) {
       await cancelCompanionPairing().catch(() => undefined)
       return outcome
@@ -135,6 +169,8 @@ export const useAddComputer = (nessieAddress: string) => {
   }, [candidates, directory.data, me?.user.id])
 
   return {
-    connection, connectThisComputer, executorId: attempt?.executorId ?? null, keepWaiting, share, submitCode, users,
+    connection, connectFound, connectThisComputer, executorId: attempt?.executorId ?? null,
+    found: found ? { machineName: found.machineName, os: found.os } : null,
+    forgetFound: () => setFound(null), keepWaiting, lookUpCode, share, users,
   }
 }

@@ -142,7 +142,7 @@
     },
     "pending_pairing": {
       "label": "Incompleto",
-      "sentence": "Incompleto: confirma el emparejamiento en el ordenador."
+      "sentence": "Incompleto: deja Nessie Computer abierto en ese ordenador hasta que se conecte."
     },
     "revoked": {
       "label": "Desconectado",

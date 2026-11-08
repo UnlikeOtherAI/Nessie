@@ -3,6 +3,7 @@
   "titlePersonal": "I tuoi computer",
   "description": "I tuoi Mac, PC e macchine Linux con Nessie Computer installato, su cui gli agenti possono lavorare.",
   "appName": "Nessie Computer",
+  "openApp": "Apri Nessie Computer",
   "addComputer": "Aggiungi un computer",
   "connectThisComputer": "Connetti questo computer",
   "sessions": "Sessioni",
@@ -194,14 +195,14 @@
       "text": "Su quel computer, non qui:",
       "steps": {
         "open": "Apri <strong>Nessie Computer</strong> — l’icona con il più.",
-        "addTeam": "Scegli <strong>Aggiungi team</strong> — così l’app entra nel tuo team Nessie.",
-        "address": "Quando chiede l’indirizzo web di Nessie, inserisci <addr/>.",
-        "copy": "Mostra un codice di otto cifre con un pulsante <strong>Copia</strong>. Premilo."
+        "addTeam": "Scegli <strong>Connetti un team</strong>. Mostra subito un codice di otto cifre.",
+        "address": "Questo Nessie funziona sul server della tua organizzazione: scegli <strong>Usa il server Nessie della tua organizzazione</strong> e inserisci <addr/>.",
+        "copy": "Premi lì <strong>Apri Nessie per completare</strong>, oppure premi <strong>Copia</strong> e inserisci qui il codice."
       },
       "exampleCaption": "Esempio di ciò che mostra Nessie Computer. Il tuo codice sarà diverso.",
       "exampleLabel": "Il tuo codice",
       "exampleCopy": "Copia il codice",
-      "cli": "Dalla riga di comando, <code>nessie-executor login</code> stampa lo stesso codice.",
+      "cli": "Dalla riga di comando, <code>nessie-computer connect</code> stampa lo stesso codice.",
       "next": "Ho il codice"
     },
     "enter": {
@@ -209,10 +210,10 @@
       "text": "Incolla il codice che hai copiato, oppure digita le sue otto cifre.",
       "label": "Codice di otto cifre da Nessie Computer",
       "checking": "Verifica…",
-      "connect": "Connetti"
+      "next": "Continua"
     },
     "refusal": {
-      "invalid": "Quel codice non ha funzionato. Un codice dura dieci minuti e vale una volta sola: scegli di nuovo Aggiungi team sul computer per averne uno nuovo.",
+      "invalid": "Quel codice non ha funzionato. Un codice dura dieci minuti e vale una volta sola: scegli Ottieni un nuovo codice sul computer.",
       "tooMany": "Troppi tentativi di fila. Aspetta un minuto, poi riprova.",
       "noTeam": "Scegli prima un team in Nessie, poi aggiungici il computer.",
       "unavailable": "Nessie non è riuscito a verificare il codice in questo momento. Riprova."
@@ -255,6 +256,14 @@
       "onlyMe": "Solo io per ora",
       "save": "Salva e scegli gli agenti",
       "saving": "Salvataggio…"
+    },
+    "confirm": {
+      "title": "È il tuo computer?",
+      "text": "Il codice appartiene al computer qui sotto. Connetti lo aggiunge a {{team}} come tuo.",
+      "notYours": "Non è il computer che ti aspettavi? Non connetterlo e usa un altro codice.",
+      "otherCode": "Usa un altro codice",
+      "connect": "Connetti",
+      "connecting": "Connessione…"
     }
   },
   "sharing": {

@@ -3,6 +3,7 @@
   "titlePersonal": "Vos ordinateurs",
   "description": "Vos propres Mac, PC et machines Linux, avec Nessie Computer installé, sur lesquels les agents peuvent travailler.",
   "appName": "Nessie Computer",
+  "openApp": "Ouvrir Nessie Computer",
   "addComputer": "Ajouter un ordinateur",
   "connectThisComputer": "Connecter cet ordinateur",
   "sessions": "Sessions",
@@ -194,14 +195,14 @@
       "text": "Sur cet ordinateur-là, pas ici :",
       "steps": {
         "open": "Ouvrez <strong>Nessie Computer</strong> — l’icône avec le plus.",
-        "addTeam": "Choisissez <strong>Ajouter une équipe</strong> — c’est ainsi que l’application rejoint votre équipe Nessie.",
-        "address": "Quand il demande l’adresse web de Nessie, saisissez <addr/>.",
-        "copy": "Il affiche un code à huit chiffres avec un bouton <strong>Copier</strong>. Appuyez dessus."
+        "addTeam": "Choisissez <strong>Connecter une équipe</strong>. Un code à huit chiffres s’affiche aussitôt.",
+        "address": "Ce Nessie fonctionne sur le serveur de votre organisation : choisissez <strong>Utiliser le serveur Nessie de votre organisation</strong> et saisissez <addr/>.",
+        "copy": "Appuyez là-bas sur <strong>Ouvrir Nessie pour terminer</strong>, ou appuyez sur <strong>Copier</strong> et saisissez le code ici."
       },
       "exampleCaption": "Exemple de ce qu’affiche Nessie Computer. Votre code sera différent.",
       "exampleLabel": "Votre code",
       "exampleCopy": "Copier le code",
-      "cli": "En ligne de commande, <code>nessie-executor login</code> affiche le même code.",
+      "cli": "En ligne de commande, <code>nessie-computer connect</code> affiche le même code.",
       "next": "J’ai le code"
     },
     "enter": {
@@ -209,10 +210,10 @@
       "text": "Collez le code copié, ou tapez ses huit chiffres.",
       "label": "Code à huit chiffres de Nessie Computer",
       "checking": "Vérification…",
-      "connect": "Connecter"
+      "next": "Continuer"
     },
     "refusal": {
-      "invalid": "Ce code n’a pas fonctionné. Un code dure dix minutes et ne sert qu’une fois : choisissez de nouveau Ajouter une équipe sur l’ordinateur pour en obtenir un autre.",
+      "invalid": "Ce code n’a pas fonctionné. Un code dure dix minutes et ne sert qu’une fois : choisissez Obtenir un nouveau code sur l’ordinateur.",
       "tooMany": "Trop d’essais d’affilée. Attendez une minute, puis réessayez.",
       "noTeam": "Choisissez d’abord une équipe dans Nessie, puis ajoutez-y l’ordinateur.",
       "unavailable": "Nessie n’a pas pu vérifier le code pour le moment. Réessayez."
@@ -255,6 +256,14 @@
       "onlyMe": "Moi seul pour l’instant",
       "save": "Enregistrer et choisir les agents",
       "saving": "Enregistrement…"
+    },
+    "confirm": {
+      "title": "Est-ce votre ordinateur ?",
+      "text": "Le code appartient à l’ordinateur ci-dessous. Connecter l’ajoute à {{team}} comme le vôtre.",
+      "notYours": "Ce n’est pas l’ordinateur attendu ? Ne le connectez pas et utilisez un autre code.",
+      "otherCode": "Utiliser un autre code",
+      "connect": "Connecter",
+      "connecting": "Connexion…"
     }
   },
   "sharing": {

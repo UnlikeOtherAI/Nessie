@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Nedokončeno",
-      "title": "Připojení nebylo dokončeno. Otevřete Nessie Computer na tom počítači a potvrďte ho, nebo zrušte."
+      "title": "Nessie Computer na něm se od přidání neozval. Nechte aplikaci tam otevřenou; tato stránka se aktualizuje sama."
     }
   },
   "overview": {

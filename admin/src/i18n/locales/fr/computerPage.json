@@ -47,7 +47,7 @@
     },
     "unfinished": {
       "label": "Non terminé",
-      "title": "La connexion n’a pas été terminée. Ouvrez Nessie Computer sur l’ordinateur pour la confirmer ou l’annuler."
+      "title": "Nessie Computer sur cet ordinateur ne s’est pas manifesté depuis son ajout. Laissez l’application ouverte là-bas ; cette page se met à jour toute seule."
     }
   },
   "overview": {

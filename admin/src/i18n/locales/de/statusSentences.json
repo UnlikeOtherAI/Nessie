@@ -142,7 +142,7 @@
     },
     "pending_pairing": {
       "label": "Nicht abgeschlossen",
-      "sentence": "Nicht abgeschlossen: Bestätige die Kopplung am Computer."
+      "sentence": "Nicht abgeschlossen: Lassen Sie Nessie Computer darauf geöffnet, bis er sich verbindet."
     },
     "revoked": {
       "label": "Getrennt",
