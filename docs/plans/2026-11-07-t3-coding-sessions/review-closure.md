@@ -48,6 +48,11 @@ A pnpm 10.22.0 frozen, offline, script/pnpmfile-disabled lockfile-only install
 passed across all 55 workspace projects and preserved that complete graph.
 No root dependencies, compilers or functional gates ran during this repair.
 
+T03C also identified an identical duplicate API typecheck declaration in the
+private Turbo registry. The duplicate is removed; the retained task still
+requires both dependency typechecks and built declarations. This correction
+does not establish a new API typecheck or functional pass.
+
 | Source checkpoint | What is integrated | Remaining evidence |
 | --- | --- | --- |
 | T01 public `0f53775b804df5558e5a3be6b8a6d6c6f830f638`, private `f59f1c7cd65a291cd2d91fbaf63ee96c2f776cbc` | Original contracts, unbound transport ledger, session mapping/receipts and focused gates | Foundation corrections below; no gateway binding, provider operation or canonical secret broker |
