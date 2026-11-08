@@ -184,6 +184,18 @@
           "commit": "2275bfe5e7c9f5f821247dcc8621ca88fdbbf708"
         }
       ]
+    },
+    {
+      "round": 6,
+      "status": "in_progress",
+      "reviewers": [
+        {
+          "area": "experience",
+          "branch": "t3/review-r6-experience",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-30bd9683",
+          "commit": "672b952efad49368a8611b7d0c1c0b5cb91de2b1"
+        }
+      ]
     }
   ]
 }
