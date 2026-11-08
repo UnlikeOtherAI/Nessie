@@ -27,7 +27,9 @@ export const createFinanceClientFixture = async () => {
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Finance fixture' } })
   const team = await prisma.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
     externalTeamId: 'finance-team-a-' + suffix } })
-  const sibling = await prisma.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
+  // Distinct owning projects make canonical channel/file team boundaries represent the real team model.
+  const siblingProject = await prisma.project.create({ data: { organizationId: org.id, name: 'Other team fixture' } })
+  const sibling = await prisma.team.create({ data: { projectId: siblingProject.id, externalOrgId: org.externalOrgId,
     externalTeamId: 'finance-team-b-' + suffix } })
   const createAuthority = (teamId: string, externalTeamId: string) => prisma.commsCrmAuthority.create({ data: {
     organizationId: org.id, teamId, externalOrgId: org.externalOrgId, externalTeamId,
