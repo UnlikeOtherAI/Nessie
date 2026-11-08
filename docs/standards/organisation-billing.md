@@ -103,6 +103,8 @@ starting a second setup. The source capability gates the entry point and every
 dialog action. An unavailable quote must not erase a separately authorized
 disable action. Reconciliation holds show their source explanation; Retry is
 offered for unavailable sections, not as a promise to clear a financial hold.
+An explicitly reported Stripe mode must match the overview even when new
+collection is disabled; saved funding controls still belong to that mode.
 Cancellation confirmation preserves the opaque persisted intent and exact
 subject. A checkout return or newly loaded balance never proves payment;
 Nessie verifies the exact opaque purchase reference with UOA.

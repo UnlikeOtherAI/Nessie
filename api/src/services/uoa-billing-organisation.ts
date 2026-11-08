@@ -56,7 +56,7 @@ export const loadUoaBillingOrganisationOverview = async (
   const { accrued_bill: bill, history } = result.sections
   const expectedMode = result.financial_scope.mode === 'live' ? 'live' : 'test'
   for (const section of [result.sections.funding, result.sections.subscription]) {
-    if (section.state === 'confirmed' && section.data.collection.stripe_collection_enabled
+    if (section.state === 'confirmed' && section.data.collection.stripe_mode !== null
       && section.data.collection.stripe_mode !== expectedMode) {
       return invalidUoaBillingResponse('financial controls for another billing mode')
     }
