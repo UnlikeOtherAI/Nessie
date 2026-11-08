@@ -5,6 +5,7 @@ import { useUoaOrganisationBilling } from '../../../facades/billing/organisation
 import { isAppStoreApp } from '../../../lib/app-store-app'
 import { QueryState } from '../../shared/QueryState'
 import { SettingsGroup, SettingsLinkRow } from '../../shared/SettingsRows'
+import { Notice } from '../../primitives/Notice'
 import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingSubscriptionControls } from './UoaBillingSubscriptionControls'
@@ -95,6 +96,15 @@ export const UoaOrganisationBillingOverview = () => {
           </section>}
         </OverviewSection>
       </div>
+      {data.sections.attention?.state === 'confirmed' && data.sections.attention.data.length > 0 && (
+        <Notice data-testid="billing-credit-attention" role="status" tone="warning">
+          <ul className="grid gap-1">
+            {data.sections.attention.data.map((item) => <li key={item.event_key}>
+              {t(`credits.attention.${item.kind}`)}
+            </li>)}
+          </ul>
+        </Notice>
+      )}
       <OverviewSection title={t('credits.buyCredits')} section={data.sections.funding} {...status}>
         {(funding) => <Funding data={funding} />}
       </OverviewSection>

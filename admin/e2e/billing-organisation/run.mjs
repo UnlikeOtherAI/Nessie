@@ -26,7 +26,7 @@ try {
   browser = await launchBrowser()
   for (const [device, width] of [['desktop', 1280], ['phone', 390]]) {
     for (const scenario of ['first-time', 'confirmed', 'held', 'metering-unavailable', 'funding-unavailable',
-      'addons', 'addons-unavailable', 'member', 'capability-unavailable']) {
+      'attention', 'addons', 'addons-unavailable', 'member', 'capability-unavailable']) {
       const context = await browser.newContext({ viewport: { width, height: device === 'phone' ? 844 : 900 },
         hasTouch: width < 500, locale: 'en-GB' })
       await enforceHostedBillingPolicy(context, ADMIN_URL)
@@ -81,6 +81,8 @@ try {
         code: 'LEDGER_METERING_PORTFOLIO_RESPONSE_INVALID', message: 'Usage could not be confirmed. Retry to check again.' }
       if (scenario === 'funding-unavailable') overview.sections.funding = { state: 'unavailable',
         code: 'BILLING_FUNDING_UNAVAILABLE', message: 'Payment options could not be loaded.' }
+      if (scenario === 'attention') overview.sections.attention = { state: 'confirmed', message: 'Payment needs attention.',
+        data: [{ event_key: 'org-payment-card-expired', kind: 'card_expired' }] }
       let capabilityUnavailable = scenario === 'capability-unavailable'
       const addon = organisationAddons(subject, overview.financial_scope.mode,
         'fixture-original-displayed-context', scenario === 'addons')
@@ -164,6 +166,7 @@ try {
           } else await page.keyboard.press('Escape')
         }
         assert.ok(await page.getByTestId('uoa-billing-action-upgrade').isVisible(), 'subscription remains reachable')
+        if (scenario === 'attention') await page.getByTestId('billing-credit-attention').waitFor()
         assert.ok(await page.getByRole('link', { name: 'View billing cycles', exact: true }).isVisible())
         if (scenario === 'confirmed' || scenario === 'first-time') {
           await page.getByTestId('uoa-billing-action-upgrade').click()
