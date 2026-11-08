@@ -181,3 +181,5 @@ Self-review: only the new service, its owned test and this guide changed. No
 shared schema/barrel, actor-authority files, transport, permissions, storage,
 configuration, central acceptance register or progress file changed. No native
 component inputs or visible UI changed.
+
+The coordinator registered test:finance-records on @nessie/api through Turbo; see the [focused catalog](focused-gates/clients-finance.md). It executes only the structural unavailable-boundary tests. This supplies none of the five missing production-read prerequisites above.

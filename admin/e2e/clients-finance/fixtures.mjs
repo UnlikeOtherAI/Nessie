@@ -13,11 +13,18 @@ export const createClientsFinanceFixture = () => {
   let pilot = true
   let failureState = null
   let capabilitiesState = null
+  const roleFailures = new Map()
+  let invalidCursor = false
   let empty = false
   let paged = false
   let long = false
+  let businessName = 'Live Harbour Studio'
   let delayed = null
   let release = () => {}
+  let heldReady = Promise.resolve()
+  let notifyHeld = () => {}
+  const heldCompletions = []
+  const replyOutcomes = []
   let changedTeam = false
   let changedPrincipal = false
   let locale = 'en-GB'
@@ -45,7 +52,7 @@ export const createClientsFinanceFixture = () => {
     teamId: binding.teamId, provider: binding.provider, authorityBindingId: binding.authorityBindingId,
     nativeObjectId: role === 'person' ? 'obj-person' : 'obj-company', nativeRecordId: id })
   const record = (role, id) => ({ reference: reference(role, id), role,
-    displayName: role === 'person' ? 'Casey Morgan' : 'Live Harbour Studio' + (long ? ' — very long permitted business name'.repeat(8) : ''),
+    displayName: role === 'person' ? 'Casey Morgan' : businessName + (long ? ' — very long permitted business name'.repeat(8) : ''),
     schemaVersion: '1', recordVersion: '1', redactedKeys: ['private'], contactFields: [{ key: 'email',
       label: 'Email', type: 'email', value: id === 'record-1' ? 'one@example.invalid' : 'two@example.invalid' }] })
   base.records.businesses.displayName = 'Live Harbour Studio'
@@ -53,15 +60,25 @@ export const createClientsFinanceFixture = () => {
   const path = (role = 'business', id = 'record-1', copiedBinding = binding.authorityBindingId) =>
     '/finance/live/clients/deepcrm/' + binding.teamId + '/' + copiedBinding + '/'
       + (role === 'person' ? 'obj-person' : 'obj-company') + '/' + id
-  return { ...base, binding, roles, provenance, reference, record, path, calls,
+  return { ...base, binding, roles, provenance, reference, record, path, calls, replyOutcomes,
     setFailure: state => { failureState = state }, setCapabilitiesState: state => { capabilitiesState = state },
     setPaging: value => { paged = value },
+    setRoleFailure: (role, state) => { if (state) roleFailures.set(role, state); else roleFailures.delete(role) },
+    expireNextCursor: () => { invalidCursor = true },
     setEmpty: value => { empty = value }, setLong: value => { long = value }, setPilot: value => { pilot = value },
+    setBusinessName: value => {
+      businessName = value; base.records.businesses.displayName = value; base.records.businesses.values.name = value
+    },
     setTeam: value => { changedTeam = value }, setPrincipal: value => { changedPrincipal = value },
     token,
     setRole: value => { role = value },
     setLocale: value => { locale = value },
-    hold: () => { delayed = new Promise(done => { release = done }) },
+    hold: () => {
+      delayed = new Promise(done => { release = done })
+      heldReady = new Promise(done => { notifyHeld = done })
+    },
+    waitForHeld: () => heldReady,
+    waitForReleasedReplies: () => Promise.all(heldCompletions),
     release: () => { delayed = null; release() },
     async respond(route, request) {
       const url = new URL(request.url()), pathname = url.pathname
@@ -75,28 +92,44 @@ export const createClientsFinanceFixture = () => {
         if (request.method() !== 'GET') throw new Error('P1 must never write')
         if (pathname.endsWith('/capabilities')) return json(route, capabilitiesState
           ? { state: capabilitiesState, code: 'FIXTURE_' + capabilitiesState.toUpperCase() }
-          : { state: 'ready', binding, roles, provenance })
-        // Capture admitted bytes before the deterministic barrier. Later authority changes cannot rewrite them.
-        const snapshot = record(url.searchParams.get('nativeObjectId') === 'obj-person'
-          || url.searchParams.get('role') === 'person' ? 'person' : 'business',
-        url.searchParams.get('nativeRecordId') ?? 'record-1')
-        if (delayed) await delayed
-        if (failureState) return failure(route, failureState)
-        if (pathname.endsWith('/resolve')) {
-          if (url.searchParams.get('authorityBindingId') !== binding.authorityBindingId)
-            return failure(route, 'binding_changed')
-          return json(route, { client: snapshot, binding, provenance })
+          : { state: 'ready', binding, roles: roles.map(role => roleFailures.has(role.role)
+              ? { role: role.role, state: roleFailures.get(role.role), code: 'FIXTURE_ROLE_FAILURE' } : role), provenance })
+        const requestedRole = url.searchParams.get('nativeObjectId') === 'obj-person'
+          || url.searchParams.get('role') === 'person' ? 'person' : 'business'
+        // Freeze the entire reply decision before the barrier, including a successful old response.
+        let admittedFailure = failureState ?? roleFailures.get(requestedRole) ?? null
+        const snapshot = record(requestedRole, url.searchParams.get('nativeRecordId') ?? 'record-1')
+        const exact = pathname.endsWith('/resolve')
+        if (exact && url.searchParams.get('authorityBindingId') !== binding.authorityBindingId)
+          admittedFailure = 'binding_changed'
+        if (!exact && pathname !== '/api/finance/clients')
+          throw new Error('Unimplemented Finance fixture route: ' + pathname)
+        if (!exact && invalidCursor && url.searchParams.has('cursor')) {
+          admittedFailure = 'invalid_cursor'; invalidCursor = false
         }
-        if (pathname === '/api/finance/clients') {
-          const query = url.searchParams.get('query')?.toLowerCase()
-          const rows = [snapshot, record(snapshot.role, 'record-2')]
-            .filter(item => !query || item.displayName.toLowerCase().includes(query))
-          const next = paged && !url.searchParams.has('cursor') && rows.length > 1
-          return json(route, { binding, provenance, coverage: next ? 'page' : 'exhausted',
-            records: empty ? [] : paged ? rows.slice(next ? 0 : 1, next ? 1 : 2) : rows,
-            nextCursor: next ? 'fixture-sealed-next' : null })
+        const query = url.searchParams.get('query')?.toLowerCase()
+        const rows = [snapshot, record(snapshot.role, 'record-2')]
+          .filter(item => !query || item.displayName.toLowerCase().includes(query))
+        const next = paged && !url.searchParams.has('cursor') && rows.length > 1
+        const body = exact ? { client: snapshot, binding, provenance }
+          : { binding, provenance, coverage: next ? 'page' : 'exhausted',
+              records: empty ? [] : paged ? rows.slice(next ? 0 : 1, next ? 1 : 2) : rows,
+              nextCursor: next ? 'fixture-sealed-next' : null }
+        const barrier = delayed
+        let finished = () => {}
+        if (barrier) {
+          heldCompletions.push(new Promise(done => { finished = done }))
+          notifyHeld(); await barrier
         }
-        throw new Error('Unimplemented Finance fixture route: ' + pathname)
+        try {
+          if (admittedFailure) await failure(route, admittedFailure)
+          else await json(route, body)
+          if (barrier) replyOutcomes.push({ pathname, admitted: admittedFailure ?? 'success', delivery: 'fulfilled' })
+        } catch (error) {
+          if (!request.failure()) throw error
+          if (barrier) replyOutcomes.push({ pathname, admitted: admittedFailure ?? 'success', delivery: 'aborted' })
+        } finally { finished() }
+        return
       }
       if (pathname === '/api/comms/outreach/batches' && request.method() === 'GET')
         return json(route, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } })

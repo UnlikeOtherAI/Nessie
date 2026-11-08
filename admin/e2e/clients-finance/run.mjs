@@ -43,6 +43,14 @@ try {
       await page.goto(adminUrl + '/finance/live/clients')
       await page.getByRole('button').filter({ hasText: 'Live Harbour Studio' }).nth(1).waitFor()
       await take('long-names')
+      fixture.setLong(false); fixture.setBusinessName('Harbour Studio')
+      for (const [kind, name] of [['businesses', 'business'], ['customers', 'person']]) {
+        await page.goto(adminUrl + '/comms/' + kind + '/deepcrm/' + fixture.binding.teamId + '/record-1')
+        await page.getByRole('tab', { name: 'Finance', exact: true })
+          .or(page.getByRole('button', { name: 'Record sections', exact: true })).waitFor()
+        assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
+        await take('crm-' + name + '-details')
+      }
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [], 'Every read must have an explicit fixture contract')
     } finally { fixture.release(); await context.close() }
@@ -64,16 +72,40 @@ try {
       evidence.push({ width: 390, name: 'nonpilot-' + role + '-' + alias, url: page.url() })
     } finally { await context.close() }
   }
+  // The same DOM input, value and cursor survive the actual 25-second capability renewal.
+  {
+    const fixture = createClientsFinanceFixture()
+    const { page, context } = await createCommsPage(browser, fixture, 390, 900)
+    await page.clock.install()
+    try {
+      await page.goto(adminUrl + '/finance/live/clients')
+      const search = page.getByRole('searchbox')
+      await search.fill('Live Harbour')
+      await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
+      const input = await search.elementHandle()
+      await search.focus(); await search.evaluate(element => element.setSelectionRange(4, 4))
+      await page.clock.fastForward(25001)
+      await page.getByRole('button').filter({ hasText: 'two@example.invalid' }).waitFor()
+      assert.equal(await search.evaluate((element, original) => element === original, input), true)
+      assert.equal(await search.evaluate(element => document.activeElement === element), true)
+      assert.equal(await search.inputValue(), 'Live Harbour')
+      assert.equal(await search.evaluate(element => element.selectionStart), 4)
+      evidence.push({ width: 390, name: 'picker-renewal-focus', url: page.url() })
+    } finally { await context.close() }
+  }
   // Renew through the production session coordinator while a protected read is held.
   for (const change of ['pilot', 'team', 'principal']) {
     const fixture = createClientsFinanceFixture()
     const { page, context } = await createCommsPage(browser, fixture, 390, 900)
     await context.addInitScript(token => localStorage.setItem('nessie.admin.token', token), fixture.token())
+    await page.clock.install()
     try {
       await page.goto(adminUrl + fixture.path())
       await page.getByText('Financial records are not available yet.', { exact: true }).waitFor()
       fixture.hold()
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+      await fixture.waitForHeld()
+      fixture.setFailure('denied')
       if (change === 'pilot') fixture.setPilot(false)
       else if (change === 'team') fixture.setTeam(true)
       else fixture.setPrincipal(true)
@@ -81,11 +113,13 @@ try {
       const renewal = page.waitForResponse(response => response.url().includes('/api/auth/refresh'))
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
       await renewal
-      fixture.setFailure('denied'); fixture.release()
+      fixture.release(); await fixture.waitForReleasedReplies()
       await page.waitForFunction(() => ![...document.querySelectorAll('[data-client-finance-context]')]
         .some(element => element.getBoundingClientRect().height > 0))
       assert.equal((await page.locator('body').innerText()).includes('Live Harbour Studio'), false)
-      evidence.push({ width: 390, name: 'mounted-' + change + '-retirement', url: page.url() })
+      assert.ok(fixture.replyOutcomes.some(reply => reply.admitted === 'success'))
+      evidence.push({ width: 390, name: 'mounted-' + change + '-retirement', url: page.url(),
+        heldReplies: fixture.replyOutcomes })
     } finally { fixture.release(); await context.close() }
   }
   // Installed fixed-tab shells retain the route and safe title while Finance projects through Clients.

@@ -50,7 +50,10 @@ export const createFinanceDraftFixture = async () => {
   const save = (body: ReturnType<typeof request>) => f.app.inject({ method: 'PUT',
     url: '/api/finance/drafts/' + body.draftId, headers, payload: body })
   const linkedFile = async (teamId = f.team.id) => {
-    const channel = await f.prisma.channel.create({ data: { organizationId: f.org.id, teamId, label: 'File holder' } })
+    const holderTeam = await f.prisma.team.findFirstOrThrow({ where: { id: teamId,
+      project: { organizationId: f.org.id } }, select: { projectId: true } })
+    const channel = await f.prisma.channel.create({ data: { organizationId: f.org.id, teamId,
+      projectId: holderTeam.projectId, label: 'File holder' } })
     const thread = await f.prisma.thread.create({ data: { channelId: channel.id } })
     const message = await f.prisma.message.create({ data: { threadId: thread.id, role: 'user', content: 'Source',
       userId: f.state.actor.actor.actorId, replyParticipantIds: [] } })
