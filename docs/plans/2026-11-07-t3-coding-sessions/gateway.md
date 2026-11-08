@@ -104,6 +104,13 @@ metadata, never a grant: the canonical broker must obtain mutation admission,
 claim/reconcile the receipt and fence the workspace before releasing a refresh.
 The gateway does not implement those owners' authority or receipt transaction.
 
+The protocol owner is moving this input policy into the public shared export
+`executorT3RpcInputPolicy(method, decodedInput)` and descriptor metadata. Once
+parent-integrated, the gateway must consume that export instead of maintaining
+its local condition. Direct stream dispatch now validates the complete original
+request and stream method kind before opening broker demand, just as finite
+dispatch validates its request. A finite refresh cannot enter via the stream API.
+
 The canonical environment services at private
 `8ae875fdec1f95ba0b278422d9c5b63a760af928` are a known dependency. That checkpoint's
 `requireT3EnvironmentTransport` still refuses transport, and it is not integrated
@@ -115,6 +122,27 @@ Once those implementations are parent-integrated, final composition must mount
 factory alone is not final delivery. Do not import an unintegrated sibling branch
 or use structural proof-target validation as cryptographic proof.
 
+Credential checkpoint `70dfd4f9059a2d208f964b9cf652af16f9742dcf` has been read
+through Git, without integration here. Its actual
+`createT3GatewayCredentialIngress(deps)` yields a crypto lease with
+`invalidated`, `current('read' | 'command')` and `close()`. Current returns the
+opaque `T3AuthenticatedCredential`, not executor routing. The gateway error
+adapter now uses that checkpoint's exported `T3EnvironmentError` and
+`t3AuthFailure` for credential/proof/scope failures, preserving original raw
+401/400 bodies on HTTP and pre-upgrade RPC. It leaves missing source grants,
+authority outages and offline/unbound transport as sanitized original 500s.
+These imports require the parent-integrated auth checkpoint before qualification.
+
+T07's public signed lane checkpoint
+`14d3958334208a6c632554767c34326cc9c22d9a` has also been read through Git.
+Concrete composition still needs its private `createT3BrokerBinding`, the
+canonical signed-lane routing resolver (particularly `runtimeGeneration`), and
+T08's committed `captureT3CredentialReference`, `prepareT3OperationAdmission`,
+`consumeT3OperationAdmission` and `projectT3OperationResult`. A credential lease
+alone never authorizes dispatch. Neither actor-only persistence nor a generated
+runtime identity may fill the gap. Retained-read grants and the protected issuer
+must be real and current before these gates can admit a request.
+
 ## Verification and integration still required
 
 Authored fixtures use real Fastify registrations, Effect RPC client/server,
@@ -123,6 +151,8 @@ They cover opaque Unicode/slash IDs, raw compact history, typed failures,
 protocol rejection, source error Exit, multipart results, held ACK, cancellation,
 lane loss, stale epoch and receipt identity. They are not a UOA, custody,
 retained-history or durable broker acceptance proof.
+Additional authored fixtures cover actual credential-error mapping, spent-ticket
+rejection before upgrade, missing-grant failures and finite-via-stream rejection.
 
 Only Node 24.19.0 builtin syntax checks (384 MiB maximum) and `git diff --check`
 have run. No dependency install, compiler, test suite, database, server/browser,

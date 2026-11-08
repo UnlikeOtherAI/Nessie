@@ -143,6 +143,10 @@ export async function* dispatchT3Stream(
 ): AsyncGenerator<T3StreamReply> {
   signal = AbortSignal.any([signal, binding.invalidated])
   signal.throwIfAborted()
+  const checkedRequest = requestType(request)
+  if (!isT3StreamRequest(checkedRequest)) throw new T3GatewayTransportError('invalid_request')
+  requireInputReceipt(checkedRequest)
+  request = checkedRequest
   await requireCurrentRouting(binding, request, signal)
   signal.throwIfAborted()
   let ordinal = -1

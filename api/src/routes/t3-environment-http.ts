@@ -5,11 +5,16 @@ import { EnvironmentInternalError,
   ORCHESTRATION_PROTOCOL_HEADER } from '@nessie/t3-session-source/contracts'
 import { ExecutorT3HttpEndpoints, httpError, type ExecutorT3HttpEndpoint } from '@nessie/executor-protocol/t3-session'
 import { dispatchT3Http } from '../services/t3-session-gateway/dispatch.js'
+import { t3GatewayCredentialFailure } from '../services/t3-session-gateway/credential-failure.js'
 import { T3_ENVIRONMENT_MOUNT, T3GatewayTransportError,
   type T3GatewayIngress } from '../services/t3-session-gateway/contracts.js'
 
 /** Raw source failures, including admission failures; never serialize an arbitrary exception. */
 export const sendT3HttpFailure = (reply: FastifyReply, endpoint: ExecutorT3HttpEndpoint, error: unknown) => {
+  const credentialFailure = t3GatewayCredentialFailure(error)
+  if (credentialFailure) {
+    return reply.code(credentialFailure.status).header('cache-control', 'no-store').send(credentialFailure.body)
+  }
   // Effect HttpApiSchemaError responds to malformed params/headers/query with
   // an empty 400. It is not an application invalid-history-cursor failure.
   if (error instanceof T3GatewayTransportError && error.code === 'invalid_request') {
