@@ -649,5 +649,9 @@
     "missedHelp": "Ausgelassene Einträge werden nicht automatisch erstellt. Prüfen Sie jeden ausgelassenen Termin vor dem Erfassen.",
     "customDays": "Intervall in Tagen · {{interval}}",
     "customMonths": "Intervall in Monaten · {{interval}}"
+  },
+  "tags": {
+    "create": "Neues Tag",
+    "save": "Tag speichern"
   }
 }

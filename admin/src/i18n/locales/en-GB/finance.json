@@ -649,5 +649,9 @@
     "missedHelp": "Missed entries are not created automatically. Review each missed occurrence before recording it.",
     "customDays": "Interval in days · {{interval}}",
     "customMonths": "Interval in months · {{interval}}"
+  },
+  "tags": {
+    "create": "New tag",
+    "save": "Save tag"
   }
 }

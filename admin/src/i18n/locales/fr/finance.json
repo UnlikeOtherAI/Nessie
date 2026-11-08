@@ -649,5 +649,9 @@
     "missedHelp": "Les écritures manquées ne sont pas créées automatiquement. Vérifiez chaque occurrence manquée avant de l’enregistrer.",
     "customDays": "Intervalle en jours · {{interval}}",
     "customMonths": "Intervalle en mois · {{interval}}"
+  },
+  "tags": {
+    "create": "Nouvelle étiquette",
+    "save": "Enregistrer l’étiquette"
   }
 }
