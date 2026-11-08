@@ -193,5 +193,13 @@ behavior; the production iOS document transport is still being implemented.
 
 Nessie’s web doorways now use Browser naming for the internal surface. The
 standalone connection instructions still identify the separate Kelpie product.
-These latest naming changes need their fresh rendered-flow check; native SDK
-branding and assistant-driven presentation remain part of the open acceptance.
+At ee3da6f65c, Maxis passed the embedded doorway and existing connected-browser
+journeys at 1280/390, focused UI lint and all seven-language translation lint.
+Native SDK branding and assistant-driven presentation remain open.
+
+At ed7e993727, the isolated iPad archive probe loaded archived ESM, a lazy module,
+static JSON and a module worker at the original HTTPS origin. However, existing
+cookies, localStorage and CacheStorage were not retained in that archive context.
+A successful archive render therefore does not satisfy the authentication or
+persistence contract. The self-contained-script transport keeps the regular
+HTTPS document context and remains the direction being validated.
