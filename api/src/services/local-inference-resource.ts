@@ -3,6 +3,9 @@ import { ExecutorInferenceSourceSchema, sameExecutorInferenceSource, type LocalI
   type LocalInferenceResourceAttachment } from '@nessie/schemas'
 import { verifyLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
+/** A new Claude Code or Codex host's slots (executor/docs/local-cli-engines.md → "Concurrency"). */
+export const LOCAL_CLI_DEFAULT_CAPACITY = 2
+
 export const resourceControl = (resource: {
   id: string; capacity: number; controlRevision: number; pausedAt: Date | null; healthReason: string | null
   inferenceSource?: unknown
@@ -57,6 +60,9 @@ export const attachLocalInferenceResource = async (
         custodianUserId: input.host.custodianUserId, organizationId: input.host.organizationId,
         publicKey: proof.publicKey, publicKeyFingerprint: fingerprint,
         ...(source.kind === 'chatgpt' ? { inferenceSource: source } : {}),
+        // Claude Code or Codex answers from the provider's cloud, so two turns
+        // at once do not compete for one local model; the owner may change it.
+        ...(host.role === 'local_cli' ? { capacity: LOCAL_CLI_DEFAULT_CAPACITY } : {}),
         pausedAt: input.paused || host.pausedAt ? new Date() : null, healthReason: input.healthReason,
       },
     })

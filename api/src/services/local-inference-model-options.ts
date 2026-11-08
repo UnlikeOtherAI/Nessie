@@ -4,6 +4,7 @@ import type { NessieConfig } from '@nessie/config'
 import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
   personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
+import { localCliEngineModelOptions } from './local-cli-engine-model-options.js'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
@@ -31,12 +32,15 @@ export const listLocalInferenceModelOptions = async (
       organizationId: input.organizationId,
       pausedAt: null,
       revokedAt: null,
+      // Claude Code or Codex its owner turned off on the computer is not offered.
+      withdrawnAt: null,
       inventoryObservedAt: { gt: freshAfter },
       lastSeenAt: { gt: freshAfter },
     },
     orderBy: { createdAt: 'asc' },
     take: 100,
-    select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true },
+    select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true,
+      cliEngine: true, executorId: true, organizationId: true, custodianUserId: true },
   })
 
   const agent = input.agentId ? await prisma.agent.findFirst({ where: {
@@ -73,12 +77,13 @@ export const listLocalInferenceModelOptions = async (
           providerDisplayName: 'ChatGPT', source: 'personal_plan', inferenceSource: model.inferenceSource,
           contextWindowTokens: model.numCtxCap ?? undefined }] : [])
     }
+    if (host.role === 'local_cli') return localCliEngineModelOptions(prisma, host)
     const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
     if (!inventory.success) return []
     const entered = await enteredModelContexts(prisma, host.id)
     return inventory.data.flatMap((model) => {
       if (!isExecutorLocalWeightsSource(model) || model.remoteHost !== null || model.remoteModel !== null
-        || !model.capabilities.includes('text')) return []
+        || !model.capabilities.includes('text') || model.cliEngine) return []
       const context = modelContext(model, entered)
       return [{
         description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,

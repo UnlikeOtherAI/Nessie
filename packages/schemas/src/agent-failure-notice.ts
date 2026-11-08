@@ -45,6 +45,12 @@ export const AgentFailureNoticeKeySchema = z.enum([
   'local_connection_lost',
   'local_pickup_deadline',
   'local_generation_deadline',
+  // Claude Code or Codex on the computer (`subject` names which): signed out,
+  // no longer installed, too old for agent turns, or stopped there.
+  'local_cli_signed_out',
+  'local_cli_missing',
+  'local_cli_outdated',
+  'local_cli_stopped',
   // A call or a model that showed no sign of life for the whole idle limit.
   'work_idle',
 ])
@@ -53,7 +59,10 @@ export const AgentFailureNoticeSchema = z.object({
   key: AgentFailureNoticeKeySchema,
   provider: z.string().optional(),
   model: z.string().optional(),
-  /** `work_idle`: the agent that stopped waiting, what it waited on, and the limit in minutes. */
+  /**
+   * `work_idle`: the agent that stopped waiting, what it waited on, and the limit in minutes.
+   * `local_cli_*`: `subject` is the engine (Claude Code or Codex).
+   */
   agent: z.string().optional(),
   subject: z.string().optional(),
   minutes: z.number().int().positive().optional(),

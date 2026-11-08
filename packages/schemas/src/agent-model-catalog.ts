@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ExecutorInferenceSourceSchema } from '@nessie/executor-protocol/personal-inference-authority'
+import { LocalCliEngineSchema } from '@nessie/executor-protocol/local-cli-engine'
 
 /**
  * The fields every model option carries, whichever purse it spends — and all a
@@ -56,6 +57,13 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    */
   localInferenceHostId: z.string().uuid().optional(),
   localManifestDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  /**
+   * A local model answered by Claude Code or Codex on the computer, and that
+   * computer's name, so the picker says "Claude Code on {computer}" in the
+   * reader's language. A signed-out engine comes with `selectionDisabled`.
+   */
+  localCliEngine: LocalCliEngineSchema.optional(),
+  localComputerLabel: z.string().min(1).max(200).optional(),
 }).superRefine((value, context) => {
   const personal = value.source === 'personal_plan'
   if (personal && (value.provider !== 'executor/chatgpt' || !value.inferenceSource)) {
@@ -68,6 +76,9 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   if (isLocal && (!value.localInferenceHostId || !value.localManifestDigest
     || (!personal && value.provider !== 'local/ollama'))) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'A local model must carry its host and manifest.' })
+  }
+  if (value.localCliEngine && value.source !== 'local') {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a local model runs through a computer\'s CLI.' })
   }
   if (!isLocal && (value.localInferenceHostId || value.localManifestDigest)) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a local model may carry local host metadata.' })

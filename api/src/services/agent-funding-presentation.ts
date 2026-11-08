@@ -1,8 +1,9 @@
-import { ExecutorInferenceSourceSchema, type AuthorizedActionContext, type AgentModelOption } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema, LOCAL_CLI_CONTEXT_TOKENS, LOCAL_CLI_ENGINES, localCliEngineOfModelName,
+  type AuthorizedActionContext, type AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { resolveDirectModelSelection } from '@nessie/runtime'
-import { listSubscriptionModelOptions } from '@nessie/team-admin'
+import { listSubscriptionModelOptions, readLocalCliComputer } from '@nessie/team-admin'
 import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { RouteDeps } from '../routes/types.js'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
@@ -81,16 +82,25 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   const subscriptionId = grant?.subscriptionId ?? null
   const parsedSource = ExecutorInferenceSourceSchema.safeParse(localBinding?.inferenceSource)
   const personalSource = parsedSource.success && parsedSource.data.kind === 'chatgpt' ? parsedSource.data : null
+  // Claude Code or Codex on the person's computer, named as its picker option names it.
+  const cliEngine = localBinding ? localCliEngineOfModelName(localBinding.modelName) : null
+  const cliHost = cliEngine && localBinding ? await prisma.localInferenceHost.findFirst({
+    where: { id: localBinding.hostId, organizationId, custodianUserId: userId, role: 'local_cli' },
+    select: { executorId: true, organizationId: true, custodianUserId: true } }) : null
+  const cliComputer = cliHost ? await readLocalCliComputer(prisma, cliHost) : null
   const current: AgentModelOption | null = localBinding ? {
     displayName: localBinding.modelName, model: localBinding.modelName,
     provider: personalSource ? 'executor/chatgpt' : 'local/ollama',
     // Named as the local options name it (local-inference-model-options.ts).
-    providerDisplayName: personalSource ? 'ChatGPT'
+    providerDisplayName: personalSource ? 'ChatGPT' : cliEngine ? LOCAL_CLI_ENGINES[cliEngine].label
       : (localBinding.capabilitySnapshot as { identitySource?: unknown } | null)?.identitySource
         === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
     localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest,
     source: personalSource ? 'personal_plan' : 'local',
     ...(personalSource ? { inferenceSource: personalSource } : {}),
+    ...(cliEngine ? { displayName: LOCAL_CLI_ENGINES[cliEngine].label, localCliEngine: cliEngine,
+      contextWindowTokens: LOCAL_CLI_CONTEXT_TOKENS,
+      ...(cliComputer ? { localComputerLabel: cliComputer.label } : {}) } : {}),
   } : grant && !subscriptionId ? {
     displayName: grant.model, model: grant.model, provider: grant.provider,
     providerDisplayName: grant.provider, source: 'ledger',

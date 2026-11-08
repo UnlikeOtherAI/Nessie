@@ -11690,8 +11690,15 @@ model LocalInferenceHost {
   custodianUserId          String                    @map("custodian_user_id") @db.Uuid
   transport                LocalInferenceTransport
   executorId               String?                   @map("executor_id") @db.Uuid
-  /// A delegated ChatGPT host is distinct from the existing local-weights host.
+  /// A delegated ChatGPT host is distinct from the existing local-weights host;
+  /// `local_cli` is Claude Code or Codex on the computer (executor/docs/local-cli-engines.md).
   role                     String                    @default("local_weights")
+  /// `claude-code` or `codex` on a `local_cli` host; one host per (executor, engine, account).
+  cliEngine                String?                   @map("cli_engine")
+  /// Null for the CLI's own default account; an account added in Nessie Computer otherwise.
+  cliProfileId             String?                   @map("cli_profile_id") @db.Uuid
+  /// The computer's owner turned this engine off there ("Turned off on {computer}").
+  withdrawnAt              DateTime?                 @map("withdrawn_at")
   personalProfileId        String?                   @map("personal_profile_id") @db.Uuid
   personalTeamId           String?                   @map("personal_team_id")
   personalDelegationId     String?                   @unique @map("personal_delegation_id") @db.Uuid

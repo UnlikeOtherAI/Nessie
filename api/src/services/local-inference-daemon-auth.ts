@@ -20,6 +20,7 @@ type LocalInferenceHostRecord = {
   personalTeamId: string | null
   revokedAt: Date | null
   transport: 'desktop' | 'executor'
+  withdrawnAt: Date | null
 }
 
 export type LocalInferenceDaemonAuthorization = {
@@ -88,6 +89,7 @@ export const authorizeLocalInferenceDaemon = async (
       personalTeamId: true,
       revokedAt: true,
       transport: true,
+      withdrawnAt: true,
     },
   })
   if (!host) return null
@@ -103,7 +105,12 @@ export const authorizeLocalInferenceDaemon = async (
       host, machinePublicKey: host.publicKey, personalAuthority } : null
   }
   if (host.revokedAt) return null
-  if (host.role !== undefined && host.role !== 'local_weights') return null
+  // Claude Code or Codex on the computer (`local_cli`) authenticates exactly as
+  // its local-weights sibling does, with the computer's key and live epoch.
+  if (host.role !== undefined && host.role !== 'local_weights' && host.role !== 'local_cli') return null
+  // An engine its owner turned off on the computer takes no new connection or
+  // work; a receipt for work it already finished is still accepted.
+  if (host.withdrawnAt && !options?.receipt) return null
   if (host.transport === 'desktop') {
     if (host.executorId !== null || !host.publicKey || input.executorConnectionEpoch !== undefined) return null
     return { executorConnectionEpoch: null, host, machinePublicKey: host.publicKey }

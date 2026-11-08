@@ -9,6 +9,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { registerLocalInferenceDaemonClaimRoutes } from './local-inference-daemon-claim.js'
 import { registerLocalInferenceBindingRoutes } from './local-inference-binding-routes.js'
 import { registerLocalInferenceExecutorHostRoute } from './local-inference-executor-host.js'
+import { registerLocalInferenceExecutorCliHostRoute } from './local-inference-executor-cli-host.js'
 import { registerExecutorPersonalDelegationRoutes } from './executor-personal-delegation.js'
 import { registerLocalInferenceDesktopEnrollmentRoute } from './local-inference-desktop-enrollment.js'
 import { registerLocalInferenceAttemptRoutes } from './local-inference-attempt-routes.js'
@@ -26,6 +27,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
   const { prisma, requireActorContext, requireUserActor } = deps
   registerLocalInferenceDaemonClaimRoutes(app, deps)
   registerLocalInferenceExecutorHostRoute(app, deps)
+  registerLocalInferenceExecutorCliHostRoute(app, deps)
   registerExecutorPersonalDelegationRoutes(app, deps)
   registerLocalInferenceBindingRoutes(app, deps)
   registerLocalInferenceDesktopEnrollmentRoute(app, deps)
@@ -39,7 +41,8 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       where: {
         custodianUserId: actor.actor.actorId,
         organizationId: actor.tenant.organizationId,
-        OR: [{ role: 'local_weights' },
+        // Claude Code or Codex is listed while its owner offers it on the computer.
+        OR: [{ role: 'local_weights' }, { role: 'local_cli', withdrawnAt: null },
           ...(selectedTeamId ? [{ role: 'chatgpt', personalTeamId: selectedTeamId }] : [])],
       },
       orderBy: { createdAt: 'asc' },
@@ -84,7 +87,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       return inventory.data.filter(model => host.role === 'chatgpt'
         ? model.inferenceSource?.kind === 'chatgpt' && model.inferenceSource.profileId === host.personalProfileId
           && sameExecutorInferenceSource(model.inferenceSource, source)
-        : isExecutorLocalWeightsSource(model))
+        : isExecutorLocalWeightsSource(model) && (host.role === 'local_cli') === (model.cliEngine !== undefined))
     }
     const computers = await localInferenceHostComputers(prisma, { hostIds: rows.map((host) => host.id),
       organizationId: actor.tenant.organizationId, teamId: selectedTeamId })
@@ -101,7 +104,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
         lastSeenAt: host.lastSeenAt?.toISOString() ?? null,
         models: visibleModels(host),
         paused: host.pausedAt !== null,
-        ...(host.role === 'local_weights' ? { sharedWithTeam: computers.get(host.id)?.sharedWithTeam ?? false } : {}),
+        ...(host.role !== 'chatgpt' ? { sharedWithTeam: computers.get(host.id)?.sharedWithTeam ?? false } : {}),
         ...(host.inferenceResourceId ? { resource: byResource.get(host.inferenceResourceId) } : {}),
         status: host.revokedAt ? 'revoked' : bindingStatus.get(host.id) ?? 'unconfigured',
         transport: host.transport,

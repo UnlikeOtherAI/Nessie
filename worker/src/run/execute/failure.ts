@@ -1,5 +1,5 @@
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
-import { readAgentMessageNotice } from '@nessie/schemas'
+import { LOCAL_CLI_ENGINES, localCliEngineOfModelName, readAgentMessageNotice } from '@nessie/schemas'
 import { rootInputAllowanceDenied } from '../root-allowance-stop.js'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
 import { resolveRunSubscriptionBinding } from './subscription-binding.js'
@@ -119,6 +119,7 @@ export const handleRunExecutionFailure = async (
       rootInputAllowanceDenied: rootInputAllowanceDenied(input.error),
       ...(input.error instanceof LocalInferenceDispatchError ? { localInferenceNotice: input.error.notice } : {}),
     }))
+  const cliEngine = localCliEngineOfModelName(context.agent.model)
   if (!input.terminalMessage) {
     terminalMessageMetadata = { ...terminalMessageMetadata, agentFailureNotice: {
       key: terminalContent,
@@ -129,6 +130,8 @@ export const handleRunExecutionFailure = async (
       // "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
       ...(input.error instanceof WorkIdleError
         ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
+      // "{{subject}} on the computer is signed out." — the engine, never the raw model id.
+      ...(terminalContent.startsWith('local_cli_') && cliEngine ? { subject: LOCAL_CLI_ENGINES[cliEngine].label } : {}),
     } }
   }
   // A repaired service must have a doorway back to the original request.

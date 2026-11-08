@@ -175,7 +175,9 @@ export const dispatchLocalInference = async (input: {
     bindingId: input.binding.bindingId,
     bindingRevision: input.binding.revision,
     hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-    ...(personal || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+    // Claude Code and Codex have no per-call cap and refuse one (`unsupported_capability`).
+    ...(personal || input.binding.cliEngine || input.maxOutputTokens === undefined ? {}
+      : { maxOutputTokens: input.maxOutputTokens }),
     messages, modelDigest: input.binding.manifestDigest,
     modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
     runId: input.context.run.id, ...(input.thinking ? { thinking: true } : {}),

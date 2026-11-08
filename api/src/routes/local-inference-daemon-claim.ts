@@ -40,7 +40,7 @@ export const registerLocalInferenceDaemonClaimRoutes = (
     if (!parsed.success) return daemonUnavailable(reply)
     const body = parsed.data
     const host = await prisma.localInferenceHost.findFirst({
-      where: { id: body.hostId, revokedAt: null },
+      where: { id: body.hostId, revokedAt: null, withdrawnAt: null },
       select: { connectionEpoch: true, id: true, organizationId: true },
     })
     if (!host) return daemonUnavailable(reply)
@@ -96,7 +96,7 @@ export const registerLocalInferenceDaemonClaimRoutes = (
       })
       if (consumed.count !== 1) return null
       const advanced = await tx.localInferenceHost.updateMany({
-        where: { connectionEpoch: host.connectionEpoch, id: host.id, revokedAt: null },
+        where: { connectionEpoch: host.connectionEpoch, id: host.id, revokedAt: null, withdrawnAt: null },
         data: { connectionEpoch: { increment: 1 }, lastSeenAt: null },
       })
       if (advanced.count !== 1) return null

@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
-  lockLocalInferenceSelectionAuthority,
+  lockLocalInferenceSelectionAuthority, localCliHostEngine, localCliRefusalSentence, readLocalCliComputer,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
     personalInferenceCloudPolicyAllows,
   personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
@@ -9,7 +9,8 @@ import {
   resolveScopedSetting,
 } from '@nessie/runtime'
 import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
-  type UoaSessionIdentity, type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
+  type UoaSessionIdentity, type PersonalInferencePrincipal, isPersonalInferenceBuiltin, localModelIsSignedIn,
+  } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
@@ -126,7 +127,8 @@ export const prepareLocalInferenceBindingInTransaction = async (
       select: {
         authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
         id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
-        role: true, personalProfileId: true, personalTeamId: true,
+        role: true, personalProfileId: true, personalTeamId: true, withdrawnAt: true, executorId: true,
+        organizationId: true,
       },
     }),
     tx.user.findUnique({
@@ -185,6 +187,14 @@ export const prepareLocalInferenceBindingInTransaction = async (
     }
   }
   if (host.pausedAt) throw new LocalInferenceBindingError('HOST_PAUSED', 'This local host is paused.')
+  // Claude Code or Codex: its computer's own Pause and its owner's switch there.
+  const cliEngine = host.role === 'local_cli' ? localCliHostEngine(host) : null
+  const computer = cliEngine ? await readLocalCliComputer(tx, host) : null
+  if (cliEngine && (!computer || computer.ownerPausedAt || host.withdrawnAt)) {
+    const refusal = !computer ? 'offline' : host.withdrawnAt ? 'turned_off' : 'paused'
+    throw new LocalInferenceBindingError(refusal === 'turned_off' ? 'HOST_TURNED_OFF' : 'HOST_PAUSED',
+      `${localCliRefusalSentence(refusal, cliEngine, computer?.label ?? host.id)}.`)
+  }
   const resolved = await resolveScopedSetting<boolean>(tx, {
     organizationId: input.organizationId,
     teamId: agent.teamId ?? (agent.systemManaged ? input.selectedTeamId ?? null : null),
@@ -204,6 +214,10 @@ export const prepareLocalInferenceBindingInTransaction = async (
   if (!model) {
     throw new LocalInferenceBindingError('MODEL_NOT_LOCAL',
       'That model is not currently verified as local on the selected computer.')
+  }
+  if (cliEngine && (model.cliEngine !== cliEngine || !localModelIsSignedIn(model))) {
+    throw new LocalInferenceBindingError('CLI_SIGNED_OUT',
+      `${localCliRefusalSentence('signed_out', cliEngine, computer?.label ?? host.id)}.`)
   }
   // The context the provider reports for this model, else the one its owner entered; never a guess.
   const numCtx = modelContext(model, await enteredModelContexts(tx, host.id))

@@ -22,3 +22,5 @@ export { preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthor
 export { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable }
   from './personal-inference-authority-error.js'
 export { localInferenceTeamShareAllows, localInferenceHostComputers } from './local-inference-team-share.js'
+export { localCliHostEngine, localCliHostRefusal, localCliRefusalSentence, readLocalCliComputer,
+  type LocalCliComputer, type LocalCliHostFacts, type LocalCliHostRefusal } from './local-cli-engine-host.js'

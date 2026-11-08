@@ -5,7 +5,7 @@ import type { NessieConfig } from '@nessie/config'
 import { personalInferenceHostSourceIsCurrent } from './personal-inference-host-authority.js'
 import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
   ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, sameExecutorInferenceSource,
-  UoaSessionIdentitySchema, isPersonalInferenceBuiltin } from '@nessie/schemas'
+  UoaSessionIdentitySchema, isPersonalInferenceBuiltin, localModelIsSignedIn } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   resolveScopedSetting,
@@ -33,7 +33,9 @@ const localModelIsStillEligible = (
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null
-    && model.capabilities.length > 0,
+    && model.capabilities.length > 0
+    // Claude Code or Codex answers only while its CLI is signed in.
+    && localModelIsSignedIn(model),
   )
 }
 
@@ -137,6 +139,8 @@ export const activateLocalInferenceBinding = async (
         organizationId: input.organizationId,
         pausedAt: null,
         revokedAt: null,
+        // An engine its owner turned off on the computer cannot be saved.
+        withdrawnAt: null,
       },
       select: {
         authorizationRevision: true,

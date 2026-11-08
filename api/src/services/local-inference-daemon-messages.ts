@@ -97,7 +97,10 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
       // A device may always pause itself, including while offline. Only the
       // custodian's resume route clears that pause; a restarted daemon saying
       // `paused: false` cannot silently reverse the owner's decision.
-      ...(input.heartbeat.paused ? { pausedAt: new Date() } : {}),
+      // A Claude Code or Codex host has no pause of its own: its `paused` is
+      // the computer's Pause, which Nessie reads from `Executor.ownerPausedAt`
+      // and which clears when the computer resumes.
+      ...(input.heartbeat.paused && host.role !== 'local_cli' ? { pausedAt: new Date() } : {}),
     },
   })
   if (updated.count !== 1) return 'fenced'

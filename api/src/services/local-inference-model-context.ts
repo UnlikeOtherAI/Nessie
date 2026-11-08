@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { ObservedLocalModelSchema } from '@nessie/schemas'
+import { LOCAL_CLI_CONTEXT_TOKENS, ObservedLocalModelSchema, type LocalCliEngine } from '@nessie/schemas'
 
 type Db = PrismaClient | Prisma.TransactionClient
 
@@ -15,9 +15,14 @@ export const enteredModelContexts = async (db: Db, hostId: string): Promise<Map<
     select: { modelName: true, contextTokens: true } }))
     .map((row) => [row.modelName, row.contextTokens]))
 
-/** What a binding uses: the provider's own report, else what the owner entered, else nothing known. */
-export const modelContext = (model: { name: string; numCtxCap: number | null },
-  entered: ReadonlyMap<string, number>): number | null => model.numCtxCap ?? entered.get(model.name) ?? null
+/**
+ * What a binding uses: the provider's own report, else what the owner entered, else nothing known.
+ * Claude Code and Codex manage their own context, so their binding plans with the agent's
+ * ordinary budget (`LOCAL_CLI_CONTEXT_TOKENS`) and the owner is never asked for one.
+ */
+export const modelContext = (model: { name: string; numCtxCap: number | null; cliEngine?: LocalCliEngine },
+  entered: ReadonlyMap<string, number>): number | null => model.cliEngine ? LOCAL_CLI_CONTEXT_TOKENS
+  : model.numCtxCap ?? entered.get(model.name) ?? null
 
 export class LocalModelContextError extends Error {
   override readonly name = 'LocalModelContextError'
@@ -38,7 +43,7 @@ export const enterModelContext = async (prisma: PrismaClient, input: {
   const inventory = ObservedLocalModelSchema.array().safeParse(host?.inventory)
   const model = inventory.success ? inventory.data.find((item) => item.name === input.modelName) : undefined
   if (!host || !model) throw new LocalModelContextError('NOT_FOUND', 'That model is not on this computer.')
-  if (model.numCtxCap !== null) {
+  if (model.numCtxCap !== null || model.cliEngine) {
     throw new LocalModelContextError('CONTEXT_REPORTED', 'This computer already reports the model\'s context window.')
   }
   await prisma.localInferenceModelContext.upsert({

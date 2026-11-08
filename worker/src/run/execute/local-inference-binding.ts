@@ -2,10 +2,11 @@ import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } fro
 import { publishPersonalInferenceRunSource } from '@nessie/db'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import { runRequesterUserId } from './local-inference-recipient.js'
-import { localInferenceTeamShareAllows } from '@nessie/team-admin'
+import { localCliHostEngine, localCliHostRefusal, localCliRefusalSentence, localInferenceTeamShareAllows,
+  readLocalCliComputer } from '@nessie/team-admin'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
-import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
-  type PersonalInferenceRunSnapshot } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, localModelIsSignedIn, ObservedLocalModelSchema,
+  type LocalCliEngine, type PersonalInferenceRunSnapshot } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -25,6 +26,11 @@ export type RunLocalInferenceBinding = {
   supportsTools?: boolean
   numCtx: number
   revision: number
+  /**
+   * Claude Code or Codex on the computer (a `local_cli` host): the CLI has no
+   * per-call output cap, so no attempt to it carries one.
+   */
+  cliEngine?: LocalCliEngine
 }
 
 export type RunLocalInferenceResolution =
@@ -32,8 +38,12 @@ export type RunLocalInferenceResolution =
   | { binding: RunLocalInferenceBinding; kind: 'local' }
   | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy }
 
-/** What fixes a refused local model, so the notice names the one action that helps. */
-export type LocalInferenceRemedy = 'sign-in' | 'owner-sign-in' | 'choose-again' | 'share'
+/**
+ * What fixes a refused local model, so the notice names the one action that
+ * helps. `on-computer`: something only the computer's owner changes there —
+ * resume it, turn the engine back on, or sign its CLI in.
+ */
+export type LocalInferenceRemedy = 'sign-in' | 'owner-sign-in' | 'choose-again' | 'share' | 'on-computer'
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -60,6 +70,7 @@ const selectedLocalModelIsFresh = (input: {
     && model.remoteHost === null
     && model.remoteModel === null
     && model.capabilities.includes('text')
+    && localModelIsSignedIn(model)
   ))
 }
 
@@ -116,6 +127,7 @@ const resolveLocalInferenceBinding = async (
         connectionEpoch: true, custodianUserId: true, id: true, inventory: true,
         inventoryObservedAt: true, lastSeenAt: true,
         pausedAt: true, revokedAt: true,
+        role: true, cliEngine: true, executorId: true, organizationId: true, withdrawnAt: true,
       },
     })
     : null
@@ -131,6 +143,21 @@ const resolveLocalInferenceBinding = async (
       reason: host.pausedAt
         ? 'The selected local host is paused'
         : 'The selected local host was revoked',
+    }
+  }
+  // Claude Code or Codex: the computer's Pause, the owner's switch there and
+  // the CLI's sign-in each stop it, in words that say which. A receipt for a
+  // turn it already finished is still read.
+  const cliEngine = host.role === 'local_cli' ? localCliHostEngine(host) : null
+  if (host.role === 'local_cli' && !cliEngine) {
+    return { kind: 'unavailable', reason: 'This agent’s local model connection needs repair' }
+  }
+  if (cliEngine && !receiptOnly) {
+    const computer = await readLocalCliComputer(deps.prisma, host)
+    const refusal = localCliHostRefusal(host, computer, binding.modelName)
+    if (refusal) {
+      return { kind: 'unavailable', remedy: 'on-computer',
+        reason: localCliRefusalSentence(refusal, cliEngine, computer?.label ?? 'its computer') }
     }
   }
   if (!receiptOnly && !freshHost(host.lastSeenAt, new Date())) {
@@ -198,8 +225,9 @@ const resolveLocalInferenceBinding = async (
       numCtx: binding.numCtx,
       supportsVision: localBindingSupportsVision(binding.capabilitySnapshot),
       supportsTools: localBindingSupportsTools(binding.capabilitySnapshot),
-      ...(localOutputCap(binding.capabilitySnapshot) === undefined ? {}
+      ...(localOutputCap(binding.capabilitySnapshot) === undefined || cliEngine ? {}
         : { maxOutputTokens: localOutputCap(binding.capabilitySnapshot) }),
+      ...(cliEngine ? { cliEngine } : {}),
       revision: binding.revision,
     },
     kind: 'local',
@@ -295,6 +323,10 @@ export const localInferenceUnavailableNotice = (input: {
   }
   // Sharing is the computer owner's switch, whoever is reading.
   if (input.remedy === 'share') return `${input.reason}. Ask its owner to share that computer with everyone in the team.`
+  // The reason already names what to do on the computer; only its owner can.
+  if (input.remedy === 'on-computer') {
+    return input.isOwnerViewing ? `${input.reason}.` : `${input.reason}. Only the computer's owner can change that.`
+  }
   if (!input.isOwnerViewing) return `${input.reason}. Ask this agent’s owner to repair its local model connection.`
   // The saved choice's proof never heals on its own: link the one control that renews it.
   return input.remedy === 'choose-again'

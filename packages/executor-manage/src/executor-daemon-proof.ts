@@ -41,6 +41,8 @@ export type ExecutorDaemonControlType =
   | 'browser_cookie_import.poll'
   | 'browser_cookie_import.upload'
   | 'local_inference.host'
+  /** Claude Code or Codex offered (or withdrawn) as a `local_cli` host (executor/docs/local-cli-engines.md). */
+  | 'local_inference.cli_host'
   | 'chatgpt.challenge'
   | 'chatgpt.delegate'
   | 'chatgpt.disconnect'

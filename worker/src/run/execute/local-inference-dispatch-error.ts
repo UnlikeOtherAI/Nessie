@@ -16,6 +16,14 @@ const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNotice
   local_inference_delivery_failed: { retryable: true, notice: 'local_inference' },
   local_inference_receipt_failed: { retryable: true, notice: 'local_inference' },
   local_inference_host_failed: { retryable: true, notice: 'local_inference' },
+  // Claude Code or Codex on the computer (executor/docs/local-cli-engines.md → "Attempts").
+  cli_signed_out: { retryable: false, notice: 'local_cli_signed_out' },
+  cli_not_installed: { retryable: false, notice: 'local_cli_missing' },
+  cli_unsupported: { retryable: false, notice: 'local_cli_outdated' },
+  session_stopped: { retryable: false, notice: 'local_cli_stopped' },
+  cancelled: { retryable: false, notice: 'local_cli_stopped' },
+  inference_incomplete: { retryable: false, notice: 'local_inference' },
+  model_changed: { retryable: false, notice: 'local_configuration' },
 }
 
 /**
