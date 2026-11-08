@@ -25,6 +25,12 @@
       "@nessie/t3-session-source/engine": [
         "../executor/packages/t3-session-source/dist/engine-types/index.d.ts"
       ],
+      "@nessie/t3-session-source/client": [
+        "../executor/packages/t3-session-source/dist/engine-types/client.d.ts"
+      ],
+      "@unlikeotherai/billing-statement-protocol": [
+        "../packages/billing-statement-protocol/dist/index.d.ts"
+      ],
       "@nessie/executor-support": [
         "../executor/packages/support/dist/index.d.ts"
       ],

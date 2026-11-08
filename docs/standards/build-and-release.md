@@ -254,6 +254,8 @@ live in `executor/windows-common`; run its tests as well as each native host.
   The original T3 contracts, settings and relay subpaths resolve to
   `executor/packages/t3-session-source/dist/types/{index,settings,relay}.d.ts`.
   The engine subpath resolves to that package's `dist/engine-types/index.d.ts`.
+  The browser client subpath resolves to `dist/engine-types/client.d.ts`;
+  the vendored billing protocol has its own explicit declaration mapping.
   These explicit entries precede the general workspace wildcard.
     The worker build and typecheck both inherit this map; the API build inherits
     the same file. Both typechecks retain `^typecheck` and require `^build` first.
