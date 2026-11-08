@@ -175,6 +175,7 @@ test('invoice recovery saves or discards its stable draft and preserves receipt 
   assert.equal(command(offline.session, 'offline', 'button_2409', 'invoice_draft').destination, 'offline')
 })
 test('Retail setup validates, retains reporting currency and Cancel leaves the saved currency alone', () => {
+  assert.equal(resolveFinanceDestination('retail_configured', initial()), 'retail_setup')
   const session = configured()
   assert.equal(session.records.home.retail.currency, 'EUR')
   assert.ok(projected(session, 'retail_configured').some(item => item.props?.textValues
