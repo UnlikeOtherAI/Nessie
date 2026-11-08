@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { TeamIdSchema } from '@nessie/executor-protocol/ids'
 import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
 import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
@@ -77,7 +78,7 @@ test('real worker composition registers only supported named grants and dispatch
   assert.match(unavailable.output, /CODING_SESSION_READ_UNAVAILABLE/,
     'actual gateway refuses without actual human/source/runtime authority; no successful fake producer')
   assert.equal((await toolset.dispatch(name, args, 'bypass')).success, false)
-  const swapped = { ...actor, tenant: { ...actor.tenant, teamId: other } }
+  const swapped = { ...actor, tenant: { ...actor.tenant, teamId: TeamIdSchema.parse(other) } }
   assert.match((await execute(name, args, 'swapped', swapped)).output, /TOOL_NOT_GRANTED/)
 })
 
@@ -163,7 +164,7 @@ test('ordinary launch composition requires exact execute grant and preserves unc
   registryEnabled = false
   assert.match((await execute(launchName, args, 'retry', actor)).output, /TOOL_NOT_GRANTED/)
   registryEnabled = true
-  const swapped = { ...actor, tenant: { ...actor.tenant, teamId: other } }
+  const swapped = { ...actor, tenant: { ...actor.tenant, teamId: TeamIdSchema.parse(other) } }
   assert.match((await execute(launchName, args, 'retry', swapped)).output, /TOOL_NOT_GRANTED/)
   assert.equal((await toolset.dispatch(launchName, args, 'no-actor')).success, false)
   assert.deepEqual(protectedLaunchAccess, [], 'neither main nor inline can read attempts before current source admission')
