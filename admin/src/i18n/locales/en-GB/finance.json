@@ -1,4 +1,5 @@
 {
+  "tags": { "create": "New tag", "save": "Save tag" },
   "title": "Finance",
   "loading": "Loading page…",
   "notFound": "This page does not exist.",

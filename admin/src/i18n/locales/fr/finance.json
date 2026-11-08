@@ -1,4 +1,5 @@
 {
+  "tags": { "create": "Nouvelle étiquette", "save": "Enregistrer l’étiquette" },
   "title": "Finances",
   "loading": "Chargement de la page…",
   "notFound": "Cette page n’existe pas.",

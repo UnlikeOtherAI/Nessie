@@ -18,25 +18,27 @@ export const FinanceReportChart = ({ chart }: { chart: ReportChartData }) => {
     const format = (value: number) => currency ? new Intl.NumberFormat('en-GB', { style: 'currency', currency,
       maximumFractionDigits: 3 }).format(value) : String(value)
     const pie = chart.kind === 'Pie'
-    const pieRows = points.filter(point => point.value > 0).map(point => ({ name: `${point.label} · ${point.series}`,
+    const seriesName = (name: string) => chart.showLegend === false ? chart.seriesLabel ?? chart.title : name
+    const pieRows = points.filter(point => point.value > 0).map(point => ({
+      name: chart.showLegend === false ? point.label : `${point.label} · ${point.series}`,
       value: point.value }))
     const shared = <><CartesianGrid stroke="var(--line)" strokeDasharray="3 3" />
       <XAxis dataKey="label" tick={{ fill: 'var(--tx2)', fontSize: 12 }} hide={rows.length > 8} />
       <YAxis width={64} tick={{ fill: 'var(--tx2)', fontSize: 12 }} />
       <Tooltip formatter={value => format(Number(value))} contentStyle={{ background: 'var(--main)', color: 'var(--tx)' }} />
-      <Legend /></>
+      {chart.showLegend !== false ? <Legend /> : null}</>
     return <figure className="min-w-0" key={currency} aria-label={`${chart.title} · ${currency}`}>
       <figcaption className="mb-2 text-sm font-medium">{chart.title} · {currency || t('reports.count')}</figcaption>
       <div className="h-72 min-w-0"><ResponsiveContainer width="100%" height="100%">
         {pie ? <PieChart><Pie data={pieRows} dataKey="value" nameKey="name" isAnimationActive={false}>
           {pieRows.map((point, index) => <Cell key={`${point.name}-${index}`} fill={colours[index % colours.length]} />)}
         </Pie><Tooltip formatter={value => format(Number(value))} />
-          <Legend wrapperStyle={{ fontSize: 12, lineHeight: '18px' }} /></PieChart>
+          {chart.showLegend !== false ? <Legend wrapperStyle={{ fontSize: 12, lineHeight: '18px' }} /> : null}</PieChart>
           : chart.kind === 'Line' ? <LineChart data={rows}>{shared}{series.map((name, index) => <Line
-            key={name} dataKey={`s${index}`} name={name} stroke={colours[index % colours.length]}
+            key={name} dataKey={`s${index}`} name={seriesName(name)} stroke={colours[index % colours.length]}
             isAnimationActive={false} />)}</LineChart>
           : <BarChart data={rows}>{shared}{series.map((name, index) => <Bar key={name} dataKey={`s${index}`}
-            name={name} fill={colours[index % colours.length]} isAnimationActive={false} />)}</BarChart>}
+            name={seriesName(name)} fill={colours[index % colours.length]} isAnimationActive={false} />)}</BarChart>}
       </ResponsiveContainer></div>
       {pie && points.some(point => point.value <= 0) ? <p className="text-sm">{t('reports.pieExclusion')}</p> : null}
     </figure>
