@@ -69,13 +69,13 @@ promise captured modes, coordinator resolves A10's dynamic-thread versus immutab
 per-turn guarantee. These are foundation agreements, not dependencies on a live
 provider or another twenty reports.
 
-T04 also waits for a normal generated engine runtime/type package export and its
-Turbo producer prerequisite. The current contracts exports and synthetic proof
-artifact do not provide one. Register this boundary after the corrected producer
-qualification, preserving the original service tags, source graph and one Effect
-dependency root; never consume a verifier's scratch artifact or invent another
-read-engine interface. Authored import adapters entering that graph need explicit
-registration by the same package owner.
+T04 consumes the normal `@nessie/t3-session-source/engine` export after its
+[package qualification](../../../executor/docs/session-engine-package.md). The
+`build` task declares the frozen `prepare:engine` producer prerequisite and
+preserves original service tags, a shared patched type source and one ordinary
+consumer Effect root. Never consume a verifier's scratch artifact or invent
+another read engine. Authored adapters must register their exact imported files
+in the producer's `library-inputs.json` and export through the owning engine entry.
 
 T02 is a substantial extraction/refactor, not installation of `t3@0.1.7` or a
 wrapper around `runServer`. Its required proof includes:
