@@ -27,7 +27,7 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
       cashButton('cash-delete', 'deleteCash', 'transaction_delete')])
     const corrections = correctionsFor(session, movement.id)
     screen = appendFinanceContent(screen, corrections.map(item => financeRecordRow(`cash-correction-open:${item.id}`,
-      item.reason, `${item.date} · ${item.originalId}`, financeMoney(financeMovement(session,
+      item.reason, `${item.date} · ${item.original.reference}`, financeMoney(financeMovement(session,
     item.movementId)?.amount ?? '0',
         item.original.currency), 'transaction')))
     if (corrections.length && ['transaction', 'transaction_history'].includes(id)) {
@@ -62,7 +62,7 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
       if (node.id === 'input_3228') return { ...node, props: { ...node.props,
         label: String(node.props?.label ?? '').replace('GBP', original?.currency ?? 'GBP') } }
       if (node.id === 'paragraph_3226' && original) return { ...node, props: { ...node.props,
-        text: `${original.id} · ${original.date} · ${original.account} · `
+        text: `${original.reference} · ${original.date} · ${original.account} · `
           + `${financeMoney(original.amount, original.currency)} · ${original.category}`,
       } }
       if (id === 'expense_correction' && node.id === 'paragraph_3230') {
@@ -74,7 +74,7 @@ export const projectCashIntegrity = (source: MockScreen, id: string, session: Fi
       const nodes: MockNode[] = []
       if (review) nodes.push({ id: 'cash-correction-facts', component: 'table', props: { presentation: 'facts',
         columns: [{ key: 'c0', label: 'Item' }, { key: 'c1', label: 'Value' }], rows: [
-          { c0: 'Original entry', c1: `${review.originalId} · ${review.original.date} · `
+          { c0: 'Original entry', c1: `${review.original.reference} · ${review.original.date} · `
             + financeMoney(review.original.amount, review.original.currency) },
           { c0: 'Previous total', c1: financeMoney(review.previousTotal, review.original.currency) },
           { c0: 'Correct total', c1: financeMoney(review.correctedTotal, review.original.currency) },
