@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import { canonicalExecutorJson, ExecutorCodingSessionAuthoritySchema, ExecutorManagedSessionEvidenceSchema,
+import { canonicalExecutorJson, ExecutorManagedSessionEvidenceSchema,
   executorCodingSessionResultScope, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
@@ -53,6 +53,20 @@ export const validateExecutorSessionResult = async (
       || proof.data.sessionId !== body.sessionId || body.startPhase !== 'request_and_host_created'
       || proof.data.evidenceDigest !== createHash('sha256')
         .update(executorManagedSessionEvidenceInput(proof.data)).digest('hex')) return WITHHELD_EXECUTOR_SESSION_RESULT
+    const prior = await tx.executorPrivateSessionAdmission.findFirst({ where: { OR: [
+      { commandId }, { executorId, sessionId: proof.data.sessionId },
+    ] } })
+    if (prior && (prior.commandId !== commandId || prior.sessionId !== proof.data.sessionId
+      || prior.generationId !== proof.data.originalOwnerGeneration || prior.evidenceDigest !== proof.data.evidenceDigest
+      || prior.ownerKey !== proof.data.ownerKey || prior.executorId !== executorId)) {
+      throw new Error('EXECUTOR_SESSION_ADMISSION_CONFLICT')
+    }
+    const observed = await tx.executorHostSession.findUnique({ where: { executorId_sessionId: {
+      executorId, sessionId: proof.data.sessionId,
+    } }, select: { firstObservedAt: true } })
+    if (!prior && observed && (!observed.firstObservedAt || observed.firstObservedAt < command.createdAt)) {
+      return WITHHELD_EXECUTOR_SESSION_RESULT
+    }
     allowed.add(proof.data.sessionId)
   }
   const visit = (value: unknown): boolean => {
@@ -72,5 +86,5 @@ export const validateExecutorSessionResult = async (
   }
   // The server-owned scope never becomes model-visible tool output.
   const { resultScope: _scope, ...data } = body
-  return { ...result, content: [{ ...first, text: JSON.stringify(data) }] }
+  return { success: true, content: [{ type: 'text', text: JSON.stringify(data) }] }
 }

@@ -21,6 +21,7 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 
 export type ExecutorMutationClient = PrismaClient | Prisma.TransactionClient
 
@@ -375,6 +376,7 @@ export const setExecutorAgentWholeSuiteGrantInTransaction = async (
   actorContext: AuthorizedActionContext,
   input: AgentExecutorGrantMutation,
 ): Promise<number> => {
+  if (actorContext.actionContext.uoaIdentity) await lockExecutorAssignmentAuthority(tx, actorContext)
   const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
   const actorUserId = requireHumanActor(actorContext)
   if (!actorUserId) {

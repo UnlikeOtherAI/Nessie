@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { decryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
+import { decryptExecutorCommandJson } from './executor-command-codec.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner,
   type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import { executorCodingSessionOwnerKey, reviewedCodingSessionsServer } from './executor-coding-session-owner.js'

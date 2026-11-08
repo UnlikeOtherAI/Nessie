@@ -3,7 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Prisma, type ExecutorSessionStatus, type PrismaClient } from '@prisma/client'
 import {
   ExecutorCommandReceiptSchema,
-  AuthorizedActionContextSchema, type AuthorizedActionContext,
+  AuthorizedActionContextSchema, matchesActorAuthorityReference, type AuthorizedActionContext,
   type ExecutorCommandReceipt,
 } from '@nessie/schemas'
 
@@ -19,6 +19,7 @@ import { validateExecutorSessionResult } from './executor-session-result-authori
 import { WITHHELD_EXECUTOR_SESSION_RESULT } from './executor-session-result-authority.js'
 import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
+import { lockExecutorMutation } from './executor-access-mutations.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -205,18 +206,25 @@ export const readExecutorCommandResult = async (
 ): Promise<Record<string, unknown> | null> => {
   const command = await prisma.executorCommand.findUnique({
     where: { id: commandId },
-    select: { resultCiphertext: true, state: true, deliveryPayloadCiphertext: true, humanAuthority: true, bindingId: true },
+    select: { resultCiphertext: true, state: true, deliveryPayloadCiphertext: true, humanAuthority: true, bindingId: true,
+      binding: { select: { executorId: true, originalOwnerGeneration: true, operationKey: true } } },
   })
   if (command?.state !== 'result_acknowledged' || !command.resultCiphertext) return null
+  if (!command.deliveryPayloadCiphertext && command.binding.originalOwnerGeneration && command.binding.operationKey === 'mcp.call') {
+    return WITHHELD_EXECUTOR_SESSION_RESULT
+  }
   if (command.deliveryPayloadCiphertext) {
     const payload = decryptExecutorCommandJson(encryptionSecret, command.deliveryPayloadCiphertext)
     if (payload.codingSessionAuthority !== undefined) {
       const origin = AuthorizedActionContextSchema.safeParse(command.humanAuthority)
-      if (!reader || !origin.success) return WITHHELD_EXECUTOR_SESSION_RESULT
+      if (!reader || !origin.success || !matchesActorAuthorityReference(origin.data, reader)) {
+        return WITHHELD_EXECUTOR_SESSION_RESULT
+      }
       const fresh = await prepareSavedActorHumanAuthority(reader, origin.data, { fresh: true })
       if (!fresh.actorContext) return WITHHELD_EXECUTOR_SESSION_RESULT
       return prisma.$transaction(async tx => {
         try {
+          await lockExecutorMutation(tx, command.binding.executorId)
           await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_commands WHERE id = ${commandId}::uuid FOR SHARE`)
           const current = await tx.executorCommand.findUnique({ where: { id: commandId } })
           if (!current || current.cancelRequestedAt || current.resultCiphertext !== command.resultCiphertext) {

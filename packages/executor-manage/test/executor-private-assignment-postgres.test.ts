@@ -138,6 +138,22 @@ test('prepared confirmation binds original actor custody and target subject, wit
   } finally { await f.cleanup() }
 })
 
+test('a prepared unassigned target stays rejected after subject change and restore without any intervening consume', async () => {
+  const f = await privateAssignmentFixture()
+  try {
+    const prepared = await prepareExecutorAccessChange(f.prisma, f.owner, { executorId: f.executorId,
+      change: { kind: 'private_assignment', action: 'set', assignment: grant(f.executorId, f.memberId).assignment },
+    }, await f.people(f.owner))
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId, userId: f.memberId } }), 0)
+    const original = f.subjects.get(f.memberId)!
+    await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: `changed/${f.memberId}` } })
+    await f.raw.user.update({ where: { id: f.memberId }, data: { uoaSub: original } })
+    await assert.rejects(confirmExecutorAccessChange(f.prisma, f.owner, { ...prepared, freshVerificationSatisfied: true },
+      undefined, await f.people(f.owner)))
+    assert.equal(await f.raw.executorPrivateAssignment.count({ where: { executorId: f.executorId, userId: f.memberId } }), 0)
+  } finally { await f.cleanup() }
+})
+
 test('transaction target locks prevent concurrent subject changes from following the original UUID grant', { timeout: 30_000 }, async () => {
   const f = await privateAssignmentFixture()
   try {

@@ -6,13 +6,14 @@ import { AuthorizedActionContextSchema, ExecutorCodingSessionAuthoritySchema,
 import { captureSavedActorAuthority, prepareSavedActorAuthority,
   type HumanAuthorityAdmission } from '@nessie/runtime'
 import { requireHostSession, sessionNotFound, type HostSessionId } from './executor-session-access.js'
+import { ExecutorError } from './executor-errors.js'
 
 type Client = PrismaClient | Prisma.TransactionClient
 
 /** A selected admission is historical evidence; current requester admission remains independently required. */
 export const sessionSurfaceAuthority = async (
   tx: Client, actor: AuthorizedActionContext, target: HostSessionId,
-  operation: 'session_view' | 'session_user_action', commandId = randomUUID(),
+  operation: 'session_view' | 'session_user_action', commandId: string = randomUUID(),
 ): Promise<ExecutorCodingSessionAuthority | null> => {
   await tx.$queryRaw(Prisma.sql`SELECT e.id FROM executors e
     JOIN organizations o ON o.id = e.organization_id
@@ -79,8 +80,14 @@ export const consumeSessionViewLease = async (
     || !entry.prepared?.actorContext || canonicalExecutorJson(row.viewAuthority) !== canonicalExecutorJson(entry.row.viewAuthority)
     || (await entry.prepared.consume(tx, row.viewOrigin)).status !== 'allowed') return null
   const original = ExecutorCodingSessionAuthoritySchema.safeParse(row.viewAuthority)
-  const scope = await sessionSurfaceAuthority(tx, entry.prepared.actorContext, target, 'session_view',
-    original.success ? original.data.commandId : undefined)
+  let scope: ExecutorCodingSessionAuthority | null
+  try {
+    scope = await sessionSurfaceAuthority(tx, entry.prepared.actorContext, target, 'session_view',
+      original.success ? original.data.commandId : undefined)
+  } catch (error) {
+    if (error instanceof ExecutorError) return null
+    throw error
+  }
   if (scope) {
     if (!original.success || canonicalExecutorJson(executorCodingSessionResultScope(scope))
       !== canonicalExecutorJson(executorCodingSessionResultScope(original.data))) return null

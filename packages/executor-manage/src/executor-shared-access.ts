@@ -19,7 +19,7 @@ export const resolveExecutorSharedAccess = async (
     },
   })
   if (!sharing) return { use: false, admin: false }
-  let membership: { role: string } | null = null
+  let membership: { role: string | null } | null = null
   if (actorContext?.actionContext.uoaIdentity || sharing.team.externalOrgId !== null
     || sharing.team.externalTeamId !== null) {
     const humanId = actorContext?.actor.actorType === 'user'

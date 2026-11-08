@@ -139,6 +139,17 @@ Close, including when a recipient's UUID equals a former pairing UUID.
 
 ## Withdrawal and verification
 
+Bound private operation grants use the current subject-pinned product Admin
+assignment and fresh UOA admission. They do not require an
+`organization_members` mirror. The additive migration replaces the old
+operation-grant trigger for that private branch; local installations retain
+their membership check.
+
+Final command-result reads reconsume the captured caller and original scope
+under executor and command locks. A changed connection epoch, withdrawn
+custody, cancellation or missing retained command scope withholds the result,
+even when its receipt was already acknowledged.
+
 The additive correction uses existing authorization revisions/connection epochs,
 command cancellation, ended conversation leases, stopped control-plane sessions
 and durable coding-session close requests. SQL invalidation performs those
