@@ -191,7 +191,7 @@ try {
           screenSections: ['channels', 'comms', 'projects', 'knowledge', 'admin', 'search'] }
       })
       await page.goto(adminUrl + '/finance/live/drafts/' + fixtureDraftId)
-      const legal = page.getByRole('textbox', { name: copy.drafts.fields.legalName, exact: true }).first()
+      const legal = page.getByRole('textbox', { name: copy.drafts.nameOnDraft, exact: true }).first()
       await legal.waitFor(); await legal.focus()
       assert.equal(await legal.evaluate(element => document.activeElement === element), true)
       await page.keyboard.press('Tab')
@@ -199,6 +199,8 @@ try {
       assert.equal((await page.locator('body').innerText()).includes('drafts.fields.'), false)
       await page.waitForFunction(title => window.__draftBars.some(bar => bar.type === 'nessie:screen'
         && bar.title === title && bar.section === 'comms' && bar.hasBack), copy.drafts.editorTitle)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
+        locale + ': enlarged draft must fit the phone width')
       await page.screenshot({ path: resolve(shots, '390-zoom-' + locale + '.png'), fullPage: true })
       evidence.push({ name: 'locale-keyboard-zoom-native-' + locale, bars: await page.evaluate(() => window.__draftBars) })
     } finally { await context.close() }
