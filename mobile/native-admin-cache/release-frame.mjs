@@ -25,7 +25,7 @@ export const prepareReleaseFrame = (document, resources, resolve) => {
       policies[index].content = rules.map(parts => parts.join(' ')).join('; ')
     }
     script.removeAttribute('src')
-    script.nonce = nonce
+    script.setAttribute('nonce', nonce)
     script.textContent = new TextDecoder().decode(resources.get(path).bytes).replace(/<\/script/gi, '<\\/script')
   }
 }
