@@ -133,6 +133,20 @@ test('disabled current panel mutations refuse without blocking safe status reads
   } finally { f.dispose() }
 })
 
+test('a changed source or ordered selection in a mutation response cannot be reported as success', async () => {
+  const f = fixture()
+  try {
+    f.challenge.selection = { ...f.request.selection, threadIds: ['original-a', 'original-b'] }
+    assert.equal((await f.invoke('requestImport', f.request)).status, 'outcome_unknown')
+  } finally { f.dispose() }
+  const g = fixture()
+  try {
+    g.review.challenge.databaseIdentity = 'replacement-database'
+    assert.equal((await g.invoke('requestIssuer', { offerId: ids.offer, requestId: ids.request })).status,
+      'outcome_unknown')
+  } finally { g.dispose() }
+})
+
 test('the shared registered table has no human action and rejects extra approval or source metadata', async () => {
   const f = fixture()
   try {
