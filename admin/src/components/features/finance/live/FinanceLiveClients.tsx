@@ -51,7 +51,7 @@ export const FinanceLiveClients = () => {
   const setCursors = (next: string[]) => setSelection({ fence, search, cursors: next })
   return <div className="grid gap-3" data-nessie-private>
     <p>{t('live.searchHint')}</p>
-    <CrmRecordPicker control={{ objectId: role,
+    <CrmRecordPicker control={{ objectId: role, disabled: !selection.fence,
       objects: [{ id: 'business', label: t('live.roles.business') }, { id: 'person', label: t('live.roles.person') }],
       onObjectChange: value => {
         setSelection({ fence, search: '', cursors: [] }); setRole(value as typeof role)

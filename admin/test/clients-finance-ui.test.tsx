@@ -165,8 +165,11 @@ test('capability renewal retires rows while keeping focused picker controls and 
   Date.now = () => now
   const ui = await mount({ picker: true })
   try {
-    await ui.render(); await ui.waitFor(() => ui.text().includes('Permitted exact business'))
+    ui.holdCapabilities(); await ui.render()
     const input = ui.dom.window.document.querySelector<HTMLInputElement>('input[type="search"]')!
+    assert.equal(input.disabled, true, 'Initial search cannot race ahead of the first admitted source')
+    ui.release(); await ui.waitFor(() => ui.text().includes('Permitted exact business'))
+    assert.equal(input.disabled, false)
     const setter = Object.getOwnPropertyDescriptor(ui.dom.window.HTMLInputElement.prototype, 'value')!.set!
     await act(async () => {
       input.focus(); setter.call(input, 'Harbour')
@@ -178,6 +181,7 @@ test('capability renewal retires rows while keeping focused picker controls and 
     ui.holdCapabilities(); now += 25000; await ui.cycle(); await ui.flush()
     assert.equal(ui.text().includes('Permitted exact business'), false)
     assert.equal(ui.dom.window.document.querySelector('input[type="search"]'), input)
+    assert.equal(input.disabled, false, 'Periodic renewal keeps structural controls usable')
     assert.equal(ui.dom.window.document.activeElement, input)
     assert.equal(input.value, 'Harbour'); assert.equal(input.selectionStart, 3)
     now += 6000; await ui.flush()
