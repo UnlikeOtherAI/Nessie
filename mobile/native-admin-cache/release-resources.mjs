@@ -132,12 +132,17 @@ export const createReleaseResources = (files, origin = location.origin) => {
     if (main) {
       const script = document.createElement('script')
       script.type = 'importmap'; script.textContent = JSON.stringify({imports})
-      document.head.prepend(script)
+      const policy = globalThis.__nessieNativeAdminCachePolicy
+      if (policy) {
+        script.nonce = policy.nonce
+        const meta = document.createElement('meta')
+        meta.httpEquiv = 'Content-Security-Policy'; meta.content = policy.csp
+        document.head.prepend(script); document.head.prepend(meta)
+      } else document.head.prepend(script)
     }
     return '<!doctype html>' + document.documentElement.outerHTML
   }
   return {resources, urls, resolve, assetURL, css, fetchResource, workerURL, html, import:importModule, meta,
-    moduleType:'module',
     dispose:() => { for (const url of temporary) URL.revokeObjectURL(url) }}
 }
 

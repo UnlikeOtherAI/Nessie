@@ -103,7 +103,8 @@
           "image": "./assets/icon-light.png"
         }
       ],
-      "./plugins/with-kelpie-ios"
+      "./plugins/with-kelpie-ios",
+      "./plugins/with-native-admin-cache"
     ],
     "extra": {
       "eas": {

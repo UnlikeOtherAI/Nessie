@@ -162,7 +162,7 @@ only. Set `NESSIE_CACHE_PROBE_URL`, `NESSIE_CACHE_PROBE_OUTPUT` and the server's
 worktree. The native platform matrix, raw before/after measurements and remaining
 verification are recorded in the [implementation ledger](../plans/2026-11-05-native-admin-cache.md).
 
-## iOS browser integration in progress
+## iOS document transport
 
 Nessie’s built-in browser must control arbitrary websites and browse reachable
 local sites while preserving accepted/offline admin releases. The global
@@ -176,3 +176,23 @@ context were retained. The custom-scheme cross-origin module was rejected before
 its resource handler ran. These are transport observations, not production cache
 or authentication acceptance. The same durable cache store and shared controller
 are the basis for the native transport; do not fork update decisions or state.
+
+The iOS candidate packages its bootstrap with the app and uses WebKit’s public
+`loadSimulatedRequest` API at the original HTTPS URL. Its iOS minimum is 16.4
+for native import maps. The patched React Native WebView applies that behavior
+only to the marked Nessie document at its configured origin, including reloads
+and same-origin app navigations; public forms and API paths remain outside it.
+Cookies still use the default WebKit store and the existing shared-cookie sync.
+The same verified release files, IndexedDB selection and operation controller
+own first adoption, Update, Not now, repair and restart. The document adapter
+also serves the existing MessageChannel protocol to older accepted releases.
+Static API responses and identity data are never added to the bundle cache.
+
+The loader resolves modules, styles, fonts, images, workers, WASM and worklets
+from verified release bytes. Its content policy derives from the admin nginx
+policy, adding document-scoped Blob resources and a nonce for the native
+bootstrap and import map. Preparation has the cache controller’s four-minute
+bound; the ordinary native blank-page watchdog starts after preparation. Errors
+use the existing native loading-recovery surface. First installation still
+requires an online load; cached installation selection survives native upgrades.
+Production installed-app acceptance remains open in the integration plan.
