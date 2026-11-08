@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import { FinanceDraftContentSchema, FinanceNativeInvoiceIssueSchema } from '@nessie/schemas'
+import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { FINANCE_NATIVE_ISSUER_RULESETS, FINANCE_NATIVE_NUMBERING_POLICY,
   type FinanceNativeCommercialFacts } from '@nessie/schemas/finance-native-rules'
-import { FinanceNativeIssuerCommercialProfileSchema } from '@nessie/schemas/finance-native-operations'
+import { FinanceNativeIssuerCommercialProfileSchema, FinanceNativeInvoiceCommitSchema } from '@nessie/schemas/finance-native-operations'
 import { createFinanceDraftFixture, draftEntered } from './finance-drafts-fixture.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import type { FinanceNativeRequirement } from '../src/services/finance-native-access.js'
@@ -67,12 +67,12 @@ export const createFinanceNativeCoreFixture = async (country: 'GB' | 'CZ' = 'GB'
       organizationId: f.org.id, teamId: f.team.id, revision: 1 } })
     return { command: { contractVersion: 1 as const, ledgerId, key: randomUUID(), draftId: request.draftId,
       expectedDraftRevision: 1, expectedDraftHash: event.contentHash, issuer: configuration.reference,
-      seriesId: series.seriesId }, request }
+      seriesId: series.seriesId, facts: structuredClone(facts) }, request }
   }
   // A test-only internal writer, not a product handler, source admission or enabled issue capability.
-  const writer = { action: 'invoice.issue' as const, schema: FinanceNativeInvoiceIssueSchema,
+  const writer = { action: 'invoice.issue' as const, schema: FinanceNativeInvoiceCommitSchema,
     prepare: async (context: Parameters<typeof prepareFinanceNativeIssueEvidence>[0],
-      command: ReturnType<typeof FinanceNativeInvoiceIssueSchema.parse>) => {
+      command: ReturnType<typeof FinanceNativeInvoiceCommitSchema.parse>) => {
       const draft = await context.tx.financeDraft.findFirstOrThrow({ where: { id: command.draftId,
         organizationId: context.organizationId, teamId: context.teamId, revision: command.expectedDraftRevision,
         deletedAt: null } })
@@ -83,7 +83,7 @@ export const createFinanceNativeCoreFixture = async (country: 'GB' | 'CZ' = 'GB'
       const id = randomUUID()
       const evidence = await prepareFinanceNativeIssueEvidence(context, id, { contractVersion: 1,
         context: financeNativeRuleContext(context), issuer: configuration, draft: draft.content,
-        calculation: draft.preview, facts, numbering: { seriesId: command.seriesId, issuerId,
+        calculation: draft.preview, facts: command.facts, numbering: { seriesId: command.seriesId, issuerId,
           policy: series.numberingPolicy } })
       if (evidence.rules.kind !== 'invoice') throw Error('Expected invoice evidence')
       const input = evidence.rules.input, calculation = input.calculation

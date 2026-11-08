@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { FinanceIssuerConfigurationSchema } from './finance-issuer.js'
+import { FinanceNativeInvoiceIssueSchema, FinanceNativeCreditIssueSchema } from './finance-native-ledger-documents.js'
 import { FinanceNativeActionSchema, FinanceNativeCommandBaseSchema, FinanceNativeHashSchema,
   FinanceNativeIdSchema, FinanceNativeReceiptSchema } from './finance-native-ledger.js'
 import { FinanceNativeCommercialFactsSchema, FinanceNativeCorrectionRuleInputSchema,
@@ -66,3 +67,20 @@ export const FinanceNativeDocumentEvidenceSchema = z.object({
     customerAvailability: z.literal('not_evidenced') }).strict(),
 }).strict()
 export type FinanceNativeDocumentEvidence = z.infer<typeof FinanceNativeDocumentEvidenceSchema>
+
+/** Actual writers bind reviewed country facts into the operation hash, not only an ambient callback closure. */
+export const FinanceNativeInvoiceCommitSchema = FinanceNativeInvoiceIssueSchema.extend({
+  facts: FinanceNativeCommercialFactsSchema,
+}).strict()
+export type FinanceNativeInvoiceCommit = z.infer<typeof FinanceNativeInvoiceCommitSchema>
+export const FinanceNativeCreditCommitSchema = FinanceNativeCreditIssueSchema.innerType().extend({
+  correction: FinanceNativeCorrectionRuleInputSchema.pick({ correctionCase: true, eventDate: true,
+    vatStatusUnchanged: true, refundOrOffsetDate: true, accountingPeriodEnd: true, vatPeriodEnd: true,
+    retentionExtensionThrough: true, legalHold: true }),
+  lines: FinanceNativeCorrectionRuleInputSchema.shape.lines,
+}).strict().superRefine((value, ctx) => {
+  if (new Set(value.lines.map(line => line.lineId)).size !== value.lines.length
+    || value.lines.some(line => !/[1-9]/.test(line.netAmount)))
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lines'], message: 'Unique positive corrected lines required' })
+})
+export type FinanceNativeCreditCommit = z.infer<typeof FinanceNativeCreditCommitSchema>

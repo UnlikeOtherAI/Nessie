@@ -21,6 +21,8 @@ for (const country of ['GB', 'CZ'] as const) dbTest(country + ' full original le
   await f.grant({ resourceType: 'finance_invoice', action: 'create' })
   const draft = await f.saveDraft(); const issued = await f.issue(draft.command)
   assert.equal(issued.replayed, false, 'no independent invoice view grant is required for create receipt')
+  await assert.rejects(f.issue({ ...draft.command, facts: { ...draft.command.facts, legalHold: false } }),
+    { reason: 'operation_collision' })
   const document = await f.prisma.financeNativeDocument.findFirstOrThrow({
     where: { ledgerId: f.ledgerId, id: issued.receipt.resultId },
       include: { legalEvidence: true, associations: true } })
@@ -122,8 +124,8 @@ for (const phase of ['before_effect', 'before_commit'] as const)
 dbTest('dated issuer facts cannot be silently replaced by current input or a copied human profile', async t => {
   const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
   await f.grant({ resourceType: 'finance_invoice', action: 'create' }); const draft = await f.saveDraft()
-  f.facts.issuerContact = 'different@fixture.invalid'
-  await assert.rejects(f.issue(draft.command), { reason: 'evidence_mismatch' })
+  const changed = { ...draft.command, facts: { ...draft.command.facts, issuerContact: 'different@fixture.invalid' } }
+  await assert.rejects(f.issue(changed), { reason: 'evidence_mismatch' })
   assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 0)
   assert.equal((await f.prisma.financeNativeIssuerVersion.findFirstOrThrow({
     where: { ledgerId: f.ledgerId, issuerId: f.issuerId } })).commercialProfile !== null, true)
