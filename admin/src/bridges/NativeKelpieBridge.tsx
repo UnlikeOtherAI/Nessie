@@ -44,9 +44,12 @@ export const NativeKelpieBridge = () => {
       const captured = current.current.scope
       void (async () => {
         const value = await grant()
-        await publishNativeKelpieGrant('open', value)
-        if (captured !== current.current.scope) { retireNativeKelpie(); throw new Error('Nessie session changed') }
         opened.current = value
+        try { await publishNativeKelpieGrant('open', value) } catch (error) {
+          if (opened.current === value) { opened.current = null; retireNativeKelpie() }
+          throw error
+        }
+        if (captured !== current.current.scope) { retireNativeKelpie(); throw new Error('Nessie session changed') }
       })().then(() => complete(), complete)
     }
     const request = (event: Event): void => {

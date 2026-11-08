@@ -98,3 +98,21 @@ shape, selects the SDK-owned UOA browser profile, retires prior authority before
 account replacement, and delegates presentation to a containing-app adapter.
 The Mac presentation owns a normal native window containing the SDK's complete
 surface. Rust/Expo registration and packaged-app verification are still pending.
+
+The production Mac Tauri shell now registers desktop_kelpie and retires/rebinds
+its document nonce on navigation. Cargo builds the pinned WebKit SDK and shared
+Apple adapter into NessieKelpie.framework; direct and Store bundle inputs include
+that framework and its browser resources. Sign-in raises the main Nessie window
+before returning to Accounts. Native SDK requests can renew while presentation
+is awaiting acknowledgement. The code is wired; a running production-shell build
+and its user flows are still being verified.
+
+At 1462921ad3, focused API/admin typechecking passed on Maxis through Turbo
+(85 tasks including dependencies). The Apple SDK framework and independent Swift
+import passed on dictator at 801bd672. Xcode's test daemon launch failed before
+connecting; the isolated direct XCTest interface is being checked separately.
+
+iOS currently uses App-Bound Domains for its accepted-release service worker.
+WebKit applies that choice to every WKWebView and denies arbitrary-site script
+access, which conflicts with embedded browser automation. The user's cache
+preference is pending; no iOS cache or domain setting has been changed yet.

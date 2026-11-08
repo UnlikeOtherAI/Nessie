@@ -1,0 +1,127 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+pub fn prepare(manifest: &Path) {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("macos") {
+        return;
+    }
+    let manifest = manifest
+        .canonicalize()
+        .expect("canonical native manifest directory");
+    let root = manifest
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .canonicalize()
+        .expect("repository root");
+    let out =
+        PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output directory")).join("kelpie");
+    fs::create_dir_all(&out).expect("create native browser build output");
+    let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
+        Ok("aarch64") => "arm64",
+        Ok("x86_64") => "x86_64",
+        _ => panic!("unsupported Apple browser architecture"),
+    };
+    println!(
+        "cargo:rerun-if-changed={}",
+        root.join("native/kelpie").display()
+    );
+    let sdk = root.join("vendor/kelpie");
+    let tracked = Command::new("git")
+        .arg("-C")
+        .arg(&sdk)
+        .args([
+            "ls-files",
+            "core/apple",
+            "core/native",
+            "Tuist",
+            "Tuist.swift",
+            ".swiftlint.yml",
+            "scripts/build-apple-sdk.sh",
+        ])
+        .output()
+        .expect("list tracked browser SDK inputs");
+    assert!(
+        tracked.status.success(),
+        "could not enumerate browser SDK sources"
+    );
+    for file in String::from_utf8(tracked.stdout)
+        .expect("SDK source paths are UTF-8")
+        .lines()
+    {
+        println!("cargo:rerun-if-changed={}", sdk.join(file).display());
+    }
+    let head = Command::new("git")
+        .arg("-C")
+        .arg(&sdk)
+        .args(["rev-parse", "--path-format=absolute", "--git-path", "HEAD"])
+        .output()
+        .expect("locate browser SDK revision");
+    assert!(
+        head.status.success(),
+        "could not locate the browser SDK revision"
+    );
+    println!(
+        "cargo:rerun-if-changed={}",
+        String::from_utf8(head.stdout)
+            .expect("SDK Git path is UTF-8")
+            .trim()
+    );
+    println!(
+        "cargo:rerun-if-changed={}",
+        root.join("scripts/prepare-kelpie-apple.sh").display()
+    );
+    let log = out.join("build.log");
+    let output = fs::File::create(&log).expect("create native browser build log");
+    let result = Command::new("bash")
+        .arg(root.join("scripts/prepare-kelpie-apple.sh"))
+        .arg(arch)
+        .arg(&out)
+        .current_dir(&root)
+        .stdout(Stdio::from(output.try_clone().expect("clone build log")))
+        .stderr(Stdio::from(output))
+        .status()
+        .expect("start the Apple browser SDK build");
+    assert!(
+        result.success(),
+        "Apple browser SDK build failed; inspect {}",
+        log.display()
+    );
+    let framework = out.join("NessieKelpie.framework");
+    assert!(
+        framework.join("NessieKelpie").is_file(),
+        "native browser framework was not produced"
+    );
+    let stage = manifest.join("resources/kelpie");
+    fs::create_dir_all(&stage).expect("create browser framework staging directory");
+    let marker = stage.join("generated.txt");
+    let destination = stage.join("NessieKelpie.framework");
+    if destination.exists() {
+        let owned =
+            fs::read_to_string(&marker).ok().as_deref() == Some("Nessie Kelpie build output\n");
+        let plain_directory = fs::symlink_metadata(&destination)
+            .map(|info| info.file_type().is_dir())
+            .unwrap_or(false);
+        assert!(
+            owned && plain_directory,
+            "refusing to replace an unowned native framework"
+        );
+        // A fixed child beneath this worktree's canonical manifest directory.
+        fs::remove_dir_all(&destination).expect("replace generated native browser framework");
+    }
+    let result = Command::new("ditto")
+        .arg(&framework)
+        .arg(&destination)
+        .status()
+        .expect("stage native browser framework");
+    assert!(result.success(), "could not stage the browser framework");
+    fs::write(marker, "Nessie Kelpie build output\n").expect("mark generated browser output");
+    println!("cargo:rustc-link-search=framework={}", out.display());
+    println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path/../Frameworks");
+    // Cargo-run/test binaries also need the generated framework outside an app bundle.
+    if std::env::var("PROFILE").as_deref() == Ok("debug") {
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", out.display());
+    }
+}

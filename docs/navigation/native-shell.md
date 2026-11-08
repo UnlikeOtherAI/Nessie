@@ -729,3 +729,35 @@ hosted UI and uses the existing system file input.
 
 Focused bridge and local browser checks are in
 [mobile document actions](../testing/mobile-document-actions.md).
+
+### Embedded Kelpie browser
+
+The complete browser belongs to the pinned Kelpie SDK. The hosted admin's
+Browsers home and conversation picker share OpenNativeKelpie. NativeKelpieBridge
+requests the existing person's scoped grant at POST /api/kelpie/session; it handles
+provider renewal and returns sign-in/sign-out to the existing Nessie account flow.
+The host does not construct another toolbar, tabs or identity store.
+
+Protocol1 is defined by packages/schemas/src/kelpie-host.ts. A capable shell
+publishes __nessieNativeKelpie with a document nonce. Messages carry the protocol,
+nonce, request UUID and explicit open/session/retire/reject action. Only an open
+or session action carries the ephemeral grant. Native host requests contain only
+renewal/sign-in/sign-out intent and the current session fence. No refresh token
+or original assurance reference crosses this bridge.
+
+The Mac Tauri command is desktop_kelpie. Only the main WebView on its configured
+admin origin can call it with the current nonce. Navigation retires authority;
+completion publishes a new nonce and shell-info event after the native adapter
+is ready. Native callbacks target that document only. Window, origin and nonce
+are checked again after dispatch to the main thread. The published capability
+also checks the top frame, because Windows initialization scripts can execute in
+subframes ([Tauri contract](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.initialization_script)).
+SDK browser pages have neither Tauri IPC nor these globals.
+
+The native Apple controller selects the SDK's per-person profile before creating
+a browser runtime. Different people receive distinct cookies, partitions, files,
+history and preferences. Proof/team changes for the same person preserve browser
+data. Retirement closes the provider and runtime; late responses cannot enter
+its replacement. Presentation acknowledgement follows the actual native window.
+Mac registration and packaging are implemented; installed-app verification and
+the remaining platform adapters are still in progress.

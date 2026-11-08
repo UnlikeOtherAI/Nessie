@@ -948,3 +948,6 @@ Telephone transfer, participant-scoped output history and the focused database c
 Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).
 
 Live computer readings, native history and human session input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).
+
+Embedded Kelpie uses the pinned SDK and native adapters under native/kelpie;
+Apple consumer prerequisites and framework packaging follow [build and release](docs/standards/build-and-release.md#embedded-kelpie-sdk-inputs).
