@@ -1,8 +1,9 @@
 # Coding session MCP adapters
 
 Status: authored, unqualified source on the 8 November MCP worker branch.
-No production gateway is connected. No T3, native Codex or native Claude
-operation becomes available from these registrations alone.
+No session-operation production gateway is connected. Retained issuer/import
+management is registered against the admitted canonical services; it does not
+enable a T3, native Codex or native Claude session operation.
 
 ## Shared operation inventory
 
@@ -86,15 +87,54 @@ Cancelling observation must not stop the provider or erase a mutation receipt.
 
 ## Capability and integration matrix
 
-Issuer enrollment and retained-import management tools are assigned to this
-adapter owner, using the retained owner's canonical discovery/request/status/
-revoke services and exact schemas once integrated. No such handler binding is
-present in this checkpoint. Tools may request human review within their actual
+Issuer enrollment and retained-import management use the admitted canonical
+services through `executeRetainedImportTool` from `@nessie/executor-manage`.
+The existing external MCP registry and internal builtin registry dispatch the
+same eight named operations. Tools may request human review within their actual
 grants; they cannot affirm enrollment or confirm local source ownership.
 Affirmative approval stays in the existing human review surface, using fresh
 UOA approval bound to the action digest; native key possession remains a separate
 requirement. Generic page automation must not reach either human affirmative
 action. Do not synthesize consent tokens or implement a second approval flow.
+
+`RETAINED_IMPORT_TOOL_OPERATIONS`, `RetainedImportToolMethod`,
+`RetainedImportToolOperation` and `projectRetainedImportToolResult(method, raw)`
+are browser-safe public protocol exports, re-exported by `@nessie/schemas`.
+Each descriptor carries its strict canonical Zod `inputSchema`, service name,
+scope, effect, finite kind and retry rule; consumers use their existing JSON
+schema converter. WebMCP consumes the same table and safe projection. The pure
+`retainedIssuerReviewPath` and `retainedImportGrantPath` helpers retain the
+existing computer Sessions tab URLs; UI owns replacing its helper with a
+re-export after parent admission. Review IDs are navigation, never authority.
+
+| Tool name (external prefix `nessie_`) | Method / canonical service | Scope | Retry |
+| --- | --- | --- | --- |
+| `retained_import_issuers_list` | `discover` / `discoverRetainedImportIssuers` | read | Read again |
+| `retained_issuer_enrollment_request` | `requestIssuer` / `createRetainedIssuerEnrollment` | execute | Same request ID and offer |
+| `retained_issuer_enrollment_get` | `readIssuer` / `readRetainedIssuerEnrollment` | read | Read again |
+| `retained_issuer_enrollment_revoke` | `revokeIssuer` / `revokeRetainedIssuerEnrollment` | execute | Same enrollment ID |
+| `retained_import_request` | `requestImport` / `createRetainedImportChallenge` | execute | Same request ID and exact input |
+| `retained_import_grants_list` | `listGrants` / `listRetainedImportGrants` | read | Read again |
+| `retained_import_grant_get` | `readGrant` / `readRetainedImportGrant` | read | Read again |
+| `retained_import_grant_revoke` | `revokeGrant` / `revokeRetainedImportGrant` | execute | Same grant ID |
+
+Scope names above abbreviate `coding_sessions_read` and
+`coding_sessions_execute`; neither implies the other. Every dispatch refreshes
+human admission and uses the service's current-recipient and selected-team
+checks. Internal tools require a live requesting-human private surface and an
+explicit per-tool grant, re-read from the existing protected agent policy on
+each call. `requiresPersonalAssistantGrant` excludes these tools from the PA's
+automatic builtin set, including access summaries; it creates no new grant store.
+
+Results preserve original source IDs, exact ordered selection, import request ID
+and unproven historical ownership. They exclude nonce, public key, recipient,
+profile, challenge, native proof and lease tokens. Request replies do not claim
+an active grant; get/list return its canonical status. Discovery and grant lists
+retain canonical order and the existing 100-item service bounds, with no invented
+cursor or full-history claim. Finite dispatch has a 128 KiB result ceiling.
+Failures after a mutation may have committed return an unknown outcome with
+the original reconciliation ID. No adapter retries automatically or substitutes
+a new ID. No tool starts verification or submits approval/local confirmation.
 
 | Capability | Source contract in this checkpoint | Required production binding |
 | --- | --- | --- |
@@ -106,6 +146,7 @@ action. Do not synthesize consent tokens or implement a second approval flow.
 | Files/workspace/review/lineage | Original supported RPC inventory and schemas | Respective resource owners and original encoded result projection |
 | Interactive apps and terminals | Finite inventory; streaming operations withheld | Producing-item/destination admission, secure form boundary and bounded resource service |
 | Read and execute grants | Additive enum, explicit OAuth/device consent, seven locales, distinct external checks and internal exact-name grant adapter | Apply/qualify migration and consent; parent-integrated live worker grant composition |
+| Retained issuer/import review requests, status and revoke | Eight actual internal/external registrations, canonical service dispatch, fresh admission, exact protected internal grants, safe shared projection | Qualify real UOA/daemon authority, positive enrollment/import/revoke and same-ID recovery; human approval remains outside tools |
 | WebMCP | Shared public operation/schema exports available | Browser owner registers its controls through the same canonical gateway |
 
 Nothing here supplies original-human continuity, signs a launch manifest, copies
@@ -138,6 +179,16 @@ graph; this worker has no heavy lane. The [focused gate entry](../../testing/foc
 records the qualification commands and registration dependencies. Consent UI
 verification and matching base/final screenshot evidence remain pending; no
 screenshots or rendered-success claims are part of this source checkpoint.
+
+Retained fixtures add public safe-projection/input checks, the real canonical
+dispatcher's pre-admission refusals, actual MCP SDK registration/scope withdrawal,
+and internal registered dispatch with a live-policy revoke. These fixtures do
+not inject successful human admission or native consent. Their denial/retry
+assertions are authored and unrun; positive UOA and native journeys remain
+pending. Exercise request/get/revoke through both registered surfaces, then
+human review through the existing computer panel and protected native Settings,
+including expiry, changed selection with the same request ID, scope/policy
+withdrawal and transport loss after a committed request.
 
 The next composition requires parent-integrated T09 ingress and T07 dispatch
 producers. `CodingSessionToolGateway.execute(actor, operation, request, {signal?})`

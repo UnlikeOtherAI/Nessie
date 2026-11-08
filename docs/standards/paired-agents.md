@@ -28,6 +28,16 @@ The consent labels and credential summaries keep read and execute independent.
 The registered adapters and currently unbound production prerequisites are in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
+The eight retained issuer/import MCP tools call the same canonical services as
+the computer Sessions review panel. Read/list needs `coding_sessions_read`;
+request/revoke needs `coding_sessions_execute`. Every call refreshes human and
+selected-team admission. Results contain safe review metadata and reconciliation
+IDs, never challenges, recipient details, nonces, keys or lease tokens. There is
+no approval, verification or local-confirmation tool. In-house agents, including
+the PA, require each exact protected tool grant and a live private requester;
+the dispatcher re-reads that policy on every call. Human enrollment approval and
+native source-owner confirmation remain separate affirmative actions.
+
 ## The invariants
 
 - **The credential is never an identity.** It names a human and every tool call
