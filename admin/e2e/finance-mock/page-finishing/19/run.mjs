@@ -48,6 +48,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const page = await context.newPage()
+    page.on('dialog', dialog => { void (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()) })
     page.setDefaultTimeout(15000)
     page.on('pageerror', error => errors.push(String(error)))
     page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })

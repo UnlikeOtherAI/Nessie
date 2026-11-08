@@ -57,7 +57,8 @@ const ready = new Set(['button_302', 'button_4104', 'button_1995', 'button_2016'
 export const reduceReceiptRecord = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
   const { nodeId = '', screen } = command
-  if (nodeId === 'button_321' || ['damaged_replace', 'locked_replace'].includes(destination ?? '')) {
+  if (nodeId === 'button_321' || destination !== screen
+    && ['damaged_replace', 'locked_replace'].includes(destination ?? '')) {
     const id = nodeId === 'button_321' ? receiptIdForScreen(screen, session)
       : destination === 'damaged_replace' ? 'damaged' : 'locked'
     session = updateReceiptDomain(session, { sourceTask: { receiptId: id,

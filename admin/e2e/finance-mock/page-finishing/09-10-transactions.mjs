@@ -31,6 +31,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     page = await context.newPage()
+    page.on('dialog', dialog => { void (dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()) })
     page.setDefaultTimeout(20000)
     page.setDefaultNavigationTimeout(180000)
     page.on('pageerror', error => errors.push(String(error)))

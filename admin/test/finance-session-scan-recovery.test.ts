@@ -119,3 +119,29 @@ test('picked locked originals reopen with their retained filename and manual-rev
   assert.deepEqual(action.interaction, [{ type: 'navigation', targetRoute: 'locked_manual' }])
   assert.equal(JSON.stringify(current.records), before)
 })
+
+
+test('rejected damaged and locked replacements retain their originating page through Cancel', () => {
+  for (const [home, task, receiptId] of [['receipt_failed', 'damaged_replace', 'damaged'],
+    ['locked_manual', 'locked_replace', 'locked']]) {
+    let current = session()
+    current.records.receipts.selectedId = receiptId
+    const doorway = flatten(project(home, current).content).find(node => node.component === 'button'
+      && node.interaction?.some(action => action.targetRoute === task))!
+    current = applyFinanceCommand(current, { screen: home, nodeId: doorway.id,
+      actions: doorway.interaction! }).session
+    assert.equal(current.records.receipts.sourceTask!.returnRoute, home)
+    const save = control(task, 'receipt-files-save', current)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const refused = applyFinanceCommand(current, { screen: task, nodeId: save.id, actions: save.interaction! })
+      assert.equal(refused.destination, task)
+      current = refused.session
+      assert.equal(current.records.receipts.sourceTask!.returnRoute, home)
+    }
+    const cancel = findFinanceTaskDismiss(project(task, current).content, current.state)!
+    const closed = applyFinanceCommand(current, { screen: task, nodeId: cancel.id, actions: cancel.interaction! })
+    assert.equal(closed.destination, home)
+    assert.equal(closed.session.records.receipts.sourceTask, undefined)
+    assert.equal(closed.session.records.receipts.byId[receiptId]!.status, 'Failed')
+  }
+})

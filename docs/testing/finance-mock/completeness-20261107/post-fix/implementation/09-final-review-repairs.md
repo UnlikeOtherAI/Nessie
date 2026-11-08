@@ -39,3 +39,13 @@ Current combined replay and this row-layout acceptance remain pending. Source
 review findings, broad historical item closure, PR screenshots and the final
 single green PR remain coordinator-owned. No native, backend or statutory
 acceptance is claimed.
+
+Follow-up diagnosis reproduced a replacement recovery defect through the real
+command reducer: an invalid Save re-entered the same replacement route and reset
+its return address to itself. The receipt writer now starts that task only when
+entering it, preserving the original address across refused submissions. The
+new regression covers two refusals then Cancel for both damaged and locked
+receipts. All 380 focused cases pass; the current rendered recovery replay is
+pending. Saved-receipt acknowledgements and the explicit statement recovery
+return now follow their declared destination in the existing task registry;
+ordinary Cancel retains its contextual return contract.
