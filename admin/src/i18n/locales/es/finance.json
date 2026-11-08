@@ -438,5 +438,20 @@
     "newSupplier": "Nuevo proveedor",
     "newTemplate": "Nueva plantilla",
     "newTransaction": "Nueva transacción"
+  },
+  "receiptLines": {
+    "edit": "Editar línea del recibo",
+    "add": "Añadir línea al recibo",
+    "net": "Neto de las líneas",
+    "tax": "Impuesto de las líneas",
+    "total": "Total de las líneas",
+    "documentTotal": "Total del documento",
+    "returnToReceipt": "Volver al recibo"
+  },
+  "receiptPrecision": {
+    "yen": "Introduzca un importe entero en yenes. JPY no admite decimales.",
+    "dinar": "Introduzca como máximo tres decimales para KWD.",
+    "reviewAmount": "Revisar importe corregido",
+    "checkAmount": "Revisar importe"
   }
 }

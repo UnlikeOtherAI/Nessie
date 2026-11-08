@@ -438,5 +438,20 @@
     "newSupplier": "Nový dodavatel",
     "newTemplate": "Nová šablona",
     "newTransaction": "Nová transakce"
+  },
+  "receiptLines": {
+    "edit": "Upravit položku dokladu",
+    "add": "Přidat položku dokladu",
+    "net": "Základ položek",
+    "tax": "Daň z položek",
+    "total": "Položky celkem",
+    "documentTotal": "Doklad celkem",
+    "returnToReceipt": "Zpět na doklad"
+  },
+  "receiptPrecision": {
+    "yen": "Zadejte částku v celých jenech. JPY nemá desetinná místa.",
+    "dinar": "U KWD zadejte nejvýše tři desetinná místa.",
+    "reviewAmount": "Zkontrolovat opravenou částku",
+    "checkAmount": "Zkontrolovat částku"
   }
 }

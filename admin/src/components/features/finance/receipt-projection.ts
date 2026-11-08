@@ -3,11 +3,13 @@ import { appendFinanceContent, financeButton, financeParagraph, financeRecordRow
 import { financeRecordNodes, replaceFinanceRecords } from './finance-collections'
 import { receiptDraftValues, receiptFields, receiptForScreen } from './receipt-editor'
 import { receiptLineValues } from './receipt-lines'
-import { currencyCode, currencyPrecision, receiptLineTotals, receiptMoney, receiptSourceAvailable,
+import { currencyCode, receiptMoney, receiptSourceAvailable,
   type ReceiptRecord } from './receipt-model'
 import { receiptHome } from './receipt-record'
 import type { MockNode, MockScreen } from './mock-types'
 import { selectedReceiptIds } from './receipt-collections'
+import { projectReceiptLines } from './receipt-line-presentation'
+import { projectReceiptPrecision } from './receipt-precision-presentation'
 
 const knownRows = new Set(['receipt_review', 'receipt_ready', 'receipt_ready_linked', 'receipt_ready_unlinked',
   'receipt_fx', 'receipt_fx_ready', 'duplicate_compare', 'receipt_duplicate', 'office_email_review', 'office_email_ready',
@@ -168,17 +170,6 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
       ...node, props: { ...node.props, value: receiptLineValues(id, session)[node.id],
         errorKey: lineEditor?.errors[node.id] ? `receipts.validation.${lineEditor.errors[node.id]}` : undefined },
     }
-    if (node.id === 'paragraph_331') {
-      const totals = receipt.lines.map(line => receiptLineTotals(line, values.currency))
-      const format = (value: number) => receiptMoney(
-        String(value / 10 ** currencyPrecision(values.currency)), values.currency)
-      const net = totals.reduce((sum, total) => sum + (total?.net ?? 0), 0)
-      const tax = totals.every(total => total?.tax !== undefined)
-        ? totals.reduce((sum, total) => sum + total!.tax!, 0) : undefined
-      return { ...node, props: { ...node.props, text: `Line totals: net ${format(net)} + tax `
-        + `${tax === undefined ? '—' : format(tax)} = ${tax === undefined ? '—' : format(net + tax)}. `
-        + `Document total: ${amount(receipt)}.` } }
-    }
     if ((id.includes('source') || id.startsWith('evidence_view')) && !sourceAvailable
       && (node.component === 'image' || target?.endsWith('_download'))) return null
     if (id === 'supplier_eurotrain' && node.component === 'section' && target === 'receipt_fx') return row(domain.byId.eurotrain!, session)
@@ -192,10 +183,6 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
     result = replaceFinanceRecords(result, [...records.map(item => row(item, session)), ...extras])
     if (id === 'receipts') result = appendFinanceContent(result, [translatedButton('receipt-add-manual', 'addManual', 'receipt_manual')])
   }
-  if (id === 'receipt_lines') result = appendFinanceContent(result, receipt.lines.map(line => ({
-    ...financeRecordRow(`receipt-line-edit:${line.id}`, line.description,
-      `${line.quantity} × ${receiptMoney(line.price, values.currency)} · ${line.tax}`, '', 'receipt_line_new'),
-  })))
   if (id === 'receipt_processing') result = appendFinanceContent(result,
     [translatedButton('receipt-processing-check', 'checkProcessing', 'receipt_review')])
   if (['receipt_fx_ready', 'receipt_jpy_ready', 'receipt_kwd_ready', 'internet_ready', 'office_email_ready'].includes(id)) {
@@ -206,5 +193,5 @@ export const projectReceiptRecord = (source: MockScreen, id: string, session: Fi
   }])
   if ((id.includes('source') || id.startsWith('evidence_view')) && !sourceAvailable) result = appendFinanceContent(result,
     [{ ...financeParagraph('receipt-source-unavailable', ''), props: { textKey: 'receipts.sourceUnavailable' } }])
-  return result
+  return projectReceiptPrecision(projectReceiptLines(result, id, session), id, session)
 }
