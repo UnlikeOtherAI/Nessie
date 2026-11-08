@@ -89,16 +89,17 @@ try {
     await row('Income and spending'); await wait('report_income')
     await click('Ask agent about this report'); await wait('agent_report_request'); await capture('report-question')
     if (base) {
-      await page.getByLabel('Question or requested file', { exact: true }).fill('Vysvětli €29 a jeho zdroj, pls?')
+      await page.getByLabel('Question or requested file', { exact: true }).fill('  Vysvětli €29 a jeho zdroj, pls?\nNesílej nic ven.  ')
       await click('Send message'); await wait('agent_received'); await capture('received-request')
       await menu('Reports'); await click('Ask agent for a report or export'); await wait('agent_export')
+      await page.getByLabel('Records', { exact: true }).selectOption('All matching transactions')
+      await page.getByLabel('Requested format and columns', { exact: true }).fill('CSV')
       await capture('export-editor'); await click('Create this file'); await wait('agent_export_running')
       await capture('export-running', 'Ordinary base request cannot reach a ready result')
       for (const [id, name] of [['agent_export_done', 'export-ready'], ['agent_file', 'file-preview'],
-        ['agent_export_failed', 'export-failed'], ['agent_access', 'agent-access'], ['agent_review', 'category-review'],
-        ['agent_result', 'category-result'], ['agent_request', 'agent-composer'], ['agent_personal', 'personal-composer'],
-        ['agent_send', 'message-review'], ['agent_sent', 'message-result'], ['agent_reminder', 'reminder-review'],
-        ['reminder_sent', 'reminder-result'], ['agent_xero', 'xero-review'], ['receipt_xero_sent', 'xero-result'],
+        ['agent_export_failed', 'export-failed'], ['agent_access', 'agent-access'],
+        ['agent_request', 'agent-composer'], ['agent_personal', 'personal-composer'],
+        ['agent_xero', 'xero-review'], ['receipt_xero_sent', 'xero-result'],
         ['xero_delivery_failed', 'xero-failed'], ['xero_delivery_uncertain', 'xero-uncertain'],
         ['xero_draft_reconnect', 'xero-reconnect'], ['agent_chart', 'chart-proposal']]) {
         await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=${id}`, { waitUntil: 'domcontentloaded' })
@@ -114,6 +115,24 @@ try {
           await menu('Preferences'); await row('Agent access'); await wait('agent_access'); await capture('personal-access')
         }
       }
+      await menu('Receipts'); await page.getByLabel('Search receipts', { exact: true }).fill('OL-1082')
+      await row('first upload'); await wait('receipt_review')
+      await page.getByLabel('Category', { exact: true }).selectOption('Travel'); await click('Save changes')
+      await wait('receipt_saved'); await menu('Receipts'); await click('Select receipts'); await wait('receipt_bulk')
+      await page.getByRole('checkbox', { name: /Harbour Cafe/ }).uncheck()
+      await page.getByRole('button', { name: /^Ask agent about these/ }).click(); await wait('agent_review')
+      await capture('category-review'); await click('Apply these 2 category changes'); await wait('agent_result')
+      await capture('category-result')
+      await menu('Invoices'); await page.getByLabel('Search invoices', { exact: true }).fill('INV-015')
+      await row('INV-015'); await wait('invoice_draft'); await click('Issue invoice'); await wait('invoice_issue')
+      await click('Issue invoice'); await wait('invoice_issued'); await click('Ask agent to send invoice'); await wait('agent_send')
+      await page.getByLabel('Message', { exact: true }).fill('  Dobrý den, invoice attached.\n<script>must stay text</script>  ')
+      await capture('message-review'); await click('Send this message'); await wait('agent_sent'); await capture('message-result')
+      await menu('Invoices'); await page.getByLabel('Search invoices', { exact: true }).fill('INV-013')
+      await row('INV-013'); await wait('invoice_overdue'); await click('Ask agent for a reminder'); await wait('agent_reminder')
+      await page.getByLabel('Subject', { exact: true }).fill('  Upomínka číslo 013  ')
+      await page.getByLabel('Replace message (optional)', { exact: true }).fill('  Bitte prüfen – díky!  ')
+      await capture('reminder-review'); await click('Send reminder'); await wait('reminder_sent'); await capture('reminder-result')
       await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=invoice_credit`, { waitUntil: 'domcontentloaded' })
       await wait('invoice_credit'); await page.getByLabel('Credit amount · GBP', { exact: true }).fill('125.00')
       await page.getByLabel('Reason', { exact: true }).fill('Částečně zrušeno')
