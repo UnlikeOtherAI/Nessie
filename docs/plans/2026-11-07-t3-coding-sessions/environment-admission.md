@@ -5,8 +5,10 @@ database, server, browser or native job has run for this continuation.
 
 ## Authority and prerequisites
 
-The directory uses current canonical UOA selected-team admission and the existing
-private executor owner/admin predicate. Offline entries stay visible. Exact
+The directory uses current canonical UOA selected-team admission and actual
+whole-source recipient grants. Pairing ownership does not narrow a recipient
+who also has current computer access. Command admission retains its separate
+private owner/admin check. Offline granted entries stay visible. Exact
 original environment IDs and route keys are retained. It exposes discovery
 metadata only: no profiles, memberships, transcripts, statistics or provider
 credentials. The owning surface is the Dev/computer Sessions view; UI and tool
@@ -204,3 +206,15 @@ run. Besides T05 ownership modules, parent composition must supply the
 c6e094a detail schema export. Shared registration hunks are limited to the
 executor-manage package dependencies/test command, their lockfile importer,
 Prisma/backrelations/migrations and existing API auth route registration.
+
+## Committed retained-owner contract check
+
+The source imports were checked against T05 private
+d59ac0424cef270fe677079007575f30571ffffc and public
+0572735d6b0d169e29cdd1fb9e6b93fa108f36ee through Git objects. No sibling
+checkout was read or changed, and neither revision was merged here. The parent
+must integrate them before compilation. The wrapper also checks the current
+physical root, environment and capture generation after locked consumption;
+a whole-source grant for an older capture cannot admit a replacement.
+Discovery and consumer errors use the same typed denial/unavailability mapping.
+The source consent and manual journeys remain unqualified.
