@@ -15,7 +15,7 @@ Start from the integrated 48c10834e15b784a98ca5ed3d26c06a3ee5a6b4b source and th
 | Forecast statistical assessment | Existing frozen forecast-assessment owner modules and focused cases | Computed statistical evidence under the existing frozen protocol; no fabricated model or live admission |
 | Independent visual review | New scoped review report only | Inspect all 157 indexed images and report ranked first-time/returning-user findings with exact wording |
 
-The ledger persistence worker runs on Maxis so a new migration can be executed against an isolated PostgreSQL database before its first commit. It must check current host load and resource reservations, use bounded heaps and concurrency, and preserve other sessions’ jobs and databases. Other foundation workers perform bounded source checks only; the coordinator owns integrated heavy verification.
+The linked-environment delegate tool does not support isolated worktrees. The ledger worker therefore uses an isolated local worktree and supplies its Prisma/contracts plus a migration candidate outside api/prisma/migrations. The coordinator transfers that committed candidate through Git into its own Maxis verification worktree, executes it against an isolated PostgreSQL database, then installs the verified SQL into a new canonical migration before that migration’s first commit. A candidate is not an applied or accepted migration. All workers perform bounded source checks only; the coordinator owns integrated heavy verification, host/resource reservations and bounded heaps/concurrency while preserving other sessions’ jobs and databases.
 
 ## Dependent implementation
 
