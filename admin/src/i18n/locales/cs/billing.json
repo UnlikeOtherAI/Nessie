@@ -1,6 +1,6 @@
 {
   "title": "Kredity a fakturace",
-  "signInRequired": "Přihlaste se, abyste viděli týmové kredity",
+  "signInRequired": "Přihlaste se pro zobrazení fakturace organizace.",
   "checkout": {
     "title": "Platba",
     "cancelled": "Jste zpět z platby. Ověřujeme její stav.",
@@ -374,7 +374,7 @@
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
     "retry": "Zkusit znovu",
     "back": "Zpět k práci",
-    "smsCreditsNotSent": "Zpráva nebyla odeslána: tým neměl dost kreditů.",
+    "smsCreditsNotSent": "Zpráva nebyla odeslána: organizace neměla dost kreditů.",
     "smsBillingNotSent": "Zpráva nebyla odeslána: fakturaci se nepodařilo ověřit. Zkuste to znovu nebo kontaktujte podporu.",
     "smsManagerNext": "Doplňte kredity a potom zprávu odešlete znovu.",
     "smsMemberNext": "Požádejte správce fakturace o doplnění kreditů a potom zprávu odešlete znovu.",
