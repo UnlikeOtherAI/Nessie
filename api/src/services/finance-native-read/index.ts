@@ -1,13 +1,15 @@
 import { z } from 'zod'
+import { financeNativeOperationRequirement } from '@nessie/schemas/finance-native-source'
 import type { PrismaClient } from '@prisma/client'
 import { FinanceNativeDocumentPageSchema, FinanceNativeIdSchema, FinanceNativeAllocationSourceSchema,
+  FinanceNativeActionSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import type { FinanceScheduleCalendar } from '../finance-schedule/index.js'
 import { admitNativeRead, withNativeSnapshot, financialReadResources, activityReadResources } from './snapshot.js'
 import { FinanceNativeReadSnapshotSchema, FinanceNativeReadDocumentsSchema, FinanceNativeReadDocumentSchema,
   FinanceNativeReadEventsSchema, FinanceNativeReadReceiptSchema, FinanceNativeReadOperationSchema,
-  parseRead, decodeReadCursor, checkReadCursor, encodeReadCursor, readIdentity, nativeReadCoverage } from './boundary.js'
+  parseRead, refuseRead, decodeReadCursor, checkReadCursor, encodeReadCursor, readIdentity, nativeReadCoverage } from './boundary.js'
 import { loadDocuments, loadDocument, stored } from './documents.js'
 import { readEvents, readReceipt } from './activity.js'
 import { readInvoiceBalance, readSourceCapacity } from './balances.js'
@@ -88,11 +90,20 @@ export function createFinanceNativeReadService(db: PrismaClient) {
         withNativeSnapshot(db, current, query.snapshot, null,
           (tx, point) => readReceipt(tx, point, { key: query.key })), runtime)
     },
-    getOperation(actor: AuthorizedActionContext, input: FinanceNativeReadOperation, runtime?: FinanceNativeRuntime) {
+    async getOperation(actor: AuthorizedActionContext, input: FinanceNativeReadOperation,
+      runtime?: FinanceNativeRuntime) {
       const query = parseRead(FinanceNativeReadOperationSchema, input)
-      return admitNativeRead(db, actor, activityReadResources, current =>
+      const operation = await db.financeNativeOperation.findFirst({ where: { ledgerId: query.snapshot.ledgerId,
+        id: query.operationId, ledger: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! } },
+        select: { action: true, key: true } })
+      if (!operation) return refuseRead('not_found')
+      const action = stored(FinanceNativeActionSchema, operation.action)
+      const requirement = financeNativeOperationRequirement(action)
+      return admitNativeRead(db, actor, [requirement.resourceType], current =>
         withNativeSnapshot(db, current, query.snapshot,
-        null, (tx, point) => readReceipt(tx, point, { operationId: query.operationId })), runtime)
+        null, (tx, point) => readReceipt(tx, point, { operationId: query.operationId })), runtime,
+        { kind: 'operation_receipt', ledgerId: query.snapshot.ledgerId, key: operation.key,
+          action, access: 'view' })
     },
     getInvoiceBalance(actor: AuthorizedActionContext, input: FinanceNativeReadBalance, runtime?: FinanceNativeRuntime) {
       const query = parseRead(FinanceNativeReadBalanceSchema, input)

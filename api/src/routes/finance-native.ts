@@ -6,7 +6,7 @@ import { createFinanceNativeReviewedServices } from './finance-native-compositio
 import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportContextSchema,
   FinanceNativeIssuerQuerySchema, FinanceNativeIssuerStateSchema, FinanceNativeSeriesQuerySchema,
   FinanceNativeSeriesSchema, FinanceNativeRecoveryQuerySchema,
-  FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-transport'
+  FinanceNativeRecoveredOperationSchema, FinanceNativeTransportSnapshotSchema, FinanceNativeTransportOperationSchema } from '@nessie/schemas/finance-native-transport'
 import { FinanceNativeSetupReconciliationSchema } from '@nessie/schemas/finance-native-setup'
 import { FinanceNativeIssuerSetupSchema } from '@nessie/schemas/finance-native-operations'
 import { financeNativeRequirement } from '../services/finance-native-core/transaction.js'
@@ -53,6 +53,20 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
     return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
       output(FinanceNativeIssuerStateSchema.nullable(), await services.readFinanceNativeIssuer(deps.prisma, actor,
         FinanceNativeIssuerQuerySchema.parse(query))))
+  }))
+  app.get(Base + '/series', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
+    const query = parse(z.object({ ledgerId: Id }).strict(), request.query, reply)
+    if (!query) return undefined
+    return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
+      output(z.array(FinanceNativeSeriesSchema).max(100),
+        await services.listFinanceNativeSeries(deps.prisma, actor, query)))
+  }))
+  app.get(Base + '/operation-ids/:operationId', (request, reply) => boundary(request, reply, false, async actor => {
+    const params = parse(z.object({ operationId: Id }).strict(), request.params, reply)
+    const snapshot = parse(FinanceNativeTransportSnapshotSchema, request.query, reply)
+    if (!params || !snapshot) return undefined
+    return output(FinanceNativeTransportOperationSchema,
+      await services.readers.getOperation(actor, { snapshot, ...params }))
   }))
   app.get(Base + '/series/:seriesId', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
     const params = parse(z.object({ seriesId: Id }).strict(), request.params, reply)

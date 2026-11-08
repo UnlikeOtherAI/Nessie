@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, FinanceNativeSeries } from '@prisma/client'
 import { FinanceIssuerConfigurationSchema, FinanceNativeSeriesCreateSchema, FinanceNativeSeriesSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeIssuerQuerySchema, FinanceNativeIssuerSetupSchema, FinanceNativeIssuerStateSchema,
@@ -9,6 +9,10 @@ import { financeNativeHash } from './commitment.js'
 import { refuseFinanceNativeCore as refuse } from './errors.js'
 import { executeFinanceNativeMutation, type FinanceNativeTransaction } from './transaction.js'
 
+const seriesValue = (row: FinanceNativeSeries) =>
+  FinanceNativeSeriesSchema.parse({ id: row.id, ledgerId: row.ledgerId, issuerId: row.issuerId,
+    kind: row.kind, prefix: row.prefix, firstNumber: row.firstNumber.toString(), nextNumber: row.nextNumber.toString(),
+    numberingPolicy: row.numberingPolicy })
 const selectedIssuer = (context: FinanceNativeTransaction, reference: { organizationId: string; teamId: string }) => {
   if (reference.organizationId !== context.organizationId || reference.teamId !== context.teamId)
     refuse('scope_not_found')
@@ -96,9 +100,21 @@ export const readFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActio
       organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }, select: { id: true } })
     if (!ledger) return refuse('scope_not_found')
     const row = await db.financeNativeSeries.findFirst({ where: { ledgerId: ledger.id, id: query.seriesId } })
-    return row ? FinanceNativeSeriesSchema.parse({ id: row.id, ledgerId: row.ledgerId, issuerId: row.issuerId,
-      kind: row.kind, prefix: row.prefix, firstNumber: row.firstNumber.toString(),
-      nextNumber: row.nextNumber.toString(),
-      numberingPolicy: row.numberingPolicy }) : null
+    return row ? seriesValue(row) : null
+  }, runtime)
+}
+
+/** Finite canonical inventory. Exceeding the bound refuses instead of implying a complete truncated list. */
+export const listFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActionContext,
+  input: unknown, runtime?: FinanceNativeRuntime) => {
+  const query = FinanceNativeIssuerQuerySchema.pick({ ledgerId: true }).parse(input)
+  return withFinanceNativeRead(db, actor, 'finance_issuer', async current => {
+    if (!await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
+      organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }, select: { id: true } }))
+      return refuse('scope_not_found')
+    const rows = await db.financeNativeSeries.findMany({ where: { ledgerId: query.ledgerId },
+      orderBy: { id: 'asc' }, take: 101 })
+    if (rows.length > 100) return refuse('transaction_failed')
+    return rows.map(seriesValue)
   }, runtime)
 }

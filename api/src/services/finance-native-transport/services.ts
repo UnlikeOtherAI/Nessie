@@ -8,7 +8,7 @@ import type { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema,
 import type { FinanceNativeSettlementCommitSchema } from '@nessie/schemas/finance-native-settlement'
 import { createFinanceNativeSettlementReadService } from '../finance-native-settlement/read.js'
 import { configureFinanceNativeIssuer, createFinanceNativeSeries, readFinanceNativeIssuer,
-  readFinanceNativeSeries, recoverFinanceNativeOperation, reconcileFinanceNativeSetup } from '../finance-native-core/index.js'
+  readFinanceNativeSeries, listFinanceNativeSeries, recoverFinanceNativeOperation, reconcileFinanceNativeSetup } from '../finance-native-core/index.js'
 import { createFinanceNativeReadService } from '../finance-native-read/index.js'
 import { readFinanceNativeTransportContext } from './context.js'
 
@@ -28,7 +28,7 @@ export type FinanceNativeTransportSettlementReaders = ReturnType<typeof createFi
 export const createFinanceNativeTransportServices = (db: PrismaClient) => ({
   readContext: (actor: AuthorizedActionContext) => readFinanceNativeTransportContext(db, actor),
   configureFinanceNativeIssuer, createFinanceNativeSeries, readFinanceNativeIssuer,
-  readFinanceNativeSeries, recoverFinanceNativeOperation, reconcileFinanceNativeSetup,
+  readFinanceNativeSeries, listFinanceNativeSeries, recoverFinanceNativeOperation, reconcileFinanceNativeSetup,
   readers: createFinanceNativeReadService(db), settlements: createFinanceNativeSettlementReadService(db),
 })
 export type FinanceNativeTransportServices = ReturnType<typeof createFinanceNativeTransportServices>

@@ -70,3 +70,24 @@ The worker verified the clean tool-prepared worktree at exact base 37660de36560f
 Authored package, database, UI and browser suites are UNEXECUTED here. Rendered layout, screenshots, route integration with sibling modules, API-contract compatibility and locale registration remain parent-owned checks. Final bounded TypeScript syntax checks passed for 24 TS/TSX files; node --check passed for four MJS files. The exact repository ESLint configuration passed all 28 scoped code files with zero errors or warnings. A separate JSON check confirmed 39 nonempty leaf keys with matching placeholders in all seven catalogs. git diff --check passed. These checks used existing read-only tool dependencies from the primary checkout; no worktree install or package execution occurred. Full translation lint remains pending central catalog registration. No board acceptance, legal enablement or central acceptance box is claimed.
 
 Self-review checked selected-team boundaries, exact filter preservation under CRM refusal, independent grants, all-or-nothing totals, bigint formatting, immutable debtor versus association, no synthetic zero-dispute coverage, no external writes and source-lease retirement. Remaining interface uncertainty is documented above for explicit parent reconciliation.
+
+## Connected source integration
+
+FinancePage and the reused ClientFinanceContext now share ConnectedFinanceNativeProvider.
+It constructs the actual issuer gateway with GET /api/finance/native/series and the actual
+settlement API adapter/provider. No constructor performs I/O; selected-team admission and
+retirement stay in the owning readers. Settlement effects still follow the canonical
+unavailable context and no selector omission becomes an effect grant.
+
+The document reader now calls GET /api/finance/native/operation-ids/:operationId with the
+exact flat snapshot query. This is a new real operation-ID read endpoint, separate from
+key/action recovery. The service resolves the immutable operation in the selected ledger
+and uses only that operation action resource's current view permission. Missing operation
+identities refuse; a known operation outside the requested prefix returns the precise
+no_committed_receipt_in_snapshot observation. That observation never authorizes a new key.
+
+The series inventory is canonical and finite at 100 rows; a larger population refuses
+rather than claiming completeness. Artifacts, legal finalization and schedule composition
+remain independently withheld until their actual chain is verified. Added transport DB
+cases cover operation/key distinction, exact snapshot absence and independent issuer view.
+These additions have source checks only until the updated Maxis run executes them.

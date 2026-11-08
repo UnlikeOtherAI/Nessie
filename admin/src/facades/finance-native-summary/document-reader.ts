@@ -1,4 +1,4 @@
-import { ApiClientError, type ApiClient } from '@nessie/client-core'
+import { type ApiClient } from '@nessie/client-core'
 import { FINANCE_NATIVE_API_BASE, FinanceNativeTransportInventoryQuerySchema,
   FinanceNativeTransportSnapshotSchema, FinanceNativeTransportCapacityQuerySchema } from '@nessie/schemas/finance-native-transport'
 import { NativeDocumentKindSchema, type FinanceNativeDocumentsReader } from '../finance-native-documents/contracts'
@@ -17,8 +17,7 @@ export const createFinanceNativeDocumentsHttpReader = (api: ApiClient,
     + nativeSnapshotQuery(FinanceNativeTransportSnapshotSchema.parse(snapshot))),
   getSourceCapacity: input => api.post(FINANCE_NATIVE_API_BASE + '/allocations/query',
     FinanceNativeTransportCapacityQuerySchema.parse(input)),
-  // Owner 10 requests an operation id. The current recovery URL needs its original key AND action.
-  // These are different identities; never put an operation id in the key route or invent an absence receipt.
-  getOperation: input => operation ? operation(input)
-    : Promise.reject(new ApiClientError('Native operation-id reader unavailable', 'FINANCE_NATIVE_UNAVAILABLE', 503)),
+  getOperation: input => operation ? operation(input) : api.get(FINANCE_NATIVE_API_BASE
+    + '/operation-ids/' + encodeURIComponent(input.operationId) + '?'
+    + nativeSnapshotQuery(FinanceNativeTransportSnapshotSchema.parse(input.snapshot))),
 })
