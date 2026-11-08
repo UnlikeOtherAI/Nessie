@@ -30,9 +30,12 @@ retains the startup key privately, bounds exact byte chunks, awaits actual
 native write acknowledgements and requires positive service clearance.
 
 Root owns remaining compiler, dependency-lock, signed installation and synthetic
-journey qualification. In particular, Windows target-session handle inheritance,
-creation privileges, nested Job/parent semantics and mitigation compatibility
-must be established. Finite SYSTEM provider/history creation and original SDK
+journey qualification. Cross-session inherited stdio was removed: the updater
+starts a protected SYSTEM host in the user's session with no inherited handles,
+then the host creates the graph and companions within that session. The service
+registers its generation and independently clears its enclosing Job. Creation
+privileges, nested Job/parent semantics and mitigation compatibility still need
+installed verification. Finite SYSTEM provider/history creation and original SDK
 serialization correlation remain separate implementation work; generic stdin
 and the old same-user launch path remain denied. Source-link producer changes
 must arrive through an authorized parent merge, never a sibling merge.
