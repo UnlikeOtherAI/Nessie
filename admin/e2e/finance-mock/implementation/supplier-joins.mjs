@@ -55,7 +55,18 @@ try {
     })
     const capture = async state => {
       if (width === 1280) await page.getByRole('navigation', { name: 'Finance', exact: true }).waitFor()
-      await page.evaluate(() => document.fonts.ready)
+      if (width === 390 && ['picker-created-receipt-draft', 'receipt-explicit-defaults'].includes(state)) {
+        await page.locator('#finance-input_286').scrollIntoViewIfNeeded()
+      }
+      await page.evaluate(async () => {
+        const { whenStackSettled } = await import('/src/navigation/transition-state.ts')
+        await whenStackSettled()
+        await document.fonts.ready
+        await Promise.all(document.getAnimations().filter(animation => animation.playState === 'running'
+          && Number.isFinite(animation.effect?.getComputedTiming().endTime))
+          .map(animation => animation.finished.catch(() => undefined)))
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      })
       await page.screenshot({ path: resolve(output, `${state}-${width}.png`), animations: 'disabled' })
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, state)
       const snapshot = await data()
