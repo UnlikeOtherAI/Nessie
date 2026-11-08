@@ -1108,3 +1108,13 @@ original-request and keyed-spool correlation fixtures. Source-only authoring doe
 not satisfy either gate. The parent-integrated manual journey must exercise the
 existing Computer Sessions review, UOA step-up, protected native consent, capture,
 publication and per-caller catalog read, including cancellation and expiry.
+## T3 native execution enrollment
+
+The existing `test:t3-environment-authority` Turbo task on
+`@nessie/executor-manage` includes exact Ed25519 domain/byte/key fixtures and
+Postgres immutability, phase-order and revocation fixtures. Export an isolated
+migrated `DATABASE_URL`; migration `20261108010000_t3_execution_authority` and
+Prisma generation are prerequisites. Source-only worker checkpoints do not run
+this gate. The coordinator qualifies the integrated graph and the protected
+owner-dialog/UOA enrollment journey described in
+[native execution authority](../plans/2026-11-07-t3-coding-sessions/native-execution-authority.md).
