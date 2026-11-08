@@ -133,3 +133,20 @@ The cluster stopped normally.
 The separate integration-r2 candidate retains all prior guards and renames only
 those five PostgreSQL-truncated keys to the Prisma names. SHA-256: 7cb505769d84eb77bf48cba1c752a5f5a0a1560f5f9b855f1a2d56d2c89a79bd.
 Its execution and the setup gate remain pending.
+
+## Maxis SQL/setup run 19
+
+Revision: 5011289f5c5ec1d6f68556cb2ee4bc6f4b5db8cc. All nine revised candidates
+passed actual PostgreSQL execution and rollback, followed by atomic test-only
+installation. The post-candidate Prisma diff equals the pristine canonical baseline
+exactly; the five additional key-name differences are gone. The isolated database
+is clients_finance_native_5011289f5c5e_19. This is not canonical migration admission.
+
+The real Turbo setup gate ran 16 cases: 13 passed, three failed, zero skipped. Both
+first-setup namespace/reconciliation cases and the case-variant UUID actual-waiter
+case passed. The three failures were missing required actionContext.requestId in
+positive attribution/successor/sibling fixtures, before the intended assertions.
+The parent adds trace IDs to those fixtures and the same stale constructors in
+the upcoming fence, association and issue suites; no authority or production
+validation changes. Rerun remains required. Evidence: native-setup-19 under the
+exact revision on Maxis.

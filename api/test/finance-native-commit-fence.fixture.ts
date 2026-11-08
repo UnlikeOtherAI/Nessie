@@ -68,7 +68,7 @@ export const createFinanceNativeFenceFixture = async (asAgent = true) => {
     visibility: 'team', toolPolicy: { native_fence_probe: true } } })
   const source = AuthorizedActionContextSchema.parse({ actor: { actorType: asAgent ? 'agent' : 'user',
     actorId: asAgent ? agent.id : user.id }, tenant: { organizationId: org.id, teamId: team.id },
-  actionContext: { effectiveUserId: user.id, agentId: agent.id, threadId: thread.id, channelId: channel.id,
+  actionContext: { requestId: suffix, effectiveUserId: user.id, agentId: agent.id, threadId: thread.id, channelId: channel.id,
     toolId: 'native_fence_probe', uoaIdentity: { subject: user.uoaSub!, organizationId: org.externalOrgId!,
       teamId: team.externalTeamId!, tokenVersion: 1 } } })
   const human = await createFinanceHumanAuthority(db, source, [team.externalTeamId!])
@@ -120,7 +120,7 @@ export const createFinanceNativeLocalFenceFixture = async () => {
     organizationId: org.id, userId: user.id, role: 'member' } })
   const teamMember = await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: {} })
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
   const actor = await admitLocalFinanceHuman(db, source)
   await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: team.id, ...invoiceCreate,
     effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }] })
