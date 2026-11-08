@@ -220,10 +220,11 @@ with one standing-policy fixture lacking a canonical session index; declaration
 checks passed 105 of 108, missing the three original-contract build mappings;
 and vault create/card routes reached the real metadata lock but Prisma could
 not deserialize the selected PostgreSQL advisory-lock void result. V03 owns
-the narrow SQL-result and fixture corrections. The package-registration owner
-will map contracts, settings and relay to the existing generated
-`dist/types/index.d.ts`, `settings.d.ts` and `relay.d.ts` files. These corrections
-and their rerun gates are not yet passes.
+the narrow SQL-result and fixture corrections. Package checkpoint
+`22c6cba432253c13b99b00475999ec2894e70cd1` is now integrated: contracts, settings
+and relay map to the existing generated `dist/types/index.d.ts`, `settings.d.ts`
+and `relay.d.ts` files. The corrected declaration gate remains unrun; these
+corrections and their rerun gates are not yet passes.
 
 The next coherent engine tranche first closes the held qualification gates in
 the released primary lane, then registers the normal generated runtime/type
