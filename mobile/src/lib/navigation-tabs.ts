@@ -21,8 +21,7 @@ export const parseNavigationTabs = (value: unknown): TabDef[] | null => {
       && path === `/projects/${projectId}` ? TABS.find(tab => tab.key === 'projects') : undefined
     const template = builtin ?? project
     if (!template) return null
-    tabs.push({ ...template, ...(project ? { sfSymbol: 'arrow.up.forward.square' as const, materialIcon: 'shortcut' as const } : {}),
-      key: id as TabDef['key'], path, title })
+    tabs.push({ ...template, key: id as TabDef['key'], path, title })
     seen.add(id)
   }
   return seen.has('channels') ? tabs : null

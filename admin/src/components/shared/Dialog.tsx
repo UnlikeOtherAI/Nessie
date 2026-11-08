@@ -105,6 +105,7 @@ const closeButtonClass = [
   'admin-dialog-close flex h-7 w-7 shrink-0 items-center justify-center',
   'rounded text-[color:var(--tx3)]',
   'hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)]',
+  'disabled:cursor-wait disabled:opacity-50',
 ].join(' ')
 
 type DialogProps = {
@@ -117,9 +118,8 @@ type DialogProps = {
   blocking?: boolean
   /**
    * Refuses every close path the shell owns — scrim, Escape, and the close
-   * cross — while a submit is in flight. The cross keeps its enabled styling
-   * and tab stop, exactly as the pending-gated call sites rendered it; only the
-   * action is withheld.
+   * cross — while a submit is in flight. The cross is visibly disabled and
+   * leaves the tab order, so dismissing cannot be mistaken for cancellation.
    */
   dismissDisabled?: boolean
   description?: ReactNode
@@ -129,6 +129,9 @@ type DialogProps = {
   headerActions?: ReactNode
   /** A fixed action row below the scrolling body, for multi-step forms. */
   footer?: ReactNode
+  /** Optional tighter viewport cap; the shared safe-area limit still applies. */
+  maxHeight?: string
+  maxWidth?: string
   onClose: () => void
   open: boolean
   size?: DialogSize
@@ -143,6 +146,8 @@ export const Dialog = ({
   headerActions,
   footer,
   initialFocusRef,
+  maxHeight,
+  maxWidth,
   onClose,
   open,
   size = 'md',
@@ -181,7 +186,9 @@ export const Dialog = ({
           className="create-channel-panel"
           ref={overlay.panelRef}
           role="dialog"
-          style={{ ...PANEL_STYLE[size], ...(footer ? FOOTER_PANEL_STYLE : undefined) }}
+          style={{ ...PANEL_STYLE[size], ...(footer ? FOOTER_PANEL_STYLE : undefined),
+            ...(maxHeight ? { maxHeight: `min(${PANEL_MAX_HEIGHT}, ${maxHeight})` } : undefined),
+            ...(maxWidth ? { maxWidth } : undefined) }}
           tabIndex={-1}
         >
           <div className="create-channel-header shrink-0">
@@ -200,6 +207,7 @@ export const Dialog = ({
               <button
                 aria-label={t('close')}
                 className={closeButtonClass + (footer ? ' min-h-11 min-w-11' : '')}
+                disabled={dismissDisabled}
                 onClick={requestClose}
                 type="button"
               >

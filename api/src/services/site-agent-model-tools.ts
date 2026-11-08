@@ -2,13 +2,14 @@ import { z } from 'zod'
 import type { ProviderToolCall, ToolSchemaDescriptor } from '@nessie/runtime'
 import type { SiteAgentChatInput } from '@nessie/schemas'
 
+import { executableSiteAgentCapabilities } from './site-agent-capability-access.js'
+
 const FINISH = 'finish_turn'
 
 /** Names are invocation-local selectors, never authority supplied by a model. */
 export const buildSiteAgentModelTools = (input: SiteAgentChatInput, canTeach: boolean) => {
   const gestures = input.page.tools.filter((tool) => tool.name !== 'page_tool_execute')
-  const capabilities = input.page.capabilityStatus === 'ready'
-    && input.page.tools.some((tool) => tool.name === 'page_tool_execute') ? input.page.capabilities : []
+  const capabilities = executableSiteAgentCapabilities(input.page)
   const tools: ToolSchemaDescriptor[] = [
     ...gestures.map((tool) => ({ toolName: tool.name, description: tool.description, inputSchema: tool.inputSchema })),
     ...capabilities.map((tool, index) => ({ toolName: `native_${index}`,

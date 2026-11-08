@@ -6,6 +6,7 @@ import {
   isAgentCoreDocumentPage,
   isMarkdownAttachment,
   MARKDOWN_IMPORT_MAX_BYTES,
+  KnowledgeFileVersionConflictError,
 } from '@nessie/knowledge'
 import { z } from 'zod'
 
@@ -14,6 +15,7 @@ import { readStreamCapped } from '../lib/markdown.js'
 import { ZIP_LIST_MAX_BYTES, listZipEntries, readZipEntryText } from '../lib/zip.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { KnowledgeFileRowError, storeFileWithRollback } from '../services/knowledge-file-store.js'
+import { FileVersionPageNotFound, writeKnowledgeFileVersion } from '../services/knowledge-file-version.js'
 import {
   actorAuthorType,
   attachPageEnvelope,
@@ -24,7 +26,7 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
-import { enqueueKnowledgeExtract } from './knowledge-base-file-extract.js'
+import { enqueueKnowledgeExtract } from '../services/knowledge-file-extract.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
 import { registerKnowledgeBaseAttachmentRoutes } from './knowledge-base-attachments.js'
 import { registerKnowledgeStorageUsageRoutes } from './knowledge-storage-usage.js'
@@ -273,46 +275,22 @@ export const registerKnowledgeBaseFileRoutes = (
       ? Object.assign(Readable.from([markdownBuffer]), { truncated: false })
       : file.file
 
-    // `addFileVersion` returning null (the page vanished between the read
-    // above and now) is not a validation fault; it is wrapped so it reaches
-    // the 404 branch below instead of `sendKnowledgeMutationError`'s generic one.
-    class FileVersionPageNotFound extends Error {}
-
     let outcome
     try {
-      outcome = await storeFileWithRollback(
-        fileService,
-        {
-          attribution: attributionFromActorContext(actorContext),
-          organizationId: actorContext.tenant.organizationId,
-          uploaderId: actorContext.actor.actorId,
-          filename,
-          mime,
-          body,
-          scope: { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
-        },
-        async (attachmentId) => {
-          const version = await provider.addFileVersion({
-            organizationId: actorContext.tenant.organizationId,
-            pageId,
-            attachmentId,
-            authorId: actorContext.actor.actorId,
-            authorType: actorAuthorType(actorContext),
-            expectedLatestVersionId: expectedLatestVersionId.data,
-            ...(versionIntent ? { versionIntent } : {}),
-          })
-          if (!version) throw new FileVersionPageNotFound()
-          return version
-        },
-      )
+      outcome = await writeKnowledgeFileVersion({
+        actor: actorContext, body, fileService, filename, markdown: markdownUpload, mime,
+        page, prisma, provider, expectedLatestVersionId: expectedLatestVersionId.data,
+        onCleanupError: (error, attachmentId) => request.log.warn(
+          { err: error, releasedAttachmentId: attachmentId }, 'released file bytes stayed'),
+        ...(versionIntent ? { versionIntent } : {}),
+      })
     } catch (error) {
       if (error instanceof KnowledgeFileRowError) {
         if (error.cause instanceof FileVersionPageNotFound) {
           return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
         }
         if (
-          error.cause instanceof Error
-          && error.cause.message === 'The file changed after this Markdown editor opened'
+          error.cause instanceof KnowledgeFileVersionConflictError
         ) {
           return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', error.cause.message)
         }
@@ -330,25 +308,7 @@ export const registerKnowledgeBaseFileRoutes = (
       sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
       return reply
     }
-    const { attachmentId, row: { releasedAttachmentId, ...written } } = outcome
-    // Committed: bytes no version names any more — the replaced open version's,
-    // or this upload's own when it matched the page — leave through FileService.
-    if (releasedAttachmentId) {
-      await fileService.delete(releasedAttachmentId, actorContext.tenant.organizationId,
-        attributionFromActorContext(actorContext), undefined, { onlyUnreferenced: true })
-        .catch((error: unknown) => request.log.warn({ err: error, releasedAttachmentId }, 'released file bytes stayed'))
-    }
-    if (!markdownUpload && written.attachmentId === attachmentId) {
-      await enqueueKnowledgeExtract(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        pageId,
-        versionId: written.id,
-        attachmentId,
-        filename,
-        mime,
-      })
-    }
-    return reply.code(201).send(createApiResponse(written))
+    return reply.code(201).send(createApiResponse(outcome.row))
   })
 
   // ─── Download a specific version's file ───────────────────────────────────

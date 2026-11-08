@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:document-agents": "node --test --test-concurrency=1 --import tsx test/mcp-document-formats.test.ts test/mcp-document-writes.test.ts test/mcp-tool-scopes.test.ts test/knowledge-file-store.test.ts test/auth-rate-limit-routes.test.ts test/knowledge-package-routes.test.ts test/knowledge-inference-origin.test.ts test/site-agent-model-contract.test.ts test/site-agent-model-tools.test.ts",
+    "test:site-agent-tool-scopes": "node --test --import tsx test/site-agent-model-tools.test.ts test/site-agent-model-contract.test.ts",
     "test:site-agent-language": "node --test --import tsx test/site-agent-model-contract.test.ts",
     "test:build-declarations": "node --test --import tsx test/build-declaration-boundary.test.ts",
     "test:agent-mentions": "node --test --test-concurrency=1 --import tsx test/message-mentions.test.ts test/message-idempotency.test.ts test/org-wide-mentions-postgres.test.ts test/agent-invite-reply.test.ts",
@@ -170,6 +172,7 @@
     "test:tool-groups": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-evaluation-routes.test.ts test/tool-group-evaluation-custody.test.ts test/tool-group-evaluation-postgres.test.ts test/inference-model-test.test.ts test/tool-group-evaluation-campaigns.test.ts test/runtime-source-revision.test.ts test/tool-group-usage-evidence.test.ts test/tool-group-usage-reconciliation.test.ts test/tool-group-usage-evidence-postgres.test.ts test/tool-group-evaluation-security.test.ts test/tool-group-evaluation-suites.test.ts test/tool-group-ledger-receipt-reader.test.ts test/tool-group-campaign-funding.test.ts",
     "test:tool-group-recovery": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation-recovery-postgres.test.ts test/tool-group-evaluation-recovery-evidence-postgres.test.ts test/tool-group-evaluation-retention-postgres.test.ts test/tool-group-campaign-funding-postgres.test.ts",
     "test:team-rename": "node --test --test-concurrency=1 --import tsx test/workspace-rename-uoa.test.ts test/project-team-rename-uoa.test.ts",
+    "test:team-archive": "node --test --test-concurrency=1 --import tsx test/team-archive.test.ts test/workspace-rename-uoa.test.ts",
     "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/deepcrm-enablement-postgres.test.ts test/deepcrm-announce-postgres.test.ts test/comms-customer-entitlement-db.test.ts test/comms-customer-import-signin-db.test.ts",
     "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx test/crm-record-watch-db.test.ts",
     "test:thread-stream": "node --test --test-concurrency=1 --import tsx test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts test/realtime-delivery-revocation.test.ts",

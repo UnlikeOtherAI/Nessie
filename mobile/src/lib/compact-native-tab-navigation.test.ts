@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { iphoneTabNavigationState } from './iphone-tab-navigation'
+import { compactNativeTabNavigationState } from './compact-native-tab-navigation'
 import type { NativeTabNavigationState } from './native-shell-layout'
 
 const state: NativeTabNavigationState = {
@@ -17,7 +17,7 @@ const state: NativeTabNavigationState = {
 }
 
 test('iPhone keeps Clients direct and aggregates overflow attention on native More', () => {
-  const iphone = iphoneTabNavigationState(state, 'More')
+  const iphone = compactNativeTabNavigationState(state, 'More')
   assert.deepEqual(iphone.routes.map((route) => route.key), [
     'channels', 'comms', 'projects', 'knowledge', 'more',
   ])
@@ -28,6 +28,6 @@ test('iPhone keeps Clients direct and aggregates overflow attention on native Mo
 })
 
 test('Admin and Search select More without changing their shared destination indices', () => {
-  assert.equal(iphoneTabNavigationState({ ...state, index: 4 }, 'More').index, 4)
-  assert.equal(iphoneTabNavigationState({ ...state, index: 5 }, 'More').index, 4)
+  assert.equal(compactNativeTabNavigationState({ ...state, index: 4 }, 'More').index, 4)
+  assert.equal(compactNativeTabNavigationState({ ...state, index: 5 }, 'More').index, 4)
 })

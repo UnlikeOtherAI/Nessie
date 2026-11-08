@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { isReactNativeWebView } from '../../src/lib/native-shell'
 import type { ChannelsMenuInput } from '../../src/layouts/admin-shell/channels-menu/input'
 
 /** A complete shell input for the real Channels row builder in this fixture. */
 export const useFixtureMenuInput = (): ChannelsMenuInput => {
+  const touch = isReactNativeWebView()
   const { t: agents } = useTranslation('agents')
   const { t: common } = useTranslation('common')
   const { t: conversations } = useTranslation('agentConversations')
@@ -19,13 +21,13 @@ export const useFixtureMenuInput = (): ChannelsMenuInput => {
     onOpenProjectSettings: () => undefined, onToggleStar: () => undefined,
     pathname: '/channels/local-chat', personalAssistantAgent: null,
     personalAssistantBootstrapping: false, personalAssistantUnreadCount: 0,
-    picture: 20, navigationStyle: 'classic', selectedThreadId: null,
+    picture: touch ? 22 : 20, navigationStyle: 'classic', selectedThreadId: null,
     sidebarAgentDms: [], sidebarGroupDms: [], sidebarPeople: [],
     sidebarProductAssistants: [], standaloneChannels: [],
     starredAgentIds: new Set(), starredChannelIds: new Set(),
     starredProjectIds: new Set(), starredUserIds: new Set(),
     t: { agents, common, conversations, shell }, teamIdByProjectId: new Map(),
-    threadsUnreadCount: 0, token: null, touch: false, unreadCountByChannelId: new Map(),
+    threadsUnreadCount: 0, token: null, touch, unreadCountByChannelId: new Map(),
     unreadDirectMessageCount: 0, visibleSidebarProjects: [], visibleStarredEntries: [],
   }
 }

@@ -97,6 +97,14 @@ export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) 
     result = await action('workbook_select', { observation: observed.observation, sheet: 1 })
     assert.equal(result.value.status, 'selected')
     assert.equal(await page.evaluate(() => window.__workbookSiteAgentFixture.selection().sheet), 1)
+    const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
+    observed = await observe({ range: 'A1:A25' })
+    result = await action('workbook_write', { observation: observed.observation, range: 'A1:A25',
+      values: primes.map(value => [String(value)]) })
+    assert.equal(result.value.status, 'applied_locally', JSON.stringify(result))
+    assert.deepEqual(await page.evaluate(() => Array.from({ length: 25 }, (_, index) =>
+      Number(window.__workbookSiteAgentFixture.read(index + 1, 1, 1)))), primes)
+    await screenshot('primes-1-to-100')
     observed = await observe()
     result = await action('workbook_select', { observation: observed.observation, sheet: 2 })
     assert.equal(result.value.reason, 'workbook_sheet_not_visible')

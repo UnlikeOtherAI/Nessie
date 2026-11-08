@@ -198,12 +198,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `admin/src/components/primitives/icons`: `<Icon name="…" />` over one
   registry of names (`registry.ts`), drawn from lucide. A caller names the
   mark and one of four sizes (10, 14, 16 or 20px), never a drawing, a pixel
-  size or a stroke; the library draws every mark with a 1.2px line on screen,
+  size or a stroke; the library draws navigation marks with a 1.2px line on screen,
   which is the 1.8 stroke above at 16px. A mark shared by many places keeps
   the plain word for what it shows; one that belongs to a destination is
   named for it. A mark lucide lacks is drawn on the same grid with
   `createLucideIcon` and registered like any other. Brand and provider marks
-  are identity and stay outside. The library is enforced by directory —
+  are identity and stay outside. A shortcut's corner arrow uses the library's
+  6px `badge` size with a 0.875px line, matching its native raster image.
+  The library is enforced by directory —
   `components/primitives`, `components/shared` and `layouts/admin-shell` — by
   `admin/test/icon-library.test.ts`, whose list of files still drawing their
   own marks only shrinks; the rest of the admin still imports lucide and

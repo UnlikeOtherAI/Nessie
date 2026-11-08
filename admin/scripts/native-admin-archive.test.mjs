@@ -21,8 +21,10 @@ test('archive survives replacement containers, concurrent publication and a conf
       const path = join(root, name)
       await mkdir(join(path, 'objects'), { recursive: true })
       await mkdir(join(path, 'manifests'), { recursive: true })
+      await mkdir(join(path, 'notes'), { recursive: true })
       for (const [name, bytes] of Object.entries(objects)) await writeFile(join(path, 'objects', name), bytes)
       await writeFile(join(path, 'manifests', `${name}.json`), JSON.stringify(Object.keys(objects)))
+      await writeFile(join(path, 'notes', `${name}.json`), JSON.stringify({ version: name, months: [] }))
       return path
     }
     const publish = (seed) => execute(shell, [shellPath(script)], { env: { ...process.env,
@@ -34,11 +36,12 @@ test('archive survives replacement containers, concurrent publication and a conf
     await Promise.all([publish(b), publish(b)])
     assert.deepEqual((await readdir(join(archive, 'objects'))).sort(), ['a.js', 'b.js', 'shared.js'])
     assert.deepEqual((await readdir(join(archive, 'manifests'))).sort(), ['a.json', 'b.json'])
+    assert.deepEqual((await readdir(join(archive, 'notes'))).sort(), ['a.json', 'b.json'])
     assert.equal(await readFile(join(archive, 'objects/a.js'), 'utf8'), 'first release')
     const conflict = await seed('conflict', { 'shared.js': 'changed immutable object' })
     await assert.rejects(publish(conflict), /immutable admin release file/)
     assert.equal(await readFile(join(archive, 'objects/shared.js'), 'utf8'), 'shared')
     assert.deepEqual((await readdir(join(archive, 'manifests'))).sort(), ['a.json', 'b.json'])
-    assert.deepEqual((await readdir(archive)).sort(), ['manifests', 'objects'])
+    assert.deepEqual((await readdir(archive)).sort(), ['manifests', 'notes', 'objects'])
   } finally { await rm(root, { recursive: true, force: true }) }
 })

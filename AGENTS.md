@@ -4,8 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
-Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
-for all copy and composition.
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 
 ## Rule zero — a capability is not done until a person can reach it
 
@@ -63,8 +62,7 @@ Navigation, overlays and Back use one framework, including Admin's Agents tabs
 and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
 Finance and Dev superuser rollout flags and their focused checks follow [navigation](docs/navigation/overview.md#superuser-section-rollout).
-Route composition/action and browser-prerequisite gates run with
-`pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
+Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
 redirects use `useRedirect`, as defined in the navigation guide.
 
 Screen bars share the `@nessie/screen-bar` descriptor across web and native
@@ -72,9 +70,9 @@ renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 Tablet native chrome, the compatible Android Gradle pin and local-only simulator/HTTP fixture follow [tablet navigation verification](docs/testing/tablet-sidebar-navigation.md).
 Appearance must resolve before screen data and first content paint; focused recovery and native avatar checks follow [startup appearance](docs/testing/startup-appearance.md).
-Appearance tabs, personal per-team section ordering, project shortcuts and native tab publication follow [Appearance navigation](docs/testing/appearance-navigation.md).
+Appearance tabs, personal team navigation and native tab publication follow [Appearance navigation](docs/testing/appearance-navigation.md); the General switch and project pictures follow [project shortcuts](docs/testing/project-shortcuts.md).
 
-Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export). All document formats expose WebMCP and MCP editing through [document agent editing](docs/standards/document-agent-editing.md).
 
 ## Workflow
 
@@ -118,7 +116,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
-- Private Git dependency credentials and production-image preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies).
+- Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
@@ -147,6 +145,8 @@ before changing a port, a resolver or a dev script.
 
 ## Build (production / CI)
 
+- Admin releases use [SemVer](docs/standards/admin-releases.md); every PR adds an immutable English entry under the [release notes standard](docs/standards/release-notes.md), which covers the required CI gate, archive and future grouped releases.
+
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
 - macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
@@ -163,7 +163,7 @@ before changing a port, a resolver or a dev script.
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
   its workspace dependencies, and prepares the packaged runtime before Tauri
   builds; keep that ordering aligned with the Windows desktop workflow.
-- Everything else — backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
+- Everything else — workspace patches in filtered Docker contexts, backend document-reader ABI and smoke checks, desktop and App Store bundles, signing, lint-gated root
   builds, Prisma generation ordering, migration immutability:
   [docs/standards/build-and-release.md](docs/standards/build-and-release.md). Native wrappers retain accepted admin releases with explicit Update/Cancel; follow [native admin caching](docs/standards/native-admin-cache.md).
 
@@ -240,11 +240,11 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 ## Verification
 
 The per-feature focused Turbo gates and headless journeys are catalogued in
-[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
+[docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.
 
-Project archive permissions, retained datasets and focused checks follow [project archives](docs/testing/project-archives.md).
+Project archive permissions and retained datasets follow [project archives](docs/testing/project-archives.md); shared UOA team archive, held deletion, billing and signed-out recovery follow [team archives](docs/testing/team-archives.md).
 
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
@@ -446,7 +446,7 @@ when one changes, the same turn updates it, not this section.
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
-  [connecting MCP clients](docs/connecting-mcp-clients.md), including selected-team ticket assignment; board-card page MCP and WebMCP checks follow [card tool coverage](docs/testing/card-tools.md). The directory
+  [connecting MCP clients](docs/connecting-mcp-clients.md), including selected-team ticket assignment; board-card page MCP and WebMCP checks, including truncated-page scope boundaries, follow [card tool coverage](docs/testing/card-tools.md). The directory
   listings are [MCP directory submissions](docs/mcp-directory-submissions.md).
 - **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
@@ -945,4 +945,4 @@ recovery and current acceptance gaps follow
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
 Saved DeepCRM event watches and their checks follow [record watches](docs/standards/crm-record-watches.md) and [watch verification](docs/testing/crm-record-watches.md).
 
-Live computer readings, native history and human session input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).
+Live computer readings, account pooling, the three layouts and the separate Failing CI page follow [the dashboard guide](docs/testing/computer-dashboard.md); native history and input follow [the computer data contract](executor/docs/computer-data.md) and [focused checks](docs/testing/focused-gates.md#live-computers-and-conversations).

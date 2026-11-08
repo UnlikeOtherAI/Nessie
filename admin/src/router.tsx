@@ -1,4 +1,5 @@
 import { createClientsRoutes } from './router-clients-routes'
+import { createPublicRoutes } from './router-public-routes'
 import { Suspense, type ComponentType, type ReactElement } from 'react'
 import { createBrowserRouter, useLocation } from 'react-router-dom'
 import { resolveRootLandingPath } from './facades/billing/checkout-return'
@@ -33,8 +34,6 @@ import {
   SiteAgentsPage,
   NewSiteAgentPage,
   SiteAgentDetailPage,
-  SiteAgentEmbedPage,
-  SiteAgentSignInPage,
   AlertsPage,
   AnnouncementsPage,
   AppDetailPage,
@@ -51,14 +50,12 @@ import {
   CompanyConnectionsPage,
   ComputersPage,
   ConnectedMailPage,
-  NewsletterSubscribePage,
-  ContactFormPublicPage,
-  NewsletterUnsubscribePage,
   ConnectionsPage,
-  DocumentWindowPage,
   ComputerDetailPage,
   DevComputerPage,
   DevHomePage,
+  DevDashboardPage,
+  DevCiPage,
   FinancePage,
   DevSessionPage,
   ExecutorSessionPage,
@@ -96,6 +93,7 @@ import {
   SecretsPage,
   SecurityPage,
   SessionDebugPage,
+  TeamDangerPage,
   SettingsProfilePage,
   StatusDetailPage,
   StatusesPage,
@@ -184,42 +182,9 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     path: '/login',
     element: <LoginRoute />,
   },
-  { path: '/site-agent/embed/:publicId', element: lazyElement(SiteAgentEmbedPage, 'detail') },
-  { path: '/site-agent/sign-in/:publicId', element: lazyElement(SiteAgentSignInPage, 'detail') },
+  ...createPublicRoutes(lazyElement),
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
-  {
-    // A document in a window of its own: the desktop shell's double-tap
-    // (lib/document-window.ts) points a new window here, and the route is
-    // deliberately *outside* `AdminShellLayout` — a window holding one
-    // document has no sidebar, no rail and no tab bar to render.
-    path: '/documents/:spaceId/:pageId',
-    element: lazyElement(DocumentWindowPage, 'detail'),
-  },
-  {
-    // The page a newsletter's Unsubscribe link opens: a recipient, not a
-    // signed-in person, so it stands outside the shell like a document window.
-    path: '/newsletter/unsubscribe/:token',
-    element: lazyElement(NewsletterUnsubscribePage, 'detail'),
-  },
-  {
-    // The hosted signup form a team shares as a link, and the pages its
-    // confirmation flow lands on: a visitor, not a signed-in person.
-    path: '/newsletter/subscribe/:formId',
-    element: lazyElement(NewsletterSubscribePage, 'detail'),
-  },
-  {
-    path: '/newsletter/subscribe/:formId/:outcome',
-    element: lazyElement(NewsletterSubscribePage, 'detail'),
-  },
-  {
-    path: '/contact/:formId',
-    element: lazyElement(ContactFormPublicPage, 'detail'),
-  },
-  {
-    path: '/contact/:formId/:outcome',
-    element: lazyElement(ContactFormPublicPage, 'detail'),
-  },
   {
     element: <AdminShellLayout />,
     children: [
@@ -280,6 +245,8 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/finance', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/:screen', element: lazyElement(FinancePage, 'detail') },
       { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
+      { path: '/dev/failing-ci', element: lazyElement(DevCiPage, 'detail') },
+      { path: '/dev/dashboard', element: lazyElement(DevDashboardPage, 'detail') },
       { path: '/dev', element: lazyElement(DevHomePage, 'list') },
       { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       {
@@ -458,6 +425,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       },
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list') },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail') },
+      { path: '/admin/advanced/danger', element: lazyElement(TeamDangerPage, 'detail') },
 
       // Personal settings reuse the same pages within the Admin sidebar.
       { path: '/admin/personal/profile', element: lazyElement(SettingsProfilePage, 'detail') },
