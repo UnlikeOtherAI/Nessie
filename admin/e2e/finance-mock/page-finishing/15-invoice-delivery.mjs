@@ -53,9 +53,11 @@ try {
         await (await import('/src/navigation/transition-state.ts')).whenStackSettled()
       })
     }
-    const start = async id => {
+    const start = async (id, assistant = false) => {
       await createCasePage()
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${id ? `screen=${id}` : 'entry=menu'}`, { waitUntil: 'domcontentloaded' })
+      const entry = id ? `screen=${id}` : 'entry=menu'
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?${entry}${assistant ? '&assistant=1' : ''}`,
+        { waitUntil: 'domcontentloaded' })
       if (!id) return
       await page.locator('[data-finance-screen]').first().waitFor()
       // Fixture setup uses the real reducer, without changing product routes or adding state selectors.
