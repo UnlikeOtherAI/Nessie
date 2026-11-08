@@ -13,6 +13,8 @@ import { projectIntakeRule } from './intake-rules'
 import { projectCollectionControls } from './collection-presentation'
 import { projectCollectionTags } from './collection-tags'
 import { projectHomeRecord } from './home-projection'
+import { projectCashHandoff } from './cash-handoff-presentation'
+import { projectCashIntegrity } from './cash-integrity-presentation'
 
 export const projectFinanceRecords = (source: MockScreen, id: string, session: FinanceSession,
   screens: Record<string, MockScreen> = {}): MockScreen => {
@@ -25,5 +27,6 @@ export const projectFinanceRecords = (source: MockScreen, id: string, session: F
   screen = projectIntakeRule(screen, id, session)
   screen = projectReceiptSources(projectReceiptIntake(screen, id, session), id, session, screens)
   screen = projectCollectionTags(projectCollectionControls(screen, id, session), id, session)
-  return projectHomeRecord(screen, id, session, screens)
+  screen = projectHomeRecord(screen, id, session, screens)
+  return projectCashIntegrity(projectCashHandoff(screen, id, session), id, session)
 }

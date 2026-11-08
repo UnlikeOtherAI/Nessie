@@ -1,4 +1,5 @@
-import { financeAccounts, financeMovement } from './ledger-model'
+import { financeAccounts, financeMovement, ledgerMinor } from './ledger-model'
+import { allocationCashValid, paymentAllocationId } from './cash-allocation-policy'
 import { additionalLedgerMovement } from './ledger-record'
 import { minorUnits, movementAllocationBalance, validDate, settlements, selectInvoice, updateBusiness,
   type SettlementDraft,
@@ -11,26 +12,33 @@ const forms: Record<string, Form> = {
   payment_new_013: { recordId: 'inv013', fields: ['input_2770', 'input_2771', 'select_2772'], amount: '300.00' },
   payment_new_015: { recordId: 'inv015', fields: ['input_1765', 'input_1766', 'select_1767'], amount: '600.00' },
   supplier_pay_new: { recordId: 'sp224', fields: ['input_2060', 'input_2061', 'select_2062'], amount: '140.00' },
-  customer_refund: { recordId: 'inv014', fields: ['input_2426', 'input_2427', 'select_2428'], amount: '450.00', kind: 'refund' },
+  customer_refund: { recordId: 'inv014', fields: ['input_2426', 'input_2427', 'select_2428'], amount: '450.00',
+    kind: 'refund' },
 }
 const amountFor = (session: FinanceSession, form: Form): string => {
   const balance = settlements(session, form.recordId)
   return ((form.kind === 'refund' ? balance.refundable : balance.due) / 100).toFixed(2)
 }
+const defaultAccount = (session: FinanceSession, currency: string) =>
+  financeAccounts(session).find(item => !item.archived && item.currency === currency)
 export const settlementFieldValues = (screen: string, session: FinanceSession): Record<string, string> => {
   const form = forms[screen]
+  const currency = form?.recordId === 'inv015' ? selectInvoice(session, 'inv015').currency : 'GBP'
+  const account = defaultAccount(session, currency)
   return form ? { [form.fields[0]]: amountFor(session, form), [form.fields[1]]: '2026-11-04',
-    [form.fields[2]]: `Main account · ${form.recordId === 'inv015' ? selectInvoice(session, 'inv015').currency : 'GBP'}` } : {}
+    [form.fields[2]]: account ? `${account.name} · ${currency}` : '' } : {}
 }
 const prepare = (session: FinanceSession, screen: string): SettlementDraft => {
   const form = forms[screen]!
   const prefix = `new-${screen}-`
   const index = Object.keys(session.records.business.allocations).filter(key => key.startsWith(prefix)).length + 1
   const currency = form.recordId === 'inv015' ? selectInvoice(session, 'inv015').currency : 'GBP'
+  const option = financeField(session, screen, form.fields[2], settlementFieldValues(screen, session)[form.fields[2]])
+  const account = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === option)
   return { id: `${prefix}${index}`, recordId: form.recordId,
     amount: financeField(session, screen, form.fields[0], amountFor(session, form)),
     date: financeField(session, screen, form.fields[1], '2026-11-04'),
-    account: financeField(session, screen, form.fields[2], `Main account · ${currency}`).split(' · ')[0]!,
+    account: account?.name ?? '', accountId: account?.id,
     currency, kind: form.kind ?? 'payment' }
 }
 
@@ -39,8 +47,11 @@ export const validateSettlement = (session: FinanceSession, draft: SettlementDra
   const allocated = minorUnits(draft.allocation ?? draft.amount)
   const record = draft.recordId === 'sp224' ? undefined : selectInvoice(session, draft.recordId)
   if (!amount || !allocated || !validDate(draft.date)) return 'settlement'
-  const account = financeAccounts(session).find(item => item.name === draft.account && item.currency === draft.currency)
-  if (!account || account.archived || record && record.currency !== draft.currency) return 'account'
+  const account = financeAccounts(session).find(item => (draft.accountId
+    ? item.id === draft.accountId : item.name === draft.account)
+    && item.currency === draft.currency)
+  if (!account || account.archived && !draft.movementId || record
+    && record.currency !== draft.currency) return 'account'
   if (record && (record.deleted || record.status !== 'issued')) return 'settlement'
   const balance = settlements(session, draft.recordId)
   const available = draft.kind === 'refund' ? balance.refundable : balance.due
@@ -53,7 +64,8 @@ export const validateSettlement = (session: FinanceSession, draft: SettlementDra
     }
     const used = Object.values(session.records.business.allocations).filter(item => item.linked
       && item.movementId === draft.movementId && item.id !== draft.id).reduce((sum, item) => sum + item.amount, 0)
-    if (used + allocated > Math.abs(Number(movement.amount) * 100)) return 'settlement'
+    const capacity = ledgerMinor(movement.amount, movement.currency)
+    if (capacity === undefined || used + allocated > Math.abs(capacity)) return 'settlement'
   }
   return undefined
 }
@@ -109,18 +121,21 @@ export const commitSettlement = (session: FinanceSession, draft: SettlementDraft
       .find(item => item.name === draft.account && item.currency === draft.currency)!.id,
     kind: draft.kind === 'refund' ? 'refund' : draft.recordId === 'sp224' ? 'expense' : 'income',
   })
+  if (!financeMovement(session, movementId)) return updateBusiness(session, { error: 'settlement' })
   const allocation: Allocation = { id: draft.id, recordId: draft.recordId, movementId,
     amount: minorUnits(draft.allocation ?? draft.amount)!, kind: draft.kind, linked: true }
   return updateBusiness(session, { allocations: { ...b.allocations, [draft.id]: allocation },
-    selectedAllocation: draft.id, settlement: draft, error: undefined,
+    selectedAllocation: draft.id, settlement: structuredClone(draft), error: undefined,
     ...record ? { invoices: { ...b.invoices, [record.id]: { ...record, history: [...record.history,
-      `${draft.kind === 'refund' ? 'Refund' : 'Payment'} · ${draft.amount} ${draft.currency} · ${draft.date} · ${movementId}`] } } } : {},
+      `${draft.kind === 'refund' ? 'Refund'
+    : 'Payment'} · ${draft.amount} ${draft.currency} · ${draft.date} · ${movementId}`] } } } : {},
   })
 }
 
 const existingDraft = (session: FinanceSession, recordId: SettlementDraft['recordId'], movementId: string,
-  kind: SettlementDraft['kind'] = 'payment'): SettlementDraft => {
-  const movement = financeMovement(session, movementId)!
+  kind: SettlementDraft['kind'] = 'payment'): SettlementDraft | undefined => {
+  const movement = financeMovement(session, movementId)
+  if (!movement) return undefined
   const balance = settlements(session, recordId)
   const available = movementAllocationBalance(session, movementId).unallocated
   const allocation = Math.min(available, kind === 'refund' ? balance.refundable : balance.due)
@@ -129,7 +144,8 @@ const existingDraft = (session: FinanceSession, recordId: SettlementDraft['recor
     : `${base}-${recordId}-${Object.keys(session.records.business.allocations).filter(key => key.startsWith(base)).length}`
   return { id, recordId, movementId, kind,
     amount: Math.abs(Number(movement.amount)).toFixed(2), date: movement.date,
-    allocation: (allocation / 100).toFixed(2), account: movement.account, currency: movement.currency }
+    allocation: (allocation / 100).toFixed(2), account: movement.account, accountId: movement.accountId,
+    currency: movement.currency }
 }
 export const reduceBusinessSettlement = (command: FinanceCommand, transition: FinanceTransition): FinanceTransition => {
   let { session, destination } = transition
@@ -142,6 +158,7 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
   }
   if (destination && destination !== screen && candidates[destination]) {
     const draft = existingDraft(session, ...candidates[destination]!)
+    if (!draft) return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
     const error = validateSettlement(session, draft)
     return { session: updateBusiness(session, { settlement: draft, error }), destination: error ? screen : destination }
   }
@@ -156,7 +173,9 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
     const index = Object.keys(b.allocations).filter(key => key.startsWith('variant-payment-')).length + 1
     const draft: SettlementDraft = { id: `variant-payment-${index}`, recordId: 'inv015',
       amount: (settlements(session, 'inv015').due / 100).toFixed(2), date: '2026-11-04',
-      account: 'Main account', currency: record.currency, kind: 'payment' }
+      account: defaultAccount(session, record.currency)?.name ?? '', accountId: defaultAccount(session,
+    record.currency)?.id,
+      currency: record.currency, kind: 'payment' }
     const error = validateSettlement(session, draft)
     return { session: updateBusiness(session, { settlement: draft, error }), destination: error ? screen : destination }
   }
@@ -179,9 +198,12 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
     const [recordId, movementId] = existing[nodeId]!
     draft = b.settlement?.movementId === movementId && b.settlement.recordId === recordId
       ? b.settlement : existingDraft(session, ...existing[nodeId]!)
+    if (!draft) return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
   }
   if (nodeId === 'button_3280') {
-    draft = { ...existingDraft(session, 'inv014', 'oak014-overage'),
+    const candidate = existingDraft(session, 'inv014', 'oak014-overage')
+    if (!candidate) return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
+    draft = { ...candidate,
       allocation: financeField(session, screen, 'input_3278', (settlements(session, 'inv014').due / 100).toFixed(2)) }
     const error = validateSettlement(session, draft)
     return { session: updateBusiness(session, { settlement: draft, error }), destination: error ? screen : destination }
@@ -196,15 +218,15 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
   }
   if (nodeId === 'button_3306') draft = b.settlement?.id === 'new-full-refund' ? b.settlement : {
     id: 'new-full-refund', recordId: 'inv014', amount: (settlements(session, 'inv014').refundable / 100).toFixed(2),
-    date: '2026-11-04', account: 'Main account', currency: 'GBP', kind: 'refund',
+    date: '2026-11-04', account: defaultAccount(session, 'GBP')?.name ?? '',
+    accountId: defaultAccount(session, 'GBP')?.id, currency: 'GBP', kind: 'refund',
   }
   if (draft) {
     session = commitSettlement(session, draft)
     if (session.records.business.error) destination = screen
   }
   if (nodeId?.startsWith('finance-unlink-') || nodeId?.startsWith('finance-relink-')) {
-    const id = b.selectedAllocation ?? (screen === 'supplier_payment' || screen === 'power_payment'
-      ? 'sp224-original' : 'inv014-original')
+    const id = paymentAllocationId(session, screen)
     const allocation = b.allocations[id]
     if (allocation) {
       const linked = nodeId.startsWith('finance-relink-')
@@ -212,8 +234,13 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
       if (!linked && !canUnlink(session, allocation)) {
         return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
       }
-      if (linked && allocation.amount > (allocation.kind === 'refund' ? settlements(session, allocation.recordId).refundable
-        : settlements(session, allocation.recordId).due)) {
+      if (linked && !allocationCashValid(session, allocation)) {
+        return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
+      }
+      const balance = settlements(session, allocation.recordId)
+      const available = allocation.recordId === 'cn1082' ? balance.total - balance.refunded
+        : allocation.kind === 'refund' ? balance.refundable : balance.due
+      if (linked && allocation.amount > available) {
         return { session: updateBusiness(session, { error: 'settlement' }), destination: screen }
       }
       session = updateBusiness(session, { allocations: { ...b.allocations, [id]: { ...allocation, linked } },
@@ -221,12 +248,13 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
       if (allocation.recordId.startsWith('inv') && linked !== allocation.linked) {
         const record = selectInvoice(session, allocation.recordId as InvoiceId)
         session = updateBusiness(session, { invoices: { ...session.records.business.invoices,
-          [record.id]: { ...record, history: [...record.history, `${linked ? 'Linked' : 'Unlinked'} allocation · ${id}`] } } })
+          [record.id]: { ...record, history: [...record.history, `${linked
+    ? 'Linked' : 'Unlinked'} allocation · ${id}`] } } })
       }
     }
   }
   if (nodeId === 'finance-reallocate-payment') {
-    const id = b.selectedAllocation ?? 'inv014-original'
+    const id = paymentAllocationId(session, screen)
     session = reallocateBusinessPayment(session, id,
       financeField(session, screen, 'business-allocation-target', String(b.allocations[id]?.recordId)) as InvoiceId,
       financeField(session, screen, 'business-allocation-amount', ((b.allocations[id]?.amount ?? 0) / 100).toFixed(2)))
@@ -235,8 +263,14 @@ export const reduceBusinessSettlement = (command: FinanceCommand, transition: Fi
     && !['payment_review_013', 'supplier_pay_new_confirm'].includes(screen)) {
     session = updateBusiness(session, { settlement: undefined, error: undefined })
   }
-  if (nodeId === 'button_704') session = updateBusiness(session, { allocations: { ...b.allocations,
-    'office-refund-link': { id: 'office-refund-link', recordId: 'cn1082', movementId: 'office-refund',
-      amount: 1200, kind: 'refund', linked: true } } })
+  if (nodeId === 'button_704') {
+    const allocation: Allocation = { id: 'office-refund-link', recordId: 'cn1082', movementId: 'office-refund',
+      amount: 1200, kind: 'refund', linked: Boolean(b.allocations['office-refund-link']?.linked) }
+    if (!allocationCashValid(session, allocation)) return {
+      session: updateBusiness(session, { error: 'settlement' }), destination: screen,
+    }
+    session = updateBusiness(session, { allocations: { ...b.allocations,
+      [allocation.id]: { ...allocation, linked: true } }, error: undefined })
+  }
   return { session, destination }
 }

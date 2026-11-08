@@ -107,7 +107,9 @@
     "split": "The category amounts must add up to the transaction total.",
     "difference": "The statement balance and matched balance must agree before finishing.",
     "review": "Review this record before recording it.",
-    "mapping": "The selected mapping does not match the available source columns."
+    "mapping": "The selected mapping does not match the available source columns.",
+    "allocations": "Unlink or reduce the allocations before reducing or deleting this cash entry. Retained corrections must be changed through a new dated correction.",
+    "correction": "Enter a valid later date, a different non-negative total and a reason. The original expense must still exist on an active account."
   },
   "ledgerControls": {
     "reviewCardPayment": "Review card payment",
@@ -266,5 +268,23 @@
     "total": "Total in original currency",
     "currency": "Original currency",
     "category": "Category"
+  },
+  "cashJoins": {
+    "cancelTask": "Cancel transaction task",
+    "reviewAllocation": "Review allocation for {{record}}",
+    "editCash": "Edit cash entry",
+    "deleteCash": "Delete cash entry",
+    "anotherCorrection": "Record another correction",
+    "reviewCorrection": "Review cash correction",
+    "evidenceDifference": "Receipt changes do not change cash. Review a dated correction if the cash amount also needs to change.",
+    "createTransaction": "Create transaction",
+    "chooseTransaction": "Choose existing transaction",
+    "manageEvidence": "Manage receipt evidence",
+    "refundType": "Expense refund",
+    "correctionHelp": "Review the difference before recording it. The original expense and its completed statement stay unchanged.",
+    "originalEntry": "View original cash entry",
+    "unlinkEvidence": "Unlink receipt from {{name}}",
+    "unlinkAllocation": "Remove refund allocation",
+    "relinkAllocation": "Restore refund allocation"
   }
 }

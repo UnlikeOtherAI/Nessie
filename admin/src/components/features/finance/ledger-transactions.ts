@@ -3,6 +3,8 @@ import { financeField, type FinanceCommand, type FinanceSession,
 import { financeAccount, financeAccounts, financeMovement, ledgerAmount, ledgerMinor, ledgerDate,
   updateLedger, commitLedgerMovement, ledgerFailure, ledgerDraftId, finishLedgerDraft, clearLedgerFields } from './ledger-model'
 import { ledgerDetailRoute, ledgerMovementForScreen } from './ledger-identity'
+import { cashMutationBlocked } from './cash-allocation-policy'
+import { currencyCode, getReceipt } from './receipt-model'
 
 export const ledgerAccountOption = (session: FinanceSession, id: string): string => {
   const account = financeAccount(session, id)
@@ -57,7 +59,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     if (!account) return ledgerFailure(session, screen, 'account')
     const amount = positive(field(session, screen, 'input_621', '120.00'), account.currency)
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
-    const income = field(session, screen, 'select_617', 'Expense') === 'Income'
+    const income = ['Income', 'Refund'].includes(field(session, screen, 'select_617', 'Expense'))
     session = updateLedger(session, { splitDraft: { id: ledgerDraftId(session, screen),
       payee: field(session, screen, 'input_618', 'OfficeLab'), date: field(session, screen, 'input_622', '2026-11-02'),
       accountId: account.id, account: account.name, currency: account.currency,
@@ -65,9 +67,22 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
       category: field(session, screen, 'select_624', 'Office supplies') } })
   }
   if (screen === 'transaction_new' && nodeId === 'button_634') {
+    if (ledger.cancelledDraftIds.includes(ledgerDraftId(session, screen))) return ledgerFailure(session, screen, 'review')
     const type = field(session, screen, 'select_617', 'Expense')
+    if (!['Expense', 'Income', 'Refund', 'Transfer', 'Balance adjustment'].includes(type)) {
+      return ledgerFailure(session, screen, 'review')
+    }
     const account = activeAccount(session, field(session, screen, 'select_619', ledgerAccountOption(session, 'main')))
     if (!account) return ledgerFailure(session, screen, 'account')
+    const task = session.records.receipts.movementTask
+    const owner = task?.receiptId ? getReceipt(session, task.receiptId) : undefined
+    const evidence = task?.evidenceReceiptId ? getReceipt(session, task.evidenceReceiptId) : undefined
+    if (task?.receiptId && (!owner || ['Deleted', 'Duplicate'].includes(owner.status))
+      || task?.evidenceReceiptId && (!evidence || ['Deleted', 'Duplicate'].includes(evidence.status))) {
+      return ledgerFailure(session, screen, 'review')
+    }
+    if (owner && account.currency !== currencyCode(owner.values.currency)) return ledgerFailure(session, screen, 'account')
+    if (evidence && ['Transfer', 'Balance adjustment'].includes(type)) return ledgerFailure(session, screen, 'review')
     if (['Transfer', 'Balance adjustment'].includes(type)) {
       const amount = field(session, screen, 'input_621', '120.00'), date = field(session, screen, 'input_622', '2026-11-02')
       const minor = ledgerMinor(amount, account.currency)
@@ -97,9 +112,11 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
     if (amount === undefined) return ledgerFailure(session, screen, 'amount')
     if ((type === 'Income') !== (category === 'Client income')) return ledgerFailure(session, screen, 'review')
     const id = ledgerDraftId(session, screen)
-    movement = { id, payee, date, amount: ledgerAmount(type === 'Income' ? amount : -amount, account.currency),
+    movement = { id, payee, date,
+      amount: ledgerAmount(['Income', 'Refund'].includes(type) ? amount : -amount, account.currency),
       accountId: account.id, account: account.name, currency: account.currency, category,
-      kind: type === 'Income' ? 'income' : 'expense', reference: field(session, screen, 'input_625', 'OL-1082'),
+      kind: type === 'Income' ? 'income' : type === 'Refund' ? 'refund' : 'expense',
+      reference: field(session, screen, 'input_625', 'OL-1082'),
       note: field(session, screen, 'input_626'), tags: field(session, screen, 'input_627', 'November'),
       history: ['Recorded locally'] }
     if (ledger.splitDraft?.id === id && ledger.splitDraft.splits) {
@@ -148,6 +165,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
       amount: ledgerAmount(Number(movement.amount) < 0 ? -amount : amount, account.currency),
       accountId: account.id, account: account.name, category: field(session, screen, 'select_641'),
       note: field(session, screen, 'input_643'), tags: field(session, screen, 'input_644') }
+    if (cashMutationBlocked(session, next)) return ledgerFailure(session, screen, 'allocations')
     if (next.splits && Math.abs(ledgerMinor(next.amount, next.currency)!)
       !== next.splits.reduce((sum, row) => sum + ledgerMinor(row.amount, next.currency)!, 0)) delete next.splits
     if (JSON.stringify(next) !== JSON.stringify(movement)) session = commitLedgerMovement(session,
@@ -188,6 +206,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
   if (screen === 'transaction_delete' && nodeId === 'button_650') {
     if (!movement) return { session, destination: 'transactions' }
     if (movementLocked(session, movement.id)) return { session, destination: 'locked_transaction' }
+    if (cashMutationBlocked(session, { ...movement, deleted: true })) return ledgerFailure(session, screen, 'allocations')
     session = commitLedgerMovement(session, { ...movement, deleted: true })
     if (movement.id === 'office') session = { ...session, state: { ...session.state, evidence_linked: false } }
   }

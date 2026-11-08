@@ -44,7 +44,8 @@ export const scheduleSeed = (id: string, kind: ScheduleKind = 'Monthly'): Schedu
 })
 export const initialFinanceSettings = (): FinanceSettings => ({
   schedules: Object.fromEntries([scheduleSeed('rent'), scheduleSeed('software'), scheduleSeed('weekly', 'Weekly')]
-    .map(record => [record.id, record])),
+    .map(record => [record.id, record.id === 'rent' ? { ...record, missedDate: undefined,
+      occurrences: { '2026-11-01': { disposition: 'recorded', movementId: 'rent', movementIds: ['rent'] } } } : record])),
   templates: {
     supplies: { id: 'supplies', name: 'Studio supplies', kind: 'Expense', payee: 'OfficeLab',
       account: 'Main account · GBP', destination: '', category: 'Office supplies', amount: '' },

@@ -107,7 +107,9 @@
     "split": "La somme des montants par catégorie doit correspondre au total de la transaction.",
     "difference": "Le solde du relevé et le solde rapproché doivent correspondre avant de terminer.",
     "review": "Vérifiez cette écriture avant de l’enregistrer.",
-    "mapping": "La correspondance sélectionnée ne convient pas aux colonnes disponibles dans la source."
+    "mapping": "La correspondance sélectionnée ne convient pas aux colonnes disponibles dans la source.",
+    "allocations": "Dissociez ou réduisez les affectations avant de réduire ou supprimer ce mouvement. Les corrections enregistrées doivent être modifiées par une nouvelle correction datée.",
+    "correction": "Saisissez une date ultérieure valide, un total différent non négatif et un motif. La dépense d’origine doit toujours exister sur un compte actif."
   },
   "ledgerControls": {
     "reviewCardPayment": "Vérifier le paiement de la carte",
@@ -266,5 +268,23 @@
     "total": "Total dans la devise d’origine",
     "currency": "Devise d’origine",
     "category": "Catégorie"
+  },
+  "cashJoins": {
+    "cancelTask": "Annuler la tâche de transaction",
+    "reviewAllocation": "Vérifier l’affectation à {{record}}",
+    "editCash": "Modifier le mouvement de fonds",
+    "deleteCash": "Supprimer le mouvement de fonds",
+    "anotherCorrection": "Enregistrer une autre correction",
+    "reviewCorrection": "Vérifier la correction du mouvement",
+    "evidenceDifference": "Les modifications du reçu ne modifient pas les fonds. Vérifiez une correction datée si le montant du mouvement doit aussi changer.",
+    "createTransaction": "Créer une transaction",
+    "chooseTransaction": "Choisir une transaction existante",
+    "manageEvidence": "Gérer les justificatifs du mouvement",
+    "refundType": "Remboursement de dépense",
+    "correctionHelp": "Vérifiez la différence avant de l’enregistrer. La dépense d’origine et son rapprochement terminé restent inchangés.",
+    "originalEntry": "Voir le mouvement d’origine",
+    "unlinkEvidence": "Dissocier le reçu de {{name}}",
+    "unlinkAllocation": "Retirer l’affectation du remboursement",
+    "relinkAllocation": "Rétablir l’affectation du remboursement"
   }
 }

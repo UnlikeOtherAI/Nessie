@@ -107,7 +107,9 @@
     "split": "La suma de los importes por categoría debe coincidir con el total de la transacción.",
     "difference": "El saldo del extracto y el saldo conciliado deben coincidir antes de finalizar.",
     "review": "Revisa este registro antes de contabilizarlo.",
-    "mapping": "La asignación seleccionada no coincide con las columnas disponibles en el archivo de origen."
+    "mapping": "La asignación seleccionada no coincide con las columnas disponibles en el archivo de origen.",
+    "allocations": "Desvincule o reduzca las asignaciones antes de reducir o eliminar este movimiento. Las correcciones registradas deben modificarse mediante una nueva corrección con fecha.",
+    "correction": "Introduzca una fecha posterior válida, un total diferente no negativo y un motivo. El gasto original debe seguir existiendo en una cuenta activa."
   },
   "ledgerControls": {
     "reviewCardPayment": "Revisar el pago de la tarjeta",
@@ -266,5 +268,23 @@
     "total": "Total en moneda original",
     "currency": "Moneda original",
     "category": "Categoría"
+  },
+  "cashJoins": {
+    "cancelTask": "Cancelar la tarea de transacción",
+    "reviewAllocation": "Revisar la asignación a {{record}}",
+    "editCash": "Editar movimiento de dinero",
+    "deleteCash": "Eliminar movimiento de dinero",
+    "anotherCorrection": "Registrar otra corrección",
+    "reviewCorrection": "Revisar la corrección del movimiento",
+    "evidenceDifference": "Los cambios del recibo no modifican el dinero. Revise una corrección con fecha si también debe cambiar el importe del movimiento.",
+    "createTransaction": "Crear transacción",
+    "chooseTransaction": "Elegir una transacción existente",
+    "manageEvidence": "Gestionar justificantes del movimiento",
+    "refundType": "Reembolso de gasto",
+    "correctionHelp": "Revise la diferencia antes de registrarla. El gasto original y su conciliación completada permanecen sin cambios.",
+    "originalEntry": "Ver el movimiento original",
+    "unlinkEvidence": "Desvincular el recibo de {{name}}",
+    "unlinkAllocation": "Quitar la asignación del reembolso",
+    "relinkAllocation": "Restaurar la asignación del reembolso"
   }
 }

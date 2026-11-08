@@ -27,6 +27,13 @@ const act = (session: FinanceSession, screen: string, nodeId: string, route?: st
 const edit = (session: FinanceSession, screen: string, values: Record<string, string>) => Object.entries(values)
   .reduce((current, [id, value]) => setFinanceSearch(current, screen, id, value), session)
 const json = (session: FinanceSession, screen: string) => JSON.stringify(projected(session, screen))
+const withMissedRent = (): FinanceSession => {
+  const session = initial()
+  // A genuinely missed occurrence, distinct from the retained historical rent in the ordinary seed.
+  session.records.settings.schedules.rent = { ...session.records.settings.schedules.rent!,
+    occurrences: {}, missedDate: '2026-11-01' }
+  return session
+}
 
 test('visible rent pause persists while rent Save cannot repair software', () => {
   let session = initial()
@@ -85,7 +92,7 @@ test('weekly weekday and yearly missing-day/end policies are consumed', () => {
 })
 
 test('resume review keeps rent paused until one identified occurrence is recorded', () => {
-  let session = act(initial(), 'schedule', 'button_1156').session
+  let session = act(withMissedRent(), 'schedule', 'button_1156').session
   session = edit(session, 'schedule_resume', { select_1179: 'Review the missed entry before recording' })
   const review = act(session, 'schedule_resume', 'button_1180')
   assert.equal(review.destination, 'software_missed_entry')
@@ -108,7 +115,7 @@ test('resume review keeps rent paused until one identified occurrence is recorde
 })
 
 test('skip disposition and generated-entry filter retain scope and exclude unrelated cash', () => {
-  let session = act(initial(), 'schedule', 'button_1156').session
+  let session = act(withMissedRent(), 'schedule', 'button_1156').session
   session = act(session, 'schedule_resume', 'button_1180').session
   assert.equal(session.records.settings.schedules.rent!.occurrences['2026-11-01']?.disposition, 'skipped')
   session = act(session, 'schedule', 'button_1157').session

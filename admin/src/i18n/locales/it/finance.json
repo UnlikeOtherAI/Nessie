@@ -107,7 +107,9 @@
     "split": "La somma degli importi delle categorie deve corrispondere al totale della transazione.",
     "difference": "Il saldo dell’estratto conto e quello riconciliato devono coincidere prima di terminare.",
     "review": "Controlla questa registrazione prima di salvarla.",
-    "mapping": "La mappatura selezionata non corrisponde alle colonne disponibili nel file di origine."
+    "mapping": "La mappatura selezionata non corrisponde alle colonne disponibili nel file di origine.",
+    "allocations": "Scollega o riduci le assegnazioni prima di ridurre o eliminare questo movimento. Le correzioni registrate devono essere modificate tramite una nuova correzione datata.",
+    "correction": "Inserisci una data successiva valida, un totale diverso non negativo e un motivo. La spesa originale deve ancora esistere in un conto attivo."
   },
   "ledgerControls": {
     "reviewCardPayment": "Controlla il pagamento della carta",
@@ -266,5 +268,23 @@
     "total": "Totale in valuta originale",
     "currency": "Valuta originale",
     "category": "Categoria"
+  },
+  "cashJoins": {
+    "cancelTask": "Annulla l’attività di transazione",
+    "reviewAllocation": "Controlla l’assegnazione a {{record}}",
+    "editCash": "Modifica movimento di denaro",
+    "deleteCash": "Elimina movimento di denaro",
+    "anotherCorrection": "Registra un’altra correzione",
+    "reviewCorrection": "Controlla la correzione del movimento",
+    "evidenceDifference": "Le modifiche alla ricevuta non modificano il denaro. Controlla una correzione datata se deve cambiare anche l’importo del movimento.",
+    "createTransaction": "Crea transazione",
+    "chooseTransaction": "Scegli una transazione esistente",
+    "manageEvidence": "Gestisci i giustificativi del movimento",
+    "refundType": "Rimborso di spesa",
+    "correctionHelp": "Controlla la differenza prima di registrarla. La spesa originale e la riconciliazione completata rimangono invariate.",
+    "originalEntry": "Visualizza il movimento originale",
+    "unlinkEvidence": "Scollega la ricevuta di {{name}}",
+    "unlinkAllocation": "Rimuovi l’assegnazione del rimborso",
+    "relinkAllocation": "Ripristina l’assegnazione del rimborso"
   }
 }

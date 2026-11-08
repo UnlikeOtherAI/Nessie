@@ -35,7 +35,11 @@ export const MockFields = ({ node, props, runtime }: {
   return <FormField className="finance-field min-w-0" id={id} label={label} error={error} help={help}>
     {node.component === 'select' ? <Select value={value} disabled={Boolean(props.disabled) || Boolean(props.readOnly)}
       onChange={event => change(event.target.value)}>
-      {(props.options as unknown[]).map(option => <option key={mockText(option)}>{mockText(option)}</option>)}
+      {(props.options as unknown[]).map(option => {
+        const optionKey = (props.optionKeys as Record<string, string> | undefined)?.[mockText(option)]
+        return <option key={mockText(option)} value={mockText(option)}>
+          {optionKey ? t(optionKey) : mockText(option)}</option>
+      })}
     </Select> : node.component === 'textarea' ? <Textarea value={value} readOnly={Boolean(props.readOnly)} disabled={Boolean(props.disabled)}
       placeholder={mockText(props.placeholder)}
       rows={Number(props.rows ?? 4)} onChange={event => change(event.target.value)} />

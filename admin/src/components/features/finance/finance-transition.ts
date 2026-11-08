@@ -17,6 +17,7 @@ import { reduceCollectionTags } from './collection-tags'
 import { updateCollections } from './collection-model'
 import { reduceHomeRecord } from './home-record'
 import { retailDerivedStateKeys, retailDestination } from './retail-record'
+import { reduceCashHandoff } from './cash-handoff'
 
 /** One local transition commits authored state, record changes and its destination together. */
 export const applyFinanceCommand = (current: FinanceSession, command: FinanceCommand): FinanceTransition => {
@@ -51,6 +52,7 @@ export const applyFinanceCommand = (current: FinanceSession, command: FinanceCom
     reduceRateRecord, reducePreferencesRecord, reduceReceiptFiles, reduceIntakeRule,
     reduceCollectionFilters, reduceCollectionBulk, reduceCollectionTags]) result = reduce(command, result)
   result = reduceHomeRecord(command, result, current)
+  result = reduceCashHandoff(command, result, current)
   result = reduceReportRecord(command, result, current)
   if (result.destination) result.destination = resolveFinanceDestination(result.destination, result.session)
   return result
