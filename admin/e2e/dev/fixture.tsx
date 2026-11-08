@@ -24,6 +24,7 @@ import { AttentionSession, answerAttention, attention, BellBar } from './attenti
 import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
+import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -345,6 +346,10 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
 const noAction = () => undefined
 const monitorLayer = () => document.querySelector<HTMLElement>('main')
 const FIXTURE_USER = '33333333-0000-4000-8000-000000000001'
+if (!readTeamContentContext().key) activateTeamContent({
+  apiOrigin: window.location.origin, userId: FIXTURE_USER, organizationId: ORG,
+  teamId: `dev-fixture:${window.location.search}`,
+})
 
 /** The shell's live wiring for Dev — its executor subscription and its toasts — over the stub socket. */
 const LiveUpdates = () => {

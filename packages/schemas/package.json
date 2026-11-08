@@ -16,6 +16,10 @@
       "types": "./src/t3-session/index.ts",
       "default": "./dist/t3-session/index.js"
     },
+    "./t3-session/detail": {
+      "types": "./src/t3-session/detail.ts",
+      "default": "./dist/t3-session/detail.js"
+    },
     "./t3-session/server": {
       "types": "./src/t3-session/receipts.ts",
       "default": "./dist/t3-session/receipts.js"
@@ -49,6 +53,7 @@
     "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts"
   },
   "dependencies": {
+    "@nessie/t3-session-source": "workspace:*",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
     "zod": "^3.25.76",
