@@ -55,6 +55,10 @@ engine. Supply one verified snapshot and one dependency root with Effect 4.1.2.
 The alias also resolves Effect imports in first-party file modules through that
 same root; otherwise an isolated producer and workspace package could bundle two
 copies. The producer's compiler host must use the same rule for declarations.
+Both plugins preserve unrelated metadata and require matching shared-Effect
+boolean and normalized dependency-root markers before skipping resolution.
+A conflicting root is refused. The committed-helper proof accepts a full public
+commit and SHA-256 and qualifies both real esbuild plugin orders.
 Do not dynamically combine an independently bundled engine proof with the browser
 contracts candidate. The alias identity test proves the shared construction seam;
 it does not prove a complete engine composition or packaged Node 22 compatibility.
@@ -150,6 +154,13 @@ them. Its attachment command UUID is distinct from an opaque T3 command ID.
 
 ## Durable product metadata
 
+The additive [admitted-source mapping](source-mapping.md) extends this foundation
+with explicit physical roots and aliases, sticky divergent-root conflicts,
+capture-bound hydration and original lifecycle tombstones. Native associations
+retain every original app-thread identity under a nonunique native/home lookup.
+The immutable foundation migration remains unchanged; no importer or automatic
+native ownership election is introduced.
+
 Migration `20261107214500_t3_session_foundation` adds:
 
 - `ExecutorT3Environment`: immutable environment-to-executor binding and opaque
@@ -204,6 +215,15 @@ execution, sensitive defaults and native response privacy remain explicit owner
 gates rather than arbitrary generic-question support.
 
 ## Focused verification
+
+The correction source gates and additive PostgreSQL upgrade gate are registered
+in [focused gates](../../testing/focused-gates.md). Project create/update now
+extract `workspaceRoot` independently from the original opaque project ID.
+The fixture proves actual codec/target extraction; T09/T15 still owe admission
+before filesystem effects. Scheduled webhook rotation, delivery list/detail and
+all four hook HTTP methods are required pending-owner ledger entries for
+T12/T13/T09. Scoped tokens, durable trigger receipts, exact stored-task targets
+and sensitive projections remain unbound and outside ordinary transport.
 
 Use the [focused gates](../../testing/focused-gates.md) commands with a dedicated
 migrated database. Package tests run through Turbo, concurrency 1 and heaps at

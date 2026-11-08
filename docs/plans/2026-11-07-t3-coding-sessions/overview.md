@@ -20,6 +20,7 @@ are outside this work.
 - [Question and secret acceptance](request-security.md)
 - [Second-wave synthesis and owner actions](gap-audit.md)
 - [Machine-only foundation](foundation.md)
+- [Admitted roots, native associations and capture completeness](source-mapping.md)
 - [Integrated checkpoints and blocking review findings](review-closure.md)
 
 Coding-session questions retain their structured forms and delivery semantics.

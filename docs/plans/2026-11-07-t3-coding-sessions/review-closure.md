@@ -35,7 +35,36 @@ results do not qualify the packaged Node 22 runtime or native credential custody
 
 ## Foundation correction tranche
 
-The independent review of the original T01 checkpoint found these open issues:
+F02's public source correction is `4dbabb20e42ce9b6c8381f64d3e80d43bde912aa`;
+the corrected helper's SHA-256 is
+`bff917e9ce29b6023c3c756ee395672b17545d7d5825a5321a264790f6a37c5e`.
+The API declaration-only correction is private
+`b87287350b822d0819a138cf0c75991b9d03da74`. The additive
+[root/association interface](source-mapping.md) supplies the A03 schema contract.
+Public `b7402d7377054c890215cecc1bbf05e9ce0fbbbf` registers the prepared
+request-source/fixture gates after integrating the corrected privacy source.
+Public `53e6bd687e3fda34e4c5c37363c6806cdf614d84` only wraps a fixture assertion
+for strict lint; the committed contract helper and production bytes are unchanged.
+
+On Maxis / Node 24.19.0, the new pure cache/metadata fixtures passed 2/2 and the
+real committed-helper esbuild proof passed both plugin orders with one Schema
+module and identical codec/namespace objects. The registered request-source gate
+passed 14/14, including combined-manifest verification. The additive PostgreSQL
+upgrade fixture passed 1/1 against a final isolated API target after all 747
+migrations were applied independently to both API and worker targets. Prisma
+6.19.3 validated the final model; the deployed-to-model diff contains no T3 table
+changes. These results have zero skipped cases. Both pre-existing migrations
+remain byte-identical to the private base.
+
+The full protocol contract/codec/strict-consumer gate still needs its supported
+build prerequisites and compiler lane; the API declaration-boundary gate awaits
+V03's private-package preparation. Filesystem authorization, importer/handoff,
+final corrected contracts/engine/privacy co-build, packaged Node 22 and runtime
+admission remain separate acceptance obligations. Auxiliary Prisma/SQL use ended
+after the focused checks; the shared V01 PostgreSQL service is retained.
+
+The independent review of the original T01 checkpoint found these issues,
+addressed in the correction source above with the stated verification limits:
 
 1. Map the schema subpaths to the real built declarations in the API compiler
    boundary: `dist/t3-session/index.d.ts` and `dist/t3-session/receipts.d.ts`.
