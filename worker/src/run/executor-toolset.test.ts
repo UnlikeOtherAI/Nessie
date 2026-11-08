@@ -89,6 +89,7 @@ test('the bounded backend exposes only an exact session-bound browser bundle and
   assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName), [
     'executor_sandbox_stop',
     'executor_browser_control',
+    'computer_wait',
   ])
 })
 
@@ -163,6 +164,7 @@ test('browser operations are withheld when their session bundle is incomplete or
   })
   assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName), [
     'executor_file_read',
+    'computer_wait',
   ])
 })
 
@@ -290,6 +292,7 @@ test('command operations require their isolated review-and-stop bundle and an ex
   assert.deepEqual(denied.descriptors.map((descriptor) => descriptor.toolName), [
     'executor_sandbox_stop',
     'executor_workspace_review',
+    'computer_wait',
   ])
   const granted = await buildExecutorToolset(prisma, {
     agentId,
@@ -307,6 +310,7 @@ test('command operations require their isolated review-and-stop bundle and an ex
     'executor_command_run',
     'executor_sandbox_stop',
     'executor_workspace_review',
+    'computer_wait',
   ])
 })
 
@@ -352,6 +356,7 @@ test('the bounded backend exposes coding only through its exact session bundle',
     'executor_coding_observe',
     'executor_sandbox_stop',
     'executor_workspace_review',
+    'computer_wait',
   ])
   assert.deepEqual(toolset.descriptors[0]?.inputSchema, {
     additionalProperties: false,
@@ -400,7 +405,7 @@ test('coding operations are withheld when their session is mixed with another ex
     runId,
   })
 
-  assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName), ['executor_file_read'])
+  assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName), ['executor_file_read', 'computer_wait'])
 })
 
 test('an exited coding session keeps review and teardown but cannot relaunch Codex', async () => {
@@ -443,6 +448,7 @@ test('an exited coding session keeps review and teardown but cannot relaunch Cod
     'executor_coding_observe',
     'executor_sandbox_stop',
     'executor_workspace_review',
+    'computer_wait',
   ])
 })
 
@@ -472,7 +478,8 @@ test('the local-apps tools offer exactly the programs the bound revision names',
     organizationId,
     runId,
   })
-  assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName), ['executor_mcp_call', 'executor_mcp_tools'])
+  assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName),
+    ['executor_mcp_call', 'executor_mcp_tools', 'computer_wait'])
   for (const descriptor of toolset.descriptors) {
     const server = (descriptor.inputSchema as { properties: { server: { enum: string[] } } }).properties.server
     assert.deepEqual(server.enum, ['kelpie', 'ollama-search'])

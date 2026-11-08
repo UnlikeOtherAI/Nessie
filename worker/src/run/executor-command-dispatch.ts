@@ -276,7 +276,7 @@ export const createExecutorCommandDispatch = (input: {
     }
     throw error
   })
-  if ('refused' in created) {
+  if ('refused' in created && created.refused) {
     return { kind: 'result', result: { inputSummary: summarizeToolInput(args), ...executorDispatchResult(created.refused) } }
   }
   if ('sessionUnavailable' in created) {

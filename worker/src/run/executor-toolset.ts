@@ -445,6 +445,8 @@ export const buildExecutorToolset = async (
       sessionId: browserSessionId, allowedNames: new Set(entryByName.keys()), dispatch,
     })
   }
+  // Every operation but a stop can outlast its answer window and come back as a handle.
+  const answersWithHandles = entries.some((entry) => entry.operationKey !== 'sandbox.stop')
   const timeouts = executorToolTimeouts(
     (toolName) => entryByName.get(toolName)?.operationKey
       ?? (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME ? 'browser.act' : undefined)
@@ -456,13 +458,13 @@ export const buildExecutorToolset = async (
     descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
       .map((entry) => entry.descriptor),
     ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? []),
-    ...(entries.length ? [computerWaitDescriptor] : [])],
+    ...(answersWithHandles ? [computerWaitDescriptor] : [])],
     dispatch,
     handledNames: new Set([
       ...entries.map((entry) => entry.toolName),
       ...(browserControl ? [EXECUTOR_BROWSER_CONTROL_TOOL_NAME] : []),
       ...(codingSessions?.descriptors ?? []).map((descriptor) => descriptor.toolName),
-      ...(entries.length ? [COMPUTER_WAIT_TOOL_NAME] : []),
+      ...(answersWithHandles ? [COMPUTER_WAIT_TOOL_NAME] : []),
     ]),
     mcpCatalog: async (server, providerToolCallId, _executorId, signal) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
       ? { failure: bridgeViaGenericPair({ server }) }
@@ -474,7 +476,7 @@ export const buildExecutorToolset = async (
     // A wait is ten minutes of reads; its own deadline ends it inside this.
     timeoutMsFor: (toolName) => (codingSessions && toolName === CODING_SESSION_TOOL_NAMES.wait
       ? ticketWork ? TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS : CODING_WAIT_TOOL_TIMEOUT_MS
-      : toolName === COMPUTER_WAIT_TOOL_NAME && entries.length ? COMPUTER_WAIT_TOOL_TIMEOUT_MS
+      : toolName === COMPUTER_WAIT_TOOL_NAME && answersWithHandles ? COMPUTER_WAIT_TOOL_TIMEOUT_MS
         // A terminal start may wait for the computer's owner before it runs.
         : codingSessions && toolName === CODING_SESSION_TOOL_NAMES.terminalStart
           ? executorToolTimeoutMs('mcp.call', true)

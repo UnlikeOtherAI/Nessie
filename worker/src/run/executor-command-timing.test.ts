@@ -80,7 +80,7 @@ test('the toolset times its own tools by their command and answers nothing for o
     runId: '00000000-0000-4000-8000-000000000003',
   })
 
-  assert.deepEqual([...toolset.handledNames].sort(), ['executor_mcp_call', 'executor_mcp_tools'])
+  assert.deepEqual([...toolset.handledNames].sort(), ['computer_wait', 'executor_mcp_call', 'executor_mcp_tools'])
   assert.equal(toolset.timeoutMsFor('executor_mcp_call'), EXECUTOR_MCP_COMMAND_TTL_MS + EXECUTOR_TOOL_TIMEOUT_MARGIN_MS)
   // A listing is a catalog walk of up to that many pages, each its own command.
   assert.equal(
