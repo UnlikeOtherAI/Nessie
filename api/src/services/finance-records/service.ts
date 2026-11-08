@@ -4,7 +4,6 @@
  * See docs/testing/finance-records.md before replacing this boundary.
  */
 export type FinanceRecordsReadPrerequisite =
-  | 'exclusive_team_books_binding_missing'
   | 'current_finance_read_admission_missing'
   | 'provider_contact_client_mapping_missing'
   | 'canonical_economic_identity_missing'
@@ -27,7 +26,8 @@ export type FinanceRecordsReadUnavailable = {
     }
     readonly xero: {
       readonly status: 'unavailable'
-      readonly reason: 'exclusive_team_books_binding_missing'
+      readonly reason: 'finance_read_prerequisites_missing'
+      readonly booksOwnership: 'not_evaluated'
       readonly missingPrerequisites: readonly FinanceRecordsReadPrerequisite[]
     }
   }
@@ -60,9 +60,9 @@ export const getFinanceRecordsReadCapability = (): FinanceRecordsReadUnavailable
     native: { status: 'unsupported', reason: 'native_issued_records_missing' },
     xero: {
       status: 'unavailable',
-      reason: 'exclusive_team_books_binding_missing',
+      reason: 'finance_read_prerequisites_missing',
+      booksOwnership: 'not_evaluated',
       missingPrerequisites: [
-        'exclusive_team_books_binding_missing',
         'current_finance_read_admission_missing',
         'provider_contact_client_mapping_missing',
         'canonical_economic_identity_missing',

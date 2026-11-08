@@ -1,44 +1,72 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { hostname } from 'node:os'
+import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL, chromiumPath } from '../navigation/lib/config.mjs'
+import { inspectFinancePrivacy } from '../clients-finance/privacy.mjs'
 
-// Adopts root's reserved dev server. This runner never installs, builds or starts services.
+// Adopts the reserved dev server; never installs, builds or starts services.
+const repo = resolve(import.meta.dirname, '../../..')
 const base = process.env.FINANCE_BOOKS_FIXTURE_URL || ADMIN_URL + '/e2e/finance-books/index.html'
+assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Use the local synthetic fixture')
 const output = process.env.FINANCE_BOOKS_SHOTS_DIR
-if (!output) throw Error('Set FINANCE_BOOKS_SHOTS_DIR to a durable directory outside the repository.')
+const relation = output ? relative(repo, resolve(output)) : ''
+const external = relation === '..' || relation.startsWith('..' + sep) || isAbsolute(relation)
+if (!output || !isAbsolute(output) || !external)
+  throw Error('Set FINANCE_BOOKS_SHOTS_DIR to an absolute evidence directory outside this checkout')
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim()
+const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales/en-GB/apps.json'), 'utf8')).books
+const sourceUrl = '/@fs/' + repo.replaceAll('\\', '/') + '/packages/site-agent-browser/src/index.ts'
+const evidence = []; const failures = []
+let browser; let completed = false
 await mkdir(output, { recursive: true })
-const browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
+const take = async (page, width, name) => {
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
+    width + ' ' + name + ': horizontal overflow')
+  await page.screenshot({ path: resolve(output, 'books-' + name + '-' + width + '.png'), fullPage: true })
+  evidence.push({ width, name, url: page.url() })
+}
 try {
+  browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport })
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     try {
       await page.goto(base)
+      await page.getByRole('tab', { name: 'Accounts', exact: true }).click()
+      assert.equal(await page.getByTestId('finance-books-setup').count(), 0)
+      await page.getByRole('tab', { name: 'About', exact: true }).click()
       const setup = page.getByTestId('finance-books-setup')
       await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
       assert.equal(await page.getByRole('heading', { name: 'Xero', exact: true }).count(), 1)
-      await page.screenshot({ path: resolve(output, 'books-ready-' + viewport.width + '.png'), fullPage: true })
-      await setup.getByRole('button', { name: 'Review ownership' }).click()
+      await take(page, viewport.width, 'ready')
+      await setup.getByRole('button', { name: copy.review, exact: true }).click()
       const checkbox = setup.getByRole('checkbox')
+      await checkbox.waitFor()
       assert.equal(await checkbox.isChecked(), false)
-      assert.equal(await setup.getByRole('button', { name: 'Save declaration' }).isEnabled(), false)
+      assert.equal(await setup.getByRole('button', { name: copy.save, exact: true }).isEnabled(), false)
+      await take(page, viewport.width, 'review')
       await checkbox.check()
-      await setup.getByRole('button', { name: 'Save declaration' }).click()
+      await setup.getByRole('button', { name: copy.save, exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
       assert.ok((await dialog.textContent()).includes('all relevant sales records'))
-      await page.screenshot({ path: resolve(output, 'books-declare-' + viewport.width + '.png'), fullPage: true })
-      await dialog.getByRole('button', { name: 'Save declaration' }).click()
-      await setup.getByText('Ownership declaration saved.', { exact: true }).waitFor()
+      const privacy = await inspectFinancePrivacy(page, sourceUrl, ['Synthetic studio books',
+        'Synthetic team', '20000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001'])
+      evidence.push({ width: viewport.width, name: 'confirmation-privacy', disposition: privacy.disposition })
+      await take(page, viewport.width, 'declare')
+      await dialog.getByRole('button', { name: copy.save, exact: true }).click()
+      await setup.getByText(copy.configured, { exact: true }).waitFor()
       assert.equal(await page.evaluate(() => window.__financeBooksFixture.state.calls
         .filter(call => call.method === 'PUT').length), 1)
-      await setup.getByRole('button', { name: 'Retire declaration' }).click()
-      await page.getByRole('dialog').getByRole('button', { name: 'Retire declaration' }).click()
-      await setup.getByText('The previous declaration is retired.', { exact: false }).waitFor()
-      await page.screenshot({ path: resolve(output, 'books-retired-' + viewport.width + '.png'), fullPage: true })
+      await take(page, viewport.width, 'configured')
+      await setup.getByRole('button', { name: copy.retire, exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: copy.retire, exact: true }).click()
+      await setup.getByText(copy.retired, { exact: true }).waitFor()
+      await take(page, viewport.width, 'retired')
       await page.evaluate(() => window.__financeBooksFixture.switchPrincipal())
       await setup.waitFor({ state: 'detached' })
       assert.equal(await setup.count(), 0)
@@ -46,21 +74,38 @@ try {
       await page.getByTestId('apps-home').waitFor()
       assert.deepEqual(errors, [])
     } finally { await page.close() }
-    for (const mode of ['viewDenied', 'adminDenied', 'private', 'missing', 'providerDenied', 'expired']) {
+    const reasons = { viewDenied: 'viewDenied', adminDenied: 'adminDenied', private: 'connectionMissing',
+      missing: 'credentialMissing', providerDenied: 'providerDenied', expired: 'preparationExpired' }
+    for (const [mode, reason] of Object.entries(reasons)) {
       const state = await browser.newPage({ viewport })
+      const errors = []
+      state.on('pageerror', error => errors.push(String(error)))
       try {
         await state.goto(base + '?mode=' + mode)
         const setup = state.getByTestId('finance-books-setup')
         await setup.waitFor()
-        if (mode === 'expired') await setup.getByRole('button', { name: 'Review ownership' }).click()
-        await state.waitForFunction(() => !document.body.textContent.includes('Checking books and access'))
-        await state.screenshot({ path: resolve(output, 'books-' + mode + '-' + viewport.width + '.png'), fullPage: true })
+        if (mode === 'expired') await setup.getByRole('button', { name: copy.review, exact: true }).click()
+        await setup.getByText(copy.errors[reason], { exact: true }).waitFor()
+        await take(state, viewport.width, mode)
         assert.equal(await setup.getByRole('checkbox').count(), 0)
         if (mode === 'viewDenied') {
-          await setup.getByRole('button', { name: 'Access rules' }).click()
+          await setup.getByRole('button', { name: copy.accessRules, exact: true }).click()
           await state.getByTestId('policy-home').waitFor()
+        } else if (mode !== 'adminDenied') {
+          await state.evaluate(() => { window.__financeBooksFixture.state.mode = 'ready' })
+          await setup.getByRole('button', { name: copy.checkAgain, exact: true }).click()
+          await setup.getByText('Synthetic studio books', { exact: false }).waitFor()
+          assert.equal(await setup.getByRole('checkbox').count(), 0)
+          evidence.push({ width: viewport.width, name: mode + '-retry-recovered' })
         }
+        assert.deepEqual(errors, [])
       } finally { await state.close() }
     }
   }
-} finally { await browser.close() }
+  completed = true
+} catch (error) { failures.push(error.stack ?? String(error)); throw error }
+finally {
+  await browser?.close()
+  await writeFile(resolve(output, 'manifest.json'), JSON.stringify({ revision, hostname: hostname(),
+    completed, failures, evidence }, null, 2) + '\n')
+}

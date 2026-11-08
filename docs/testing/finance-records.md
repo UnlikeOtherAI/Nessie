@@ -26,8 +26,10 @@ an actor-authorisation service or an injectable reader adapter. A browser/model
 claim such as verified:true cannot activate it.
 
 The result has status unavailable and authorization not_evaluated. Native issued
-records are unsupported; Xero is structurally unavailable with
-exclusive_team_books_binding_missing and the full prerequisite list below.
+records are unsupported; Xero is unavailable with finance_read_prerequisites_missing.
+Its booksOwnership is not_evaluated: this no-I/O discovery function cannot assert
+that a current declaration is missing. The four missing reader prerequisites are
+read admission, reviewed mappings, economic identity and component observations.
 Records, exact outstanding and schedule input are null, rather than an empty
 ledger or zero. Principal, correction, payment, credit, dispute, association and
 economic-identity coverage each remain not_observed. There is no binding
@@ -103,8 +105,9 @@ credential, provider scope, external organisation or live response was tested.
 
 ## Concrete dependent tranche for root
 
-The blocking structural reason is exclusive_team_books_binding_missing. Root
-must own the following contracts before replacing the unavailable result:
+Books ownership now has its own configuration service. A future reader must
+evaluate its current declaration as well as the four remaining read prerequisites
+before replacing the unavailable result. The original dependency plan is:
 
 1. **exclusive_team_books_binding_missing:** persist one immutable provider/books
    binding generation to the selected local organisation/team. Enforce unique
@@ -191,3 +194,5 @@ configuration, central acceptance register or progress file changed. No native
 component inputs or visible UI changed.
 
 The coordinator registered test:finance-records on @nessie/api through Turbo; see the [focused catalog](focused-gates/clients-finance.md). It executes only the structural unavailable-boundary tests. This supplies none of the five missing production-read prerequisites above.
+
+After books configuration integration, the internal discovery result reports booksOwnership as not_evaluated and lists only the four unimplemented read contracts. It performs no binding lookup and grants no access. Historical pinned-base findings above remain source evidence.

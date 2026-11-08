@@ -27,9 +27,9 @@ test('draft storage and Xero connectivity cannot stand in for authoritative rece
   const { sources } = getFinanceRecordsReadCapability()
   assert.deepEqual(sources.native, { status: 'unsupported', reason: 'native_issued_records_missing' })
   assert.equal(sources.xero.status, 'unavailable')
-  assert.equal(sources.xero.reason, 'exclusive_team_books_binding_missing')
+  assert.equal(sources.xero.reason, 'finance_read_prerequisites_missing')
+  assert.equal(sources.xero.booksOwnership, 'not_evaluated')
   assert.deepEqual(sources.xero.missingPrerequisites, [
-    'exclusive_team_books_binding_missing',
     'current_finance_read_admission_missing',
     'provider_contact_client_mapping_missing',
     'canonical_economic_identity_missing',
@@ -67,5 +67,5 @@ test('one caller cannot change later discovery results through a returned object
   assert.equal(next.status, 'unavailable')
   assert.equal(next.coverage.principal, 'not_observed')
   assert.equal(next.provenance.knownAt, null)
-  assert.equal(next.sources.xero.missingPrerequisites.length, 5)
+  assert.equal(next.sources.xero.missingPrerequisites.length, 4)
 })

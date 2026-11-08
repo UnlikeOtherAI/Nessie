@@ -47,6 +47,7 @@ export const makeBooksUiFixture = (mode = 'ready') => {
       if (path === base) { fail(); const value = structuredClone(setup)
         if (readBarrier) await readBarrier
         return value }
+      if (path.startsWith('/api/finance/')) throw Error('Unexpected synthetic Finance GET ' + path)
       if (path.includes('/agents')) return []
       return []
     },
