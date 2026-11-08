@@ -68,6 +68,8 @@ try {
         if (width === 390) await page.getByRole('navigation', { name: 'Finance', exact: true })
           .getByRole('link', { name: 'Overview', exact: true }).click()
         await wait('overview')
+        if (width === 1280) await page.getByRole('navigation', { name: 'Finance', exact: true })
+          .getByRole('link', { name: 'Overview', exact: true }).waitFor()
       }
     }
     const capture = async name => {
