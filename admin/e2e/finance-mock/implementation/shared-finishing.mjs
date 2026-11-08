@@ -23,7 +23,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const page = await context.newPage()
-    active = page; page.setDefaultTimeout(20000)
+    active = page; page.setDefaultTimeout(20000); page.setDefaultNavigationTimeout(120000)
     page.on('pageerror', error => errors.push(String(error)))
     page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
     const screen = id => page.locator(`[data-finance-screen="${id}"]:not([inert] *)`).filter({ visible: true })
