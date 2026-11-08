@@ -185,6 +185,8 @@
     "createTransaction": "Créer une transaction",
     "chooseTransaction": "Choisir une transaction existante",
     "manageEvidence": "Gérer les justificatifs du mouvement",
-    "refundType": "Remboursement de dépense"
+    "refundType": "Remboursement de dépense",
+    "correctionHelp": "Vérifiez la différence avant de l’enregistrer. La dépense d’origine et son rapprochement terminé restent inchangés.",
+    "originalEntry": "Voir le mouvement d’origine"
   }
 }

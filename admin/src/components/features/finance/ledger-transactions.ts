@@ -67,6 +67,7 @@ export const reduceLedgerTransactions = (command: FinanceCommand, result: Financ
       category: field(session, screen, 'select_624', 'Office supplies') } })
   }
   if (screen === 'transaction_new' && nodeId === 'button_634') {
+    if (ledger.cancelledDraftIds.includes(ledgerDraftId(session, screen))) return ledgerFailure(session, screen, 'review')
     const type = field(session, screen, 'select_617', 'Expense')
     if (!['Expense', 'Income', 'Refund', 'Transfer', 'Balance adjustment'].includes(type)) {
       return ledgerFailure(session, screen, 'review')

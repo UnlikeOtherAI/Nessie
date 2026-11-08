@@ -39,6 +39,7 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { useCashTaskRetirement } from './useCashTaskRetirement'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -61,6 +62,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId, movemen
     const scoped = withReceiptRoute(stored, receiptId, movementId, scheduleId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
   }, [stored, receiptId, movementId, scheduleId, screenId])
+  useCashTaskRetirement(screenId, snapshot)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null)
   const [downloadFailed, setDownloadFailed] = useState(false)
   useEffect(() => {

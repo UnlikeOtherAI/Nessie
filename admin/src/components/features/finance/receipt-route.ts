@@ -30,8 +30,8 @@ const cashRoutes = new Set(['transaction', 'transaction_edit', 'transaction_dele
 export const receiptNavigationPath = (route: string, session: FinanceSession): string => {
   const [id = '', query] = route.split('?'), path = financeMockPath(id)
   const params = new URLSearchParams(query)
-  if (scoped.has(id)) params.set('receipt', session.records.receipts.selectedId)
-  if (cashRoutes.has(id)) params.set('movement', session.records.ledger.selectedMovementId)
+  if (scoped.has(id) && !params.has('receipt')) params.set('receipt', session.records.receipts.selectedId)
+  if (cashRoutes.has(id) && !params.has('movement')) params.set('movement', session.records.ledger.selectedMovementId)
   if (session.records.settings.generatedScheduleId && ['transactions', 'transactions_page_2'].includes(id)) {
     params.set('schedule', session.records.settings.generatedScheduleId)
   }
