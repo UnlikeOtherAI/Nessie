@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { FinanceClientFailureState } from '@nessie/schemas'
 import { CustomerProviderError } from '@nessie/team-admin'
+import type { FinanceAuthorityReject } from '../finance-authority.js'
 import { CrmRecordError } from '../comms/crm-records/provider.js'
 
 export class FinanceClientError extends Error {
@@ -25,4 +26,12 @@ export const financeClientFailure = (error: unknown): FinanceClientError => {
   if (error instanceof z.ZodError) return new FinanceClientError(502, 'schema_mismatch',
     'FINANCE_CLIENT_SCHEMA_MISMATCH')
   return new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_UNAVAILABLE')
+}
+
+/** Authority failures stay distinct from CRM transport/schema failures; no new availability shape. */
+export const financeClientAuthorityFailure: FinanceAuthorityReject = failure => {
+  if (failure === 'not_found') throw new FinanceClientError(404, 'not_found', 'FINANCE_CLIENT_SCOPE_NOT_FOUND')
+  if (failure === 'unavailable') throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_AUTHORITY_UNAVAILABLE')
+  if (failure === 'pilot_denied') throw new FinanceClientError(403, 'denied', 'FINANCE_CLIENT_PILOT_DENIED')
+  throw new FinanceClientError(403, 'denied', 'FINANCE_CLIENT_AUTHORITY_DENIED')
 }
