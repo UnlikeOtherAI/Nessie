@@ -16964,3 +16964,69 @@ model FinanceNativeDocumentEvidence {
   @@unique([ledgerId, operationId])
   @@map("finance_native_document_evidence")
 }
+
+/// Installed recorded-native dispute protocol. This never covers external or unrecorded disputes.
+model FinanceNativeDisputeProtocol {
+  singleton Boolean @id @default(true)
+  version String
+  scope String
+  origin String
+  installedAt DateTime @default(now()) @map("installed_at")
+  @@map("finance_native_dispute_protocol")
+}
+
+/// Immutable original-component dispute statement; full resolution is another receipt/event.
+model FinanceNativeDispute {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  invoiceEvidenceHash String @map("invoice_evidence_hash")
+  currency String
+  reviewedThroughSequence BigInt @map("reviewed_through_sequence")
+  effectiveDate DateTime @map("effective_date") @db.Date
+  reason String
+  evidence Json
+  operationId String @map("operation_id") @db.Uuid
+  invoice FinanceNativeDocument @relation(fields: [ledgerId, invoiceId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  components FinanceNativeDisputeComponent[]
+  resolution FinanceNativeDisputeResolution?
+  @@unique([ledgerId, id])
+  @@unique([ledgerId, id, invoiceId])
+  @@unique([ledgerId, operationId])
+  @@index([ledgerId, invoiceId])
+  @@map("finance_native_disputes")
+}
+
+model FinanceNativeDisputeComponent {
+  ledgerId String @map("ledger_id") @db.Uuid
+  disputeId String @map("dispute_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  lineId String @map("line_id")
+  kind String
+  componentId String @map("component_id")
+  amount Decimal @db.Decimal(21, 3)
+  dispute FinanceNativeDispute @relation(fields: [ledgerId, disputeId, invoiceId], references: [ledgerId, id, invoiceId], onDelete: Restrict, onUpdate: NoAction)
+  originalComponent FinanceNativeDocumentComponent @relation(fields: [invoiceId, lineId, kind, componentId], references: [documentId, lineId, kind, componentId], onDelete: Restrict, onUpdate: NoAction)
+  @@id([disputeId, lineId, kind, componentId])
+  @@map("finance_native_dispute_components")
+}
+
+/// One full resolution, with original dispute/components and immutable invoice evidence retained.
+model FinanceNativeDisputeResolution {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  disputeId String @map("dispute_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  invoiceEvidenceHash String @map("invoice_evidence_hash")
+  reviewedThroughSequence BigInt @map("reviewed_through_sequence")
+  effectiveDate DateTime @map("effective_date") @db.Date
+  reason String
+  evidence Json
+  operationId String @map("operation_id") @db.Uuid
+  dispute FinanceNativeDispute @relation(fields: [ledgerId, disputeId, invoiceId], references: [ledgerId, id, invoiceId], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([ledgerId, disputeId, invoiceId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_dispute_resolutions")
+}
