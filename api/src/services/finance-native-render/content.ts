@@ -13,7 +13,8 @@ const words = {
     totals: 'Totals', terms: 'Terms', original: 'Original invoice', reason: 'Correction reason',
     originalNet: 'Original net', creditNet: 'Credited net', originalTax: 'Original tax', creditTax: 'Credited tax',
     policy: 'Accepted calculation policy', catalogue: 'Currency catalogue', rules: 'Issuer ruleset',
-    statements: 'Accepted document statements', version: 'Document version', originalTotal: 'Original total' },
+    statements: 'Accepted document statements', version: 'Document version', originalTotal: 'Original total',
+    originalLine: 'Original line', creditLine: 'Credit line' },
   'cs-CZ': { invoice: 'Faktura', credit_note: 'Dobropis', issuer: 'Dodavatel', billTo: 'Odběratel',
     payer: 'Plátce', location: 'Místo plnění', contact: 'Kontakt pro doručení', issueDate: 'Datum vystavení',
     supplyDate: 'Datum plnění', taxPointDate: 'Datum daňového plnění', dueDate: 'Datum splatnosti', lines: 'Položky',
@@ -23,7 +24,8 @@ const words = {
     totals: 'Součty', terms: 'Podmínky', original: 'Původní faktura', reason: 'Důvod opravy',
     originalNet: 'Původní základ', creditNet: 'Opravený základ', originalTax: 'Původní daň', creditTax: 'Opravená daň',
     policy: 'Přijatá pravidla výpočtu', catalogue: 'Katalog měn', rules: 'Pravidla dodavatele',
-    statements: 'Přijatá sdělení dokladu', version: 'Verze dokladu', originalTotal: 'Původní celkem' },
+    statements: 'Přijatá sdělení dokladu', version: 'Verze dokladu', originalTotal: 'Původní celkem',
+    originalLine: 'Původní položka', creditLine: 'Opravená položka' },
 } as const
 
 /** Whitespace layout only. Control and direction overrides must not disguise financial facts. */
@@ -82,23 +84,23 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
   const acceptedLines = new Map(input.accepted.lines.map(line => [line.lineId, line]))
   text('heading', w.lines)
   blocks.push({ kind: 'table', widths: [255, 130, 130], headers: [w.description,
-    input.correction ? w.creditNet : w.net, w.gross], rows: input.content.lines.map(line => {
+    input.correction ? w.creditNet : w.net, w.gross], rows: input.content.lines.map((line, index) => {
     const accepted = acceptedLines.get(line.lineId)!
-    const description = [line.lineId + ': ' + line.description.value,
+    const description = [(index + 1) + ': ' + line.description.value,
       w.quantity + ': ' + line.quantity.value + '; ' + w.unit + ': ' + amount(line.unitPrice.value),
       w.discount + ': ' + line.discountPercent.value + '%; ' + w.basis + ': ' + w[line.tax.value.mode]].join('\n')
     return [description, amount(accepted.netAmount), amount(accepted.grossAmount)]
   }) })
-  const taxRows = input.content.lines.flatMap(line => {
+  const taxRows = input.content.lines.flatMap((line, index) => {
     const accepted = acceptedLines.get(line.lineId)!
     const rates = line.tax.value.mode === 'none' ? [] : line.tax.value.components
-    return accepted.taxComponents.map(tax => [line.lineId, tax.componentId,
+    return accepted.taxComponents.map(tax => [String(index + 1),
       rates.find(rate => rate.componentId === tax.componentId)!.ratePercent + '%', amount(tax.amount)])
   })
   if (taxRows.length) {
     text('heading', w.taxes)
-    blocks.push({ kind: 'table', widths: [110, 170, 65, 170],
-      headers: [w.line, w.component, w.rate, input.correction ? w.creditTax : w.tax], rows: taxRows })
+    blocks.push({ kind: 'table', widths: [110, 170, 235],
+      headers: [w.line, w.rate, input.correction ? w.creditTax : w.tax], rows: taxRows })
   }
   text('heading', w.totals)
   blocks.push({ kind: 'table', widths: [345, 170], headers: [w.description, w.gross],
@@ -110,19 +112,22 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
     const original = correction.original
     text('heading', w.original)
     text('paragraph', original.number + '\n' + w.issueDate + ': ' + date(original.issueDate)
-      + '\n' + w.version + ': ' + original.documentVersion + '\n' + w.originalTotal + ': '
+      + '\n' + w.originalTotal + ': '
       + amount(original.accepted.grossAmount))
     text('heading', w.reason)
     text('paragraph', correction.reason)
     const originals = new Map(original.accepted.lines.map(line => [line.lineId, line]))
     blocks.push({ kind: 'table', widths: [175, 170, 170], headers: [w.line, w.originalNet, w.creditNet],
-      rows: correction.lines.map(link => [link.originalLineId + ' / ' + link.creditLineId,
+      rows: correction.lines.map(link => [w.originalLine + ' '
+        + (original.accepted.lines.findIndex(line => line.lineId === link.originalLineId) + 1)
+        + ' / ' + w.creditLine + ' ' + (input.accepted.lines.findIndex(line => line.lineId === link.creditLineId) + 1),
         amount(originals.get(link.originalLineId)!.netAmount),
         amount(acceptedLines.get(link.creditLineId)!.netAmount)]) })
     const rows = correction.lines.flatMap(link => {
       const credited = acceptedLines.get(link.creditLineId)!
-      return originals.get(link.originalLineId)!.taxComponents.map(tax => [link.originalLineId,
-        tax.componentId, amount(tax.amount),
+      return originals.get(link.originalLineId)!.taxComponents.map((tax, index) => [
+        String(original.accepted.lines.findIndex(line => line.lineId === link.originalLineId) + 1),
+        w.tax + ' ' + (index + 1), amount(tax.amount),
         amount(credited.taxComponents.find(component => component.componentId === tax.componentId)!.amount)])
     })
     if (rows.length) blocks.push({ kind: 'table', widths: [90, 145, 140, 140],
@@ -132,10 +137,6 @@ export function financeRenderBlocks(input: FinanceNativeRenderInput): FinanceRen
   if (input.acceptedText.statements.length) {
     for (const statement of input.acceptedText.statements) text('paragraph', statement)
   }
-  text('note', w.policy + ': ' + input.accepted.policyVersion + '\n'
-    + w.catalogue + ': ' + input.accepted.currencyCatalogueVersion + '\n'
-    + w.rules + ': ' + input.issuer.ruleset!.id + ' / ' + input.issuer.ruleset!.version + '\n'
-    + w.version + ': ' + input.document.documentVersion)
   return blocks.map(block => block.kind === 'table'
     ? { ...block,
       headers: block.headers.map(financeRenderText), rows: block.rows.map(row => row.map(financeRenderText)) }
