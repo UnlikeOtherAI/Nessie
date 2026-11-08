@@ -86,3 +86,21 @@ Append observations with stable F IDs. Separate user-interface problems, integra
 The user reported “Team name unavailable” after the Maxis tray was opened. The suspected READ_CONTROL and inheritance-only ACE fixes were already in installed source e799a7a; they are not the established cause. A read-only diagnostic built at 336d523 on Maxis with the repository signer EKU successfully verified installed 1.0.13, its launch consumers and the custody service peer. The subsequent managed pairing-status invocation still refused under SSH; interactive-context diagnosis remains pending.
 
 The requested scope now includes non-selectable tray text (with input/code exceptions), a shared AI tab between Sync and Settings, multiple named ChatGPT sign-ins, and multiple local/LAN inference endpoints without executors on the inference servers. Public implementation acceptance is tracked in executor/docs/local-ai-connections.md. Existing connections and custody journals remain preserved.
+
+### Continued verification: owner recovery and AI connections
+
+The installed Maxis runtime and service peer both passed their trust diagnostics.
+An interactive managed launch reached the CLI; its signed connection request was
+rejected with UOA_SESSION_REQUIRED. The captured owner proof is locally unexpired,
+but UOA rejects its older token epoch. The API change exposes explicit owner
+confirmation for the same person and team with a newer admitted epoch; GET never
+replaces the captured proof. This supersedes the earlier ACL suspicion.
+
+The AI renderer journeys passed in all seven locales at narrow and wide widths
+on both host fixtures, including multiple ChatGPT profiles, local/LAN endpoints,
+removal and recovery. These are fixture checks, not installed OAuth acceptance.
+Compilation found the exported owner-lock type still omitted the new endpoint
+lock; this is corrected. Endpoint credential preservation now occurs under the
+configuration lock and clears the previous credential when the address changes.
+Native compilation, installed use, live owner confirmation and subscription-funded
+agent completion remain pending.
