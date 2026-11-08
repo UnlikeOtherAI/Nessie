@@ -452,6 +452,7 @@
     "yen": "Introduzca un importe entero en yenes. JPY no admite decimales.",
     "dinar": "Introduzca como máximo tres decimales para KWD.",
     "reviewAmount": "Revisar importe corregido",
-    "checkAmount": "Revisar importe"
+    "checkAmount": "Revisar importe",
+    "savedAmount": "Importe guardado: {{amount}}. Corrija el importe introducido; no se redondea nada automáticamente."
   }
 }

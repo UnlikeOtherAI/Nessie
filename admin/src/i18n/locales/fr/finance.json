@@ -452,6 +452,7 @@
     "yen": "Saisissez un montant entier en yens. Le JPY ne comporte pas de décimales.",
     "dinar": "Saisissez au maximum trois décimales pour le KWD.",
     "reviewAmount": "Vérifier le montant corrigé",
-    "checkAmount": "Vérifier le montant"
+    "checkAmount": "Vérifier le montant",
+    "savedAmount": "Montant enregistré : {{amount}}. Corrigez le montant saisi ; aucun arrondi automatique n’est appliqué."
   }
 }
