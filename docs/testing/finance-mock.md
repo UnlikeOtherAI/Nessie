@@ -110,6 +110,8 @@ Reviewed line reductions can also retain an explicit credited quantity. Exact
 four-decimal validation limits cumulative returns to the original quantity;
 blank quantities remain monetary allowances and are never inferred from price.
 Invoice detail/preview shows retained unit prices and distinct tax treatments.
+Stackable Finance tables keep all amount cells within the narrow viewport;
+record lists take their available row width even inside wrapping action groups.
 An explicitly reviewed GB/CZ domestic-tax denomination must match the chosen
 jurisdiction even when the original document already uses GBP/CZK.
 Invoice and receipt lines share exact decimal tax arithmetic. Explicit 5%, 12%,

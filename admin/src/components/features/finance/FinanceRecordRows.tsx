@@ -45,7 +45,7 @@ export const FinanceRecordRows = ({ nodes, runtime, render }: {
       { key: 'details', header: t('list.details'), render: row => render(row.detail) },
       { key: 'value', header: t('list.amountStatus'), align: 'right', render: value },
     ]} />
-  return <RowList className="finance-records" label={t('list.records')}>{rows.map(row => <Row key={row.node.id} wrapTitle
+  return <RowList className="finance-records w-full min-w-0" label={t('list.records')}>{rows.map(row => <Row key={row.node.id} wrapTitle
     data={{ 'data-finance-node': row.node.id }} onClick={() => open(row)}
     leading={row.node.presentation?.kind === 'record' && row.node.presentation.identity
       ? <IdentityTile size={24} imageUrl={null} label={row.node.presentation.identity.label}
