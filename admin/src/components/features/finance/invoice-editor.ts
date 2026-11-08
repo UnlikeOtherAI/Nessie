@@ -1,6 +1,7 @@
 import { invoiceTotals, lineTotals, minorUnits, updateBusiness, validDate, validateInvoice,
   type Invoice, type InvoiceLine } from './business-model'
 import type { FinanceSession, FinanceCommand, FinanceTransition } from './finance-records'
+import { invoiceDeliveryFieldErrors } from './invoice-delivery-presentation'
 
 type LineField = keyof Pick<InvoiceLine, 'description' | 'quantity' | 'price' | 'tax' | 'taxAmount'>
 const headerFields: Record<string, keyof Pick<Invoice, 'reference' | 'issued' | 'due' | 'currency' | 'notes'>> = {
@@ -25,7 +26,8 @@ export const invoiceFieldValues = (screen: string, session: FinanceSession): Rec
     })) }
 }
 export const invoiceFieldErrors = (screen: string, session: FinanceSession): Record<string, string> => {
-  if (!invoiceEditorScreens.includes(screen) || !session.records.business.error) return {}
+  if (!invoiceEditorScreens.includes(screen)) return invoiceDeliveryFieldErrors(screen, session)
+  if (!session.records.business.error) return {}
   const record = session.records.business.invoiceDraft
   const errors: Record<string, string> = {}
   if (!record.reference.trim()) errors.input_930 = 'invoiceHeader'
