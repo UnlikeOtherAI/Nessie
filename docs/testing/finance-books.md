@@ -1,7 +1,9 @@
 # Xero books ownership configuration
 
-This is the ownership prerequisite of W07a, implemented as configuration source.
-It is not acceptance of W07a. All 117 central evaluations remain unchecked.
+This is configuration for the separate optional W07c Xero connector track.
+Xero is a functional reference for native Nessie Finance; this declaration is
+not a prerequisite for native drafts, invoices, settlements or forecasts. It
+does not supply or complete the W07a native reader. All 117 central evaluations remain unchecked.
 The original worker evidence below is a source handoff. Integrated execution is
 recorded separately in [the evidence record](clients-finance-evidence.md). At
 20b593abb5 on Maxis, forward deployment and all 55 API/database, two schema and
@@ -9,7 +11,7 @@ one Xero identity cases passed with no skips. Fresh installation applied all 750
 headless books/policy journey completed 34 entries at a6d1cff424 on desktop and
 phone, with no failures. Visual review and integrated acceptance remain pending.
 
-The other four receivables prerequisites remain unavailable:
+The optional Xero reader’s other four prerequisites remain unavailable:
 current Finance invoice-read admission, reviewed provider-contact/client
 mappings, canonical economic obligations/aliases, and versioned component
 observations. getFinanceRecordsReadCapability() remains unavailable; it reports books ownership

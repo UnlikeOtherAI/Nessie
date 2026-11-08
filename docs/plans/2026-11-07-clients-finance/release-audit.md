@@ -4,7 +4,7 @@ Current product source: b76869a170a4bd889bddd041073eb12a8a5322b4, 8 November 202
 
 ## Current release boundary
 
-Finance owns retained invoice drafts and their evidence; Clients owns current commercial records. Current-viewer selected-team references connect them. The owning Finance inventory/editor has doorways from Finance home/menu and the in-context Clients Finance section; the same client context and picker are reused. Existing-file selection reuses canonical human source readers and authenticated FileService delivery. Xero ownership lives in the existing Apps detail Overview, with the actual Access-rule form as its grant-management doorway.
+Finance owns retained invoice drafts and their evidence; Clients owns current commercial records. Current-viewer selected-team references connect them. The owning Finance inventory/editor has doorways from Finance home/menu and the in-context Clients Finance section; the same client context and picker are reused. Existing-file selection reuses canonical human source readers and authenticated FileService delivery. The optional Xero connector ownership configuration lives in the existing Apps detail Overview, with the actual Access-rule form as its grant-management doorway. It is separate from native Finance and supplies no native ledger.
 
 Authoritative financial reads, issue/send, settlement, import/extraction, live schedules and learned outputs remain unavailable. Exact-money/schedule/admission functions are machine-only groundwork; their supported calculation tests do not establish a ledger or model. UK/Czech legal research supplies prerequisites, not an enabled issuer. Owner country is an optional editable suggestion only after an authoritative upstream field exists; manual issuer choice can proceed without copying a UOA profile.
 
@@ -36,6 +36,8 @@ These fixtures use fictional customers/providers. They do not prove deployed aut
 - [ ] After accepted integration, inspect each owned worktree/branch and remove only safely merged completed work; preserve failed evidence, durable local state and anything still needed.
 
 ## Case-by-case disposition
+
+Native Finance has no Xero account, connection, declaration or connector-permission prerequisite. The W07c cases below concern optional connector operations and gate those operations only when enabled. Existing changed connector configuration still needs its own verification and visual review. Native financial reads and issuance remain missing native work; they are not waiting for Xero.
 
 Open means the capability is within the current tranche but final case acceptance is unfinished. Partial means only the stated subset/foundation has evidence. Later means the positive capability is unavailable and is owned by the stated future work package. Blocked identifies missing external authenticated evidence. None of these states is a pass.
 
@@ -91,7 +93,7 @@ Open means the capability is within the current tranche but final case acceptanc
 | MONEY-003 | W07e | Later: settlement/correction | Pure arithmetic does not provide ledger allocations, reversals, refunds, conservation races or supported financial actions. |
 | MONEY-004 | W07e | Later: settlement/correction | Pure arithmetic does not provide ledger allocations, reversals, refunds, conservation races or supported financial actions. |
 | MONEY-005 | W07e | Later: settlement/correction | Pure arithmetic does not provide ledger allocations, reversals, refunds, conservation races or supported financial actions. |
-| MONEY-006 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| MONEY-006 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
 | MONEY-007 | W05 | Partial: exact-money foundation | Pure/schema money checks exist; production preview/export/locale and provider representation expectations require their enabled interfaces. |
 | MONEY-008 | W05 | Partial: exact-money foundation | Pure/schema money checks exist; production preview/export/locale and provider representation expectations require their enabled interfaces. |
 | MONEY-009 | W05 | Partial: exact-money foundation | Pure/schema money checks exist; production preview/export/locale and provider representation expectations require their enabled interfaces. |
@@ -100,16 +102,16 @@ Open means the capability is within the current tranche but final case acceptanc
 | MONEY-012 | W07b | Later: native issue | Complete issuer/jurisdiction/correction/numbering and immutable issue evidence, then run the issued-document and revocation cases. |
 | MONEY-013 | W07e | Later: settlement/correction | Pure arithmetic does not provide ledger allocations, reversals, refunds, conservation races or supported financial actions. |
 | MONEY-014 | W07e | Later: settlement/correction | Pure arithmetic does not provide ledger allocations, reversals, refunds, conservation races or supported financial actions. |
-| PROVIDER-001 | W07a | Partial: books ownership | Books declaration/generation/fence tests and UI exist; authoritative read/sync and pending financial-effect recovery are not enabled. |
-| PROVIDER-002 | W07a | Later: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
-| PROVIDER-003 | W07a | Partial: books ownership | Books declaration/generation/fence tests and UI exist; authoritative read/sync and pending financial-effect recovery are not enabled. |
-| PROVIDER-004 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
-| PROVIDER-005 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
-| PROVIDER-006 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| PROVIDER-001 | W07c | Optional connector: books configuration | Books declaration/generation/fence tests and UI exist; authoritative read/sync and pending financial-effect recovery are not enabled. |
+| PROVIDER-002 | W07c | Optional connector: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
+| PROVIDER-003 | W07c | Optional connector: books configuration | Books declaration/generation/fence tests and UI exist; authoritative read/sync and pending financial-effect recovery are not enabled. |
+| PROVIDER-004 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| PROVIDER-005 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| PROVIDER-006 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
 | PROVIDER-007 | W07g | Later: import/extraction | Existing-file selection is available; extraction, hostile parsing, content/obligation deduplication and accepted import review are separate unenabled capabilities. |
 | PROVIDER-008 | W07g | Later: import/extraction | Existing-file selection is available; extraction, hostile parsing, content/obligation deduplication and accepted import review are separate unenabled capabilities. |
-| PROVIDER-009 | W07a | Later: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
-| PROVIDER-010 | W07a | Later: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
+| PROVIDER-009 | W07c | Optional connector: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
+| PROVIDER-010 | W07c | Optional connector: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
 | FORECAST-001 | W09 | Partial: schedule foundation | Point-in-time exact calculation contracts are tested; authorised live population, saved runs/scenarios and supported UI/API/tool presentation remain unavailable. |
 | FORECAST-002 | W09 | Partial: schedule foundation | Point-in-time exact calculation contracts are tested; authorised live population, saved runs/scenarios and supported UI/API/tool presentation remain unavailable. |
 | FORECAST-003 | W09 | Partial: schedule foundation | Point-in-time exact calculation contracts are tested; authorised live population, saved runs/scenarios and supported UI/API/tool presentation remain unavailable. |
@@ -138,17 +140,17 @@ Open means the capability is within the current tranche but final case acceptanc
 | FORECAST-018 | W10 | Partial: admission contract | Frozen protocol/support/campaign refusal contracts exist; real statistical computation, eligible training/inference, revocation and admitted outputs remain withheld. |
 | FORECAST-019 | W10 | Partial: admission contract | Frozen protocol/support/campaign refusal contracts exist; real statistical computation, eligible training/inference, revocation and admitted outputs remain withheld. |
 | FORECAST-020 | W09 | Partial: schedule foundation | Point-in-time exact calculation contracts are tested; authorised live population, saved runs/scenarios and supported UI/API/tool presentation remain unavailable. |
-| REF-011 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
-| REF-012 | W07a | Later: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
+| REF-011 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| REF-012 | W07a | Later: native reader/remap | Implement exact selected native-document association remaps, current permissions, revision fencing and immutable issued/history evidence; connector mapping is a separate optional action. |
 | UI-015 | W04 | Open: current tranche | Client API/component/browser evidence exists; reconcile the exact case at the repaired revision and complete required visual review. |
 | UI-016 | W06 | Partial: draft recovery | Durable draft receipts/CAS/storage/tombstone evidence exists; reconcile every stated continuation, fresh-sign-in, issue and provider-replay expectation before closing the case. |
 | UI-017 | W04 | Open: current tranche | Client API/component/browser evidence exists; reconcile the exact case at the repaired revision and complete required visual review. |
 | MONEY-015 | W07e | Later: settlement/correction | Pure arithmetic does not provide ledger allocations, reversals, refunds, conservation races or supported financial actions. |
-| PROVIDER-011 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
-| PROVIDER-012 | W07a | Later: external readers/mapping | Authoritative financial readers, exact reviewed mapping/remap, provider version recovery and per-component completeness are not enabled. |
-| REC-007 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
-| REC-008 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
-| REC-009 | W07c | Later: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| PROVIDER-011 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| PROVIDER-012 | W07a | Later: native component reader | Implement exact native principal/payment/credit coverage and recovery without duplicate settlement; no Xero connection is required. |
+| REC-007 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| REC-008 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
+| REC-009 | W07c | Optional connector: external writer | Keep outgoing issue unavailable; add verified sales direction, immutable dispatch, per-effect receipts, expiry/tombstones and reachable successor recovery before effects. |
 | SEC-013 | W12 | Partial: current access | Read-start leases, held-result retirement and authenticated existing-file refusals are exercised; audit all current interfaces and retain future queued-export limitations. |
 | SEC-014 | W12 | Partial: current access | Read-start leases, held-result retirement and authenticated existing-file refusals are exercised; audit all current interfaces and retain future queued-export limitations. |
 | SEC-015 | W07g | Later: import/extraction | Existing-file selection is available; extraction, hostile parsing, content/obligation deduplication and accepted import review are separate unenabled capabilities. |

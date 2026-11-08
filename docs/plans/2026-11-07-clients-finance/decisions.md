@@ -2,6 +2,12 @@
 
 This register records coordinator decisions on adversarial findings. Accepted means the plan requires the proposed behavior; it does not mean the behavior exists or its evaluation has passed. Review reports remain as submitted so disagreement can be audited.
 
+## Native Finance scope clarification — 8 November 2026
+
+The user clarified that Xero is an example of basic functionality to reproduce inside Nessie. Native Finance owns its ledger, invoice lifecycle, settlement records and forecasts. Xero connectors are a separate optional capability for authorised agents to transfer or sync data. External books declarations, provider-contact mappings and Xero permissions apply only to that connector track and cannot block native Finance. Earlier provider findings and their safety requirements remain valid only for the external operations they describe.
+
+W07a now owns native authoritative reads; W07c owns optional connector reads and effects. PROVIDER-001/002/003/009/010 move to W07c without changing their expected results. REF-012 and PROVIDER-012 retain W07a ownership because exact native remapping and component coverage are native requirements too. The integrated CRM/draft services already have no Xero or finance-books dependency. Native issued records remain unimplemented; connector configuration is not progress on that missing native ledger.
+
 ## Round 1 security dispositions
 
 Reviewed report: [security](reviews/round-1-security.md), original commit d11191637856e1bacd66f4029dbad76ce144de79; integrated as 4580d8d4b3. The remaining round 1 reports are integrated below.

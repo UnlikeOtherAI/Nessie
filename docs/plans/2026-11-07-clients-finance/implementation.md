@@ -2,6 +2,14 @@
 
 These packages define implementation scope; integrated source and executed evidence are tracked in [build progress](build-progress.md), while [evaluations](evaluations.md) remain the acceptance register. Dependencies are intentional: no Finance effect is enabled because its UI illustration exists. Each tranche includes implementation, translations, affected documentation, service tests and manual use of its real doorway. A release gate may be implemented behind a disabled capability, but it is not complete until its named evidence exists.
 
+## Native Finance and optional connector tracks
+
+W05, W06, W07a/b/d/e/f/g and W08–W10 implement native Nessie Finance. Xero is a functional reference for these capabilities, not their data source or release prerequisite. W07c owns optional Apps connectors for agent-driven transfer or sync; its provider permissions, books declarations and mapping requirements remain inside that track. Native work does not wait for an external sales reader or writer.
+
+- [ ] Exercise the native CRM selection and saved-draft main/recovery paths with no Xero connection, books declaration or finance_books grant. Verify no Xero request occurs.
+- [ ] As native invoice reads, issue/correction, settlement and forecasts are enabled, exercise each with no connector configured and with an optional connector unavailable. Verify native records and actions remain usable under their own Finance/CRM permissions.
+- [ ] Verify an explicitly requested external transfer/sync uses the connector’s own grants, mappings and receipts and cannot duplicate or silently replace a native economic event.
+
 ## Work packages
 
 | Package | Cohesive change and owner modules | Depends on | Acceptance IDs |
@@ -12,14 +20,14 @@ These packages define implementation scope; integrated source and executed evide
 | W04 P1 live connection | Live route registry, Finance home doorway, business/person Finance section, explicit separate demo, shared header/Back and assistant context | W03 | UI-001–008/012–014, SEC-012, AGENT-002, OPS-001 |
 | W05 document rules | Native invoice/issuer model, capability matrix, draft/commercial-field policy, exact money, jurisdiction and retention prerequisite record | W02 | SEC-007/008, MONEY-007–010/012–014 |
 | W06 P2 drafts and files | Finance persistence/migration, authorised draft inventory/detail routes and deletion conflicts, revisioned document drafts, existing FileService links, reused create-and-return and separate receipts | W04/W05 | REC-001–006, UI-009–011, PROVIDER-007/008, OPS-003/004 |
-| W07a authoritative reads | Native and explicitly owned external document readers, provider mapping/partition, typed provenance; no external writes | W05/W06 | PROVIDER-001–003/009/010, FORECAST-015 |
+| W07a native authoritative reads | Native document/event readers, selected-team Finance read admission, exact economic identity and component provenance; no connector dependency | W05/W06 | REF-012, PROVIDER-012, FORECAST-015 |
 | W07b native issue | Validated current actor/issuer, exact totals, atomic numbering, immutable commercial evidence and render receipt | W06 and supported jurisdiction rules | MONEY-007–010/012, SEC-011, REC-004–006 |
-| W07c external sales draft and issue | Separate verified sales capability, pinned dispatch binding, exact status/direction, shipped operation-outcome recovery/attention queue including contact creation | W07a; provider contract/grants proven | MONEY-006, PROVIDER-004–006, REC-003–006 |
-| W07d delivery | Existing channel/send authority, named recipient, delivery attempts independent of issuance | W07b or W07c | MONEY-011, SEC-003/009/011, AGENT-003 |
-| W07e credits and settlements | Credit-only issued corrections, versioned dispute amounts, typed allocations/reversals, unapplied money and transaction-level capacity checks; payment execution remains a separate unenabled capability | W07a/W07b or supported provider writer | MONEY-001–005/013/014, REC-004 |
-| W07f bank matching and reconciliation | Link supported statement/payment evidence without counting it twice; provider drift/replay recovery | W07e | MONEY-001/003–005, PROVIDER-007–010 |
+| W07c optional agent connectors | Separate Apps transfer/import/export/sync capabilities, explicit mappings, pinned external dispatch and per-effect recovery; native records retain their writer | Independent optional track; each native transfer requires its corresponding native contract and each external operation its actual provider grants | MONEY-006, PROVIDER-001–006/009–011, REF-011, REC-007–009 |
+| W07d delivery | Existing channel/send authority, named recipient, delivery attempts independent of issuance | W07b | MONEY-011, SEC-003/009/011, AGENT-003 |
+| W07e credits and settlements | Credit-only issued corrections, versioned dispute amounts, typed allocations/reversals, unapplied money and transaction-level capacity checks; payment execution remains a separate unenabled capability | W07a/W07b | MONEY-001–005/013/014, REC-004 |
+| W07f native bank matching and reconciliation | Link supported statement/payment evidence without counting it twice; replay-safe native reconciliation, with optional feed adapters in W07c | W07e | MONEY-001/003–005, PROVIDER-007/008/012 |
 | W07g import review | Retained source, typed extraction candidates, explicit counterparty/duplicate decision and unresolved queue | W06/W07a | SEC-009/010, PROVIDER-007/008, FORECAST-015 |
-| W08 shared client finance | Authorised per-client lists, independent balances/states and source drill-through shared between Clients and Finance | Relevant W07 capabilities | SEC-003–007, MONEY-001–005/012/014, UI-001/004 |
+| W08 shared client finance | Authorised per-client lists, independent balances/states and source drill-through shared between Clients and Finance | Relevant native W07 capabilities | SEC-003–007, MONEY-001–005/012/014, UI-001/004 |
 | W09 P4 dated schedule | Point-in-time event inputs, exact per-currency contributions, overdue/unplaced/disputed states, source completeness and isolated scenarios | W07e/W08 | FORECAST-001–005/008/014/015 |
 | W10 P5 learned prediction | Frozen eligible data/history, horizon cash-amount-only protocol, baselines, support/calibration gates, versioned outputs and rollback; timing/risk require separate admission | W09 plus matured permitted data | FORECAST-009–014 |
 | W11 agent parity | Each enabled business capability reaches its structured supported interfaces; page assistant retains browser-only execution identity and truthful receipts | Alongside each W04–W10 capability | AGENT-001–003, SEC-001–017 as applicable, corresponding business cases |
@@ -34,7 +42,7 @@ FORECAST-007 is owned by W11 and runs alongside the first enabled live Finance a
 
 W13 is a deliberately later feature, included to give the missing sales/renewal prediction work an owner. Its positive-path cases remain unchecked until enabled; its absence cannot block the initial contractual schedule or create inferred pipeline values.
 
-W07 is deliberately split: reading, issuing, sending, settlement and bank reconciliation are independent capabilities. A provider's issue endpoint is not permission to execute payments. The initial release may deliver native drafts and invoice reads while other operations remain unavailable. Every enabled capability must have its own home and doorway. Do not add disabled-looking controls for features that have no supported operation.
+W07 is deliberately split: native reading, issuing, sending, settlement and bank reconciliation are independent capabilities. Optional W07c connector work does not gate those native capabilities. A provider's issue endpoint is not permission to execute payments. The initial release may deliver native drafts and invoice reads while other operations remain unavailable. Every enabled capability must have its own home and doorway. Do not add disabled-looking controls for features that have no supported operation.
 
 ## Permission matrix to implement with existing policy machinery
 
@@ -49,7 +57,8 @@ These names describe required capabilities; they are not new UOA roles or a clai
 | Issue/correct document | Finance issue/correction capability, current issuer rules and authoritative source checks |
 | Send document | Current communication/send authority for the exact recipient/channel and the existing operation policy |
 | Record/allocate settlement | Finance settlement capability and valid source/destination; no bank payment execution implied |
-| Configure issuer/provider mapping | Team-scoped Finance administration plus existing Apps connection authority and explicit books binding |
+| Configure native issuer | Team-scoped Finance administration and supported native issuer rules |
+| Configure optional connector mapping | Existing Apps connection authority, connector-specific read/write grants and explicit external books binding where required |
 | View/run forecast | Read every included source or an explicitly authorised aggregate; no hidden population leakage |
 | Change scenario | Scenario write plus permitted inputs; never source-document write |
 | Structured agent work | Same business capabilities under supported current sponsor/delegation, tool grants and operation policy |
