@@ -97,7 +97,8 @@ try {
     await page.getByLabel('Name', { exact: true }).fill('')
     await button('Save account').click(); await page.getByRole('alert').waitFor()
     await capture('account-invalid')
-    await click(base ? 'Back' : 'Cancel', 'account')
+    if (base) { await page.evaluate(() => window.__fixtureHistoryBack()); await wait('account') }
+    else await click('Cancel', 'account')
     await click('Edit account', 'account_edit')
     await page.getByLabel('Name', { exact: true }).fill('Reviewed Main')
     await click('Save account', 'account')
