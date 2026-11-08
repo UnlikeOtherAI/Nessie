@@ -6,21 +6,14 @@ import {
   type UoaOrgRequestDeps,
 } from '@nessie/runtime'
 import { KelpieError } from '@nessie/runtime/kelpie'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { UoaSessionIdentity, KelpieHostSession } from '@nessie/schemas'
 
 const GrantSchema = z.object({
   access_token: z.string().min(1).max(16_384), token_type: z.literal('Bearer'),
   expires_in: z.number().int().positive().max(120), sub: z.string().min(1).max(256), issuer: z.string().url(),
 }).strict()
 
-export type KelpieHostSession = {
-  issuer: string
-  subject: string
-  session: string
-  accessToken: string
-  expiresAt: number
-  resource: string
-}
+export type { KelpieHostSession } from '@nessie/schemas'
 
 /** Derive browser authority from the current session; no identity or refresh credential is copied. */
 export const createKelpieHostSession = async (

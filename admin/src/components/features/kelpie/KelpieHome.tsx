@@ -1,3 +1,4 @@
+import { OpenNativeKelpie } from './OpenNativeKelpie'
 import { useTranslation } from 'react-i18next'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
 import { FormError } from '../../shared/FormActions'
@@ -16,7 +17,8 @@ export const KelpieHome = ({ devices, jobs, loading, jobsLoading, failed, action
   return <section className="space-y-4" aria-label={t('browsers')}>
     <div><h2 className="text-base font-semibold">{t('browsers')}</h2>
       <p className="mt-1 text-sm text-[color:var(--tx3)]">{t('intro')}</p></div>
-    {failed ? <FormError>{t('loadFailed')}</FormError> : null}
+    <OpenNativeKelpie />
+      {failed ? <FormError>{t('loadFailed')}</FormError> : null}
     {actionError ? <FormError>{actionError}</FormError> : null}
     <KelpieDeviceList devices={devices} loading={loading} onDisconnect={onDisconnect}
       onAllow={onAllow} pending={pending} />

@@ -64,5 +64,8 @@
     "extract": "Mit lokaler KI extrahieren"
   },
   "allow": "Verbindung erlauben",
-  "allowNamed": "Verbindung für {{name}} erlauben"
+  "allowNamed": "Verbindung für {{name}} erlauben",
+  "openBrowser": "Browser öffnen",
+  "openingBrowser": "Browser wird geöffnet…",
+  "openFailed": "Der Browser konnte nicht geöffnet werden. Versuche es erneut."
 }

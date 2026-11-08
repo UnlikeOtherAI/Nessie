@@ -68,3 +68,13 @@ valid for at most 120 seconds and bounded by the original independent session
 proof. Nessie derives it at POST /api/kelpie/session through its existing encrypted
 assurance resolver. Native providers hold only that scoped access grant in memory.
 UOA must deploy this contract before the Nessie backend/native rollout.
+
+The existing Browsers home and conversation picker reuse one OpenNativeKelpie
+action. NativeKelpieBridge lives at the root across sign-in and protected routes;
+it delegates sign-out to the current Nessie account and retires browser authority
+on account replacement or document exit. A native build advertises protocol1 with
+a document nonce only after its SDK adapter is available. Mobile messages require
+the trusted main-document origin and that nonce; desktop commands also require
+the main window. Browser pages never receive these globals. Native requests and
+responses are bounded and tied to the current person, team and original-proof
+session fence. The platform adapters are still being implemented.

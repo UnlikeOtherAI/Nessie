@@ -64,5 +64,8 @@
     "extract": "Extraer con IA local"
   },
   "allow": "Permitir conexión",
-  "allowNamed": "Permitir la conexión de {{name}}"
+  "allowNamed": "Permitir la conexión de {{name}}",
+  "openBrowser": "Abrir navegador",
+  "openingBrowser": "Abriendo el navegador…",
+  "openFailed": "No se pudo abrir el navegador. Inténtalo de nuevo."
 }
