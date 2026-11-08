@@ -1,6 +1,7 @@
 # Finance delivery ledger
 
-Status: frontend mock acceptance complete; final PR and CI delivery pending.
+Status: frontend mock acceptance complete. [Delivery PR #1652](https://github.com/UnlikeOtherAI/Nessie/pull/1652)
+records the screenshot pairs, required checks and merge state.
 This is the ordered list of every finding from the four
 benchmark comparisons and twenty page-layout reviews. All twenty assigned layout
 reports are integrated; their assignment inventory covers 495 financial pages
@@ -14,7 +15,7 @@ of the historical items below. All sixteen page-family heads and the four
 integrity tranches have been recovered and integrated. Their original worktrees
 remain preserved until delivery. The current integrated replay and remaining
 verification are tracked in the [acceptance checkpoint](post-fix/implementation/12-integration-acceptance.md).
-The single PR remains the delivery step.
+The linked PR is the single delivery record for this integration.
 
 The user requested the reviews again, with the rerun focused on functional CODE
 comparison against Receipts in Order and ezBookkeeping. The reviews traced
