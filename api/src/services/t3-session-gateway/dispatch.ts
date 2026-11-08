@@ -5,6 +5,7 @@ import {
   ExecutorT3Descriptors, ExecutorT3Error, ExecutorT3HttpFailure, ExecutorT3HttpReply,
   ExecutorT3HttpRequest, ExecutorT3HttpEndpoints, ExecutorT3Request, ExecutorT3Result,
   requireExecutorT3Correlation, requireExecutorT3HttpCorrelation,
+  executorT3RpcOperationPolicy, executorT3RpcInputPolicy,
   type ExecutorT3HttpEndpoint, type ExecutorT3Method,
 } from '@nessie/executor-protocol/t3-session'
 import ledger from '@nessie/executor-protocol/t3-session/ledger' with { type: 'json' }
@@ -22,26 +23,16 @@ export const isT3Method = (method: string): method is ExecutorT3Method =>
 export const isT3StreamRequest = (request: ExecutorT3Request): request is T3StreamRequest =>
   RpcSchema.isStreamSchema(ExecutorT3Descriptors[request.method].successSchema)
 
-const refsRefreshPolicy = {
-  when: { field: 'refresh', equals: true },
-  admission: 'mutation', receipt: 'durable-command-or-delivery',
-} as const
-
 /** Input-dependent requirements accompany the original tool descriptor. */
 export const t3GatewayOperation = (method: ExecutorT3Method) => ({
   ...ledger.rpc[method], method, contract: ExecutorT3Descriptors[method],
-  ...(method === 'vcs.listRefs' ? { receipt: 'conditional-refresh', inputPolicies: [refsRefreshPolicy],
-    annotations: { readOnlyHint: false } } : {}),
+  ...executorT3RpcOperationPolicy(method),
 })
 
 /** Policy metadata, never proof of admission. The broker enforces it on the decoded input. */
-export const t3GatewayRequestPolicy = (request: ExecutorT3Request) => {
-  const operation = t3GatewayOperation(request.method)
-  if (request.method !== 'vcs.listRefs') return { ...operation, admission: 'ledger' as const }
-  return request.input.refresh === true
-    ? { ...operation, receipt: refsRefreshPolicy.receipt, admission: refsRefreshPolicy.admission }
-    : { ...operation, receipt: 'none' as const, admission: 'read' as const }
-}
+export const t3GatewayRequestPolicy = (request: ExecutorT3Request) => ({
+  ...t3GatewayOperation(request.method), ...executorT3RpcInputPolicy(request),
+})
 
 const requireInputReceipt = (request: ExecutorT3Request): void => {
   if (t3GatewayRequestPolicy(request).receipt === 'durable-command-or-delivery' && !request.commandId) {
