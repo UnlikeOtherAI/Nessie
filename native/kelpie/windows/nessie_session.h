@@ -4,6 +4,7 @@
 #include "pipe.h"
 #include <condition_variable>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace nessie::kelpie {
@@ -17,12 +18,16 @@ struct Grant {
 class HostSession : public std::enable_shared_from_this<HostSession> {
  public:
   explicit HostSession(Grant grant, std::shared_ptr<Pipe> pipe, std::string nonce);
+  HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce);
   static void VerifyOwner(const Grant& grant);
   std::shared_ptr<::kelpie::account::HostSession> Provider();
   void Accept(Grant grant, const std::string& request);
   void Reject(const std::string& request, int status);
+  bool authorized() const;
+  void Deauthorize();
   void Retire();
   std::string subject() const;
+  const std::string& local_binding() const { return local_binding_; }
  private:
   Grant Current(bool force = false);
   ::kelpie::account::AccountResponse Request(const std::string& path, const std::string& method,
@@ -30,7 +35,8 @@ class HostSession : public std::enable_shared_from_this<HostSession> {
   void Emit(const std::string& action);
   mutable std::mutex mutex_;
   std::condition_variable changed_;
-  Grant grant_;
+  const std::string subject_, local_binding_;
+  std::optional<Grant> grant_;
   bool retired_ = false;
   unsigned generation_ = 0;
   std::string pending_;

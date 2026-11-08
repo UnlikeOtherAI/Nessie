@@ -34,19 +34,21 @@ Grant Grant::Decode(const Json& value) {
   return grant;
 }
 HostSession::HostSession(Grant grant, std::shared_ptr<Pipe> pipe, std::string nonce)
-    : grant_(std::move(grant)), pipe_(std::move(pipe)), nonce_(std::move(nonce)) {}
+    : subject_(grant.subject), grant_(std::move(grant)), pipe_(std::move(pipe)), nonce_(std::move(nonce)) {}
+HostSession::HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce)
+    : subject_(std::move(subject)), local_binding_(std::move(binding)), pipe_(std::move(pipe)), nonce_(std::move(nonce)) {}
 void HostSession::VerifyOwner(const Grant& grant) {
   ::kelpie::account::AccountTransport transport;
   const auto response = transport.Request("/embedded/kelpie/me", "GET", grant.token);
   if (Json::parse(response.body).at("sub") != grant.subject) throw Failure(401);
 }
-std::string HostSession::subject() const { std::lock_guard lock(mutex_); return grant_.subject; }
+std::string HostSession::subject() const { return subject_; }
 std::shared_ptr<::kelpie::account::HostSession> HostSession::Provider() {
   auto provider = std::make_shared<::kelpie::account::HostSession>();
   const auto owner = shared_from_this();
   provider->state = [owner] {
     std::lock_guard lock(owner->mutex_);
-    return owner->retired_ ? ::kelpie::account::HostSessionState{} : ::kelpie::account::HostSessionState{owner->grant_.subject, owner->grant_.session};
+    return owner->retired_ || !owner->grant_ ? ::kelpie::account::HostSessionState{} : ::kelpie::account::HostSessionState{owner->grant_->subject, owner->grant_->session};
   };
   provider->request = [owner](const auto& path, const auto& method, const auto& body, const auto& version) {
     return owner->Request(path, method, body, version);
@@ -57,11 +59,11 @@ std::shared_ptr<::kelpie::account::HostSession> HostSession::Provider() {
 }
 void HostSession::Accept(Grant grant, const std::string& request) {
   unsigned attempt;
-  { std::lock_guard lock(mutex_); if (retired_ || grant.subject != grant_.subject) throw Failure(401); attempt = generation_; }
+  { std::lock_guard lock(mutex_); if (retired_ || grant.subject != subject_) throw Failure(401); attempt = generation_; }
   VerifyOwner(grant);
   std::lock_guard lock(mutex_);
   if (retired_ || generation_ != attempt || (!request.empty() && pending_ != request)) throw Failure(401);
-  if (grant.session != grant_.session) ++generation_;
+  if (!grant_ || grant.session != grant_->session) ++generation_;
   grant_ = std::move(grant);
   pending_.clear(); rejected_ = 0; changed_.notify_all();
 }
@@ -70,32 +72,41 @@ void HostSession::Reject(const std::string& request, int status) {
   if (request != pending_) return;
   pending_.clear(); rejected_ = status; changed_.notify_all();
 }
-void HostSession::Retire() {
+bool HostSession::authorized() const {
+  std::lock_guard lock(mutex_);
+  return !retired_ && grant_ && grant_->expires_at > Now();
+}
+void HostSession::Deauthorize() {
   std::vector<std::shared_ptr<::kelpie::account::AccountTransport>> active;
-  { std::lock_guard lock(mutex_); retired_ = true; ++generation_; active = active_; pending_.clear(); changed_.notify_all(); }
+  { std::lock_guard lock(mutex_); grant_.reset(); ++generation_; active = active_; pending_.clear(); rejected_ = 401; changed_.notify_all(); }
   for (const auto& transport : active) transport->Cancel();
+}
+void HostSession::Retire() {
+  { std::lock_guard lock(mutex_); retired_ = true; }
+  Deauthorize();
 }
 void HostSession::Emit(const std::string& action) {
   std::lock_guard lock(mutex_);
   if (!retired_) pipe_->Send({{"event", "request"}, {"message", {{"protocolVersion", 1}, {"nonce", nonce_},
-      {"requestId", UUID()}, {"session", grant_.session}, {"action", action}}}});
+      {"requestId", UUID()}, {"session", local_binding_.empty() ? (grant_ ? grant_->session : "") : local_binding_}, {"action", action}}}});
 }
 Grant HostSession::Current(bool force) {
   std::unique_lock lock(mutex_);
   if (retired_) throw Failure(401);
-  if (!force && grant_.expires_at > Now() + 15'000) return grant_;
+  if (!grant_) throw Failure(503);
+  if (!force && grant_->expires_at > Now() + 15'000) return *grant_;
   if (pending_.empty()) {
     pending_ = UUID(); rejected_ = 0;
     pipe_->Send({{"event", "request"}, {"message", {{"protocolVersion", 1}, {"nonce", nonce_},
-        {"requestId", pending_}, {"session", grant_.session}, {"action", "session"}}}});
+        {"requestId", pending_}, {"session", local_binding_.empty() ? grant_->session : local_binding_}, {"action", "session"}}}});
   }
   if (!changed_.wait_for(lock, std::chrono::seconds(15), [&] { return retired_ || pending_.empty(); })) {
     pending_.clear(); rejected_ = 504; changed_.notify_all();
   }
   if (retired_) throw Failure(401);
   if (rejected_) throw Failure(rejected_);
-  if (grant_.expires_at <= Now()) throw Failure(401);
-  return grant_;
+  if (!grant_ || grant_->expires_at <= Now()) throw Failure(401);
+  return *grant_;
 }
 ::kelpie::account::AccountResponse HostSession::Request(const std::string& path, const std::string& method,
     const std::string& body, const std::string& version) {
@@ -110,7 +121,7 @@ Grant HostSession::Current(bool force) {
   for (int retry = 0; retry < 2; ++retry) {
     const auto transport = std::make_shared<::kelpie::account::AccountTransport>();
     unsigned attempt;
-    { std::lock_guard lock(mutex_); if (retired_ || grant.session != grant_.session) throw Failure(401); attempt = generation_; active_.push_back(transport); }
+    { std::lock_guard lock(mutex_); if (retired_ || !grant_ || grant.session != grant_->session) throw Failure(401); attempt = generation_; active_.push_back(transport); }
     const auto remove = [&] { std::lock_guard lock(mutex_); std::erase(active_, transport); };
     try {
       auto response = transport->Request(route, method, grant.token, body, version);

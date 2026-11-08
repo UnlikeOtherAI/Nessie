@@ -782,8 +782,8 @@ surface while retaining the browser runtime and tabs. Hidden browsing pauses
 remote commands. Android uses a private task excluded from Recents so returning
 to Nessie preserves its Activity and conversation without leaving Browser under
 the app's own Back stack. Identity replacement, sign-out and trusted-document
-retirement terminate the browser rather than hiding it. Windows Close remains
-terminal until its native host adopts the same lifecycle.
+retirement terminate the browser rather than hiding it. Windows Close hides its retained native window and pauses agent work; terminal
+retirement remains a separate host operation.
 
 The additive `localBrowser: true` capability admits `openLocal` with the cached
 UOA subject reference and a document-local session fence. `authorize` carries a
