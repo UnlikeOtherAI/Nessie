@@ -145,7 +145,7 @@ try {
       await page.getByLabel('To', { exact: true }).selectOption('Main account · GBP')
       await page.getByLabel('Amount received', { exact: true }).fill('25.00')
       await page.getByRole('button', { name: 'Save transaction', exact: true }).click(); await wait('software_missed_saved')
-      await page.getByRole('button', { name: 'View transaction', exact: true }).click(); await wait('transaction')
+      await page.getByRole('button', { name: 'View transaction', exact: true }).click(); await wait('transfer')
     }
     if (base) {
       await start('template_edit')

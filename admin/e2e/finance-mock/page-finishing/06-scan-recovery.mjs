@@ -45,11 +45,11 @@ try {
     page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(180000)
     page.on('pageerror', error => errors.push(String(error)))
     page.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
-    const visibleScreen = () => page.locator('[data-finance-screen]').filter({ visible: true }).last()
+    const visibleScreen = () => page.locator('[data-finance-screen]:not([inert] *)').filter({ visible: true }).last()
     const loaded = () => page.waitForFunction(() => ![...document.querySelectorAll('[data-finance-screen] [role=status]')]
       .some(node => node.textContent === 'Loading page…'))
     const wait = async id => {
-      await page.locator(`[data-finance-screen="${id}"]`).filter({ visible: true }).waitFor()
+      await page.locator(`[data-finance-screen="${id}"]:not([inert] *)`).filter({ visible: true }).waitFor()
       await loaded()
       await page.evaluate(() => document.fonts.ready)
     }

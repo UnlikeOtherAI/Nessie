@@ -13,7 +13,7 @@ coverage. Scoped lint, seven-language translations and strict Finance types pass
 The local `uk-residuals.ps1` journey has matching pre-change captures pinned to
 `0aad0ca019`. Desktop/phone acceptance at `dd982a34ef` covers wrong-denomination
 refusal, retained line facts, fractional return/Edit/History, exhausted quantity
-rejection and a quantity-free allowance. Fourteen capture states and two flows
+rejection and a quantity-free allowance. Twelve capture states and two flows
 have no runtime errors or API requests. Evidence is external under
 `D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-uk-residuals`.
 

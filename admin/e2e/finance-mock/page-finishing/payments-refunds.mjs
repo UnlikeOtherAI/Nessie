@@ -107,7 +107,7 @@ try {
       await start(id); await capture(`page-${id}`, width)
     }
     await start('invoices')
-    await page.locator('[data-finance-screen="invoices"]').getByRole('button').filter({ hasText: /INV-014.*Oak/ }).click()
+    await page.locator('[data-finance-screen="invoices"]').getByRole('button', { name: /INV-014.*Oak/ }).click()
     await wait('invoice'); await click('button_990'); await wait('payment_new')
     await click('button_1871'); await wait('payment_pick'); await click('section_1881'); await wait('payment_link_confirm')
     await capture('existing-payment-review', width)
