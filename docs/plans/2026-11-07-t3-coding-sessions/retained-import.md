@@ -1,5 +1,13 @@
 # T04 retained capture source checkpoint
 
+Currentness correction follows the integrated final-source review. The current
+read wrappers require the requested generation to equal the available published
+catalog and hydrated generation at entry and return. Resume uses journal-local
+keyed fingerprints of all admitted rows, not event sequence alone. V2 refresh
+refuses mutations of its frozen legacy copy; fresh legacy-54 captures retain
+original chronological insertion. See the [currentness correction record](../../reviews/2026-11-08-t04-currentness-correction.md)
+for the new revision and execution status; the earlier tuple below is historical.
+
 The independent [Maxis qualification](../../reviews/2026-11-08-t04-retained-qualification.md)
 now supersedes the unrun status below: normal engine/executor builds and types,
 12 real original-engine importer cases, six package cases, strict packed
