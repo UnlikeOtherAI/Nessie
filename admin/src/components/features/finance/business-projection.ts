@@ -161,8 +161,10 @@ const projectInvoices = (screen: MockScreen, id: string, session: FinanceSession
     customer_refund_existing: 'oak-refund450', paid_refund_link: 'oak-refund1200' }
   if (existing[id]) rows.push(...candidateRows(session, existing[id]!, `business-reviewed-${id}`, id))
   if (record.status === 'issued' && invoiceTotals(record).total > balance.credit
-    && ['invoice_issued', 'invoice_015_paid', 'invoice_013_paid', 'invoice_012', 'invoice_overdue',
-      'invoice_design_issued', 'invoice_design_paid', 'invoice_remainder_issued', 'invoice_remainder_paid'].includes(id)) {
+    && ['invoice', 'invoice_issued', 'invoice_015_paid', 'invoice_013_paid', 'invoice_012', 'invoice_overdue',
+      'invoice_design_issued', 'invoice_design_paid', 'invoice_remainder_issued', 'invoice_remainder_paid'].includes(id)
+    && !actions.some(node => node.interaction?.some(action =>
+      ['invoice_credit', 'invoice_cancel', 'paid_invoice_credit'].includes(action.targetRoute ?? '')))) {
     rows.push({ ...financeButton('business-credit-entry', 'Credit invoice', 'invoice_credit'),
       props: { labelKey: 'creditInvoice' } })
   }

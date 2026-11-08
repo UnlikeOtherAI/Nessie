@@ -1,6 +1,7 @@
 import { invoiceForScreen } from './invoice-identity'
 import { invoiceTotals, minorUnits } from './business-model'
-import { creditDocumentIssues, invoiceCredits, nextCreditReference, prepareCreditDocument } from './credit-documents'
+import { creditDocumentIssues, invoiceCredits, invoiceCreditMinor, nextCreditReference,
+  prepareCreditDocument } from './credit-documents'
 import { appendFinanceContent, financeField, financeMoney, type FinanceSession } from './finance-records'
 import type { MockNode, MockScreen } from './mock-types'
 
@@ -28,6 +29,7 @@ export const projectCreditDocuments = (source: MockScreen, screen: string, sessi
   const invoice = session.records.business.invoices[id]
   if (!invoice) return source
   if (screen === 'invoice_credit') {
+    if (invoiceCreditMinor(session, invoice.id) >= invoiceTotals(invoice).total) return source
     const field = (id: string, key: string, value: string, inputType?: string): MockNode => ({ id,
       component: 'input', props: { labelKey: `creditDocuments.${key}`, value, inputType } })
     const reviewed = financeField(session, screen, 'credit-tax-reviewed', 'false') === 'true'

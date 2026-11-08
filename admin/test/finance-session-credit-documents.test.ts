@@ -61,6 +61,8 @@ test('successive numbered credits retain signed reviewed facts and original snap
   assert.ok(reopened.some(node => node.id === 'button_1026'), 'a partial credit retains the next review doorway')
   const doorway = flatten(projectFinanceRecords(screens.invoice_cancel!, 'invoice_cancel', session).content)
   assert.ok(doorway.some(node => node.id === 'button_1020'), 'the invoice retains its next credit doorway')
+  const invoiceView = flatten(projectFinanceRecords(screens.invoice!, 'invoice', session).content)
+  assert.ok(invoiceView.some(node => node.id === 'business-credit-entry'), 'a partly credited invoice keeps its doorway')
 })
 
 test('invalid references, dates, reviewed breakdowns and stale supporting sources remain recoverable', () => {
