@@ -570,3 +570,22 @@ unsealed-signer and wrong-domain/missing-relay PostgreSQL fixtures are authored,
 unrun. Actual protected serializer observation, native write/replay verification
 and the parent relay consumer remain the runtime/custody owners' integration;
 no native or end-to-end success is claimed here.
+
+### Native execution daemon client
+
+The public daemon now owns `createT3NativeExecutionTransport` in
+`src/t3-native-execution-transport.ts`. Its operation-scoped phase/frame/receipt
+port uses the existing signed native-execution endpoint; the protected graph
+gets only finite requests and responses, never ambient machine credentials.
+The shared `T3NativeExecutionIntakeSchema` is the backend wire codec as well.
+No original actor, initiation, request, home, key or frame method/hash can be
+supplied through that wire selector. The backend still restores the encrypted
+original relay, compares its HMAC, prelocks the opaque admission and consumes
+the original authority before issuing exact RSA-signed payload bytes.
+
+Client parsing and graph/request correlation are transport checks, not native
+authority. The protected service remains the signature and one-use nonce
+consumer. Requests are bounded, do not follow redirects, and are never retried
+by the facade. Runtime composition must attach this port to the same original
+held open operation and its parent cancellation; its serializer integration and
+installed service journey remain prerequisites, not checkpoint claims.
