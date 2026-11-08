@@ -53,3 +53,13 @@ SELinux enforcing. These are service-setup checks, not an A-to-B update pass.
 The control-plane gate passed all 10 tests with PostgreSQL on Maxis, zero skips,
 and its lint/typecheck gate passed. No installed A-to-B journey has passed, and
 the update system is not complete. Ubuntu umac is excluded at the user’s request.
+
+## Computer detail browser journey
+
+Run `pnpm --filter @nessie/admin test:e2e:computer-updates` locally and headless.
+The existing Computers fixture mounts the production software panel with mocked
+record and update-request routes. Desktop and phone cover available, queued,
+downloading, installed, retryable failure, use-only access and read recovery.
+A lost reply reuses its request id; an acknowledged failure gets a new one.
+The route body contains only the request id. Screenshots stay outside Git.
+This browser fixture supplements the real installed journeys; it does not replace them.

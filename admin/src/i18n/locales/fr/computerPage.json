@@ -359,5 +359,34 @@
       "change": "Ce changement n’a pas pu être fait. Réessayez.",
       "stale": "Cela a changé pendant que vous regardiez. L’écran montre maintenant l’état actuel ; choisissez à nouveau."
     }
+  },
+  "software": {
+    "title": "Logiciel",
+    "version": "Nessie Computer {{version}}",
+    "automaticOn": "Les mises à jour automatiques sont activées.",
+    "automaticOff": "Les mises à jour automatiques sont désactivées.",
+    "loading": "Lecture de la version du logiciel…",
+    "readFailed": "L’état du logiciel n’a pas pu être lu.",
+    "retryRead": "Réessayer",
+    "notReported": "Cet ordinateur n’a pas encore communiqué sa version.",
+    "queued": "Mise à jour demandée. En attente de cet ordinateur.",
+    "updated": "Mis à jour vers la version {{version}}.",
+    "current": "À jour.",
+    "notChecked": "Aucune recherche de mises à jour n’a encore été signalée.",
+    "localSetup": "Ouvrez les réglages de Nessie Computer sur cet ordinateur pour terminer la configuration des mises à jour.",
+    "requesting": "Mise à jour demandée…",
+    "retryUpdate": "Réessayer la mise à jour",
+    "update": "Mettre à jour vers {{version}}",
+    "requestFailed": "La demande de mise à jour n’a pas pu être envoyée. Réessayez.",
+    "phases": {
+      "checking": "Recherche de mises à jour…",
+      "available": "La version {{version}} est disponible.",
+      "downloading": "Téléchargement de la version {{version}}…",
+      "waiting": "En attente de la fin du travail en cours avant la mise à jour.",
+      "installing": "Installation de la version {{version}}…",
+      "restarting": "Redémarrage et reconnexion…",
+      "failed": "La mise à jour n’a pas pu aboutir. Vous pouvez réessayer.",
+      "unsupported": "Les mises à jour ne sont pas disponibles pour cette installation."
+    }
   }
 }

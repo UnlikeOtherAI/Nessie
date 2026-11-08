@@ -359,5 +359,34 @@
       "change": "Non è stato possibile fare questa modifica. Riprova.",
       "stale": "È cambiato mentre guardavi. La schermata ora mostra lo stato attuale; scegli di nuovo."
     }
+  },
+  "software": {
+    "title": "Software",
+    "version": "Nessie Computer {{version}}",
+    "automaticOn": "Gli aggiornamenti automatici sono attivi.",
+    "automaticOff": "Gli aggiornamenti automatici sono disattivati.",
+    "loading": "Lettura della versione del software…",
+    "readFailed": "Impossibile leggere lo stato del software.",
+    "retryRead": "Riprova",
+    "notReported": "Questo computer non ha ancora comunicato la propria versione.",
+    "queued": "Aggiornamento richiesto. In attesa di questo computer.",
+    "updated": "Aggiornato alla versione {{version}}.",
+    "current": "È aggiornato.",
+    "notChecked": "Non è ancora stata segnalata una ricerca di aggiornamenti.",
+    "localSetup": "Apri le impostazioni di Nessie Computer su questo computer per completare la configurazione degli aggiornamenti.",
+    "requesting": "Aggiornamento richiesto…",
+    "retryUpdate": "Riprova aggiornamento",
+    "update": "Aggiorna a {{version}}",
+    "requestFailed": "Impossibile inviare la richiesta di aggiornamento. Riprova.",
+    "phases": {
+      "checking": "Ricerca di aggiornamenti…",
+      "available": "È disponibile la versione {{version}}.",
+      "downloading": "Download della versione {{version}}…",
+      "waiting": "In attesa del completamento del lavoro in corso prima di aggiornare.",
+      "installing": "Installazione della versione {{version}}…",
+      "restarting": "Riavvio e riconnessione…",
+      "failed": "Impossibile completare l’aggiornamento. Puoi riprovare.",
+      "unsupported": "Gli aggiornamenti non sono disponibili per questa installazione."
+    }
   }
 }

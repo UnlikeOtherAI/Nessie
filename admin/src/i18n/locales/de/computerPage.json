@@ -359,5 +359,34 @@
       "change": "Die Änderung war nicht möglich. Versuchen Sie es erneut.",
       "stale": "Das hat sich inzwischen geändert. Die Ansicht zeigt jetzt den aktuellen Stand; wählen Sie erneut."
     }
+  },
+  "software": {
+    "title": "Software",
+    "version": "Nessie Computer {{version}}",
+    "automaticOn": "Automatische Updates sind eingeschaltet.",
+    "automaticOff": "Automatische Updates sind ausgeschaltet.",
+    "loading": "Softwareversion wird abgerufen…",
+    "readFailed": "Der Softwarestatus konnte nicht abgerufen werden.",
+    "retryRead": "Erneut versuchen",
+    "notReported": "Dieser Computer hat seine Version noch nicht gemeldet.",
+    "queued": "Update angefordert. Es wird auf diesen Computer gewartet.",
+    "updated": "Auf Version {{version}} aktualisiert.",
+    "current": "Auf dem neuesten Stand.",
+    "notChecked": "Es wurde noch keine Updateprüfung gemeldet.",
+    "localSetup": "Öffne auf diesem Computer die Einstellungen in Nessie Computer, um die Updateeinrichtung abzuschließen.",
+    "requesting": "Update angefordert…",
+    "retryUpdate": "Update erneut versuchen",
+    "update": "Auf {{version}} aktualisieren",
+    "requestFailed": "Die Updateanforderung konnte nicht gesendet werden. Versuche es erneut.",
+    "phases": {
+      "checking": "Updates werden gesucht…",
+      "available": "Version {{version}} ist verfügbar.",
+      "downloading": "Version {{version}} wird heruntergeladen…",
+      "waiting": "Vor dem Update wird auf den Abschluss laufender Arbeiten gewartet.",
+      "installing": "Version {{version}} wird installiert…",
+      "restarting": "Neustart und erneute Verbindung…",
+      "failed": "Das Update konnte nicht abgeschlossen werden. Du kannst es erneut versuchen.",
+      "unsupported": "Für diese Installation sind keine Updates verfügbar."
+    }
   }
 }

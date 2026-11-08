@@ -10,6 +10,7 @@ import {
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
 import { ComputerOwnerConfirmation } from '../../src/components/features/executors/home/ComputerOwnerConfirmation'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
+import { ComputerSoftwarePanel } from '../../src/components/features/executors/home/ComputerSoftwarePanel'
 import { useComputerAccessWords } from '../../src/components/features/executors/home/useComputersHomeData'
 import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
 import type {
@@ -219,7 +220,9 @@ const Fixture = () => {
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
-            slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id}
+            slots={{ software: params.has('software') ? <ComputerSoftwarePanel canManage={computer.canManage}
+              executorId="11111111-0000-4000-8000-000000000001" /> : undefined,
+            notice: <ComputerOwnerConfirmation executorId={computer.id}
               owner={params.get('owner') === 'unconfirmed'} /> }}
             teamName={TEAM} users={USERS} />
         ) : (

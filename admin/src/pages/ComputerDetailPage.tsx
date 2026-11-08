@@ -12,6 +12,7 @@ import {
 import { ExecutorStandingAccessPanel } from '../components/features/executors/ExecutorStandingAccessPanel'
 import { ComputerOwnerConfirmation } from '../components/features/executors/home/ComputerOwnerConfirmation'
 import { ComputerPage } from '../components/features/executors/home/ComputerPage'
+import { ComputerSoftwarePanel } from '../components/features/executors/home/ComputerSoftwarePanel'
 
 import type { ComputerPageActions } from '../components/features/executors/home/computer-page-model'
 import { accessErrorKey } from '../components/features/executors/home/computer-page-data'
@@ -137,6 +138,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
         onBack={onBack}
         pending={pending}
         slots={{
+          software: <ComputerSoftwarePanel canManage={computer.canManage} executorId={executorId} />,
           activity: computer.canManage && data.record?.scope.kind === 'private'
             ? <ExecutorStandingAccessPanel executorId={executorId} /> : undefined,
           notice: <ComputerOwnerConfirmation executorId={executorId} owner={data.record?.pairedByViewer === true} />,

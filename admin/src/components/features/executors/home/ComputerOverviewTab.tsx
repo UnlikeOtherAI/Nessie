@@ -12,6 +12,7 @@ type ComputerOverviewTabProps = {
   actions: ComputerPageActions
   /** Its local apps' own status, which reads its own data. */
   children?: ReactNode
+  software?: ReactNode
   computer: ComputerDetail
   now: number
   onShowTab: (tab: ComputerTab) => void
@@ -47,7 +48,7 @@ const LINK = 'justify-self-start text-sm text-[color:var(--lnk)] hover:underline
  * owner leads the page, with the way to its Sync tab.
  */
 export const ComputerOverviewTab = ({
-  actions, children, computer, now, onShowTab, teamName,
+  actions, children, computer, now, onShowTab, software, teamName,
 }: ComputerOverviewTabProps) => {
   const { t } = useTranslation('computerPage')
   const words = useComputerWords()
@@ -91,6 +92,7 @@ export const ComputerOverviewTab = ({
             <button className={LINK} onClick={actions.onOpenDevice} type="button">{t('overview.onThisDevice')}</button>
           ) : null}
         </Section>
+        {software}
         <Section
           description={canManage ? t('overview.setHereDescription') : t('overview.setHereReadOnly')}
           title={t('overview.setHere')}

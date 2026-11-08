@@ -359,5 +359,34 @@
       "change": "That change could not be made. Try again.",
       "stale": "This changed while you were looking. The screen now shows the latest; choose again."
     }
+  },
+  "software": {
+    "title": "Software",
+    "version": "Nessie Computer {{version}}",
+    "automaticOn": "Automatic updates are on.",
+    "automaticOff": "Automatic updates are off.",
+    "loading": "Reading software version…",
+    "readFailed": "The software status could not be read.",
+    "retryRead": "Try again",
+    "notReported": "This computer has not reported its version yet.",
+    "queued": "Update requested. Waiting for this computer.",
+    "updated": "Updated to version {{version}}.",
+    "current": "Up to date.",
+    "notChecked": "No update check reported yet.",
+    "localSetup": "Open Settings in Nessie Computer on this computer to finish update setup.",
+    "requesting": "Update requested…",
+    "retryUpdate": "Try update again",
+    "update": "Update to {{version}}",
+    "requestFailed": "The update request could not be sent. Try again.",
+    "phases": {
+      "checking": "Checking for updates…",
+      "available": "Version {{version}} is available.",
+      "downloading": "Downloading version {{version}}…",
+      "waiting": "Waiting for running work to finish before updating.",
+      "installing": "Installing version {{version}}…",
+      "restarting": "Restarting and reconnecting…",
+      "failed": "The update could not finish. You can try again.",
+      "unsupported": "Updates are not available for this installation."
+    }
   }
 }

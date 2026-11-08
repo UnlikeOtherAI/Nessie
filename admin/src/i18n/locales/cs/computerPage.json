@@ -366,5 +366,34 @@
       "change": "Změnu se nepodařilo provést. Zkuste to znovu.",
       "stale": "Mezitím se to změnilo. Obrazovka teď ukazuje aktuální stav; vyberte znovu."
     }
+  },
+  "software": {
+    "title": "Software",
+    "version": "Nessie Computer {{version}}",
+    "automaticOn": "Automatické aktualizace jsou zapnuté.",
+    "automaticOff": "Automatické aktualizace jsou vypnuté.",
+    "loading": "Načítání verze softwaru…",
+    "readFailed": "Stav softwaru se nepodařilo načíst.",
+    "retryRead": "Zkusit znovu",
+    "notReported": "Tento počítač zatím neohlásil svou verzi.",
+    "queued": "Aktualizace byla vyžádána. Čeká se na tento počítač.",
+    "updated": "Aktualizováno na verzi {{version}}.",
+    "current": "Máte aktuální verzi.",
+    "notChecked": "Počítač zatím neohlásil kontrolu aktualizací.",
+    "localSetup": "Otevřete Nastavení v Nessie Computer na tomto počítači a dokončete nastavení aktualizací.",
+    "requesting": "Aktualizace vyžádána…",
+    "retryUpdate": "Zkusit aktualizaci znovu",
+    "update": "Aktualizovat na {{version}}",
+    "requestFailed": "Požadavek na aktualizaci se nepodařilo odeslat. Zkuste to znovu.",
+    "phases": {
+      "checking": "Kontrola aktualizací…",
+      "available": "Je dostupná verze {{version}}.",
+      "downloading": "Stahování verze {{version}}…",
+      "waiting": "Před aktualizací se čeká na dokončení probíhající práce.",
+      "installing": "Instalace verze {{version}}…",
+      "restarting": "Restartování a opětovné připojování…",
+      "failed": "Aktualizaci se nepodařilo dokončit. Můžete to zkusit znovu.",
+      "unsupported": "Pro tuto instalaci nejsou aktualizace dostupné."
+    }
   }
 }

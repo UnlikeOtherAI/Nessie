@@ -6,6 +6,11 @@ import {
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
+import type { ApiClient } from '../../lib/api-client'
+
+/** One record fetch for software status, owner confirmation and connection checks. */
+export const fetchComputerRecord = (client: ApiClient, executorId: string) =>
+  client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema)
 
 /**
  * A computer as a list read returns it: always with how the reader reaches it.
@@ -60,7 +65,7 @@ export const useComputerOwnerConfirmation = (executorId: string, owner: boolean)
   return useQuery({
     enabled: owner,
     queryKey: executorKeys.detail(executorId),
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
+    queryFn: () => fetchComputerRecord(client, executorId),
     select: (record) => record.ownerConfirmationNeeded === true,
   })
 }
@@ -87,7 +92,7 @@ export const useComputerConnection = (executorId: string | null) => {
     queryKey: executorKeys.pairingStatus(executorId),
     // A previous computer's answer must never mark a fresh one as connected.
     placeholderData: undefined,
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
+    queryFn: () => fetchComputerRecord(client, executorId as string),
     refetchInterval: (query) => (['online', 'revoked'].includes(query.state.data?.status ?? '') ? false : 3_000),
     retry: false,
   })

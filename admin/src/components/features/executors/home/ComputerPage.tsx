@@ -38,6 +38,7 @@ export type ComputerPageProps = {
    */
   slots?: {
     activity?: ReactNode; notice?: ReactNode; overview?: ReactNode; saveStatus?: ReactNode; sessionsFooter?: ReactNode
+    software?: ReactNode
   }
   teamName: string
   users: UserRecord[]
@@ -115,7 +116,8 @@ export const ComputerPage = ({
           <FormError>{error}</FormError>
         </div>
         {tab === 'overview' ? (
-          <ComputerOverviewTab actions={actions} computer={computer} now={now} onShowTab={setTab} teamName={teamName}>
+          <ComputerOverviewTab actions={actions} computer={computer} now={now} onShowTab={setTab}
+            software={slots.software} teamName={teamName}>
             {slots.overview}
           </ComputerOverviewTab>
         ) : null}
