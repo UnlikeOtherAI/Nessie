@@ -197,7 +197,7 @@ test('preferences commit apart from drafts; validated report snapshots retain ef
   session = edit(session, 'reports', { input_1301: '2026-10-01', input_1302: '2026-10-31' })
   session = act(session, 'reports', 'section_1311', 'report_income').session
   assert.deepEqual(selectFinanceReportScope(session), { from: '2026-10-01', to: '2026-10-31', currency: 'CZK',
-    timezone: 'Europe/Prague', yearStart: 'April' })
+    timezone: 'Europe/Prague', yearStart: 'April', yearStartDay: 1 })
   session = edit(session, 'reporting_preferences', { select_1441: 'EUR' })
   session = act(session, 'reporting_preferences', 'button_7830').session
   assert.equal(settingsFieldValues(session, 'reporting_preferences').select_1441, 'CZK')

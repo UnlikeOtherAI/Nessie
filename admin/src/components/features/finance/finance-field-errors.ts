@@ -14,10 +14,12 @@ export const sharedFinanceFieldErrors = (screen: string,
   const settings = settingsError(session, screen)
   if (settings && scheduleFields[screen]) {
     const editor = scheduleEditor(session, screen)
-    const issue = scheduleValidation(scheduleFromEditor(editor, session.records.settings.schedules[editor.recordId]))
+    const record = scheduleFromEditor(editor, session.records.settings.schedules[editor.recordId])
+    const issue = scheduleValidation(record, session)
     let firstWeekday = true
     for (const [id, key] of Object.entries(scheduleFields[screen]!)) {
-      if (issue?.fields.includes(key as keyof ReturnType<typeof scheduleFromEditor>)) errors[id] = `validation.${issue.key}`
+      const reference = key === 'account' ? 'accountId' : key === 'category' ? 'categoryId' : key
+      if (issue?.fields.includes(reference as keyof ReturnType<typeof scheduleFromEditor>)) errors[id] = `validation.${issue.key}`
       if (issue?.fields.includes('weekdays') && ['monday', 'wednesday'].includes(key)) {
         errors[id] = { key: 'validation.scheduleWeekdays', group: 'finance-schedule-weekdays', render: firstWeekday }
         firstWeekday = false

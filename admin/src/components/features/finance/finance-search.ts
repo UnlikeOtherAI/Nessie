@@ -1,3 +1,4 @@
+import { cashCategoryFieldChange } from './configuration-references'
 import { appendFinanceContent, financeButton, financeParagraph, mapFinanceScreen, type FinanceSession } from './finance-records'
 import { financeNodeText, financeRecordNodes, replaceFinanceRecords } from './finance-collections'
 import { projectFinanceRecords } from './finance-record-presentation'
@@ -26,7 +27,8 @@ export const financeSearchFields: Record<string, string> = { input_2: 'receipts'
   input_2272: 'transactions', input_906: 'invoices', input_1073: 'suppliers', input_2288: 'suppliers', input_2296: 'schedules' }
 export const setFinanceSearch = (session: FinanceSession, screen: string,
   id: string, value: string): FinanceSession => {
-  const settings = editCollectionFilter(session, screen, id, value) ?? editCollectionBulk(session, screen, id, value)
+  const settings = cashCategoryFieldChange(session, screen, id, value)
+    ?? editCollectionFilter(session, screen, id, value) ?? editCollectionBulk(session, screen, id, value)
     ?? agentFieldChange(session, screen, id, value) ?? settingsFieldChange(session, screen, id, value)
   if (settings) return settings
   const home = financeSearchFields[id]

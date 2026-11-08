@@ -1,10 +1,11 @@
+import { activeSettingsAccount, financeCategoryId, newFinanceCategory, settingsAccountId } from './configuration-references'
 import { additionalLedgerMovement } from './ledger-record'
 import { financeField, type FinanceCommand, type FinanceSession, type FinanceTransition } from './finance-records'
-import { accountCurrency, nextSettingsId, scheduleSeed, validFinanceAmount, validFinanceDate,
+import { nextSettingsId, scheduleSeed, validFinanceAmount, validFinanceDate,
   withFinanceSettings, type ScheduleRecord, type SettingsEditor } from './settings-model'
 import { scheduleDetailRoute, scheduleEditor, scheduleEditorRoute, scheduleFields, scheduleFromEditor,
   scheduleRouteId, scheduleValues, validateSchedule } from './schedule-model'
-import { financeAccounts, financeMovement, selectLedgerMovement } from './ledger-model'
+import { financeMovement, selectLedgerMovement } from './ledger-model'
 
 const saves: Record<string, string[]> = { schedule_new: ['button_1172', 'button_4100'],
   software_schedule_edit: ['button_1172'], schedule_weekly: ['button_2152'],
@@ -27,38 +28,44 @@ export const missedEntryEditor = (session: FinanceSession): SettingsEditor => {
   const existing = session.records.settings.occurrenceEditor
   if (existing?.recordId === recordId) return existing
   return { recordId, values: { kind: 'Expense', payee: record.id === 'rent' ? 'Studio rent' : 'Software supplier',
-    account: record.account.startsWith('Old ') ? 'Euro account · EUR' : record.account, amount: record.amount,
-    date: '2026-11-01', category: record.category, reference: '', note: '', tags: 'November',
-    destination: 'Main account · GBP', received: '' } }
+    account: record.accountId, amount: record.amount,
+    date: '2026-11-01', category: record.categoryId, reference: '', note: '', tags: 'November',
+    destination: 'main', received: '' } }
 }
 export const missedEntryFieldValues = (session: FinanceSession): Record<string, string> =>
   Object.fromEntries(Object.entries(missedFields).map(([id, key]) => [id, missedEntryEditor(session).values[key]!]))
 /** Identify rejected occurrence controls using the same rule that admits the local movement. */
 export const missedEntryIssues = (session: FinanceSession, editor: SettingsEditor): Record<string, string> => {
   const v = editor.values
-  const active = (account: string) => financeAccounts(session)
-    .some(item => `${item.name} · ${item.currency}` === account && !item.archived)
+  const from = activeSettingsAccount(session, v.account!), to = activeSettingsAccount(session, v.destination!)
+  const category = newFinanceCategory(session, v.category!, v.kind === 'Income' ? 'Income' : 'Expense')
   return {
     ...!['Expense', 'Income', 'Transfer', 'Balance adjustment'].includes(v.kind!)
       ? { select_617: 'validation.settingsMovement' } : {},
     ...!validFinanceAmount(v.kind === 'Balance adjustment' ? v.amount!.replace(/^-/, '') : v.amount!,
-      accountCurrency(v.account!)) ? { input_621: 'ledgerValidation.amount' } : {},
-    ...!active(v.account!) ? { select_619: 'validation.activeAccount' } : {},
-    ...v.kind === 'Transfer' && (v.account === v.destination || !active(v.destination!))
+      from?.currency ?? '') ? { input_621: 'ledgerValidation.amount' } : {},
+    ...!from ? { select_619: 'validation.activeAccount' } : {},
+    ...v.kind === 'Transfer' && (v.account === v.destination || !to)
       ? { select_678: v.account === v.destination ? 'validation.transferAccounts' : 'validation.activeAccount' } : {},
-    ...v.kind === 'Transfer' && !validFinanceAmount(v.received!, accountCurrency(v.destination!))
+    ...v.kind === 'Transfer' && !validFinanceAmount(v.received!, to?.currency ?? '')
       ? { input_681: 'ledgerValidation.amount' } : {},
+    ...!['Transfer', 'Balance adjustment'].includes(v.kind!) && !category
+      ? { select_624: 'validation.settingsMovement' } : {},
     ...!validFinanceDate(v.date!) ? { input_622: 'ledgerValidation.date' } : {},
     ...!v.payee?.trim() ? { input_618: 'ledgerValidation.required' } : {},
   }
 }
 export const scheduleFieldChange = (session: FinanceSession, screen: string, id: string,
   value: string): FinanceSession | undefined => {
+  if (missedFields[id] === 'account' || missedFields[id] === 'destination'
+    || scheduleFields[screen]?.[id] === 'account') value = settingsAccountId(session, value)
   if (screen === 'software_missed_entry' && missedFields[id]) {
+    if (missedFields[id] === 'category') value = financeCategoryId(session, value)
     const editor = missedEntryEditor(session)
     return withFinanceSettings(session, { occurrenceEditor: { ...editor,
       values: { ...editor.values, [missedFields[id]!]: value } } })
   }
+  if (scheduleFields[screen]?.[id] === 'category') value = financeCategoryId(session, value)
   const key = scheduleFields[screen]?.[id]
   if (!key) return undefined
   const editor = scheduleEditor(session, screen)
@@ -109,8 +116,7 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
     }
     if (destination && scheduleFields[destination]) {
       session = withFinanceSettings(session, { selectedScheduleId: record.id,
-        scheduleEditor: { recordId: record.id, values: scheduleValues({ ...record,
-          account: record.account.startsWith('Old ') ? 'Euro account · EUR' : record.account }) } })
+        scheduleEditor: { recordId: record.id, values: scheduleValues(record) } })
       destination = scheduleEditorRoute(record.kind, record.id)
     }
     if (['button_1157', 'button_4068', 'finance-generated-entries'].includes(nodeId)) {
@@ -131,7 +137,9 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
   if (saves[screen]?.includes(nodeId)) {
     const editor = scheduleEditor(session, screen)
     const saved = scheduleFromEditor(editor, settings.schedules[editor.recordId])
-    const error = validateSchedule(saved)
+    const category = newFinanceCategory(session, saved.categoryId, 'Expense')
+    if (category) saved.categoryId = category.id
+    const error = validateSchedule(saved, session)
     if (error) { session = withFinanceSettings(session, { scheduleEditor: { ...editor,
       error } }); destination = screen }
     else { session = setSchedule(session, saved)
@@ -144,13 +152,15 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
     if (!occurrence) {
       const editor = missedEntryEditor(session)
       const field = (id: string, initial: string) => editor.values[missedFields[id]!] ?? initial
-      const account = field('select_619', record.account.startsWith('Old ') ? 'Euro account · EUR' : record.account)
+      const account = field('select_619', record.accountId)
       const kind = field('select_617', 'Expense'), amount = field('input_621', record.amount)
-      const targetAccount = field('select_678', 'Main account · GBP'), received = field('input_681', '')
+      const targetAccount = field('select_678', 'main'), received = field('input_681', '')
       const postedDate = field('input_622', date), payee = field('input_618',
         record.id === 'rent' ? 'Studio rent' : 'Software supplier')
-      const from = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === account && !item.archived)
-      const to = financeAccounts(session).find(item => `${item.name} · ${item.currency}` === targetAccount && !item.archived)
+      const category = newFinanceCategory(session, field('select_624', record.categoryId),
+        kind === 'Income' ? 'Income' : 'Expense')
+      const from = activeSettingsAccount(session, account)
+      const to = activeSettingsAccount(session, targetAccount)
       if (Object.keys(missedEntryIssues(session, editor)).length) {
         session = withFinanceSettings(session, { occurrenceEditor: { ...editor,
           error: 'settingsMovement' } }); destination = screen
@@ -158,17 +168,18 @@ export const reduceScheduleRecord = (command: FinanceCommand, transition: Financ
         const movementId = `schedule-${record.id}-${date}`
         session = additionalLedgerMovement(session, { id: movementId, payee, accountId: from!.id, account: from!.name,
           amount: `${['Expense', 'Transfer'].includes(kind) ? '-' : ''}${amount}`, date: postedDate,
-          currency: accountCurrency(account), kind: kind === 'Transfer' ? 'transfer' : kind === 'Income' ? 'income'
+          currency: from!.currency, kind: kind === 'Transfer' ? 'transfer' : kind === 'Income' ? 'income'
             : kind === 'Balance adjustment' ? 'adjustment' : 'expense', note: field('input_626', ''),
           tags: field('input_627', 'November'),
-          category: kind === 'Transfer' ? 'Transfer' : field('select_624', record.category),
+          category: kind === 'Transfer' ? 'Transfer' : kind === 'Balance adjustment' ? 'Balance adjustment' : category!.name,
+          categoryId: category?.id,
           reference: field('input_625', `Scheduled ${date}`) })
         const movementIds = [movementId]
         if (kind === 'Transfer') {
           movementIds.push(`${movementId}-received`)
           session = additionalLedgerMovement(session, { ...session.records.movements[movementId]!,
             id: `${movementId}-received`, accountId: to!.id, account: to!.name, amount: received,
-            currency: accountCurrency(targetAccount) })
+            currency: to!.currency })
         }
         session = setSchedule(session, { ...record, status: record.status === 'paused' ? 'active' : record.status,
           occurrences: { ...record.occurrences, [date]: { disposition: 'recorded', movementId, movementIds } } })

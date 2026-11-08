@@ -38,6 +38,7 @@ export const settingsError = (session: FinanceSession, screen: string): string |
   if (screen === 'software_missed_entry') return settings.occurrenceEditor?.error
   if (screen.startsWith('category_')) return settings.categoryEditor?.error
   if (screen.startsWith('template_')) return settings.templateEditor?.error
+  if (screen === 'reporting_preferences' || screen === 'review_defaults') return settings.preferenceEditor?.error
   if (screen === 'exchange_rate_edit') return settings.rateEditor?.error
   if (screen === 'reports') return settings.reportError
   if (screen === 'analysis_new') return session.records.reports.analysisError

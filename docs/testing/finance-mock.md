@@ -92,6 +92,13 @@ No new backend routes, migrations, storage, tools or financial authority exist.
 Record transitions share browser-local state across their list, detail and
 recovery surfaces. Local receipt corrections/lines, imported movements, invoice
 allocations/notes and categories/rates have explicit reducers and projections.
+Cash forms use the canonical active category IDs. Schedules and templates retain
+account/category IDs, so account renames do not change their ownership; archived
+accounts require an explicit replacement choice. Historical cash labels remain
+the recorded snapshot. Manual dated rates cover GBP, EUR, USD, CZK, KWD and JPY
+with exact pair/date selection and decimal conversion. Reporting preferences
+include an annual start month and day; the selected From/To dates stay explicit.
+These reporting settings do not calculate tax or select a country's tax policy.
 The current implementation and remaining checks are tracked in the
 [delivery ledger](finance-mock/completeness-20261107/delivery.md); a success
 route alone is not evidence that a finding is fixed.

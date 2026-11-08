@@ -15,7 +15,7 @@ export type FinanceCategory = {
 export type FinanceMovement = {
   id: string; payee: string; reference: string; date: string; account: string
   amount: string; currency: string; category: string
-  accountId?: string; kind?: 'expense' | 'income' | 'refund' | 'transfer' | 'fee' | 'adjustment'
+  accountId?: string; categoryId?: string; kind?: 'expense' | 'income' | 'refund' | 'transfer' | 'fee' | 'adjustment'
   tags?: string; note?: string; location?: string; evidenceId?: string; transferId?: string; importId?: string
   correctionOf?: string
   deleted?: boolean; revision?: number; locked?: boolean

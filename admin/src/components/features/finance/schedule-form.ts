@@ -1,12 +1,13 @@
+import { financeCategoryOptions, settingsAccountLabel, settingsAccountOptions } from './configuration-references'
 import { appendFinanceContent, financeButton, financeField, financeMoney, financeParagraph, financeRecordRow,
   mapFinanceScreen, replaceFinanceBody, type FinanceSession } from './finance-records'
 import type { MockScreen } from './mock-types'
 import { financeRecordNodes, replaceFinanceRecords } from './finance-collections'
-import { accountCurrency, selectFinanceSchedules } from './settings-model'
+import { selectFinanceSchedules } from './settings-model'
 import { previewSchedule, scheduleDetailRoute, scheduleEditor, scheduleFields,
   scheduleFromEditor } from './schedule-model'
 import { missedEntryEditor, missedEntryIssues, selectedSchedule } from './schedule-record'
-import { financeMovement } from './ledger-model'
+import { financeAccount, financeMovement } from './ledger-model'
 import { ledgerMovementRow } from './ledger-movement-presentation'
 import { scheduleFacts } from './schedule-presentation'
 
@@ -40,18 +41,25 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
       const options = node.props?.options as string[] | undefined
       return { ...node, props: { ...node.props, value,
         ...node.component === 'checkbox' ? { checked: value === 'true' } : {},
-        ...options ? { options: [...new Set([...options, value])] } : {},
-        ...key === 'amount' ? { label: `Amount · ${accountCurrency(record.account)}` } : {} } }
+        ...options ? { options: key === 'account' ? settingsAccountOptions(session)
+          : key === 'category' ? financeCategoryOptions(session, 'Expense') : [...new Set([...options, value])] } : {},
+        ...key === 'amount' ? { label: `Amount · ${financeAccount(session, record.accountId)?.currency ?? 'GBP'}` } : {} } }
     }
     if (['paragraph_1171', 'paragraph_4099', 'paragraph_2151', 'paragraph_2166', 'paragraph_2181'].includes(node.id)) return { ...node,
       props: { ...node.props, text: `Next occurrences: ${dates || '—'}. ${record.timezone}.` } }
-    if (['table_1154', 'table_4064', 'table_1925'].includes(node.id)) return { ...scheduleFacts(record), id: node.id }
+    if (['table_1154', 'table_4064', 'table_1925'].includes(node.id)) return { ...scheduleFacts(record, session), id: node.id }
     if (id === 'software_missed_entry') {
+      if (['select_619', 'select_678'].includes(node.id)) return { ...node, props: { ...node.props,
+        value: missedEntryEditor(session).values[node.id === 'select_619' ? 'account' : 'destination'],
+        options: settingsAccountOptions(session) } }
+      if (node.id === 'select_624') return { ...node, props: { ...node.props,
+        value: missedEntryEditor(session).values.category, options: financeCategoryOptions(session,
+          missedEntryEditor(session).values.kind === 'Income' ? 'Income' : 'Expense') } }
       const defaults: Record<string, string> = { input_618: record.id === 'rent' ? 'Studio rent' : 'Software supplier',
-        select_619: record.account.startsWith('Old ') ? 'Euro account · EUR' : record.account,
-        input_621: record.amount, input_622: '2026-11-01', select_624: record.category }
+        select_619: record.accountId,
+        input_621: record.amount, input_622: '2026-11-01', select_624: record.categoryId }
       if (defaults[node.id] !== undefined) return { ...node, props: { ...node.props, value: defaults[node.id],
-        ...node.id === 'input_621' ? { label: `Amount · ${accountCurrency(missedEntryEditor(session).values.account!)}` }
+        ...node.id === 'input_621' ? { label: `Amount · ${financeAccount(session, missedEntryEditor(session).values.account!)?.currency ?? 'GBP'}` }
           : {}, ...node.component === 'select'
             ? { options: [...new Set([...node.props?.options as string[], defaults[node.id]!])] } : {} } }
       if (node.component === 'heading' && node.props?.level === 1) return { ...node, props: { ...node.props,
@@ -77,9 +85,9 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
       if (node.component === 'heading' && node.props?.level === 1) return { ...node, props: { ...node.props,
         text: record.name } }
       if (['paragraph_1925', 'paragraph_2156', 'paragraph_2171', 'paragraph_2186'].includes(node.id)) {
-        const facts = { ...scheduleFacts(record), id: node.id }
+        const facts = { ...scheduleFacts(record, session), id: node.id }
         return id === 'software_schedule_fixed' ? { id: 'finance-software-saved-summary', component: 'stack',
-          children: [scheduleFacts(record),
+          children: [scheduleFacts(record, session),
           { id: 'finance-software-missed-help', component: 'paragraph',
             props: { textKey: 'schedulePresentation.missedHelp' } }] } : facts
       }
@@ -91,7 +99,7 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
       : id === 'schedules_page_2' && node.component === 'heading' && node.props?.level === 1
         ? { ...node, props: { ...node.props, textKey: 'menu.schedules' } } : node)
     const rows = selectFinanceSchedules(session).map(item => financeRecordRow(`finance-schedule-open-${item.id}`, item.name,
-      `${financeMoney(item.amount, accountCurrency(item.account))} · ${item.account} · ${item.kind}`,
+      `${financeMoney(item.amount, financeAccount(session, item.accountId)?.currency ?? 'GBP')} · ${settingsAccountLabel(session, item.accountId)} · ${item.kind}`,
       item.status === 'active' ? previewSchedule(item,
         1).join('') : item.status === 'paused' ? 'Paused' : 'Needs attention',
       scheduleDetailRoute(item)))
@@ -133,8 +141,9 @@ export const projectScheduleForm = (screen: MockScreen, id: string, session: Fin
     && missedEntryEditor(session).values.kind === 'Transfer') result = mapFinanceScreen(result, node =>
     node.id !== 'grid_623' ? node : { ...node, children: [...node.children ?? [],
     { id: 'select_678', component: 'select', props: { label: 'To',
-      options: ['Main account · GBP', 'Company card · GBP', 'Euro account · EUR'], value: 'Main account · GBP' } },
-    { id: 'input_681', component: 'input', props: { label: 'Amount received', value: '', inputType: 'text' } },
+      options: settingsAccountOptions(session), value: missedEntryEditor(session).values.destination } },
+    { id: 'input_681', component: 'input', props: { label: 'Amount received',
+      value: missedEntryEditor(session).values.received, inputType: 'text' } },
   ] })
   const occurrence = id === 'software_missed_entry' ? missedEntryEditor(session) : undefined
   if (!occurrence?.error) return result

@@ -1,5 +1,6 @@
+import { activeSettingsAccount, newFinanceCategory } from './configuration-references'
 import { financeField, type FinanceSession } from './finance-records'
-import { accountCurrency, scheduleSeed, validFinanceAmount, validFinanceDate, type ScheduleKind,
+import { scheduleSeed, validFinanceAmount, validFinanceDate, type ScheduleKind,
   type ScheduleRecord, type SettingsEditor } from './settings-model'
 
 export const scheduleFields: Record<string, Record<string, string>> = {
@@ -29,7 +30,7 @@ export const scheduleRouteId = (screen: string): string => screen === 'schedule_
   ? 'software' : screen.includes('weekly') ? 'weekly' : screen.includes('yearly') ? 'yearly'
     : screen.includes('custom') ? 'custom' : 'rent'
 export const scheduleValues = (record: ScheduleRecord): Record<string, string> => ({
-  ...Object.fromEntries(Object.entries(record).filter(([, value]) => typeof value !== 'object')
+  account: record.accountId, category: record.categoryId, ...Object.fromEntries(Object.entries(record).filter(([, value]) => typeof value !== 'object')
     .map(([key, value]) => [key, String(value)])), monday: String(record.weekdays.includes(1)),
   wednesday: String(record.weekdays.includes(3)),
 })
@@ -39,7 +40,7 @@ export const scheduleEditor = (session: FinanceSession, screen: string): Setting
   const kind = screen === 'schedule_weekly' ? 'Weekly' : screen === 'schedule_yearly' ? 'Yearly'
     : ['schedule_custom', 'schedule_invalid'].includes(screen) ? 'Custom interval' : 'Monthly'
   const original = settings.schedules[id] ?? scheduleSeed(id, kind)
-  const record = { ...original, account: original.account.startsWith('Old ') ? 'Euro account · EUR' : original.account }
+  const record = original
   const existing = settings.scheduleEditor?.recordId === id ? settings.scheduleEditor : undefined
   const values = existing?.values ?? { ...scheduleValues(record), ...screen === 'schedule_invalid'
     ? { interval: '0', ending: 'On a date', end: '2026-11-01' } : {} }
@@ -53,19 +54,21 @@ export const scheduleEditor = (session: FinanceSession, screen: string): Setting
 export const scheduleFromEditor = (editor: SettingsEditor, previous?: ScheduleRecord): ScheduleRecord => {
   const v = editor.values
   return { ...previous ?? scheduleSeed(editor.recordId), id: editor.recordId, name: v.name!.trim(), amount: v.amount!,
-    account: v.account!, category: v.category!, kind: v.kind as ScheduleKind, start: v.start!,
+    accountId: v.account!, categoryId: v.category!, kind: v.kind as ScheduleKind, start: v.start!,
     day: Number(v.day), month: Number(v.month), interval: Number(v.interval), unit: v.unit!,
     weekdays: [v.monday === 'true' ? 1 : 0, v.wednesday === 'true' ? 3 : 0].filter(Boolean),
     ending: v.ending!, count: Number(v.count), end: v.end!, missing: v.missing!, timezone: v.timezone!, status: 'active' }
 }
 export type ScheduleValidation = { key: string; fields: (keyof ScheduleRecord)[] }
 /** The existing rules also identify the rejected controls; readers must not recreate these rules. */
-export const scheduleValidation = (record: ScheduleRecord): ScheduleValidation | undefined => {
+export const scheduleValidation = (record: ScheduleRecord, session: FinanceSession): ScheduleValidation | undefined => {
   const required: (keyof ScheduleRecord)[] = []
   if (!record.name) required.push('name')
-  if (!validFinanceAmount(record.amount, accountCurrency(record.account))) required.push('amount')
+  const account = activeSettingsAccount(session, record.accountId)
+  if (account && !validFinanceAmount(record.amount, account.currency)) required.push('amount')
   if (!validFinanceDate(record.start)) required.push('start')
-  if (record.account.startsWith('Old ')) required.push('account')
+  if (!account) required.push('accountId')
+  if (!newFinanceCategory(session, record.categoryId, 'Expense')) required.push('categoryId')
   if (required.length) return { key: 'settingsSchedule', fields: required }
   const interval: (keyof ScheduleRecord)[] = []
   if (!Number.isInteger(record.interval) || record.interval < 1 || record.interval > 1000) interval.push('interval')
@@ -87,7 +90,8 @@ export const scheduleValidation = (record: ScheduleRecord): ScheduleValidation |
   if (!previewSchedule(record).length) return { key: 'settingsSchedule', fields: ['start', 'ending', 'end'] }
   return undefined
 }
-export const validateSchedule = (record: ScheduleRecord): string | undefined => scheduleValidation(record)?.key
+export const validateSchedule = (record: ScheduleRecord, session: FinanceSession): string | undefined =>
+  scheduleValidation(record, session)?.key
 
 /** Bounded local calendar preview; it never executes a clock or posts money. */
 export const previewSchedule = (record: ScheduleRecord, limit = 3): string[] => {

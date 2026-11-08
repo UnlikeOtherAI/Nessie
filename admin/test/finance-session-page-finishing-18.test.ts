@@ -63,9 +63,10 @@ test('template rejection identifies every failed visible control without changin
   const fields = nodes(view(result.session, 'template_edit').content)
   assert.equal(fields.find(node => node.id === 'input_1195')!.props!.errorKey, 'validation.nameRequired')
   assert.equal(fields.find(node => node.id === 'input_1199')!.props!.errorKey, 'validation.amountInvalid')
-  assert.deepEqual(templateIssues({ name: 'Transfer', kind: 'Transfer', account: 'A', destination: 'A' }),
+  assert.deepEqual(templateIssues({ name: 'Transfer', kind: 'Transfer', account: 'main', destination: 'main' }, initial()),
     { destination: 'transferAccounts' })
-  assert.deepEqual(templateIssues({ name: 'Blank amount is intentional', kind: 'Expense', account: 'A', amount: '' }), {})
+  assert.deepEqual(templateIssues({ name: 'Blank amount is intentional', kind: 'Expense', account: 'main',
+    category: 'office', amount: '' }, initial()), {})
 })
 
 test('template review rows expose transfer destination and use text wrapping; saved names stay verbatim', () => {
@@ -102,6 +103,8 @@ test('missed-entry rejection associates errors with controls and cannot record a
   assert.equal(fields.find(node => node.id === 'input_621')!.props!.errorKey, 'ledgerValidation.amount')
   assert.equal(fields.find(node => node.id === 'input_618')!.props!.errorKey, 'ledgerValidation.required')
   const editor = missedEntryEditor(initial())
+  assert.deepEqual(missedEntryIssues(initial(), editor), { select_619: 'validation.activeAccount' })
+  editor.values.account = 'eur'
   assert.deepEqual(missedEntryIssues(initial(), editor), {})
   editor.values.kind = 'Transfer'
   editor.values.destination = editor.values.account!
