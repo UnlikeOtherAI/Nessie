@@ -44,6 +44,8 @@ are unchanged.
   currency, preserving unknown totals and the separate GBP credit. These are
   document totals, never cash balances. `supplierDefaults` uses the existing
   active/replacement-category selector and saved team tax preference.
+  List, profile, picker, merge preview and default-field category labels use
+  that same selector, so an archived category cannot masquerade as active.
 - `chooseReceiptSupplier(session, receiptId, supplierId, useDefaults?)` writes
   only that receipt's pending values. It refuses deleted receipts. New drafts
   use saved defaults; the explicit defaults action changes only a draft. Receipt

@@ -133,6 +133,10 @@ test('archived default categories resolve through the existing settings replacem
   session = { ...session, records: { ...session.records, categories: session.records.categories.map(category =>
     category.id === 'office' ? { ...category, archived: true, replacementId: 'travel' } : category) } }
   assert.equal(businessFieldValues('supplier_defaults', session).select_1122, 'travel')
+  const profile = nodes(projectFinanceRecords(screens.supplier!, 'supplier', session).content)
+    .find(node => node.id === 'business-supplier-profile')!
+  assert.equal((profile.props!.rows as { c0: string; c1: string }[])
+    .find(row => row.c0 === 'Suggested category')?.c1, 'Travel')
   session = choose(picker(session, 'receipt_manual'), 'office').session
   assert.equal(receiptDraftValues('receipt_manual', session).category, 'Travel')
   assert.equal(getReceipt(session, 'office')!.values.category, 'Office supplies')
