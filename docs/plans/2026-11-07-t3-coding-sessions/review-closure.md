@@ -430,3 +430,28 @@ the corrected foundation, canonical authorized idempotent save/use/delivery,
 runtime ownership/custody and recovery, directory/gateway binding and a reachable
 shared session surface. A contract export, refused operation or synthetic engine
 proof cannot substitute for that journey. Broader parity remains P01–P38.
+
+## Provider-limit recovery
+
+The T03C worker failed on a Codex usage limit before finishing the signed
+execute/publication boundary, viewer leases or qualification. Its pushed private
+head is `58eb4eb5a6c419c25decc6d7336a1a600114c5e7`; its public source head is
+`f5462b8ac8f3c2c359ac1f3bfcc2d7cc608e32d2`. Neither is integrated as a qualified
+repair. The first functional gate remains 23 passed, six failed, zero skipped;
+subsequent source changes and the revised draft migration remain unqualified.
+
+Root preserved the failed worktree and a source-only recovery snapshot under
+`.artifacts/t03c-recovery-2026-11-08T05-33-13-510Z`, including its hash manifest,
+tracked patches and 12 private/15 public modified or untracked source files.
+The snapshot includes draft `04000`, not credentials, databases, dependency
+outputs or personal session content. The original worktrees were not changed.
+No matching owned heavy process was observed at capture. Preserve these
+resources until the source has been recovered and verified.
+
+The user has redirected all remaining work to Maxis. The separate Minis review
+is interrupted and its temporary access is restored as recorded in the
+[fleet operation](../../operations/t3-linked-development-computers.md#temporary-review-access-closed).
+Continuing delegated coding needs restored Codex capacity or the user's choice
+of another available provider; a provider switch is not assumed. Capture review,
+its full qualification, canonical secrets, runtime/gateway/client integration
+and the first real user journey remain outstanding.
