@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { draftFieldIssues, draftFieldTab } from '../src/facades/finance-drafts/validation'
 import { FinanceDraftWriteSchema } from '@nessie/schemas'
 import { emptyBuffer, emptyContent, entered, buildDraftContent, lineBuffer, newLine,
   replaceParty, reviveBuffer, draftFilterPath, type DraftBuffer } from '../src/facades/finance-drafts/model'
@@ -100,4 +101,35 @@ test('client filter includes the full native identity without labels or partial 
   const url = new URL(draftFilterPath(reference), 'https://example.invalid')
   assert.deepEqual(Object.fromEntries(url.searchParams), { authorityBindingId: id,
     nativeObjectId: 'company', nativeRecordId: 'client-a' })
+})
+
+test('canonical field errors identify every rejected line control without repairing raw input', () => {
+  const buffer = seed()
+  buffer.lines = [{ ...newLine(), description: 'Service', quantity: '1', unitPrice: '12,50' }]
+  assert.deepEqual(draftFieldIssues(buffer), [
+    { path: 'lines.0.unitPrice', kind: 'unitPrice' },
+    { path: 'lines.0.discountPercent', kind: 'discountPercent' },
+    { path: 'lines.0.mode', kind: 'tax' },
+  ])
+  assert.equal(buffer.lines[0]!.unitPrice, '12,50'); assert.equal(buildDraftContent(buffer), null)
+  buffer.lines[0] = { ...buffer.lines[0]!, unitPrice: '12.50', discountPercent: '0', mode: 'none' }
+  assert.deepEqual(draftFieldIssues(buffer), [])
+  assert.equal(buildDraftContent(buffer)?.lines[0]?.unitPrice.value, '12.50')
+})
+test('canonical errors route dates, incomplete addresses, contacts and tax components to their actual controls', () => {
+  const buffer = seed()
+  buffer.edits = { issueDate: '2026-02-30', 'serviceLocation.address.locality': 'Praha' }
+  assert.deepEqual(draftFieldIssues(buffer), [
+    { path: 'serviceLocation.address.line1', kind: 'addressLines' },
+    { path: 'serviceLocation.address.countryCode', kind: 'countryCode' },
+    { path: 'issueDate', kind: 'date' },
+  ])
+  buffer.edits = {}; buffer.lines = [{ ...newLine(), description: 'Service', quantity: '1', unitPrice: '10',
+    discountPercent: '0', mode: 'inclusive', components: [] }]
+  assert.deepEqual(draftFieldIssues(buffer), [{ path: 'lines.0.mode', kind: 'taxComponents' }])
+  buffer.lines[0]!.components = [{ id: 'vat', rate: '101' }]
+  assert.deepEqual(draftFieldIssues(buffer), [{ path: 'lines.0.components.0.rate', kind: 'rate' }])
+  assert.equal(draftFieldTab('lines.0.mode'), 'lines')
+  assert.equal(draftFieldTab('serviceLocation.address.countryCode'), 'parties')
+  assert.equal(draftFieldTab('issueDate'), 'document')
 })

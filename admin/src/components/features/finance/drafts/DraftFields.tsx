@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
 import { addressFields, commercialFields, fieldText } from '../../../../facades/finance-drafts/model'
 import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
+import { Input, Textarea } from '../../../shared/FormControls'
+import { draftFieldId } from '../../../../facades/finance-drafts/validation'
 import { Section } from '../../../shared/PageBody'
-export type DraftFieldProps = { buffer: DraftBuffer; disabled: boolean; change: (path: string, value: string) => void }
-export const DraftTextField = ({ buffer, disabled, change, path, label }: DraftFieldProps
+export type DraftFieldProps = { buffer: DraftBuffer; disabled: boolean;
+  change: (path: string, value: string) => void; errors?: Record<string, string> }
+export const DraftTextField = ({ buffer, disabled, change, errors, path, label }: DraftFieldProps
   & { path: string; label: string }) => {
   const { t } = useTranslation('finance')
   const source = path.split('.').reduce<unknown>((value, key) => value && typeof value === 'object'
@@ -14,9 +16,13 @@ export const DraftTextField = ({ buffer, disabled, change, path, label }: DraftF
   const kind = source && typeof source === 'object' && 'source' in source
     ? (source.source as { kind: string }).kind : 'entered'
   const provenance = Object.hasOwn(buffer.edits, path) ? 'entered' : kind
-  return <FormField label={label} help={provenance === 'crm' ? t('drafts.provenance.crm')
-    : provenance === 'file' ? t('drafts.provenance.file') : undefined}>
-    <Input disabled={disabled} value={fieldText(buffer, path)} onChange={event => change(path, event.target.value)} />
+  const Control = path === 'terms' ? Textarea : Input
+  const help = [path.endsWith('.countryCode') ? t('drafts.countryHint') : path.endsWith('.legalName')
+    ? t('drafts.nameHint') : null, provenance === 'crm' ? t('drafts.provenance.crm')
+      : provenance === 'file' ? t('drafts.provenance.file') : null].filter(Boolean).join(' ')
+  return <FormField label={label} id={errors ? draftFieldId(path) : undefined} error={errors?.[path]}
+    help={help || undefined}>
+    <Control disabled={disabled} value={fieldText(buffer, path)} onChange={event => change(path, event.target.value)} />
   </FormField>
 }
 export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
@@ -29,7 +35,8 @@ export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
     {addressFields.map(key => {
       const path = props.owner + '.address.' + key
       const line = key === 'line1' ? 0 : key === 'line2' ? 1 : null
-      if (line !== null) return <FormField key={key} label={t(draftFieldLabels[key])}>
+      if (line !== null) return <FormField key={key} label={t(draftFieldLabels[key])}
+        id={props.errors ? draftFieldId(path) : undefined} error={props.errors?.[path]}>
         <Input disabled={props.disabled} value={props.buffer.edits[path] ?? address?.address?.lines?.[line]?.value ?? ''}
           onChange={event => props.change(path, event.target.value)} /></FormField>
       return <DraftTextField {...props} key={key} path={path} label={t(draftFieldLabels[key])} />
@@ -39,8 +46,9 @@ export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {
 export const DraftCommercial = (props: DraftFieldProps & { owner: string; title: string }) => {
   const { t } = useTranslation('finance')
   return <Section title={props.title}>
-    <div className="grid gap-4 sm:grid-cols-2">{commercialFields.map(key => <DraftTextField {...props}
-      key={key} path={props.owner + '.' + key} label={t(draftFieldLabels[key])} />)}</div>
+    <div className="grid min-w-0 gap-4 sm:grid-cols-2">{commercialFields.map(key => <DraftTextField {...props}
+      key={key} path={props.owner + '.' + key} label={t(key === 'legalName' && props.owner !== 'issuerIntent'
+        ? 'drafts.nameOnDraft' : draftFieldLabels[key])} />)}</div>
     <DraftAddress {...props} />
   </Section>
 }
