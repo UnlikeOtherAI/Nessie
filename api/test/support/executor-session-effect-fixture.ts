@@ -56,6 +56,20 @@ export const sessionEffectFixture = async () => {
     rootName: 'nessie', path: '.', title: 'Synthetic fixture', createdAt: new Date().toISOString(),
     originalManagedStart: { executorId: f.executorId, originalOwnerGeneration: scope.originalOwnerGeneration,
       startCommandId: commandId } }
+  const acceptControl = async (tool: string, args: Record<string, unknown>) => {
+    const id = await f.command(binding, f.owner, tool, args)
+    assert.equal((await f.poll())?.commandId, id)
+    const accepted = { commandId: id, state: 'accepted' as const, occurredAt: new Date().toISOString() }
+    const input = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), receipt: accepted }
+    await recordAuthorizedExecutorCommandReceipt(f.prisma, f.encryption, { ...input,
+      signature: f.signControl('receipt', input) }, new Date(), { humanAuthority: f.admission })
+    const row = await f.prisma.executorCommand.findUniqueOrThrow({ where: { id } })
+    const authority = ExecutorCodingSessionAuthoritySchema.parse(
+      decryptExecutorCommandJson(f.encryption, row.deliveryPayloadCiphertext!).codingSessionAuthority)
+    const carrier = new SessionEffectAuthority(directory, authority)
+    await carrier.consume()
+    return { commandId: id, effect: carrier }
+  }
   const cleanup = async () => {
     for (const [key, value] of Object.entries(savedHome)) {
       if (value === undefined) delete process.env[key]
@@ -63,6 +77,6 @@ export const sessionEffectFixture = async () => {
     }
     await f.cleanup()
   }
-  return { ...f, cleanup, root, directory, folder, stateDir, paths, scope, effect, commandId, meta,
+  return { ...f, acceptControl, cleanup, root, directory, folder, stateDir, paths, scope, effect, commandId, meta,
     request: { id: commandId, kind: 'start' as const, text: 'Synthetic fixture', at: new Date().toISOString() } }
 }
