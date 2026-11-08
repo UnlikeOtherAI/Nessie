@@ -29,9 +29,10 @@ translated dismissal label on recovery. Both product defects were repaired:
 projected tasks mark their owning dismissal explicitly, and the shared dialog
 resolves its translated label before rendering that command exactly once.
 A regression exercises the actual projected home/Retail dismissal nodes.
-The combined suite now passes 214 unit cases after cash integration, with no
-database coverage. A new combined strict UI and rendered replay is pending;
-the two earlier failed journeys are not acceptance evidence. The incoming
+At clean revision `75165a1453`, the combined suite passes 214 unit cases after
+cash integration, with no database coverage. Strict UI types pass, as do all
+82 home/Retail receipts and 52 report receipts at 1280/390. The two earlier
+failed journeys are retained as diagnostics, not acceptance evidence. The incoming
 worker's isolated 82 final receipts and actual-base/final screenshot pairs
 remain indexed in [home/Retail](home-retail.md), with exact revisions and limits.
 
@@ -40,8 +41,8 @@ closes the real task before using the underlying menu. It preserves state and
 does not force-click inert controls. This is a fixture adaptation to the shared
 dialog contract, not a change to financial behavior.
 
-C01-002–008 and retained C01-001/009 behavior await combined rendered acceptance.
-No full C01 closure is inferred from unit results. Cash/supplier joins, agent
+C01-002–008 and retained C01-001/009 behavior have combined rendered acceptance
+within this local scope. Final C01 page composition remains open. Cash/supplier joins, agent
 consumers, chrome, remaining page finishing and final source/Czech/UK accountant
 reviews remain separate open work. No backend/provider, live SSO, native or
 statutory-readiness claim is added.

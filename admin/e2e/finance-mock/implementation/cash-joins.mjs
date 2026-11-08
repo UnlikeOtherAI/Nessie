@@ -90,7 +90,11 @@ try {
     const click = async label => page.getByRole('button', { name: label, exact: true }).click()
     const row = async text => page.getByRole('row').filter({ hasText: new RegExp(text) })
       .or(page.locator('button[data-finance-node]').filter({ hasText: new RegExp(text) })).first().click()
-    const back = async () => page.getByRole('button', { name: /^Back/ }).first().click()
+    const back = async () => {
+      const dialog = page.getByRole('dialog')
+      if (await dialog.count()) await dialog.last().getByRole('button', { name: 'Close', exact: true }).click()
+      else await page.getByRole('button', { name: /^Back/ }).first().click()
+    }
 
     await start('overview', true)
     await menu('Receipts'); await wait('receipts')
