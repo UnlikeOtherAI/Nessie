@@ -18,14 +18,18 @@ const tree = execFileSync('git', ['rev-parse', `${revision}^{tree}`], { encoding
 const status = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()
 const productDiff = execFileSync('git', ['diff', '--name-only', requiredBase, '--', 'admin/src'],
   { encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean)
-assert.ok(productDiff.every(path => /^admin\/src\/components\/features\/finance\/.*\.tsx?$/.test(path)),
+const pinnedPath = path => /^admin\/src\/components\/features\/finance\/.*\.(?:tsx?|json)$/.test(path)
+  || /^admin\/src\/i18n\/locales\/[^/]+\/finance\.json$/.test(path)
+  || ['admin/src/pages/FinancePage.tsx', 'admin/src/navigation/finance-surfaces.ts'].includes(path)
+assert.ok(productDiff.every(pinnedPath),
   'The immutable fixture must cover every changed product input')
 const pinnedModules = new Map()
 const immutableModules = { name: 'group-20-verified-base', enforce: 'pre', load(id) {
   const path = relative(REPO_ROOT, id.split('?')[0]).replaceAll('\\', '/')
-  if (!/^admin\/src\/components\/features\/finance\/.*\.tsx?$/.test(path)) return
+  if (!pinnedPath(path)) return
   if (!pinnedModules.has(path)) {
-    const source = execFileSync('git', ['show', `${requiredBase}:${path}`], { encoding: 'utf8' })
+    const source = execFileSync('git', ['show', `${requiredBase}:${path}`],
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     pinnedModules.set(path, { source, sha256: createHash('sha256').update(source).digest('hex') })
   }
   return pinnedModules.get(path).source
@@ -222,9 +226,9 @@ try {
   }
   assert.deepEqual(errors, [])
   assert.deepEqual(financeRequests.filter(url => /\/api\/.*finance/.test(url)), [])
-  if (mode === 'before') for (const path of productDiff) assert.ok(pinnedModules.has(path), path)
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify({ requiredBase, checkoutHead, revision, tree, status, mode,
     productDiff, pinnedModules: Object.fromEntries([...pinnedModules].map(([path, module]) => [path, module.sha256])),
+    unloadedChangedPaths: productDiff.filter(path => !pinnedModules.has(path)),
     captures, flows, inspection, sourceInspection, errors, financeRequests }, null, 2))
   console.log(JSON.stringify({ mode, revision, captures: captures.length,
     flows: flows.length, inspected: inspection.length }))

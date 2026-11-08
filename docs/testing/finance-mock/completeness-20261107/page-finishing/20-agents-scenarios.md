@@ -86,7 +86,10 @@ The local-only runner and mutex wrapper are
 `admin/e2e/finance-mock/page-finishing/20/run.mjs` and `verify.ps1`.
 Before mode serves all Finance TS/TSX modules from the exact required Git base,
 records each loaded module's SHA-256, and refuses a product diff outside that
-complete override. It asserts every changed product module was loaded immutably.
+complete override, including Finance catalogs, translations and route/page inputs.
+The manifest separately lists changed paths not loaded in this bounded journey;
+it never claims all changed modules executed merely because they were covered
+by the immutable loader.
 After mode records revision/tree/status. Both use this checkout's own frozen
 dependencies and the existing source-alias Vite fixture, port 6831, no API.
 The wrapper acquires `Local\NessieFinanceVerification` in bounded 50-second

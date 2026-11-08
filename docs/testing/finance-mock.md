@@ -189,7 +189,8 @@ statutory-readiness claim follows from this handoff.
 The local mutex-protected `post-fix/accountant-handoff.ps1 -Mode types|before|after`
 journey covers the ordinary export editor, unsupported-format refusal, Cancel,
 shared file preview and byte-checked JSON/CSV downloads with download retry.
-Its baseline pins `d9c982071c`; current rendered acceptance remains pending.
+Its baseline pins `d9c982071c`; desktop/phone acceptance and byte checks passed
+at `e070d9594a`. See the [handoff receipt](finance-mock/completeness-20261107/post-fix/implementation/08-accountant-handoff.md).
 
 Finance chrome uses one scenario-scoped `FinanceMenu` model for the sidebar and
 the three authored menu pages. Repeated read-only destinations collapse to
