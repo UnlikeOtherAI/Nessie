@@ -66,7 +66,7 @@ const CrmRecordPickerBody = ({
       const object = options.find((candidate) => candidate.id === record.objectId)
       return { ...record, values: Object.fromEntries(Object.entries(record.values)
         .filter(([key]) => !record.redactedKeys.includes(key))),
-      displayName: object && record.redactedKeys.includes(object.nameField) ? record.id : record.displayName }
+      displayName: object?.nameField && record.redactedKeys.includes(object.nameField) ? record.id : record.displayName }
     })
   return open ? (
     <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={catalog}>

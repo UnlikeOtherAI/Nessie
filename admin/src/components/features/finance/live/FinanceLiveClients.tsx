@@ -30,7 +30,7 @@ export const FinanceLiveClients = () => {
       ? current : { fence: sourceFence ?? '', search: '', cursors: [] })
   }, [refused, sourceFence])
   const fence = sourceFence ?? selection.fence
-  const { search, cursors } = selection.fence === fence ? selection : { fence, search: '', cursors: [] }
+  const { search, cursors } = selection.fence === fence ? selection : { search: '', cursors: [] }
   const capability = source?.roles.find(item => item.role === role)
   const query = useFinanceClientSearch({ role, authorityBindingId: source?.binding.authorityBindingId ?? '',
     query: search.trim() || undefined, cursor: cursors.at(-1), limit: 25 }, fence, capability?.state === 'ready')
