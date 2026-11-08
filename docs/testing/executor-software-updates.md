@@ -43,16 +43,32 @@ reboot recovery, retained pairing, reconnect and local provider requests. Keep
 actual environment, revisions and outcomes with the release evidence. Use Kelpie
 on Dictator for production browser checks.
 
-Current evidence: signed Linux DEB/RPM and notarized macOS 1.0.0/1.0.1 candidates
-exist at public executor source `65f0cca50dde054192eb2fe8935606f566eb2b35`.
-The Windows MSI candidates also passed publisher, profile EKU, timestamp and
-SignTool verification. They are not published. Fedora installed 1.0.0 and exposed
-a systemd/SELinux service-execution defect; the corrected signed 1.0.2 candidate
-at public source `f0a6085` recovered the service and passed a full VM reboot with
-SELinux enforcing. These are service-setup checks, not an A-to-B update pass.
+Current signed candidates 1.0.2/1.0.3 cover all four formats at public executor
+source `a24bd9c2bf40201693baa1ddca9ffb7713619d2c`. Windows packages passed
+publisher, profile EKU, timestamp and SignTool checks; Mac apps and DMGs passed
+Developer ID, notarization, stapling and Gatekeeper checks; Linux packages and
+repository metadata passed their existing publisher signatures and hashes.
+No candidate from this run is published. The Linux local-settings app and
+non-blocking CLI offer changes require rebuilding these candidates.
+
+Fedora installed 1.0.0 and exposed a systemd/SELinux execution defect. Signed
+1.0.2 at `f0a6085` recovered the preserved service and passed a full VM reboot
+with SELinux enforcing. The new source GNOME window read that installed updater,
+saved automatic updates off, completed Check for updates, restored automatic
+updates on and retained the preference across an app restart. These are
+service and local-control checks, not an installed A-to-B pass.
+
 The control-plane gate passed all 10 tests with PostgreSQL on Maxis, zero skips,
-and its lint/typecheck gate passed. No installed A-to-B journey has passed, and
-the update system is not complete. Ubuntu umac is excluded at the user’s request.
+and its lint/typecheck gate passed. The detail journey passed at Nessie
+`c1e28ea4a6` on Maxis at 1280 and 390 px; translation lint and admin lint/typecheck
+also passed. Matching overview captures use the actual base `a18ffeb1d8`.
+
+Public local-entry focused gates passed 13 Turbo tasks on Maxis at `451544c`,
+and the Linux local-settings renderer passed at 1280, 640 and 390 px. Its two
+fixed-operation protocol tests passed on Fedora. Full Windows public verification
+currently fails MCP process-tree shutdown proof; investigation remains open.
+This blocks release acceptance. No installed A-to-B journey has passed, and the
+update system is not complete. Ubuntu umac is excluded at the user’s request.
 
 ## Computer detail browser journey
 
