@@ -40,8 +40,8 @@ export const projectPaymentTask = (source: MockScreen, id: string, session: Fina
     const review = id === 'expense_correction_done'
       ? session.records.ledger.corrections[session.records.ledger.selectedCorrectionId ?? '']
       : session.records.ledger.correctionReview
-    const values = (node.props?.rows as Record<string, string>[]).map((row, index) => ({ ...row,
-      labelKey: `paymentTasks.${labels[index]}` }))
+    const values: Record<string, string>[] = (node.props?.rows as Record<string, string>[])
+      .map((row, index) => ({ ...row, labelKey: `paymentTasks.${labels[index]}` }))
     if (review) values.push({ c0: 'Account', c1: review.original.account, labelKey: 'paymentTasks.account' },
       { c0: 'Category', c1: review.original.category, labelKey: 'home.category' })
     return { ...node, presentation: { kind: 'facts', label: 'c0', value: 'c1', numericRows: [1, 2] },
