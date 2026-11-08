@@ -243,6 +243,10 @@ declared preparation. Export `T3_REQUEST_PRIVACY_SOURCE_REPOSITORY` or a verifie
 `T3_REQUEST_PRIVACY_SOURCE_ARCHIVE`. The corrected privacy source must include
 `verify-combined.mjs` and `structural-adversaries.test.mjs`; registration alone
 does not qualify that commit or canonical secret delivery. All are render-free.
+`test:session-engine-source` also runs through private Turbo on `@nessie/executor`.
+Its 512 MiB producer checks bind the reviewed provider-core projection path,
+original source ranges, immutable results, rejected paths and replay. The privacy
+fixtures exercise both application and selected adapters after extraction.
 The separate committed client URL gate is `test:t3-session-client-connection`
 on `@nessie/executor`; export `T3_CLIENT_CONNECTION_SOURCE_REPOSITORY` pointing
 at a verified, owned pinned Git object store and `T3_CLIENT_CONNECTION_SOURCE_ARCHIVE`

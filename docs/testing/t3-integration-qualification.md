@@ -57,10 +57,17 @@ the portable contract declaration producer still needs repair. Worker rebuild,
 API compile and the new transitive declaration regression remain unqualified.
 
 Public `f075361` and private `d3beb92` integrate the later selected-provider
-tranche (`bb50ed0`). Its 260-operation extraction, derived Codex request privacy
-and frozen `remark-math` dependencies require regeneration and qualification.
-The exact original blocked-provider policy must also be retained by selected
-construction. Production `open` and native secret reads remain unavailable.
+tranche (`bb50ed0`). Root retained the original blocked-provider policy and
+environment filtering, isolated the original unavailable-result formatter from
+process/network probes, and applied privacy to both adapters after extraction.
+All ten families replayed: 271 extraction and 36 privacy operations, combined
+SHA-256 `9a5632d54a59e498bcaa0893f41cfe733adca57033d3d8e3d377524c053ba77f`.
+The Turbo gates passed 15 source-producer checks, 14 privacy checks and 34
+actual-source fixtures with zero skips. The fixture date uses the original
+`DateTime.Utc` value rather than an ISO string. Public frozen `remark-math`
+dependencies and portable declaration repair remain pending. Built-engine
+runtime policy fixtures, full compilation and installed journeys remain
+unqualified; production `open` and native secret reads stay unavailable.
 
 The broader `test:ui:site-agents` run passed 18 of 22 cases. Three sign-in
 fixtures still expect the retired “Sign in with SSO” page and one selector
