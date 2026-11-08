@@ -11,6 +11,14 @@ The private integration before this record is
 `729b7b6057dbdbd6c8fa57c4e432b5a6d5d3b9cc`; its next pin checkpoint uses public
 executor `f57a43dc9564b04ccd4d2a254c474773aaee875e`.
 
+The current qualified source checkpoint is public integration
+`762d3fae6b983804fadc077bae091020f4d3f470`, with the exact same tree as T02C
+`20adc0bd1e1f673d716346d8ca81edee3c4bfe90`. It incorporates the reviewed V04/V05
+source and evidence plus the completed frozen qualification below. This pin is
+an extracted source/build foundation; the normal engine package export remains
+in implementation, and no available session runtime or native eligibility is
+claimed.
+
 | Source checkpoint | What is integrated | Remaining evidence |
 | --- | --- | --- |
 | T01 public `0f53775b804df5558e5a3be6b8a6d6c6f830f638`, private `f59f1c7cd65a291cd2d91fbaf63ee96c2f776cbc` | Original contracts, unbound transport ledger, session mapping/receipts and focused gates | Foundation corrections below; no gateway binding, provider operation or canonical secret broker |
@@ -83,9 +91,9 @@ manifest together with the current producer, then run ordinary strict consumers,
 actual import/privacy fixtures and same-artifact history/recovery checks. It
 used V04's bounded co-build lane; historical `db4` evidence is invalid for this
 final tuple. V04's source `c845d2f9f2017e35e91af44827e2cb4c156efc35` and evidence
-`f4f865588cd0400e77b4caa16e926e6e121245c8` are pushed and reviewed, but await final
-qualification before pin advancement. They enable producer library checks and
-provide the retained state layer to the original command output hub.
+`f4f865588cd0400e77b4caa16e926e6e121245c8` are included in the qualified source
+pin above. They enable producer library checks and provide the retained state
+layer to the original command output hub.
 
 The corrected artifact passed strict checking over 929 files, ordinary Bundler
 and NodeNext consumers over 378 type files, actual import/privacy smoke and the
@@ -94,10 +102,11 @@ Its SHA-256 is
 `20ab998d8b6f0061f34df3e52367c9161bc700827b0a5c4c4aa5bb886cb84c91`;
 the declaration closure is
 `3df975850bb39c1cde6acb0bfd7484707018bae37b80d575e5cd9d27a70cd9b4`.
-Both real plugin orders also share Schema and codec identity. The fourteen source
-and twenty-seven full fixture passes precede two added assertions. Their final
-rerun and the full protocol gate still need resources; the latter requires the
-primary compiler lane.
+Both real plugin orders also share Schema and codec identity. T02C subsequently
+ran the current fourteen source and twenty-seven full fixture checks, including
+the added logger/callback assertions, and the full eighteen-case protocol gate.
+All passed without skips. Only stale project-fixture fields were corrected;
+production contracts and target extraction did not change.
 
 V05's independent owned build reproduces that exact runtime, type closure,
 provenance and licence bytes. Its independently verified official Node 22.23.1
@@ -109,12 +118,15 @@ unchanged; no provider or effect consumer started. Node 22 exposes boolean
 `isTransaction` but no `setAuthorizer`; the unchanged upstream adapter warned
 that its checkpoint worker was unavailable and used the main connection. No
 shim was introduced. This is synthetic portable execution evidence, not
-packaged or native eligibility. V05's ordinary consumers, second fresh build
-comparison, final request aggregate and plugin rerun remain resource-blocked.
+packaged or native eligibility. V05's handback left consumers, second-output
+comparison, current request fixtures and plugin checks resource-blocked. T02C
+closed those held gates in its primary lane: two fresh outputs match the exact
+runtime, type, ordered input, provenance and notice hashes above, and ordinary
+Bundler/NodeNext consumers pass with library checks.
 
 No normal workspace export currently exposes the generated engine runtime and
-portable types. T04 cannot consume a verifier's artifact path. After the producer
-is qualified, its package owner must register that export and its Turbo build
+portable types. T04 cannot consume a verifier's artifact path. With frozen source
+qualification complete, T02C is registering that export and its Turbo build
 prerequisite on the existing source namespace and Effect singleton. Any authored
 import adapter in the same graph also needs explicit graph registration. The
 existing contracts package and synthetic co-build probe are not that boundary.
