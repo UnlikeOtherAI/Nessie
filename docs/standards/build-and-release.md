@@ -361,6 +361,10 @@ identity and publishing workflow. Generated frameworks live under Cargo output
 and ignored desktop staging paths, and never enter Git. Cargo watches tracked
 SDK source and its Git revision, excluding generated build trees.
 
+Native SDK preparation retains its complete output in `OUT_DIR/kelpie/build.log`.
+If preparation fails, Cargo also prints the last 80 lines in its error output,
+so CI exposes the underlying toolchain, download or compilation error.
+
 This integration is still being verified; these build inputs do not establish
 installed native browser flows or App Store acceptance.
 
