@@ -15,7 +15,7 @@ export const DraftTextField = ({ buffer, disabled, change, path, label }: DraftF
     ? (source.source as { kind: string }).kind : 'entered'
   const provenance = Object.hasOwn(buffer.edits, path) ? 'entered' : kind
   return <FormField label={label} help={provenance === 'crm' ? t('drafts.provenance.crm')
-    : provenance === 'file' ? t('drafts.provenance.file') : t('drafts.provenance.entered')}>
+    : provenance === 'file' ? t('drafts.provenance.file') : undefined}>
     <Input disabled={disabled} value={fieldText(buffer, path)} onChange={event => change(path, event.target.value)} />
   </FormField>
 }

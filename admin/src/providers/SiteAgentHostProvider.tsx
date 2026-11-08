@@ -42,7 +42,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     if (namedMode === null && rememberedMode === 'chat') selectMode('chat')
   }, [namedMode, rememberedMode, selectMode])
   const [chatOpen, setChatOpen] = useState(false)
-  const [overlayOwner, setOverlayOwner] = useState<symbol | null>(null)
+  const [overlayRequest, setOverlayRequest] = useState<{ owner: symbol | null } | null>(null)
   const [actionHidden, setActionHidden] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
@@ -65,7 +65,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
-    setOverlayOwner(nativeChromeOverlayOwner())
+    setOverlayRequest({ owner: nativeChromeOverlayOwner() })
     latest.current.setMode(next)
     const rail = currentRail()
     if (rail) rail.show()
@@ -126,11 +126,11 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     // Dismissal belongs to the host even when admission has not created an SDK handle.
     setChatOpen(false)
     setActionHidden(false)
-    setOverlayOwner(null)
+    setOverlayRequest(null)
     handle.current?.close()
   }
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, overlayOwner, globalRail: true,
+    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, overlayRequest, globalRail: true,
     railStore: store,
     connection: admitted ? undefined : { loading: pilot.isFetching, retry: () => { void pilot.refetch() } } }
   return <SiteAgentDrawerContext.Provider value={value}>

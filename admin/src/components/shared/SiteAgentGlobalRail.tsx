@@ -26,7 +26,8 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation('common')
   const wide = useViewport().atLeast.lg
   const coveringOwner = useSyncExternalStore(subscribeNativeChromeSuspended, nativeChromeOverlayOwner, () => null)
-  const aboveCover = coveringOwner !== null && drawer?.overlayOwner === coveringOwner
+  const request = drawer?.overlayRequest
+  const aboveCover = coveringOwner !== null && request?.owner === coveringOwner
   const geometry = useSidePanelGeometry('nessie.assistant.width', { isPresent: false })
   const anchor = useRef<HTMLDivElement>(null)
   const [bounds, setBounds] = useState({ top: 0, left: 0, width: 0, height: 0 })
@@ -54,6 +55,13 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     // Opening a dialog never raises an already-open background rail.
     ownerKind: aboveCover ? 'modal' : undefined,
     label: t('helpRail.hide'), open, motionReady: !wide, onClose: close })
+  useLayoutEffect(() => {
+    // An explicit Help request above a dialog must own the next keyboard action.
+    // Releasing a newer overlay does not repeat this request or steal its restored focus.
+    if (wide && open && request?.owner && request.owner === nativeChromeOverlayOwner()) {
+      overlay.panelRef.current?.focus({ preventScroll: true })
+    }
+  }, [open, overlay.panelRef, request, wide])
   useLayoutEffect(() => {
     const element = anchor.current
     if (!element) return

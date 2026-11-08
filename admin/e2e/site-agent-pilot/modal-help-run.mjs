@@ -57,6 +57,8 @@ try {
       await openHelp()
       const hide = page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true })
       await reachable(hide); await take('help-opened-from-dialog')
+      assert.ok(await page.getByTestId('help-rail').evaluate(element =>
+        element.parentElement.contains(document.activeElement)), 'Explicit dialog Help owns keyboard focus')
       await page.keyboard.press('Escape')
       await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
       await dialog.waitFor()

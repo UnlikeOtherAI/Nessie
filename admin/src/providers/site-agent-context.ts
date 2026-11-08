@@ -43,7 +43,7 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
     chatOpen?: boolean
     actionHidden?: boolean
     /** Overlay whose own Help doorway last opened this rail; never raises a background rail. */
-    overlayOwner?: symbol | null
+    overlayRequest?: { owner: symbol | null } | null
     globalRail?: boolean
     railStore?: SiteAgentRailStore
     connection?: { loading: boolean; retry: () => void }
