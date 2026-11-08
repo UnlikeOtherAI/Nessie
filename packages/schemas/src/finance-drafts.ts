@@ -105,3 +105,9 @@ export const FinanceDraftMutationResultSchema = z.object({ receipt: FinanceDraft
   replayed: z.boolean() }).strict()
 export type FinanceDraftMutationResult = z.infer<typeof FinanceDraftMutationResultSchema>
 export const FinanceDraftReceiptReadbackSchema = z.object({ receipt: FinanceDraftReceiptSchema.nullable() }).strict()
+
+/** Current selected-team action visibility; every mutation still reauthorizes independently. */
+export const FinanceDraftCapabilitiesSchema = z.object({ contractVersion: z.literal(1),
+  organizationId: Id, teamId: Id, actions: z.object({ create: z.boolean(), edit: z.boolean(),
+    revoke: z.boolean() }).strict() }).strict()
+export type FinanceDraftCapabilities = z.infer<typeof FinanceDraftCapabilitiesSchema>

@@ -4,11 +4,13 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { FileService } from '@nessie/runtime'
 import { FinanceDraftContentSchema, FinanceDraftWriteSchema, FinanceDraftDeleteSchema,
   FinanceDraftInventoryQuerySchema, FinanceDraftInventorySchema, FinanceDraftRecordSchema,
+  FinanceDraftCapabilitiesSchema,
   type AuthorizedActionContext, type PolicyAction, type FinanceDraftWrite, type FinanceDraftDelete,
   type FinanceDraftInventoryQuery, type FinanceClientResolution } from '@nessie/schemas'
 import type { createFinanceClientService } from '../finance-clients/service.js'
 import { canonicalFinanceCrmEndpoint } from '../finance-clients/namespace.js'
-import { requireFinanceDraftAccess, withFinanceDraftAuthority } from './access.js'
+import { financeDraftPolicyActor, requireFinanceDraftAccess, withFinanceDraftAuthority } from './access.js'
+import { checkPolicy } from '../policy.js'
 import { draftFailure } from './errors.js'
 import { financeDraftCalculation, financeDraftParties, financeDraftReferenceKey, acceptFinanceDraftSources } from './content.js'
 import { validateFinanceDraftFiles, openFinanceDraftFile } from './files.js'
@@ -150,6 +152,14 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
     })
   }
   return {
+    capabilities: (source: AuthorizedActionContext) => withFinanceDraftAuthority(deps.prisma, source, 'view',
+      async actor => {
+        const policyActor = financeDraftPolicyActor(actor)
+        const [create, edit, revoke] = await Promise.all((['create', 'edit', 'revoke'] as const).map(action =>
+          checkPolicy(deps.prisma, policyActor, 'finance_draft', action)))
+        return FinanceDraftCapabilitiesSchema.parse({ contractVersion: 1, ...scopeFor(actor),
+          actions: { create: create!.allowed, edit: edit!.allowed, revoke: revoke!.allowed } })
+      }),
     list: (source: AuthorizedActionContext, raw: FinanceDraftInventoryQuery) =>
       withFinanceDraftAuthority(deps.prisma, source, 'view', async actor => {
         const query = FinanceDraftInventoryQuerySchema.parse(raw)
