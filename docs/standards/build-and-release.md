@@ -183,6 +183,18 @@ A missing secret stops the install before any fetch: the action reports
 variable. A frozen install resolves every pinned Git entry in the lockfile, so
 every image needs both tokens even when its filter skips the packages.
 
+Remember's learning package has its own workspace boundary and lockfile.
+Git preparation installs that package's dependencies without installing sibling
+workspaces, including Remember's SQLite-backed CLI. Keep this package-local
+boundary when advancing the pin; production image installs do not need Python,
+make or g++ to compile that unrelated CLI dependency. Remember's
+`pnpm --filter @remember-ninja/learning test:install` checks a clean Git consumer
+and frozen reinstall with a sibling that fails if prepared.
+
+The Dev coding-session engine's executor-local SQLite state is independent of
+Remember's CLI. Removing the CLI build dependency does not change session
+storage or the built-in `node:sqlite` reader for uploaded task-set sources.
+
 Frozen installs also read every registered `patchedDependencies` file before
 applying workspace filters. Keep both `packages/knowledge/patches/` and
 `mobile/patches/` in Docker contexts and copy them before `pnpm install`, including

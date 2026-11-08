@@ -43,6 +43,8 @@ export type DevMenuInput = {
   /** The task on screen, so its row reads as the current one. */
   currentTaskId: string | null
   currentComputerId: string | null
+  dashboardCurrent?: boolean
+  ciCurrent?: boolean
   /** How long ago the computer last reported, short and in the reader's language. */
   since: (updatedAt: string) => string
   state: { status: 'ready' } | { status: 'loading'; label: string }
@@ -210,7 +212,12 @@ export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => ({
       id: DEV_COMPUTERS_GROUP,
       items: input.computersState.status === 'loading'
         ? { label: input.computersState.label, status: 'loading' }
-        : { items: computerItems(input), status: 'ready' },
+        : { items: [{ id: 'dev-dashboard', kind: 'row', label: input.t('dashboard.title'),
+          leading: { icon: 'computer' }, to: '/dev/dashboard', testId: 'dev-dashboard',
+          selection: input.dashboardCurrent ? 'current' : undefined },
+          { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'),
+            leading: { icon: 'code' }, to: '/dev/failing-ci', testId: 'dev-failing-ci',
+            selection: input.ciCurrent ? 'current' : undefined }, ...computerItems(input)], status: 'ready' },
     },
     {
       header: { label: input.t('sections.active') },

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { BillingOrganisationFinancialScopeV1 } from '@unlikeotherai/billing-statement-protocol'
 import type {
-  BillingRecurringAddonCancellationConfirmationV1,
-  BillingRecurringAddonCancellationPreviewV1,
-} from '@unlikeotherai/billing-statement-protocol'
+  OrganisationAddonCancellationConfirmation,
+  OrganisationAddonCancellationPreview,
+} from '../../../facades/billing/organisation-types'
 
 import {
   useUoaBillingCapability,
@@ -17,22 +18,29 @@ import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
+import { teamsFromMe } from '../../../lib/teams'
 
-export const UoaBillingRecurringAddonsPanel = () => {
+export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
+  financialScope: BillingOrganisationFinancialScopeV1
+}) => {
   const { t } = useTranslation('billing')
+  const me = useOptionalAuthSession()?.me
   // Every billing read waits for the capability grant. When that read fails
   // the add-ons query never runs, so this list says why it is empty instead of
   // sitting under its heading with nothing in it.
   const capability = useUoaBillingCapability()
-  const addons = useUoaBillingRecurringAddons()
+  const addons = useUoaBillingRecurringAddons(financialScope)
   const checkout = useUoaBillingRecurringAddonCheckout()
   const cancellationPreview = useUoaBillingRecurringAddonCancellationPreview()
   const cancellationConfirm = useUoaBillingRecurringAddonCancellationConfirm()
   const [preview, setPreview] =
-    useState<BillingRecurringAddonCancellationPreviewV1 | null>(null)
+    useState<OrganisationAddonCancellationPreview | null>(null)
   const [confirmation, setConfirmation] =
-    useState<BillingRecurringAddonCancellationConfirmationV1 | null>(null)
+    useState<OrganisationAddonCancellationConfirmation | null>(null)
   const data = addons.data
+  const targetTeam = data?.subject.team_id
+    ? teamsFromMe(me ?? null).find((team) => team.teamId === data.subject.team_id) : undefined
   // An App Store app sells nothing: it lists only the add-ons the team already
   // has, with cancelling as their one action, and no heading when there are none.
   const sells = !isAppStoreApp()
@@ -47,12 +55,14 @@ export const UoaBillingRecurringAddonsPanel = () => {
   ].find((value): value is Error => value instanceof Error)
 
   if (!sells && data && offers.length === 0) return null
+  if (addons.isSuccess && offers.length === 0) return null
 
   return (
     <section data-testid="uoa-billing-recurring-addons">
       <h2 className="admin-section-heading mb-3">
-        {t('addons.title')}
+        {targetTeam ? t('addons.forTeam', { name: targetTeam.label }) : t('addons.title')}
       </h2>
+      {data?.description && <p className="mb-3 text-sm text-[color:var(--tx2)]">{data.description}</p>}
       <ul className="record-list-frame divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
         {capability.isError ? (
           <li className="px-5 py-4 text-sm text-[color:var(--tx3)]">
@@ -78,11 +88,12 @@ export const UoaBillingRecurringAddonsPanel = () => {
             subtitle={offer.description}
             title={offer.name}
             trailing={
-              <span className="text-[color:var(--tx2)]">
+              <span className="hidden text-[color:var(--tx2)] sm:inline">
                 {offer.monthly_price.display}
               </span>
             }
           >
+            <p className="mt-1 text-sm text-[color:var(--tx2)] sm:hidden">{offer.monthly_price.display}</p>
             <p className="mt-1 text-xs text-[color:var(--tx2)]">
               {offer.entitlement.display_status} · {offer.entitlement.description}
             </p>
@@ -95,11 +106,11 @@ export const UoaBillingRecurringAddonsPanel = () => {
             )}
             {data.viewer.role === 'billing_manager' && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {offer.actions.filter((action) => sells || action.id === 'cancel').map((action) => (
+                {offer.actions.filter((action) => (sells || action.id === 'cancel')
+                  && (action.id !== 'subscribe' || !offer.subscription || action.enabled)).map((action) => (
                   <button
-                    className={action.id === 'subscribe'
-                      ? 'admin-button admin-button-primary admin-button-compact'
-                      : 'admin-button admin-button-secondary admin-button-compact'}
+                    className={`admin-button max-w-full whitespace-normal ${action.id === 'subscribe'
+                      ? 'admin-button-primary' : 'admin-button-secondary'}`}
                     disabled={!action.enabled || actionPending}
                     key={action.id}
                     onClick={() => {
@@ -170,12 +181,12 @@ const AddonCancellationDialog = ({
   pending,
   preview,
 }: {
-  confirmation: BillingRecurringAddonCancellationConfirmationV1 | null
+  confirmation: OrganisationAddonCancellationConfirmation | null
   error: string | null
   onClose: () => void
   onConfirm: () => void
   pending: boolean
-  preview: BillingRecurringAddonCancellationPreviewV1
+  preview: OrganisationAddonCancellationPreview
 }) => {
   const { t, i18n } = useTranslation('billing')
   return (

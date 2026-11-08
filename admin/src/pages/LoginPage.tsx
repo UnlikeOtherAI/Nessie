@@ -31,6 +31,7 @@ import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
 import type { SignedOutReason } from '../providers/session-startup'
 import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
+import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
@@ -73,6 +74,7 @@ export const LoginPage = () => {
   const redirect = useRedirect()
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
+  const choosingTeam = new URLSearchParams(location.search).get('intent') === TEAM_CHOOSER_INTENT
   // A program's sign-in link that sent a signed-out person here; signing in
   // returns them to its decision rather than to the home screen.
   const continuation = signInContinuationOf(location.state)
@@ -127,10 +129,10 @@ export const LoginPage = () => {
   )
 
   useEffect(() => {
-    if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry) {
+    if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam) {
       redirect(afterSignIn)
     }
-  }, [addingAccount, afterSignIn, enterpriseEntry, redirect, sessionState])
+  }, [addingAccount, afterSignIn, choosingTeam, enterpriseEntry, redirect, sessionState])
 
   // Native cancel/failure results settle this screen's submitting state; the
   // successful callback URL continues through the always-mounted external-auth
@@ -166,7 +168,7 @@ export const LoginPage = () => {
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
 
-  if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry) {
+  if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam) {
     return <Navigate to={afterSignIn} replace />
   }
 

@@ -1,4 +1,5 @@
-import { BILLING_CONTEXT_ERROR_CODES, BILLING_CREDITS_TOP_UP_PATH } from '@unlikeotherai/billing-statement-protocol'
+import { BILLING_CONTEXT_ERROR_CODES, BILLING_CREDITS_TOP_UP_PATH,
+  BILLING_CUSTOMER_INVOICES_LIST_PATH, BILLING_TEAM_OVERVIEW_PATH } from '@unlikeotherai/billing-statement-protocol'
 
 /** UnlikeOtherAI billing's refusals as Nessie relays them: a code of a closed vocabulary and a safe status. */
 export class UoaBillingError extends Error {
@@ -15,6 +16,8 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_UNCONFIGURED'
       | 'UOA_BILLING_UPSTREAM_REJECTED'
       | (typeof BILLING_CONTEXT_ERROR_CODES)[number]
+      | 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
+      | 'BILLING_TEAM_ACCESS_REQUIRED'
       // UOA's own refusal of an SMS or billing-region action, relayed by its code
       // (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`, `BILLING_REGION_REQUIRED`, `BILLING_ORG_MANAGER_REQUIRED`).
       | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED'
@@ -23,6 +26,7 @@ export class UoaBillingError extends Error {
       | 'BILLING_CREDIT_FX_RATE_UNAVAILABLE',
     message: string,
     public readonly statusCode: number,
+    public readonly upstream?: { statusCode: number; code?: string },
   ) {
     super(message)
     this.name = 'UoaBillingError'
@@ -51,10 +55,12 @@ export const readUoaBillingJson = async (response: Response): Promise<unknown> =
 
 /** The `code` of UOA's error body, or undefined when there is none to read. */
 const readCode = async (response: Response): Promise<string | undefined> => {
-  const body = await readUoaBillingJson(response.clone()).catch(() => null)
+  let body: unknown
+  try { body = await readUoaBillingJson(response.clone()) }
+  catch { return undefined }
   const code = body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>).code
     : undefined
-  return typeof code === 'string' ? code : undefined
+  return typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,127}$/.test(code) ? code : undefined
 }
 
 /**
@@ -63,6 +69,11 @@ const readCode = async (response: Response): Promise<string | undefined> => {
  * be billed") rather than that billing said no. Session renewal and permission keep their own codes.
  */
 export const uoaBillingRefusal = async (response: Response, path: string): Promise<UoaBillingError> => {
+  if (response.status === 403 && path === BILLING_TEAM_OVERVIEW_PATH
+    && await readCode(response) === 'BILLING_TEAM_ACCESS_REQUIRED') {
+    return new UoaBillingError('BILLING_TEAM_ACCESS_REQUIRED',
+      'UnlikeOtherAI requires access to this selected team.', 403)
+  }
   if (response.status === 402 && path.startsWith('/billing/v1/voice/')) {
     const value = await readUoaBillingJson(response) as Record<string, unknown> | null
     if (value && typeof value === 'object' && !Array.isArray(value)
@@ -92,8 +103,13 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
   if (contextCode && response.status === (contextCode === 'BILLING_CONTEXT_INVALID' ? 400 : 409)) {
     return new UoaBillingError(contextCode, 'Refresh billing details before trying this action again.', response.status)
   }
+  if (response.status === 409 && path === BILLING_CUSTOMER_INVOICES_LIST_PATH
+    && sourceCode === 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED') {
+    return new UoaBillingError(sourceCode, 'Invoice history is awaiting reconciliation.', 409)
+  }
   // A region choice by somebody who is not an owner or admin is UOA's own refusal, said as such.
-  const managerRequired = response.status === 403 && path === '/billing/v1/organisation-billing/region'
+  const managerRequired = response.status === 403
+    && (path === '/billing/v1/organisation-billing/region' || path === '/billing/v1/organisation/region')
     && await readCode(response) === 'BILLING_ORG_MANAGER_REQUIRED'
   if (managerRequired) return new UoaBillingError('BILLING_ORG_MANAGER_REQUIRED',
     'UnlikeOtherAI billing refused the region choice (BILLING_ORG_MANAGER_REQUIRED).', 403)
@@ -111,7 +127,7 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
   let code: UoaBillingError['code'] = 'UOA_BILLING_UPSTREAM_REJECTED'
   let message = `UnlikeOtherAI billing rejected the request with status ${response.status}.`
   const refusal = relayedStatus && (path.startsWith('/billing/v1/sms/')
-    || path.startsWith('/billing/v1/organisation-billing')) ? await readCode(response) : undefined
+    || path.startsWith('/billing/v1/organisation-billing') || path === '/billing/v1/organisation/region') ? await readCode(response) : undefined
   if (refusal && /^BILLING_(SMS|REGION)_[A-Z0-9_]{1,64}$/.test(refusal)) {
     code = refusal as `BILLING_SMS_${string}` | `BILLING_REGION_${string}`
     message = `UnlikeOtherAI billing refused the action (${refusal}).`
@@ -125,5 +141,7 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
     code = 'UOA_BILLING_FORBIDDEN'
     message = 'UnlikeOtherAI rejected this billing action.'
   }
-  return new UoaBillingError(code, message, safeStatus)
+  return new UoaBillingError(code, message, safeStatus, {
+    statusCode: response.status, code: await readCode(response),
+  })
 }

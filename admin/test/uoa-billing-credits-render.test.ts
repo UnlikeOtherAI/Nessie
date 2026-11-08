@@ -137,7 +137,7 @@ const renderCredits = (
   }
   queryClient.setQueryData(billingCapabilityKey(null), {
     canManageBilling: credits.viewer.role === 'billing_manager',
-    canReadStatement: credits.viewer.role === 'billing_manager',
+    canReadTeamUsage: false, canReadStatement: credits.viewer.role === 'billing_manager',
     scope,
   })
   queryClient.setQueryData(billingCreditsKey(scope, 'en-GB'), credits)

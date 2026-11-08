@@ -6,6 +6,8 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { organisationOverview, organisationAddons } from '../billing-organisation/fixtures.mjs'
+import { respondBillingShell, captureBillingState } from '../billing-organisation/shell.mjs'
 
 // Exercise the real billing pages when their prerequisite fails, including a
 // retry while UOA is still down and recovery without a reload or a purchase.
@@ -16,7 +18,10 @@ const fixtureRoot = new URL('../../../packages/billing-statement-protocol/fixtur
 const source = JSON.parse(await readFile(new URL('billing-credits-v1.example.json', fixtureRoot)))
 const credits = { ...source, storefront: { ...source.storefront, identifier: 'nessie' },
   subject: { user_id: ids.user, organisation_id: ids.org, team_id: ids.team } }
-const addons = JSON.parse(await readFile(new URL('billing-recurring-addons-v1.example.json', fixtureRoot)))
+const statement = JSON.parse(await readFile(new URL('billing-statement-v2.example.json', fixtureRoot)))
+const subject = { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user }
+const overview = organisationOverview({ credits, statement, subject })
+const addons = organisationAddons(subject, overview.financial_scope.mode, 'visible-options')
 const scope = { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user }
 const server = await startAdmin({ reuseExisting: false })
 let browser
@@ -42,14 +47,15 @@ try {
           capabilityReads += 1
           return unavailable ? route.fulfill({ status: 503, json: { error: {
             code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'UnlikeOtherAI billing rejected the request with status 503.',
-          } } }) : json({ canManageBilling: true, canReadStatement: false, scope })
+          } } }) : json({ canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope })
         }
         if (path.startsWith('/api/billing/')) downstream.push(path)
-        if (path === '/api/billing/credits') return json(credits)
+        if (path === '/api/billing/overview') return json(overview)
+        if (['/api/billing/credits', '/api/billing/statement'].includes(path)) throw new Error('Retired team billing request')
         if (path === '/api/billing/recurring-addons') return json(addons.recurring_addons)
         if (path === '/api/billing/region') return json({ region: null, currency: null,
           suggested_region: 'UK', suggested_currency: 'GBP', suggested_from: null, can_set: true })
-        return shell.respond(route)
+        return respondBillingShell(route, shell)
       })
       const page = await context.newPage()
       const errors = []
@@ -59,7 +65,7 @@ try {
         const failure = page.getByText('We can’t check billing access right now.', { exact: false })
         if (before) await page.getByTestId('uoa-billing-checkout-return').waitFor()
         else await failure.waitFor()
-        await page.screenshot({ path: resolve(output, `${surface.name}-${viewport.name}-unavailable.png`), fullPage: true })
+        await captureBillingState(page, resolve(output, `${surface.name}-${viewport.name}-unavailable.png`))
         if (before) continue
         assert.equal(await page.getByTestId('uoa-billing-checkout-return').count(), 0,
           'an ordinary billing outage is not a payment return')

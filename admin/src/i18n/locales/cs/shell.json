@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Načítání týmu…",
   "tenantPortal": {
-    "noTeams": "Jste přihlášeni, ale nejste členem žádného týmu v organizaci {{name}}. Požádejte někoho z organizace o pozvání.",
+    "noTeams": "V organizaci {{name}} nemáte k dispozici žádné týmy. Pokud ji spravujete, vytvořte tým a pokračujte.",
     "openingTeam": "Otevírání vašeho týmu…",
     "addressUnavailable": "Tuto adresu nelze otevřít s vaším současným přihlášením.",
     "openNessie": "Otevřít Nessie",
     "tryAgain": "Zkusit znovu",
     "signIn": "Přihlásit se",
     "signInToOpen": "Přihlaste se a otevřete tento tým v Nessie.",
-    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu."
+    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu.",
+    "chooseOrCreateTeam": "Vybrat nebo vytvořit tým"
   },
   "navigation": {
     "comms": "Klienti",
@@ -81,7 +82,8 @@
       "backContactForms": "Zpět na kontaktní formuláře",
       "backTemplates": "Zpět na šablony",
       "backOutreach": "Zpět na Oslovení",
-      "backFinance": "Zpět do Financí"
+      "backFinance": "Zpět do Financí",
+      "superUsers": "Superuživatelé"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba",
@@ -233,13 +235,14 @@
         "emailAddresses": "E-mailové adresy",
         "skills": "Dovednosti",
         "toolFeedback": "Zpětná vazba k systémovým nástrojům",
-        "danger": "Nebezpečí"
+        "danger": "Nebezpečí",
+        "superUsers": "Superuživatelé"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",
       "doorways": {
-        "billingTitle": "Fakturace a provoz",
-        "billingDescription": "Vyberte osobní využití, organizační kredity a fakturaci nebo provozní využití.",
+        "billingTitle": "Fakturace a využití",
+        "billingDescription": "Spravujte fakturaci organizace nebo nastavte limity využití.",
         "connectionsTitle": "Aplikace a připojení",
         "connectionsDescription": "Spravujte dostupné aplikace, osobní účty a firemní připojení.",
         "preferencesTitle": "Profil a komunikace",

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { AdminOverviewItem } from '@nessie/schemas'
-import type { BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingOrganisationOverviewV1 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
   creditsRow,
@@ -105,30 +105,18 @@ test('what could not be checked is said, never read as nothing', () => {
   })
 })
 
-const credits = (fields: Record<string, unknown>) => ({
-  automatic_top_up: { description: 'Top-up is paused: update the card.', state: 'active' },
-  credit_balance: { description: 'Nothing is left this period.', state: 'available' },
-  viewer: { role: 'billing_manager' },
-  ...fields,
-}) as unknown as BillingCreditsV1
+type Attention = BillingOrganisationOverviewV1['sections']['attention']
+const attention = (kind: 'credits_exhausted' | 'payment_action_required'): Attention => ({
+  state: 'confirmed', message: 'Current organisation attention.', data: [{ event_key: 'source-event', kind }],
+})
 
-test('credits are the billing manager’s row, only when spent or when top-up needs somebody', () => {
+test('the credit recovery doorway uses confirmed organisation attention, never a locally inferred balance', () => {
   assert.equal(creditsRow(undefined), null)
-  assert.equal(creditsRow(credits({})), null)
-  const spent = creditsRow(credits({ credit_balance: { description: 'Nothing is left this period.', state: 'zero' } }))
+  assert.equal(creditsRow({ state: 'confirmed', message: 'None.', data: [] }), null)
+  assert.equal(creditsRow({ state: 'unavailable', message: 'Unavailable.', code: 'POLICY_UNAVAILABLE' }), null)
+  const spent = creditsRow(attention('credits_exhausted'))
   assert.deepEqual(spent && [spent.title, spent.detail, spent.href], [
     { key: 'overview.credits.zero' }, { key: 'overview.credits.zeroDetail' }, '/admin/billing',
   ])
-  assert.deepEqual(
-    creditsRow(credits({ automatic_top_up: { description: 'Update the card.', state: 'requires_action' } }))?.title,
-    { key: 'overview.credits.topUp' },
-  )
-  // A member's projection is never an Overview row: buying credits is the manager's.
-  assert.equal(
-    creditsRow(credits({
-      credit_balance: { description: 'x', state: 'debt' },
-      viewer: { role: 'member' },
-    })),
-    null,
-  )
+  assert.deepEqual(creditsRow(attention('payment_action_required'))?.title, { key: 'overview.credits.topUp' })
 })

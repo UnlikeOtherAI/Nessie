@@ -1,14 +1,15 @@
 {
   "loadingTeam": "Chargement de l’équipe…",
   "tenantPortal": {
-    "noTeams": "Vous avez ouvert une session, mais vous n’appartenez à aucune équipe de {{name}}. Demandez à une personne de l’organisation de vous inviter.",
+    "noTeams": "Aucune équipe ne vous est accessible dans {{name}}. Si vous gérez cette organisation, créez une équipe pour continuer.",
     "openingTeam": "Ouverture de votre équipe…",
     "addressUnavailable": "Cette adresse ne peut pas être ouverte avec votre session actuelle.",
     "openNessie": "Ouvrir Nessie",
     "tryAgain": "Réessayer",
     "signIn": "Se connecter",
     "signInToOpen": "Connectez-vous pour ouvrir cette équipe dans Nessie.",
-    "openFailed": "Cette équipe n’a pas pu être ouverte. Réessayez dans un instant."
+    "openFailed": "Cette équipe n’a pas pu être ouverte. Réessayez dans un instant.",
+    "chooseOrCreateTeam": "Choisir ou créer une équipe"
   },
   "navigation": {
     "comms": "Clients",
@@ -81,7 +82,8 @@
       "backContactForms": "Retour aux formulaires de contact",
       "backTemplates": "Retour aux modèles",
       "backOutreach": "Retour à Outreach",
-      "backFinance": "Retour aux Finances"
+      "backFinance": "Retour aux Finances",
+      "superUsers": "Super-utilisateurs"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires",
@@ -233,13 +235,14 @@
         "emailAddresses": "Adresses e-mail",
         "skills": "Compétences",
         "toolFeedback": "Retours sur les outils système",
-        "danger": "Danger"
+        "danger": "Danger",
+        "superUsers": "Super-utilisateurs"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",
       "doorways": {
-        "billingTitle": "Facturation et opérations",
-        "billingDescription": "Choisissez l’usage personnel, les crédits et la facturation de l’organisation ou l’usage opérationnel.",
+        "billingTitle": "Facturation et utilisation",
+        "billingDescription": "Gérez la facturation de l’organisation ou définissez des limites d’utilisation.",
         "connectionsTitle": "Applications et connexions",
         "connectionsDescription": "Gérez les applications disponibles, les comptes personnels et les connexions d’entreprise.",
         "preferencesTitle": "Profil et communication",

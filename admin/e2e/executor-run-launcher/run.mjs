@@ -70,7 +70,7 @@ const openCase = async (browser, { localAppsReady, width, signedIn = false }) =>
     // The session read answers signed out, which keeps the shared event
     // stream closed; the launcher's own lease notice finds no lease here.
     if (path === '/api/billing/capability' && signedIn) return respond({
-      canManageBilling: false, canReadStatement: false,
+      canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
       scope: { organisationId: ids.org, teamId: ids.team,
         tokenVersion: 7, userId: ids.user },
     })

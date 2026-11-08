@@ -57,6 +57,8 @@ try {
         assert.equal(posts.length, 1, 'a refusal and display refresh must never retry money')
         assert.ok(state.reads > 1, 'stale actions refresh their displayed offers')
         stale = false
+        await dialog.getByRole('button', { name: 'Zkontrolovat aktuální možnosti', exact: true }).click()
+        await page.getByRole('button', { name: 'Koupit kredity', exact: true }).click()
         await dialog.getByRole('button', { name: 'Koupit 10 000 kreditů', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })
         assert.equal(posts[1].billing_context, 'display-B:/billing/v1/credits/top-up-checkout')

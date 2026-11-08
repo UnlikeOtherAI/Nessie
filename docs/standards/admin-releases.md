@@ -10,6 +10,8 @@ feature, set `admin/release-version.json` to the next `MAJOR.MINOR.0`; for a
 breaking change, set it to the next `MAJOR.0.0`. Commit that declaration with the
 change. The deployment resets lower numbers to zero when entering that series.
 An older branch declaration cannot move the deployed sequence backwards.
+Bundle archive tests use their own release series, independent of this declaration;
+a separate check verifies that the default bundle follows the declared series.
 
 The declaration participates in the bundle identity. Tests, documentation,
 API-only deployments that reuse the admin image, restarts and deployment retries

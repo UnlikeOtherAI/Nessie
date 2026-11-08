@@ -12,7 +12,7 @@ import { useFocusMode } from '../../providers/FocusModeProvider'
 import { AccountsSection } from './user-menu/AccountsSection'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
-import { LANGUAGES } from '../../i18n/languages'
+import { LanguageSelect } from '../../components/shared/LanguageSelect'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { useTranslation } from 'react-i18next'
 import { isReactNativeWebView } from '../../lib/native-shell'
@@ -95,18 +95,7 @@ export const UserMenuPopover = ({
 
       <label className="flex items-center justify-between gap-3 px-2.5 py-2 text-sm text-[color:var(--tx)]">
         <span>{t('language')}</span>
-        <select
-          aria-label={t('language')}
-          className="admin-input admin-input-compact max-w-[150px]"
-          onChange={(event) => setLanguage(event.target.value as typeof language)}
-          value={language}
-        >
-          {LANGUAGES.map((option) => (
-            <option key={option.code} value={option.code}>
-              {option.emoji} {option.nativeName}
-            </option>
-          ))}
-        </select>
+        <LanguageSelect value={language} onChange={setLanguage} />
       </label>
 
       <div className="admin-account-menu-divider" />
@@ -144,7 +133,7 @@ export const UserMenuPopover = ({
         <CircleHelp aria-hidden="true" strokeWidth={2} />
         <span>{t('overhaul.sendFeedback')}</span>
       </Link>
-      <button
+      {user.superAdmin ? <button
         aria-haspopup="dialog"
         className="admin-account-menu-row"
         onClick={() => { onClose(); onDebug() }}
@@ -152,7 +141,7 @@ export const UserMenuPopover = ({
       >
         <Bug aria-hidden="true" strokeWidth={2} />
         <span>{tCommon('sessionDebug.shortTitle')}</span>
-      </button>
+      </button> : null}
 
       <div className="admin-account-menu-divider" />
 

@@ -373,3 +373,24 @@ its focused lint reconciliation is recorded separately. The Codex screenshot
 review inspected all 12 after images at 2f55832b9d and six base images at
 932e783ced, with no remaining actionable copy or layout findings. That review
 does not establish installed native authentication or the handoff on a device.
+
+The containing Mac app also linked successfully with the Mac Store feature and
+configuration at 5d45f3bd71 + SDK ee56ac1d. Its four compiler warnings came from
+existing executor code; no signed or installed Store acceptance is claimed.
+All focused lints, seven-language translations and the 1280/390 journey passed
+at 8e1fb05c. Ten resulting PNGs exactly match the earlier reviewed files; a second
+Codex review inspected the two changed picker images and found only hover shading
+differences, with no actionable new issue.
+
+PR CI identified a focused-gates document over its size limit and an overlong
+schema assertion. The Browser checks now live in their own focused-gates chapter,
+and the assertion is wrapped without changing behavior. Current main was merged
+into the task branch; the release declaration now uses the next 2.1 feature series.
+The original base's Browser component and stylesheet inputs are unchanged on that
+main revision, so the before screenshots continue to represent those surfaces.
+
+The completed Maxis replay at 8e1fb05c passed all 86 affected typecheck tasks,
+43 focused test/build tasks and the worker build, alongside the focused lints,
+translations and 1280/390 doorway/handoff journey. These results exercise the
+web/native protocol fixtures; installed native acceptance remains blocked by
+disabled agent device access.

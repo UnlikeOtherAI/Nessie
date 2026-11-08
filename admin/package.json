@@ -270,9 +270,10 @@
     "test:e2e:deepcrm-tools-real": "node --import tsx e2e/deepcrm-tools-real/run.mjs",
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
+    "test:finance-session": "node --test --import tsx test/finance-session*.test.ts test/finance-mock.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
     "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/comms-refresh.test.ts test/query-key-invariants.test.ts",
-    "test:admin-homes": "node scripts/run-tests.mjs unit test/admin-menu-model.test.ts test/agents-nav-designer.test.ts test/agents-list-state.test.ts test/instance-admin-nav.test.ts test/personal-settings-navigation.test.ts test/tab-param.test.ts",
+    "test:admin-homes": "node scripts/run-tests.mjs unit test/admin-menu-model.test.ts test/agents-nav-designer.test.ts test/agents-list-state.test.ts test/instance-admin-nav.test.ts test/personal-settings-navigation.test.ts test/tab-param.test.ts test/super-users-navigation.test.ts test/phone-navigation-routes.test.ts test/navigation-surfaces-total.test.ts test/route-back-labels.test.ts test/route-code-splitting.test.ts test/session-debug-surface.test.ts test/session-debug-import.test.ts test/query-key-invariants.test.ts",
     "test:e2e:admin-homes": "node e2e/admin-homes/run.mjs",
     "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\" && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",
     "test:file-download": "node scripts/run-tests.mjs unit test/native-file-download.test.ts",
@@ -309,6 +310,8 @@
     "test:e2e:cold-clients": "node e2e/navigation-forms/cold-clients.mjs",
     "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs",
     "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs",
+    "test:e2e:billing-cycles": "node e2e/billing-cycles/run.mjs",
+    "test:e2e:billing-organisation": "node e2e/billing-organisation/run.mjs",
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:billing-access": "node e2e/billing-access/run.mjs",
@@ -397,10 +400,14 @@
     "test:e2e:audio-preview": "node e2e/attachment-viewer/audio-preview-run.mjs",
     "test:project-archives": "node scripts/run-tests.mjs unit test/projects-menu-model.test.ts test/project-channel-parity.test.ts",
     "test:e2e:project-archives": "node e2e/project-archives/run.mjs",
+    "test:computer-data": "node scripts/run-tests.mjs unit test/computer-page-data.test.ts test/computer-dashboard.test.ts",
+    "test:e2e:failing-ci": "node e2e/dev/ci-run.mjs",
+    "test:e2e:computer-dashboard": "node e2e/dev/dashboard-run.mjs",
     "test:appearance-navigation": "node scripts/run-tests.mjs unit test/section-order.test.ts test/section-feature-flags.test.ts test/phone-navigation-ledger.test.ts test/icon-library.test.ts test/project-avatar.test.ts",
     "test:e2e:appearance": "node e2e/appearance/run.mjs",
     "test:e2e:appearance:live": "node e2e/appearance/live.mjs",
-    "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs"
+    "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs",
+    "test:e2e:super-users": "node e2e/admin-homes/super-users.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",
@@ -461,8 +468,6 @@
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.2.2",
     "zod": "^3.25.76",
-    "ajv": "^8.18.0",
-    "ajv-formats": "^3.0.1",
     "@nessie/wireframes": "workspace:*"
   },
   "devDependencies": {

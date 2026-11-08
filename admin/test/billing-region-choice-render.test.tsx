@@ -51,12 +51,12 @@ test('while the capability loads, the choice says it is loading', () => {
 
 test('a capability with no scope renders nothing, its heading included', () => {
   const markup = render((client) => client.setQueryData(billingCapabilityKey(sessionScope),
-    { canManageBilling: true, canReadStatement: false }), 'Billing region')
+    { canManageBilling: true, canReadTeamUsage: false, canReadStatement: false }), 'Billing region')
   assert.equal(markup, '')
 })
 
 test('a capability with its scope waits for the region, then shows one button per region', () => {
-  const capability = { canManageBilling: true, canReadStatement: false, scope }
+  const capability = { canManageBilling: true, canReadTeamUsage: false, canReadStatement: false, scope }
   assert.match(render((client) => client.setQueryData(billingCapabilityKey(sessionScope), capability)),
     /Loading the billing region…/)
   const markup = render((client) => {
@@ -74,7 +74,8 @@ test('a capability with its scope waits for the region, then shows one button pe
 
 test('a region already set is no section at all; the page names its currency beside the balance', () => {
   const markup = render((client) => {
-    client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true, canReadStatement: false, scope })
+    client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true,
+      canReadTeamUsage: false, canReadStatement: false, scope })
     client.setQueryData(billingRegionKey(scope), { region: 'EUROPE', currency: 'EUR', suggested_region: 'EUROPE',
       suggested_currency: 'EUR', can_set: false })
   }, 'Billing region')
@@ -85,7 +86,8 @@ test('a region already set is no section at all; the page names its currency bes
 const prefilled = (suggested: 'UK' | 'US' | 'EUROPE', from: 'billing_country' | null,
   detectedCountry: string): string | undefined => {
   const markup = render((client) => {
-    client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true, canReadStatement: false, scope })
+    client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true,
+      canReadTeamUsage: false, canReadStatement: false, scope })
     client.setQueryData(billingRegionKey(scope), { region: null, currency: null, suggested_region: suggested,
       suggested_currency: { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[suggested], suggested_from: from, can_set: true })
   }, 'Billing region', { ...me, detectedCountry })

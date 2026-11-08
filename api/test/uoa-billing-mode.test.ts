@@ -1,3 +1,4 @@
+import { organisationOverview } from './uoa-billing-organisation-fixtures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { billingCreditsV1ConformanceFixture, billingRecurringAddonV1ConformanceFixtures,
@@ -60,7 +61,8 @@ test('every funding and subscription relay preserves the original click or stays
       await call({ env, fetchImpl: (async (input, init) => {
         const path = new URL(input.toString()).pathname
         const modeHeader = new Headers(init?.headers).get('x-uoa-billing-mode-protocol')
-        const projection = path === '/billing/v1/credits' ? credits
+        const projection = path === '/billing/v1/organisation/overview' ? organisationOverview({ credits, statement: currentStatement })
+          : path === '/billing/v1/credits' ? credits
           : path === '/billing/v1/recurring-addons' ? addons
             : path === '/billing/v2/customer-statement' ? currentStatement : null
         if (projection) {

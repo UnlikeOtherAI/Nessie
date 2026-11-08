@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useTranslation } from 'react-i18next'
-import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { billingActionErrorMessage, isBillingContextError } from '../../../facades/billing/action-errors'
 import { reloadOptionSentence } from '../../../facades/billing/credit-offers'
 import {
   useUoaBillingAutoTopUpDisable,
@@ -17,11 +17,17 @@ import { Dialog } from '../../shared/Dialog'
  * charge, refill credits and monthly cap; one selection has one button. What has been charged this month shows
  * only once automatic top-up is on, and stopping it or reviewing a payment only when UOA offers it.
  */
-export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
-  credits: BillingCreditsManagerV1
+type AutomaticTopUpProps = {
+  credits: BillingOrganisationFundingV1
   onClose: () => void
   open: boolean
-}) => {
+}
+
+export const UoaBillingAutoTopUpDialog = (props: AutomaticTopUpProps) => props.open
+  ? <AutomaticTopUpSession {...props} /> : null
+
+const AutomaticTopUpSession = ({ credits: current, onClose, open }: AutomaticTopUpProps) => {
+  const [credits] = useState(() => structuredClone(current))
   const { t, i18n } = useTranslation('billing')
   const automatic = credits.automatic_top_up
   const setup = useUoaBillingAutoTopUpSetup()
@@ -29,17 +35,19 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
   const disable = useUoaBillingAutoTopUpDisable()
   const recover = useUoaBillingAutoTopUpRecover()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const on = automatic.state !== 'disabled'
   const selected = automatic.options.find((option) => option.setup_action.request.body.option_id === selectedId)
     ?? automatic.options.find((option) => option.selected) ?? automatic.options[0]
-  const action = selected && (selected.setup_action.enabled || !selected.update_action.enabled
-    ? selected.setup_action : selected.update_action)
-  const pending = setup.isPending || select.isPending || disable.isPending || recover.isPending
+  const action = selected && (on && selected.update_action.enabled ? selected.update_action : selected.setup_action)
   const error = [setup.error, select.error, disable.error, recover.error]
     .find((value): value is Error => value instanceof Error)
-  const on = automatic.state !== 'disabled'
+  const stale = isBillingContextError(error)
+  const pending = setup.isPending || select.isPending || disable.isPending || recover.isPending
+  const blocked = pending || stale || !credits.capabilities.can_manage_automatic_top_up
 
   return (
-    <Dialog dismissDisabled={pending} onClose={onClose} open={open} title={t('autoTopUp.title')}>
+    <Dialog description={automatic.description} dismissDisabled={pending}
+      onClose={onClose} open={open} title={t('autoTopUp.title')}>
       {on && (
         <p className="text-sm text-[color:var(--tx2)]" data-testid="auto-top-up-charged">
           {t('autoTopUp.chargedThisMonth', { amount: automatic.charged_this_month.display })}
@@ -50,7 +58,7 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
           options={automatic.options.map((option) => ({
             value: option.setup_action.request.body.option_id,
             label: reloadOptionSentence(option, (key, values) => t(key, values), i18n.resolvedLanguage),
-            disabled: pending,
+            disabled: blocked,
           }))}
           value={selected?.setup_action.request.body.option_id ?? ''} variant="card" />
         {action && (
@@ -58,13 +66,13 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
             {!action.enabled && action.disabled_reason && (
               <p className="text-sm text-[color:var(--tx2)]">{action.disabled_reason}</p>
             )}
-            <button className="admin-button admin-button-primary w-full" disabled={!action.enabled || pending}
+            <button className="admin-button admin-button-primary w-full" disabled={!action.enabled || blocked}
               onClick={() => {
                 if (!selected) return
                 const selection = { optionId: selected.setup_action.request.body.option_id,
                   billing_context: action.request.body.billing_context }
                 if (action === selected.setup_action) setup.mutate(selection, { onSuccess: onClose })
-                else select.mutate(selection)
+                else select.mutate(selection, { onSuccess: onClose })
               }} type="button">{action.label}</button>
           </>
         )}
@@ -73,17 +81,17 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
       {(automatic.recover_action?.enabled || automatic.disable_action?.enabled) && (
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           {automatic.recover_action?.enabled && (
-            <button className="admin-button admin-button-secondary admin-button-compact" disabled={pending}
+            <button className="admin-button admin-button-secondary admin-button-compact" disabled={blocked}
               onClick={() => recover.mutate({ billing_context: automatic.recover_action?.request.body.billing_context },
                 { onSuccess: onClose })} type="button">
               {automatic.recover_action.label}
             </button>
           )}
           {automatic.disable_action?.enabled && (
-            <button className="admin-button admin-button-secondary admin-button-compact" disabled={pending}
+            <button className="admin-button admin-button-secondary admin-button-compact" disabled={blocked}
               onClick={() => disable.mutate({
                 billing_context: automatic.disable_action?.request.body.billing_context,
-              })}
+              }, { onSuccess: onClose })}
               type="button">{automatic.disable_action.label}</button>
           )}
         </div>
@@ -93,6 +101,8 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
           {billingActionErrorMessage(error)}
         </p>
       )}
+      {stale && <button className="admin-button admin-button-secondary mt-3 w-full" type="button"
+        onClick={onClose}>{t('credits.reviewUpdatedOptions')}</button>}
     </Dialog>
   )
 }

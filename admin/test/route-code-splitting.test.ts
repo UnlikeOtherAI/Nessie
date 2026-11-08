@@ -159,7 +159,7 @@ test('no route renders a page directly as JSX; only layouts, redirects and eager
 })
 
 test('the Suspense fallback renders Skeleton and never a second <h1>', () => {
-  const fallbackMatch = source.match(/const lazyElement[\s\S]*?\n\)\n/)
+  const fallbackMatch = source.match(/const lazyElement[\s\S]*?\n(?:\)|})\n/)
   assert.ok(fallbackMatch, 'lazyElement wrapper definition not found in router.tsx')
   const body = fallbackMatch[0]
   assert.match(body, /<Suspense fallback=\{routeLoading\(variant\)\}>/)

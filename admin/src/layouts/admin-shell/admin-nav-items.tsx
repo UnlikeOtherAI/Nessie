@@ -9,11 +9,13 @@ import { SETTINGS_NAV, isSettingsNavItemVisible } from './settings-nav-items';
 export type AdminNavViewer = {
   billingAvailable?: boolean;
   canManageBilling?: boolean;
+  canReadTeamUsage?: boolean;
   isAdmin: boolean;
   isOwner: boolean;
   isSuperAdmin: boolean;
   /** Live UOA capability (or the local-mode owner/admin fallback). */
   canManageOrganization: boolean;
+  canSeeTeamDanger?: boolean;
   /**
    * An UnlikeOtherAI session: UOA owns membership, and the team roster
    * (`GET /api/team/members`) is entitlement-scoped to any active member
@@ -23,6 +25,8 @@ export type AdminNavViewer = {
 };
 
 export type AdminNavItem = {
+  /** A nested content home inside this Admin group. */
+  parentPath?: string;
   tone?: 'danger';
   path: string;
   label: string;
@@ -78,6 +82,8 @@ export type AdminNavGroup = {
   visibleTo?: (viewer: AdminNavViewer) => boolean;
   items: AdminNavItem[];
 };
+
+export const SUPER_USERS_PATH = '/admin/advanced/super-users';
 
 const ownerOrAdmin = ({ isAdmin, isOwner }: AdminNavViewer): boolean => isOwner || isAdmin;
 
@@ -142,8 +148,9 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     doorwayTitleKey: 'adminNav.adminNavigation.doorways.billingTitle',
     doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.billingDescription',
     items: [
-      personalAdminItem('usage'),
-      { path: '/admin/billing', label: 'Credits and billing', visibleTo: ownerOrAdmin, leading: { icon: 'credits' }, scopeHint: 'organisation' },
+      { path: '/admin/billing', label: 'Credits and billing',
+        visibleTo: (viewer) => viewer.canManageBilling === true || viewer.canReadTeamUsage === true,
+        leading: { icon: 'credits' }, scopeHint: 'organisation' },
       {
         path: '/admin/usage', label: 'Operations usage',
         visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.canManageBilling === true,
@@ -299,41 +306,40 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    // What an owner, admin or instance operator reaches for rarely: the raw tool
-    // registry, the access rule table, the prices local estimates use and the
-    // usage breakdowns behind Usage and limits (the organisation's managers); the instance's
-    // announcements, its health and its push credentials (the operator's); and
-    // the session debug.
+    // Organisation managers retain the tool registry. Platform administration
+    // lives in the nested Super users home and requires the app-wide flag.
     id: 'advanced',
     heading: 'Advanced',
     leading: { icon: 'sliders' },
     collapsedByDefault: true,
-    visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
     doorwayTitleKey: 'adminNav.adminNavigation.doorways.advancedTitle',
     doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.advancedDescription',
     items: [
-      { path: '/admin/advanced/tools', label: 'Tool registry', organizationAdminOnly: true, leading: { icon: 'tools' } },
+      { path: '/admin/advanced/tools', label: 'Tool registry', leading: { icon: 'tools' },
+        visibleTo: (viewer) => ownerOrAdmin(viewer) || viewer.isSuperAdmin || viewer.canSeeTeamDanger === true },
+      { path: SUPER_USERS_PATH, label: 'Super users', leading: { icon: 'shieldCheck' },
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin },
       {
-        path: '/admin/advanced/skills', label: 'Skills', visibleTo: (viewer) => viewer.isSuperAdmin,
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/skills', label: 'Skills', visibleTo: (viewer) => viewer.isSuperAdmin,
         leading: { icon: 'book' },
       },
       {
-        path: '/admin/advanced/access-rules',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/access-rules',
         label: 'Access rules',
-        organizationAdminOnly: true,
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'accessRules' },
       },
-      { path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
+      { parentPath: SUPER_USERS_PATH, path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
       // The installation's default levels, which every organisation starts from.
       {
-        path: '/admin/advanced/model-levels',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/model-levels',
         label: 'Default model levels',
         visibleTo: (viewer) => viewer.isSuperAdmin,
         leading: { icon: 'layers' },
       },
-      { path: '/admin/advanced/telemetry', label: 'Telemetry', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'telemetry' } },
+      { parentPath: SUPER_USERS_PATH, path: '/admin/advanced/telemetry', label: 'Telemetry', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'telemetry' } },
       {
-        path: '/admin/advanced/announcements',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/announcements',
         label: 'Announcements',
         visibleTo: (viewer) => viewer.isSuperAdmin,
         leading: { icon: 'announcements' },
@@ -341,37 +347,35 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         // Deployment-wide infrastructure (worker heartbeat, queue, dead jobs).
         // `GET /api/ops/health` requires `User.superAdmin`.
-        path: '/admin/advanced/health',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/health',
         label: 'System health',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'health' },
       },
       {
-        path: '/admin/advanced/tool-feedback', label: 'System tool feedback',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/tool-feedback', label: 'System tool feedback',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin, leading: { icon: 'tools' },
       },
       {
         // Public Agent Store submissions waiting for a decision.
         // `GET /api/agent-store/review` requires `User.superAdmin`.
-        path: '/admin/advanced/agent-store-review',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-store-review',
         label: 'Agent Store review',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'shieldCheck' },
       },
       {
-        path: '/admin/advanced/push',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/push',
         label: 'Mobile push setup',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'mobilePush' },
       },
       {
-        path: '/admin/advanced/debug',
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/debug',
         label: 'Session debug',
-        visibleTo: ({ isAdmin, isOwner, isSuperAdmin }) => isOwner || isAdmin || isSuperAdmin,
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'debug' },
       },
-      { path: '/admin/advanced/danger', label: 'Danger', tone: 'danger', leading: { icon: 'trash' },
-        visibleTo: ({ isUoaSession, isOwner, isAdmin }) => isUoaSession && (isOwner || isAdmin) },
     ],
   },
 ];
@@ -381,6 +385,7 @@ export const adminNavGroupTranslationKey = (id: AdminNavGroupId): string =>
   `adminNav.adminNavigation.groups.${id}`
 
 const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
+  [SUPER_USERS_PATH]: 'superUsers',
   '/comms/accounts': 'clientChannels',
   '/comms/saved-replies': 'savedReplies',
   '/comms/translation-settings': 'clientTranslation',
@@ -414,7 +419,6 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/agent-store-review': 'agentStoreReview',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',
-  '/admin/advanced/danger': 'danger',
 }
 
 export const adminNavItemTranslationKey = (path: string): string | undefined => {
@@ -427,7 +431,8 @@ export const adminNavItemTranslationKey = (path: string): string | undefined => 
 
 /** One gate for every item: its own rule when it has one, else `organizationAdminOnly`. */
 export const isAdminNavItemVisible = (item: AdminNavItem, viewer: AdminNavViewer): boolean =>
-  item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly || ownerOrAdmin(viewer);
+  (item.parentPath !== SUPER_USERS_PATH || viewer.isSuperAdmin)
+  && (item.visibleTo ? item.visibleTo(viewer) : !item.organizationAdminOnly || ownerOrAdmin(viewer));
 
 export const isAdminNavGroupVisible = (group: AdminNavGroup, viewer: AdminNavViewer): boolean =>
   group.visibleTo
@@ -440,7 +445,7 @@ export const getAdminNavHome = (
   viewer: AdminNavViewer,
 ): AdminNavItem | undefined => group.items.find((item) => isAdminNavItemVisible(item, viewer));
 
-/** Sibling links belong only to the exact, entitlement-selected group home. */
+/** Child links belong to their exact, entitlement-visible content home. */
 export const getAdminHomeDoorways = (
   pathname: string,
   viewer: AdminNavViewer,
@@ -449,9 +454,13 @@ export const getAdminHomeDoorways = (
     !candidate.navigationMode
     && isAdminNavGroupVisible(candidate, viewer)
     && candidate.items.some((item) => item.path === pathname))
-  if (!group || getAdminNavHome(group, viewer)?.path !== pathname) return null
+  if (!group) return null
+  const home = getAdminNavHome(group, viewer)
+  const parent = group.items.find((item) => item.path === pathname && isAdminNavItemVisible(item, viewer))
+  if (!parent) return null
   const destinations = group.items.filter((item) =>
-    item.path !== pathname && !item.embeddedInHome && isAdminNavItemVisible(item, viewer))
+    item.path !== pathname && (item.parentPath ?? home?.path) === pathname
+    && !item.embeddedInHome && isAdminNavItemVisible(item, viewer))
   return destinations.length > 0 ? { destinations, group } : null
 }
 
