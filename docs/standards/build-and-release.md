@@ -376,8 +376,8 @@ credential environment, and bundles browser resources and third-party licenses.
 This source path needs no Git metadata or checked-in framework binaries.
 
 EAS iOS profiles pin macos-tahoe-26.6-xcode-27.0 for UIKit scene accessories;
-mobile/scripts/prepare-kelpie-ios.mjs installs missing CMake/Ninja before Prebuild
-and verifies the SDK floor. Expo documents this image in its
+mobile/scripts/prepare-kelpie-ios.mjs installs missing CMake/Ninja/SwiftLint before Prebuild,
+lints the shared provider, Expo module and scene template, and verifies the SDK floor. Expo documents this image in its
 [build infrastructure](https://docs.expo.dev/build-reference/infrastructure/).
 The main scene retains one React root, routes links/lifecycle into the existing
 AppDelegate, and hosts the browser in a modal or connected-display scene. iOS 27
