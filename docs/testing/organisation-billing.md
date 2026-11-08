@@ -23,6 +23,10 @@ without financial reads. It captures only the visibly changed warning states.
 consistent source currency and current-period fixtures; it skips other journeys.
 `--payment-recovery-only` runs the original-context refusals and independent
 automatic top-up controls, including the active arrangement's update action.
+`--screens-only` covers the materially different billing-home states without
+repeating the separate recovery journeys. English fixtures use the current UOA
+funding/add-on catalogue copy and name the selected team's entitlement target;
+they remain controlled responses, not production financial evidence.
 
 Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
