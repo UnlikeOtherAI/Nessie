@@ -996,3 +996,15 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
+
+## Executor AI connections and owner confirmation
+
+Public executor changes use `pnpm exec turbo run '//#test:ai-connections'
+--root-turbo-json=scripts/turbo.public.json --concurrency=2` inside `executor/`.
+The shared console is checked locally with
+`node tray-windows/test/renderer-harness.mjs --ai-only`; native control changes
+are checked on Windows and macOS. These browser journeys never run in CI.
+
+The API owner-recovery regression is `api/test/executor-owner-confirmation.test.ts`,
+run through the API Turbo test graph. It covers locally live but obsolete UOA
+token epochs, same-person/team scope and explicit confirmation.
