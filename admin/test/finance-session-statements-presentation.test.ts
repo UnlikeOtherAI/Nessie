@@ -91,6 +91,9 @@ test('compact decisions preserve commit actions separately from safe dismissal',
     'reconcile_card_ready', 'reconcile_eur_ready', 'reconcile_reopen']
   for (const id of taskIds) assert.ok(financeTaskRoutes[id], id)
   assert.equal(financeTaskRoutes.import_saved_mapping!.dismissWithoutCommand, true)
+  for (const id of ['import_eur', 'reconcile', 'reconcile_card', 'reconcile_eur']) {
+    assert.equal(financeTaskRoutes[id]!.dismissWithoutCommand, true)
+  }
   for (const [screen, action] of [['import_eur', 'button_2258'], ['reconcile_card_ready', 'button_1858'],
     ['reconcile_eur_ready', 'button_1849'], ['reconcile_reopen', 'button_903']] as const) {
     const task = financeTaskRoutes[screen]!

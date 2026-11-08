@@ -61,6 +61,15 @@ export const statementFlows = async ({ page, width, start, at, click, records, p
   await click('Check currency mismatch', 'import_currency_error')
   await click('Choose Euro account and restart preview', 'import_eur'); await task('import_eur')
   await escape('import_debit_credit'); await assertNoCashChange(beforeCurrency)
+  const uploadFields = await page.evaluate(async () => {
+    let fields
+    ;(await import('/src/components/features/finance/mock-store.ts')).updateFinanceMock(current => {
+      fields = current.fields
+      return current
+    })
+    return fields
+  })
+  assert.equal(uploadFields['import_upload:upload_1206'], 'statement.xlsx')
   await click('Check currency mismatch', 'import_currency_error')
   await click('Choose Euro account and restart preview', 'import_eur')
   await click('Import EUR transaction', 'import_result')

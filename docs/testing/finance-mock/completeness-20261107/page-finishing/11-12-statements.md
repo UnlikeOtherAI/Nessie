@@ -48,6 +48,11 @@ without selecting a row. The route's `dismissWithoutCommand` flag makes Dialog
 Cancel/Close/Escape/Back return through the existing presentation origin without
 dispatching Apply. Selecting a mapping still dispatches its original action.
 Other task dismissal and rollback behavior remains on its existing command path.
+EUR review also uses that flag: its legacy Back command otherwise starts a new
+upload draft and clears the chosen filename. Unsubmitted reconciliation setup
+uses it to retain the selected account, including custom account identities.
+These tasks have no discard/rollback command to run; their financial actions
+remain explicit. Template-name Cancel still runs its existing discard command.
 
 ## Page dispositions
 
