@@ -10,6 +10,7 @@ import { SiteAgentHostProvider } from '../../src/providers/SiteAgentHostProvider
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
+import { Dialog } from '../../src/components/shared/Dialog'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
 import type { MeResponse } from '@nessie/schemas'
@@ -88,6 +89,8 @@ const Page = () => {
   const route = useLocation()
   const [count, setCount] = useState(0)
   const [draft, setDraft] = useState('')
+  const [review, setReview] = useState(false)
+  const [confirm, setConfirm] = useState(false)
   const projects = route.pathname === '/projects'
   const admin = route.pathname === '/admin'
   const nextQueue = new URLSearchParams(route.search)
@@ -105,6 +108,7 @@ const Page = () => {
       <button className="admin-button admin-button-secondary w-fit" onClick={() => setCount((current) => current + 1)}>
         Press counter
       </button><p data-testid="global-counter">{count}</p>
+      <button type="button" className="admin-button w-fit" onClick={() => setReview(true)}>Open sample review</button>
       <label>Draft name <input className="admin-input" aria-label="Draft name" value={draft}
         onChange={(event) => setDraft(event.target.value)} /></label>
       <p data-testid="global-draft">{draft}</p>
@@ -113,7 +117,14 @@ const Page = () => {
       <div hidden>Hidden previous page secret.</div>
     </div>
   </div>
-  return body
+  return <>{body}<Dialog open={review} onClose={() => setReview(false)} title="Sample review" size="lg">
+    <ScreenHeader title="Review details" />
+    <label>Review note <input className="admin-input" aria-label="Review note" /></label>
+    <button type="button" className="admin-button" onClick={() => setConfirm(true)}>Open nested confirmation</button>
+  </Dialog>
+  <Dialog open={confirm} blocking onClose={() => setConfirm(false)} title="Sample confirmation">
+    <button type="button" className="admin-button" onClick={() => setConfirm(false)}>Return to review</button>
+  </Dialog></>
 }
 const FixtureLanguage = () => {
   const { i18n } = useTranslation()

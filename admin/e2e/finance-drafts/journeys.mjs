@@ -143,3 +143,34 @@ export const conflictJourney = async ({ page, context, fixture, adminUrl, take }
     await take('permanent-tombstone', page.getByText(/This draft was deleted/))
   } finally { await second.close() }
 }
+
+export const deleteDraftJourney = async ({ page, fixture, adminUrl, take }) => {
+  await page.goto(adminUrl + '/finance/live/drafts')
+  await page.getByRole('button', { name: 'Resume draft', exact: true }).first().click()
+  await page.getByRole('textbox', { name: 'Legal name', exact: true }).first().waitFor()
+  const id = new URL(page.url()).pathname.split('/').at(-1)
+  const openDelete = async () => {
+    const actions = page.getByRole('button', { name: 'Actions', exact: true })
+    if (await actions.isVisible()) await actions.click()
+    else {
+      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+      const nested = page.getByRole('menuitem', { name: 'Actions', exact: true })
+      if (await nested.isVisible()) await nested.click()
+    }
+    await page.getByRole('menuitem', { name: 'Delete draft', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Delete this invoice draft?', exact: true }).waitFor()
+  }
+  const before = fixture.attempts.filter(attempt => attempt.method === 'DELETE').length
+  await openDelete()
+  await take('delete-confirmation', page.getByRole('dialog', { name: 'Delete this invoice draft?', exact: true }))
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  assert.equal(fixture.attempts.filter(attempt => attempt.method === 'DELETE').length, before)
+  await openDelete()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete draft', exact: true }).click()
+  await page.getByText(/This draft was deleted/).waitFor()
+  assert.equal(fixture.attempts.filter(attempt => attempt.method === 'DELETE').length, before + 1)
+  assert.ok(fixture.rows.get(id).deletedAt)
+  await page.reload()
+  await take('deleted-through-header-after-reload', page.getByText(/This draft was deleted/))
+}

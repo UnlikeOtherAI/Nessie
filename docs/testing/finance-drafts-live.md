@@ -201,3 +201,5 @@ all-or-nothing exact intent, immutable attempts, no key/ID replacement on failur
 current-version reconciliation, explicit conflict recovery and permanent deletion.
 The user capability remains unaccepted until the coordinator runs the required
 manual, rendered and package evidence. No central case was checked.
+
+The headless draft journey also exercises the actual header Delete draft → Cancel → confirm → persisted tombstone/reload path on desktop and phone. It captures View-only, invalid/explicit filter, revoked access and both original-file refusals in addition to recording their assertions. These additions require execution at their implementing revision; earlier browser-7 evidence does not cover them.
