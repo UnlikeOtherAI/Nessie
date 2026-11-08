@@ -44,5 +44,18 @@ export const NativeKelpieHostRequestSchema = z.object({
   protocolVersion: z.literal(1), nonce: z.string().uuid(), requestId: z.string().uuid(),
   session: z.string().regex(/^[a-f0-9]{64}$/),
   action: z.enum(['session', 'signIn', 'signOut']),
+}).strict().or(z.object({
+  protocolVersion: z.literal(1), nonce: z.string().uuid(), requestId: z.string().uuid(),
+  session: z.string().regex(/^[a-f0-9]{64}$/), action: z.literal('connection'),
+  installationId: z.string().uuid(),
+}).strict())
+export const KelpiePresentationSchema = z.object({
+  id: z.string().uuid(), clientId: z.string().uuid(), threadId: z.string().uuid(),
+  expiresAt: z.string().datetime(),
 }).strict()
+export const KelpiePresentationResultSchema = z.discriminatedUnion('status', [
+  z.object({ clientId: z.string().uuid(), status: z.literal('ready'), installationId: z.string().uuid() }).strict(),
+  z.object({ clientId: z.string().uuid(), status: z.literal('failed') }).strict(),
+])
+
 export type NativeKelpieHostRequest = z.infer<typeof NativeKelpieHostRequestSchema>

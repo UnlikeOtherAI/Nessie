@@ -54,6 +54,7 @@ export const useNativeKelpie = (adminUrl: string, runScript: (script: string) =>
         + ') return; window.__nessieNativeKelpie = ' + JSON.stringify(capability.data)
         + '; window.__nessieNativeKelpieLocalBrowser = '
         + JSON.stringify(prepared?.localBrowser === true ? capability.data : null)
+        + '; window.__nessieNativeKelpiePresentation = ' + JSON.stringify(capability.data)
         + '; window.dispatchEvent(new Event("nessie:native-shell-info")); })();')
     },
     receive: (value: unknown, sourceUrl: string): boolean => {

@@ -26,7 +26,7 @@ export const NativeKelpieBridge = () => {
   const reportSignOutFailure = () => notifyMutationError(t('signOutFailed'))
   const current = useRef({ api, auth, navigate, openRoute, reportSignOutFailure, person, subject, scope })
   current.current = { api, auth, navigate, openRoute, reportSignOutFailure, person, subject, scope }
-  const opened = useRef<{ session: string; scope: string; local: boolean; subject?: string } | null>(null)
+  const opened = useRef<{ session: string; scope: string; local: boolean; subject?: string; installationId?: string } | null>(null)
 
   useEffect(() => {
     opened.current = null
@@ -69,7 +69,9 @@ export const NativeKelpieBridge = () => {
       }
     }
     const open = (event: Event): void => {
-      const complete = (event as CustomEvent<{ complete?: (error?: unknown) => void }>).detail?.complete
+      const detail = (event as CustomEvent<{ requireConnection?: boolean;
+        complete?: (error?: unknown, installationId?: string) => void }>).detail
+      const complete = detail?.complete
       if (!nativeKelpieNonce() || typeof complete !== 'function') return
       event.preventDefault()
       const captured = current.current.scope
@@ -90,20 +92,24 @@ export const NativeKelpieBridge = () => {
             throw error
           }
           // Local use never waits for public services. Only verified grants enable agent control.
-          void grant().then(value => {
+          const connection = grant().then(value => {
             if (opened.current !== local) return
             return publish('authorize', value, captured)
-          }).catch(() => {
-            if (opened.current !== local || current.current.scope !== captured) return
+          }).catch(error => {
+            if (opened.current !== local || current.current.scope !== captured) throw error
             void sendNativeKelpie({ type: 'nessie:kelpie', protocolVersion: 1, action: 'deauthorize', nonce,
               requestId: crypto.randomUUID() }).catch(() => undefined)
+            throw error
           })
+          if (detail?.requireConnection) await connection
+          else void connection.catch(() => undefined)
         } else {
           const value = await grant()
           await publish('open', value, captured)
         }
         if (captured !== current.current.scope) { retireScope(captured); throw new Error('Nessie session changed') }
-      })().then(() => complete(), complete)
+        return opened.current?.installationId
+      })().then(installationId => complete(undefined, installationId), complete)
     }
     const request = (event: Event): void => {
       const parsed = NativeKelpieHostRequestSchema.safeParse((event as CustomEvent).detail)
@@ -111,6 +117,10 @@ export const NativeKelpieBridge = () => {
         || parsed.data.session !== opened.current?.session) return
       const message = parsed.data
       const requested = opened.current
+      if (message.action === 'connection') {
+        if (requested) requested.installationId = message.installationId
+        return
+      }
       if (message.action === 'signIn') {
         current.current.navigate()
         return

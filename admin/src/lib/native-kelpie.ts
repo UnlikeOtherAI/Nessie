@@ -6,8 +6,18 @@ import { isReactNativeWebView } from './native-shell'
 type KelpieWindow = Window & {
   __nessieNativeKelpie?: { protocolVersion?: unknown; nonce?: unknown }
   __nessieNativeKelpieLocalBrowser?: unknown
+  __nessieNativeKelpiePresentation?: unknown
   ReactNativeWebView?: { postMessage: (data: string) => void }
 }
+let client: { nonce: string; id: string } | null = null
+export const nativeKelpieClientId = (): string | null => {
+  const nonce = nativeKelpieNonce()
+  const info = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpiePresentation)
+  if (!nonce || !info.success || info.data.nonce !== nonce) return null
+  if (client?.nonce !== nonce) client = { nonce, id: crypto.randomUUID() }
+  return client.id
+}
+
 export const NATIVE_KELPIE_OPEN_EVENT = 'nessie:kelpie-open'
 export const NATIVE_KELPIE_REQUEST_EVENT = 'nessie:kelpie-host-request'
 export const NATIVE_KELPIE_RESULT_EVENT = 'nessie:kelpie-result'
@@ -60,6 +70,20 @@ export const retireNativeKelpie = (): void => {
 export const requestOpenNativeKelpie = (): Promise<void> => new Promise((resolve, reject) => {
   const event = new CustomEvent(NATIVE_KELPIE_OPEN_EVENT, { cancelable: true,
     detail: { complete: (error?: unknown) => error ? reject(error) : resolve() } })
+  window.dispatchEvent(event)
+  if (!event.defaultPrevented) reject(new Error('Native browser unavailable'))
+})
+
+/** Resolves only after local presentation and verified remote authorization. */
+export const requestConnectNativeKelpie = (): Promise<string> => new Promise((resolve, reject) => {
+  if (!nativeKelpieClientId()) { reject(new Error('Native browser unavailable')); return }
+  const event = new CustomEvent(NATIVE_KELPIE_OPEN_EVENT, { cancelable: true, detail: {
+    requireConnection: true, complete: (error?: unknown, installationId?: string) => {
+      if (error) reject(error)
+      else if (installationId) resolve(installationId)
+      else reject(new Error('Native browser connection unavailable'))
+    },
+  } })
   window.dispatchEvent(event)
   if (!event.defaultPrevented) reject(new Error('Native browser unavailable'))
 })

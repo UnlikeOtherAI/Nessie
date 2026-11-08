@@ -29,7 +29,7 @@ internal class KelpieSession private constructor(
 
     var grant: KelpieGrant? = initialGrant
         private set
-    private val sessionID get() = localBinding ?: grant?.session ?: ""
+    internal val sessionID get() = localBinding ?: grant?.session ?: ""
     override val identity = MutableStateFlow(KelpieUOAIdentity(initialGrant?.subject, initialGrant?.session))
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .callTimeout(20, TimeUnit.SECONDS).build()

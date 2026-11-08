@@ -1052,3 +1052,9 @@ client MessageChannel interface and HttpOnly cookie requests. It stays outside
 CI. The isolated iOS probe consumes the generated `document-probe.js`; its
 results are additional WebKit transport evidence, not an installed Nessie
 authentication or assistant-handoff check.
+
+The runtime `test:kelpie` gate includes the real-PostgreSQL presentation
+boundary: immutable document binding, replay deadline, requester/team/thread
+isolation, canonical gateway readiness, revocation, tool denial, cancellation,
+expiry and terminal failure. The embedded browser journey also checks the
+connection-reference event without treating a fixture as UOA authorization.

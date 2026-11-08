@@ -57,6 +57,11 @@ class Host {
   }
   std::shared_ptr<HostSession> Owner() { std::lock_guard lock(owner_mutex); return owner; }
   void Result(const std::string& id, int status) { pipe->Send({{"event", "result"}, {"requestId", id}, {"status", status}}); }
+  void Connected(const std::string& id, const std::string& installation) {
+    if (auto current = Owner()) pipe->Send({{"event", "request"}, {"message", {
+      {"protocolVersion", 1}, {"nonce", nonce}, {"requestId", id}, {"session", current->session_id()},
+      {"action", "connection"}, {"installationId", installation}}}});
+  }
   const std::shared_ptr<Pipe> pipe;
   std::atomic<bool> retired{false};
  private:
@@ -195,6 +200,7 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
         if (host.retired) { host.Result(id, 401); continue; }
         ShowWindow(browser->window(), SW_RESTORE);
         SetForegroundWindow(browser->window());
+        host.Connected(id, browser->connection_installation_id());
         host.Result(id, 0);
       } catch (const Failure& error) { host.Result(id, error.status); }
       catch (...) { host.Result(id, 503); host.Retire(); }
