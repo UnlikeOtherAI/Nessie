@@ -113,6 +113,45 @@ the worker has not run PostgreSQL, compilers or browser/native flows. The owning
 API doorway remains `POST /api/executor-access-changes` and its confirmation
 route; no second lifecycle endpoint or authority store is introduced.
 
+## Durable reference invalidation
+
+The coordinator's real private-assignment run after migration `11003` found
+three gaps: deleted teams left private assignments active; moving a null-team
+placement's `executor_id` did not invalidate the old computer; and a prepared
+unassigned target could change subject and restore it before confirmation.
+
+Additive `20261108011004_executor_reference_invalidation` invalidates bound
+private assignments before team/project deletion, while their original scope is
+still queryable. Effective placement updates watch both `executor_id` and
+`team_id`, invalidate both affected null-team computers and never clear an old
+tombstone on restoration. Original session owner records retain their exact
+generation and references; reference loss cannot turn into a new pairing.
+
+Pending access changes become `rejected` in the same transaction that changes
+or deletes their actor/target subject, original team/project/org binding,
+computer binding or effective placement. This covers targets with no assignment
+row and requires no intervening read. The existing protected `revisions` JSON
+supplies exact actor/team/target references; ordinary local preparation now also
+captures its stable actor/team reference. No identity, membership, roles or
+profiles are copied into a new store. Terminal access changes cannot return to
+pending, and original payload, digest, actor, expiry and challenge stay immutable.
+Pending review-card token rotation and canonical confirmation still work.
+
+The migration retires existing pending access proposals because their history
+cannot prove absence of a prior change-and-restore; it backfills no authority.
+People can prepare a fresh proposal through the existing doorway. Completed
+history is untouched. This is a database fence, not permission from JSON: fresh
+canonical actor/recipient authority and current product grants remain required.
+
+`test:executor-private-assignments` includes
+`executor-continuation-reference-postgres.test.ts`: actor/target/team/project/org
+change-and-restore, deletion/recreation, terminal and payload mutation denial,
+no-op preservation, token rotation, fresh reprepare and immutable consumed
+history. Existing real deletion/concurrent-consume/placement fixtures remain,
+with added assertions before confirmation and after placement restoration.
+Source checks alone passed in the worker; root must apply `11004` and run the
+isolated PostgreSQL suite. No compiler, database or installed journey is claimed.
+
 ### Earlier V03 evidence
 
 The first V03 run on Maxis reached 11/12 package authority checks with zero
