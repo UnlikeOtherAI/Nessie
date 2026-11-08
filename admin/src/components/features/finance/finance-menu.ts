@@ -17,7 +17,7 @@ export const financeMenuModel = (screen: string, menuScreen: string, label: (key
       to: financeMockPath('clients_finance_off') }]
     : FINANCE_MENU.flatMap<SidebarMenuRow>(id => {
       const target = destinations[id]
-      if (!target || seen.has(target) || screen === 'retail_menu' && id === 'overview') return []
+      if (!target || seen.has(target) || frame === 'pane' && screen === 'retail_menu' && id === 'overview') return []
       seen.add(target)
       const shared = destinations.overview === 'readonly_finance'
       return [{ id, kind: 'row', label: label(shared ? id === 'overview' ? 'currentAccess' : 'sharedReceipts' : id),

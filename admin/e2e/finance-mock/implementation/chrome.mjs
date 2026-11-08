@@ -75,8 +75,10 @@ try {
     const wait = async id => {
       await screen(id).waitFor()
       await screen(id).getByRole('heading', { level: 1 }).waitFor()
-      await page.locator('aside nav:has([data-menu-item="row"])').first()
-        .waitFor({ state: 'attached', timeout: 120000 })
+      if (width === 1280 || new URL(page.url()).pathname.endsWith('/index.html')) {
+        await page.locator('aside nav:has([data-menu-item="row"])').first()
+          .waitFor({ state: 'attached', timeout: 120000 })
+      }
       await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: 15000 })
       await page.evaluate(() => Promise.all([...document.images].map(image => Promise.race([
         image.decode().catch(() => undefined), new Promise((_, reject) => setTimeout(() => reject(
@@ -143,6 +145,26 @@ try {
       await page.evaluate(() => window.__fixtureHistoryBack())
       await menu.getByRole('link', { name, exact: true }).waitFor()
       receipts.push({ width, flow: `ordinary Finance menu → ${id} → shared history Back` })
+    }
+    for (const scenario of ['retail_menu', 'readonly_menu']) {
+      await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html?path=/finance/${scenario}`, { timeout: 180000 })
+      await wait(scenario)
+      await screen(scenario).getByRole('navigation', { name: 'Finance', exact: true }).getByRole('link').first().waitFor()
+      await page.getByRole('navigation', { name: 'Main navigation', exact: true })
+        .getByRole(width === 1280 ? 'link' : 'button', { name: 'Finance', exact: true }).click()
+      const menu = page.getByRole('navigation', { name: 'Finance', exact: true })
+      const names = scenario === 'readonly_menu' ? { overview: 'Current access', receipts: 'Shared receipts' }
+        : { overview: 'Overview', receipts: 'Receipts', transactions: 'Transactions', accounts: 'Accounts',
+          invoices: 'Invoices', suppliers: 'Suppliers', schedules: 'Scheduled entries', reports: 'Reports', preferences: 'Preferences' }
+      assert.equal(await menu.getByRole('link').count(), Object.keys(names).length)
+      for (const [key, name] of Object.entries(names)) {
+        const target = navigation.destinations[scenario][key]
+        await menu.getByRole('link', { name, exact: true }).click()
+        await wait(target)
+        await page.evaluate(() => window.__fixtureHistoryBack())
+        await menu.getByRole('link', { name, exact: true }).waitFor()
+        receipts.push({ width, flow: `ordinary ${scenario} root → ${target} → shared Back` })
+      }
     }
 
     // Each authored scenario uses the same flat menu and only its admitted destinations.
