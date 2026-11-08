@@ -38,7 +38,7 @@ import { ledgerMatchingLabel } from './ledger-reconciliation'
 import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
-import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { isReceiptSourceScreen, receiptOriginal, selectReceiptOriginal } from './receipt-source'
 import { FinanceTaskPresentation, type FinanceScreenAddress, type FinanceScreenPresentation } from './FinanceTaskPresentation'
 import { FinanceTaskDialog } from './FinanceTaskDialog'
 import { financeTaskContent, findFinanceTaskControl, findFinanceTaskDismiss } from './finance-task-content'
@@ -66,7 +66,7 @@ export const FinanceMockScreen = (address: FinanceScreenAddress) => <FinanceTask
   render={props => <FinanceScreenContent {...props} />} />
 
 const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourceId,
-  retailAccountId, retailReceiptId, movementId, scheduleId, active, task, open }: FinanceScreenPresentation) => {
+  retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage, active, task, open }: FinanceScreenPresentation) => {
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const phone = !useViewport().atLeast.md
@@ -74,11 +74,11 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
   const stored = useFinanceMock()
   const teamContext = readTeamContentContext()
   const snapshot = useMemo(() => {
-    const receiptScope = withReceiptRoute(stored, receiptId, movementId, scheduleId)
+    const receiptScope = withReceiptRoute(stored, receiptId, movementId, scheduleId, sourceId, sourcePage)
     const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
       retailAccountId, retailReceiptId)
     return { ...scoped, state: receiptViewState(scoped, screenId) }
-  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId, movementId, scheduleId])
+  }, [stored, receiptId, screenId, reportSourceId, retailAccountId, retailReceiptId, movementId, scheduleId, sourceId, sourcePage])
   useCashTaskRetirement(screenId, snapshot, active)
   const { openAttachment, attachmentViewer } = useAttachmentViewer(null, { blocking: Boolean(task) })
   const [downloadFailed, setDownloadFailed] = useState(false)
@@ -121,10 +121,13 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     }
     const target = actions.find(action => action.type === 'navigation')?.targetRoute?.replace(/^m_/, '')
     const retailOriginal = ['retail-original-view', 'retail-original-download'].includes(nodeId ?? '')
-    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? '') || retailOriginal)
-      && (isReceiptSourceScreen(screenId) || retailOriginal) && loaded) {
-      const original = receiptOriginal(retailOriginal ? retailReceiptSession(snapshot) : snapshot,
-        retailOriginal ? 'receipt_source' : screenId, loaded.screens)
+    const exactDownload = nodeId?.startsWith('receipt-original-download:') ? nodeId.split(':') : undefined
+    if ((target?.endsWith('_download') || ['receipt-original-view', 'receipt-original-download'].includes(nodeId ?? '')
+      || retailOriginal || exactDownload) && (isReceiptSourceScreen(screenId) || retailOriginal || exactDownload) && loaded) {
+      const original = exactDownload ? selectReceiptOriginal(snapshot,
+        { receiptId: exactDownload[1]!, sourceId: exactDownload[2]! }, loaded.screens)
+        : receiptOriginal(retailOriginal ? retailReceiptSession(snapshot) : snapshot,
+          retailOriginal ? 'receipt_source' : screenId, loaded.screens)
       if (original.blob) {
         const { blob, filename } = original
         setDownloadFailed(false)
@@ -147,7 +150,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     updateFinanceMock(current => {
       const businessListRoute = ['invoices', 'invoices_page_2'].includes(screenId)
         ? `invoices?page=${(page ?? (screenId.endsWith('_page_2') ? 1 : 0)) + 1}&limit=${pageSize ?? 3}` : undefined
-      const receiptScope = withReceiptRoute(current, receiptId, movementId, scheduleId)
+      const receiptScope = withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage)
       const scoped = withRetailRoute(withReportRoute(receiptScope, reportSourceId),
         retailAccountId, retailReceiptId)
       const result = applyFinanceCommand(scoped,
@@ -194,7 +197,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       const epoch = snapshot.epoch
       let sourceStart = 0
       const scoped = (current: typeof snapshot) => screenId === 'retail_capture'
-        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId, movementId, scheduleId)
+        ? retailReceiptSession(current) : withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage)
       const retain = (current: typeof snapshot, next: typeof snapshot) => screenId === 'retail_capture'
         ? retainRetailReceipts(current, next) : next
       updateFinanceMock(current => {
@@ -215,8 +218,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       updateFinanceMock(stored => {
         const current = withRetailRoute(stored, retailAccountId, retailReceiptId)
         return editIntakeField(current, screenId, id, value)
-        ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, id, value)
-        ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId), screenId, id, value)
+        ?? editReceiptField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage), screenId, id, value)
+        ?? editReceiptLineField(withReceiptRoute(current, receiptId, movementId, scheduleId, sourceId, sourcePage), screenId, id, value)
         ?? setBusinessField(current, screenId, id, value)
         ?? setFinanceSearch(current, screenId, id, value)
       })

@@ -2,6 +2,7 @@ import type { FinanceSession } from './finance-records'
 import { initialReceiptIntake, type ReceiptIntake } from './intake-model'
 import { financeMovement } from './ledger-model'
 import type { SupplierId } from './business-model'
+import { receiptDecimal, roundReceiptMinor } from './receipt-decimal'
 
 export type ReceiptFields = {
   type: string; supplier: string; supplierId: SupplierId; taxTreatment: string
@@ -41,7 +42,7 @@ export type ReceiptDomain = {
   bulkResult?: { updated: string[]; unchanged: string[]; category: string }
   movementTask?: { receiptId: string; mode: 'create' | 'choose'; returnRoute: string; evidenceReceiptId?: string
     selectedMovementId?: string; draftId?: string }
-  sourceTask?: { receiptId: string; mode: 'attach' | 'replace'; returnRoute: string }
+  sourceTask?: { receiptId: string; mode: 'attach' | 'replace'; returnRoute: string; sourceView?: ReceiptIntake['sourceView'] }
 }
 const base: ReceiptFields = { type: 'Receipt', supplier: 'OfficeLab', reference: 'OL-1082', date: '2026-11-02',
   supplierId: 'office', taxTreatment: 'Use team default',
@@ -126,17 +127,19 @@ export const receiptMoney = (value: string, currency: string): string => value.t
   : new Intl.NumberFormat('en-GB', { style: 'currency', currency: currencyCode(currency) }).format(Number(value))
 export const receiptLineTotals = (line: ReceiptLine,
   currency: string): { net: number; tax?: number; total?: number } | undefined => {
-  const price = receiptMinor(line.price, currency), quantity = Number(line.quantity)
-  if (price === undefined || !/^\d+(?:\.\d{1,6})?$/.test(line.quantity)
-    || !Number.isFinite(quantity) || quantity <= 0) return undefined
-  const net = Math.round(price * quantity)
-  if (!Number.isSafeInteger(net)) return undefined
-  const rates: Record<string, number> = { 'Standard VAT': 20, 'Zero rated': 0, Exempt: 0 }
+  const price = receiptMinor(line.price, currency), quantity = receiptDecimal(line.quantity, 6)
+  if (price === undefined || !quantity || quantity.numerator === 0n) return undefined
+  // Round each line's net once; round its tax from that committed net, then add the two integer amounts.
+  const net = roundReceiptMinor(BigInt(price) * quantity.numerator, quantity.denominator)
+  if (net === undefined) return undefined
+  const rates: Record<string, string> = { 'Standard VAT': '20', 'Zero rated': '0', Exempt: '0' }
   const percent = /^(\d+(?:\.\d{1,4})?)%$/.exec(line.tax)
-  const rate = percent ? Number(percent[1]) : rates[line.tax]
-  if (rate === undefined || rate > 100) return { net }
-  const tax = Math.round(net * rate / 100)
-  return Number.isSafeInteger(net + tax) ? { net, tax, total: net + tax } : undefined
+  const rateText = percent?.[1] ?? rates[line.tax], rate = rateText === undefined ? undefined : receiptDecimal(rateText, 4)
+  if (!rate || rate.numerator > 100n * rate.denominator) return { net }
+  const tax = roundReceiptMinor(BigInt(net) * rate.numerator, 100n * rate.denominator)
+  if (tax === undefined) return undefined
+  const total = roundReceiptMinor(BigInt(net) + BigInt(tax), 1n)
+  return total === undefined ? undefined : { net, tax, total }
 }
 export const validateReceipt = (receipt: ReceiptRecord, values: ReceiptFields, ready: boolean): ReceiptDraft['errors'] => {
   const errors: ReceiptDraft['errors'] = {}
@@ -155,9 +158,9 @@ export const validateReceipt = (receipt: ReceiptRecord, values: ReceiptFields, r
   if (ready && receipt.lines.length) {
     const totals = receipt.lines.map(line => receiptLineTotals(line, values.currency))
     if (totals.some(total => total?.total === undefined)) errors.total = 'lineTax'
-    else if (totals.reduce((sum, total) => sum + total!.total!, 0) !== amounts[2]
-      || values.net.trim() && totals.reduce((sum, total) => sum + total!.net, 0) !== amounts[0]
-      || values.tax.trim() && totals.reduce((sum, total) => sum + total!.tax!, 0) !== amounts[1]) errors.total = 'lines'
+    else if ((['total', 'net', 'tax'] as const).some(key => values[key].trim()
+      && totals.reduce((sum, total) => sum + BigInt(total![key]!), 0n)
+        !== BigInt(receiptMinor(values[key], values.currency) ?? -1))) errors.total = 'lines'
   }
   return errors
 }
