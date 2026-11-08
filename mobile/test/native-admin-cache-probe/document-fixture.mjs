@@ -14,7 +14,7 @@ const files = [
     const worker = new Worker(workerURL.href, {type:'module'});
     worker.onmessage = event => {reportProbe({worker:event.data});worker.terminate();};
     worker.onerror = event => reportProbe({workerError:event.message || 'worker-error'});
-    export const fromMain = () => 'cycle-retained';
+    export function fromMain() { return 'cycle-retained'; }
   `),
   source('/assets/dependency.js', `
     import { fromMain } from './main.js';
