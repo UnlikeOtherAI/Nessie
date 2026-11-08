@@ -81,11 +81,15 @@ export const consumeT3NativeExecutionAdmission = async (
       return executionRefused()
     }
     if (row.launchPayload) {
-      if (row.providerSessionId !== preparation.payload.providerSessionId) return executionRefused()
+      const previous = T3ExecutionAdmissionSchema.parse(JSON.parse(row.launchPayload))
+      if (row.providerSessionId !== preparation.payload.providerSessionId || previous.phase !== 'launch'
+        || previous.processPurpose !== preparation.payload.processPurpose
+        || previous.launchDigest !== preparation.payload.launchDigest) return executionRefused()
       return sealPhase(row.launchPayload)
     }
     const payload = JSON.stringify(T3ExecutionAdmissionSchema.parse({ phase: 'launch',
-      ...basePhase(context, row.id, row.expiresAt), launchDigest: preparation.payload.launchDigest }))
+      ...basePhase(context, row.id, row.expiresAt), launchDigest: preparation.payload.launchDigest,
+      processPurpose: preparation.payload.processPurpose }))
     await tx.executorT3ExecutionReservation.update({ where: { id: row.id }, data: {
       preparationReceipt: preparation.receipt, providerSessionId: preparation.payload.providerSessionId,
       launchPayload: payload,
@@ -96,14 +100,15 @@ export const consumeT3NativeExecutionAdmission = async (
   const launch = T3ExecutionAdmissionSchema.parse(JSON.parse(row.launchPayload))
   const preparation = T3ExecutionPreparationPayloadSchema.parse(JSON.parse(
     T3ExecutionReceiptSchema.parse(row.preparationReceipt).payload))
-  if (launch.phase !== 'launch' || launch.launchDigest !== preparation.launchDigest
+  if (launch.phase !== 'launch' || launch.processPurpose !== 'provider' || preparation.processPurpose !== 'provider'
+    || launch.launchDigest !== preparation.launchDigest
     || row.providerSessionId !== preparation.providerSessionId || input.providerSessionId !== row.providerSessionId) {
     return executionRefused()
   }
   if (row.associatePayload) return sealPhase(row.associatePayload)
   const payload = JSON.stringify(T3ExecutionAdmissionSchema.parse({ phase: 'associate',
     ...basePhase(context, row.id, row.expiresAt), launchDigest: launch.launchDigest,
-    providerSessionId: row.providerSessionId }))
+    providerSessionId: row.providerSessionId, processPurpose: preparation.processPurpose }))
   await tx.executorT3ExecutionReservation.update({ where: { id: row.id }, data: { associatePayload: payload } })
   return sealPhase(payload)
 }

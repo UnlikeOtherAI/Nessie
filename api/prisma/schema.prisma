@@ -8261,8 +8261,23 @@ model ExecutorT3ExecutionReservation {
   expiresAt DateTime @map("expires_at")
   revokedAt DateTime? @map("revoked_at")
   graph ExecutorT3ExecutionGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+  frames ExecutorT3ExecutionFrame[]
   @@unique([executorId, environmentId, correlationId], map: "t3_execution_reservation_operation_key")
   @@map("executor_t3_execution_reservations")
+}
+
+/// Exact one-use bootstrap frame admissions. Bytes remain in the protected service.
+model ExecutorT3ExecutionFrame {
+  id String @id @db.Char(64)
+  reservationId String @map("reservation_id") @db.Char(64)
+  frameReceipt Json @map("frame_receipt")
+  frameReceiptDigest String @map("frame_receipt_digest")
+  payload String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  reservation ExecutorT3ExecutionReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  @@index([reservationId], map: "t3_execution_frame_reservation_idx")
+  @@map("executor_t3_execution_frames")
 }
 
 model ExecutorT3NativeAlias {

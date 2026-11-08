@@ -109,6 +109,47 @@ stdout evidence. Its observed request ID is a provider-frame ID, not an inferred
 backend correlation ID. `consumeVerifiedT3NativeAssociation` consumes the accepted
 receipt and current parent authority; an alias or selector never grants execution.
 
+Preparation and launch require the signed `processPurpose`. The backend copies
+it only after verifying the enrolled preparation and original-operation policy.
+The present launch ceiling permits `provider`; original `thread.fork` is a
+different dispatch command, and `launchThread.reuseExistingThread` cannot grant
+history fork or independent history reads. Association is provider-only. The
+shared history-result receipt remains unavailable until the original history
+operation and all its source/destination targets have actual admission.
+
+`native-execution-frames.ts` exports strict
+`T3NativeExecutionFrameInputSchema` (`{reservationId,frameReceipt}`),
+`consumeT3NativeExecutionFrameAdmission(tx,opaqueOperation,input)` and
+`captureT3NativeExecutionFrameAdmission(opaque)` (exact serialized payload).
+The existing signed daemon transaction performs complete authority prelocks,
+original operation/relay consumption and enrolled-key verification of
+`nessie.t3.execution.frame-preparation.v1`. Its receipt must bind the exact
+accepted provider launch bytes, original source/actor/initiation binding, full
+custody, allocated provider session and actual child generation. The service
+must obtain bytes from the protected original-operation serializer and retain
+them in memory; a method/hash DTO is never sufficient evidence. Subsequent
+bootstrap frames cannot substitute a different child under the same reservation.
+
+The backend issues a separate `nessie.t3.execution.frame.v1` payload for exactly
+that frame, with a fresh nonce and a deadline no later than five seconds or any
+receipt/parent deadline. Migration `20261108011001_t3_execution_frames` stores
+immutable frame identity, receipt, exact payload and expiry under the reservation
+FK. Identical retry returns the original nonce/bytes and never renews; conflicting
+receipt or reservation fails. Direct frame deletion is refused while the parent
+exists. Only the protected service consumes the nonce before writing its held
+bytes. The finite grant does not establish delivery, authorize arbitrary stdin,
+or repeat a write of unknown outcome. Accepted native association closes this
+bootstrap authority; later operations require their actual finite effect grant.
+The broker owns route/signing composition, and tool transports reuse this same
+canonical operation rather than exposing a separate write bypass.
+
+This backend checkpoint depends on public purpose/frame schemas `98445b2` /
+`0ba8d4f` through parent integration and on the actual protected serializer and
+service producers. It does not advertise execution readiness. Frame signature,
+expiry/replay, child replacement, post-association denial and service one-use
+write journeys remain part of root qualification; source-only fixtures do not
+prove native acceptance.
+
 All challenge/phase acceptance windows are at most five seconds. Accepted graph
 and reservation records retain the original operation/reference/source/issuer
 upper bound. Preparation is evidence only, so its fresh receipt may follow the
