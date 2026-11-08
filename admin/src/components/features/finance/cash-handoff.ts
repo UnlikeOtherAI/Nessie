@@ -83,6 +83,13 @@ export const reduceCashHandoff = (command: FinanceCommand, result: FinanceTransi
     receiptId: '', mode: 'create', returnRoute: 'transactions', draftId: ledgerDraftId(session, 'transaction_new'),
   } })
   let task = session.records.receipts.movementTask
+  if (nodeId.startsWith('cash-evidence-unlink:')) {
+    const id = nodeId.slice('cash-evidence-unlink:'.length)
+    if (getReceipt(session, id)?.movementId === previous.records.ledger.selectedMovementId) {
+      session = associateReceiptMovement(session, id, undefined)
+    }
+    destination = 'transaction_evidence'
+  }
   if (nodeId.startsWith('cash-existing-evidence-pick:')) {
     const id = nodeId.slice('cash-existing-evidence-pick:'.length)
     session = associateReceiptMovement(session, id, previous.records.ledger.selectedMovementId)

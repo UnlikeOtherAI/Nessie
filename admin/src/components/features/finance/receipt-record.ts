@@ -68,7 +68,13 @@ export const reduceReceiptRecord = (command: FinanceCommand, transition: Finance
     session = updateReceiptDomain(session, { selectedId: receiptIdForScreen(screen, session) })
   }
   if (nodeId.startsWith('receipt-target:')) {
-    session = updateReceiptDomain(session, { selectedId: nodeId.slice('receipt-target:'.length) })
+    const id = nodeId.slice('receipt-target:'.length), receipt = getReceipt(session, id)
+    session = updateReceiptDomain(session, { selectedId: id,
+      ...destination?.startsWith('evidence_view') ? { intake: { ...session.records.receipts.intake,
+        sourceView: { receiptId: id, sourceId: receipt?.sourceId ?? '', returnRoute: 'transaction_evidence',
+          movementId: session.records.ledger.selectedMovementId },
+      } } : {},
+    })
   }
   if (nodeId.startsWith('receipt-open:')) {
     const id = nodeId.slice('receipt-open:'.length)
@@ -149,6 +155,7 @@ export const receiptDestination = (route: string, session: FinanceSession): stri
     'scan_reordered_source', 'scan_single_review', 'scan_reordered_review']
   const owner = receiptIdForScreen(id, session)
   const receipt = getReceipt(session, owner)
+  if (id.startsWith('evidence_view') && !receipt) return 'receipt_deleted'
   if (!receipt && generic.includes(id)) return 'receipt_deleted'
   if (receiptFields[id] && session.records.receipts.drafts[owner]) return id
   if (receipt?.status === 'Deleted' && (generic.includes(id) || id.startsWith('evidence_view')

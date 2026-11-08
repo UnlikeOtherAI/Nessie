@@ -103,7 +103,12 @@ export const projectCashHandoff = (source: MockScreen, id: string, session: Fina
   if (id === 'transaction_evidence') {
     screen = replaceFinanceBody(screen, [
       ...linked?.map(item => evidenceRow(item, `receipt-target:${item.id}`, 'evidence_view')) ?? [],
-      ...controls(screen).filter(node => linked?.length || node.id !== 'button_3393'),
+      ...controls(screen).filter(node => (node.id !== 'button_3393' || linked?.length === 1)
+        && (node.id !== 'button_3392' || linked?.length)),
+      ...linked && linked.length > 1 ? linked.map(item => ({
+        ...cashButton(`cash-evidence-unlink:${item.id}`, 'unlinkEvidence', 'transaction_evidence'),
+        props: { labelKey: 'cashJoins.unlinkEvidence', labelValues: { name: item.values.supplier || item.values.reference } },
+      })) : [],
     ])
   }
   if (id === 'receipt_ready_linked') {

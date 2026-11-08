@@ -187,6 +187,7 @@
     "manageEvidence": "Manage receipt evidence",
     "refundType": "Expense refund",
     "correctionHelp": "Review the difference before recording it. The original expense and its completed statement stay unchanged.",
-    "originalEntry": "View original cash entry"
+    "originalEntry": "View original cash entry",
+    "unlinkEvidence": "Unlink receipt from {{name}}"
   }
 }

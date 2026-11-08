@@ -139,6 +139,12 @@ try {
       await click('Link receipt'); await wait('receipt_ready_linked')
       await row('Linked transaction'); await wait('harbour_transaction')
       await screen('harbour_transaction').getByText('-£24.60', { exact: true }).waitFor()
+      await click('Manage receipt evidence'); await wait('transaction_evidence')
+      await row('Harbour Cafe'); await wait('evidence_view')
+      await capture('joined-harbour-original', true)
+      await click('Return to details'); await wait('transaction_evidence')
+      await click('Unlink receipt from Harbour Cafe'); await wait('transaction_evidence')
+      assert.ok((await screen('transaction_evidence').innerText()).includes('OfficeLab'))
       flows.push({ width, name: 'choose existing cash, confirm selected Harbour, no new cash' })
     }
 
