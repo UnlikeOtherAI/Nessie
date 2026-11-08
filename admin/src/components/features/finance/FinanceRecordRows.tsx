@@ -6,13 +6,13 @@ import { Icon } from '../../primitives/icons'
 import { boundProps, visibleNode, type MockNode, type MockRuntime } from './mock-types'
 import { financeNodeText, isFinanceRecord } from './finance-collections'
 
-type RecordParts = { node: MockNode; title: MockNode[]; detail: MockNode[]; value: MockNode[] }
+type RecordParts = { node: MockNode; title: MockNode[]; detail: MockNode[]; value: MockNode[]; selection: MockNode[] }
 const parts = (node: MockNode): RecordParts => {
   const children = node.children ?? []
   const label = children.find(child => child.component === 'stack')
   return { node, title: label?.children?.slice(0, 1) ?? children.filter(child => child.component === 'text').slice(0, 1),
-    detail: label?.children?.slice(1) ?? [],
-    value: children.filter(child => child !== label && child.component !== 'icon'
+    detail: label?.children?.slice(1) ?? [], selection: children.filter(child => child.component === 'checkbox'),
+    value: children.filter(child => child !== label && !['icon', 'checkbox'].includes(child.component)
       && (label || child !== children.find(item => item.component === 'text'))) }
 }
 
@@ -30,14 +30,19 @@ export const FinanceRecordRows = ({ nodes, runtime, render }: {
   }
   collect(nodes)
   const table = ['receipts', 'receipt_filtered', 'receipts_page_2', 'review_queue', 'ready_queue',
-    'transactions', 'transactions_page_2', 'transactions_filtered', 'invoices', 'invoices_page_2',
+    'transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches', 'invoices', 'invoices_page_2',
     'suppliers', 'suppliers_page_2', 'schedules', 'schedules_page_2'].includes(runtime.screenId ?? '')
   const open = (row: RecordParts) => runtime.act(row.node.interaction ?? [], row.node.id)
   if (table) return <DataTable<RecordParts> expandable={false} label={t('list.records')} stackBelowSm
     rows={rows} rowKey={row => row.node.id} onRowClick={open}
     rowActionLabel={row => financeNodeText(row.node, runtime.state)}
     columns={[
-      { key: 'record', header: t('list.record'), render: row => render(row.title) },
+      { key: 'record', header: t('list.record'), render: row => row.selection.length
+        ? <div className="flex items-center gap-2">
+          <div className="w-11 shrink-0 [&_label]:text-[0px] [&_label]:leading-none"
+            onClick={event => event.stopPropagation()}>{render(row.selection)}</div>
+          <div className="min-w-0">{render(row.title)}</div>
+        </div> : render(row.title) },
       { key: 'details', header: t('list.details'), render: row => render(row.detail) },
       { key: 'value', header: t('list.amountStatus'), align: 'right', render: row => render(row.value) },
     ]} />

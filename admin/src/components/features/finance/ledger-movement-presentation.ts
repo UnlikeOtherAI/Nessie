@@ -7,6 +7,7 @@ import { selectedLedgerAccount, ledgerAccountRoute } from './ledger-accounts'
 import { ledgerAccountFromOption, ledgerAccountOption, ledgerTransactionFields, movementLocked } from './ledger-transactions'
 import { ledgerTransferFields } from './ledger-transfers'
 import type { MockNode, MockScreen } from './mock-types'
+import { movementMatchesFilter } from './collection-model'
 
 export const ledgerMovementRow = (session: FinanceSession, movement: FinanceMovement): MockNode => {
   const transfer = movement.transferId && session.records.ledger.transfers[movement.transferId]
@@ -39,7 +40,7 @@ export const ledgerListMovements = (id: string, session: FinanceSession): Financ
     movements = movements.filter(item => item.tags?.split(',').map(value => value.trim()).includes(tag))
   }
   if (['transactions', 'transactions_page_2', 'transactions_filtered', 'transactions_no_matches'].includes(id)) {
-    movements = movements.filter(item => !item.transferId || item.id.endsWith('-out'))
+    movements = movements.filter(item => (!item.transferId || item.id.endsWith('-out')) && movementMatchesFilter(item, session))
   }
   return movements.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
 }

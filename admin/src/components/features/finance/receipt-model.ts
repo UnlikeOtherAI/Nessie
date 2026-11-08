@@ -26,7 +26,7 @@ export type ReceiptDomain = {
   lineEditors: Record<string, ReceiptLineEditor>
   pendingLeave?: { receiptId: string; screen: string; destination: string }
   captureDraft?: string[]
-  conflicts: Record<string, { field: 'total'; status: 'open' | 'selected' | 'resolved' }>
+  conflicts: Record<string, { field: 'total' | 'tags'; status: 'open' | 'selected' | 'resolved' }>
   errors: Record<string, string>
   filter?: { supplier: string; from: string; to: string; type: string
     source: string; currency: string; category: string }
@@ -50,8 +50,8 @@ export const initialReceiptDomain = (): ReceiptDomain => ({
     'office-email': record('office-email', {}, 'Needs review', 'OfficeLab-email.pdf', ['front', 'items']),
     harbour: { ...record('harbour', { supplier: 'Harbour Cafe', reference: 'HC-018', date: '2026-11-01',
       net: '20.50', tax: '4.10', total: '24.60', category: 'Meals', tags: '' }, 'Ready'), movementId: 'harbour' },
-    eurotrain: record('eurotrain', { supplier: 'Eurotrain', reference: 'ET-432', date: '2026-11-01',
-      currency: 'EUR — Euro', net: '', tax: '', total: '49.00', category: 'Travel', tags: '' }),
+    eurotrain: { ...record('eurotrain', { supplier: 'Eurotrain', reference: 'ET-432', date: '2026-11-01',
+      currency: 'EUR — Euro', net: '', tax: '', total: '49.00', category: 'Travel', tags: 'Travel, Client visit' }), revision: 1 },
     tokyo: record('tokyo', { supplier: 'Tokyo Stationery', reference: '', currency: 'JPY — Japanese yen',
       net: '', tax: '', total: '1200', tags: '' }),
     kuwait: record('kuwait', { supplier: 'Kuwait Supplies', reference: '', currency: 'KWD — Kuwaiti dinar',
@@ -63,7 +63,7 @@ export const initialReceiptDomain = (): ReceiptDomain => ({
     locked: record('locked', { type: 'Supplier invoice', supplier: 'Riverside Repairs', reference: 'RR-023',
       net: '150.00', tax: '30.00', total: '180.00', due: '2026-11-20', tags: '' }, 'Failed', 'Locked_invoice.pdf'),
   }, drafts: {}, selectedId: 'office', nextId: 1, duplicate: { kind: 'pending', canonicalId: 'office', reason: '', revision: 0 },
-  conflicts: { office: { field: 'total', status: 'open' } }, errors: {}, lineEditors: {},
+  conflicts: { office: { field: 'total', status: 'open' }, eurotrain: { field: 'tags', status: 'open' } }, errors: {}, lineEditors: {},
 })
 export const getReceipt = (session: FinanceSession, id: string): ReceiptRecord | undefined =>
   session.records.receipts.byId[id]

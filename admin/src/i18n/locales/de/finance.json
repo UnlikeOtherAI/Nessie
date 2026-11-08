@@ -171,5 +171,40 @@
     "receiptEvidence": "Transaktionsbelege",
     "draftEvidenceHelp": "Diese Belege gehören zum Transaktionsentwurf. Speichern Sie die Transaktion, um die Zuordnung zu bestätigen.",
     "evidenceHelp": "Originaldateien dieses Belegs. Die Finanzwerte stehen in der Transaktion."
+  },
+  "collections": {
+    "transactions": "Transaktionen",
+    "selectRecord": "Auswählen",
+    "filterSummary": "Filter: {{criteria}}",
+    "selected": "{{count}} ausgewählt. Nur ausgewählte Einträge werden geändert.",
+    "review": "{{count}} ausgewählt → {{category}}. Prüfen Sie jeden Eintrag vor dem Anwenden.",
+    "apply": "Änderungen anwenden",
+    "resultTitle": "Kategorieänderungen",
+    "result": "{{updated}} geändert; {{unchanged}} unverändert.",
+    "askSelected": "Zu ausgewählten Belegen fragen",
+    "unreconciled": "Nicht abgeglichen",
+    "missing": "Beleg fehlt",
+    "selection": "Wählen Sie mindestens einen verfügbaren Eintrag.",
+    "category": "Wählen Sie eine aktive Ausgabenkategorie.",
+    "date": "Geben Sie ein gültiges Datum ein.",
+    "range": "Der Anfang darf nicht nach dem Ende liegen.",
+    "amount": "Geben Sie einen nicht negativen Betrag mit den Dezimalstellen der Währung ein.",
+    "option": "Wählen Sie eine verfügbare Option.",
+    "tagsRetained": "{{reference}} · beibehaltene Tags: {{tags}}",
+    "tags": "Tags: {{tags}}",
+    "target": {
+      "eligible": "{{name}}: bereit zum Anwenden.",
+      "changed": "{{name}}: seit der Prüfung geändert; unverändert belassen.",
+      "deleted": "{{name}}: entfernt; unverändert.",
+      "locked": "{{name}}: abgeglichen; öffnen Sie den Auszug vor der Korrektur erneut.",
+      "allocated": "{{name}}: zugeordnet; prüfen Sie vor der Korrektur die Zahlungszuordnung.",
+      "archived": "{{name}}: Konto archiviert; unverändert.",
+      "split": "{{name}}: aufgeteilte Kategorien; verwenden Sie den Zuordnungseditor.",
+      "conflict": "{{name}}: lösen Sie zuerst den gespeicherten Konflikt.",
+      "updated": "{{name}}: Kategorie gespeichert.",
+      "kind": "{{name}}: ändern Sie die Kategorie dieser Transaktion in ihrem eigenen Editor.",
+      "same": "{{name}}: Kategorie stimmt bereits überein; unverändert."
+    },
+    "editSelected": "Ausgewählte Einträge prüfen"
   }
 }

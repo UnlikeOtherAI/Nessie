@@ -39,6 +39,7 @@ import { ledgerMovementForScreen } from './ledger-identity'
 import { beginFileSelection, finishFileSelection, fileScreens, inspectReceiptFile } from './receipt-files'
 import { editIntakeField, intakeFieldValues } from './intake-rules'
 import { isReceiptSourceScreen, receiptOriginal } from './receipt-source'
+import { collectionFieldValues } from './collection-presentation'
 
 const loadScreens = async (phone: boolean) => {
   const [desktop, mobile] = await Promise.all([import('./data/desktop.json'),
@@ -150,7 +151,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
       ...ledgerFieldValues(screenId, snapshot),
       ...Object.fromEntries(Object.entries(snapshot.fields).filter(([key]) => key.startsWith(`${screenId}:`))
         .map(([key, value]) => [key.slice(screenId.length + 1), value])), ...settingsFieldValues(snapshot, screenId),
-      ...intakeFieldValues(snapshot, screenId) },
+      ...intakeFieldValues(snapshot, screenId), ...collectionFieldValues(snapshot, screenId) },
     act, navigate,
     files: fileScreens.has(screenId) ? (_id, files) => {
       const epoch = snapshot.epoch
@@ -169,6 +170,7 @@ export const FinanceMockScreen = ({ screenId, page, pageSize, receiptId }: {
         })
     } : undefined,
     field: (id, value) => {
+      if (teamContext.signal.aborted) return
       updateFinanceMock(current => editIntakeField(current, screenId, id, value)
         ?? editReceiptField(withReceiptRoute(current, receiptId), screenId, id, value)
         ?? editReceiptLineField(withReceiptRoute(current, receiptId), screenId, id, value)

@@ -171,5 +171,40 @@
     "receiptEvidence": "Přílohy k transakci",
     "draftEvidenceHelp": "Tyto přílohy patří k rozpracované transakci. Jejich přiřazení potvrdíte uložením transakce.",
     "evidenceHelp": "Originální soubory tohoto dokladu. Finanční údaje najdete v transakci."
+  },
+  "collections": {
+    "transactions": "Transakce",
+    "selectRecord": "Vybrat",
+    "filterSummary": "Filtry: {{criteria}}",
+    "selected": "Vybráno: {{count}}. Změní se pouze vybrané záznamy.",
+    "review": "Vybráno: {{count}} → {{category}}. Před potvrzením zkontrolujte každý záznam.",
+    "apply": "Použít změny",
+    "resultTitle": "Změny kategorií",
+    "result": "Změněno: {{updated}}; beze změny: {{unchanged}}.",
+    "askSelected": "Zeptat se na vybrané doklady",
+    "unreconciled": "Neodsouhlaseno",
+    "missing": "Chybí doklad",
+    "selection": "Vyberte alespoň jeden dostupný záznam.",
+    "category": "Vyberte aktivní výdajovou kategorii.",
+    "date": "Zadejte platné datum.",
+    "range": "Začátek nesmí být po konci.",
+    "amount": "Zadejte nezápornou částku s přesností dané měny.",
+    "option": "Vyberte dostupnou možnost.",
+    "tagsRetained": "{{reference}} · ponechané štítky: {{tags}}",
+    "tags": "Štítky: {{tags}}",
+    "target": {
+      "eligible": "{{name}}: připraveno k potvrzení.",
+      "changed": "{{name}}: od kontroly změněno; ponecháno beze změny.",
+      "deleted": "{{name}}: odstraněno; beze změny.",
+      "locked": "{{name}}: odsouhlaseno; před opravou znovu otevřete výpis.",
+      "allocated": "{{name}}: přiřazeno; před opravou zkontrolujte přiřazení platby.",
+      "archived": "{{name}}: účet je archivován; beze změny.",
+      "split": "{{name}}: rozdělené kategorie; použijte editor rozdělení.",
+      "conflict": "{{name}}: nejprve vyřešte uložený konflikt.",
+      "updated": "{{name}}: kategorie uložena.",
+      "kind": "{{name}}: kategorii této transakce změňte v jejím editoru.",
+      "same": "{{name}}: kategorie již odpovídá; beze změny."
+    },
+    "editSelected": "Zkontrolovat vybrané záznamy"
   }
 }
