@@ -41,6 +41,7 @@ export const AdminReleaseNotes = ({ current, target }: { current?: string | null
     {!state.loading && !state.failed && !notes.length
       ? <p className="text-sm">{t(state.available ? 'adminUpdate.notesEmpty' : 'adminUpdate.notesUnavailable')}</p> : null}
     {!state.loading && (state.failed || state.hasMore) ? <button className="admin-button admin-button-secondary mt-4 min-h-11"
+      style={{ minHeight: 44, minWidth: 44 }}
       onClick={() => { setPage((value) => value + 1) }} type="button">
       {t(state.failed ? 'adminUpdate.notesRetry' : 'adminUpdate.notesMore')}
     </button> : null}
