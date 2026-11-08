@@ -41,7 +41,10 @@
     "pdfRequestTitle": "Invoice PDF request · {{invoice}}",
     "pdfResultTitle": "Invoice PDF details · {{invoice}}",
     "pdfRequestHelp": "Keep the current lines, tax, due date and payment instructions together. This request does not issue the invoice or send an email.",
-    "pdfResultHelp": "Review the invoice details used for this PDF request. Issuing, sending and receiving payment are separate actions."
+    "pdfResultHelp": "Review the invoice details used for this PDF request. Issuing, sending and receiving payment are separate actions.",
+    "item": "Item",
+    "unitPrice": "Unit price",
+    "taxTreatment": "Tax treatment"
   },
   "title": "Finance",
   "loading": "Loading page…",
@@ -719,7 +722,9 @@
     "supportingEvidence": "Supporting receipt",
     "openSource": "Open supporting receipt",
     "lineAmountError": "Enter reductions within the original line amounts, allowing for earlier reviewed credits.",
-    "breakdownRequired": "Review the line tax breakdown before choosing a tax document format."
+    "breakdownRequired": "Review the line tax breakdown before choosing a tax document format.",
+    "quantity": "Credited quantity (optional)",
+    "quantityError": "Enter a positive quantity with at most four decimal places, within the original quantity less earlier returns."
   },
   "taxTreatments": {
     "teamDefault": "Use team default",

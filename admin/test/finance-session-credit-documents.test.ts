@@ -161,3 +161,29 @@ test('credit tax review has its own dated conversion and retained parties indepe
   session = field(session, 'tax-document-sellerName', 'Later draft')
   assert.equal(invoiceCredits(session, 'inv014')[0]!.document?.sellerName, 'Correction Seller s.r.o.')
 })
+
+
+test('explicit credited quantities retain fractional returns and reject cumulative over-return without inferring allowances', () => {
+  let session = initial()
+  Object.assign(session.records.business.invoices.inv014.lines[0]!, { quantity: '4', price: '100.00' })
+  for (const [id, value] of Object.entries({ input_1023: '180.00', input_1024: 'Returned goods',
+    'credit-tax-reviewed': 'true', 'credit-net': '150.00', 'credit-tax': '30.00',
+    'credit-quantity:design': '1.5' })) session = field(session, id, value)
+  session = confirm(review(session).session).session
+  assert.equal(invoiceCredits(session, 'inv014')[0]!.lines![0]!.creditedQuantity, '1.5')
+  assert.equal(invoiceCredits(session, 'inv014')[0]!.original.lines[0]!.quantity, '4')
+  for (const quantity of ['0', '-1', '2.5001', '0.00001', 'invalid']) {
+    let attempt = session
+    for (const [id, value] of Object.entries({ input_1023: '1.00', input_1024: 'Another return',
+      'credit-tax-reviewed': 'true', 'credit-net': '1.00', 'credit-tax': '0.00',
+      'credit-quantity:design': quantity })) attempt = field(attempt, id, value)
+    const refused = review(attempt)
+    assert.equal(refused.destination, 'invoice_credit')
+    assert.ok(invoiceDeliveryFieldErrors('invoice_credit', refused.session)['credit-quantity:design'])
+    assert.equal(invoiceCredits(refused.session, 'inv014').length, 1)
+  }
+  for (const [id, value] of Object.entries({ input_1023: '12.00', input_1024: 'Price allowance',
+    'credit-tax-reviewed': 'true', 'credit-net': '10.00', 'credit-tax': '2.00' })) session = field(session, id, value)
+  session = confirm(review(session).session).session
+  assert.equal(invoiceCredits(session, 'inv014')[1]!.lines![0]!.creditedQuantity, undefined)
+})

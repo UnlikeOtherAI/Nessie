@@ -41,7 +41,10 @@
     "pdfRequestTitle": "Demande de PDF de facture · {{invoice}}",
     "pdfResultTitle": "Données du PDF de facture · {{invoice}}",
     "pdfRequestHelp": "Conservez ensemble les lignes, taxes, échéance et instructions de paiement actuelles. Cette demande n’émet pas la facture et n’envoie aucun e-mail.",
-    "pdfResultHelp": "Vérifiez les données de facture utilisées pour cette demande de PDF. L’émission, l’envoi et la réception du paiement sont des actions distinctes."
+    "pdfResultHelp": "Vérifiez les données de facture utilisées pour cette demande de PDF. L’émission, l’envoi et la réception du paiement sont des actions distinctes.",
+    "item": "Article",
+    "unitPrice": "Prix unitaire",
+    "taxTreatment": "Traitement fiscal"
   },
   "title": "Finances",
   "loading": "Chargement de la page…",
@@ -719,7 +722,9 @@
     "supportingEvidence": "Justificatif",
     "openSource": "Ouvrir le justificatif",
     "lineAmountError": "Saisissez des réductions dans la limite des montants initiaux de la ligne, déduction faite des avoirs déjà vérifiés.",
-    "breakdownRequired": "Vérifiez la ventilation fiscale par ligne avant de choisir un format de document fiscal."
+    "breakdownRequired": "Vérifiez la ventilation fiscale par ligne avant de choisir un format de document fiscal.",
+    "quantity": "Quantité créditée (facultatif)",
+    "quantityError": "Saisissez une quantité positive avec au plus quatre décimales, dans la limite de la quantité initiale moins les retours précédents."
   },
   "taxTreatments": {
     "teamDefault": "Utiliser le choix par défaut de l’équipe",

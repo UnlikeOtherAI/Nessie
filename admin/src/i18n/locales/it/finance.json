@@ -41,7 +41,10 @@
     "pdfRequestTitle": "Richiesta PDF della fattura · {{invoice}}",
     "pdfResultTitle": "Dati del PDF della fattura · {{invoice}}",
     "pdfRequestHelp": "Mantieni insieme le righe, le imposte, la scadenza e le istruzioni di pagamento attuali. Questa richiesta non emette la fattura e non invia email.",
-    "pdfResultHelp": "Rivedi i dati della fattura usati per questa richiesta PDF. Emissione, invio e ricezione del pagamento sono azioni separate."
+    "pdfResultHelp": "Rivedi i dati della fattura usati per questa richiesta PDF. Emissione, invio e ricezione del pagamento sono azioni separate.",
+    "item": "Articolo",
+    "unitPrice": "Prezzo unitario",
+    "taxTreatment": "Trattamento fiscale"
   },
   "title": "Finanze",
   "loading": "Caricamento della pagina…",
@@ -719,7 +722,9 @@
     "supportingEvidence": "Documento giustificativo",
     "openSource": "Apri il documento giustificativo",
     "lineAmountError": "Inserisci riduzioni entro gli importi originali della riga, tenendo conto delle note di credito già verificate.",
-    "breakdownRequired": "Verifica il dettaglio fiscale delle righe prima di scegliere un formato del documento fiscale."
+    "breakdownRequired": "Verifica il dettaglio fiscale delle righe prima di scegliere un formato del documento fiscale.",
+    "quantity": "Quantità accreditata (facoltativa)",
+    "quantityError": "Inserisci una quantità positiva con al massimo quattro decimali, entro la quantità originale meno i resi precedenti."
   },
   "taxTreatments": {
     "teamDefault": "Usa l’impostazione predefinita del team",

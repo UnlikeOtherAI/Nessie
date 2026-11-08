@@ -61,4 +61,3 @@ export const taxDocumentFacts = (id: string, doc: TaxDocumentReview,
     ],
   },
 }])
-

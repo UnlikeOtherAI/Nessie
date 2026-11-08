@@ -41,7 +41,10 @@
     "pdfRequestTitle": "Požadavek na PDF faktury · {{invoice}}",
     "pdfResultTitle": "Údaje pro PDF faktury · {{invoice}}",
     "pdfRequestHelp": "Zachovejte současné položky, daň, splatnost a platební pokyny pohromadě. Tento požadavek nevystaví fakturu ani neodešle e-mail.",
-    "pdfResultHelp": "Zkontrolujte údaje faktury použité pro tento požadavek na PDF. Vystavení, odeslání a přijetí platby jsou samostatné akce."
+    "pdfResultHelp": "Zkontrolujte údaje faktury použité pro tento požadavek na PDF. Vystavení, odeslání a přijetí platby jsou samostatné akce.",
+    "item": "Položka",
+    "unitPrice": "Jednotková cena",
+    "taxTreatment": "Daňový režim"
   },
   "title": "Finance",
   "loading": "Načítání stránky…",
@@ -719,7 +722,9 @@
     "supportingEvidence": "Podpůrný doklad",
     "openSource": "Otevřít podpůrný doklad",
     "lineAmountError": "Zadejte snížení nejvýše do původních částek řádku po odečtení dříve zkontrolovaných dobropisů.",
-    "breakdownRequired": "Před výběrem formátu daňového dokladu zkontrolujte rozpis daně po řádcích."
+    "breakdownRequired": "Před výběrem formátu daňového dokladu zkontrolujte rozpis daně po řádcích.",
+    "quantity": "Dobropisované množství (nepovinné)",
+    "quantityError": "Zadejte kladné množství nejvýše se čtyřmi desetinnými místy, do výše původního množství po odečtení dřívějších vrácení."
   },
   "taxTreatments": {
     "teamDefault": "Použít výchozí nastavení týmu",
