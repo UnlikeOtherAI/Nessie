@@ -398,3 +398,45 @@ Neither receipt retries nor ordinary credit polling renew either lifetime.
 Retained-inspector refusal, unannounced runtime, receipt-domain and opaque
 inspection signer fixtures are authored and unrun. No executing graph, native
 preparation or installed end-to-end success is claimed.
+
+## Bounded large finite replies
+
+Original unpaged shell, archive and family replies use the same finite API even
+when their encoded result exceeds the 8 MiB frame ceiling. Only retained finite
+reads can use `T3LaneFrame.fragment`. Commands and subscriptions gain no new
+transport permission. The original input/result codecs and catalog order are
+unchanged; there is no source pagination, second transcript or larger frame.
+
+The executor serializes the exact original encoded result once, hashes its UTF-8
+bytes and emits at most 1 MiB raw bytes per base64 fragment. Each fragment carries
+the same SHA256/total/count and consecutive index. The transport ordinal equals
+that index. Only the final part is final. The existing one-frame credit prevents
+overwriting unconsumed bytes; lost acknowledgements retry identical signed data.
+Retained serialized buffers have a 128 MiB per-result and process byte ceiling.
+Capacity denial is explicit (`capacity_exceeded`), never a successful truncation.
+
+`fragment-store.ts` validates exact geometry/base64 and records only one encrypted
+pending fragment plus a small `finiteTransfer` descriptor inside the existing
+encrypted request spool. Current original actor/source/grants, runtime, epoch,
+capture and selection fences apply to every fragment and replay. Changed digest,
+count, size, order, result kind or final marker is denied. No migration is needed.
+
+`finite-assembly.ts` allocates one bounded process-local byte buffer and releases
+it on cancellation, failure or expiry. `projectT3ReassembledReply` compares its
+digest and complete byte count to persisted signed-lane progress, uses fatal
+UTF-8 decoding and the original codec, reconsumes current admission and applies
+the canonical result projector before release. Neither partial bytes nor
+unprojected objects reach a caller. The typed catalog reader retains its existing
+`exchangeT3Resource` / `executeT3Operation` return contract.
+
+Byte budgets do not pretend to bound the memory of the final original typed
+object. The unpaged contract still materializes that object. Lease and source
+deadlines stay fixed; slow transfers fail instead of renewing access. Restarts
+that lose the held finite buffer retire that attempt; they do not requery the
+source under an existing result digest.
+
+New transport, Unicode, replay/order/digest/final, cancellation cleanup and real
+PostgreSQL storage fixtures are authored under `test:t3-session-broker`, unrun in
+SOURCE/TINY. Qualification must include an actual >8 MiB shell/archive/family
+catalog, exact ordering and typed original output, source/selection revocation
+mid-transfer, disconnect/reconnect and memory limits. No manual success is claimed.

@@ -8,6 +8,7 @@ import { requireT3LaneCorrelation } from './lane-codec.js'
 import { resolveT3BrokerRouting } from './routing.js'
 import { eraseT3Attempt, retireT3Relay } from './retire.js'
 import { lockT3BrokerAuthorities } from './authority.js'
+import { readT3FiniteTransfer, requireT3SameFiniteTransfer, validateT3FiniteFragment } from './fragment-store.js'
 
 export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3Relay) {
   const request = relayOperation(deps, identity)
@@ -27,13 +28,23 @@ export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3R
     // Polling is demand, not authority to prolong an expired descriptor.
     if (!row.responseCiphertext) return null
     const response = decryptExecutorCommandJson(deps.encryptionKeyRing, row.responseCiphertext)
+    if (response.fragment !== undefined) {
+      requireT3(response.reply === null && response.final === row.final && !row.stream && !row.commandId
+        && row.requestCiphertext, 'T3_FRAGMENT_OPERATION_UNBOUND')
+      const { fragment } = validateT3FiniteFragment(response.fragment, row.responseOrdinal, row.final)
+      const transfer = readT3FiniteTransfer(decryptExecutorCommandJson(deps.encryptionKeyRing, row.requestCiphertext))
+      requireT3(transfer && transfer.nextIndex === fragment.index + 1, 'T3_FRAGMENT_ORDINAL')
+      requireT3SameFiniteTransfer(transfer, fragment)
+      await authority.consume(tx)
+      return { reply: null, fragment, ordinal: row.responseOrdinal, final: row.final }
+    }
     const reply = response.reply === null ? null : decodeExecutorT3LaneReply(response.reply)
     if (reply) requireT3LaneCorrelation(request, reply)
     requireT3(response.final === row.final, 'T3_LANE_CORRELATION')
     const projected = reply ? await authority.project(reply, tx) : null
     if (projected) requireT3LaneCorrelation(request, projected)
     await authority.consume(tx)
-    return { reply: projected, ordinal: row.responseOrdinal, final: row.final }
+    return { reply: projected, fragment: undefined, ordinal: row.responseOrdinal, final: row.final }
   })
 }
 
