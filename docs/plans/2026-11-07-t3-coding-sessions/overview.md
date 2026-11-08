@@ -21,6 +21,7 @@ are outside this work.
 - [Second-wave synthesis and owner actions](gap-audit.md)
 - [Machine-only foundation](foundation.md)
 - [Admitted roots, native associations and capture completeness](source-mapping.md)
+- [Retained-session import and privacy qualification](retained-import.md)
 - [Integrated checkpoints and blocking review findings](review-closure.md)
 
 Coding-session questions retain their structured forms and delivery semantics.
