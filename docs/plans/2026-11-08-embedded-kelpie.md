@@ -139,3 +139,7 @@ On dictator at 7b939f67, the full NessieKelpie.framework build and the native
 owner/replacement/retirement/document checks passed. The production Tauri library
 also passed cargo check with the Store feature/configuration. A running, signed
 Nessie bundle and its browser/account flows remain to be checked.
+
+The first Expo compile rejected mixed AGP 8.3/8.12 Android variants. The SDK
+consumer build now uses the host’s AGP 8.12 while keeping Kotlin/Compose compilation
+in its own included build. The standalone app retains its existing build pins.
