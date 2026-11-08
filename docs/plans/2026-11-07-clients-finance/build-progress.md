@@ -12,7 +12,7 @@ The dependent draft UI is integrated and pushed as 7f10ee41d1 and 9aa57d2010 (wo
 
 Native CRM lacks a current-create permission observation. The coordinator-owned upstream branch t3/record-create-admission adds a read-only projection of the existing create policy; source 95be054d7622829c3b25bd9e3190a278b765c0bf is frozen in its isolated Maxis verification checkout. Exact-config lint/syntax passed on Minis; package/DB/MCP verification is now reserved. It is not deployed or consumed by Finance, whose create action remains absent.
 
-Books source remains delivered but not integrated: a committed, unapplied migration has an unmatched dollar quote. The exact one-character immutability exception is awaiting the user's answer under the build standard; no existing migration has been edited. This blocks books verification, not the independent draft/live work.
+Books source remains delivered but not integrated. On 8 November 2026, the user approved the exact one-character immutability exception for the unapplied 20261108040000_finance_books_binding migration. Commit 7bc7fa97497f242e9accd1fcca86d269dc93c37e, pushed to t3/finance-books-ownership, changes only the finance_books_accept_guard opener from AS $ to AS $$. The exact byte delta, six paired function delimiters and git diff --check passed; PostgreSQL deployment and books package/UI verification remain pending. The delivered worker checkout was left untouched.
 
 ## Foundation wave
 
