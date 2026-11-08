@@ -182,8 +182,8 @@ No native signing, installation, browser, database or runtime success is claimed
 
 ## First prelaunch effect contract: selected provider secret read
 
-This is an agreed implementation boundary, not an available grant or frozen
-schema export. The first effect is one fixed protected `op read` child for one
+The shared schema and backend verification implement this boundary; a live
+protected read producer remains unavailable. The first effect is one fixed protected `op read` child for one
 selected provider reference and destination slot. Other preparation effects
 (workspace/git/attachments/setup/rollback/shadow-home materialization) remain
 unavailable until their own held-operation evidence exists.
@@ -259,8 +259,21 @@ No reservation, provider-session ID or native ID is fabricated for this phase.
 Secret values and their content digests never become backend receipts, daemon
 DTOs or logs. Duplicate slots each require a separate one-use read.
 
+The permanent logical identity is the accepted graph plus the original full-array
+environment index. New plan, read or sink IDs cannot restart an accepted slot
+after expiry or uncertain delivery. Exact original receipt/admission bytes may
+reconcile under current authority; reconciliation never renews or repeats the
+read. Additive migration `20261108011005_t3_execution_secret_reads` adds immutable
+graph-linked persistence with a unique `(graph_id, environment_index)`, exact
+receipt and admission payload, original observation time and expiry. Its SQL
+check bounds expiry to five seconds after observation; direct deletion while the
+graph exists and all field substitutions fail. Migrations `11000` through `11004`
+remain immutable. Runtime's first selected-instance hydration bypasses original
+prefetch, reconcile, cache and invalidate reads: those orchestration artifacts
+are not separate original actions. An empty original plan needs no read permits.
+
 The initial contract has one absolute deadline: no later than five seconds from
-backend issuance, the observation deadline or any current operation, source,
+native preparation observation, the observation deadline or any current operation, source,
 graph, relay or issuer deadline. Acceptance, child execution, clearance and value
 delivery must all finish before it. Native expiration terminates/cleans up the
 child and releases no value. Timeout or uncertain delivery consumes the read
@@ -268,11 +281,53 @@ permanently; replay cannot extend expiry, retry the child or switch slots. This
 does not inherit the original resolver's 45-second timeout. Longer execution
 would require a separately agreed execution/release protocol.
 
-Backend implementation will consume the existing sealed normal operation and
-current graph/relay through `consumeT3NativeExecutionContext`, verify the
-independently enrolled service observation and persist exact proof/permit bytes
-with one-use identity. It must wait for the concrete native observation schema,
-independent plan reconstruction and trusted installation contract; none is
-substituted by this document. Runtime owns selector/sink composition, native
-owns held observation/creator/value delivery, and root owns installation and
-combined qualification.
+The agreed protocol names are `T3ExecutionSecretReadPreparationPayloadSchema`
+(`T3ExecutionSecretReadPreparation`) and `T3ExecutionSecretReadAdmissionSchema`
+(`T3ExecutionSecretReadAdmission`), under distinct
+`nessie.t3.execution.secret-read-preparation.v1` and
+`nessie.t3.execution.secret-read.v1` domains. These are actual shared exports
+from public source `3db03fc658469803027b4bdec17dc1510051cc58`, admitted through
+parent `bff19521dba7153c06acf561eef14ed04a2ec160`; they do not claim readiness.
+Preparation binds action `selected-provider-secret-read`, the full original
+binding/custody, accepted graph nonce, native plan/read identities and digest,
+held resource/settings/config evidence, environment slot and graph-local sink
+identity, recipient generation, trusted tool installation/image/version/process,
+and exact account/reference. `maxValueBytes` is fixed at 65536. Preparation's
+nonce is its read ID; backend admission gets a separate nonce and the SHA-256
+of the exact preparation receipt payload. Evidence is preserved exactly, and
+backend issuance cannot restart the observation's five-second window.
+
+`packages/executor-manage/src/t3-session/authorization/native-execution-secret-reads.ts`
+exports `T3NativeExecutionSecretReadInputSchema` (only `{preparationReceipt}`),
+`consumeT3NativeExecutionSecretReadAdmission(tx, opaqueOperation, input)` and
+`captureT3NativeExecutionSecretReadAdmission(opaque)`. Capture returns the exact
+persisted payload string and rejects forged or expired process-local seals.
+The consumer uses `consumeT3NativeExecutionContext`, verifies the enrolled-key
+preparation signature and full binding/custody/graph nonce, and bounds expiry by
+the observation and current source/operation/graph/relay/issuer deadlines. A
+concurrent identical issuance returns the stored nonce/bytes; a different read
+for that logical slot is rejected. It never requires or fabricates reservation,
+provider-session or native IDs. Internal evidence validation alone is not authority.
+
+The broker must use its existing authenticated machine preflight, full opaque
+batch prelocks before executor/source locks, same in-transaction verifier, exact
+saved relay restore and final reconsumption. Its owner adds the signed route and
+transport only after parent admission of these exports. No route, signer or
+manifest hunk is added by this backend tranche; this is a machine-only boundary
+inside the existing original launch flow, not a user secret API.
+
+Native source reconstructs the original held plan and selects only a protected
+manifest tool record. The actual read receipt producer, fixed child creator and
+private value delivery are not wired. In particular, the inspected `op` 2.41.1
+inventory has no proven enforceable noninteractive mode. Fixed environment,
+absent stdin/TTY and a five-second kill do not prove that sign-in, biometric or
+account prompts are suppressed. Reads remain unavailable until that behavior is
+proven for the installed version; no token, prompt or timeout workaround grants
+authority. Runtime owns the private original-index sink, native owns observation,
+creator and delivery, and root owns installation and combined qualification.
+
+The focused `test:t3-environment-authority` task includes the new cryptographic,
+deadline, unsealed-authority and real-PostgreSQL storage fixtures. This source
+checkpoint performs only non-evaluating syntax/JSON and whitespace checks;
+compiler, Prisma generation, migration application, tests and native/user-facing
+qualification remain with root. No successful secret read is claimed.

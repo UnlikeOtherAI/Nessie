@@ -318,6 +318,9 @@ export { consumeT3LaunchReceiptAuthority } from './t3-session/authorization/laun
 export { T3NativeExecutionFrameInputSchema, consumeT3NativeExecutionFrameAdmission,
   captureT3NativeExecutionFrameAdmission, type T3NativeExecutionFrameInput,
   type T3NativeExecutionFrameAdmission } from './t3-session/authorization/native-execution-frames.js'
+export { T3NativeExecutionSecretReadInputSchema, consumeT3NativeExecutionSecretReadAdmission,
+  captureT3NativeExecutionSecretReadAdmission, type T3NativeExecutionSecretReadInput,
+  type T3NativeExecutionSecretReadAdmission } from './t3-session/authorization/native-execution-secret-reads.js'
 export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
 export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
 export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
