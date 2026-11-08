@@ -34,7 +34,7 @@ domain change when integrating; there is no generated inventory or reducer diff.
 2. The same module's `supplier_new` branch associates an existing rejected
    supplier save with the empty name, otherwise billing email. It introduces no
    validation rule or commit. Editing already clears the domain error.
-3. Its list branch restores the immutable authored document-total explanation
+3. Its list branch restores the document-total explanation with accurate copy
    and removes only `button_2292`, the body pager duplicated by PageFooter.
 4. Its merge branch adds translated consequence guidance ahead of the owner
    facts. Alias IDs, retained profile, receipt membership and credit signs stay
@@ -52,7 +52,7 @@ domain change when integrating; there is no generated inventory or reducer diff.
    labelled facts. No ambient selection, calculation or mirrored record is used.
 9. Its Payables branch restores the authored tabs and recording explanation,
    plus an empty message for the existing due filter's zero-row result.
-10. Each of seven `finance.json` locales adds only `supplierLayout` with six
+10. Each of seven `finance.json` locales adds only `supplierLayout` with seven
     keys. Existing imported financial prose remains English.
 
 Owned verification files are `admin/test/finance-session-supplier-layout.test.ts`

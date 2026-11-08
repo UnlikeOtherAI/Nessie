@@ -416,6 +416,7 @@
     "noRequest": "Nessuna richiesta è stata registrata in questa conversazione."
   },
   "supplierLayout": {
+    "documentTotals": "I totali dei documenti usano le valute originali e non indicano quanto è già stato pagato.",
     "nameRequired": "Inserisci il nome del fornitore.",
     "emailInvalid": "Inserisci un indirizzo e-mail di fatturazione valido oppure lascia il campo vuoto.",
     "mergeHelp": "I documenti apparterranno al fornitore mantenuto. Il testo originale del fornitore, gli importi e i pagamenti resteranno invariati.",
