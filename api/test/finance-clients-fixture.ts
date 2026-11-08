@@ -44,12 +44,15 @@ export const createFinanceClientFixture = async () => {
     actionContext: { requestId: suffix, uoaTeamRoles: { [team.externalTeamId!]: 'member',
       [sibling.externalTeamId!]: 'member' }, uoaIdentity: { subject: user.uoaSub!, tokenVersion: 1,
       organizationId: org.externalOrgId!, teamId: team.externalTeamId! } },
-  }), mode: 'ready', primary: 'name', companyObjectId: 'native-company-' + suffix,
+  }), mode: 'ready', primary: 'name', companyObjectId: randomUUID(), personObjectId: randomUUID(),
+  createDecision: 'allowed' as 'allowed' | 'approval_required' | 'denied',
+  admissionObjectId: null as string | null, admissionSchemaVersion: null as number | null,
   recordVersion: 4, catalogVersion: 1, denyEmail: false, hideName: false, pilot: true }
   const human = await createFinanceHumanAuthority(prisma, state.actor,
     [team.externalTeamId!, sibling.externalTeamId!])
   state.actor = await human.admit()
-  const hooks = { beforeProviderCall: null as null | ((tool: string) => Promise<void>) }
+  const hooks = { beforeProviderCall: null as null | ((tool: string, args: Record<string, unknown>) => Promise<void>),
+    beforeAdmissionDelivery: null as null | (() => Promise<void>) }
   const calls: Array<{ tool: string; args: Record<string, unknown>; teamId: string; viewerId: string;
     subject: string | undefined }> = []
   const rawRecord = (id: string, objectType = 'company') => ({ id,
@@ -67,10 +70,21 @@ export const createFinanceClientFixture = async () => {
       mapping: null, protectedFields: [], call: async (tool, args) => {
         calls.push({ tool, args, teamId: selected.teamId, viewerId: viewer.userId,
           subject: viewer.uoaIdentity?.subject })
-        await hooks.beforeProviderCall?.(tool)
+        await hooks.beforeProviderCall?.(tool, args)
         if (state.mode === 'unavailable') throw new CustomerProviderError('UNAVAILABLE', 'fixture timeout')
         if (state.mode === 'denied') return { content: [], isError: true,
           structuredContent: { code: 'POLICY_DENIED' } }
+        if (tool === 'crm_record_create_admission') {
+          if (state.mode === 'admission-outage') throw new CustomerProviderError('UNAVAILABLE', 'fixture timeout')
+          if (state.mode === 'admission-missing') return { content: [], isError: true,
+            structuredContent: { code: 'TOOL_NOT_FOUND' } }
+          const result = ok({ object_type_id: state.admissionObjectId
+            ?? (args.object_type === 'company' ? state.companyObjectId : state.personObjectId),
+          schema_version: state.admissionSchemaVersion ?? state.catalogVersion, create: state.createDecision,
+          observed_at: new Date().toISOString() })
+          await hooks.beforeAdmissionDelivery?.()
+          return result
+        }
         if (tool === 'crm_schema_get') {
           if (args.object_type) {
             if (state.mode === 'schema-denied' || state.mode === 'unknown-object' || state.mode === 'schema-error')
@@ -78,14 +92,14 @@ export const createFinanceClientFixture = async () => {
                 ? 'POLICY_DENIED' : state.mode === 'unknown-object'
                   ? 'UNKNOWN_OBJECT_TYPE' : 'UNCLASSIFIED_NATIVE_ERROR' } }
             const slug = String(args.object_type)
-            return ok({ id: slug === 'company' ? state.companyObjectId : 'native-person',
+            return ok({ id: slug === 'company' ? state.companyObjectId : state.personObjectId,
               slug, primary_attribute: state.primary, archived_at: state.mode === 'archived' ? '2026-11-01' : null,
               attributes: [field('name'), field('email', 'email'), field('phone', 'phone'),
                 field('turnover', 'currency')] })
           }
           return ok({ schema_version: state.catalogVersion, relation_types: [], object_types: [
             { id: state.companyObjectId, slug: 'company', plural_name: 'Businesses', primary_attribute: state.primary },
-            { id: 'native-person', slug: 'person', plural_name: 'People', primary_attribute: 'name' },
+            { id: state.personObjectId, slug: 'person', plural_name: 'People', primary_attribute: 'name' },
             { id: 'native-location', slug: 'location', plural_name: 'Locations', primary_attribute: 'name' }] })
         }
         if (tool === 'crm_records_query') return ok({ records: state.mode === 'empty' ? [] : args.cursor

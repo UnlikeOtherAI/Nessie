@@ -147,3 +147,30 @@ dbTest('a read that outlives its absolute receipt deadline refuses without renew
     f.human.state.now = null; f.hooks.beforeProviderCall = null
     assert.equal((await f.service.capabilities(f.state.actor)).state, 'ready', 'new attempt prepares before locks')
   })
+
+for (const failure of ['withdrawal', 'expiry'] as const) {
+  dbTest('create admission consumes the original after its held binding lock and ' + failure,
+    { timeout: 20000 }, async t => {
+      const f = await createFinanceClientFixture(); t.after(f.close)
+      const capability = await f.service.capabilities(f.state.actor)
+      assert.equal(capability.state, 'ready')
+      if (capability.state !== 'ready') return
+      const blocked = await hold(f.prisma, 'comms-crm:' + f.org.id + ':' + f.team.id)
+      const before = f.calls.length
+      const pending = settle(f.service.createAdmission(f.state.actor, { role: 'business',
+        authorityBindingId: capability.binding.authorityBindingId, nativeObjectId: f.state.companyObjectId }))
+      let requests = 0
+      try {
+        await blocked.overlap(); requests = f.human.state.signedRequests
+        if (failure === 'withdrawal') await withdraw(f)
+        else f.human.state.now = Date.now() + 120000
+      } finally { await blocked.release() }
+      const result = await pending
+      assert.equal(result.ok, false)
+      if (result.ok) return
+      assert.equal((result.error as { code: string }).code, failure === 'withdrawal'
+        ? 'FINANCE_CLIENT_AUTHORITY_DENIED' : 'FINANCE_CLIENT_AUTHORITY_UNAVAILABLE')
+      assert.equal(f.human.state.signedRequests, requests, 'no refresh inside the owning lock')
+      assert.equal(f.calls.length, before, 'no native admission after failed original consumption')
+    })
+}
