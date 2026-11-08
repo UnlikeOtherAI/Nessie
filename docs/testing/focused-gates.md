@@ -1140,3 +1140,14 @@ Prisma generation are prerequisites. Source-only worker checkpoints do not run
 this gate. The coordinator qualifies the integrated graph and the protected
 owner-dialog/UOA enrollment journey described in
 [native execution authority](../plans/2026-11-07-t3-coding-sessions/native-execution-authority.md).
+
+### T3 native execution intake
+
+`pnpm exec turbo run test:t3-session-broker --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`
+includes the opaque phase signer, strict machine envelope, actual PostgreSQL
+daemon-key/purpose/epoch rejection and human enrollment HTTP boundaries. Export
+the isolated migrated `DATABASE_URL`; database skips are not coverage. The new
+fixtures are authored and unrun under SOURCE/TINY. Canonical native authority
+producers/migration10000 and protected execution schemas must be integrated first.
+The [broker contract](../plans/2026-11-07-t3-coding-sessions/broker-intake.md#native-execution-phase-intake)
+records remaining original-graph composition and installed manual qualification.
