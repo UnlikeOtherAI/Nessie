@@ -84,7 +84,8 @@ export const createReleaseResources = (files, origin = location.origin) => {
       target = query && moduleSources.has(path) ? blob(moduleSources.get(path), 'text/javascript') : imports[moduleId(path)]
     }
     if (!nativeModules) return globalThis.importShim(target, options)
-    return options ? import(/* @vite-ignore */ target, {with:options.with}) : import(/* @vite-ignore */ target)
+    if (options && Object.keys(options).length) throw new Error('Native release modules must be compiled JavaScript')
+    return import(/* @vite-ignore */ target)
   }
   const meta = path => ({url:moduleId(path), resolve:value=>new URL(value, moduleId(path)).href})
   const shimURL = blob(shimSource, 'text/javascript')

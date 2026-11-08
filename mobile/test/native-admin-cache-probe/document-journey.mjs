@@ -24,6 +24,8 @@ await new Promise(done => server.listen(0, '127.0.0.1', done))
 const origin = 'http://127.0.0.1:' + server.address().port
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined})
 try {
+ for (const mode of ['native','compatibility']) {
+  const requestStart = requests.length
   const page = await browser.newPage()
   page.on('console', message => process.stdout.write('BROWSER ' + message.type() + ' ' + message.text() + '\n'))
   page.on('pageerror', error => process.stdout.write('PAGE ERROR ' + error.stack + '\n'))
@@ -33,6 +35,10 @@ try {
     document.cookie = 'nessieProbeReadable=present; Path=/; SameSite=Strict'
     const cache = await caches.open('nessie-native-probe-only')
     await cache.put('/probe-object', new Response('cache-storage-loaded'))
+  })
+  if (mode === 'compatibility') await page.evaluate(() => {
+    globalThis.documentProbeCompatibility = true
+    HTMLScriptElement.supports = () => false
   })
   await page.addScriptTag({url:origin + '/probe.js'})
   await page.context().setOffline(true)
@@ -61,7 +67,9 @@ try {
   for (const field of ['cookiePreserved','localStoragePreserved','cachePreserved','secureContext']) assert.equal(result[field], true, field)
   assert.equal(result.error, undefined)
   assert.equal(result.rejection, undefined)
-  assert.deepEqual(requests.filter(path => path !== '/favicon.ico'), ['/conversation', '/probe.js'])
-  await writeFile(resolve(output, 'document-result.json'), JSON.stringify({result, requests}, null, 2))
-  process.stdout.write('PASS offline document modules, cycles, lazy import, worker graph, CSS, image, JSON and persistent stores\n')
+  assert.deepEqual(requests.slice(requestStart).filter(path => path !== '/favicon.ico'), ['/conversation', '/probe.js'])
+  await writeFile(resolve(output, 'document-result-' + mode + '.json'), JSON.stringify({result, requests}, null, 2))
+  process.stdout.write('PASS ' + mode + ' offline modules, cycles, lazy imports, workers, CSS, images, JSON, WASM, worklets and persistent stores\n')
+  await page.close()
+ }
 } finally { await browser.close(); await new Promise(done => server.close(done)) }
