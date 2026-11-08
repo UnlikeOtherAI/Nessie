@@ -13,17 +13,24 @@ import { useExecutorMonitor } from '../facades/executors/monitor'
 import { formatRelativeTime } from '../i18n/formatters'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useOverlayLayerCovered } from '../navigation/overlay-layer'
+import { useTabParam } from '../navigation/useTabParam'
+import { TabBar } from '../components/primitives/TabBar'
+import { ExecutorSessionCatalog } from '../components/features/executors/ExecutorSessionCatalog'
+
+const COMPUTER_VIEWS = ['monitor', 'sessions'] as const
 
 /** The selected computer's monitor stays in Computers, independent of Admin. */
 export const DevComputerPage = () => {
   const { executorId = '' } = useParams<{ executorId: string }>()
   const { i18n, t } = useTranslation('dev')
+  const { t: executorT } = useTranslation('executors')
+  const [view, setView] = useTabParam('view', COMPUTER_VIEWS, 'monitor')
   const locale = i18n.resolvedLanguage ?? i18n.language
   const openRoute = useOpenRoute()
   const computers = useExecutors()
   const computer = computers.data?.find((record) => record.id === executorId)
   const covered = useOverlayLayerCovered()
-  const monitor = useExecutorMonitor(executorId, Boolean(computer) && !covered)
+  const monitor = useExecutorMonitor(executorId, Boolean(computer) && !covered && view === 'monitor')
   const snapshot = monitor.data?.snapshot
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -32,7 +39,12 @@ export const DevComputerPage = () => {
         : <OsGlyph os={snapshot?.os} />}
         onBack={() => openRoute('/dev')} title={computer?.label ?? t('title')} />
       <PageBody>
-        {computers.isPending ? <p role="status">{t('list.loading')}</p>
+        <TabBar ariaLabel={executorT('catalog.computerView')} items={[
+          { value: 'monitor', label: executorT('catalog.monitor') },
+          { value: 'sessions', label: executorT('sessions.list') },
+        ]} onChange={setView} value={view} />
+        {view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev" />
+          : computers.isPending ? <p role="status">{t('list.loading')}</p>
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>
           : monitor.isPending && !computers.isError ? <p role="status">{t('list.loading')}</p>
           : computers.isError || monitor.isError ? (

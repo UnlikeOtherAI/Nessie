@@ -179,5 +179,23 @@
     "promotionSummary": "Geprüfte Änderungen zum Anwenden: {{count}}. Gültig bis {{expires}}.",
     "reject": "Ablehnen",
     "confirmPromotion": "Übernahme bestätigen"
+  },
+  "catalog": {
+    "sources": {
+      "all": "Alle",
+      "t3": "T3",
+      "codex": "Codex",
+      "claude": "Claude",
+      "terminal": "Terminal"
+    },
+    "source": "Quelle der Sitzungen",
+    "t3Unavailable": "Der T3-Verlauf ist nicht verfügbar. Die ursprüngliche Quelle und der Eigentümer wurden noch nicht bestätigt.",
+    "reported": "Es werden nur gemeldete Sitzungen angezeigt. Ältere Unterhaltungen wurden möglicherweise noch nicht gemeldet.",
+    "emptyReported": "Für diese Quelle wurden noch keine Sitzungen gemeldet.",
+    "list": "{{source}}-Sitzungen",
+    "more": "Weitere Sitzungen laden",
+    "actions": "Aktionen",
+    "computerView": "Computeransicht",
+    "monitor": "Überwachung"
   }
 }
