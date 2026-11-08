@@ -31,8 +31,14 @@ try {
       writes.push(route.request().method()); return route.abort('blockedbyclient')
     })
     const path = `/api/t3/execution/issuer-enrollments/${id}`
+    const doorway = new URL(url)
+    doorway.searchParams.delete('executionEnrollment'); doorway.searchParams.delete('executionKeys')
+    await page.goto(doorway.href, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'T3 execution permission', exact: true }).click()
+    // Follow the actual owning list to this exact canonical enrollment.
+    await page.locator(`[data-execution-enrollment="${id}"]`).waitFor()
     const response = page.waitForResponse(reply => new URL(reply.url()).pathname === path)
-    await page.goto(url.href, { waitUntil: 'domcontentloaded' })
+    await page.locator(`[data-execution-enrollment="${id}"]`).click()
     const reply = await response
     assert.equal(reply.status(), 200, 'requires a real current-owner enrollment')
     const { data } = await reply.json()
@@ -54,7 +60,8 @@ try {
     await review.waitFor()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.deepEqual(writes, [])
-    flows.push({ width, status: data.status, recovery: 'same-enrollment-real-read', approval: 'manual-only' })
+    flows.push({ width, status: data.status, doorway: 'computer-sessions-list',
+      recovery: 'same-enrollment-real-read', approval: 'manual-only' })
     await context.close()
   }
   await writeFile(resolve(output, 'real-result.json'), JSON.stringify({ revision, flows,
