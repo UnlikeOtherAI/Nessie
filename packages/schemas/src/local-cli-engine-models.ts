@@ -23,7 +23,8 @@ export const LOCAL_CLI_CONTEXT_TOKENS = 100_000
  * whose cloud answers: prompts leave the computer under the owner's own plan,
  * so a CLI engine is never presented as staying on the computer.
  */
-export const LOCAL_CLI_ENGINES: Readonly<Record<LocalCliEngine, { label: string; program: string; company: string }>> = {
+type LocalCliEngineNames = { label: string; program: string; company: string }
+export const LOCAL_CLI_ENGINES: Readonly<Record<LocalCliEngine, LocalCliEngineNames>> = {
   'claude-code': { label: 'Claude Code', program: 'claude', company: 'Anthropic' },
   codex: { label: 'Codex', program: 'codex', company: 'OpenAI' },
 }

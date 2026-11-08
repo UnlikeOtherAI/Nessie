@@ -50,5 +50,6 @@ export const registerLocalCliEngineHost = async (tx: Prisma.TransactionClient, i
       organizationId: executor.organizationId, transport: 'executor' },
     select: { connectionEpoch: true, id: true, organizationId: true },
   })
-  return { connectionEpoch: String(created.connectionEpoch), hostId: created.id, organizationId: created.organizationId }
+  return { connectionEpoch: String(created.connectionEpoch), hostId: created.id,
+    organizationId: created.organizationId }
 }
