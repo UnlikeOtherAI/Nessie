@@ -189,7 +189,7 @@
       "terminal": "Terminal"
     },
     "source": "Origen de las sesiones",
-    "t3Unavailable": "El historial de T3 no está disponible. El origen y el propietario originales aún no se han verificado.",
+    "t3Unavailable": "El historial T3 no está disponible. No se ha publicado un catálogo de fuentes autorizado.",
     "reported": "Solo se muestran las sesiones comunicadas. Es posible que las conversaciones antiguas aún no se hayan comunicado.",
     "emptyReported": "No se ha comunicado ninguna sesión de este origen.",
     "list": "Sesiones de {{source}}",
@@ -261,6 +261,19 @@
     "recipientSubject": "Referencia del destinatario",
     "teamId": "Referencia del equipo",
     "sourceRoot": "Referencia de la raíz de la fuente",
-    "importUnavailable": "La importación no estará disponible hasta que se pueda verificar el permiso actual de esta fuente."
+    "importUnavailable": "La importación no estará disponible hasta que se pueda verificar el permiso actual de esta fuente.",
+    "noComputers": "No hay ordenadores disponibles en este equipo.",
+    "chooseComputer": "Elegir {{computer}}",
+    "currentRecipient": "Tú, con sesión iniciada en UnlikeOtherAI",
+    "currentTeam": "Tu equipo seleccionado",
+    "noPermissions": "No se han solicitado permisos para fuentes.",
+    "imports": "Permisos de importación",
+    "codeExpired": "Este código ha caducado. Solicita uno nuevo.",
+    "admittedRoot": "Referencia de la raíz admitida",
+    "databaseIdentity": "Identidad de la base de datos",
+    "environmentIdentity": "Identidad del entorno",
+    "originalThreads": "ID de las conversaciones originales",
+    "originalProjects": "ID de los proyectos originales",
+    "invalidReview": "Este enlace indica más de una revisión. Abre un permiso de la lista."
   }
 }

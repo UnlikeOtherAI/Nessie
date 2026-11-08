@@ -189,7 +189,7 @@
       "terminal": "Terminal"
     },
     "source": "Source des sessions",
-    "t3Unavailable": "L’historique T3 est indisponible. La source et le propriétaire d’origine n’ont pas encore été vérifiés.",
+    "t3Unavailable": "L’historique T3 est indisponible. Aucun catalogue de source autorisé n’a été publié.",
     "reported": "Seules les sessions signalées sont affichées. Les anciennes conversations n’ont peut-être pas encore été signalées.",
     "emptyReported": "Aucune session n’a été signalée pour cette source.",
     "list": "Sessions {{source}}",
@@ -261,6 +261,19 @@
     "recipientSubject": "Référence du destinataire",
     "teamId": "Référence de l’équipe",
     "sourceRoot": "Référence de la racine de la source",
-    "importUnavailable": "L’importation est indisponible tant que l’autorisation actuelle de cette source ne peut pas être vérifiée."
+    "importUnavailable": "L’importation est indisponible tant que l’autorisation actuelle de cette source ne peut pas être vérifiée.",
+    "noComputers": "Aucun ordinateur n’est disponible dans cette équipe.",
+    "chooseComputer": "Choisir {{computer}}",
+    "currentRecipient": "Vous, connecté avec UnlikeOtherAI",
+    "currentTeam": "Votre équipe sélectionnée",
+    "noPermissions": "Aucune autorisation de source n’a été demandée.",
+    "imports": "Autorisations d’importation",
+    "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
+    "admittedRoot": "Référence de la racine admise",
+    "databaseIdentity": "Identité de la base de données",
+    "environmentIdentity": "Identité de l’environnement",
+    "originalThreads": "ID des conversations d’origine",
+    "originalProjects": "ID des projets d’origine",
+    "invalidReview": "Ce lien désigne plusieurs examens. Ouvrez une autorisation dans la liste."
   }
 }
