@@ -106,3 +106,14 @@ Artifact preparation currently uses a committed original native document plus it
 On Minis/Windows with Node v24.17.0, TypeScript 5.9.3 and ESLint 10.2.0, syntax diagnostics passed for all 19 owned TypeScript files; the exact repository ESLint configuration passed without errors or warnings. Only the config import paths were adapted to existing installed dependency tools; no application dist or dependency graph was used or built. git diff --check passed.
 
 An ignored isolated harness exercised the actual byte/range source with only its structural error import stubbed: four valid ranges, eight range refusals (including a trailing newline), named-header safety, exact-byte reading and same-size tamper refusal passed. This is source QA, not the authored package, renderer, authority or database suites. Those remain unexecuted.
+
+## Parent K01 candidate integration
+
+The parent integration candidate now replaces the complete core evidence guard with the
+additional credit debtor/issuer/calculation/particular checks above, explicit unique line-ID
+checks and equal accepted/stored line populations. The original core candidate is preserved
+byte-for-byte. Newly authored SQL regressions intercept a synthetic credit writer before its
+document insert and separately substitute description, quantity, tax, calculation or duplicate
+lines while preserving the sealed evidence. They require actual database refusal and rollback
+of the attempted document, receipt and numbering increment. These are authored cases, not
+executed database or legal-issuance evidence. The candidate remains unapplied and unaccepted.
