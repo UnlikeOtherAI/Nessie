@@ -141,6 +141,9 @@
       "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:retained-t3-owner": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/api#test:executor-session-authority": {
       "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"],
       "cache": false, "env": ["DATABASE_URL", "TZ"]

@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+/** Actual migration fences; synthetic product rows are not native consent or
+ * historical-ownership proof. No UOA identity or membership mirror is seeded.
+ */
+dbTest('issuer key replacement and subject change/restore cannot revive a product delegation', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { pairingOwner: 'holder', scope: 'private' })
+  try {
+    const environmentId = randomUUID(), root = randomUUID()
+    await db.executorT3Environment.create({ data: { executorId: world.executorId, environmentId } })
+    await db.executorT3SourceRoot.create({ data: { executorId: world.executorId, environmentId,
+      physicalRootKey: root, availability: 'available' } })
+    const issuer = await db.executorT3ImportIssuer.create({ data: {
+      id: randomUUID(), requestId: randomUUID(), executorId: world.executorId, organizationId: world.organizationId,
+      teamId: world.holderContext.tenant.teamId!, userId: world.holderId, subject: 'fixture-original',
+      externalOrgId: 'fixture-org', externalTeamId: 'fixture-team', environmentId, physicalRootKey: root,
+      admittedRootKey: 'fixture-admission', databaseIdentity: 'fixture-database', environmentIdentity: 'fixture-environment',
+      publicKey: 'fixture-public-only', keyId: 'a'.repeat(64), challenge: {}, challengeDigest: 'b'.repeat(64),
+      executorRevision: 1, expiresAt: new Date(Date.now() + 60_000),
+    } })
+    await assert.rejects(db.executorT3ImportIssuer.update({ where: { id: issuer.id },
+      data: { publicKey: 'different-key' } }), /retained issuer immutable/)
+    await db.user.update({ where: { id: world.holderId }, data: { uoaSub: 'fixture-replaced-' + randomUUID() } })
+    await db.user.update({ where: { id: world.holderId }, data: { uoaSub: null } })
+    const revoked = await db.executorT3ImportIssuer.findUniqueOrThrow({ where: { id: issuer.id } })
+    assert.ok(revoked.revokedAt)
+    await assert.rejects(db.executorT3ImportIssuer.update({ where: { id: issuer.id }, data: { revokedAt: null } }),
+      /retained issuer immutable/)
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
