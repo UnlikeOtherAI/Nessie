@@ -19,10 +19,9 @@ authored internal building blocks, not a runnable immutable executor child.
 No runtime operation slot, UI, WebMCP or MCP capability is enabled.
 
 Missing bindings are the admitted native generation/lifetime/clearance producer;
-the opaque ProviderHost credential-control refactor and Codex/Claude child,
-SDK and history adapters; original provider session, turn, request, settings,
-project/checkpoint and cleanup/finalization owners. The factory retains those
-required ports. Managed-start evidence alone cannot establish safe recovery or
+the opaque ProviderHost reference producer and Codex/Claude child,
+SDK and history adapters; original provider session, turn start, settings,
+project/checkpoint and resource/finalization owners. Managed-start evidence alone cannot establish safe recovery or
 release. Execution waits for coordinator-integrated prerequisites rather than
 consuming isolated sibling branches.
 
@@ -31,11 +30,75 @@ Shared registration hunks are public `package.json` (one test command),
 `packaging/session-engine/core/Engine.ts` and `library-inputs.json` (three exact
 core exports), plus private `turbo.json` (the equivalent package gate).
 Existing packaging globs cover new core files; executor source remains an
-ordinary generated-package consumer. No source transform, source pin, privacy
-patch, compiler configuration or dependency version changes.
+ordinary generated-package consumer. The continuation below adds exact source
+extraction. No source pin, privacy patch, compiler configuration or dependency
+version changes.
 
 Builtin Node 24.19.0 syntax checks at 384 MiB and Git diff checks ran. No install,
 compiler, test suite, SQLite fixture, server/browser, native build, provider or
 retained source ran. The public guide gives exact qualification commands.
 Full startup/shutdown/recovery and the user journey remain unverified and blocked
 on real provider/native composition.
+
+## Composition continuation
+
+Public continuation commit: `eaed432cbe7337f9726a1c0fdef8fbf1dccc3fe4`,
+pushed immediately on `t3/session-runtime-composition`. Private gitlink remains
+unchanged. The parent is integrating other source families separately.
+
+Following `composition-decisions.md` at private `fcb48edae6`, the runtime now
+selects and composes original turn-control and request-response live layers,
+preserving their tags, projection checks and errors. Original resource cleanup
+is selected with concrete terminal/preview/schedule owner targets. The extracted
+ProviderHost preserves settings/attachment/background behavior and replaces
+raw credential bytes with opaque native association references. No reference
+producer, generic Node spawner or reduced Codex/Claude projection is substituted
+for protected native custody.
+
+The three native prerequisites sent to the coordinator are concrete:
+
+- A signed original T3 operation to `SessionEffectAuthority` producer, bound to
+  exact executor/environment/thread/provider-session and explicit native
+  association. Existing native `session_*` / managed-start evidence cannot do it.
+- An awaited automatic protocol reply on the admitted `startAgentProcess`
+  transport, suitable beneath original `CodexAppServerClient.make(Stdio)` and
+  the Claude SDK/query/history transport.
+- Mandatory positive child-tree clearance for every provider process, with
+  retained custody through failure and recovery. Optional personal-protection
+  cleanup cannot stand for this.
+
+`executor/src/t3-session/runtime/slots.ts` supplies
+`bindSessionControlSlots(originalRequest, provenance)` and
+`bindRetainedCatalogSlots(service)` to the broker's one signed operations lane.
+These return original `ExecutorT3ImplementationSlots` inside a held Effect
+scope. Control maps bind one exact admitted request and receive the same decoded
+`request.input`. Their import of `executeSessionControl` and the retained
+catalog service requires parent integration of those owner files; they are not
+present in this worker's base. No alternate transport or queue was added.
+
+`sessionOperationScope<R>()` captures the existing Context, attaches and joins each
+operation to the owning scope, closes operation finalizers on caller abort,
+and refuses later work after lifetime closure. The broker still performs current
+canonical admission; the native creator consumes each finite effect. Neither
+slot registration nor scope capture confers authority.
+
+Additional shared registration hunks: public `Engine.ts`, `EngineLayers.ts`,
+`RuntimeLayers.ts`, `library-inputs.json`, extraction `generate.mjs` and its
+generated `boundary-patches.json`, and the normal package fixture runner.
+The authored ordered manifest digest at this checkpoint is
+`695959fe23f69b945b42291e8a6262be48f0f9de9cf8b940467e79ffe899ee02`.
+It is not qualified provenance for the final combined graph. Runtime owns final
+source-family/export assembly after the coordinator integrates owner patches.
+
+Source-only checks: pinned Git capsule identity; 150 exact extraction operations;
+builtin parsing of six selected roots; a bounded static 160-file source closure
+through the existing resolver/aggregate exclusion gate; builtin syntax and diff
+checks. No install, typecheck, test execution, SQLite fixture, native process,
+server or browser was started. Authored fixtures add original request refusals,
+resource error propagation, opaque reference resolution, held graph identity,
+abort and closed-scope refusal. All remain unrun.
+
+Qualification is one coordinator-integrated producer install/build and focused
+engine/runtime gates. The earlier independent worker install proposal is
+superseded. No heavy lane was granted. Actual T3 plus native Codex/Claude,
+WebMCP/internal/external MCP and shutdown/recovery journeys remain pending.
