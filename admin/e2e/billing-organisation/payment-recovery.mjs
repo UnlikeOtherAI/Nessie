@@ -23,6 +23,8 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         localStorage.setItem('nessie.language', 'en-GB')
       })
       const shell = createSidebarMenuFixtures({ session: (account) => ({ ...account,
+        auth: { ...account.auth, providerType: 'uoa', providerId: 'fixture-uoa' },
+        uoaTeams: [{ organizationId: ids.org, teamId: ids.team, label: 'Delivery', active: true }],
         user: { ...account.user, preferences: { ...account.user.preferences, theme: 'daylight' } },
       }) })
       const oldToken = 'original-visible-token'
