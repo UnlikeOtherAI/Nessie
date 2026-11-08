@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { decodeExecutorT3Request } from '@nessie/schemas/t3-session'
 import { consumeT3OperationAdmission, consumeT3NativeEffectAdmission, t3OperationPurpose,
+  captureT3OperationReference, supportsT3ActorFiniteOperation,
+  lockT3OperationAdmissions, readT3OperationReferenceStatus,
   type T3OperationAdmission } from '../src/t3-session/authorization/operation-admission.js'
+import { t3ActorTargetScopes } from '../src/t3-session/authorization/actor-operation-authority.js'
 import { captureT3CredentialReference,
   type T3AuthenticatedCredential } from '../src/t3-session/authorization/credential-access.js'
 import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
@@ -25,10 +28,78 @@ test('serialized or caller-created objects cannot supply the in-process credenti
   const forged = { actor: {}, reference: {}, deadline: new Date(Date.now() + 60_000).toISOString(),
     requestDigest: 'a'.repeat(64), request: {}, targets: [], purpose: 'command' } as unknown as T3OperationAdmission
   const unusedDb = {} as T3CredentialDb
+  assert.throws(() => captureT3OperationReference(forged), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+  await assert.rejects(lockT3OperationAdmissions(unusedDb, [forged]), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+  await assert.rejects(lockT3OperationAdmissions(unusedDb, Array(65).fill(forged)),
+    { code: 'T3_ENVIRONMENT_REQUEST_INVALID' })
   await assert.rejects(consumeT3OperationAdmission(unusedDb, forged), { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
   await assert.rejects(consumeT3NativeEffectAdmission(unusedDb, forged,
     { providerSessionId: 'claimed' } as Parameters<typeof consumeT3NativeEffectAdmission>[2]),
     { code: 'T3_ENVIRONMENT_AUTHORITY_CHANGED' })
+})
+
+test('protected reference status rejects malformed relay JSON before any database access', async () => {
+  for (const value of [null, [], { kind: 'actor' }, { version: 1, kind: 'socket', familyId: 'not-a-uuid' }]) {
+    assert.deepEqual(await readT3OperationReferenceStatus({} as T3CredentialDb, value),
+      { current: false, expiresAt: null })
+  }
+})
+
+test('unlocked socket status follows the consumed ticket parent, family and captured human', async () => {
+  const familyId = randomUUID(), accessId = randomUUID(), socketId = randomUUID()
+  const actor = { actor: { actorType: 'user' as const, actorId: randomUUID() },
+    tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: randomUUID() } }
+  const family = { id: familyId, userId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+    teamId: actor.tenant.teamId, humanAuthority: actor, expiresAt: new Date(Date.now() + 600_000), revokedAt: null as Date | null }
+  const access = { id: accessId, familyId, kind: 'access', parentId: null, consumedAt: null,
+    expiresAt: new Date(Date.now() + 60_000), revokedAt: null as Date | null }
+  const socket = { id: socketId, familyId, kind: 'socket', parentId: accessId, consumedAt: new Date(),
+    expiresAt: new Date(Date.now() - 1000), revokedAt: null as Date | null }
+  // This fixture models protected persisted rows only, not positive human/source admission.
+  const tx = { executorT3CredentialFamily: { findUnique: async ({ where }: { where: { id: string } }) =>
+    where.id === familyId ? family : null },
+  executorT3Credential: { findUnique: async ({ where }: { where: { id: string } }) =>
+    where.id === accessId ? access : where.id === socketId ? socket : null },
+  $queryRaw: () => { throw new Error('Status must not acquire a row lock') },
+  } as unknown as T3CredentialDb
+  const reference = { version: 1, kind: 'socket', familyId, credentialId: socketId, humanAuthority: actor }
+  assert.deepEqual(await readT3OperationReferenceStatus(tx, reference), { current: true, expiresAt: access.expiresAt })
+  access.revokedAt = new Date()
+  assert.equal((await readT3OperationReferenceStatus(tx, reference)).current, false)
+  access.revokedAt = null
+  family.revokedAt = new Date()
+  assert.equal((await readT3OperationReferenceStatus(tx, reference)).current, false)
+  family.revokedAt = null
+  assert.equal((await readT3OperationReferenceStatus(tx, { ...reference, humanAuthority: {
+    ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
+  } })).current, false)
+  access.expiresAt = new Date(Date.now() - 1000)
+  assert.equal((await readT3OperationReferenceStatus(tx, reference)).current, false)
+})
+
+test('multiple actor thread targets remain separate exact scopes and never imply whole-source access', () => {
+  assert.deepEqual(t3ActorTargetScopes({ executorId: randomUUID(), environmentId: 'env:original', targets: [
+    { kind: 'thread', id: 'thread:z', scope: 'existing' },
+    { kind: 'thread', id: 'thread:a', scope: 'existing' },
+    { kind: 'thread', id: 'thread:z', scope: 'existing' },
+  ] }), [{ kind: 'thread', threadId: 'thread:a' }, { kind: 'thread', threadId: 'thread:z' }])
+  assert.throws(() => t3ActorTargetScopes({ executorId: randomUUID(), environmentId: 'env:original', targets: [
+    { kind: 'thread', id: 'thread:a', scope: 'existing', environmentId: 'env:foreign' },
+  ] }), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+  assert.throws(() => t3ActorTargetScopes({ executorId: randomUUID(), environmentId: 'env:original', targets: [
+    { kind: 'workspace', id: '/claimed/source', scope: 'resolve' },
+  ] }), { code: 'T3_ENVIRONMENT_TARGET_AUTHORITY_UNBOUND' })
+})
+
+test('finite actor policy support excludes streams, unresolved resource targets and native execution', () => {
+  for (const method of ['orchestration.getArchivedShellSnapshot', 'orchestration.getThreadFamily',
+    'orchestration.getThreadTitles', 'orchestration.getThreadProjection', 'orchestration.searchThread']) {
+    assert.equal(supportsT3ActorFiniteOperation(method), true)
+  }
+  for (const method of ['orchestration.subscribeThread', 'orchestration.getTurnItem',
+    'orchestration.launchThread', 'orchestration.getWorktreeThreadIds', 'orchestration.dispatchCommand']) {
+    assert.equal(supportsT3ActorFiniteOperation(method), false)
+  }
 })
 
 test('caller-supplied provenance cannot establish trusted initiation', () => {

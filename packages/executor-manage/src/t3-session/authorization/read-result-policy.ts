@@ -4,6 +4,13 @@ import { T3ReadReferences } from './read-references.js'
 import { T3EnvironmentError } from './errors.js'
 
 const refuse = (): never => { throw new T3EnvironmentError('T3_ENVIRONMENT_RESULT_AUTHORITY_UNBOUND') }
+/** Concrete finite policies below with existing-thread/whole-source targets only.
+ * This says nothing about runtime/lease readiness; the broker must bind those too.
+ */
+const actorFiniteMethods = ['orchestration.getArchivedShellSnapshot', 'orchestration.getThreadFamily',
+  'orchestration.getThreadTitles', 'orchestration.getThreadProjection', 'orchestration.searchThread'] as const
+export const supportsT3ActorFiniteOperation = (method: string): method is typeof actorFiniteMethods[number] =>
+  actorFiniteMethods.some(candidate => candidate === method)
 const requireThread = (request: T3OperationRequest, threadId: string): void => {
   const expected = request.kind === 'http-request'
     ? 'params' in request ? request.params.threadId : undefined

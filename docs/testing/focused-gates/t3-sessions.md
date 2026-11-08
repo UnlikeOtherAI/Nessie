@@ -224,3 +224,20 @@ Run the real native issuer/enrollment/import journey after the parent integrates
 the physical producer, 09000 migration, UOA step-up surface and held runtime
 composition; see [the authority contract](../../plans/2026-11-07-t3-coding-sessions/retained-import-authority.md).
 No unrelated native build is authorized by this documentation or test command.
+
+## Actor operation admission and lock composition
+
+The existing `test:t3-environment-authority` gate on `@nessie/executor-manage`
+includes authored malformed-reference, consumed-socket parent revocation,
+cross-team reference, forged admission, batch bound and all-target scope cases.
+Run it through Turbo with isolated migrated `DATABASE_URL`, `TZ=UTC` and
+`--concurrency=1` after the parent integrates actor grants, broker prelocks and
+operation catalog leases. The combined PostgreSQL qualification must exercise
+mixed credential/actor batches against grant changes, family renewal/revocation
+and source capture transitions. No fixture or compiler ran in SOURCE/TINY.
+
+Manual qualification uses the real session entry point and WebMCP plus internal
+and external MCP: multi-thread titles with separate grants, atomic snapshot
+denial for ungranted lineage, offline recovery, expiry and revoke during a pull.
+The five finite actor method policies do not advertise a working native effect
+issuer or an unbound stream. See [the admission and lock contract](../../plans/2026-11-07-t3-coding-sessions/environment-admission.md).

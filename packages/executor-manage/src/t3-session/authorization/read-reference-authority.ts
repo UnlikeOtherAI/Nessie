@@ -1,4 +1,4 @@
-import type { T3AuthenticatedCredential } from './credential-access.js'
+import type { T3OperationSourceAccess } from './operation-source.js'
 import type { T3CredentialDb } from './credential-store.js'
 import type { T3ReadReferences } from './read-references.js'
 import { T3EnvironmentError } from './errors.js'
@@ -10,29 +10,35 @@ import { retainedImportSessionAccessWhere } from '../ownership/import-session-ac
  * A projectRef check is read metadata consistency, never workspace authority.
  */
 export const consumeT3ReadReferences = async (
-  tx: T3CredentialDb, credential: T3AuthenticatedCredential, references: T3ReadReferences,
+  tx: T3CredentialDb, source: T3OperationSourceAccess, references: T3ReadReferences,
   wholeSource: boolean,
 ): Promise<void> => {
-  const { admission, actor } = credential
-  if (wholeSource && admission.scope.kind !== 'environment') {
+  const { actor, admissions } = source
+  if (!admissions.length || wholeSource && !admissions.some(row => row.scope.kind === 'environment')) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
   for (const environmentId of references.environments) {
-    if (environmentId !== admission.environmentId) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+    if (admissions.some(row => environmentId !== row.environmentId)) {
+      throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+    }
   }
   const ids = [...references.threads]
-  if (admission.scope.kind === 'thread') {
-    const threadId = admission.scope.threadId
-    if (ids.some(id => id !== threadId)) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
+  if (ids.some(id => !admissions.some(row => row.scope.kind === 'environment' || row.scope.threadId === id))) {
+    throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
-  const grant = await requireT3EnvironmentSourceGrant(tx, actor, admission)
-  if (ids.length === 0) return
-  const rows = await tx.executorT3SessionSource.findMany({ where: {
-    executorId: admission.executorId, environmentId: admission.environmentId,
-    physicalRootKey: grant.physicalRootKey, captureGeneration: grant.captureGeneration,
-    threadId: { in: ids }, session: await retainedImportSessionAccessWhere(tx, actor, grant.grantId),
-  }, select: { threadId: true, projectRef: true } })
-  const current = new Map(rows.map(row => [row.threadId, row.projectRef]))
+  const current = new Map<string, string | null>()
+  for (const admission of admissions) {
+    const grant = await requireT3EnvironmentSourceGrant(tx, actor, admission)
+    const scope = admission.scope
+    const selected = scope.kind === 'environment' ? ids : ids.filter(id => id === scope.threadId)
+    if (!selected.length) continue
+    const rows = await tx.executorT3SessionSource.findMany({ where: {
+      executorId: admission.executorId, environmentId: admission.environmentId,
+      physicalRootKey: grant.physicalRootKey, captureGeneration: grant.captureGeneration,
+      threadId: { in: selected }, session: await retainedImportSessionAccessWhere(tx, actor, grant.grantId),
+    }, select: { threadId: true, projectRef: true } })
+    for (const row of rows) current.set(row.threadId, row.projectRef)
+  }
   for (const id of ids) {
     if (!current.has(id) || (references.projects.has(id) && current.get(id) !== references.projects.get(id))) {
       throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
