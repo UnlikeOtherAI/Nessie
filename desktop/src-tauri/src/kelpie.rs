@@ -16,6 +16,8 @@ pub struct KelpieState {
     binding: Mutex<Option<String>>,
     #[cfg(windows)]
     helper: Mutex<Option<std::sync::Arc<windows::Helper>>>,
+    #[cfg(windows)]
+    generation: std::sync::atomic::AtomicU64,
 }
 
 impl KelpieState {
@@ -25,6 +27,8 @@ impl KelpieState {
             binding: Mutex::new(None),
             #[cfg(windows)]
             helper: Mutex::new(None),
+            #[cfg(windows)]
+            generation: std::sync::atomic::AtomicU64::new(0),
         }
     }
 }
@@ -226,7 +230,10 @@ fn emit_request(app: &tauri::AppHandle, value: serde_json::Value) {
     if !allowed {
         return;
     }
-    if value.get("action").and_then(|value| value.as_str()) == Some("signIn") {
+    if matches!(
+        value.get("action").and_then(|value| value.as_str()),
+        Some("signIn" | "signOut")
+    ) {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();

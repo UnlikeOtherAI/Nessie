@@ -186,3 +186,14 @@ isolates people inside that directory. Android requires this process boundary
 in addition to per-person profiles; see the
 [WebView API](https://developer.android.com/reference/android/webkit/WebView#setDataDirectorySuffix(java.lang.String)).
 The containing app keeps its existing WebView directory and cookies.
+
+Native account actions raise the existing Nessie account surface. Sign-out closes
+browser authority immediately, then uses Nessie’s upstream-confirmed logout. A
+failed confirmation leaves the main account retryable and reports the failure
+through the existing shared toast. It never reports a successful sign-out after
+an upstream failure. The browser can be reopened only through a fresh host grant.
+
+Windows retains a closing helper until its process has exited before reopening
+the same private CEF profile. Retirement advances a native generation before its
+background cleanup, so delayed cleanup cannot stop a newer helper and navigation
+does not wait for signature checks or shutdown on the UI thread.

@@ -68,5 +68,6 @@
   "openBrowser": "Open browser",
   "openingBrowser": "Opening browser…",
   "openFailed": "Could not open the browser. Try again.",
-  "nativeEmpty": "Open your browser here. Nessie signs you in automatically."
+  "nativeEmpty": "Open your browser here. Nessie signs you in automatically.",
+  "signOutFailed": "Could not confirm sign-out. Try again."
 }

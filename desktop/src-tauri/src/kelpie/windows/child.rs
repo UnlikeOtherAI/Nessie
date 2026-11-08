@@ -15,6 +15,7 @@ use tauri::{AppHandle, Manager};
 pub struct Helper {
     pub nonce: String,
     pub subject: String,
+    pub generation: u64,
     fence: Mutex<String>,
     input: Mutex<ChildStdin>,
     process: Mutex<Child>,
@@ -29,6 +30,7 @@ impl Helper {
         nonce: String,
         subject: String,
         fence: String,
+        generation: u64,
     ) -> Result<Arc<Self>, String> {
         let mut command = Command::new(executable);
         command
@@ -78,6 +80,7 @@ impl Helper {
         let helper = Arc::new(Self {
             nonce,
             subject,
+            generation,
             fence: Mutex::new(fence),
             input: Mutex::new(input),
             process: Mutex::new(process),
@@ -202,6 +205,7 @@ impl Helper {
             }
         }
         self.stop();
+        let _ = self.wait_for_exit();
         let state = app.state::<KelpieState>();
         if let Ok(mut current) = state.helper.lock() {
             if current
@@ -211,9 +215,21 @@ impl Helper {
                 *current = None;
             }
         }
-        if let Ok(mut process) = self.process.lock() {
-            let _ = process.wait();
-        }
+    }
+
+    pub fn is_stopped(&self) -> bool {
+        self.stopped.load(Ordering::SeqCst)
+    }
+
+    // Only blocking workers call this; a new CEF process must not race the old profile lock.
+    pub fn wait_for_exit(&self) -> Result<(), String> {
+        self.process
+            .lock()
+            .map_err(|_| "Native browser process unavailable")?
+            .wait()
+            .map_err(|_| "Native browser could not close")?;
+        self.job.stop();
+        Ok(())
     }
 
     pub fn stop(self: &Arc<Self>) {

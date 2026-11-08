@@ -41,6 +41,13 @@ the originating conversation. Availability, pause, cancellation and source/team
 privacy remain explicit. See the [implementation plan](plans/2026-10-11-kelpie-account-connect.md)
 and [connectivity contract](standards/kelpie-connectivity.md) for delivery status.
 
+Kelpie also supplies a reusable native SDK with its complete browser UI, tabs,
+settings, profiles, automation and six existing C++ libraries. Standalone apps
+own only their platform launch, branding, permissions and packaging. Nessie embeds
+that SDK on macOS, iOS, Android and Windows, sharing only its current UOA session;
+Linux retains a separate standalone UI sharing the C++ core. Window/scene ownership
+and production verification follow the [embedding plan](plans/2026-11-08-embedded-kelpie.md).
+
 ## Customer communication direction (2026-09-28)
 
 Clients is the planned home for shared customer conversations,
