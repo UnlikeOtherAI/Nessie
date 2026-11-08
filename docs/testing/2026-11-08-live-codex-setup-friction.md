@@ -1,0 +1,70 @@
+# Live Codex subscription setup: observed friction
+
+Date: 2026-11-08. Status: ongoing; no live Nessie agent has yet completed a task using the owner's Codex subscription.
+
+## Requested outcome
+
+Configure a private agent in the live UnlikeOtherAI team to use the owner's Codex subscription, give it a small real task, and verify the source and result. Keep a record of setup and discovery problems for later product evaluation. The second Codex account is deferred at the owner's request.
+
+## What has actually passed
+
+- CLIProxyAPI 8.0.60 on Minis serves the owner's separately authorized account. Minis, Maxis and the Mac passed authenticated model discovery, unauthenticated rejection, real gpt-6.1-sol inference and local shell/file-reading using their default uoa-shared provider. Earlier hub restart recovery passed. These are CLI checks, not live Nessie agent evidence.
+- T3's Usage hub setting was added on Minis. Its management API returned real account limits with upstream HTTP 200. Its rendered dashboard was not verified.
+- Kelpie on the Mac, reached through its already-paired loopback endpoint on port 8420, opened the live UnlikeOtherAI/Nessie team as the owner. The live agent chooser and Connected accounts page were inspected through browser controls.
+- Maxis has executor 1.0.13, source e799a7aa3dc53d8430a925ba3027b2039adca7ae, with managedRuntimeGuardVersion 2. The observed Minis manifest lacks that field. This does not alone establish activation eligibility.
+
+## Evidence boundaries
+
+The Nessie source checkout inspected was a18ffeb1d8 (2026-11-07). The live page reported admin release digest 9bff4c16efaac95d64a3c4b8176da537e1babb345737c2b2c8e9d5825ea9db74; that is a bundle digest, not a claimed server Git revision. Browser setup and installed executor versions differ. No production source modification, credential copy, identity-store mutation or paid-model substitution has been made for this journey.
+
+Exact elapsed times and a complete click count were not captured. Counts below describe observed attempts only; they are not a benchmark. Historical setup claims are distinguished from this turn's live checks.
+
+## Problem register
+
+| ID | Observation and evidence | Effect on the task | Recovery / current state | Evaluation question |
+| --- | --- | --- | --- | --- |
+| F01 | The assistant called the shared setup working after CLI tests, before trying a live Nessie agent. | The user had to ask specifically whether the production workflow had been exercised. | Corrected scope; live acceptance remains pending. | Can setup completion require a visible agent task and source receipt rather than transport health alone? |
+| F02 | T3's shared inference route, its Usage dashboard, and Nessie's personal agent source are separate integrations. | Success in one was mistaken for completion of the others. | CLI route works; dashboard API checked; Nessie source still unavailable. | Can one setup page show all three states and their independent next actions? |
+| F03 | The integrated preview had neither a Nessie nor Google session. | Repeated login work despite existing regular-browser sessions. | User explicitly requested a regular browser, then Kelpie. | Can browser selection prefer an authorized existing session and state which profile it uses? |
+| F04 | Google OAuth displayed receiptsinorder.com although the flow began at authentication.unlikeotherai.com for Nessie. | Unexpected branding created uncertainty about the destination. | User authorized continuing; no claim that the OAuth client configuration was repaired. | Should the Google app brand identify UnlikeOtherAI/Nessie consistently? |
+| F05 | Google rejected the integrated preview with “This browser or app may not be secure.” | Authorization from the user did not make that browser usable. | Moved to the user-requested Kelpie route. | Can unsupported login containers be detected before asking a person to sign in? |
+| F06 | Computer Use found a regular Chrome Nessie window but stopped because it could not verify whether the current URL was allowed. Browser connector separately reported its access host unavailable. | Another browser route failed before page inspection. | No restriction was bypassed. Kelpie CLI used after explicit user request. | Can connector failures identify the repairable host/permission condition rather than ending with a generic stop? |
+| F07 | No Kelpie MCP tool or installed-app inventory entry appeared, but Projects/kelpie existed and documented a working CLI. | Tool discovery alone incorrectly suggested no available route. | Read CLI docs and used the existing CLI. | Can available CLI/browser integrations advertise themselves through one capability inventory? |
+| F08 | Minis had a saved Kelpie alias pointing to a missing LocalAppData/Kelpie/kelpie.exe; Maxis had no executable at that path. | Launch failed with little useful top-level output. | Mac had /Applications/Kelpie.app and a CLI. | Can aliases be validated and stale installs show a specific repair action? |
+| F09 | Mac discovery selected port 18434 and requested pairing. The request expired; the owner's later approval was not retained for that endpoint. | Repeated approval request and delayed work. | Found an existing paired instance at 127.0.0.1:8420. Root cause of the endpoint discrepancy is not established. | Can discovery rank healthy paired instances, distinguish duplicate instances, and reconcile a late approval? |
+| F10 | Existing Kelpie tabs retained Nessie URLs while a tab initially rendered Sign in. | A URL/title was prematurely described as authenticated. | Clicking Sign in completed existing-session recovery and the actual Agents page appeared. | Can automation expose authenticated readiness separately from restored URLs? |
+| F11 | DOM controls in a background tab were outside the viewport; clicks reported ELEMENT_NOT_VISIBLE. | Several reads and failed targeting attempts before the real form could be used. | Explicit tab switch, then Advanced, exposed the controls. | Can tab-aware commands activate when needed or report inactive-tab state clearly? |
+| F12 | New agent starts with a designer view; manual configuration is under Advanced. | More discovery before reaching the model source choice. | Inspected the manual private draft; did not create an agent with a different source. | Should selecting an existing subscription have a direct entry point? |
+| F13 | The chooser listed “GPT 6.1 Sol” under direct OpenAI/Ledger models, while Your AI plans listed Kimi only. | A matching model name could produce the wrong billing-source test. | Did not select the direct API entry. | Can model choice make account, billing source, computer and availability unmistakable? |
+| F14 | Connected accounts lists the old ChatGPT account as “Needs attention,” with “computer connection required.” Its repair requires leaving the browser for a native computer flow. | The already-authorized hub account does not make this source ready. | Followed Apps and connections → Connected accounts → AI inference provider → computer. | Can one guided flow retain the selected account, computer and intended private agent through every step? |
+| F15 | Maxis is Online and has two running sessions, but ChatGPT preflight through the installed native launcher returned chatgpt_owner_authority_unavailable. | Computer online state is not personal-inference readiness; error gives no clear remedy. | Existing connection is user-owned. Source requireChatgptServiceAuthority rejects a Windows user-state reference; the documented personal-plan path needs service pairing. No active sessions were stopped. | Can preflight explain “standard connection; add a personal ChatGPT connection” and disclose session restrictions before sign-in? |
+| F16 | Calling the packaged CJS directly for help refused with the package-launcher requirement. | Even discovery of the supported command required source inspection. | Used the native managed-runtime launcher for status, without changing trust checks. | Can the installed CLI expose safe help and readiness diagnostics through a discoverable command? |
+| F17 | Docs describe hosted activation awaiting official integration approval, while the live page offers a ChatGPT computer doorway. | It is unclear whether the deployed product can finish the advertised path. | Hosted eligibility has not yet been proven or refused by a completed native flow. Do not treat documentation as runtime evidence. | Can deployment eligibility be reported before pairing or OAuth begins? |
+| F18 | Custom verification scripts initially had a quoting error, then waited for stdin, then addressed a fixture path absent on two machines and combined progress with the final answer. | Avoidable test-harness retries obscured otherwise working CLI inference. | Corrected quoting, closed stdin, used each machine's existing fixture and compared the final agent message. All three passed. | Provide a maintained source-aware smoke command with clear stages and stable machine-readable results. |
+
+## Evaluation triage
+
+These are observed impacts, not measured severity scores. Resolve the completion blockers before judging the total setup journey.
+
+- Completion blockers: F14–F17, personal-source repair, Windows custody eligibility, supported diagnostics and hosted availability.
+- Browser and tooling discovery: F03–F11. Successful recovery was the already-paired Kelpie instance on the Mac; the failed endpoints still need diagnosis.
+- Source and billing clarity: F02, F12–F13. A model name and an online computer do not establish subscription eligibility.
+- Assistant and evaluation discipline: F01, F10, F18. Claims must match observed results; harness failures must be distinguished from product failures.
+
+For subsequent attempts, record the entry point, expected result, actual result, public error, recovery and whether the original task resumed. Record retries and elapsed time only when captured. Keep resolved observations in this register so successful recovery does not erase the friction.
+
+## Current next step
+
+Inspect the supported service-backed personal ChatGPT connection on Maxis and its native readiness result. Preserve the standard connection and its two observed running sessions. Before any credential activation, account for the documented machine-wide restriction on unisolated terminal/coding/custom-stdio work; do not terminate work to make a check pass. The live private agent must use an observed personal source, not a direct API substitute or a proxy mislabeled as local weights.
+
+## Acceptance still required
+
+1. The owner's exact personal ChatGPT source is ready and visible in the live private-agent chooser.
+2. A private agent is saved with that source and a small task is sent through its ordinary chat doorway.
+3. The task performs a real permitted action and returns a checked result.
+4. Run evidence confirms the personal source and funding, without silent fallback.
+5. Record the final agent/conversation links, exact environment/revisions, result, and remaining limitations here.
+
+## How to extend this record
+
+Append observations with stable F IDs. Separate user-interface problems, integration failures, assistant mistakes and untested hypotheses. Retain exact public error codes and the shortest reproducible path. Never include credentials, pairing codes, OAuth state, session cookies or private message contents. Design suggestions are questions for evaluation, not implemented changes.
