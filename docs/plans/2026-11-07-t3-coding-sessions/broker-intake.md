@@ -26,6 +26,42 @@ scopes and receipts. Machine publication, signing and receipt routes stay privat
 UI/tool registration is owned by its dedicated workers. No server capability is
 claimed user-reachable by this source checkpoint.
 
+## Actor-based finite tools
+
+The root export `createT3CodingSessionToolGateway(deps)` implements
+`CodingSessionToolGateway` entirely inside executor-manage. Services are
+`{prisma,humanAuthority,publicOrigin,encryptionKeyRing}`; callers import no API
+gateway and receive no browser token. The constructor's copied `boundTools` set
+contains only finite read methods admitted by T08's concrete supported-policy
+registry, not every operation in the source inventory. It is implementation
+discovery, not a grant or a claim that any particular computer is online.
+
+Each `execute` snapshots the original tool input through its original codec,
+extracts every target before routing, and calls `admitT3ActorOperationTarget`
+with the actual actor and selected team. No first-thread anchor stands in for
+other targets. The current signed runtime supplies epoch and incarnation. The
+request then enters `executeT3Operation`, its existing encrypted spool and result
+projector. The actor admission path is distinct from browser credential admission;
+protected actor references restore through `refreshT3ActorOperationAdmission`.
+MCP origin is captured before human derivation. Dispatch and each result read
+repeat the shared authority consumption. Calls have a 30-second ceiling and
+erase demand on exit; the shared tool output ceiling remains 128 KiB.
+
+Workers 20/21 own registration and explicit per-call tool grants. T08's internal
+actor path also needs their canonical persisted grant consumer for subsequent
+lane consumption. Caller-provided grant lists and a callback result cannot
+replace it. No stream/resource handle or native mutation is exposed by this
+finite gateway. Commands retain the separate durable receipt path and remain
+outside this read-only implementation set.
+
+Read dispatch also depends on the same caller's operation-bound catalog lease
+from owner 1. It must be issued from the sealed admission for the persisted
+relay, carried only to the executor and checked against the matching live local
+consent. A tray creator's lease cannot serve another recipient. Initial runtime
+composition rejects unsupported multi-grant operations atomically. Actor and
+catalog-lease producer imports require parent integration; source-only fixtures
+do not establish a successful user/tool journey.
+
 ## Ordered publication
 
 The additive schema stores immutable publication executor/environment/root,
