@@ -234,6 +234,9 @@ The local headless runner is
 Retained task backgrounds namespace their field, label, help and error IDs;
 active controls keep stable field addresses. The integrated export journey
 checks duplicate field IDs before exercising accessible selection controls.
+Nested-task Cancel returns to its authored parent task with the original page
+origin retained; closing the top-level task restores the opener. The supplier
+journey covers receipt → picker → New supplier → invalid Save → Cancel → picker.
 The account-language task submits its existing language editor from the shared
 dialog footer and discards it through the same Close/Cancel path. Integration
 checks and limits are recorded in the [chrome checkpoint](finance-mock/completeness-20261107/implementation/integration-finance-chrome.md).

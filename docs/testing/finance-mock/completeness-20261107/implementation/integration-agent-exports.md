@@ -35,7 +35,12 @@ selection/category/cancel and receipt JSON/reference-CSV paths pass, confirming
 the field-ID repair. The longer journey then exposed an incorrect compact-task
 dismissal ID: Ask agent to prepare the credit had been registered as Cancel.
 That workflow action is retained in the footer; dismissal now uses authored
-Back. A focused regression covers both actions. Full agent acceptance is pending.
+Back. A focused regression covers both actions. At clean `ff358d2662`, the
+complete export/agent replay passes 84 states at 1280/390 with ten byte-verified
+downloads and no recorded runtime or Finance API errors. It includes reviewed
+report sources/rates, selection/category cancellation, actor/access recovery,
+exact message approval, credit context, local Xero readback and team retirement.
+The later shared nested-task return repair still requires replay.
 The isolated worker's evidence is indexed in [agent exports](agent-exports.md),
 including its exact exercised revision and supported CSV/JSON byte profiles.
 
