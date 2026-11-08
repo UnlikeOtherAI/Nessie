@@ -148,7 +148,7 @@ try {
 
     await start('Reports'); await field('From').fill('2026-11-02'); await field('To').fill('2026-11-02')
     await field('Reporting currency').selectOption('CZK'); await row('Income and spending'); await ready('report_income')
-    await click('Resolve missing rate'); await ready('exchange_rates')
+    await click('Review rates'); await ready('exchange_rates')
     await click('Add or correct a dated rate'); await ready('exchange_rate_edit'); await capture('dated-rate-choices')
     const fromOptions = await field('From currency').locator('option').allTextContents()
     if (base) assert.equal(fromOptions.includes('GBP'), false)
