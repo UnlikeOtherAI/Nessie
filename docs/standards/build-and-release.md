@@ -362,3 +362,8 @@ Expo host (8.12), while Kotlin/Compose compilation remains scoped to the SDK.
 The Expo module and private browser Activity are under mobile/modules/nessie-kelpie.
 The host must verify the UOA owner before configuring that process’s SDK profile.
 Physical displays, installed app flows and Store review remain separate checks.
+
+Windows source paths passed to shell build tools use ordinary drive paths after
+canonical resolution; cmd.exe/pnpm.cmd cannot use the verbatim UNC spelling as
+a working directory. The native resource replacement checks still resolve and
+validate the fixed generated directory inside the owning worktree.

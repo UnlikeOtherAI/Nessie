@@ -125,6 +125,7 @@ fn prepare_windows(manifest: &Path) {
         .unwrap()
         .canonicalize()
         .expect("repository root");
+    let root = windows_shell_path(&root);
     let out =
         PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo output directory")).join("kelpie");
     fs::create_dir_all(&out).expect("create native browser build output");
@@ -204,4 +205,21 @@ fn watch_sdk(sdk: &Path, inputs: &[&str]) {
             .expect("SDK Git path is UTF-8")
             .trim()
     );
+}
+
+// cmd.exe, pnpm.cmd and CMake subprocess working directories require drive paths.
+fn windows_shell_path(path: &Path) -> PathBuf {
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        let mut components = path.components();
+        if let Some(Component::Prefix(prefix)) = components.next() {
+            if let Prefix::VerbatimDisk(drive) = prefix.kind() {
+                let mut normal = PathBuf::from(format!("{}:", char::from(drive)));
+                normal.extend(components);
+                return normal;
+            }
+        }
+    }
+    path.to_owned()
 }
