@@ -20,16 +20,19 @@ export type BillingOrganisationHistorySubjectV1=BillingOrganisationRequestV1 & {
 export type BillingOrganisationHistoryDto<T>=T extends Array<infer V>?BillingOrganisationHistoryDto<V>[]
   :T extends object?{[K in keyof T]:K extends 'team_id'?T[K]|null:BillingOrganisationHistoryDto<T[K]>}
     &(T extends {product:string;organisation_id:string;team_id:string;user_id:string}
-      ?{financial_scope?:'organisation';billing_mode?:'live'|'sandbox'}:{}):T;
+      ?{financial_scope?:'organisation';billing_mode?:'live'|'sandbox'}:unknown):T;
 type Action=BillingOrganisationRequestV1 & BillingModeBoundAction;
 /** Keys exactly match billingOrganisationFinancialV1Schemas. Empty 204 mutations have no DTO. */
 export type BillingOrganisationFinancialTypes={
   subject:BillingOrganisationRequestV1;
   region_request:BillingOrganisationRequestV1 & {region?:BillingRegionV1};region_response:BillingRegionViewV1;
   top_up_request:Action & {offer_id:string};auto_top_up_setup_request:Action & {option_id:string};
-  auto_top_up_update_request:Action & {option_id:string};auto_top_up_disable_request:Action;auto_top_up_recover_request:Action;
+  auto_top_up_update_request:Action & {option_id:string};
+  auto_top_up_disable_request:Action;
+  auto_top_up_recover_request:Action;
   purchase_status_request:BillingOrganisationRequestV1 & {purchase_id:string};
-  hosted_redirect_response:BillingHostedRedirectResponse;purchase_status_response:Financial<BillingCreditPurchaseStatusV1>;
+  hosted_redirect_response:BillingHostedRedirectResponse;
+  purchase_status_response:Financial<BillingCreditPurchaseStatusV1>;
   checkout_request:Financial<BillingCheckoutSessionRequest>;checkout_response:BillingCheckoutSessionResponse;
   portal_request:Financial<BillingPortalSessionRequest>;portal_response:BillingPortalSessionResponse;
   subscription_summary_request:BillingOrganisationRequestV1;

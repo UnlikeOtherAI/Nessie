@@ -69,7 +69,7 @@ any changed exposure requires a new assessment before activation.
 
 The vendored MIT package is `@unlikeotherai/billing-statement-protocol` 6.3.0,
 organisation protocol 1.3.0, at upstream immutable commit
-`cae2fc86f58d1ba45112088ebbd2833d768b79bc`. Its SHA-256 manifest and
+`b70add005a1c07f35dd998dc2231679d4ce0dcca`. Its SHA-256 manifest and
 `scripts/verify-billing-protocol-vendor.mjs` protect every upstream file.
 The [public guide](../../packages/billing-statement-protocol/ORGANISATION-BILLING.md)
 defines the strict schemas, types and independent section states.
