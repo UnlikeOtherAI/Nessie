@@ -96,3 +96,9 @@ its execution remains part of the UI gate and is not ordinary CI coverage.
 Actual unit execution found that explicitly present undefined business/address keys
 broke strict command hashing. Partial form mapping now omits absent keys before the
 strict schema parse, preserving JSON omission semantics without adding defaults.
+
+The first-setup database regression now holds the actual canonical team-setup key
+and proves both distinct-ledger requests are PostgreSQL lock waiters before release.
+The shared race fixture also serves existing ledger/UUID waiter cases. The bounded
+setup gate isolates those implemented paths without implying document lifecycle tests
+passed.
