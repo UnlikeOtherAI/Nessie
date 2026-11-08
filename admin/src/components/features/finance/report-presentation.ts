@@ -17,12 +17,16 @@ const control = (id: string, key: string, route: string): MockNode => ({ ...fina
 const table = (id: string, labels: string[], rows: string[][]): MockNode => ({ id, component: 'table',
   props: { columns: labels.map((label, index) => ({ key: `c${index}`, label })),
     rows: rows.map(row => Object.fromEntries(row.map((value, index) => [`c${index}`, value]))) } })
+const recordGroup = (id: string, rows: MockNode[]): MockNode => ({ id, component: 'section',
+  layout: { type: 'stack', separators: 'between' }, children: rows })
 const money = (minor: number, currency: string) => financeMoney(ledgerAmount(minor, currency), currency)
 const scopeText = (snapshot: FinanceReportSnapshot): string => `${snapshot.scope.from}–${snapshot.scope.to}`
   + ` · ${snapshot.scope.currency} · transaction-date cash · ${snapshot.scope.timezone}`
   + ` · Financial year ${snapshot.financialYear.from}–${snapshot.financialYear.to}`
-const summary = (snapshot: FinanceReportSnapshot): MockNode[] => [
+const summary = (snapshot: FinanceReportSnapshot, converted = true): MockNode[] => [
   financeParagraph('report-scope', scopeText(snapshot)), textKey('report-basis', 'reports.basis'),
+  ...!converted || snapshot.totals.complete ? [] : [{ id: 'report-partial', component: 'alert', props: { variant: 'warning',
+    textKey: 'reports.partialTotals' } }],
   ...snapshot.sourceMovementIds.length ? [] : [textKey('report-empty', 'reports.noData')],
 ]
 const exclusions = (snapshot: FinanceReportSnapshot): MockNode[] => snapshot.sources.filter(item => item.exclusion)
@@ -67,26 +71,29 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
     id: 'report-totals', component: 'row', children: [['Income', snapshot.totals.incomeMinor],
       ['Spending', snapshot.totals.spendingMinor], ['Difference', snapshot.totals.differenceMinor]]
       .map(([label, value], index) => ({ id: `report-total-${index}`, component: 'stat',
-        props: { label, value: money(Number(value), snapshot.scope.currency) } })),
+        props: { label, value: !snapshot.totals.complete && !snapshot.sources.some(item => !item.exclusion)
+          ? '—' : money(Number(value), snapshot.scope.currency) } })),
   }, reportChartNode('report-income-chart', incomeReportChart(snapshot)), ...conversions(snapshot), ...exclusions(snapshot),
     financeButton('button_1340', 'Inspect source transactions', 'transactions'),
     financeButton('button_1341', 'Review rates', 'exchange_rates'),
     financeButton('button_1342', 'Ask agent about this report', 'agent_report_request')])
   if (id === 'report_categories') return replaceFinanceBody(screen, [...summary(snapshot),
     reportChartNode('report-category-chart', { kind: 'Bar', title: 'Spending by category',
+      emptyKey: snapshot.sources.length ? 'reports.noConverted' : 'reports.noData',
       points: snapshot.categories.map(item => ({ label: item.category, series: 'Spending', currency: snapshot.scope.currency,
         value: item.spendingMinor / 10 ** currencyPrecision(snapshot.scope.currency) })) }),
-    ...snapshot.categories.map(item => financeRecordRow(`report-category:${encodeURIComponent(item.category)}`,
-      item.category, snapshot.scope.currency, money(item.spendingMinor, snapshot.scope.currency), 'account')),
+    recordGroup('report-category-rows', snapshot.categories.map(item =>
+      financeRecordRow(`report-category:${encodeURIComponent(item.category)}`,
+        item.category, snapshot.scope.currency, money(item.spendingMinor, snapshot.scope.currency), 'account'))),
     ...exclusions(snapshot), financeButton('button_1359', 'Change categories', 'categories'),
     financeButton('button_1360', 'Ask agent to explain changes', 'agent_report_request')])
-  if (id === 'report_balances') return replaceFinanceBody(screen, [...summary(snapshot),
+  if (id === 'report_balances') return replaceFinanceBody(screen, [...summary(snapshot, false),
     table('report-balances', ['Account', 'Currency', `Recorded balance · ${snapshot.scope.to}`],
       snapshot.balances.map(item => [item.account, item.currency, money(item.minor, item.currency)])),
     financeParagraph('report-balance-basis', 'Balances include opening amounts and all committed cash through the end date, '
       + 'including transfers, fees and adjustments. Original currencies remain separate; archived accounts retain history.'),
     financeButton('button_1365', 'Review rates', 'exchange_rates')])
-  if (id === 'report_activity') return replaceFinanceBody(screen, [...summary(snapshot),
+  if (id === 'report_activity') return replaceFinanceBody(screen, [...summary(snapshot, false),
     table('report-activity', ['Date', 'Transaction count'], snapshot.activity.map(day => [day.date, String(day.count)])),
     financeParagraph('report-activity-basis', 'Counts include transfers, fees and adjustments once per cash movement. '
       + 'Splits are one movement. Invoice obligations and receipt documents are not cash.'),
@@ -99,7 +106,8 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
     // Remove account balance/toolbar claims from a category's report-only source view.
     if (id === 'account') result = replaceFinanceBody(screen, [
       financeParagraph('report-source-scope', `${category ?? ''} · ${scopeText(snapshot)}`),
-      ...sourceRows(session, snapshot, category), control('finance-close-report-scope', 'reports.returnReport', origin),
+      recordGroup('report-source-rows', sourceRows(session, snapshot, category)),
+      control('finance-close-report-scope', 'reports.returnReport', origin),
     ])
     else result = appendFinanceContent(result, [financeParagraph('report-source-scope', scopeText(snapshot)),
       control('finance-close-report-scope', 'reports.returnReport', origin)])
@@ -140,7 +148,9 @@ export const projectReportPages = (screen: MockScreen, id: string, session: Fina
       control('button_2126', 'reports.transactions', 'analysis_sources'), control('analysis-cancel', 'reports.cancel', 'analysis'))
     else body.push(sourceTable(result.snapshot.sources, result.snapshot.scope.currency), ...exclusions(result.snapshot),
       financeButton('button_2767', 'Back to analysis', 'analysis_chart'))
-    return replaceFinanceBody(screen, body)
+    return replaceFinanceBody(mapFinanceScreen(screen, node => node.component === 'heading' && node.props?.level === 1
+      ? { ...node, props: { ...node.props, text: id === 'analysis_chart' ? definition.name
+        : `${definition.name} · source entries` } } : node), body)
   }
   if (id === 'eur_cloud_transaction') {
     const movement = financeMovement(session, 'eur-cloud')

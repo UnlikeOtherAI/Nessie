@@ -187,6 +187,8 @@
     "invalidSplit": "{{name}} · {{amount}}: vynecháno; rozdělení do kategorií neodpovídá transakci.",
     "transfer": "{{name}} · {{amount}}: jistina převodu se nezahrnuje do příjmů a výdajů.",
     "adjustment": "{{name}} · {{amount}}: úprava zůstatku se nezahrnuje do příjmů a výdajů.",
-    "deletedSource": "{{name}} · {{amount}} · {{date}}: zdroj byl smazán; uložený výsledek zachovává původní částku."
+    "deletedSource": "{{name}} · {{amount}} · {{date}}: zdroj byl smazán; uložený výsledek zachovává původní částku.",
+    "partialTotals": "Součty zahrnují pouze záznamy s platným převodem měny. Před použitím přehledu zkontrolujte vynechané záznamy.",
+    "noConverted": "Pro tento výběr nejsou k dispozici žádné převedené částky."
   }
 }

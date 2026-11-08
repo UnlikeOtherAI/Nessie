@@ -22,7 +22,7 @@ export type FinanceReportSnapshot = {
   version: 1; scope: ReportQuery; basis: 'transaction-date-cash'; sourceMovementIds: string[]
   financialYear: { from: string; to: string }
   sources: ReportSource[]; exclusions: { movementId: string; reason: ReportExclusion }[]
-  totals: { incomeMinor: number; spendingMinor: number; differenceMinor: number }
+  totals: { incomeMinor: number; spendingMinor: number; differenceMinor: number; complete: boolean }
   categories: { category: string; spendingMinor: number; movementIds: string[] }[]
   activity: { date: string; count: number; movementIds: string[] }[]
   balances: { accountId: string; account: string; archived: boolean; currency: string; minor: number
@@ -126,7 +126,8 @@ export const selectFinanceReportSnapshot = (session: FinanceSession,
     sourceMovementIds: sources.map(item => item.movementId), sources,
     exclusions: sources.filter(item => item.exclusion).map(item => ({ movementId: item.movementId,
       reason: item.exclusion! })),
-    totals: { incomeMinor, spendingMinor, differenceMinor: incomeMinor - spendingMinor },
+    totals: { incomeMinor, spendingMinor, differenceMinor: incomeMinor - spendingMinor,
+      complete: !sources.some(item => item.exclusion && !['transfer', 'adjustment'].includes(item.exclusion)) },
     categories: [...categories.values()].sort((a, b) => b.spendingMinor - a.spendingMinor),
     activity: dates.map(date => { const ids = sources.filter(item => item.date === date).map(item => item.movementId)
       return { date, count: ids.length, movementIds: ids } }),
