@@ -17,8 +17,9 @@ import { EMPTY_FORM_ERRORS, toFormErrors } from '../facades/forms/form-errors'
 
 import { usePolicyRules, useCreatePolicyRule, useDeletePolicyRule, type PolicyRule } from '../facades/policy/hooks'
 
-const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'admin']
+const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'finance_draft', 'admin']
 const ACTIONS = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
+const DRAFT_ACTIONS = ['view', 'create', 'edit', 'revoke', 'admin']
 
 // A binding names a role; `*` is every role. The picker offers exactly the
 // roles a member can hold, so a rule can no longer be bound to a typo that
@@ -62,8 +63,9 @@ export const PolicyPage = () => {
   const resourceLabels: Record<string, string> = Object.fromEntries(
     RESOURCE_TYPES.map((resource) => [resource, t(`policy.resource.${resource}`)]),
   )
+  const availableActions = newResourceType === 'finance_draft' ? DRAFT_ACTIONS : ACTIONS
   const actionLabels: Record<string, string> = Object.fromEntries(
-    ACTIONS.map((action) => [action, t(`policy.action.${action}`)]),
+    [...new Set([...ACTIONS, ...DRAFT_ACTIONS])].map((action) => [action, t(`policy.action.${action}`)]),
   )
   const roleLabels: Record<string, string> = Object.fromEntries(
     ROLES.map((role) => [role, t(`policy.role.${role === '*' ? 'all' : role}`)]),
@@ -146,9 +148,15 @@ export const PolicyPage = () => {
           </Section>
         <Dialog dismissDisabled={createRule.isPending} onClose={() => setCreateOpen(false)} open={createOpen} title={t('policy.createTitle')}>
               <form className="grid gap-3" onSubmit={handleCreate}>
+                {newResourceType === 'finance_draft' ? <p className="text-sm text-[color:var(--tx2)]">
+                  {t('policy.financeDraftScope')}</p> : null}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <FormField error={createErrors.fieldErrors.resourceType} label={t('policy.resourceType')} required>
-                    <Select onChange={(e) => setNewResourceType(e.target.value)} value={newResourceType}>
+                    <Select onChange={(e) => {
+                      const resource = e.target.value
+                      setNewResourceType(resource)
+                      if (!(resource === 'finance_draft' ? DRAFT_ACTIONS : ACTIONS).includes(newAction)) setNewAction('view')
+                    }} value={newResourceType}>
                       {RESOURCE_TYPES.map((t) => (
                         <option key={t} value={t}>
                           {resourceLabels[t] ?? t}
@@ -158,7 +166,7 @@ export const PolicyPage = () => {
                   </FormField>
                   <FormField error={createErrors.fieldErrors.action} label={t('policy.actionLabel')} required>
                     <Select onChange={(e) => setNewAction(e.target.value)} value={newAction}>
-                      {ACTIONS.map((a) => (
+                      {availableActions.map((a) => (
                         <option key={a} value={a}>
                           {actionLabels[a] ?? a}
                         </option>

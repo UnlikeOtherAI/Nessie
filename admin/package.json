@@ -401,7 +401,10 @@
     "test:e2e:appearance": "node e2e/appearance/run.mjs",
     "test:e2e:appearance:live": "node e2e/appearance/live.mjs",
     "test:e2e:project-navigation-icons": "node e2e/appearance/project-icons.mjs",
-    "test:ui:crm-reference-picker": "node scripts/run-tests.mjs ui test/crm-reference-picker.test.tsx"
+    "test:ui:crm-reference-picker": "node scripts/run-tests.mjs ui test/crm-reference-picker.test.tsx",
+    "test:clients-finance-ui": "node scripts/run-tests.mjs unit test/clients-finance.test.ts test/site-agent-pilot.test.ts",
+    "test:ui:clients-finance": "node scripts/run-tests.mjs ui test/clients-finance-ui.test.tsx",
+    "test:e2e:clients-finance": "node e2e/clients-finance/run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

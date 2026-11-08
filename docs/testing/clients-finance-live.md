@@ -87,8 +87,8 @@ record host private, suppresses its ordinary profile intro and publishes a
 structural Client Finance title. Live Finance headers also use structural
 titles. ScreenHeader owns shared Help/Chat/native bars; FinanceHelpLayout
 supplies guidance. Protected CRM values are withheld from page observation
-until W11 disclosure parity. The coordinator owns structural Site Agent route
-templates; this change adds no agent Finance business tools.
+until W11 disclosure parity. Structural Site Agent route templates cover the live
+family without adding agent Finance business tools.
 
 No live selection enters authored MockNodes, JSON, mock runtime or mock
 assistant context. Leaving live retires its reads; returning re-resolves.
@@ -98,9 +98,9 @@ All live copy is translated in the seven existing finance catalogs.
 
 ## Focused verification source
 
-The coordinator owns package/Turbo/focused-guide registration. No new alias is
-claimed before that wiring lands. Proposed aliases: test:clients-finance-ui
-(render-free) and test:ui:clients-finance (local UI only). Export DATABASE_URL
+Registered package/Turbo gates are test:clients-finance-ui (render-free, including
+Site Agent route totality) and test:ui:clients-finance (local UI only). The local
+headless command is test:e2e:clients-finance. Export DATABASE_URL
 for package checks through Turbo, even though the browser helper has no DB calls.
 
 - admin/test/clients-finance.test.ts: exact cold links, forged scope/provider,
@@ -113,7 +113,7 @@ for package checks through Turbo, even though the browser helper has no DB calls
 From admin/, individual diagnostic runner entries are:
 node scripts/run-tests.mjs unit test/clients-finance.test.ts
 and node scripts/run-tests.mjs ui test/clients-finance-ui.test.tsx.
-Wrap them in the focused Turbo tasks before recording package evidence.
+Use the registered focused Turbo tasks when recording package evidence.
 Also run existing local headless test:e2e:crm-records, test:e2e:crm-profiles,
 test:e2e:crm-person and test:e2e:finance-mock commands on @nessie/admin.
 

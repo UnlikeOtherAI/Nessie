@@ -323,3 +323,9 @@ The worker had no callable ChatterBox registration/inbox tools and did not inven
 a native board identity. Coordination reports went directly to the assigned T3
 parent. All writes stayed inside the assigned worktree; no PR, merge, subagent,
 checkout cleanup or remote verification process was created by this worker.
+
+## Integration safeguards
+
+Unchanged CRM copies retain their historic observation only while the field still belongs to the same referenced party. Reassigning bill-to, payer or delivery contact requires accepting fields for that party again; an old copy cannot become evidence for a new customer. Receipt replay rechecks the current draft policy after lock waits and receipt assembly before returning the result. Focused regression coverage is in finance-drafts.test.ts; integrated package/database execution remains pending.
+
+The existing Access rules page now offers Finance drafts. These rules explicitly apply to the selected team and reuse the canonical role bindings and deny-overrides evaluator. View is required alongside Create, Edit or Revoke (draft deletion); Admin grants no implicit read/write authority. No default Finance grant is seeded. The effective-policy inventory includes Revoke. Verify create, revocation and cross-team isolation through that doorway before claiming draft delivery.

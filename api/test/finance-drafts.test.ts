@@ -49,6 +49,10 @@ test('accepted CRM fields require exact viewer values and revisions; unchanged h
   assert.throws(() => acceptFinanceDraftSources(changed, content, reads), { code: 'FINANCE_DRAFT_SOURCE_FIELD_DENIED' })
   resolved.client.displayName = 'New current name'; resolved.client.recordVersion = 'r2'
   assert.doesNotThrow(() => acceptFinanceDraftSources(structuredClone(content), content, reads))
+  const reassigned = structuredClone(content)
+  reassigned.billTo.reference = { ...ref, nativeRecordId: 'different-commercial-party' }
+  assert.throws(() => acceptFinanceDraftSources(reassigned, content, reads),
+    { code: 'FINANCE_DRAFT_SOURCE_FIELD_UNSUPPORTED' })
   assert.throws(() => acceptFinanceDraftSources(structuredClone(content), null, reads), { code: 'FINANCE_DRAFT_SOURCE_CHANGED' })
   const file = intent(); file.terms = { value: 'Thirty days', source: { kind: 'file', attachmentId: id, locator: 'page 1' } }
   assert.throws(() => acceptFinanceDraftSources(file, null, reads), { code: 'FINANCE_DRAFT_SOURCE_FILE_REQUIRED' })

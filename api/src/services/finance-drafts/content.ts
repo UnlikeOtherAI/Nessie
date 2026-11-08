@@ -41,14 +41,7 @@ export const acceptFinanceDraftSources = (content: FinanceDraftContent, previous
     if (field.source.kind === 'file' && !fileIds.has(field.source.attachmentId))
       draftFailure(400, 'FINANCE_DRAFT_SOURCE_FILE_REQUIRED')
     if (field.source.kind !== 'crm') continue
-    if (canonicalExecutorJson(prior.get(path) ?? null) === canonicalExecutorJson(field)) continue
     const source = field.source
-    const resolved = resolutions.get(financeDraftReferenceKey(source.reference))
-    if (!resolved || resolved.provenance.authorityVersion !== source.authorityVersion
-      || resolved.client.schemaVersion !== source.schemaVersion
-      || resolved.client.recordVersion !== source.recordVersion)
-      draftFailure(409, 'FINANCE_DRAFT_SOURCE_CHANGED')
-    const current = resolved!
     // Only party commercial names and the explicit delivery person's name/email/phone are CRM-copyable.
     const namePath = path === '/billTo/commercial/legalName' || path === '/payer/commercial/legalName'
       || path === '/deliveryContact/name'
@@ -58,6 +51,13 @@ export const acceptFinanceDraftSources = (content: FinanceDraftContent, previous
     if ((!namePath && !contactPath) || !expectedParty
       || financeDraftReferenceKey(expectedParty.reference) !== financeDraftReferenceKey(source.reference))
       draftFailure(400, 'FINANCE_DRAFT_SOURCE_FIELD_UNSUPPORTED')
+    if (canonicalExecutorJson(prior.get(path) ?? null) === canonicalExecutorJson(field)) continue
+    const resolved = resolutions.get(financeDraftReferenceKey(source.reference))
+    if (!resolved || resolved.provenance.authorityVersion !== source.authorityVersion
+      || resolved.client.schemaVersion !== source.schemaVersion
+      || resolved.client.recordVersion !== source.recordVersion)
+      draftFailure(409, 'FINANCE_DRAFT_SOURCE_CHANGED')
+    const current = resolved!
     const value = namePath && source.fieldKey === 'displayName' ? current.client.displayName
       : contactPath ? current.client.contactFields.find(candidate => candidate.key === source.fieldKey
         && candidate.type === (path.endsWith('/email') ? 'email' : 'phone'))?.value : undefined
