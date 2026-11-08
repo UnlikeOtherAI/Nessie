@@ -25,8 +25,15 @@ Apps → Xero → About owns Books ownership. Its Review ownership action checks
 the selected connection and actual provider books before showing the declaration.
 The existing Apps detail owns the single ScreenHeader, route-backed tabs and
 registry Back action. No additional page, navigation stack or Finance demo
-entry is created. Accounts remains the reconnect doorway. Access rules opens
-the existing /admin/advanced/access-rules surface.
+entry is created. Open Xero accounts selects the actual Accounts tab through
+AppDetailPage's existing route-backed tab callback; returning to About then offers Check again. An app with
+no connections offers its existing Connect tab instead. Access rules opens the
+existing /admin/advanced/access-rules surface for actual Nessie View/Admin denials.
+Missing/private connections, absent/rejected personal credentials, inactive or
+unselected accounts and Xero permission refusals offer Accounts, never Nessie
+policy repair. Unknown failures offer Check again without inventing a remedy.
+Native Finance does not require a Xero connection; this statement remains visible
+in the optional setup, including its refusal and empty states.
 
 The current platform super-admin Finance pilot gate and selected team are
 required before mounting books setup. A platform flag, organisation owner role,
@@ -45,12 +52,17 @@ resolveCredentialRef(). A private or foreign connection is not found; a shared
 OAuth connection needs this caller’s own user override. Books administration
 does not grant Apps access or permission to use another person’s sign-in.
 
-The UI names the exact selected team (name and stable ID), connection (its Apps
-scope label and ID), and actual Xero books (provider name and tenant ID).
+The UI presents the permitted selected Team, Xero books and Connection as labelled
+values. Connection includes its current server label and Apps scope label. The
+shared Identifiers disclosure retains complete team, provider-books and connection
+IDs on both the page and second confirmation. Same-name accessible teams open the
+disclosure initially. Same-name connections also include their complete IDs in the
+selector and open the disclosure initially; changing the exact
+selection discards the prior review and unchecked consent state.
 The concrete declaration checkbox starts unchecked and is never checked by
 rendering, a root agent or a worker. A second shared confirmation names the same
-facts. Only a live person may make a live declaration. Fixture declarations
-are synthetic evidence, not statements on a live person’s behalf.
+facts and the one-team-only restriction; its final action is Confirm ownership.
+Only a live person may make a live declaration. Fixture declarations are synthetic evidence, not statements on a live person’s behalf.
 
 Private source labels and controls use data-nessie-private, including dialog
 bodies rendered through portals. They remain excluded from page-assistant
@@ -277,3 +289,78 @@ The headless runner enters Books ownership through the actual Accounts → About
 The subsequent 20261108040002_finance_books_provider_fences migration is also required. It scopes locks/version changes to first-party Xero or retained Finance evidence and adds per-connection guards for provider activation and catalogue reassignment. The 31 new PostgreSQL cases passed in the 20b593abb5 run. See [the source and race handoff](../plans/2026-11-07-clients-finance/build-reviews/books-provider-fences.md) for Read Committed versus stronger snapshot behavior and nonblocking retry semantics.
 
 The browser fixture now mounts the actual Access rules page. An explicit synthetic organisation-admin scenario opens the existing Create rule dialog, selects Finance books, checks that only View/Admin are offered, reads the selected-team guidance and cancels without creating a grant. The ordinary member scenario keeps the page’s real administration refusal. This verifies the changed form and doorway only; it is not live grant management or a declaration on a person’s behalf.
+
+## V07/V08 source handoff and changed-state evidence plan
+
+This scoped UI revision is based on 04326aad9d217e0b3d147ddd325bed2319a2ab0a.
+It changes optional Xero review/recovery only. The global Apps overview and
+capability inventory contradiction S08 is outside this scope. Backend policy,
+credential custody, original mutation inputs/keys and retained receipts are not
+changed. No native Finance capability, financial effect or provider read is
+admitted by this source work.
+
+The shared AppFinanceBooksSource component renders the same permitted labels and
+complete identifiers in the page and confirmation, using KeyValueList and
+Disclosure. Consent starts unchecked. Save declaration only opens the required
+second confirmation. Cancel performs no ownership PUT; Confirm ownership retains
+the preparation ID, expected generation, immutable action key and literal consent.
+Opening Accounts or checking a refusal creates no replacement mutation. Protected
+source content and portal bodies retain data-nessie-private, the request-start
+lease and principal/team/visibility retirement boundary.
+
+All seven apps locale catalogues contain the revised consent, restriction,
+optional-native statement and repair text. No package, Turbo, shared gate, route
+framework or native-scope registration change is required. The existing local-only
+component gate discovers admin/test/finance-books-ui.test.tsx. Parent execution:
+export its exclusive DATABASE_URL, TZ=UTC and hosted test ring, then run
+pnpm exec turbo run test:ui:finance-books --filter=@nessie/admin --concurrency=1.
+Run the file alone through admin/scripts/run-tests.mjs ui as described in the
+testing standard as well; retain UI coverage outside CI. The parent also owns
+semantic typecheck, pnpm lint:translations and navigation gates.
+
+The existing local headless test:e2e:finance-books runner now checks:
+
+- Named source values and complete IDs revealed through Identifiers, with no
+  horizontal overflow at 1280×900 and 390×844.
+- Unchecked consent, no PUT before the separate Confirm ownership press, private
+  confirmation content, saved declaration and retained retirement flow.
+- Missing/private connection, missing/rejected sign-in, inactive connection,
+  missing books and provider refusal → actual Accounts panel and ?tab=accounts →
+  About → explicit Check again after synthetic repair. No Nessie Access rules
+  action appears for these provider/custody refusals.
+- Actual Nessie View/Admin denial retains Access rules. Existing policy navigation
+  and form checks remain checks, without screenshots of that unchanged surface.
+- Two connections with the same permitted labels remain selectable by exact full
+  IDs. Selecting the other connection discards previous consent; its new review
+  starts unchecked and makes no ownership PUT.
+
+Capture matching Before from the actual base revision and After from the final
+integrated implementation, with the same fixture, theme and viewport. The changed
+Xero About states are ready, Identifiers open, review unchecked, declaration
+confirmation, configured, retired, View/Admin denied, private connection, missing
+sign-in, provider denied and expired review. Rejected/inactive/missing-books/
+unauthorized refusals exercise the same Accounts repair pattern and are checked
+without redundant screenshots.
+The homonyms fixture is a new synthetic state; its Before cell must state that
+there is no equivalent fixture at the base unless the parent independently
+prepares a matching base-only synthetic input. All image files and manifests stay
+outside Git. Embed only materially distinct changed state pairs in the final PR;
+Accounts and Access rules are unchanged journey steps, not screenshot subjects.
+Set FINANCE_BOOKS_SHOTS_DIR to the parent's external durable directory. The runner
+records the exercised revision, host, completion, failures and states, including
+failed runs.
+
+These component/headless cases are authored, not executed by this worker. No
+package/Turbo suite, install, build, generation, database, server, browser, PDF,
+native, SSH or Maxis job ran in this tranche. The parent owns reserved integrated
+verification and independent image review. Source checks cannot complete V07/V08
+or the central acceptance register.
+
+Bounded source verification for this revision on Minis: TypeScript 5.9.3 parsed
+all seven changed/new TS/TSX/MJS files; exact worktree ESLint rules passed with no
+errors or warnings using existing read-only shared tool modules and no cache.
+The direct source checker node scripts/lint-translations.mjs passed for all seven
+locales; their 45 books keys and interpolation tokens also match. Normal admin
+test discovery selects the component file as UI and excludes it from unit CI.
+No authored test file was executed by those source/discovery checks. Git diff
+whitespace and the under-500-line code limit were checked before commit.

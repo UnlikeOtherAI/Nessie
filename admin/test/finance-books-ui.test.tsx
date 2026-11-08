@@ -9,16 +9,18 @@ import { ApiClientProvider } from '@nessie/client-core'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { AppFinanceBooks } from '../src/components/features/apps/AppFinanceBooks'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
-import { makeBooksUiFixture } from '../e2e/finance-books/data'
+import { BOOKS_CONNECTION_ALT, BOOKS_ID_ALT, makeBooksUiFixture } from '../e2e/finance-books/data'
 import { appKeys } from '../src/facades/apps/keys'
 import { projectCachedRead } from '../src/providers/read-cache-policy'
 import { initializeLocalization } from '../src/i18n/i18n'
 
 const mount = async (mode = 'ready') => {
-  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/apps/xero' })
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/apps/xero',
+    pretendToBeVisual: true })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
-    HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true })) {
+    HTMLElement: dom.window.HTMLElement, getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+    IS_REACT_ACT_ENVIRONMENT: true })) {
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
@@ -26,14 +28,18 @@ const mount = async (mode = 'ready') => {
   Object.defineProperty(dom.window.document, 'visibilityState', { configurable: true, get: () => visibility })
   await initializeLocalization()
   const data = makeBooksUiFixture(mode)
-  const queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const opened: string[] = []
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity },
+    mutations: { gcTime: Infinity } } })
   const root = createRoot(dom.window.document.getElementById('root')!)
   const render = async (me = data.me) => {
     activateTeamContent({ apiOrigin: 'http://localhost:5455', userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     await act(async () => root.render(h(QueryClientProvider, { client: queries },
       h(AuthSessionContext.Provider, { value: { me } as AuthSessionContextValue },
-        h(ApiClientProvider, { client: data.client }, h(MemoryRouter, null, h(AppFinanceBooks, { app: data.app })))))))
+        h(ApiClientProvider, { client: data.client }, h(MemoryRouter, null, h(AppFinanceBooks, {
+          app: data.app, onOpenAccounts: () => opened.push('accounts'),
+          onOpenConnect: () => opened.push('connect') })))))))
   }
   const flush = async () => act(async () => { await new Promise(done => setTimeout(done, 0)) })
   const waitFor = async (predicate: () => boolean) => {
@@ -45,7 +51,7 @@ const mount = async (mode = 'ready') => {
     const button = Array.from(dom.window.document.querySelectorAll('button')).find(b => b.textContent === label)
     assert.ok(button, 'missing button ' + label); button.click()
   })
-  return { ...data, dom, render, flush, waitFor, text, click,
+  return { ...data, opened, dom, render, flush, waitFor, text, click,
     hide: async () => act(async () => {
       visibility = 'hidden'; dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'))
     }),
@@ -64,9 +70,14 @@ test('Xero setup names exact source, isolates protected metadata and starts with
     await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
     assert.ok(ui.dom.window.document.querySelector('[data-testid="finance-books-setup"][data-nessie-private]'))
     assert.ok(ui.text().includes(ui.me.context.teamId)); assert.ok(ui.text().includes(ui.setup.books.id))
-    assert.ok(ui.text().includes('Invoice reads, amounts, forecasts'))
+    assert.ok(ui.text().includes('Native Finance does not require a Xero connection.'))
     assert.equal(projectCachedRead(appKeys.books('original', ui.setup.connection.id, true), ui.setup), undefined)
     assert.equal(ui.state.calls.filter(c => c.method !== 'GET').length, 0, 'render never declares ownership')
+    const identifiers = ui.dom.window.document.querySelector('details')!
+    assert.equal(identifiers.open, false)
+    assert.ok(identifiers.textContent?.includes(ui.setup.books.id))
+    assert.ok(identifiers.textContent?.includes(ui.me.context.teamId))
+    assert.equal(ui.dom.window.document.querySelector('select option')?.textContent, 'This team')
     await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input[type=checkbox]')))
     const checkbox = ui.dom.window.document.querySelector<HTMLInputElement>('input[type=checkbox]')!
     assert.equal(checkbox.checked, false)
@@ -141,3 +152,146 @@ for (const phase of ['read', 'prepare'] as const) {
     } finally { ui.releaseRead(); ui.releasePrepare(); await ui.close(); Date.now = realNow }
   })
 }
+
+const checkConsent = async (ui: Awaited<ReturnType<typeof mount>>) => {
+  const checkbox = ui.dom.window.document.querySelector<HTMLInputElement>('input[type=checkbox]')!
+  assert.ok(checkbox)
+  await act(async () => checkbox.click())
+  await ui.click('Save declaration')
+  await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('[role=dialog]')))
+}
+test('named source review still requires unchecked consent and a separate private confirmation', async () => {
+  const ui = await mount()
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+    await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input')))
+    await checkConsent(ui)
+    const dialog = ui.dom.window.document.querySelector('[role=dialog]')!
+    assert.ok(dialog.textContent?.includes('Confirm team ownership of these Xero books'))
+    assert.ok(dialog.textContent?.includes('Synthetic team'))
+    assert.ok(dialog.textContent?.includes('Synthetic studio books'))
+    assert.ok(dialog.querySelector('[data-nessie-private]'))
+    assert.ok(dialog.querySelector('details')?.textContent?.includes(ui.setup.connection.id))
+    assert.ok(dialog.textContent?.includes('Only one Nessie team can link to these Xero books in this installation.'))
+    assert.equal(ui.state.calls.filter(call => call.method === 'PUT').length, 0)
+    await act(async () => {
+      const cancel = Array.from(dialog.querySelectorAll('button')).find(button => button.textContent === 'Cancel')!
+      cancel.click()
+    })
+    await ui.waitFor(() => !ui.dom.window.document.querySelector('[role=dialog]'))
+    assert.equal(ui.state.calls.filter(call => call.method === 'PUT').length, 0)
+    await ui.click('Save declaration')
+    await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('[role=dialog]')))
+    await ui.click('Confirm ownership')
+    await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    const writes = ui.state.calls.filter(call => call.method === 'PUT')
+    assert.equal(writes.length, 1)
+    assert.deepEqual(writes[0]!.body, { contractVersion: 1,
+      key: (writes[0]!.body as { key: string }).key, preparationId: ui.setup.books.id,
+      expectedGenerationId: null, exclusiveSalesOwnership: true })
+    assert.match((writes[0]!.body as { key: string }).key, /^[0-9a-f-]{36}$/)
+  } finally { await ui.close() }
+})
+for (const mode of ['private', 'missing', 'rejected', 'providerDenied', 'inactive', 'noBooks', 'unauthorized'])
+  test(mode + ' offers Accounts before Check again and no Nessie policy repair', async () => {
+    const ui = await mount(mode)
+    try {
+      await ui.render(); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('[role=alert]')))
+      const actions = Array.from(ui.dom.window.document.querySelectorAll('[role=alert] button')).map(b => b.textContent)
+      assert.deepEqual(actions, ['Open Xero accounts', 'Check again'])
+      assert.equal(ui.text().includes('Synthetic studio books'), false)
+      await ui.click('Open Xero accounts'); assert.deepEqual(ui.opened, ['accounts'])
+      assert.equal(ui.state.calls.filter(call => call.method !== 'GET').length, 0)
+      ui.state.mode = 'ready'; await ui.click('Check again')
+      await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+      assert.equal(ui.dom.window.document.querySelector('input[type=checkbox]'), null)
+      assert.equal(ui.state.calls.filter(call => call.method !== 'GET').length, 0)
+    } finally { await ui.close() }
+  })
+for (const mode of ['viewDenied', 'adminDenied'])
+  test(mode + ' keeps Access rules for actual Nessie policy denial', async () => {
+    const ui = await mount(mode)
+    try {
+      await ui.render(); await ui.waitFor(() => ui.text().includes('Access rules'))
+      assert.ok(Array.from(ui.dom.window.document.querySelectorAll('button')).some(b => b.textContent === 'Access rules'))
+      assert.equal(ui.text().includes('Open Xero accounts'), false)
+    } finally { await ui.close() }
+  })
+test('same-name connections expose full IDs and changing selection discards prior consent', async () => {
+  const ui = await mount('homonyms')
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+    assert.equal(ui.dom.window.document.querySelector('details')?.open, true)
+    const options = Array.from(ui.dom.window.document.querySelectorAll('select option'))
+    assert.ok(options[0]!.textContent?.includes(ui.setup.connection.id))
+    assert.ok(options[1]!.textContent?.includes(BOOKS_CONNECTION_ALT))
+    await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input')))
+    await act(async () => ui.dom.window.document.querySelector<HTMLInputElement>('input')!.click())
+    await act(async () => {
+      const select = ui.dom.window.document.querySelector('select')!
+      select.value = BOOKS_CONNECTION_ALT; select.dispatchEvent(new ui.dom.window.Event('change', { bubbles: true }))
+    })
+    await ui.waitFor(() => ui.state.calls.some(call => call.path.endsWith(BOOKS_CONNECTION_ALT)))
+    await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('details')))
+    assert.equal(ui.dom.window.document.querySelector('details')?.open, true)
+    assert.ok(ui.dom.window.document.querySelector('details')?.textContent?.includes(BOOKS_ID_ALT))
+    assert.equal(ui.dom.window.document.querySelector('input'), null)
+    await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input')))
+    assert.equal(ui.dom.window.document.querySelector<HTMLInputElement>('input')!.checked, false)
+    const attempt = ui.state.calls.filter(call => call.path.endsWith('/prepare')).at(-1)!
+    assert.ok(attempt.path.includes(BOOKS_CONNECTION_ALT))
+    assert.equal(ui.state.calls.filter(call => call.method === 'PUT').length, 0)
+  } finally { await ui.close() }
+})
+test('provider refusal after confirmation retains the exact failed attempt and requires explicit recovery', async () => {
+  const ui = await mount()
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+    await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input')))
+    await checkConsent(ui)
+    ui.state.mode = 'providerDenied'; await ui.click('Confirm ownership')
+    await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('[role=alert]')))
+    const failed = structuredClone(ui.state.calls.find(call => call.method === 'PUT')!)
+    assert.ok(failed.body)
+    assert.equal(ui.text().includes('Synthetic studio books'), false)
+    assert.equal(ui.dom.window.document.querySelector('[role=dialog]'), null)
+    await ui.click('Open Xero accounts'); assert.deepEqual(ui.opened, ['accounts'])
+    ui.state.mode = 'ready'; await ui.click('Check again')
+    await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+    assert.deepEqual(ui.state.calls.filter(call => call.method === 'PUT'), [failed])
+    assert.equal(ui.dom.window.document.querySelector('input'), null)
+    assert.equal(ui.state.calls.filter(call => call.path.endsWith('/prepare')).length, 1)
+  } finally { await ui.close() }
+})
+test('an app without connections uses the existing Connect doorway without a books request', async () => {
+  const ui = await mount()
+  try {
+    ui.app.connections = []; ui.app.connectionCount = 0
+    await ui.render()
+    await ui.click('Connect'); assert.deepEqual(ui.opened, ['connect'])
+    assert.equal(ui.state.calls.some(call => call.path.includes('/api/finance/')), false)
+    assert.ok(ui.text().includes('Native Finance does not require a Xero connection.'))
+  } finally { await ui.close() }
+})
+
+test('a same-name accessible team keeps the selected team ID visible in its disclosure', async () => {
+  const ui = await mount('teamHomonyms')
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+    const identifiers = ui.dom.window.document.querySelector('details')!
+    assert.equal(identifiers.open, true)
+    assert.ok(identifiers.textContent?.includes(ui.me.context.teamId))
+    assert.equal(ui.state.calls.filter(call => call.method !== 'GET').length, 0)
+  } finally { await ui.close() }
+})
+test('hiding the ownership confirmation removes private source values and prevents a mutation', async () => {
+  const ui = await mount()
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
+    await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input')))
+    await checkConsent(ui); await ui.hide(); await ui.flush()
+    assert.equal(ui.dom.window.document.querySelector('[role=dialog]'), null)
+    assert.equal(ui.text().includes('Synthetic studio books'), false)
+    assert.equal(ui.state.calls.filter(call => call.method === 'PUT').length, 0)
+  } finally { await ui.close() }
+})
