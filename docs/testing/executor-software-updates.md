@@ -94,8 +94,8 @@ The managed CLI now passes under the same ordinary desktop token, including
 after a normal SCM service restart. Runtime admission has a separate fixed
 local pipe; pairing-control permissions and signed kernel custody proofs remain
 enforced. Native checks passed 39 common, 31 native, five integration and 58
-service tests; all four public CI checks passed on that source. The app GUI,
-computer reconnect and machine-restart upgrade journeys are still unverified.
+service tests; all four public CI checks passed on that source. The app update controls and machine-restart upgrade journeys are still
+unverified; the later manual app reconnect check is recorded below.
 The typed Windows CLI doorway remains on the separate feature branch.
 No candidate in this run is published, and none establishes A-to-B acceptance.
 
@@ -116,8 +116,17 @@ channel-upload recovery source tests. GitHub release immutability is enabled;
 no new immutable package release or catalog has been published. The original
 Opus screenshot review failed before reviewing images because of its weekly
 provider limit. The user authorized a Codex replacement; the same screenshot
-pairs remain available for that review. No installed A-to-B journey has passed, and the
-update system is not complete. Ubuntu umac is excluded at the user’s request.
+pairs remain available for that review. No installed A-to-B journey has passed,
+and the update system is not complete. Ubuntu umac is excluded at the user’s request.
+
+## Displayed date verification
+
+The installed acceptance must compare every displayed update, observation and
+last-seen time with its recorded event, including UTC conversion, browser locale,
+relative-time boundaries and recovery after a restart. A fresh screenshot alone
+is not date evidence. At 06:00 UTC on 8 November, Maxis, Dictator and the live
+Kelpie page agreed within the read latency; the browser uses Europe/London.
+Event-to-label comparisons and reminder-day boundaries remain pending.
 
 ## Computer detail browser journey
 
