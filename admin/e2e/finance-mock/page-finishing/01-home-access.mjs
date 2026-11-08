@@ -190,6 +190,32 @@ try {
         await current.close()
       }
       await sweep.close()
+      const shared = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+      const host = await shared.newPage(); active = host
+      host.on('pageerror', error => errors.push(String(error)))
+      host.on('request', request => { if (request.url().includes('/api/')) requests.push(request.url()) })
+      await host.goto(`${ADMIN_URL}/e2e/finance-mock/index.html?screen=overview&assistant=1`,
+        { waitUntil: 'domcontentloaded', timeout: 180000 })
+      await host.waitForFunction(() => window.__financeNativeTools?.has('nessie_site_agent.page_inspect'))
+      const inspect = () => host.evaluate(async () => window.__financeNativeTools.get('nessie_site_agent.page_inspect')
+        .execute({ limit: 100 }, { signal: new AbortController().signal }))
+      const inventory = await inspect(); assert.equal(inventory.status, 'observed')
+      for (const label of ['Needs review', 'To reconcile', 'Due from customers', 'Due to suppliers']) {
+        assert.ok(inventory.value.controls.some(control => control.name.startsWith(label)), `Advertised ${label}`)
+      }
+      await host.getByRole('button', { name: 'Assistant', exact: true }).click()
+      await host.locator('[data-testid="help-rail"]:visible').waitFor()
+      await host.evaluate(() => window.__fixtureHistoryBack())
+      await host.getByRole('button', { name: 'Change overview', exact: true }).click()
+      await host.getByRole('dialog').waitFor()
+      const compact = await inspect(); assert.equal(compact.status, 'observed')
+      assert.ok(compact.value.controls.some(control => control.name === 'Account balances'))
+      assert.equal(await host.locator('.finance-metrics').getByRole('button').count(), 0, 'Background is inert to accessible controls')
+      await host.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await host.getByRole('dialog').waitFor({ state: 'hidden' })
+      flows.push({ name: 'Existing shared Help and WebMCP advertise metrics and active compact-task controls', width,
+        overviewControls: inventory.value.controls.length, taskControls: compact.value.controls.length })
+      await shared.close()
     }
   }
   assert.deepEqual(errors, []); assert.deepEqual(requests, [])
