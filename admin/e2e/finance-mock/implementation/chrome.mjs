@@ -70,11 +70,13 @@ try {
       return next
     }
     let page = await newPage()
-    const screen = id => page.locator(`[data-finance-screen="${id}"]`)
+    const screen = id => page.locator(`[data-finance-screen="${id}"]`
+      + ':not([inert] *):not([hidden] *):not([aria-hidden="true"] *)')
     const wait = async id => {
       await screen(id).waitFor()
       await screen(id).getByRole('heading', { level: 1 }).waitFor()
-      await page.locator('nav[aria-label="Finance"]').first().waitFor({ state: 'attached', timeout: 120000 })
+      await page.locator('aside nav:has([data-menu-item="row"])').first()
+        .waitFor({ state: 'attached', timeout: 120000 })
       await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: 15000 })
       await page.evaluate(() => Promise.all([...document.images].map(image => Promise.race([
         image.decode().catch(() => undefined), new Promise((_, reject) => setTimeout(() => reject(
@@ -245,6 +247,20 @@ try {
       await screen('account_locale').getByRole('button', { name: nextCommon.cancel, exact: true }).click()
       await wait('reporting_preferences')
       receipts.push({ width, flow: `language ${locale}: shared i18n, saved preference, reopen and cancel` })
+    }
+    await start('reporting_preferences', `&retained=${width === 390 ? '1' : 'split'}`)
+    for (const leave of ['Cancel', 'Back']) {
+      await screen('reporting_preferences').getByRole('button', { name: 'Open account language', exact: true }).click()
+      await wait('account_locale')
+      await screen('account_locale').getByRole('combobox').selectOption('cs')
+      await screen('account_locale').getByRole('button', { name: leave === 'Back' ? /Back/ : 'Cancel' }).first().click()
+      await wait('reporting_preferences')
+      await screen('reporting_preferences').getByRole('button', { name: 'Open account language', exact: true }).click()
+      await wait('account_locale')
+      assert.equal(await screen('account_locale').getByRole('combobox').inputValue(), 'en-GB')
+      await screen('account_locale').getByRole('button', { name: 'Cancel', exact: true }).click()
+      await wait('reporting_preferences')
+      receipts.push({ width, flow: `retained navigation: language ${leave} discards the edit before ordinary reopen` })
     }
     await screen('reporting_preferences').getByRole('button', { name: 'Open account language', exact: true }).click()
     await wait('account_locale')
