@@ -51,7 +51,11 @@
     "cancelPaid": "Fakturu s přiřazenými platbami nelze zrušit. Zkontrolujte platby nebo připravte dobropis.",
     "delivery": "Zadejte předmět a zprávu.",
     "analysisInvalid": "Zadejte název, platná data ve správném pořadí a podporované možnosti analýzy.",
-    "scheduleWeekdays": "Vyberte alespoň jeden den v týdnu."
+    "scheduleWeekdays": "Vyberte alespoň jeden den v týdnu.",
+    "retailCurrency": "Vyberte GBP, EUR nebo CZK.",
+    "retailAccount": "Zadejte název účtu, podporovanou měnu a platný počáteční zůstatek.",
+    "retailFile": "Vyberte jeden platný soubor PDF, PNG nebo JPEG do 25 MiB.",
+    "retailChecking": "Počkejte na kontrolu vybraného souboru."
   },
   "list": {
     "records": "Záznamy",
@@ -226,5 +230,41 @@
       "same": "{{name}}: kategorie již odpovídá; beze změny."
     },
     "editSelected": "Zkontrolovat vybrané záznamy"
+  },
+  "home": {
+    "attention": "Vyžaduje pozornost",
+    "income": "Příjmy a výdaje",
+    "categories": "Výdaje podle kategorie",
+    "balances": "Zůstatky účtů",
+    "difference": "Rozdíl",
+    "activity": "Kalendář a aktivita",
+    "openReport": "Otevřít přehled",
+    "reviewRates": "Doplnit chybějící kurzy",
+    "changeOverview": "Upravit úvodní přehled",
+    "openRetail": "Pokračovat do Retail",
+    "switchEdits": "Před přechodem do Retail uložte nebo zahoďte změny v {{name}}.",
+    "discardSwitch": "Zahodit změny a přejít do Retail",
+    "saveSwitch": "Uložit a přejít do Retail",
+    "unsaved": "Změny v {{name}} nejsou uložené. Zkontrolujte je a zkuste to znovu.",
+    "retrySave": "Zkusit uložit znovu",
+    "noRecovery": "Není tu rozpracovaná úprava k obnovení.",
+    "openReceipts": "Otevřít doklady",
+    "openAccounts": "Otevřít účty",
+    "addAccount": "Přidat účet",
+    "addReceipt": "Přidat doklad",
+    "editCurrency": "Změnit měnu přehledů",
+    "retailCurrency": "Měna přehledů Retail: {{currency}}. Původní měny zůstávají zachované.",
+    "openingOnly": "Počáteční zůstatek. Nebyla přidána žádná peněžní transakce.",
+    "retailCaptureHelp": "Vyberte pro Retail jeden originál ve formátu PDF, PNG nebo JPEG.",
+    "chooseOriginal": "Vybrat originál",
+    "reviewReceipt": "Zkontrolovat doklad",
+    "retailReviewHelp": "Prohlédněte originál a zadejte jeho údaje. Žádné údaje nebyly automaticky rozpoznány.",
+    "markReady": "Označit doklad jako zkontrolovaný",
+    "receiptNoCash": "Originál je zachován. Kontrolou dokladu nevzniká peněžní transakce.",
+    "supplier": "Dodavatel",
+    "date": "Datum",
+    "total": "Celkem v původní měně",
+    "currency": "Původní měna",
+    "category": "Kategorie"
   }
 }

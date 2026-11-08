@@ -6,6 +6,7 @@ import { initialReceiptDomain, type ReceiptDomain } from './receipt-model'
 import { initialBusinessRecords, businessSeedMovements, type BusinessRecords } from './business-model'
 import { initialLedgerRecords, seededFinanceMovements, type LedgerRecords } from './ledger-model'
 import { initialFinanceCollections, type FinanceCollections } from './collection-model'
+import { initialHomeRecords, type HomeRecords } from './home-model'
 
 export type FinanceCategory = {
   id: string; name: string; kind: string; parent: string; archived: boolean; replacementId?: string
@@ -21,6 +22,7 @@ export type FinanceMovement = {
 }
 export type FinanceRate = { from: string; to: string; date: string; rate: string; source: string }
 export type FinanceRecords = {
+  home: HomeRecords
   reports: ReportRecords
   collections: FinanceCollections
   receipts: ReceiptDomain
@@ -39,6 +41,7 @@ export type FinanceCommand = { screen: string; nodeId?: string; actions: MockAct
 
 export const initialFinanceRecords = (): FinanceRecords => {
   const records: FinanceRecords = {
+  home: initialHomeRecords(),
   reports: initialReportRecords(), receipts: initialReceiptDomain(), categories: initialFinanceCategories(),
   collections: initialFinanceCollections(),
   movements: Object.fromEntries(Object.entries(businessSeedMovements())

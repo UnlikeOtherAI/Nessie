@@ -51,7 +51,11 @@
     "cancelPaid": "An invoice with allocated payments cannot be cancelled. Review its payments or prepare a credit.",
     "delivery": "Enter a subject and a message.",
     "analysisInvalid": "Enter a name, valid dates in order and supported analysis choices.",
-    "scheduleWeekdays": "Choose at least one weekday."
+    "scheduleWeekdays": "Choose at least one weekday.",
+    "retailCurrency": "Choose GBP, EUR or CZK.",
+    "retailAccount": "Enter an account name, supported currency and valid opening amount.",
+    "retailFile": "Choose one valid PDF, PNG or JPEG file, up to 25 MiB.",
+    "retailChecking": "Wait for the selected file to be checked."
   },
   "list": {
     "records": "Records",
@@ -226,5 +230,41 @@
       "same": "{{name}}: category already matches; unchanged."
     },
     "editSelected": "Review selected records"
+  },
+  "home": {
+    "attention": "Needs your attention",
+    "income": "Income and spending",
+    "categories": "Spending by category",
+    "balances": "Account balances",
+    "difference": "Difference",
+    "activity": "Calendar and activity",
+    "openReport": "Open report",
+    "reviewRates": "Review missing rates",
+    "changeOverview": "Change overview",
+    "openRetail": "Continue to Retail",
+    "switchEdits": "Save or discard changes to {{name}} before continuing to Retail.",
+    "discardSwitch": "Discard and continue to Retail",
+    "saveSwitch": "Save and continue to Retail",
+    "unsaved": "Changes to {{name}} have not been saved. Review them and try again.",
+    "retrySave": "Retry saving",
+    "noRecovery": "There is no pending editor to recover.",
+    "openReceipts": "Open receipts",
+    "openAccounts": "Open accounts",
+    "addAccount": "Add account",
+    "addReceipt": "Add receipt",
+    "editCurrency": "Change reporting currency",
+    "retailCurrency": "Retail reporting currency: {{currency}}. Original currencies are retained.",
+    "openingOnly": "Opening balance. No cash transaction has been added.",
+    "retailCaptureHelp": "Choose one PDF, PNG or JPEG original for Retail.",
+    "chooseOriginal": "Choose original",
+    "reviewReceipt": "Review receipt",
+    "retailReviewHelp": "Inspect the original and enter its details. Nothing has been extracted automatically.",
+    "markReady": "Mark receipt ready",
+    "receiptNoCash": "The original is retained. Reviewing a receipt does not create a cash transaction.",
+    "supplier": "Supplier",
+    "date": "Date",
+    "total": "Total in original currency",
+    "currency": "Original currency",
+    "category": "Category"
   }
 }

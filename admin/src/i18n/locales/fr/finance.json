@@ -51,7 +51,11 @@
     "cancelPaid": "Une facture avec des paiements affectés ne peut pas être annulée. Vérifiez ses paiements ou préparez un avoir.",
     "delivery": "Saisissez un objet et un message.",
     "analysisInvalid": "Saisissez un nom, des dates valides dans l’ordre et des options d’analyse prises en charge.",
-    "scheduleWeekdays": "Choisissez au moins un jour de la semaine."
+    "scheduleWeekdays": "Choisissez au moins un jour de la semaine.",
+    "retailCurrency": "Choisissez GBP, EUR ou CZK.",
+    "retailAccount": "Saisissez un nom de compte, une devise prise en charge et un solde initial valide.",
+    "retailFile": "Choisissez un fichier PDF, PNG ou JPEG valide de 25 Mio maximum.",
+    "retailChecking": "Attendez la fin de la vérification du fichier sélectionné."
   },
   "list": {
     "records": "Enregistrements",
@@ -226,5 +230,41 @@
       "same": "{{name}} : la catégorie correspond déjà ; inchangé."
     },
     "editSelected": "Vérifier les enregistrements sélectionnés"
+  },
+  "home": {
+    "attention": "À vérifier",
+    "income": "Recettes et dépenses",
+    "categories": "Dépenses par catégorie",
+    "balances": "Soldes des comptes",
+    "difference": "Différence",
+    "activity": "Calendrier et activité",
+    "openReport": "Ouvrir le rapport",
+    "reviewRates": "Vérifier les taux manquants",
+    "changeOverview": "Personnaliser la vue générale",
+    "openRetail": "Continuer vers Retail",
+    "switchEdits": "Enregistrez ou abandonnez les modifications de {{name}} avant de passer à Retail.",
+    "discardSwitch": "Abandonner et continuer vers Retail",
+    "saveSwitch": "Enregistrer et continuer vers Retail",
+    "unsaved": "Les modifications de {{name}} ne sont pas enregistrées. Vérifiez-les et réessayez.",
+    "retrySave": "Réessayer d’enregistrer",
+    "noRecovery": "Aucune modification en cours à récupérer.",
+    "openReceipts": "Ouvrir les justificatifs",
+    "openAccounts": "Ouvrir les comptes",
+    "addAccount": "Ajouter un compte",
+    "addReceipt": "Ajouter un justificatif",
+    "editCurrency": "Modifier la devise des rapports",
+    "retailCurrency": "Devise des rapports Retail : {{currency}}. Les devises d’origine sont conservées.",
+    "openingOnly": "Solde initial. Aucun mouvement de trésorerie n’a été ajouté.",
+    "retailCaptureHelp": "Choisissez un original PDF, PNG ou JPEG pour Retail.",
+    "chooseOriginal": "Choisir l’original",
+    "reviewReceipt": "Vérifier le justificatif",
+    "retailReviewHelp": "Consultez l’original et saisissez ses informations. Aucune extraction automatique n’a été effectuée.",
+    "markReady": "Marquer le justificatif comme vérifié",
+    "receiptNoCash": "L’original est conservé. Vérifier un justificatif ne crée pas de mouvement de trésorerie.",
+    "supplier": "Fournisseur",
+    "date": "Date",
+    "total": "Total dans la devise d’origine",
+    "currency": "Devise d’origine",
+    "category": "Catégorie"
   }
 }

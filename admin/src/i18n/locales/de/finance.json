@@ -51,7 +51,11 @@
     "cancelPaid": "Eine Rechnung mit zugeordneten Zahlungen kann nicht storniert werden. Prüfen Sie die Zahlungen oder erstellen Sie eine Gutschrift.",
     "delivery": "Geben Sie einen Betreff und eine Nachricht ein.",
     "analysisInvalid": "Geben Sie einen Namen, gültige Daten in der richtigen Reihenfolge und unterstützte Analyseoptionen ein.",
-    "scheduleWeekdays": "Wählen Sie mindestens einen Wochentag aus."
+    "scheduleWeekdays": "Wählen Sie mindestens einen Wochentag aus.",
+    "retailCurrency": "GBP, EUR oder CZK auswählen.",
+    "retailAccount": "Kontonamen, unterstützte Währung und gültigen Anfangssaldo eingeben.",
+    "retailFile": "Eine gültige PDF-, PNG- oder JPEG-Datei bis 25 MiB auswählen.",
+    "retailChecking": "Warten, bis die ausgewählte Datei geprüft wurde."
   },
   "list": {
     "records": "Einträge",
@@ -226,5 +230,41 @@
       "same": "{{name}}: Kategorie stimmt bereits überein; unverändert."
     },
     "editSelected": "Ausgewählte Einträge prüfen"
+  },
+  "home": {
+    "attention": "Erfordert Aufmerksamkeit",
+    "income": "Einnahmen und Ausgaben",
+    "categories": "Ausgaben nach Kategorie",
+    "balances": "Kontostände",
+    "difference": "Differenz",
+    "activity": "Kalender und Aktivität",
+    "openReport": "Bericht öffnen",
+    "reviewRates": "Fehlende Kurse prüfen",
+    "changeOverview": "Übersicht anpassen",
+    "openRetail": "Weiter zu Retail",
+    "switchEdits": "Änderungen an {{name}} vor dem Wechsel zu Retail speichern oder verwerfen.",
+    "discardSwitch": "Verwerfen und weiter zu Retail",
+    "saveSwitch": "Speichern und weiter zu Retail",
+    "unsaved": "Änderungen an {{name}} sind nicht gespeichert. Prüfen und erneut versuchen.",
+    "retrySave": "Erneut speichern",
+    "noRecovery": "Es gibt keine ausstehende Bearbeitung.",
+    "openReceipts": "Belege öffnen",
+    "openAccounts": "Konten öffnen",
+    "addAccount": "Konto hinzufügen",
+    "addReceipt": "Beleg hinzufügen",
+    "editCurrency": "Berichtswährung ändern",
+    "retailCurrency": "Berichtswährung für Retail: {{currency}}. Originalwährungen bleiben erhalten.",
+    "openingOnly": "Anfangssaldo. Es wurde keine Geldbewegung hinzugefügt.",
+    "retailCaptureHelp": "Ein PDF-, PNG- oder JPEG-Original für Retail auswählen.",
+    "chooseOriginal": "Original auswählen",
+    "reviewReceipt": "Beleg prüfen",
+    "retailReviewHelp": "Original ansehen und Angaben eingeben. Es wurden keine Daten automatisch ausgelesen.",
+    "markReady": "Beleg als geprüft markieren",
+    "receiptNoCash": "Das Original bleibt erhalten. Die Belegprüfung erzeugt keine Geldbewegung.",
+    "supplier": "Lieferant",
+    "date": "Datum",
+    "total": "Gesamtbetrag in Originalwährung",
+    "currency": "Originalwährung",
+    "category": "Kategorie"
   }
 }
