@@ -63,3 +63,11 @@ Before runtime use, root must integrate:
 All authored package/DB cases remain pending parent Turbo/DB execution. These internal APIs do not complete any of the central 117 acceptance cases.
 
 Parent wiring adds the five Prisma resource enum values through a separate unapplied SQL candidate, plus test:finance-native-access and the focused catalog entry. It seeds no grants. Integrated Prisma generation, actual policy-form discovery and the Turbo/PostgreSQL cases remain pending.
+
+## Parent protected-read refusal ordering
+
+Agent reads without an exact consumed source selection refuse with
+disclosure_unrepresentable before reader admission or work. The access regression
+checks missing current view grants independently through prepareFinanceNativeAccess,
+then checks unsupported-source refusal both before and after view grants. One
+refusal never substitutes for proving the other admission boundary.

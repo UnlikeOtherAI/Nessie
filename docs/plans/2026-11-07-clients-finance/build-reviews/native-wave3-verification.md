@@ -167,3 +167,27 @@ found three 124/126-character lines in the preceding trace-ID repair; those line
 are split. Both the authority gate and focused lint require another execution.
 Evidence: native-authority-20 and native-fixture-lint-21 under the exact revision
 on Maxis. The retained test cluster stopped normally.
+
+## Passing Maxis commit-fence run 22 and fixture lint 23
+
+Revision: 5e161b8f4f166712290a88b3bf3f41a57e2eee0e. All 65 commit-fence cases
+passed with zero skips through Turbo; 41/41 tasks succeeded. This includes the 15
+issuer-kernel races, both actual runtime actor variants, cancellation/pause/terminal
+and tool-policy withdrawal, custody/pilot/policy changes, shared holders, original
+routing capture and unbound membership changes. Runtime probes use the documented
+synthetic project sentinel; no agent financial-output admission is inferred.
+
+Exact-config ESLint also passed all five repaired fixture/test files with zero
+findings under a 256 MiB heap. Evidence: native-fences-22 and native-fixture-lint-23
+under the exact revision on Windows Maxis (Node 24.19.0, PostgreSQL 16.15). The
+retained cluster stopped normally.
+
+## Maxis access regression run 24
+
+At the same revision, 23 of 25 access cases passed with zero skips. Two older agent
+read assertions expected policy_denied, but the mandatory unsupported-source guard
+correctly refused first with disclosure_unrepresentable. The parent now tests
+current view policy independently through real access preparation and retains the
+source refusal before reader work, both before and after view grants. This changes
+no production guard or grant. The policy gate did not run after the access failure;
+both require the next run. Evidence: native-access-policy-24 at the exact revision.
