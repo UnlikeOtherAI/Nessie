@@ -189,3 +189,61 @@ on the changed native file. These are static checks only. No dependency install,
 Turbo, Cargo, database, signing, native launch, browser or provider journey ran.
 No new rendered UI is introduced. Keep this continuation unqualified until the
 requested native gates and actual protected synthetic journey have evidence.
+
+## Awaited protocol and child-clearance continuation
+
+Public source commit `dc2986c8e7239c3ff93027dc42a4c349f38b03f9` is pushed on
+`t3/t03c-custody-continuation`. It remains source-only. The private executor pin
+is still `7bfc7da24ecc5908004c367e6f21121ad3c83bd8`.
+
+Production interfaces in `executor/src/coding-session/agent-process.ts`:
+
+- `AgentProcess.writeProtocol(text): Promise<void>` awaits an actual receiver
+  outcome or pipe callback. `agent-process-input.ts` orders it with ordinary
+  writes and end-input. Failure closes the input lane; late acknowledgement
+  does not authorize replay or another write.
+- `AgentProcess.exited: Promise<AgentProcessExit>` returns separate `code` and
+  `clearance: 'stopped' | 'unknown'` fields.
+- `confirmHostExecutionStopped(snapshot?, effect?): Promise<boolean>` is
+  mandatory, including for children without a personal lease. Positive
+  `stopTree` proof precedes release. Unknown may be retried as clearance only.
+- `AgentProcessStopUnproved(identity?, spawnedPid?)` preserves startup stop
+  debt. A PID without a birth identity is evidence of debt, never safe authority
+  to signal a later process. Missing proof support refuses before spawn.
+
+`CodexAppConnection.respond` and `respondError`, Claude automatic replies and
+`SessionRequestBook.withdraw`/`withdrawAll` now await their acknowledgements.
+Withdrawal failure records `delivery_unknown`. Managed drivers retain unknown
+identities and cannot report completed close or silently replace the child;
+host recovery and supersession also require positive clearance. POSIX sweeps
+remain unknown. Original T3 adapters consume the low-level process interfaces;
+the existing Nessie Codex/Claude drivers are not an original engine replacement.
+
+Authored fixtures cover ordered acknowledgements, child exit before reply ACK,
+late callbacks, expired queued authority, automatic-request rejection, delayed
+Codex result/error acknowledgement, uncertain withdrawal, refusal followed by a
+late permit, missing stop proof, unknown birth identity and unleased natural
+exit. The existing actual signed-route revocation/native fixtures remain in
+the private effects gate. No new test, compiler or native job has run. Only
+Node 24.19.0 builtin syntax probes (128 MiB), JSON parsing and Git diff checks
+ran. The public `package.json` hunk adds one file to the existing
+`test:executor-private-assignments` task; it is the sole new shared registration.
+
+Broker and authentication workers are explicit dependencies for
+`requestT3EffectAuthority`. The agreed requirement is a cryptographically
+verified in-process finite grant, never a raw `ExecutorT3Request`, routing DTO
+or callback assertion. It must bind the exact executor, environment, thread,
+provider session, epoch, runtime generation, original request digest and native
+association. They own the actual signed route/receipt and per-target admission;
+T03C owns the carrier and native receiver binding. Integration must retain the
+original request types. No T3 producer is claimed by this intermediate commit.
+
+The runtime's `ProviderCredentialReferences.resolve(namespace, bindingId)` must
+resolve its opaque provider-owned grouping key from that explicit association.
+The key grants no credential or human authority. No parallel credential store,
+human identity copy or provider-session-to-human inference is permitted.
+
+No native start or heavy lane is granted. The installed `e799a7aa...` service
+security reconciliation remains necessary before a concrete compatible signed
+candidate can be reviewed. Nothing in the new transport interfaces authorizes
+replacing the daily service, downgrading it, signing or installing now.
