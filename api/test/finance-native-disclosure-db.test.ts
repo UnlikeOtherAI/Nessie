@@ -27,6 +27,7 @@ const gate = () => {
 dbTest('canonical native read needs a real consumed source; no JSON receipt, empty sink or team stamp admits output', async t => {
   const f = await createNativeDisclosureFixture(); t.after(f.close)
   const p = await prepare(f)
+  assert.equal(f.user.superAdmin, false, 'explicit native grants must work without a super-admin seed')
   await assert.rejects(p.access.recheckDelivery(f.prisma), { reason: 'disclosure_unrepresentable' })
   for (const delivery of [{} as never, JSON.parse(JSON.stringify(p.delivery))])
     await assert.rejects(consumeFinanceNativeSourceDelivery(f.prisma, delivery, f.sink,
@@ -151,4 +152,20 @@ dbTest('selected-team withdrawal expires retained context and refuses a new admi
   f.human.state.now = null
   await assert.rejects(f.human.admit())
   assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id, userId: f.user.id } }), 0)
+})
+
+
+dbTest('native policy refusal preserves the exact immutable source operation, event and issuer evidence', async t => {
+  const f = await createNativeDisclosureFixture(); t.after(f.close)
+  const read = () => f.prisma.$queryRaw<Array<{ receipt: unknown; event: unknown; issuer: unknown }>>`
+    SELECT to_jsonb(o) receipt,to_jsonb(e) event,to_jsonb(v) issuer FROM finance_native_operations o
+      JOIN finance_native_events e ON e.ledger_id=o.ledger_id AND e.operation_id=o.id
+      JOIN finance_native_issuer_versions v ON v.ledger_id=o.ledger_id AND v.operation_id=o.id
+      WHERE o.ledger_id=${f.ledgerId}::uuid ORDER BY e.sequence`
+  const before = await read(), p = await prepare(f)
+  await admit(f, p)
+  await f.prisma.policyRule.delete({ where: { id: f.grants[0]!.id } })
+  await assert.rejects(p.access.recheckDelivery(f.prisma, p.delivery), { reason: 'policy_denied' })
+  assert.deepEqual(await read(), before)
+  assert.equal(f.sink.admittedVersions!().length, 1, 'denied delivery retains the original source observation')
 })

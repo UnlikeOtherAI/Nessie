@@ -4,6 +4,7 @@ import { PrismaClient, type Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { createFinanceHumanAuthority } from './finance-authority.fixture.js'
+import { nativeReadIssuer } from './finance-native-read-evidence.fixture.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 
 export const nativeDisclosureDbAvailable = Boolean(process.env.DATABASE_URL
@@ -11,7 +12,7 @@ export const nativeDisclosureDbAvailable = Boolean(process.env.DATABASE_URL
 export const createNativeDisclosureFixture = async () => {
   assert.ok(nativeDisclosureDbAvailable, 'Use an exclusive migrated clients_finance database')
   const prisma = new PrismaClient(), suffix = randomUUID()
-  const user = await prisma.user.create({ data: { uoaSub: 'native-disclosure-' + suffix, superAdmin: true } })
+  const user = await prisma.user.create({ data: { uoaSub: 'native-disclosure-' + suffix } })
   const org = await prisma.organization.create({ data: { externalOrgId: 'native-disclosure-' + suffix } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Native disclosure' } })
   const team = await prisma.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
@@ -50,15 +51,13 @@ export const createNativeDisclosureFixture = async () => {
     await prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-native:' + ledgerId},0))`
       const operationId = randomUUID()
-      const configuration = { schemaVersion: 1, reference: { organizationId: org.id, teamId: team.id,
-        issuerId, configurationVersion: version }, business: { legalName: 'Synthetic issuer ' + version,
-        registrations: [], taxRegistrations: [] }, issuingCountryCode: null, defaultCurrencyCode: null,
-      ruleset: null, retentionPolicy: null }
-      const hash = createHash('sha256').update(JSON.stringify(configuration)).digest('hex')
+      const { configuration, commercialProfile } = nativeReadIssuer({ organizationId: org.id, teamId: team.id,
+        issuerId, configurationVersion: version })
+      const hash = createHash('sha256').update(JSON.stringify({ configuration, commercialProfile })).digest('hex')
       await tx.financeNativeOperation.create({ data: { id: operationId, ledgerId, key: randomUUID(),
         contractVersion: 1, inputHash: hash, humanSubject: user.uoaSub!, action: 'issuer.configure', resultId: issuerId } })
       await tx.financeNativeIssuerVersion.create({ data: { ledgerId, issuerId, version,
-        configuration, configurationHash: hash, operationId } })
+        configuration, commercialProfile, configurationHash: hash, operationId } })
       await tx.financeNativeEvent.create({ data: { ledgerId, sequence: 0n, operationId,
         kind: 'issuer.configure', entityId: issuerId, effectiveAt: new Date('2026-11-08T00:00:00Z') } })
     })
