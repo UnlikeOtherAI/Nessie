@@ -1,5 +1,12 @@
 # T3 session verification gates
 
+The private Turbo registry includes the public catalog, control, workspace,
+physical-source, client and interactive focused gates, plus the shared coding
+session MCP gate. Browser/UI suites remain local-only and are not added to CI.
+Long-capture qualification must cover the hard 60-second authority scope, new
+canonical scopes for recovery, five-minute native consent expiry and revoke
+races. Physical idle renewal extends neither authority deadline.
+
 Shared session detail: [native recovery checks, original presentation seams and unbound dependencies](../session-detail.md).
 Its [source connection contract](../session-detail-connection.md) adds source/mount/scope binding fixtures to the same gate.
 The focused `@nessie/admin#test:session-detail` gate uses Turbo dependency builds;
@@ -22,12 +29,11 @@ fixtures. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway
 lists its production binding dependencies and unclaimed acceptance.
 The gate is authored but unrun under the source-only resource restriction.
 
-Parent integration must add `@nessie/api#test:t3-session-wire` to the root Turbo
-registry with `dependsOn: ["@nessie/executor-protocol#build",
-"@nessie/t3-session-source#build"]`, `env: ["DATABASE_URL"]` and `cache: false`.
-It must also reconcile the API lockfile importer for direct
-`@nessie/executor-protocol`, `@nessie/t3-session-source` and `effect@4.1.2`.
-No root lockfile or Turbo registry is edited by this worker.
+The integrated root registry supplies `@nessie/api#test:t3-session-wire` with
+`dependsOn: ["^build"]`, `env: ["DATABASE_URL", "TZ"]` and `cache: false`.
+The private lock includes the API protocol/source/Effect dependencies and the
+browser client hash dependency from the public lock. These source registrations
+have not yet passed frozen installation or a combined build.
 
 After the serial Maxis lane is granted and the owning prerequisites are built,
 export the allocated `DATABASE_URL` and run:
