@@ -745,7 +745,7 @@ or session action carries the ephemeral grant. Native host requests contain only
 renewal/sign-in/sign-out intent and the current session fence. No refresh token
 or original assurance reference crosses this bridge.
 
-The Mac Tauri command is desktop_kelpie. Only the main WebView on its configured
+The desktop Tauri command is desktop_kelpie. Only the main WebView on its configured
 admin origin can call it with the current nonce. Navigation retires authority;
 completion publishes a new nonce and shell-info event after the native adapter
 is ready. Native callbacks target that document only. Window, origin and nonce
@@ -754,10 +754,17 @@ also checks the top frame, because Windows initialization scripts can execute in
 subframes ([Tauri contract](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.initialization_script)).
 SDK browser pages have neither Tauri IPC nor these globals.
 
-The native Apple controller selects the SDK's per-person profile before creating
+The native providers verify the bearer owner with UOA before selecting the SDK's
+per-person profile and creating
 a browser runtime. Different people receive distinct cookies, partitions, files,
 history and preferences. Proof/team changes for the same person preserve browser
 data. Retirement closes the provider and runtime; late responses cannot enter
 its replacement. Presentation acknowledgement follows the actual native window.
-Mac registration and packaging are implemented; installed-app verification and
-the remaining platform adapters are still in progress.
+Mac and Windows registration and packaging are implemented; installed-app verification
+and iOS presentation are still in progress. Android uses the same document nonce
+and acknowledgement contract through its Expo module and private same-UID Binder
+service. Its browser Activity runs in :kelpie, and retirement closes that process
+before another person opens the SDK. Browser files, preferences and WebView data
+are separate from Nessie and from other UOA subjects. The module requires Android
+28, a 64-bit process and WebView MULTI_PROFILE; it advertises no capability on
+older devices. The Android containing app keeps its existing minimum OS version.

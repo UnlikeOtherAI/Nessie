@@ -230,9 +230,12 @@ impl Helper {
             std::thread::sleep(Duration::from_secs(3));
             deadline.job.stop();
         });
-        let _ = self.write(
-            &serde_json::json!({"type":"nessie:kelpie", "protocolVersion":1,
-            "nonce":self.nonce, "requestId":nonce(), "action":"retire"}),
-        );
+        let closing = self.clone();
+        std::thread::spawn(move || {
+            let _ = closing.write(
+                &serde_json::json!({"type":"nessie:kelpie", "protocolVersion":1,
+                "nonce":closing.nonce, "requestId":nonce(), "action":"retire"}),
+            );
+        });
     }
 }

@@ -127,6 +127,7 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
   LPWSTR* arguments = CommandLineToArgvW(GetCommandLineW(), &count);
   if (arguments) LocalFree(arguments);
   if (count != 1) return ERROR_INVALID_PARAMETER;
+  SetCurrentProcessExplicitAppUserModelID(L"com.unlikeotherai.nessie.desktop");
   auto pipe = std::make_shared<Pipe>();
   if (!pipe->valid()) return ERROR_ACCESS_DENIED;
   Host host(pipe);
