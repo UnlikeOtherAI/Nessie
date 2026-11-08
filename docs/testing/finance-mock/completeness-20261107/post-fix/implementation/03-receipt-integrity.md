@@ -87,4 +87,32 @@ by the existing Turbo `test:finance-session` task. Export a dummy DATABASE_URL;
 this unit-only gate provides no database coverage. Headless local acceptance,
 actual-base Before/final After pairs and revision/environment receipts are
 recorded by `receipt-integrity.mjs` under the external evidence directory.
-Verification results and limits will be recorded after the committed replay.
+Root recovered both pushed commits into the integration branch. At clean
+`82a2e0927e47d387dd6779aa7f88f2c7b3a86470` on Maxis, the combined Turbo gate
+passed 265 cases with no failures or skips. Scoped ESLint passed. The strict
+Finance UI graph passed at integration commit `d99d549db2`; the later source
+doorway repair still needs the next combined typecheck.
+
+The headless browser replay passed 12 states and 12 downloads at 1280/390.
+Picked-original downloads were checked against the selected bytes; authored
+original downloads recorded their size and SHA-256. The ordinary flow covers
+fractional line validation, Cancel, save/Ready/readback, line edit/removal,
+replacement, duplicate comparison/canonical choice, retained alternate access,
+missing-page recovery, stale WebMCP reference rejection and invalid-upload
+Choose again/Escape/Cancel. Each viewport asserts no runtime errors or API calls.
+Root inspected desktop and phone comparison, duplicate readback and the actual
+replacement in the shared attachment viewer.
+
+The matching immutable-base replay at `dd698b89b23f20b625c31f68298fd201045b7304`
+records eight states and reproduces all three original failures at both widths:
+the penny mismatch, fixed comparison artwork after replacement and retained File
+references after explicit validation Cancel. Final-only source/viewer states
+have no equivalent base doorway. Evidence lives outside Git under
+`D:/BuildArtifacts/nessie/finance-completeness-20261107/integration-receipt-integrity`.
+
+The recovered browser runner needed active-task field locators and the existing
+named recovery actions. Its combined replay also exposed duplicate current-source
+controls in receipt review. The source projection now emits that doorway once,
+with a focused regression, while older originals remain reachable. No database,
+provider, native or statutory acceptance is claimed. Later page-family changes
+require their own combined replay.

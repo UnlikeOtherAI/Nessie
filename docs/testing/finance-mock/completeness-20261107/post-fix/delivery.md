@@ -13,8 +13,8 @@ the [original ledger](../delivery.md) retain their own evidence and limits.
 | Contract | Review IDs | Owner and current disposition |
 | --- | --- | --- |
 | Distinct receipt rows/search by record identity | PF01-001 | Implemented and verified through ordinary manual entry and exact-reference search at 1280/390: [source, tests and matching evidence](../implementation/shared-finishing.md). |
-| Exact fractional receipt line arithmetic | PF01-002 | Receipt-integrity implementation tranche from `dd698b89b2`; exact decimal rounding and Ready/readback regression required. |
-| Retained alternate originals and truthful duplicate comparison | PF01-004 | Receipt-integrity tranche; one source-byte store, explicit source identity and ordinary view/download doorway. |
+| Exact fractional receipt line arithmetic | PF01-002 | Integrated; 265 combined units and ordinary desktop/phone line/Ready/readback acceptance pass. [Source, matching base evidence and limits](implementation/03-receipt-integrity.md). |
+| Retained alternate originals and truthful duplicate comparison | PF01-004 | Integrated; exact source selection, replacement, duplicate decisions, alternate viewing and byte-checked downloads pass at both widths. [Evidence and limits](implementation/03-receipt-integrity.md). |
 | Paired transfer mutation integrity through every doorway | PF02-01 | Ledger-integrity tranche; enforce at the canonical writer, with paired/locked recovery. |
 | Anchored statement continuity and older unmatched entries | PF02-02, CZ-PF-01, UK-07 | Ledger-integrity tranche; count once. Preserve prior close/snapshots and require explicit reopen/bridge for late changes. |
 | Fresh retained invoices after issuing earlier invoices | PF02-03 | Invoice-identity tranche; multiple independent drafts/issued documents and stable route IDs. |
