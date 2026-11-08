@@ -13,6 +13,13 @@ Computer Sessions retained-import review, human-only verification controls and s
 
 Session page-tool coverage and outstanding qualification follow [session WebMCP](../../../docs/testing/session-webmcp.md).
 
+Issuer/import page-tool checks and human-only exclusions follow
+[retained import WebMCP](../../testing/retained-import-webmcp.md).
+Mutation transports carry the registration/call signal through internal
+preflight and the shared authenticated POST/DELETE client. Retired calls are
+refused before dispatch, including after bearer renewal; cancellation after
+dispatch does not establish that the mutation was unapplied.
+
 ## Combined source evidence
 
 The ten ordered engine patch families apply against pinned Git revision

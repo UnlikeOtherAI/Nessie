@@ -7,6 +7,7 @@ import {
 
 export type RetainedIssuerEnrollmentInput = z.infer<typeof RetainedIssuerEnrollmentInputSchema>
 export type RetainedImportGrantReview = z.infer<typeof RetainedImportGrantReviewSchema>
+type MutationOptions = { signal?: AbortSignal }
 const base = '/api/retained-t3-import'
 const id = (value: string) => encodeURIComponent(z.string().uuid().parse(value))
 const refusedResponse = (): never => { throw new ApiClientError('Retained source response mismatch.', 'INVALID_RESPONSE', 502) }
@@ -42,12 +43,14 @@ export const createRetainedImportTransport = (api: ApiClient, executorId: string
     await api.get(`${base}/grants/${id(grantId)}`, RetainedImportGrantReviewSchema), grantId)
   return {
     discover, readIssuer, readGrant,
-    requestIssuer: async (raw: RetainedIssuerEnrollmentInput) => {
+    requestIssuer: async (raw: RetainedIssuerEnrollmentInput, options: MutationOptions = {}) => {
+      options.signal?.throwIfAborted()
       const input = RetainedIssuerEnrollmentInputSchema.parse(raw)
       // The route accepts an offer ID, so bind it to this page's computer first.
       const offer = (await discover()).offers.find(value => value.offerId === input.offerId)
+      options.signal?.throwIfAborted()
       if (!offer) throw new ApiClientError('The source offer is unavailable.', 'RETAINED_IMPORT_UNAVAILABLE', 409)
-      const result = issuerResult(await api.post(`${base}/issuer-enrollments`, input, undefined, RetainedIssuerReviewSchema))
+      const result = issuerResult(await api.post(`${base}/issuer-enrollments`, input, undefined, RetainedIssuerReviewSchema, options))
       if (result.challenge.keyId !== offer.keyId || result.challenge.publicKey !== offer.publicKey
         || result.challenge.environmentId !== offer.environmentId
         || result.challenge.physicalRootKey !== offer.physicalRootKey
@@ -56,17 +59,21 @@ export const createRetainedImportTransport = (api: ApiClient, executorId: string
         || result.challenge.environmentIdentity !== offer.environmentIdentity) refusedResponse()
       return result
     },
-    revokeIssuer: async (enrollmentId: string) => {
+    revokeIssuer: async (enrollmentId: string, options: MutationOptions = {}) => {
+      options.signal?.throwIfAborted()
       await readIssuer(enrollmentId)
+      options.signal?.throwIfAborted()
       const result = issuerResult(RetainedIssuerReviewSchema.parse(
-        await api.delete(`${base}/issuer-enrollments/${id(enrollmentId)}`)), enrollmentId)
+        await api.delete(`${base}/issuer-enrollments/${id(enrollmentId)}`, undefined, options)), enrollmentId)
       if (result.status !== 'revoked') refusedResponse()
       return result
     },
-    requestImport: async (raw: z.infer<typeof RetainedImportChallengeInputSchema>) => {
+    requestImport: async (raw: z.infer<typeof RetainedImportChallengeInputSchema>, options: MutationOptions = {}) => {
+      options.signal?.throwIfAborted()
       const input = RetainedImportChallengeInputSchema.parse(raw)
       const issuer = await readIssuer(input.issuerEnrollmentId)
-      const result = await api.post(`${base}/challenges`, input, undefined, RetainedImportChallengeSchema)
+      options.signal?.throwIfAborted()
+      const result = await api.post(`${base}/challenges`, input, undefined, RetainedImportChallengeSchema, options)
       if (result.executorId !== executor || result.issuerEnrollmentId !== input.issuerEnrollmentId
         || result.requestId !== input.requestId || result.issuerKeyId !== issuer.challenge.keyId
         || result.environmentId !== issuer.challenge.environmentId
@@ -83,9 +90,11 @@ export const createRetainedImportTransport = (api: ApiClient, executorId: string
       const result = await api.get(`${base}/grants?executorId=${id(executor)}`, RetainedImportGrantReviewSchema.array())
       return result.map(value => grantResult(value))
     },
-    revokeGrant: async (grantId: string) => {
+    revokeGrant: async (grantId: string, options: MutationOptions = {}) => {
+      options.signal?.throwIfAborted()
       await readGrant(grantId)
-      const result = RevokedGrantSchema.parse(await api.delete(`${base}/grants/${id(grantId)}`))
+      options.signal?.throwIfAborted()
+      const result = RevokedGrantSchema.parse(await api.delete(`${base}/grants/${id(grantId)}`, undefined, options))
       if (result.grantId !== grantId) refusedResponse()
       return result
     },

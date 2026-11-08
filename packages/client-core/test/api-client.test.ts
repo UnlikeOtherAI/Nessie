@@ -427,3 +427,31 @@ test('a pre-flight renewal that finds nothing sends the original bearer', async 
   )
   assert.deepEqual(authorizations, ['Bearer current-token'])
 })
+
+test('DELETE forwards cancellation through the authenticated client', async () => {
+  const controller = new AbortController()
+  await withMockFetch(async (_input, init) => {
+    assert.equal(init?.method, 'DELETE')
+    assert.equal(init?.signal, controller.signal)
+    assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer current-token')
+    return new Response(null, { status: 204 })
+  }, async () => {
+    const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 'current-token' })
+    await client.delete('/api/retained-t3-import/grants/synthetic', undefined, { signal: controller.signal })
+  })
+})
+
+test('a mutation retired during bearer renewal never reaches fetch', async () => {
+  const controller = new AbortController()
+  let finish!: (token: string) => void
+  const renewal = new Promise<string>(resolve => { finish = resolve })
+  await withMockFetch(async () => { throw new Error('Retired mutation must not dispatch') }, async () => {
+    const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 'old-token',
+      renewBeforeRequest: () => renewal })
+    const pending = client.delete('/api/retained-t3-import/grants/synthetic', undefined,
+      { signal: controller.signal })
+    controller.abort()
+    finish('renewed-token')
+    await assert.rejects(pending, { name: 'AbortError' })
+  })
+})

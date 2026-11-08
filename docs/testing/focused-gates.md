@@ -1071,3 +1071,11 @@ page through hosted and optional native WebMCP at desktop/phone sizes. These new
 checks are authored, unrun pending the serial qualification lane. Exact commands,
 operation coverage, resource bounds and missing prerequisites are recorded in
 [session WebMCP](session-webmcp.md). No native app build is selected.
+
+The same render-free `test:site-agents` gate includes
+`test/retained-import-site-agent.test.ts`. The local-only
+`test:e2e:retained-import-webmcp` journey exercises the eight permitted issuer/import
+operations through the shared catalog and hosted/native dispatcher. Exact source
+composition prerequisites and controlled-versus-live evidence boundaries follow
+[retained import WebMCP](retained-import-webmcp.md). These checks are authored,
+unrun; they do not perform UOA approval or a native source-owner ceremony.
