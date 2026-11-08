@@ -147,6 +147,22 @@ test('a changed source or ordered selection in a mutation response cannot be rep
   } finally { g.dispose() }
 })
 
+test('page retirement during the transport internal preflight prevents every canonical mutation', async () => {
+  for (const method of ['requestIssuer', 'requestImport', 'revokeIssuer', 'revokeGrant'] as const) {
+    const f = fixture()
+    try {
+      let reads = 0
+      f.beforeRead(() => { if (++reads === 2) f.dispose() })
+      const input = method === 'requestIssuer' ? { offerId: ids.offer, requestId: ids.request }
+        : method === 'requestImport' ? f.request : method === 'revokeIssuer'
+          ? { enrollmentId: ids.enrollment } : { grantId: ids.grant }
+      const result = await f.invoke(method, input)
+      assert.notEqual(result.status, 'observed')
+      assert.equal(f.calls.some(call => call.method !== 'GET'), false, method)
+    } finally { f.dispose() }
+  }
+})
+
 test('the shared registered table has no human action and rejects extra approval or source metadata', async () => {
   const f = fixture()
   try {

@@ -36,12 +36,14 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
   let grantStatus: 'pending' | 'revoked' = 'pending'
   let denied = false, loseNext = false
   let afterMutation: (() => void) | undefined
+  let beforeRead: (() => void) | undefined
   const calls: { method: string; path: string; body?: unknown }[] = []
   const base = '/api/retained-t3-import'
   const currentIssuer = () => ({ ...review, status: issuerStatus })
   const currentGrant = () => ({ ...grant, status: grantStatus })
   const get = async (path: string) => {
     calls.push({ method: 'GET', path })
+    beforeRead?.()
     if (denied) throw new ApiClientError('PRIVATE ERROR', 'SCOPE_ENTITLEMENT_DENIED', 403)
     if (path.startsWith(`${base}/issuers?`)) return { offers: [offer], enrollments: [currentIssuer()] }
     if (path === `${base}/issuer-enrollments/${ids.enrollment}`) return currentIssuer()
@@ -70,5 +72,6 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
     deny: () => { denied = true }, lose: () => { loseNext = true },
     pendingHuman: () => { issuerStatus = 'pending-human' },
     afterMutation: (callback: () => void) => { afterMutation = callback },
+    beforeRead: (callback: () => void) => { beforeRead = callback },
   }
 }
