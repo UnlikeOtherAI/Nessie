@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nativeSessionCatalogKey, type NativeSessionCatalogRow } from '@nessie/schemas'
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
@@ -11,6 +11,7 @@ import { DataTable } from '../../shared/DataTable'
 import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import { SessionCatalogSidebar, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
+import { useRetainedImportSiteAgent } from '../../../hooks/useRetainedImportSiteAgent'
 
 const SOURCES = ['all', 't3', 'codex', 'claude'] as const
 const CLEARS = ['cursor', 'pageSource', 'page'] as const
@@ -28,6 +29,8 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const { t: dev } = useTranslation('dev')
   const navigate = useOpenRoute()
   const [source, setSource] = useSessionSourceFilter()
+  const toolsRoot = useRef<HTMLDivElement>(null)
+  useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
   const list = useDevTasks(source, executorId)
   const filter = <TabBar ariaLabel={t('catalog.source')} role="radiogroup" touchTarget
       items={SOURCES.map(value => ({ value, label: t(`catalog.sources.${value}`) }))}
@@ -37,7 +40,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
     <SessionCatalogSidebar host={sidebar} sections={list.sections} query={list.query}
       more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined} />
   </div>
-  return <div className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
+  return <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
     {filter}
     <QueryState query={list.query} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
       {() => <>{list.sections.map(section => <Section key={section.source} title={t(`catalog.sources.${section.source}`)}>
