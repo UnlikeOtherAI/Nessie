@@ -419,6 +419,7 @@ test('evidence pickers retain shared chrome and show each canonical receipt once
     assert.ok(!candidates.some(node => node.id === 'section_3400'))
     assert.equal(candidates.filter(node => node.id === `${id.startsWith('new_')
       ? 'cash-evidence-pick:' : 'cash-existing-evidence-pick:'}office`).length, 1)
+    assert.match(JSON.stringify(candidates.find(node => node.id.endsWith(':office-email'))), /OfficeLab-email\.pdf/)
     assert.ok(candidates.some(node => node.id === 'button_3401'))
   }
 })

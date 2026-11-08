@@ -12,10 +12,12 @@ import type { MockNode, MockScreen } from './mock-types'
 export const cashButton = (id: string, key: string, route: string): MockNode => ({
   ...financeButton(id, key, route), props: { labelKey: `cashJoins.${key}`, variant: 'secondary' },
 })
-const evidenceRow = (receipt: ReceiptRecord, id: string, route: string): MockNode => financeRecordRow(id,
+const evidenceRow = (receipt: ReceiptRecord, id: string, route: string,
+  showSource = false): MockNode => financeRecordRow(id,
   [receipt.values.supplier, receipt.values.reference
     || receipt.sources.find(item => item.id === receipt.sourceId)?.filename || ''].filter(Boolean).join(' · '),
-  `${receipt.values.date} · ${receipt.status}`,
+  `${receipt.values.date} · ${receipt.status}` + (showSource
+    ? ` · ${receipt.sources.find(item => item.id === receipt.sourceId)?.filename ?? ''}` : ''),
   receiptMoney(receipt.values.total, receipt.values.currency), route)
 const controls = (screen: MockScreen): MockNode[] => {
   const visit = (nodes: MockNode[]): MockNode[] => nodes.flatMap(node => node.pane
@@ -61,7 +63,7 @@ export const projectCashHandoff = (source: MockScreen, id: string, session: Fina
     screen = replaceFinanceBody(screen, [
     ...Object.values(session.records.receipts.byId).filter(item => !['Deleted', 'Duplicate'].includes(item.status))
       .map(item => evidenceRow(item, `${id.startsWith('new_') ? 'cash-evidence-pick:' : 'cash-existing-evidence-pick:'}${item.id}`,
-        id.startsWith('new_') ? 'new_transaction_evidence' : 'transaction_evidence')),
+        id.startsWith('new_') ? 'new_transaction_evidence' : 'transaction_evidence', true)),
     ...controls(screen),
     ])
   }
