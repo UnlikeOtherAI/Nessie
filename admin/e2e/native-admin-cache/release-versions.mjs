@@ -51,11 +51,16 @@ for (const [device, options] of Object.entries({
   page.setDefaultTimeout(30_000)
   const popup = () => page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
   const shot = async (state) => {
-    if (state !== 'failure') await page.waitForFunction(([width, height]) => {
-      const panel = document.querySelector('[role="dialog"]')?.getBoundingClientRect()
-      return panel && Math.abs(panel.x + panel.width / 2 - width / 2) <= 1
-        && Math.abs(panel.y + panel.height / 2 - height / 2) <= 1
-    }, [options.viewport.width, options.viewport.height], { timeout: 5_000 })
+    if (state !== 'failure') {
+      const panel = await page.getByRole('dialog').filter({ visible: true }).last().elementHandle()
+      try {
+        await page.waitForFunction(({ panel, width, height }) => {
+          const box = panel?.getBoundingClientRect()
+          return box && Math.abs(box.x + box.width / 2 - width / 2) <= 1
+            && Math.abs(box.y + box.height / 2 - height / 2) <= 1
+        }, { panel, ...options.viewport }, { timeout: 5_000 })
+      } finally { await panel?.dispose() }
+    }
     return page.screenshot({ path: resolve(output, `${device}-${state}.png`) })
   }
   const threadPath = `/api/threads/${conversation(agents[0], 0).id}/messages`
@@ -225,7 +230,8 @@ for (const [device, options] of Object.entries({
       revision: await page.locator('meta[name="nessie-admin-release"]').getAttribute('content'),
       url: page.url(),
       geometry: await page.evaluate(() => {
-        const panel = document.querySelector('[role="dialog"]')
+        const panel = [...document.querySelectorAll('[role="dialog"]')]
+          .filter((element) => element.getBoundingClientRect().width > 0).at(-1)
         return { panel: panel?.getBoundingClientRect().toJSON(),
           scrim: panel?.parentElement?.getBoundingClientRect().toJSON(),
           inset: panel?.parentElement && getComputedStyle(panel.parentElement).paddingBottom,
