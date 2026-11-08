@@ -34,7 +34,8 @@ const protectedScreens: Record<string, AgentGrant> = { agent_request: 'read', ag
   agent_report_request: 'read', agent_received: 'read', agent_export: 'files', agent_export_running: 'files',
   agent_export_done: 'files', agent_export_failed: 'files', agent_file: 'files', agent_file_downloaded: 'files',
   agent_xero: 'tools', receipt_xero_sent: 'tools', xero_delivery_failed: 'tools', xero_delivery_uncertain: 'tools',
-  xero_draft_reconnect: 'tools', agent_send: 'read', agent_reminder: 'read', agent_sent: 'read', agent_chart: 'read', agent_credit: 'read' }
+  xero_draft_reconnect: 'tools', agent_send: 'read', agent_reminder: 'read', agent_sent: 'read', reminder_sent: 'read',
+  agent_chart: 'read', agent_credit: 'read' }
 export const agentScreenDeniedGrant = (screen: string, session: FinanceSession,
   actor = session.records.agents.actor): AgentGrant | undefined => {
   const primary = protectedScreens[screen]

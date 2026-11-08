@@ -36,7 +36,8 @@ export const reduceReviewedMessage = (command: FinanceCommand, transition: Finan
     const invoice = selectInvoice(session, invoiceId)
     const fail = (error: string): FinanceTransition => ({ session: withAgent(session,
       { error: { screen, key: error } }), destination: screen })
-    if (invoice.deleted || invoice.status !== 'issued' || settlements(session, invoiceId).due === 0
+    if (review.actor !== session.records.agents.actor || invoice.deleted
+      || invoice.status !== 'issued' || settlements(session, invoiceId).due === 0
       || JSON.stringify(invoice) !== JSON.stringify(review.invoice)) return fail('sourceChanged')
     const subject = invoiceId === 'inv013' ? financeField(session, screen, 'input_2459', review.subject) : review.subject
     const replacement = financeField(session, screen, 'textarea_2939', '')
